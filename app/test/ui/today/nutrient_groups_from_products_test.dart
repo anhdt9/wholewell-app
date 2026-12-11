@@ -1,6 +1,7 @@
 // Hôm nay: chất của sản phẩm trong kho có dòng riêng, dòng gập "Không có mức khuyến nghị" (đặc tả
 // nutrient-groups-from-products, chủ dự án duyệt 10–11/12/2026). Dựng trạng thái bằng nhật ký trong bộ nhớ: thêm sản
-// phẩm, uống, lưu trữ như người dùng.
+// phẩm, uống, lưu trữ như người dùng. Từ 11/12/2026 (chủ dự án yêu cầu) chỉ bảy nhóm mặc định hiện thẳng; các dòng này
+// nằm trong "Các chất khác".
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart' show InMemoryJournalRepository, OnboardingStep;
@@ -70,12 +71,15 @@ Future<void> _tapVisible(WidgetTester tester, Finder f) async {
   await tester.pumpAndSettle();
 }
 
+/// Mở dòng gập "Các chất khác" (chứa mọi dòng sau bảy nhóm mặc định).
+Future<void> _openOthers(WidgetTester tester) => _tapVisible(tester, find.textContaining('Các chất khác'));
+
 List<String> _groupIds(TodayViewModel vm, [NutrientListFilter filter = NutrientListFilter.all]) => [
   for (final g in vm.nutrientGroupsView(filter).groups) g.def.id,
 ];
 
 void main() {
-  testWidgets('thêm sản phẩm sắt, selen: có dòng riêng sau Omega-3; lưu trữ thì về lại Các chất khác', (tester) async {
+  testWidgets('thêm sản phẩm sắt, selen: dòng riêng đầu Các chất khác; lưu trữ thì về thứ tự của gói', (tester) async {
     usePhoneViewport(tester, size: const Size(412, 4000));
     final state = await _state();
     await _product(state, 'Canxi D3', [_nutrient('calcium', 500, 'mg'), _nutrient('vitD', 25, 'ug')]);
@@ -88,12 +92,14 @@ void main() {
     final pid = await _product(state, 'Sắt selen', [_nutrient('selenium', 55, 'ug'), _nutrient('iron', 18, 'mg')]);
     await tester.pumpAndSettle();
     expect(_groupIds(vm).skip(7), ['iron', 'selenium']);
+    expect(find.text('Sắt'), findsNothing, reason: 'chỉ bảy nhóm mặc định hiện thẳng');
+    await _openOthers(tester);
     expect(find.text('Sắt'), findsOneWidget);
     expect(find.text('Selen'), findsOneWidget);
     double top(Finder f) => tester.getTopLeft(f).dy;
-    expect(top(find.text('Omega-3')), lessThan(top(find.text('Sắt'))));
+    expect(top(find.text('Omega-3')), lessThan(top(find.textContaining('Các chất khác'))));
+    expect(top(find.textContaining('Các chất khác')), lessThan(top(find.text('Sắt'))));
     expect(top(find.text('Sắt')), lessThan(top(find.text('Selen'))));
-    expect(top(find.text('Selen')), lessThan(top(find.textContaining('Các chất khác'))));
     final others = vm.nutrientGroupsView(NutrientListFilter.all).others.map((e) => e.nutrientId);
     expect(others, isNot(contains('iron')));
     expect(others, isNot(contains('selenium')));
@@ -101,8 +107,6 @@ void main() {
     await state.journal.archiveProduct(pid);
     await tester.pumpAndSettle();
     expect(_groupIds(vm), hasLength(7));
-    expect(find.text('Sắt'), findsNothing);
-    await _tapVisible(tester, find.textContaining('Các chất khác'));
     expect(find.text('Sắt'), findsOneWidget);
     expect(find.text('Selen'), findsOneWidget);
   });
@@ -114,6 +118,8 @@ void main() {
     final state = await _state();
     final pid = await _product(state, 'Creatine', [_named('Creatine Monohydrate', 5, 'g')]);
     await pumpApp(tester, state, testTodayScreen(state));
+    expect(find.text('Không có mức khuyến nghị (1)'), findsNothing, reason: 'nằm trong Các chất khác');
+    await _openOthers(tester);
 
     expect(find.text('Không có mức khuyến nghị (1)'), findsOneWidget);
     expect(find.text('Creatine Monohydrate 0 g'), findsOneWidget);
@@ -142,6 +148,7 @@ void main() {
     final state = await _state();
     final pid = await _product(state, 'Bo', [_nutrient('boron', 3, 'mg')]);
     await pumpApp(tester, state, testTodayScreen(state));
+    await _openOthers(tester);
     expect(find.text('Bo 0 mg'), findsOneWidget);
     expect(find.text('Vượt'), findsNothing);
 
@@ -164,6 +171,7 @@ void main() {
     final pid = await _product(state, 'Creatine bo', [_named('Creatine', 5, 'g'), _nutrient('boron', 3, 'mg')]);
     await _take(state, pid, 'Creatine bo', [_free('Creatine', 5, 'g'), _supp('boron', 3)]);
     await pumpApp(tester, state, testTodayScreen(state));
+    await _openOthers(tester);
     expect(find.text('Không có mức khuyến nghị (2)'), findsOneWidget);
 
     await _tapVisible(tester, find.text('7 ngày'));
@@ -189,7 +197,7 @@ void main() {
       ]);
       await _take(state, pid, 'Tổng hợp dài', [_free('Creatine Monohydrate Micronized', 5, 'g'), _supp('boron', 25)]);
       await pumpApp(tester, state, testTodayScreen(state), textScale: scale);
-
+      await _openOthers(tester);
       await _tapVisible(tester, find.text('Không có mức khuyến nghị (4)'));
       expect(tester.takeException(), isNull);
       expect(find.text('Giới hạn 20 mg/ngày'), findsOneWidget);

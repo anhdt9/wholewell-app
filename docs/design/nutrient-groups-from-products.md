@@ -3,6 +3,8 @@
 Trạng thái: Đã duyệt (11/12/2026, chủ dự án duyệt)  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/nutrient-groups-from-products.md](../specs/nutrient-groups-from-products.md)
 
+> **Đổi 11/12/2026 (chủ dự án yêu cầu):** màn Hôm nay chỉ hiện thẳng bảy nhóm mặc định. Khi không lọc, mọi dòng sau Omega-3 (chất của kho, "Không có mức khuyến nghị", chất còn lại) nằm trong dòng gập "Các chất khác ({n})", theo đúng thứ tự trong tệp này; {n} đếm mọi chất bên trong. Khi lọc thì vẫn hiện thẳng như cũ. Phần dưới giữ nguyên để tra lịch sử.
+
 Ảnh mẫu dựng bằng chính danh sách vi chất của app, số do engine tính. Kho giả: magie glycinate, vitamin tổng hợp, creatine.
 
 ![Hiện nay, sau khi đổi, mở dòng Không có mức khuyến nghị, nền tối](nutrient-groups-from-products/danh-sach.png)
