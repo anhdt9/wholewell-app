@@ -188,6 +188,15 @@ class DriftJournalRepository implements JournalRepository {
 
   static DateTime _at(Object? ms) => DateTime.fromMillisecondsSinceEpoch(ms! as int, isUtc: true).toLocal();
 
+  static StockBox _stockBox(Map<String, Object?> r) => StockBox(
+    r['id']! as int,
+    r['product_id']! as int,
+    _d(r['remaining']),
+    r['expiry_month'] as String?,
+    addedAt: _at(r['added_at']),
+    finishedAt: r['finished_at'] == null ? null : _at(r['finished_at']),
+  );
+
   int get _nowMs => _now().toUtc().millisecondsSinceEpoch;
 
   Future<int> _insertRow(String table, Map<String, Object?> row) => _insert(
@@ -271,7 +280,7 @@ class DriftJournalRepository implements JournalRepository {
       if (box.isEmpty) continue;
       final amount = math.min(_d(x['amount']), _d(box.single['remaining']));
       if (amount <= 0) continue;
-      await _update('UPDATE boxes SET remaining = ROUND(remaining - ?, 6) WHERE id = ?', [amount, x['box_id']]);
+      await _adjustBox(x['box_id'], -amount, deleted.row['at']! as int);
       await _insertRow(JournalTables.doseBoxDeductions, {...x, 'dose_entry_id': id, 'amount': amount});
     }
     // Gắn lại dấu đã uống của lần theo lịch (lần uống bổ sung hay lần nước), trừ khi lịch, giờ không còn hay đã có lần
@@ -1039,9 +1048,7 @@ class DriftJournalRepository implements JournalRepository {
           : 'SELECT b.* FROM boxes b JOIN products p ON p.id = b.product_id WHERE p.archived = 0 ORDER BY b.id',
     )) {
       final pid = r['product_id']! as int;
-      (boxesByProduct[pid] ??= []).add(
-        StockBox(r['id']! as int, pid, _d(r['remaining']), r['expiry_month'] as String?),
-      );
+      (boxesByProduct[pid] ??= []).add(_stockBox(r));
     }
     final out = <ProductSummary>[];
     for (final r in prods) {
@@ -1190,8 +1197,7 @@ class DriftJournalRepository implements JournalRepository {
   @override
   Future<List<StockBox>> boxesOf(int productId) => _guard(
     () async => [
-      for (final r in await _select('SELECT * FROM boxes WHERE product_id = ? ORDER BY id', [productId]))
-        StockBox(r['id']! as int, r['product_id']! as int, _d(r['remaining']), r['expiry_month'] as String?),
+      for (final r in await _select('SELECT * FROM boxes WHERE product_id = ? ORDER BY id', [productId])) _stockBox(r),
     ],
   );
 
@@ -1200,9 +1206,34 @@ class DriftJournalRepository implements JournalRepository {
     if (remaining < 0) throw ArgumentError.value(remaining, 'remaining');
     return _guard(
       writes: JournalWrites.box,
-      () => _update('UPDATE boxes SET remaining = ?, expiry_month = ? WHERE id = ?', [remaining, expiryMonth, boxId]),
+      () => _update(
+        'UPDATE boxes SET remaining = ?, expiry_month = ?, '
+        'finished_at = CASE WHEN ? > 0 THEN NULL ELSE COALESCE(finished_at, ?) END WHERE id = ?',
+        [remaining, expiryMonth, remaining, _nowMs, boxId],
+      ),
     );
   }
+
+  /// Đổi số còn của hộp thêm [delta] (âm là trừ) và giữ lúc dùng hết: về 0 thì ghi [atMs] (đã có thì giữ), còn số dương
+  /// thì xóa.
+  Future<void> _adjustBox(Object? boxId, double delta, int atMs) async {
+    await _update('UPDATE boxes SET remaining = ROUND(remaining + ?, 6) WHERE id = ?', [delta, boxId]);
+    await _update(
+      'UPDATE boxes SET finished_at = CASE WHEN remaining > 0 THEN NULL ELSE COALESCE(finished_at, ?) END WHERE id = ?',
+      [atMs, boxId],
+    );
+  }
+
+  @override
+  Future<List<StockBox>> finishedBoxesOf(int productId) => _guard(
+    () async => [
+      for (final r in await _select(
+        'SELECT * FROM boxes WHERE product_id = ? AND remaining <= 0 ORDER BY COALESCE(finished_at, added_at) DESC, id DESC',
+        [productId],
+      ))
+        _stockBox(r),
+    ],
+  );
 
   @override
   Future<DeletedBox?> deleteBox(int boxId) => _guard(
@@ -1792,7 +1823,7 @@ class DriftJournalRepository implements JournalRepository {
               return const NeedsExpiredChoice();
             case StockPlanReady(deductions: final planned, shortfall: final short):
               for (final x in planned) {
-                await _update('UPDATE boxes SET remaining = ROUND(remaining - ?, 6) WHERE id = ?', [x.amount, x.boxId]);
+                await _adjustBox(x.boxId, -x.amount, ms);
                 deductions.add(x);
               }
               shortfall = short;
@@ -1835,10 +1866,7 @@ class DriftJournalRepository implements JournalRepository {
 
   Future<void> _deleteDoseTx(int id) async {
     for (final r in await _select('SELECT box_id, amount FROM dose_box_deductions WHERE dose_entry_id = ?', [id])) {
-      await _update('UPDATE boxes SET remaining = ROUND(remaining + ?, 6) WHERE id = ?', [
-        _d(r['amount']),
-        r['box_id'],
-      ]);
+      await _adjustBox(r['box_id'], _d(r['amount']), _nowMs);
     }
     // Dòng chất, dòng trừ kho, trạng thái lần theo lịch xóa theo khóa ngoại.
     await _update('DELETE FROM dose_entries WHERE id = ?', [id]);
@@ -1897,15 +1925,13 @@ class DriftJournalRepository implements JournalRepository {
           }
         }
 
+        final atMs = input.at.toUtc().millisecondsSinceEpoch;
         for (final r in oldDeductions) {
-          await _update('UPDATE boxes SET remaining = ROUND(remaining + ?, 6) WHERE id = ?', [
-            _d(r['amount']),
-            r['box_id'],
-          ]);
+          await _adjustBox(r['box_id'], _d(r['amount']), atMs);
         }
         await _update('DELETE FROM dose_box_deductions WHERE dose_entry_id = ?', [input.doseId]);
         for (final x in newDeductions) {
-          await _update('UPDATE boxes SET remaining = ROUND(remaining - ?, 6) WHERE id = ?', [x.amount, x.boxId]);
+          await _adjustBox(x.boxId, -x.amount, atMs);
           await _insert('INSERT INTO dose_box_deductions (dose_entry_id, box_id, amount) VALUES (?, ?, ?)', [
             input.doseId,
             x.boxId,
@@ -1951,14 +1977,11 @@ class DriftJournalRepository implements JournalRepository {
         for (final r in await _select('SELECT box_id, amount FROM dose_box_deductions WHERE dose_entry_id = ?', [
           e.id,
         ])) {
-          await _update('UPDATE boxes SET remaining = ROUND(remaining + ?, 6) WHERE id = ?', [
-            _d(r['amount']),
-            r['box_id'],
-          ]);
+          await _adjustBox(r['box_id'], _d(r['amount']), e.at.toUtc().millisecondsSinceEpoch);
         }
         await _update('DELETE FROM dose_box_deductions WHERE dose_entry_id = ?', [e.id]);
         for (final x in e.deductions) {
-          await _update('UPDATE boxes SET remaining = ROUND(remaining - ?, 6) WHERE id = ?', [x.amount, x.boxId]);
+          await _adjustBox(x.boxId, -x.amount, e.at.toUtc().millisecondsSinceEpoch);
           await _insert('INSERT INTO dose_box_deductions (dose_entry_id, box_id, amount) VALUES (?, ?, ?)', [
             e.id,
             x.boxId,

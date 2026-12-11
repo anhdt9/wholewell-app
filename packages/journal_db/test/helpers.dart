@@ -11,8 +11,11 @@ const testConsent = ConsentInput(contentVersion: 'test-1', ageYears: 35, caution
 
 const testPack = 'test-pack-1';
 
-/// Bỏ bảng hoạt động tự thêm (v9), để giả lập CSDL cũ hơn v9.
-const dropCustomActivitiesTables = ['DROP TABLE custom_activities'];
+/// Bỏ cột ngày dùng hết của hộp (v10), để giả lập CSDL cũ hơn v10.
+const dropBoxesFinishedAt = ['ALTER TABLE boxes DROP COLUMN finished_at'];
+
+/// Bỏ bảng hoạt động tự thêm (v9) và phần của v10, để giả lập CSDL cũ hơn v9.
+const dropCustomActivitiesTables = [...dropBoxesFinishedAt, 'DROP TABLE custom_activities'];
 
 /// Bỏ các bảng từ v8 trở đi (ba bảng của thời gian biểu uống nước, rồi bảng của v9), để giả lập CSDL cũ hơn v8.
 const dropWaterScheduleTables = [

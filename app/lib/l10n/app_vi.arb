@@ -3114,7 +3114,7 @@
   "@remindersIntro": {
     "description": "Nhắc giờ: giới thiệu."
   },
-  "remindersPrivacyNotes": "• Thông báo nhắc uống bổ sung hiện tên sản phẩm, cả trên màn hình khóa; không hiện tên chất hay liều lượng.\n• Thông báo sắp hết hiện tên sản phẩm và số còn lại.\n• Nhắc uống nước hiện giờ và lượng nước, cả trên màn hình khóa.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.",
+  "remindersPrivacyNotes": "• Thông báo nhắc uống bổ sung hiện tên sản phẩm, cả trên màn hình khóa; không hiện tên chất hay liều lượng.\n• Thông báo sắp hết hiện tên sản phẩm và số còn lại; thông báo tới tháng hết hạn hiện tên sản phẩm và tháng hết hạn.\n• Nhắc uống nước hiện giờ và lượng nước, cả trên màn hình khóa.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.",
   "@remindersPrivacyNotes": {
     "description": "Nhắc giờ: lưu ý quyền riêng tư."
   },
@@ -7213,5 +7213,177 @@
   "adherenceLoadFailed": "Chưa đọc được lịch uống.",
   "@adherenceLoadFailed": {
     "description": "Xem lại lịch uống (đặc tả dose-adherence): lỗi đọc."
+  },
+  "supplementsProductsHeader": "Sản phẩm",
+  "@supplementsProductsHeader": {
+    "description": "Tab Bổ sung: tiêu đề danh sách sản phẩm (dòng \"Kho\" ở trên mở màn Kho; đặc tả stock-overview-expiry)."
+  },
+  "stockOverviewLowCount": "{count} sắp hết",
+  "@stockOverviewLowCount": {
+    "description": "Tab Bổ sung, dòng \"Kho\": số sản phẩm sắp hết.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stockOverviewExpiringCount": "{count} sắp hết hạn",
+  "@stockOverviewExpiringCount": {
+    "description": "Tab Bổ sung, dòng \"Kho\": số sản phẩm có hộp hạn tháng này hoặc tháng sau.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stockGroupLow": "Sắp hết ({count})",
+  "@stockGroupLow": {
+    "description": "Màn Kho (đặc tả stock-overview-expiry): nhóm sản phẩm sắp hết.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stockGroupExpiring": "Sắp hết hạn ({count})",
+  "@stockGroupExpiring": {
+    "description": "Màn Kho (đặc tả stock-overview-expiry): nhóm hộp hạn tháng này hoặc tháng sau.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stockGroupExpired": "Đã hết hạn ({count})",
+  "@stockGroupExpired": {
+    "description": "Màn Kho (đặc tả stock-overview-expiry): nhóm hộp còn số đã qua tháng hết hạn.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stockGroupEnough": "Đủ dùng ({count})",
+  "@stockGroupEnough": {
+    "description": "Màn Kho (đặc tả stock-overview-expiry): nhóm sản phẩm còn lại.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stockLineWithForecast": "{stock} · {forecast}",
+  "@stockLineWithForecast": {
+    "description": "Màn Kho (đặc tả stock-overview-expiry): dòng hai của sản phẩm: số còn và dự kiến (chuỗi dự kiến có sẵn).",
+    "placeholders": {
+      "stock": {
+        "type": "String"
+      },
+      "forecast": {
+        "type": "String"
+      }
+    }
+  },
+  "stockNoSchedule": "chưa có lịch",
+  "@stockNoSchedule": {
+    "description": "Màn Kho (đặc tả stock-overview-expiry): sản phẩm chưa có lịch nên chưa có dự kiến."
+  },
+  "stockNoBoxes": "Chưa có hộp",
+  "@stockNoBoxes": {
+    "description": "Màn Kho (đặc tả stock-overview-expiry): sản phẩm chưa thêm hộp nào."
+  },
+  "stockExpiryGroupLine": "{count} hộp còn {amount} {unit} · hạn {month}",
+  "@stockExpiryGroupLine": {
+    "description": "Màn Kho (đặc tả stock-overview-expiry): dòng hai của nhóm hạn dùng: số hộp cùng tháng hết hạn, tổng số còn, tháng (MM/yyyy).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "stockOverviewEmpty": "Chưa có sản phẩm nào trong kho.",
+  "@stockOverviewEmpty": {
+    "description": "Màn Kho (đặc tả stock-overview-expiry): chưa có sản phẩm nào."
+  },
+  "stockOverviewLoadFailed": "Chưa đọc được kho.",
+  "@stockOverviewLoadFailed": {
+    "description": "Màn Kho (đặc tả stock-overview-expiry): đọc kho lỗi."
+  },
+  "finishedBoxesRow": "Hộp đã dùng hết ({count})",
+  "@finishedBoxesRow": {
+    "description": "Chi tiết sản phẩm, mục Kho: mở danh sách hộp đã dùng hết (đặc tả stock-overview-expiry).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finishedBoxesTitle": "Hộp đã dùng hết",
+  "@finishedBoxesTitle": {
+    "description": "Tiêu đề màn lịch sử hộp (đặc tả stock-overview-expiry)."
+  },
+  "finishedBoxAdded": "Thêm {added} · dùng hết {finished}",
+  "@finishedBoxAdded": {
+    "description": "Màn Hộp đã dùng hết: ngày thêm (dd/MM/yyyy) và ngày dùng hết (dd/MM).",
+    "placeholders": {
+      "added": {
+        "type": "String"
+      },
+      "finished": {
+        "type": "String"
+      }
+    }
+  },
+  "finishedBoxAddedUnknown": "Thêm {added} · chưa rõ ngày dùng hết",
+  "@finishedBoxAddedUnknown": {
+    "description": "Màn Hộp đã dùng hết: hộp cũ chưa có ngày dùng hết.",
+    "placeholders": {
+      "added": {
+        "type": "String"
+      }
+    }
+  },
+  "finishedBoxDays": "{days} ngày",
+  "@finishedBoxDays": {
+    "description": "Màn Hộp đã dùng hết: số ngày dùng một hộp.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "finishedBoxExpiry": "hạn {month}",
+  "@finishedBoxExpiry": {
+    "description": "Màn Hộp đã dùng hết: tháng hết hạn (MM/yyyy).",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "finishedBoxesLoadFailed": "Chưa đọc được danh sách hộp.",
+  "@finishedBoxesLoadFailed": {
+    "description": "Màn Hộp đã dùng hết: đọc lỗi."
+  },
+  "expiryNotifLine": "{name} · hạn {month}",
+  "@expiryNotifLine": {
+    "description": "Thông báo \"Có hộp tới tháng hết hạn\": một dòng mỗi hộp, tên sản phẩm và tháng hết hạn (MM/yyyy); luôn hiện tên như thông báo sắp hết (quyết định 11/12/2026).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
   }
 }

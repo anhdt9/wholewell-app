@@ -198,6 +198,9 @@ abstract interface class JournalRepository {
 
   Future<int> addBox(int productId, double remaining, {String? expiryMonth});
   Future<List<StockBox>> boxesOf(int productId);
+
+  /// Hộp đã dùng hết (số còn 0) của sản phẩm, có lúc thêm và lúc dùng hết; mới nhất trước.
+  Future<List<StockBox>> finishedBoxesOf(int productId);
   Future<void> updateBox(int boxId, {required double remaining, String? expiryMonth});
 
   /// Xóa ngay một hộp cùng các dòng trừ kho trỏ tới nó và trả bản để [restoreBox] làm lại; null khi hộp không còn.
@@ -893,7 +896,7 @@ class InMemoryJournalRepository implements JournalRepository {
       final b = _boxes[i];
       final amount = math.min(x.amount, b.remaining);
       if (amount <= 0) continue;
-      _boxes[i] = StockBox(b.id, b.productId, roundUnits(b.remaining - amount), b.expiryMonth);
+      _boxes[i] = b.withRemaining(roundUnits(b.remaining - amount), at: old.at);
       deductions.add(BoxDeduction(b.id, amount));
     }
     _doses.add(
@@ -1348,7 +1351,7 @@ class InMemoryJournalRepository implements JournalRepository {
   @override
   Future<int> addBox(int productId, double remaining, {String? expiryMonth}) async {
     final id = _nextId++;
-    _boxes.add(StockBox(id, productId, remaining, expiryMonth));
+    _boxes.add(StockBox(id, productId, remaining, expiryMonth, addedAt: clock.now()));
     _changed(JournalWrites.box);
     return id;
   }
@@ -1360,12 +1363,25 @@ class InMemoryJournalRepository implements JournalRepository {
   ];
 
   @override
+  Future<List<StockBox>> finishedBoxesOf(int productId) async {
+    final list = [
+      for (final b in _boxes)
+        if (b.productId == productId && b.remaining <= 0) b,
+    ];
+    DateTime key(StockBox b) => b.finishedAt ?? b.addedAt ?? DateTime(0);
+    return list..sort((a, b) {
+      final c = key(b).compareTo(key(a));
+      return c != 0 ? c : b.id.compareTo(a.id);
+    });
+  }
+
+  @override
   Future<void> updateBox(int boxId, {required double remaining, String? expiryMonth}) async {
     if (remaining < 0) throw ArgumentError.value(remaining, 'remaining');
     final idx = _boxes.indexWhere((b) => b.id == boxId);
     if (idx < 0) throw StateError('Không có hộp $boxId');
     final old = _boxes[idx];
-    _boxes[idx] = StockBox(old.id, old.productId, remaining, expiryMonth);
+    _boxes[idx] = old.withRemaining(remaining, at: clock.now(), expiry: expiryMonth, changeExpiry: true);
     _changed(JournalWrites.box);
   }
 
@@ -1446,7 +1462,7 @@ class InMemoryJournalRepository implements JournalRepository {
       case StockPlanNeedsChoice():
         return null;
       case StockPlanReady(:final deductions, :final shortfall):
-        final next = applyStockDeductions(_boxes, deductions);
+        final next = applyStockDeductions(_boxes, deductions, at: at);
         _boxes
           ..clear()
           ..addAll(next);
@@ -1459,7 +1475,7 @@ class InMemoryJournalRepository implements JournalRepository {
       final idx = _boxes.indexWhere((b) => b.id == d.boxId);
       if (idx >= 0) {
         final b = _boxes[idx];
-        _boxes[idx] = StockBox(b.id, b.productId, roundUnits(b.remaining + d.amount), b.expiryMonth);
+        _boxes[idx] = b.withRemaining(roundUnits(b.remaining + d.amount), at: clock.now());
       }
     }
   }
@@ -1965,7 +1981,7 @@ class InMemoryJournalRepository implements JournalRepository {
           final bi = _boxes.indexWhere((b) => b.id == d.boxId);
           if (bi >= 0) {
             final b = _boxes[bi];
-            _boxes[bi] = StockBox(b.id, b.productId, roundUnits(b.remaining - d.amount), b.expiryMonth);
+            _boxes[bi] = b.withRemaining(roundUnits(b.remaining - d.amount), at: old.at);
           }
         }
         _changed(JournalWrites.updateDose);
@@ -2046,7 +2062,7 @@ class InMemoryJournalRepository implements JournalRepository {
     final idx = _doses.indexWhere((x) => x.id == e.id);
     if (idx < 0) throw StateError('Không có lần uống ${e.id}');
     _restoreDeductions(_doses[idx].deductions);
-    final next = applyStockDeductions(_boxes, e.deductions);
+    final next = applyStockDeductions(_boxes, e.deductions, at: e.at);
     _boxes
       ..clear()
       ..addAll(next);

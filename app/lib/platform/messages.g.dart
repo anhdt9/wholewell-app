@@ -97,7 +97,7 @@ int _deepHash(Object? value) {
 }
 
 /// Thao tác từ thông báo nhắc giờ.
-enum PbNotificationActionKind { markTaken, openTodayDoses, openUlAlerts, openSupplements, openWaterSchedule }
+enum PbNotificationActionKind { markTaken, openTodayDoses, openUlAlerts, openSupplements, openWaterSchedule, openStock }
 
 /// Kết quả ghi từ nút "Đã uống" trên thông báo (đặc tả notification-log-dose).
 enum PbReminderLogResult { logged, nothingToLog, needsExpiredChoice, failed }
@@ -443,6 +443,52 @@ class PbLowStockEntry {
   }
 }
 
+/// Một hộp tới tháng hết hạn (đặc tả stock-overview-expiry): mã hộp, ngày nhắc (`YYYY-MM-DD`, ngày 1 của tháng hết
+/// hạn) và [text] là dòng "{tên} · hạn {MM/yyyy}" trên thông báo.
+class PbExpiryEntry {
+  PbExpiryEntry({required this.boxId, required this.day, this.text});
+
+  int boxId;
+
+  String day;
+
+  String? text;
+
+  List<Object?> _toList() {
+    return <Object?>[boxId, day, text];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static PbExpiryEntry decode(Object result) {
+    result as List<Object?>;
+    return PbExpiryEntry(boxId: result[0]! as int, day: result[1]! as String, text: result[2] as String?);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! PbExpiryEntry || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(boxId, other.boxId) && _deepEquals(day, other.day) && _deepEquals(text, other.text);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'PbExpiryEntry(boxId: $boxId, day: $day, text: $text)';
+  }
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -474,6 +520,9 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is PbLowStockEntry) {
       buffer.putUint8(136);
       writeValue(buffer, value.encode());
+    } else if (value is PbExpiryEntry) {
+      buffer.putUint8(137);
+      writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
     }
@@ -500,6 +549,8 @@ class _PigeonCodec extends StandardMessageCodec {
         return PbWaterSlot.decode(readValue(buffer)!);
       case 136:
         return PbLowStockEntry.decode(readValue(buffer)!);
+      case 137:
+        return PbExpiryEntry.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -628,6 +679,22 @@ class ReminderHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[enabled, entries, lowProductIds]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// Thông báo chung "Có hộp tới tháng hết hạn" (đặc tả stock-overview-expiry): [entries] là các hộp còn số có hạn dùng
+  /// từ tháng này trở đi; [dueBoxIds] là các hộp đã tới ngày nhắc (để quên hộp đã đổi hạn dùng, nhắc được lại). Chuông 9
+  /// giờ sáng, cùng kênh với "sắp hết"; mỗi hộp một lần. [enabled] false: hủy chuông và xóa danh sách.
+  Future<void> syncExpiry(bool enabled, List<PbExpiryEntry> entries, List<int> dueBoxIds) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.wholewell.ReminderHostApi.syncExpiry$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[enabled, entries, dueBoxIds]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }

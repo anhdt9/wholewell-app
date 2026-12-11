@@ -115,6 +115,7 @@ flowchart LR
 - Khi bật "Hiện tên sản phẩm trên thông báo": dòng hai là "{tên sản phẩm} · hạn {MM/yyyy}" (nhiều hộp: "{tên 1}, {tên 2} và {n} hộp khác").
 - Chạm mở màn Kho. Không có nút hành động trên thông báo.
 - Cùng kênh thông báo với nhắc sắp hết.
+- Ghi chú khi code (11/12/2026): công tắc "Hiện tên sản phẩm trên thông báo" đã bỏ (status mục 198) nên thông báo luôn có tên; nhiều hộp thì mỗi hộp một dòng "{tên} · hạn {MM/yyyy}" (kéo xuống thấy đủ), như thông báo sắp hết.
 
 ## Trạng thái
 
