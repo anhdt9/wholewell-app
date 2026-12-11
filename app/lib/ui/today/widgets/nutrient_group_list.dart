@@ -1,7 +1,7 @@
 /// Danh sách vi chất theo nhóm ở Hôm nay (đặc tả nutrient-groups): các nhóm hay dùng gập mở, chất của sản phẩm trong
-/// kho, dòng gập "Không có mức khuyến nghị ({n})" (đặc tả nutrient-groups-from-products), rồi các chất còn lại trong dòng
-/// gập mở "Các chất khác ({n})". Cả danh sách nằm trong một thẻ, không vạch chia: thanh của mỗi dòng đã ngăn các dòng
-/// (thiết kế dai-tu-giao-dien).
+/// kho, dòng gập "Không có mức khuyến nghị ({n})" (đặc tả nutrient-groups-from-products), rồi các chất còn lại. Không lọc
+/// thì chỉ bảy nhóm mặc định hiện thẳng, mọi dòng sau gom vào dòng gập "Các chất khác ({n})". Cả danh sách nằm trong một
+/// thẻ, không vạch chia: thanh của mỗi dòng đã ngăn các dòng (thiết kế dai-tu-giao-dien).
 library;
 
 import 'package:health_engine/health_engine.dart';
@@ -179,8 +179,16 @@ class NutrientGroupList extends StatelessWidget {
       onTap: () => onOpenNutrient(e.nutrientId),
     );
 
-    final rows = <Widget>[];
+    // Không lọc: chỉ bảy nhóm mặc định hiện thẳng; chất của kho, "Không có mức khuyến nghị" và chất còn lại gom vào
+    // "Các chất khác" cho màn đỡ dài (chủ dự án yêu cầu 11/12/2026). Đang lọc thì hiện thẳng mọi dòng khớp.
+    final fold = filter == NutrientListFilter.all;
+    final pinned = <Widget>[];
+    final rest = <Widget>[];
+    var restCount = 0;
     for (final g in view.groups) {
+      final isPinned = !fold || _pinnedGroupIds.contains(g.def.id);
+      final rows = isPinned ? pinned : rest;
+      if (!isPinned) restCount++;
       switch (g) {
         case SingleNutrientGroupView(:final entry):
           final id = entry.nutrientId;
@@ -223,8 +231,10 @@ class NutrientGroupList extends StatelessWidget {
       }
     }
 
+    final rows = fold ? rest : pinned;
     final noTarget = view.noTarget;
     if (noTarget.isNotEmpty) {
+      restCount += noTarget.length;
       final open = openGroups.contains(noTargetGroupId);
       final items = [for (final l in noTarget) _NoTargetItem.of(context, l, pack)];
       rows.add(
@@ -242,34 +252,34 @@ class NutrientGroupList extends StatelessWidget {
       }
     }
 
-    final others = view.others;
-    if (others.isNotEmpty) {
-      if (filter == NutrientListFilter.all) {
-        // Gập, mở như "Thành phần mỗi khẩu phần" ở Chi tiết sản phẩm: chạm cả dòng (chủ dự án yêu cầu 07/12/2026).
-        rows.add(
-          ExpandRow(
-            title: l10n.todayOthersTitle(others.length),
-            initiallyExpanded: othersOpen,
-            onExpansionChanged: onOthersExpansionChanged,
-            children: [for (final e in others) row(e)],
-          ),
-        );
-      } else {
-        rows.addAll([for (final e in others) row(e)]);
-      }
+    restCount += view.others.length;
+    rows.addAll([for (final e in view.others) row(e)]);
+    if (rest.isNotEmpty) {
+      // Gập, mở như "Thành phần mỗi khẩu phần" ở Chi tiết sản phẩm: chạm cả dòng (chủ dự án yêu cầu 07/12/2026).
+      pinned.add(
+        ExpandRow(
+          title: l10n.todayOthersTitle(restCount),
+          initiallyExpanded: othersOpen,
+          onExpansionChanged: onOthersExpansionChanged,
+          children: rest,
+        ),
+      );
     }
     return Gutter(
       child: GroupCard(
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: pinned),
           ),
         ],
       ),
     );
   }
 }
+
+/// Nhóm hiện thẳng khi không lọc: bảy nhóm mặc định.
+final _pinnedGroupIds = {for (final g in defaultNutrientGroups) g.id};
 
 /// Dòng của nhóm nhiều chất: tên nhóm, tóm tắt "Đủ a/n · Thiếu b · Vượt c" (kèm EPA + DHA với Omega-3), dải ô theo
 /// từng chất, mũi tên mở, đóng.
