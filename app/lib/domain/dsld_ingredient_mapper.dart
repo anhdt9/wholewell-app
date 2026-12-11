@@ -76,6 +76,7 @@ class DsldIngredientMapper {
       if (differing.contains(_ingredientKey(f))) mapped.groupsDiffer = true;
       lines.add(mapped);
     }
+    _foldFolicAcidIntoFolate(lines);
 
     return DsldMappedProduct(
       displayName: displayName,
@@ -84,6 +85,35 @@ class DsldIngredientMapper {
       suggestedUnitsPerServing: servingInfo.$2,
       ingredients: lines,
     );
+  }
+
+  /// DSLD ghi tổng folate theo µg DFE rồi một dòng con axit folic (µg) là phần của tổng đó, vd. nhãn 77038 "Folate
+  /// 1360 mcg DFE" và "Folic Acid 800 mcg" (rà soát an toàn dinh dưỡng 11/12/2026, mục 1). Giữ hai dòng thì folate bị
+  /// tính hai lần (2.720 µg DFE, 1.600 µg axit folic). Như bộ đọc nhãn ảnh: bỏ dòng axit folic khi tổng DFE đủ chứa nó
+  /// (1 µg axit folic = 1,7 µg DFE, chừa 5% cho làm tròn) và ghi lượng axit folic vào dòng folate.
+  static void _foldFolicAcidIntoFolate(List<EditableIngredient> lines) {
+    final folate = lines
+        .where(
+          (l) =>
+              l.nutrientId == 'folate' &&
+              l.labelUnit == LabelUnit.ugDfe &&
+              l.form == NutrientForm.unknown &&
+              (l.labelAmount ?? 0) > 0,
+        )
+        .firstOrNull;
+    if (folate == null) return;
+    final dfe = folate.labelAmount!;
+    for (final l in [...lines]) {
+      if (l.nutrientId != 'folicAcid') continue;
+      final ug = switch (l.labelUnit) {
+        LabelUnit.ug => l.labelAmount,
+        LabelUnit.mg => l.labelAmount == null ? null : l.labelAmount! * 1000,
+        _ => null,
+      };
+      if (ug == null || ug * 1.7 > dfe * 1.05) continue;
+      lines.remove(l);
+      if ((folate.folicAcidUg ?? 0) < ug) folate.folicAcidUg = ug;
+    }
   }
 
   static String _ingredientKey(DsldFact f) => '${f.ingredient.trim().toLowerCase()}|${f.unit.trim().toLowerCase()}';

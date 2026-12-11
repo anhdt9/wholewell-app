@@ -839,6 +839,17 @@
    }
   },
   {
+   "name": "row3b_folate_mass_unknown",
+   "extended": false,
+   "input": {
+    "nutrientId": "folate",
+    "source": "supplement",
+    "form": "unknown",
+    "amount": 400,
+    "unit": "ug"
+   }
+  },
+  {
    "name": "row3_dfe_unknown",
    "extended": false,
    "input": {
@@ -11966,6 +11977,15 @@
     },
     "ulAmounts": null,
     "uncertain": false,
+    "amountsNotComputed": null
+   },
+   "row3b_folate_mass_unknown": {
+    "amounts": {
+     "folate": 400,
+     "folicAcid": 400
+    },
+    "ulAmounts": null,
+    "uncertain": true,
     "amountsNotComputed": null
    },
    "row3_dfe_unknown": {

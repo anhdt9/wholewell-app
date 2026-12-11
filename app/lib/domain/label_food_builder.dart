@@ -162,7 +162,9 @@ class LabelFoodBuilder {
         return IntakeSource.fortified;
       }
       if (m.folateMode == LabelFolateMode.folateWithFolicAcid) {
-        return IntakeSource.food;
+        // Bỏ trống ô axit folic: chưa biết phần axit folic nên tính giới hạn theo cách thận trọng nhất (rà soát dinh dưỡng
+        // thể thao 11/12/2026, mục 3); số 0 người dùng gõ vẫn nghĩa là không có axit folic.
+        return m.secondaryFolicAcidUg == null ? IntakeSource.fortified : IntakeSource.food;
       }
     }
     return IntakeSource.food;

@@ -173,7 +173,7 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
               form: row.form,
               folateMode: row.folateMode,
               secondaryFolicAcidUg: row.folateMode == LabelFolateMode.folateWithFolicAcid
-                  ? (_parseOpt(row.secondaryFolicAcid) ?? 0)
+                  ? _parseOpt(row.secondaryFolicAcid)
                   : null,
             ),
       ],

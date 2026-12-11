@@ -1,0 +1,174 @@
+// Rà soát an toàn dinh dưỡng và rà soát dinh dưỡng thể thao ngày 11/12/2026: các lỗi sửa không đổi giao diện. Đọc bản
+// ghi thật trong thư viện DSLD đóng gói, không dựng dữ liệu tay.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:dsld_library/dsld_library.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/models.dart';
+import 'package:sqlite3/sqlite3.dart';
+import 'package:wholewell/domain/dsld_ingredient_mapper.dart';
+import 'package:wholewell/domain/label_food_builder.dart';
+import 'package:wholewell/domain/supplement_ingredient_helper.dart';
+import 'package:wholewell/domain/supplement_label_parser.dart';
+
+import 'helpers/pump_app.dart';
+
+void main() {
+  late SqliteDsldLibraryRepository lib;
+  late Database raw;
+  late Directory dir;
+
+  setUpAll(() async {
+    final manifest = jsonDecode(File('assets/dsld_library_manifest.json').readAsStringSync()) as Map<String, Object?>;
+    dir = Directory.systemTemp.createTempSync('ww_dsld_folate_');
+    final path = '${dir.path}/dsld.db';
+    final out = File(path).openWrite();
+    await File('assets/dsld_library.db.gz').openRead().transform(gzip.decoder).pipe(out);
+    lib = await SqliteDsldLibraryRepository.openVerifiedPath(
+      path: path,
+      expectedSha256: manifest['dbSha256']! as String,
+    );
+    raw = sqlite3.open(path, mode: OpenMode.readOnly);
+  });
+
+  tearDownAll(() {
+    raw.close();
+    lib.close();
+    dir.deleteSync(recursive: true);
+  });
+
+  group('folate DSLD: dòng axit folic là phần của tổng DFE (rà soát an toàn, mục 1)', () {
+    test(
+      'nhãn 77038: một dòng folate 1.360 µg DFE kèm 800 µg axit folic; giới hạn tính 800, không phải 1.600',
+      () async {
+        final m = DsldIngredientMapper.mapProduct((await lib.getDetail(77038))!, testPack);
+        expect(m.ingredients.where((i) => i.nutrientId == 'folicAcid'), isEmpty);
+        final folate = m.ingredients.singleWhere((i) => i.nutrientId == 'folate');
+        expect((folate.labelAmount, folate.labelUnit, folate.folicAcidUg), (1360.0, LabelUnit.ugDfe, 800.0));
+
+        final line = SupplementIngredientHelper.convertLine(
+          testPack,
+          nutrientId: folate.nutrientId,
+          form: folate.form,
+          amount: folate.labelAmount!,
+          unit: folate.labelUnit!,
+          isCompound: folate.isCompound,
+          folicAcidUg: folate.folicAcidUg,
+        );
+        expect(line.amounts['folate'], 1360);
+        expect(line.amounts['folicAcid'], 800);
+      },
+    );
+
+    test('mọi nhãn có tổng folate DFE đủ chứa dòng axit folic: không còn dòng axit folic riêng', () async {
+      final ids = [
+        for (final r in raw.select('''
+          SELECT DISTINCT a.dsld_id FROM facts a JOIN facts b ON a.dsld_id = b.dsld_id
+          WHERE a.ingredient = 'Folate' AND lower(a.unit) = 'mcg dfe'
+            AND b.ingredient = 'Folic Acid' AND lower(b.unit) = 'mcg'
+            AND CAST(b.amount AS REAL) > 0 AND CAST(b.amount AS REAL) * 1.7 <= CAST(a.amount AS REAL) * 1.05
+          LIMIT 200'''))
+          r['dsld_id'] as int,
+      ];
+      expect(ids, isNotEmpty);
+      for (final id in ids) {
+        final m = DsldIngredientMapper.mapProduct((await lib.getDetail(id))!, testPack);
+        final folate = m.ingredients.where((i) => i.nutrientId == 'folate' && i.labelUnit == LabelUnit.ugDfe);
+        if (folate.length != 1 || folate.single.form != NutrientForm.unknown) continue;
+        expect(m.ingredients.where((i) => i.nutrientId == 'folicAcid'), isEmpty, reason: 'DSLD $id');
+        expect(folate.single.folicAcidUg, isNotNull, reason: 'DSLD $id');
+      }
+    });
+  });
+  group('folate ghi theo khối lượng (rà soát dinh dưỡng thể thao, mục 1)', () {
+    ConvertedIntakeLine parsed(String label) {
+      final p = SupplementLabelParser.parseLines([label]).single;
+      return UnitConverter(testPack).convertIntakeLine(
+        IntakeLineInput(
+          nutrientId: p.nutrientId,
+          source: IntakeSource.supplement,
+          form: p.form,
+          amount: p.amount!,
+          unit: p.unit!,
+        ),
+      );
+    }
+
+    test('"Folate (as folic acid) 400 mcg" là axit folic: 680 DFE, 400 µg vào giới hạn', () {
+      final p = SupplementLabelParser.parseLines(['Folate (as folic acid) 400 mcg']).single;
+      expect(p.nutrientId, 'folate');
+      expect(p.form, NutrientForm.folicAcid);
+      final c = parsed('Folate (as folic acid) 400 mcg');
+      expect(c.amounts['folate'], closeTo(680, 1e-9));
+      expect(c.amounts['folicAcid'], closeTo(400, 1e-9));
+      expect(c.uncertain, isFalse);
+    });
+
+    test('"Folate 400 mcg" chưa rõ dạng: 400 µg vào giới hạn (thận trọng), đánh dấu chưa chắc', () {
+      final c = parsed('Folate 400 mcg');
+      expect(c.amounts['folate'], closeTo(400, 1e-9));
+      expect(c.amounts['folicAcid'], closeTo(400, 1e-9));
+      expect(c.uncertain, isTrue);
+    });
+
+    test('"Folate 400 mcg DFE (as methylfolate)" không vào giới hạn axit folic', () {
+      final c = UnitConverter(testPack).convertIntakeLine(
+        const IntakeLineInput(
+          nutrientId: 'folate',
+          source: IntakeSource.supplement,
+          form: NutrientForm.naturalFolate,
+          amount: 400,
+          unit: LabelUnit.ugDfe,
+        ),
+      );
+      expect(c.amounts['folicAcid'], isNull);
+    });
+  });
+
+  group('món theo nhãn, folate có axit folic (rà soát dinh dưỡng thể thao, mục 3)', () {
+    List<IntakeLine> build(double? folicUg) => LabelFoodBuilder.build(
+      LabelFoodDraft(
+        name: 'Ngũ cốc',
+        meal: Meal.breakfast,
+        at: DateTime(2026, 12, 11, 8),
+        labelBasisQty: 100,
+        labelBasisUnit: 'g',
+        usedQty: 100,
+        micros: [
+          LabelMicroEntry(
+            nutrientId: 'folate',
+            labelAmount: 680,
+            unit: LabelUnit.ugDfe,
+            folateMode: LabelFolateMode.folateWithFolicAcid,
+            secondaryFolicAcidUg: folicUg,
+          ),
+        ],
+      ),
+      pack: testPack,
+    ).entryInput.lines;
+
+    double sum(List<IntakeLine> lines, String id, IntakeSource src) =>
+        lines.where((l) => l.source == src).fold(0, (a, l) => a + (l.amounts[id] ?? 0));
+
+    test('bỏ trống ô axit folic: tính thận trọng, cả 680 DFE coi như 400 µg axit folic', () {
+      final lines = build(null);
+      expect(sum(lines, 'folate', IntakeSource.fortified), closeTo(680, 1e-9));
+      expect(sum(lines, 'folicAcid', IntakeSource.fortified), closeTo(400, 1e-9));
+      expect(lines.single.uncertain, isTrue);
+    });
+
+    test('gõ 0 µg axit folic: toàn bộ là folate tự nhiên, không vào giới hạn', () {
+      final lines = build(0);
+      expect(sum(lines, 'folicAcid', IntakeSource.fortified), 0);
+      expect(sum(lines, 'folate', IntakeSource.food), closeTo(680, 1e-9));
+    });
+
+    test('gõ 200 µg axit folic: 200 vào giới hạn, phần còn lại là folate tự nhiên', () {
+      final lines = build(200);
+      expect(sum(lines, 'folicAcid', IntakeSource.fortified), closeTo(200, 1e-9));
+      expect(sum(lines, 'folate', IntakeSource.food), closeTo(340, 1e-9));
+    });
+  });
+}
