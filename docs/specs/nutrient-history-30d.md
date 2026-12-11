@@ -1,7 +1,7 @@
 # Đặc tả: Lịch sử 30 ngày của từng chất
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
-Thiết kế UX: [docs/design/nutrient-history-30d.md](../design/nutrient-history-30d.md) (chưa viết)
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
+Thiết kế UX: [docs/design/nutrient-history-30d.md](../design/nutrient-history-30d.md)
 Thứ tự MVP: việc thêm, chủ dự án yêu cầu 11/12/2026 (mở rộng tính năng có sẵn, hướng 1/7, "làm 30 ngày thôi, không làm 90 ngày"); mục 207 trong [docs/status.md](../status.md).
 
 ## Mục tiêu
@@ -78,6 +78,8 @@ Chi tiết chất hiện chỉ có "Hôm nay" và "7 ngày". Người dùng mu�
 
 ## Câu hỏi còn mở
 
-1. **Ngày nào vào biểu đồ:** đề xuất 30 ngày kết thúc ở ngày đang xem (giống 7 ngày), không phải "tháng này".
-2. **Hồ sơ đổi trong 30 ngày:** đề xuất dùng mục tiêu và giới hạn của hồ sơ hiện tại cho cả 30 ngày, như 7 ngày hiện nay, không lưu lịch sử hồ sơ.
-3. **Có thêm lối vào từ Hôm nay không:** đề xuất không; chỉ ở Chi tiết chất (nút chọn ba phần). Hôm nay vẫn hai phần "Hôm nay | 7 ngày".
+Không còn. Chủ dự án duyệt 11/12/2026, chốt theo đề xuất:
+
+1. **Cửa sổ:** 30 ngày kết thúc ở ngày đang xem (giống 7 ngày), không phải "tháng này".
+2. **Hồ sơ đổi trong 30 ngày:** dùng mục tiêu và giới hạn của hồ sơ hiện tại cho cả 30 ngày, như 7 ngày hiện nay; không lưu lịch sử hồ sơ.
+3. **Lối vào:** chỉ ở Chi tiết chất (nút chọn ba phần). Hôm nay vẫn hai phần "Hôm nay | 7 ngày".

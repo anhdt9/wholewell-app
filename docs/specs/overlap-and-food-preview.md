@@ -1,7 +1,7 @@
 # Đặc tả: Chất trùng giữa các sản phẩm, báo trước khi ghi món
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
-Thiết kế UX: [docs/design/overlap-and-food-preview.md](../design/overlap-and-food-preview.md) (chưa viết)
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
+Thiết kế UX: [docs/design/overlap-and-food-preview.md](../design/overlap-and-food-preview.md)
 Thứ tự MVP: việc thêm, chủ dự án yêu cầu 11/12/2026 (mở rộng tính năng có sẵn, hướng 2/7); mục 207 trong [docs/status.md](../status.md).
 
 ## Mục tiêu
@@ -46,7 +46,7 @@ Hai chỗ người dùng dễ vượt giới hạn an toàn mà chưa thấy rõ
   3. **Ghi món:** khi món và khẩu phần làm tổng ngày vượt giới hạn, thẻ "Sau món này sẽ vượt giới hạn an toàn:" hiện trên nút lưu, cùng thành phần `NoticeCard` và cách viết số như màn ghi lần uống. Không chặn lưu.
   4. Phản hồi sau khi ghi món (đã có) giữ nguyên.
 - **Lỗi và biên:**
-  - **Sản phẩm không có lịch:** không tính vào "trùng" (đề xuất ở câu hỏi 1).
+  - **Sản phẩm không có lịch:** không tính vào "trùng" (câu hỏi 1, đã chốt).
   - **Sản phẩm đã lưu trữ, lịch tạm dừng, thời gian biểu tắt:** không tính.
   - **Thành phần tên tự do** (không khớp chất trong gói): không xét trùng.
   - **Dạng chưa rõ:** phần tính giới hạn theo cách thận trọng nhất, như hiện nay.
@@ -73,5 +73,7 @@ Hai chỗ người dùng dễ vượt giới hạn an toàn mà chưa thấy rõ
 
 ## Câu hỏi còn mở
 
-1. **"Trùng" xét sản phẩm nào:** đề xuất chỉ sản phẩm đang có lịch chạy. Phương án khác: mọi sản phẩm chưa lưu trữ (nhiều dòng hơn, nhưng gồm cả sản phẩm không uống).
-2. **Chất nào hiện:** đề xuất mọi chất trùng, chất có giới hạn đứng trước. Phương án khác: chỉ chất có giới hạn an toàn (ít dòng hơn).
+Không còn. Chủ dự án duyệt 11/12/2026, chốt theo đề xuất:
+
+1. **"Trùng" xét sản phẩm nào:** chỉ sản phẩm đang có lịch chạy.
+2. **Chất nào hiện:** mọi chất trùng; chất có giới hạn an toàn đứng trước.
