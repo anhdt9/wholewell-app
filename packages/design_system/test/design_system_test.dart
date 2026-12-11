@@ -880,9 +880,20 @@ void main() {
       expect(tester.getRect(find.byIcon(AppIcons.chevronDown)).center.dx, chevron.center.dx);
       expect(tester.getRect(find.text('Thành phần')).left, tester.getRect(find.text('Sửa')).left);
       expect(find.text('Kẽm'), findsNothing);
+      Color? headerFill() => ListTileTheme.of(
+        tester.element(find.descendant(of: find.byType(ExpandRow), matching: find.byType(ListTile)).first),
+      ).tileColor;
+      final selected = tester.element(find.byType(ExpandRow)).dsColors.selected;
+      expect(headerFill(), isNot(selected), reason: 'đóng: không tô nền');
       await tester.tap(find.text('Thành phần'));
       await tester.pumpAndSettle();
       expect(find.byIcon(AppIcons.chevronUp), findsOneWidget);
+      expect(headerFill(), selected, reason: 'mở: dòng tên có nền chọn nhạt');
+      expect(
+        ListTileTheme.of(tester.element(find.text('Kẽm'))).tileColor,
+        const Color(0x00000000),
+        reason: 'dòng con không tô',
+      );
       expect(tester.getRect(find.text('Kẽm')).left, tester.getRect(find.text('Sửa')).left);
       await tester.tap(find.text('Thành phần'));
       await tester.pumpAndSettle();

@@ -356,7 +356,8 @@ class ListSubRow extends StatelessWidget {
 }
 
 /// Dòng gập mở (thiết kế dai-tu-giao-dien, mục Nhóm, dòng; thay `ExpansionTile` đặt trong màn): tên như [ListRow], mũi
-/// tên lên xuống ở đuôi; [children] là dòng con ([ListSubRow]) hay đoạn chữ, không có vạch chia.
+/// tên lên xuống ở đuôi; [children] là dòng con ([ListSubRow]) hay đoạn chữ, không có vạch chia. Đang mở thì dòng tên có
+/// nền chọn nhạt, để cuộn ngược lên vẫn nhận ra chỗ chạm để gập (chủ dự án yêu cầu 11/12/2026).
 class ExpandRow extends StatefulWidget {
   const ExpandRow({
     super.key,
@@ -392,31 +393,42 @@ class _ExpandRowState extends State<ExpandRow> {
   Widget build(BuildContext context) {
     final leading = widget.leading;
     final horizontal = GroupCard.contains(context) ? AppSpacing.md : AppSpacing.lg;
-    return ExpansionTile(
-      tilePadding: EdgeInsetsDirectional.symmetric(horizontal: horizontal),
-      minTileHeight: leading == null ? null : AppSize.iconBadge + 2 * ListRow.verticalPadding,
-      visualDensity: const VisualDensity(vertical: VisualDensity.minimumDensity),
-      leading: leading == null
-          ? null
-          : SizedBox(
-              width: AppSize.iconBadge,
-              child: Center(child: leading),
-            ),
-      title: Text(widget.title, style: tabularNumberStyle(null)),
-      // Cùng mũi tên với tiêu đề nhóm gập mở (`SectionHeader`).
-      trailing: Chevron.expand(expanded: _expanded),
-      // Không kẻ đường trên, dưới khi mở: vạch chia do thẻ nhóm kẻ giữa các dòng.
-      shape: const Border(),
-      collapsedShape: const Border(),
-      expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-      initiallyExpanded: widget.initiallyExpanded,
-      onExpansionChanged: (expanded) {
-        setState(() => _expanded = expanded);
-        widget.onExpansionChanged?.call(expanded);
-      },
-      children: widget.children,
+    // Nền của dòng tên đi qua theme của `ListTile` bên trong `ExpansionTile`; dòng con đặt lại nền trong suốt.
+    return ListTileTheme.merge(
+      tileColor: _expanded ? context.dsColors.selected : null,
+      child: _tile(leading, horizontal),
     );
   }
+
+  Widget _tile(Widget? leading, double horizontal) => ExpansionTile(
+    tilePadding: EdgeInsetsDirectional.symmetric(horizontal: horizontal),
+    minTileHeight: leading == null ? null : AppSize.iconBadge + 2 * ListRow.verticalPadding,
+    visualDensity: const VisualDensity(vertical: VisualDensity.minimumDensity),
+    leading: leading == null
+        ? null
+        : SizedBox(
+            width: AppSize.iconBadge,
+            child: Center(child: leading),
+          ),
+    title: Text(widget.title, style: tabularNumberStyle(null)),
+    // Cùng mũi tên với tiêu đề nhóm gập mở (`SectionHeader`).
+    trailing: Chevron.expand(expanded: _expanded),
+    // Không kẻ đường trên, dưới khi mở: vạch chia do thẻ nhóm kẻ giữa các dòng.
+    shape: const Border(),
+    collapsedShape: const Border(),
+    expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+    initiallyExpanded: widget.initiallyExpanded,
+    onExpansionChanged: (expanded) {
+      setState(() => _expanded = expanded);
+      widget.onExpansionChanged?.call(expanded);
+    },
+    children: [
+      ListTileTheme.merge(
+        tileColor: const Color(0x00000000),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: widget.children),
+      ),
+    ],
+  );
 }
 
 /// Công tắc đúng cỡ hình 52 × 32: `Switch` của Flutter rộng 60, thừa 4 trong suốt mỗi bên, nên để nguyên thì không thẳng
