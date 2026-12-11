@@ -1,7 +1,7 @@
 # Đặc tả: Vận động theo tuần
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
-Thiết kế UX: [docs/design/activity-weekly.md](../design/activity-weekly.md) (chưa viết)
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
+Thiết kế UX: [docs/design/activity-weekly.md](../design/activity-weekly.md)
 Thứ tự MVP: việc thêm, chủ dự án yêu cầu 11/12/2026 (mở rộng tính năng có sẵn, hướng 6/7); mục 207 trong [docs/status.md](../status.md).
 
 ## Mục tiêu
@@ -22,7 +22,7 @@ Engine đã tính phút vận động vừa, mạnh, phút tương đương vừ
 - **Không gợi ý giáo án**, không đề xuất bài tập, không nhắc "hãy tập thêm".
 - **Không có chuẩn mới**, không có mục tiêu bước chân, không lấy dữ liệu từ thiết bị đeo hay Health Connect.
 - **Vận động nhẹ** không tính vào phút (như hiện nay).
-- **Chế độ thận trọng:** hiện như người dùng thường kèm dòng nhắc chung (đề xuất câu hỏi 3).
+- **Chế độ thận trọng:** hiện như người dùng thường kèm dòng nhắc chung (câu hỏi 3, đã chốt).
 - **Tuổi 18:** dùng chuẩn người lớn như hiện nay (gói dữ liệu quyết định).
 
 ## Nguồn
@@ -55,7 +55,7 @@ Engine đã tính phút vận động vừa, mạnh, phút tương đương vừ
 - [ ] Tuần có 60 phút vừa và 30 phút mạnh: phút tương đương 120, khớp `activitySummary`.
 - [ ] Hai buổi tăng cơ cùng một ngày: "Tập tăng cơ 1 / 2 ngày".
 - [ ] Buổi tập nhẹ không làm tăng phút.
-- [ ] Đầu tuần (theo câu hỏi 1) thẻ về 0; tuần trước xuất hiện ở màn Vận động.
+- [ ] Sáng thứ hai thẻ về 0; tuần trước xuất hiện ở màn Vận động.
 - [ ] Màn Vận động hiện đúng 5 tuần (tuần này và 4 tuần trước); số của từng tuần khớp `activitySummary` với buổi tập của tuần đó.
 - [ ] Tắt công tắc "Vận động tuần này": thẻ không hiện, không đọc buổi tập cho thẻ.
 - [ ] Số 150, 300, 75, 150, 2 đọc từ gói dữ liệu, không viết cứng trong app (test đổi gói giả thì chữ đổi theo).
@@ -71,6 +71,8 @@ Engine đã tính phút vận động vừa, mạnh, phút tương đương vừ
 
 ## Câu hỏi còn mở
 
-1. **Tuần tính thế nào:** đề xuất tuần lịch thứ hai tới chủ nhật (dễ hiểu, khớp "mỗi tuần" của chuẩn). Phương án khác: 7 ngày gần nhất (đang dùng cho gợi ý mức vận động).
-2. **Thẻ ở Hôm nay mặc định bật hay tắt:** đề xuất tắt cho người đã cài (không đổi Hôm nay đang gọn), bật cho người cài mới.
-3. **Chế độ thận trọng:** đề xuất hiện như thường kèm dòng nhắc chung, vì chuẩn vận động không thuộc phần bị ẩn (ODA) của chế độ thận trọng.
+Không còn. Chủ dự án duyệt 11/12/2026, chốt theo đề xuất:
+
+1. **Tuần:** tuần lịch thứ hai tới chủ nhật.
+2. **Thẻ ở Hôm nay:** mặc định tắt cho người đã cài, bật cho người cài mới.
+3. **Chế độ thận trọng:** hiện như thường kèm dòng nhắc chung.

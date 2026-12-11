@@ -1,16 +1,16 @@
 # Đặc tả: Xuất báo cáo theo khoảng ngày
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
-Thiết kế UX: [docs/design/report-export.md](../design/report-export.md) (chưa viết)
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
+Thiết kế UX: [docs/design/report-export.md](../design/report-export.md)
 Thứ tự MVP: việc thêm, chủ dự án yêu cầu 11/12/2026 (mở rộng tính năng có sẵn, hướng 7/7); mục 207 trong [docs/status.md](../status.md).
 
 ## Mục tiêu
 
-App đã có "Xuất dữ liệu" ra tệp `.json` (toàn bộ nhật ký, cho máy đọc). Người dùng chưa có tệp **người đọc được** để tự xem trên máy tính hay tự mang theo khi đi khám. Đặc tả này thêm **"Xuất báo cáo"**: chọn khoảng ngày (tối đa 30 ngày), app tạo tệp **CSV** (mở được bằng Excel, Google Sheets) và, nếu chủ dự án chọn, tệp **PDF** gồm bảng tổng hợp; người dùng tự chọn nơi lưu.
+App đã có "Xuất dữ liệu" ra tệp `.json` (toàn bộ nhật ký, cho máy đọc). Người dùng chưa có tệp **người đọc được** để tự xem trên máy tính hay tự mang theo khi đi khám. Đặc tả này thêm **"Xuất báo cáo"**: chọn khoảng ngày (tối đa 30 ngày), app tạo tệp **CSV** (mở được bằng Excel, Google Sheets); người dùng tự chọn nơi lưu.
 
 ## Người dùng và tình huống
 
-- **Trước buổi khám:** người dùng xuất 30 ngày, mở PDF trên điện thoại hoặc in ra để tự đưa bác sĩ xem mình đã uống những gì.
+- **Trước buổi khám:** người dùng xuất 30 ngày, mở bằng bảng tính hoặc in ra để tự đưa bác sĩ xem mình đã uống những gì.
 - **Người thích tự phân tích:** xuất CSV 30 ngày, mở bằng bảng tính.
 
 ## Ràng buộc
@@ -22,7 +22,7 @@ App đã có "Xuất dữ liệu" ra tệp `.json` (toàn bộ nhật ký, cho m
 - **Chế độ thận trọng:** báo cáo có dòng nhắc chung như trong app; mục tiêu ghi "mức tham chiếu".
 - **Tên tệp không chứa dữ liệu sức khỏe:** `wholewell-bao-cao-{từ ngày}-{tới ngày}.csv`.
 - **Chính sách quyền riêng tư** trong app (`privacy_policy_text.dart`, mục 4) thêm dòng về xuất báo cáo; đổi phiên bản nội dung nếu quy trình đồng ý yêu cầu (kiểm ở bước code).
-- **Thư viện PDF (nếu làm PDF):** gói Dart thuần, giấy phép cho phép dùng trong app có quảng cáo (ví dụ `pdf`, Apache 2.0), không gọi mạng; nhúng font tiếng Việt có giấy phép OFL. Cần chủ dự án duyệt thêm phụ thuộc (câu hỏi 1).
+- **Không thêm phụ thuộc mới:** CSV viết bằng code của app.
 
 ## Nguồn
 
@@ -32,20 +32,19 @@ App đã có "Xuất dữ liệu" ra tệp `.json` (toàn bộ nhật ký, cho m
 
 - **Dữ liệu:** không đổi lược đồ.
 - **Interface:**
-  - **`ReportBuilder`** (mới, `app/lib/domain/`, hàm thuần, không I/O): nhận hồ sơ, gói, dữ liệu nhật ký của khoảng ngày; trả các dòng báo cáo; `CsvWriter` ghi ra chuỗi (UTF-8 có BOM để Excel đọc đúng tiếng Việt; dấu phẩy thập phân hay dấu chấm theo câu hỏi 2).
+  - **`ReportBuilder`** (mới, `app/lib/domain/`, hàm thuần, không I/O): nhận hồ sơ, gói, dữ liệu nhật ký của khoảng ngày; trả các dòng báo cáo; `CsvWriter` ghi ra chuỗi (UTF-8 có BOM để Excel đọc đúng tiếng Việt; dấu chấm thập phân, dấu phẩy ngăn cột).
   - **`ReportExportViewModel`**, màn `ReportExportScreen` ở `ui/me/` (Tôi → Quyền riêng tư, cạnh "Xuất dữ liệu", hoặc mục riêng theo thiết kế).
   - Ghi tệp bằng `BackupFileService.saveStream` có sẵn (ghi tệp tạm trong thư mục riêng của app, chép ra nơi người dùng chọn, xóa tệp tạm trong `finally`).
 - **Nội dung CSV** (một tệp, nhiều phần, mỗi phần có dòng tiêu đề):
   1. **Thông tin:** khoảng ngày, ngày xuất, phiên bản gói dữ liệu, nhóm tham chiếu (tuổi, giới), chế độ thận trọng có hay không. Không có tên người dùng (app không lưu tên).
   2. **Vi chất theo ngày:** ngày, chất, tổng mọi nguồn, từ thực phẩm, từ bổ sung, mục tiêu, % mục tiêu, phần tính giới hạn, giới hạn, vượt (có/không).
   3. **Trung bình:** mỗi chất, trung bình các ngày có ghi, số ngày có ghi, số ngày vượt giới hạn.
-  4. **Năng lượng và đạm, béo, bột đường theo ngày** (theo tùy chọn "Hiện số calo": tắt thì không xuất số calo, câu hỏi 3).
+  4. **Năng lượng và đạm, béo, bột đường theo ngày** (theo tùy chọn "Hiện số calo": tắt thì không xuất số calo).
   5. **Lần uống bổ sung:** ngày giờ, sản phẩm, số khẩu phần, theo lịch hay ngoài lịch.
   6. **Món đã ghi:** ngày giờ, bữa, tên món, khẩu phần, ước tính hay không.
   7. **Nước:** ngày, tổng ml. **Buổi tập:** ngày, hoạt động, phút, mức gắng sức.
-- **Nội dung PDF** (nếu làm): trang đầu là phần 1 và 3 (bảng trung bình, số ngày vượt), sau đó danh sách sản phẩm bổ sung đã uống kèm thành phần; không có biểu đồ trong lần này.
 - **Luồng xử lý:**
-  1. Người dùng chọn khoảng ngày (mặc định 7 ngày tới hôm nay, tối đa 30 ngày) và định dạng.
+  1. Người dùng chọn khoảng ngày (mặc định 7 ngày tới hôm nay, tối đa 30 ngày).
   2. Cảnh báo tệp không mã hóa; người dùng bấm "Tôi hiểu, xuất".
   3. Bộ chọn tệp của hệ thống; người dùng chọn nơi lưu.
   4. Báo "Đã lưu báo cáo" hoặc lỗi.
@@ -75,13 +74,15 @@ App đã có "Xuất dữ liệu" ra tệp `.json` (toàn bộ nhật ký, cho m
 ## Ngoài phạm vi
 
 - Gửi tệp qua email, ứng dụng nhắn tin, bảng chia sẻ của hệ thống (chỉ "lưu tệp").
-- Biểu đồ trong PDF; mẫu báo cáo theo yêu cầu của cơ sở y tế.
+- Tệp PDF (chủ dự án chốt chỉ làm CSV); mẫu báo cáo theo yêu cầu của cơ sở y tế.
 - Khoảng hơn 30 ngày.
 - Mã hóa tệp báo cáo bằng mật khẩu.
 
 ## Câu hỏi còn mở
 
-1. **Định dạng:** đề xuất làm **CSV trước** (không thêm phụ thuộc), PDF ở PR sau nếu anh muốn; PDF cần thêm gói `pdf` (Apache 2.0) và font tiếng Việt OFL, APK lớn thêm khoảng 0,5–1 MB (đo khi làm).
-2. **Dấu thập phân trong CSV:** đề xuất dấu chấm và dấu phẩy ngăn cột (chuẩn chung, Google Sheets đọc đúng); Excel cài tiếng Việt có thể đọc lệch, nên màn xuất ghi một dòng hướng dẫn. Phương án khác: dấu chấm phẩy ngăn cột và dấu phẩy thập phân (hợp Excel tiếng Việt, khó cho công cụ khác).
-3. **Số calo khi tắt "Hiện số calo":** đề xuất không xuất, cho khớp tùy chọn người dùng đã chọn.
-4. **Có cho lưu thẳng vào bảng chia sẻ của hệ thống không:** đề xuất không trong lần này (giảm nguy cơ gửi nhầm dữ liệu sức khỏe).
+Không còn. Chủ dự án duyệt 11/12/2026, chốt theo đề xuất:
+
+1. **Định dạng:** chỉ CSV; không làm PDF (chủ dự án chốt "chỉ làm CSV").
+2. **Dấu thập phân:** dấu chấm thập phân, dấu phẩy ngăn cột; màn xuất có một dòng hướng dẫn cho Excel tiếng Việt.
+3. **Số calo khi tắt "Hiện số calo":** không xuất.
+4. **Bảng chia sẻ của hệ thống:** không có trong lần này; chỉ lưu tệp.

@@ -1,7 +1,7 @@
 # Đặc tả: Món nhà nấu ghép từ nguyên liệu
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
-Thiết kế UX: [docs/design/home-recipes.md](../design/home-recipes.md) (chưa viết)
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
+Thiết kế UX: [docs/design/home-recipes.md](../design/home-recipes.md)
 Thứ tự MVP: việc thêm, chủ dự án yêu cầu 11/12/2026 (mở rộng tính năng có sẵn, hướng 5/7); mục 207 trong [docs/status.md](../status.md).
 
 ## Mục tiêu
@@ -39,11 +39,11 @@ Thư viện món có thực phẩm USDA (đã có tên tiếng Việt) và 34 c�
   - **`HomeRecipeRepository`** (mới) + bản giả ở `app/testing/fakes/`.
   - **Ghi món:** món ghép hiện trong tìm kiếm của màn Ghi món (nhóm "Món nhà nấu" đứng đầu khi khớp), khẩu phần chọn theo "phần" hoặc "gam" (gam tính trên tổng gam nguyên liệu sống).
 - **Luồng xử lý:**
-  1. **Tạo:** Ghi món → "Tạo món nhà nấu" (hoặc Tôi → Món của tôi). Nhập tên, thêm nguyên liệu bằng ô tìm thư viện, nhập gam (hoặc chọn khẩu phần của nguyên liệu, đổi ra gam), nhập "chia mấy phần".
+  1. **Tạo:** Ghi món → "Tạo món nhà nấu". Nhập tên, thêm nguyên liệu bằng ô tìm thư viện, nhập gam (hoặc chọn khẩu phần của nguyên liệu, đổi ra gam), nhập "chia mấy phần".
   2. Màn tạo hiện trước số chính của **một phần** (năng lượng, đạm, béo, bột đường) để người dùng kiểm.
   3. **Lưu:** món vào danh sách "Món nhà nấu".
   4. **Ghi:** chọn món, chọn số phần hoặc gam, bữa, giờ; thẻ báo trước vượt giới hạn theo đặc tả [overlap-and-food-preview.md](overlap-and-food-preview.md); lưu như món thường.
-  5. **Sửa:** đổi nguyên liệu, gam, số phần; lần ghi cũ giữ số cũ. **Lưu trữ:** món ẩn khỏi tìm kiếm, lần ghi cũ giữ nguyên.
+  5. **Sửa** (menu ⋮ của dòng món ở Ghi món): đổi nguyên liệu, gam, số phần; lần ghi cũ giữ số cũ. **Bỏ lưu** (như món tự nhập): món ẩn khỏi tìm kiếm, lần ghi cũ giữ nguyên.
   6. **Ghi lại bữa** và **ghi nhiều món một bữa** (đã có) dùng được món nhà nấu như món thường.
 - **Lỗi và biên:**
   - **Nguyên liệu không còn trong thư viện** (bản cập nhật bỏ mã USDA): món hiện "Có nguyên liệu không còn trong thư viện: {tên}", không cho ghi cho tới khi sửa.
@@ -69,12 +69,14 @@ Thư viện món có thực phẩm USDA (đã có tên tiếng Việt) và 34 c�
 ## Ngoài phạm vi
 
 - Hệ số hao hụt khi nấu, cân món sau khi nấu.
-- Dùng món tự nhập theo nhãn làm nguyên liệu (xem câu hỏi 2).
+- Dùng món tự nhập theo nhãn làm nguyên liệu (câu hỏi 2, đã chốt).
 - Chia sẻ, nhập công thức từ bên ngoài; ảnh món.
 - Thêm tên tiếng Việt cho thực phẩm USDA (thư viện đã có `name_vi`, `aliases_vi`); bổ sung bí danh là việc riêng của thư viện món.
 
 ## Câu hỏi còn mở
 
-1. **Ghi theo gam tính trên gì:** đề xuất tổng gam nguyên liệu sống (không biết món nặng bao nhiêu sau khi nấu). Phương án khác: cho nhập tổng gam sau khi nấu (tùy chọn) để ghi theo gam món chín.
-2. **Nguyên liệu là món tự nhập theo nhãn:** đề xuất chưa cho lần này (đơn vị nhãn có thể là ml hay "khẩu phần", không đổi ra gam chắc chắn được).
-3. **Tên gọi trong app:** đề xuất "Món nhà nấu".
+Không còn. Chủ dự án duyệt 11/12/2026, chốt theo đề xuất:
+
+1. **Ghi theo gam:** tính trên tổng gam nguyên liệu sống.
+2. **Nguyên liệu là món tự nhập theo nhãn:** chưa cho lần này.
+3. **Tên gọi trong app:** "Món nhà nấu".

@@ -1,7 +1,7 @@
 # Đặc tả: Màn Kho, nhắc hạn dùng, lịch sử hộp
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
-Thiết kế UX: [docs/design/stock-overview-expiry.md](../design/stock-overview-expiry.md) (chưa viết)
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
+Thiết kế UX: [docs/design/stock-overview-expiry.md](../design/stock-overview-expiry.md)
 Thứ tự MVP: việc thêm, chủ dự án yêu cầu 11/12/2026 (mở rộng tính năng có sẵn, hướng 4/7); mục 207 trong [docs/status.md](../status.md).
 
 ## Mục tiêu
@@ -78,5 +78,7 @@ Kho hiện nằm rải ở từng sản phẩm: số còn lại, hộp, nhãn "S
 
 ## Câu hỏi còn mở
 
-1. **Ngày nhắc hạn dùng:** đề xuất 9:00 ngày 1 của tháng hết hạn. Phương án khác: ngày 1 của tháng trước tháng hết hạn (sớm hơn một tháng).
-2. **Lối vào màn Kho:** đề xuất ở tab Bổ sung và từ thông báo; có thêm ở Hôm nay không (đề xuất không, Hôm nay đã gọn theo đặc tả today-compact).
+Không còn. Chủ dự án duyệt 11/12/2026, chốt theo đề xuất:
+
+1. **Ngày nhắc hạn dùng:** 9:00 ngày 1 của tháng hết hạn.
+2. **Lối vào màn Kho:** tab Bổ sung và từ thông báo; không thêm ở Hôm nay.
