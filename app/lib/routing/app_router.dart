@@ -8,6 +8,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../data/repositories/activity_repository.dart';
 import '../data/repositories/backup_repository.dart';
 import '../data/repositories/dsld_repository.dart';
 import '../data/repositories/food_repository.dart';
@@ -479,6 +480,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                 key: ValueKey(editing?.id),
                 create: (context) => WorkoutLogViewModel(
                   journalDay: context.read<JournalDayRepository>(),
+                  activities: context.read<ActivityRepository>(),
                   viewedDay: context.read<ViewedDayRepository>(),
                   settings: context.read<SettingsRepository>(),
                   pack: context.read<ReferencePack>(),

@@ -3541,6 +3541,174 @@ abstract class AppLocalizations {
   /// **'Hoạt động khác'**
   String get workoutOthers;
 
+  /// Danh sách hoạt động: nhóm hoạt động người dùng tự thêm (đặc tả custom-activity).
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoạt động của bạn'**
+  String get workoutMine;
+
+  /// Dòng cuối nhóm hoạt động của bạn: mở biểu mẫu thêm hoạt động.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm hoạt động'**
+  String get workoutAddActivity;
+
+  /// Dòng phụ của dòng Thêm hoạt động.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoạt động chưa có trong danh sách'**
+  String get workoutAddActivityHint;
+
+  /// Màn tìm hoạt động, không có kết quả: nút thêm hoạt động mang chữ đang gõ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm “{name}”'**
+  String workoutAddNamed(String name);
+
+  /// Nhãn trợ năng của nút ⋮ trên dòng hoạt động tự thêm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Việc khác với {name}'**
+  String workoutActivityMenu(String name);
+
+  /// Dòng phụ của hoạt động tự thêm không có số calo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có số calo'**
+  String get workoutNoKcal;
+
+  /// Thêm buổi tập: hoạt động tự thêm đang chọn và calo theo số người dùng nhập.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name}: {kcal} kcal (số bạn nhập)'**
+  String workoutSummaryCustom(String name, int kcal);
+
+  /// Thêm buổi tập: hoạt động tự thêm đang chọn, không có số calo.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name}: chưa có số calo'**
+  String workoutSummaryCustomNoKcal(String name);
+
+  /// Sửa buổi tập: calo của hoạt động tự thêm.
+  ///
+  /// In vi, this message translates to:
+  /// **'{kcal} kcal (số bạn nhập)'**
+  String workoutEnergyCustom(int kcal);
+
+  /// Tiêu đề biểu mẫu thêm hoạt động tự thêm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm hoạt động'**
+  String get customActivityAddTitle;
+
+  /// Tiêu đề biểu mẫu sửa hoạt động tự thêm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa hoạt động'**
+  String get customActivityEditTitle;
+
+  /// Biểu mẫu hoạt động: nhãn ô tên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên hoạt động'**
+  String get customActivityName;
+
+  /// Biểu mẫu hoạt động: lỗi tên trống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tên hoạt động'**
+  String get customActivityNameRequired;
+
+  /// Biểu mẫu hoạt động: lỗi tên trùng hoạt động của thư viện hay hoạt động tự thêm khác.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã có hoạt động tên này'**
+  String get customActivityNameTaken;
+
+  /// Biểu mẫu hoạt động: tiêu đề nhóm chọn mức gắng sức.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mức gắng sức'**
+  String get customActivityIntensity;
+
+  /// Mức gắng sức nhẹ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhẹ'**
+  String get customActivityLight;
+
+  /// Dòng phụ của mức nhẹ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không tính vào phút vận động'**
+  String get customActivityLightHint;
+
+  /// Mức gắng sức vừa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vừa'**
+  String get customActivityModerate;
+
+  /// Dòng phụ của mức vừa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tính vào phút vận động vừa'**
+  String get customActivityModerateHint;
+
+  /// Mức gắng sức mạnh.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mạnh'**
+  String get customActivityVigorous;
+
+  /// Dòng phụ của mức mạnh.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi phút tính bằng 2 phút vận động vừa'**
+  String get customActivityVigorousHint;
+
+  /// Biểu mẫu hoạt động: nhãn ô calo của 1 giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Calo của 1 giờ'**
+  String get customActivityKcal;
+
+  /// Hậu tố ô calo của 1 giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'kcal'**
+  String get customActivityKcalSuffix;
+
+  /// Gợi ý dưới ô calo của 1 giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không bắt buộc. Số bạn tự nhập, app không kiểm; để trống thì buổi tập không có số calo.'**
+  String get customActivityKcalHelper;
+
+  /// Biểu mẫu hoạt động: lỗi số calo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập số lớn hơn 0, tối đa 2.000'**
+  String get customActivityKcalInvalid;
+
+  /// Biểu mẫu hoạt động: công tắc tập tăng cơ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tập tăng cơ'**
+  String get customActivityStrength;
+
+  /// Dòng phụ công tắc tập tăng cơ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày có buổi tập này được đếm vào số ngày tập tăng cơ'**
+  String get customActivityStrengthHint;
+
+  /// Biểu mẫu sửa hoạt động: nút xóa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa hoạt động'**
+  String get customActivityDelete;
+
   /// Buổi tập: giờ bắt đầu.
   ///
   /// In vi, this message translates to:
@@ -5232,6 +5400,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Có món chưa nhập đủ đạm, béo, carb.'**
   String get reasonIncompleteMacroData;
+
+  /// Lý do chưa tính: hoạt động tự thêm để trống số calo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoạt động tự thêm chưa có số calo.'**
+  String get reasonCustomActivityNoKcal;
 
   /// Đơn vị đếm: viên nén.
   ///

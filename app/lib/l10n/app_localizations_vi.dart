@@ -1960,6 +1960,101 @@ class AppLocalizationsVi extends AppLocalizations {
   String get workoutOthers => 'Hoạt động khác';
 
   @override
+  String get workoutMine => 'Hoạt động của bạn';
+
+  @override
+  String get workoutAddActivity => 'Thêm hoạt động';
+
+  @override
+  String get workoutAddActivityHint => 'Hoạt động chưa có trong danh sách';
+
+  @override
+  String workoutAddNamed(String name) {
+    return 'Thêm “$name”';
+  }
+
+  @override
+  String workoutActivityMenu(String name) {
+    return 'Việc khác với $name';
+  }
+
+  @override
+  String get workoutNoKcal => 'Chưa có số calo';
+
+  @override
+  String workoutSummaryCustom(String name, int kcal) {
+    return '$name: $kcal kcal (số bạn nhập)';
+  }
+
+  @override
+  String workoutSummaryCustomNoKcal(String name) {
+    return '$name: chưa có số calo';
+  }
+
+  @override
+  String workoutEnergyCustom(int kcal) {
+    return '$kcal kcal (số bạn nhập)';
+  }
+
+  @override
+  String get customActivityAddTitle => 'Thêm hoạt động';
+
+  @override
+  String get customActivityEditTitle => 'Sửa hoạt động';
+
+  @override
+  String get customActivityName => 'Tên hoạt động';
+
+  @override
+  String get customActivityNameRequired => 'Nhập tên hoạt động';
+
+  @override
+  String get customActivityNameTaken => 'Đã có hoạt động tên này';
+
+  @override
+  String get customActivityIntensity => 'Mức gắng sức';
+
+  @override
+  String get customActivityLight => 'Nhẹ';
+
+  @override
+  String get customActivityLightHint => 'Không tính vào phút vận động';
+
+  @override
+  String get customActivityModerate => 'Vừa';
+
+  @override
+  String get customActivityModerateHint => 'Tính vào phút vận động vừa';
+
+  @override
+  String get customActivityVigorous => 'Mạnh';
+
+  @override
+  String get customActivityVigorousHint => 'Mỗi phút tính bằng 2 phút vận động vừa';
+
+  @override
+  String get customActivityKcal => 'Calo của 1 giờ';
+
+  @override
+  String get customActivityKcalSuffix => 'kcal';
+
+  @override
+  String get customActivityKcalHelper =>
+      'Không bắt buộc. Số bạn tự nhập, app không kiểm; để trống thì buổi tập không có số calo.';
+
+  @override
+  String get customActivityKcalInvalid => 'Nhập số lớn hơn 0, tối đa 2.000';
+
+  @override
+  String get customActivityStrength => 'Tập tăng cơ';
+
+  @override
+  String get customActivityStrengthHint => 'Ngày có buổi tập này được đếm vào số ngày tập tăng cơ';
+
+  @override
+  String get customActivityDelete => 'Xóa hoạt động';
+
+  @override
   String get workoutTime => 'Giờ';
 
   @override
@@ -2989,6 +3084,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get reasonIncompleteMacroData => 'Có món chưa nhập đủ đạm, béo, carb.';
+
+  @override
+  String get reasonCustomActivityNoKcal => 'Hoạt động tự thêm chưa có số calo.';
 
   @override
   String get countUnitTablet => 'viên';

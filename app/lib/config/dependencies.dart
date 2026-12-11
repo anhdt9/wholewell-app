@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:provider/provider.dart';
 
+import '../data/repositories/activity_repository.dart';
 import '../data/repositories/backup_repository.dart';
 import '../data/repositories/dsld_repository.dart';
 import '../data/repositories/food_repository.dart';
@@ -50,6 +51,7 @@ class AppDependencies extends StatelessWidget {
       ListenableProvider<ViewedDayRepository>.value(value: app.viewedDay),
       Provider<JournalDayRepository>.value(value: app.journalDayRepository),
       Provider<ScheduleRepository>.value(value: app.scheduleRepository),
+      Provider<ActivityRepository>.value(value: app.activityRepository),
       Provider<WaterScheduleRepository>.value(value: app.waterScheduleRepository),
       Provider<SupplementRepository>.value(value: app.supplementRepository),
       Provider<SettingsRepository>.value(value: app.settingsRepository),

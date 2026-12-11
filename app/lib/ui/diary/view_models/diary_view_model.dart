@@ -22,6 +22,7 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../data/repositories/viewed_day_repository.dart';
+import '../../../domain/activity_choice.dart';
 import '../../food/view_models/edit_food_view_model.dart';
 
 /// Một mục trong danh sách theo giờ của Nhật ký.
@@ -245,14 +246,12 @@ class DiaryViewModel extends ChangeNotifier {
   EditFoodViewModel createEditFood(FoodEntry entry) =>
       EditFoodViewModel(food: _food, settings: _settingsRepo, journalDay: _journalDay, entry: entry);
 
-  /// Tên hoạt động theo gói (chưa có thì mã hoạt động).
-  String activityName(String code) => pack.activities[code]?.nameVi ?? code;
+  /// Tên hoạt động theo gói, hay tên hoạt động tự thêm [customName] (kể cả đã xóa); không có thì mã hoạt động.
+  String activityName(String code, {String? customName}) => pack.activities[code]?.nameVi ?? customName ?? code;
 
-  /// Calo tiêu hao của buổi tập; null khi chưa có hồ sơ cơ thể.
-  double? kcalFor(WorkoutEntry w) {
-    final p = _settings?.value.profile;
-    return p == null ? null : workoutKcal(pack, p, w);
-  }
+  /// Calo tiêu hao của buổi tập: hoạt động tự thêm theo số người dùng nhập; của thư viện theo hồ sơ. Null khi chưa có
+  /// hồ sơ, hoạt động tự thêm không có số calo, hay mã lạ.
+  double? kcalFor(WorkoutEntry w) => workoutKcalOrNull(pack, _settings?.value.profile, w);
 
   /// Xóa ngay (đặc tả ui-dong-bo: xóa ngay, có Hoàn tác): mục ẩn tức thì; kết quả là mục để Hoàn tác (null khi mục
   /// không còn). Xóa hỏng thì mục hiện lại.

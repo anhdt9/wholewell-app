@@ -17,6 +17,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../data/repositories/activity_repository.dart';
 import '../data/repositories/backup_repository.dart';
 import '../data/repositories/dsld_repository.dart';
 import '../data/repositories/food_repository.dart';
@@ -225,6 +226,7 @@ class AppBootstrap implements SessionLifecycle {
   final InMemoryViewedDayRepository viewedDay = InMemoryViewedDayRepository();
   late final JournalDayRepository journalDayRepository = CachedJournalDayRepository(journalDb);
   late final ScheduleRepository scheduleRepository = CachedScheduleRepository(journalDb);
+  late final ActivityRepository activityRepository = CachedActivityRepository(journalDb);
   late final WaterScheduleRepository waterScheduleRepository = CachedWaterScheduleRepository(journalDb);
   late final SupplementRepository supplementRepository = CachedSupplementRepository(journalDb);
   late final SettingsRepository settingsRepository = CachedSettingsRepository(journalDb);
@@ -403,6 +405,7 @@ class AppBootstrap implements SessionLifecycle {
     viewedDay.dispose();
     unawaited(journalDayRepository.dispose());
     unawaited(scheduleRepository.dispose());
+    unawaited(activityRepository.dispose());
     unawaited(waterScheduleRepository.dispose());
     unawaited(supplementRepository.dispose());
     unawaited(settingsRepository.dispose());

@@ -27,6 +27,7 @@ import 'package:wholewell/ui/schedule/view_models/edit_schedule_view_model.dart'
 import '../testing/fakes/fake_food_repository.dart';
 import '../testing/fakes/fake_journal_day_repository.dart';
 import '../testing/fakes/fake_schedule_repositories.dart';
+import '../testing/fakes/fake_activity_repository.dart';
 import '../testing/fakes/fake_settings_repository.dart';
 import 'helpers/pump_app.dart';
 
@@ -158,6 +159,7 @@ void main() {
     addTearDown(tester.view.reset);
     final vm = WorkoutLogViewModel(
       journalDay: FakeJournalDayRepository(),
+      activities: FakeActivityRepository(),
       viewedDay: InMemoryViewedDayRepository(initialDay: DateTime(2026, 12, 9, 9)),
       settings: FakeSettingsRepository(const SettingsData(profile: _profile)),
       pack: testPack,

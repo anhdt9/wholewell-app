@@ -21,6 +21,7 @@ import 'package:wholewell/ui/me/widgets/profile_screen.dart';
 
 import '../testing/fakes/fake_journal_day_repository.dart';
 import '../testing/fakes/fake_onboarding_repository.dart';
+import '../testing/fakes/fake_activity_repository.dart';
 import '../testing/fakes/fake_settings_repository.dart';
 import 'helpers/pump_app.dart';
 
@@ -85,6 +86,7 @@ WorkoutLogViewModel _workoutVm(
 }) {
   final vm = WorkoutLogViewModel(
     journalDay: repo,
+    activities: FakeActivityRepository(),
     viewedDay: InMemoryViewedDayRepository(initialDay: day ?? _now),
     settings: FakeSettingsRepository(settings),
     pack: testPack,
@@ -248,11 +250,15 @@ void main() {
       expect(tester.getTopLeft(_radio(recent.last)).dy, lessThan(tester.getTopLeft(find.text('Hoạt động khác')).dy));
     });
 
-    testWidgets('Thêm: chưa ghi buổi nào thì không có nhóm; danh sách gần đây không đổi khi đang xem', (tester) async {
+    testWidgets('Thêm: chưa ghi buổi nào thì không có nhóm Gần đây; danh sách gần đây không đổi khi đang xem', (
+      tester,
+    ) async {
       final repo = FakeJournalDayRepository();
       await pumpScreen(tester, WorkoutLogScreen(viewModel: _workoutVm(repo)));
       expect(find.text('Gần đây'), findsNothing);
-      expect(find.text('Hoạt động khác'), findsNothing);
+      // Nhóm "Hoạt động của bạn" luôn hiện (thiết kế custom-activity), nên còn tiêu đề "Hoạt động khác".
+      expect(find.text('Hoạt động của bạn'), findsOneWidget);
+      expect(find.text('Hoạt động khác'), findsOneWidget);
       repo.setRecentActivities([_acts[5].code]);
       await tester.pumpAndSettle();
       expect(find.text('Gần đây'), findsNothing);

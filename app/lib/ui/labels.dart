@@ -68,6 +68,7 @@ extension SharedLabels on AppLocalizations {
     NotComputedReason.missingCompoundRatio => reasonMissingCompoundRatio,
     NotComputedReason.missingNutrientInPack => reasonMissingNutrientInPack,
     NotComputedReason.incompleteMacroData => reasonIncompleteMacroData,
+    NotComputedReason.customActivityNoKcal => reasonCustomActivityNoKcal,
   };
 
   String countUnit(CountUnit u) => switch (u) {

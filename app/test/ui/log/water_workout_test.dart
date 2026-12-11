@@ -15,6 +15,7 @@ import 'package:wholewell/ui/log/widgets/water_log_screen.dart';
 import 'package:wholewell/ui/log/widgets/workout_log_screen.dart';
 
 import '../../../testing/fakes/fake_journal_day_repository.dart';
+import '../../../testing/fakes/fake_activity_repository.dart';
 import '../../../testing/fakes/fake_settings_repository.dart';
 import '../../helpers/pump_app.dart';
 
@@ -33,6 +34,7 @@ WaterLogViewModel _water(FakeJournalDayRepository repo, {DateTime? day, WaterRec
 WorkoutLogViewModel _workout(FakeJournalDayRepository repo, {WorkoutRecord? editing, SettingsData? settings}) {
   final vm = WorkoutLogViewModel(
     journalDay: repo,
+    activities: FakeActivityRepository(),
     viewedDay: InMemoryViewedDayRepository(initialDay: DateTime(2026, 11, 28)),
     settings: FakeSettingsRepository(settings ?? SettingsData.empty),
     pack: testPack,
@@ -83,7 +85,7 @@ void main() {
       final noProfile = _workout(repo);
       final walk = noProfile.activities('').first;
       expect(noProfile.kcal(walk, 30), isNull);
-      expect(noProfile.activities(walk.nameVi.toUpperCase()), contains(walk));
+      expect([for (final a in noProfile.activities(walk.name.toUpperCase())) a.code], contains(walk.code));
 
       const profile = Profile(
         ageYears: 30,
