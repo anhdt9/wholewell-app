@@ -379,10 +379,13 @@ class DailyBarChart extends StatelessWidget {
     this.selectedIndex,
     this.onSelected,
     this.axisLabels = const {},
-    this.height = 160,
+    this.height = defaultHeight,
     this.singleSeries = false,
     this.semanticsSummary,
   });
+
+  /// Chiều cao mặc định của vùng vẽ.
+  static const double defaultHeight = 160;
 
   final List<DailyBar> bars;
   final double? targetValue;

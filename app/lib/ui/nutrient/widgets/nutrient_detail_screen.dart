@@ -377,7 +377,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
       return const [
         Gutter(
           top: AppSpacing.md,
-          child: SizedBox(height: 160, child: DelayedProgress()),
+          child: SizedBox(height: DailyBarChart.defaultHeight, child: DelayedProgress()),
         ),
       ];
     }
@@ -517,7 +517,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                       Flexible(
                         child: Text(
                           l10n.nutrientHistoryOverDays(overDays.length),
-                          style: t.bodyMedium?.copyWith(color: ds.danger.text, fontWeight: FontWeight.w600),
+                          style: t.labelMedium?.copyWith(color: ds.danger.text),
                         ),
                       ),
                     ],
