@@ -320,6 +320,13 @@ class TodayViewModel extends ChangeNotifier {
   }
 
   DayJournalData get _data => _journal?.value ?? DayJournalData.empty;
+
+  /// Buổi tập của ngày đang xem là hoạt động tự thêm để trống calo: không cộng vào tiêu hao (đặc tả custom-activity).
+  int get workoutsMissingKcal =>
+      _data.workouts.where((w) => w.workout.custom != null && w.workout.custom!.kcalPerHour == null).length;
+
+  /// Ngày đang xem có buổi tập đã có số calo.
+  bool get hasWorkoutWithKcal => _data.workouts.length > workoutsMissingKcal;
   SettingsData get _s => _settings.value;
   List<Schedule> get _daySchedules => _schedules?.value.schedules ?? const [];
 

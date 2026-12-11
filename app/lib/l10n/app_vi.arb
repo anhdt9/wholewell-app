@@ -4052,6 +4052,15 @@
   "@todayWorkoutBurn": {
     "description": "Hôm nay: năng lượng tiêu hao khi tập."
   },
+  "todayWorkoutMissingKcal": "Chưa gồm {count} buổi tập chưa có số calo.",
+  "@todayWorkoutMissingKcal": {
+    "description": "Hôm nay, dưới vòng năng lượng: có buổi tập là hoạt động tự thêm để trống calo, cộng với buổi đã có số.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "todayMissingEnergy": "Chưa gồm năng lượng của {count} món chưa nhập.",
   "@todayMissingEnergy": {
     "description": "Hôm nay, dưới vòng năng lượng: có món nhập theo nhãn chưa nhập năng lượng.",

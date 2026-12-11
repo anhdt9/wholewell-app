@@ -186,6 +186,8 @@ class _TodayScreenState extends State<TodayScreen> {
       hasFood,
       isToday,
       _vm.macroTableExpanded,
+      _vm.workoutsMissingKcal,
+      _vm.hasWorkoutWithKcal,
       AppLocalizations.of(context),
     );
     if (key == _energyKey && _energy != null) return _energy!;
@@ -200,6 +202,8 @@ class _TodayScreenState extends State<TodayScreen> {
         isToday: isToday,
         macroTableExpanded: _vm.macroTableExpanded,
         onToggleMacroTable: _vm.toggleMacroTable,
+        workoutsMissingKcal: _vm.workoutsMissingKcal,
+        hasWorkoutWithKcal: _vm.hasWorkoutWithKcal,
         // Chất xơ ngay dưới carb trong thẻ (chủ dự án chọn 07/12/2026; trước đây là dòng riêng dưới vitamin và
         // khoáng chất, đặc tả fiber).
         fiber: r.nutrients.where((n) => n.nutrientId == 'fiber' && n.target != null).firstOrNull,

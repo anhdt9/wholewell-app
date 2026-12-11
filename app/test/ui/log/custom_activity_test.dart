@@ -327,4 +327,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('Hôm nay chỉ có buổi tập chưa có số calo: "Chưa có số calo", không phải 0 kcal; thêm buổi có số thì ghi '
+      'chú còn buổi chưa tính (rà soát an toàn dinh dưỡng 11/12/2026, mục 8)', (tester) async {
+    final state = await _ready();
+    final none = await state.journal.addCustomActivity(
+      const CustomActivityInput(name: 'Leo núi', intensity: WorkoutIntensity.moderate),
+    );
+    await state.addWorkout(WorkoutEntry(activityCode: customActivityCode(none), minutes: 60));
+    await pumpWholeWellApp(tester, state);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Tiêu hao khi tập'), 300, scrollable: find.byType(Scrollable).first);
+    final burn = find.ancestor(of: find.text('Tiêu hao khi tập'), matching: find.byType(Row));
+    expect(
+      find.descendant(of: burn.first, matching: find.text('Chưa có số calo', skipOffstage: false)),
+      findsOneWidget,
+    );
+    expect(find.text('0 kcal', skipOffstage: false), findsNothing);
+
+    final known = await state.journal.addCustomActivity(
+      const CustomActivityInput(name: 'Pickleball', kcalPerHour: 400, intensity: WorkoutIntensity.moderate),
+    );
+    await state.addWorkout(WorkoutEntry(activityCode: customActivityCode(known), minutes: 90));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: burn.first, matching: find.text('600 kcal', skipOffstage: false)), findsOneWidget);
+    expect(find.text('Chưa gồm 1 buổi tập chưa có số calo.', skipOffstage: false), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

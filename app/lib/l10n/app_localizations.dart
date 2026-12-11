@@ -4729,6 +4729,12 @@ abstract class AppLocalizations {
   /// **'Tiêu hao khi tập'**
   String get todayWorkoutBurn;
 
+  /// Hôm nay, dưới vòng năng lượng: có buổi tập là hoạt động tự thêm để trống calo, cộng với buổi đã có số.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa gồm {count} buổi tập chưa có số calo.'**
+  String todayWorkoutMissingKcal(int count);
+
   /// Hôm nay, dưới vòng năng lượng: có món nhập theo nhãn chưa nhập năng lượng.
   ///
   /// In vi, this message translates to:

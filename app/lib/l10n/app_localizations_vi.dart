@@ -2687,6 +2687,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get todayWorkoutBurn => 'Tiêu hao khi tập';
 
   @override
+  String todayWorkoutMissingKcal(int count) {
+    return 'Chưa gồm $count buổi tập chưa có số calo.';
+  }
+
+  @override
   String todayMissingEnergy(int count) {
     return 'Chưa gồm năng lượng của $count món chưa nhập.';
   }
