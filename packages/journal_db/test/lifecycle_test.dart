@@ -238,7 +238,7 @@ void main() {
 
     final migrated = await reopened(o);
     final v = await migrated.db.customSelect('SELECT schema_version FROM meta').getSingle();
-    expect(v.data['schema_version'], 9);
+    expect(v.data['schema_version'], currentSchemaVersion);
     expect(await migrated.customActivities(), isEmpty);
     expect((await migrated.workoutsOn(dayKey(testNow()))).single.workout.activityCode, '12050');
     final id = await migrated.addCustomActivity(

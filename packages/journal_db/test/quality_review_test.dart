@@ -28,7 +28,7 @@ void main() {
     await repo.close();
     final db = _raw(DbFiles(dir), keys);
     addTearDown(db.close);
-    expect(currentSchemaVersion, 9);
+    expect(currentSchemaVersion, 10);
     expect(_indexNames(db), containsAll(_indexes));
     final plan = db
         .select('EXPLAIN QUERY PLAN SELECT * FROM food_entries ORDER BY at DESC, id DESC LIMIT 20')

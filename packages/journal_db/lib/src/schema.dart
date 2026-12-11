@@ -10,7 +10,7 @@ import 'package:sqlite3/sqlite3.dart' show Database;
 import 'models.dart' show defaultScheduleSetName;
 
 /// Phiên bản lược đồ bản app này biết.
-const currentSchemaVersion = 9;
+const currentSchemaVersion = 10;
 
 /// Các bước di chuyển lược đồ mặc định (từ phiên bản n lên n + 1).
 final Map<int, void Function(Database db)> defaultDbMigrations = {
@@ -54,7 +54,23 @@ final Map<int, void Function(Database db)> defaultDbMigrations = {
       db.execute(sql);
     }
   },
+  9: (db) {
+    for (final sql in boxesFinishedAtSchema) {
+      db.execute(sql);
+    }
+  },
 };
+
+/// Lúc hộp dùng hết (v10; đặc tả stock-overview-expiry): mili giây UTC lúc số còn lại về 0, `NULL` khi hộp còn số dương
+/// hay không rõ. Hộp cũ đang về 0 lấy lúc ghi của lần uống cuối có trừ vào hộp; không có thì để `NULL`.
+const boxesFinishedAtSchema = <String>[
+  'ALTER TABLE boxes ADD COLUMN finished_at INTEGER',
+  '''
+UPDATE boxes SET finished_at = (
+  SELECT MAX(e.at) FROM dose_box_deductions d JOIN dose_entries e ON e.id = d.dose_entry_id WHERE d.box_id = boxes.id
+)
+WHERE remaining <= 0''',
+];
 
 /// Hoạt động tự thêm (v9; đặc tả custom-activity), chỉ thêm bảng. Buổi tập dùng hoạt động này lưu
 /// `workout_entries.activity_code = 'custom:<id>'`. Xóa là ẩn (`archived`), không xóa dòng: buổi tập cũ vẫn có tên và số.
@@ -189,6 +205,7 @@ CREATE TABLE settings (
   ...scheduleSetsSchema,
   ...waterScheduleSchema,
   ...customActivitiesSchema,
+  ...boxesFinishedAtSchema,
 ];
 
 /// Các câu tạo lược đồ v1, chạy trong một giao dịch.

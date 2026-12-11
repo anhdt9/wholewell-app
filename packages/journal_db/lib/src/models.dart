@@ -392,6 +392,9 @@ class ProductSummary {
   /// Dự kiến theo lịch; null khi sản phẩm không có lịch (hoặc không còn gì để dự kiến).
   final StockForecast? forecast;
 
+  /// Các hộp của sản phẩm (cả hộp đã dùng hết), theo thứ tự thêm.
+  final List<StockBox> boxes;
+
   const ProductSummary({
     required this.product,
     required this.validRemaining,
@@ -400,6 +403,7 @@ class ProductSummary {
     required this.estimatedDaysLeft,
     required this.isLowStock,
     this.forecast,
+    this.boxes = const [],
   });
 }
 
@@ -521,6 +525,7 @@ ProductSummary summarizeProduct({
     estimatedDaysLeft: daysLeft,
     isLowStock: low,
     forecast: forecast,
+    boxes: List.unmodifiable(boxes),
   );
 }
 
@@ -529,7 +534,25 @@ class StockBox {
   final int productId;
   final double remaining;
   final String? expiryMonth;
-  const StockBox(this.id, this.productId, this.remaining, this.expiryMonth);
+
+  /// Lúc thêm hộp (giờ máy); null khi nơi đọc không cần.
+  final DateTime? addedAt;
+
+  /// Lúc hộp dùng hết (giờ máy, v10); null khi còn số dương hay không rõ (hộp cũ chưa có lần trừ kho nào).
+  final DateTime? finishedAt;
+
+  const StockBox(this.id, this.productId, this.remaining, this.expiryMonth, {this.addedAt, this.finishedAt});
+
+  /// Hộp này với số còn [value] (và hạn dùng [expiry] nếu đổi): còn số dương thì bỏ lúc dùng hết; về 0 thì giữ lúc dùng
+  /// hết đã có, chưa có thì lấy [at].
+  StockBox withRemaining(double value, {DateTime? at, String? expiry, bool changeExpiry = false}) => StockBox(
+    id,
+    productId,
+    value,
+    changeExpiry ? expiry : expiryMonth,
+    addedAt: addedAt,
+    finishedAt: value > 0 ? null : (finishedAt ?? at),
+  );
 }
 
 /// Lịch [s] còn hiệu lực vào hoặc sau [day] (khoảng [valid_from, valid_to); lịch xóa trước khi bắt đầu thì không).
