@@ -14,6 +14,7 @@ import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../domain/timetable.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
+import '../../../domain/use_cases/supplement_overlap_use_case.dart';
 import '../../common/view_models/schedule_pause_view_model.dart';
 import 'edit_schedule_view_model.dart';
 import 'time_slot_view_model.dart';
@@ -37,7 +38,8 @@ class TimetableViewModel extends ChangeNotifier {
   }) : _schedulesRepo = schedules,
        _supplementsRepo = supplements,
        _settingsRepo = settings,
-       _safety = ScheduleSafetyUseCase(pack) {
+       _safety = ScheduleSafetyUseCase(pack),
+       _overlap = SupplementOverlapUseCase(pack) {
     _catalog = supplements.watchCatalog(notifyListeners);
     _settings = settings.watch(notifyListeners);
     _sets = schedules.watchSets(notifyListeners);
@@ -53,6 +55,7 @@ class TimetableViewModel extends ChangeNotifier {
   final SupplementRepository _supplementsRepo;
   final SettingsRepository _settingsRepo;
   final ScheduleSafetyUseCase _safety;
+  final SupplementOverlapUseCase _overlap;
   final ReferencePack pack;
 
   /// Hôm nay (`YYYY-MM-DD`); đổi khi qua nửa đêm ([refresh]).
@@ -111,6 +114,33 @@ class TimetableViewModel extends ChangeNotifier {
   }
 
   Timetable get timetable => buildTimetable(_upcoming.value, today);
+
+  List<Schedule>? _overlapSchedules;
+  SupplementCatalog? _overlapCatalog;
+  String? _overlapDay;
+  int _overlapCount = 0;
+
+  /// Số chất có trong từ 2 sản phẩm đang có lịch (dòng mở màn Chất trùng; đặc tả overlap-and-food-preview).
+  int get overlapCount {
+    final schedules = _upcoming.value;
+    final catalog = _catalog.value;
+    if (identical(schedules, _overlapSchedules) && identical(catalog, _overlapCatalog) && today == _overlapDay) {
+      return _overlapCount;
+    }
+    _overlapSchedules = schedules;
+    _overlapDay = today;
+    _overlapCatalog = catalog;
+    // Chỉ đếm chất, không cần giới hạn theo hồ sơ.
+    return _overlapCount = _overlap
+        .byNutrient(
+          profile: null,
+          schedules: schedules,
+          products: catalog.products,
+          ingredients: catalog.ingredients,
+          today: today,
+        )
+        .length;
+  }
 
   bool get hasProducts => _catalog.value.products.isNotEmpty;
 

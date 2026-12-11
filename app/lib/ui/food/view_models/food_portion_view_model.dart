@@ -1,6 +1,12 @@
 /// ViewModel của màn Chọn khẩu phần (PR 6.5b) cho món thư viện hoặc món đã lưu. Màn Ghi món tạo nó khi mở màn và
 /// hủy khi màn đóng (`AddFoodViewModel.createPortionViewModel`).
+///
+/// Báo trước vượt giới hạn an toàn (đặc tả overlap-and-food-preview): mỗi lần đổi khẩu phần, chờ 300 ms rồi hỏi
+/// repository món này có làm tổng ngày vượt giới hạn không; kết quả trong [FoodPortionViewModel.ulPreview]. Món không
+/// có dòng nào tính vào giới hạn thì không hỏi.
 library;
+
+import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
@@ -13,6 +19,7 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../domain/label_food_builder.dart';
 import '../../../domain/portion_steps.dart';
+import '../../../domain/ul_preview.dart';
 
 export '../../../data/repositories/food_repository.dart'
     show FoodDetail, FoodLogFeedback, FoodPortionPreview, TextSummary;
@@ -71,6 +78,51 @@ class FoodPortionViewModel extends ChangeNotifier {
   void _init(SettingsRepository settings) {
     _settings = settings.watch(notifyListeners);
     save = Command0(_save);
+    _schedulePreview();
+  }
+
+  /// Thời gian chờ sau lần đổi khẩu phần cuối trước khi tính báo trước.
+  static const previewDelay = Duration(milliseconds: 300);
+
+  Timer? _previewTimer;
+  int _previewSeq = 0;
+  bool _disposed = false;
+  List<UlFlag> _ulPreview = const [];
+
+  /// Các chất sẽ vượt giới hạn an toàn trong ngày nếu ghi món với khẩu phần đang chọn; rỗng khi không vượt. Trong lúc
+  /// chờ giữ kết quả cũ (không nháy).
+  List<UlFlag> get ulPreview => _ulPreview;
+
+  void _schedulePreview() {
+    _previewTimer?.cancel();
+    _previewTimer = Timer(previewDelay, () => unawaited(_runPreview()));
+  }
+
+  Future<void> _runPreview() async {
+    final seq = ++_previewSeq;
+    List<IntakeLine> lines;
+    try {
+      lines = _qty > 0 ? preview().lines : const [];
+    } on FormatException {
+      lines = const [];
+    }
+    var next = const <UlFlag>[];
+    if (linesCountTowardUl(pack, lines)) {
+      // Lỗi khi tính: không hiện thẻ, không chặn ghi.
+      if (await _food.previewUl(at: at, lines: lines) case Ok(:final value)) next = value;
+      if (_disposed || seq != _previewSeq) return;
+    }
+    if (_sameFlags(next, _ulPreview)) return;
+    _ulPreview = next;
+    notifyListeners();
+  }
+
+  static bool _sameFlags(List<UlFlag> a, List<UlFlag> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].nutrientId != b[i].nutrientId || a[i].amount != b[i].amount || a[i].ul != b[i].ul) return false;
+    }
+    return true;
   }
 
   bool get isCustom => customFood != null;
@@ -106,6 +158,7 @@ class FoodPortionViewModel extends ChangeNotifier {
     _unitId = id;
     _qty = id == gramId ? 100 : 1;
     _qtyRevision++;
+    _schedulePreview();
     notifyListeners();
   }
 
@@ -117,11 +170,13 @@ class FoodPortionViewModel extends ChangeNotifier {
         ? stepGramQty(_qty, dir)
         : stepServingQty(_qty, dir);
     _qtyRevision++;
+    _schedulePreview();
     notifyListeners();
   }
 
   void setQtyText(String raw) {
     _qty = parseQty(raw);
+    _schedulePreview();
     notifyListeners();
   }
 
@@ -140,6 +195,8 @@ class FoodPortionViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
+    _previewTimer?.cancel();
     _settings.cancel();
     save.dispose();
     super.dispose();

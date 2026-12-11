@@ -12,6 +12,7 @@ import 'package:journal_db/journal_db.dart';
 import '../../domain/label_food_builder.dart';
 import '../../domain/models/food_log_feedback.dart';
 import '../../domain/portion_label.dart';
+import '../../domain/ul_preview.dart';
 import '../services/food_library_service.dart';
 import '../services/journal_db_service.dart';
 import 'day_journal_data.dart';
@@ -64,6 +65,10 @@ abstract interface class FoodRepository implements Listenable {
 
   /// Dinh dưỡng xem trước của [grams] gam món thư viện (cùng cách tính với lúc ghi).
   FoodPortionPreview previewLibraryFood(FoodDetail food, {required double grams});
+
+  /// Các chất sẽ vượt giới hạn an toàn trong ngày của [at] nếu ghi thêm món có [lines] (đặc tả
+  /// overlap-and-food-preview); chưa có hồ sơ hay chưa mở nhật ký thì rỗng.
+  Future<Result<List<UlFlag>>> previewUl({required DateTime at, required List<IntakeLine> lines});
 
   /// Ghi món thư viện với khẩu phần đã chọn.
   Future<Result<FoodLogFeedback>> recordLibraryFood({
@@ -156,6 +161,20 @@ class JournalFoodRepository implements FoodRepository {
 
   @override
   Future<Result<void>> archiveCustomFood(int id) => writeJournal(_db, (j) => j.archiveCustomFood(id));
+
+  @override
+  Future<Result<List<UlFlag>>> previewUl({required DateTime at, required List<IntakeLine> lines}) async {
+    final j = _db.journal;
+    if (j == null || lines.isEmpty) return const Result.ok([]);
+    try {
+      final profile = await j.loadProfile();
+      if (profile == null) return const Result.ok([]);
+      final data = await loadDayJournalData(j, at);
+      return Result.ok(ulPreviewFlags(pack, profile, intakeItemsFor(data.foods, data.doses), at: at, lines: lines));
+    } on Exception catch (e) {
+      return Result.error(e);
+    }
+  }
 
   @override
   FoodPortionPreview previewLibraryFood(FoodDetail food, {required double grams}) =>

@@ -7560,6 +7560,114 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa có'**
   String get remindersWaterNone;
+
+  /// Màn Chất trùng: tiêu đề (đặc tả overlap-and-food-preview).
+  ///
+  /// In vi, this message translates to:
+  /// **'Chất có trong nhiều sản phẩm'**
+  String get overlapTitle;
+
+  /// Màn Chất trùng: ghi chú đầu màn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo lịch đang chạy. Chưa tính thức ăn.'**
+  String get overlapNote;
+
+  /// Màn Chất trùng: lượng theo lịch mỗi ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'{amount} {unit}/ngày'**
+  String overlapPerDay(String amount, String unit);
+
+  /// Màn Chất trùng: dòng tổng; value là "45 mg/ngày" hoặc kèm "(ngày nhiều nhất)".
+  ///
+  /// In vi, this message translates to:
+  /// **'Tổng theo lịch {value}'**
+  String overlapTotal(String value);
+
+  /// Màn Chất trùng: lịch theo thứ, tổng mỗi ngày khác nhau; số là của ngày nhiều nhất.
+  ///
+  /// In vi, this message translates to:
+  /// **'{value} (ngày nhiều nhất)'**
+  String overlapMaxDay(String value);
+
+  /// Màn Chất trùng: giới hạn khi tổng chưa vượt; ul gồm đơn vị.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giới hạn an toàn {ul}'**
+  String overlapLimit(String ul);
+
+  /// Màn Chất trùng: tổng theo lịch vượt giới hạn; ul gồm đơn vị.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vượt giới hạn an toàn {ul} (vượt {percent}%)'**
+  String overlapLimitOver(String ul, int percent);
+
+  /// Màn Chất trùng: phạm vi giới hạn (magie).
+  ///
+  /// In vi, this message translates to:
+  /// **'chỉ tính bổ sung'**
+  String get overlapScopeSupplement;
+
+  /// Màn Chất trùng: phạm vi giới hạn (niacin, vitamin E).
+  ///
+  /// In vi, this message translates to:
+  /// **'chỉ tính bổ sung và thực phẩm tăng cường'**
+  String get overlapScopeSynthetic;
+
+  /// Màn Chất trùng: phạm vi giới hạn của vitamin A.
+  ///
+  /// In vi, this message translates to:
+  /// **'chỉ tính retinol'**
+  String get overlapScopeRetinol;
+
+  /// Màn Chất trùng: phạm vi giới hạn của folate.
+  ///
+  /// In vi, this message translates to:
+  /// **'chỉ tính axit folic'**
+  String get overlapScopeFolicAcid;
+
+  /// Màn Chất trùng: trạng thái trống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có chất nào có trong nhiều sản phẩm đang có lịch.'**
+  String get overlapEmpty;
+
+  /// Màn Chất trùng: lỗi đọc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đọc được lịch uống.'**
+  String get overlapLoadFailed;
+
+  /// Thời gian biểu: dòng mở màn Chất trùng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chất có trong nhiều sản phẩm ({count})'**
+  String timetableOverlapRow(int count);
+
+  /// Chi tiết sản phẩm: tiêu đề mục chất trùng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cũng có trong sản phẩm khác'**
+  String get productOverlapTitle;
+
+  /// Chi tiết sản phẩm: ghi chú mục chất trùng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ xét sản phẩm đang có lịch uống.'**
+  String get productOverlapNote;
+
+  /// Chi tiết sản phẩm: một sản phẩm khác cũng có chất này.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} · {amount} {unit}/khẩu phần'**
+  String productOverlapOther(String name, String amount, String unit);
+
+  /// Chọn khẩu phần: thẻ báo trước khi món làm tổng ngày vượt giới hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sau món này sẽ vượt giới hạn an toàn:'**
+  String get foodPreviewTitle;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

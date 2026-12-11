@@ -11,6 +11,7 @@ import '../../domain/dose_lines.dart';
 import '../../domain/models/dose_link.dart';
 import '../../domain/models/dose_log_outcome.dart';
 import '../../domain/models/food_log_feedback.dart';
+import '../../domain/ul_preview.dart';
 import '../services/journal_db_service.dart';
 import 'day_journal_data.dart';
 import 'ul_seen_store.dart';
@@ -18,6 +19,7 @@ import 'ul_seen_store.dart';
 export '../../domain/models/dose_link.dart';
 export '../../domain/models/dose_log_outcome.dart';
 export '../../domain/models/food_log_feedback.dart';
+export '../../domain/ul_preview.dart';
 
 abstract interface class SupplementDoseRepository {
   /// Ghi lần uống theo [schedule] của ngày [scheduleDay] lúc [at]. [asExtra]: lần uống thêm, không gắn với lịch.
@@ -572,28 +574,4 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
       stillOverUl: stillOver,
     );
   }
-}
-
-/// Cờ vượt giới hạn trong ngày (`checkUlDay` của engine) khi thêm lần uống [lines] vào [dayItems]; chỉ giữ cờ của
-/// chất mà [lines] góp vào theo đúng phạm vi giới hạn (`lineCountsTowardUl`).
-List<UlFlag> ulPreviewFlags(
-  ReferencePack pack,
-  Profile profile,
-  List<IntakeItem> dayItems, {
-  required DateTime at,
-  required List<IntakeLine> lines,
-}) {
-  final bySource = <IntakeSource, List<IntakeLine>>{};
-  for (final l in lines) {
-    (bySource[l.source] ??= []).add(l);
-  }
-  final added = [
-    for (final e in bySource.entries) itemFromLines(label: 'preview', source: e.key, lines: e.value, at: at),
-  ];
-  return [
-    for (final f in checkUlDay(pack, profile, [...dayItems, ...added]))
-      if (pack.nutrients[f.nutrientId] case final def?
-          when lines.any((l) => lineCountsTowardUl(def, source: l.source, amounts: l.amounts, ulAmounts: l.ulAmounts)))
-        f,
-  ];
 }
