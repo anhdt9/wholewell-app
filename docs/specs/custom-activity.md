@@ -70,18 +70,18 @@ Không có con số mới. Ngưỡng vừa, mạnh và cách đếm phút tươn
 
 ## Tiêu chí đạt
 
-- [ ] Thêm "Pickleball", Vừa, 400 kcal/giờ: ghi 90 phút thì hiện 600 kcal, cộng 90 phút vừa vào tổng tuần.
-- [ ] Mạnh: phút tính gấp đôi trong phút tương đương vừa. Nhẹ: không tính vào phút vận động.
-- [ ] Bật "Tập tăng cơ": ngày có buổi tập đó được đếm vào số ngày tập tăng cơ.
-- [ ] Calo không đổi theo cân nặng: đổi cân nặng trong hồ sơ, số calo vẫn là 600.
-- [ ] Để trống kcal: buổi tập ghi được, không có số calo, phút vẫn tính.
-- [ ] Tên trùng với hoạt động của thư viện hay hoạt động tự thêm khác (không phân biệt hoa thường và dấu): báo lỗi, không lưu.
-- [ ] Tìm "pickle" không thấy: có nút "Thêm “pickle”", mở biểu mẫu điền sẵn tên.
-- [ ] Sửa kcal từ 400 thành 500: buổi tập 90 phút cũ thành 750 kcal.
-- [ ] Xóa hoạt động đã có buổi tập: không còn trong danh sách chọn; Nhật ký vẫn hiện "Pickleball" và số calo.
-- [ ] Sao lưu rồi khôi phục giữ nguyên hoạt động tự thêm; khôi phục bản sao lưu cũ (chưa có bảng mới) vẫn được.
-- [ ] Engine Dart và `reference_engine.py` cho cùng kết quả trên ca test của hoạt động tự thêm.
-- [ ] Máy hẹp 320 dp, chữ 200%: biểu mẫu không tràn, đạt chuẩn trợ năng.
+- [x] Thêm "Pickleball", Vừa, 400 kcal/giờ: ghi 90 phút thì hiện 600 kcal, cộng 90 phút vừa vào tổng tuần.
+- [x] Mạnh: phút tính gấp đôi trong phút tương đương vừa. Nhẹ: không tính vào phút vận động.
+- [x] Bật "Tập tăng cơ": ngày có buổi tập đó được đếm vào số ngày tập tăng cơ.
+- [x] Calo không đổi theo cân nặng: đổi cân nặng trong hồ sơ, số calo vẫn là 600.
+- [x] Để trống kcal: buổi tập ghi được, không có số calo, phút vẫn tính.
+- [x] Tên trùng với hoạt động của thư viện hay hoạt động tự thêm khác (không phân biệt hoa thường và dấu): báo lỗi, không lưu.
+- [x] Tìm "pickle" không thấy: có nút "Thêm “pickle”", mở biểu mẫu điền sẵn tên.
+- [x] Sửa kcal từ 400 thành 500: buổi tập 90 phút cũ thành 750 kcal.
+- [x] Xóa hoạt động đã có buổi tập: không còn trong danh sách chọn; Nhật ký vẫn hiện "Pickleball" và số calo.
+- [x] Sao lưu rồi khôi phục giữ nguyên hoạt động tự thêm; khôi phục bản sao lưu cũ (chưa có bảng mới) vẫn được.
+- [x] Engine Dart và `reference_engine.py` cho cùng kết quả trên ca test của hoạt động tự thêm.
+- [x] Máy hẹp 320 dp, chữ 200%: biểu mẫu không tràn, đạt chuẩn trợ năng.
 
 ## Ngoài phạm vi
 
@@ -95,3 +95,11 @@ Không có con số mới. Ngưỡng vừa, mạnh và cách đếm phút tươn
 1. Người dùng nhập **kcal của 1 giờ**, không nhập MET; calo không đổi theo cân nặng.
 2. Mức gắng sức (Nhẹ, Vừa, Mạnh) do **người dùng tự chọn**, app không suy ra.
 3. Chỉ làm hoạt động tự thêm; không thêm hoạt động vào thư viện chung.
+
+## Đã làm thêm khi code
+
+- Buổi tập đọc ra kèm tên hoạt động tự thêm (`WorkoutRecord.customName`, kể cả hoạt động đã xóa), để Nhật ký hiện tên mà không phải đọc thêm danh sách hoạt động.
+- Xóa hoạt động là ẩn ngay, có Hoàn tác (`ActivityRepository.delete` trả mục để Hoàn tác), như xóa mục ở Nhật ký. Hàm của `journal_db` là `setCustomActivityArchived(id, bool)` thay cho `archiveCustomActivity()`.
+- Nhóm "Gần đây" chỉ có hoạt động của thư viện; hoạt động tự thêm đã ở nhóm "Hoạt động của bạn" ngay dưới, nên không lặp dòng.
+- Đang bật "Ẩn số calo" mà chọn hoạt động tự thêm thì không có dòng tóm tắt (dòng này chỉ có số calo; hoạt động của thư viện vẫn hiện mức gắng sức như trước).
+- Ô tên giới hạn 40 ký tự, không hiện bộ đếm (ảnh mẫu không có).
