@@ -306,6 +306,19 @@ abstract interface class JournalRepository {
   /// Mã các hoạt động ghi gần nhất (theo giờ bắt đầu), mỗi mã một lần, mới nhất trước, tối đa [limit].
   Future<List<String>> recentActivityCodes({int limit = 5});
 
+  /// Hoạt động tự thêm (đặc tả custom-activity) theo mã; mặc định bỏ hoạt động đã xóa (ẩn). Buổi tập đọc ra
+  /// ([workoutsOn], [workoutsBetween]) đã kèm số của hoạt động tự thêm (`WorkoutEntry.custom`), kể cả hoạt động đã ẩn.
+  Future<List<CustomActivity>> customActivities({bool includeArchived = false});
+
+  /// Thêm hoạt động tự thêm; trả mã. Dữ liệu sai thì `ArgumentError` ([checkCustomActivityInput]).
+  Future<int> addCustomActivity(CustomActivityInput input);
+
+  /// Sửa hoạt động tự thêm [id]: buổi tập cũ tính theo số mới. Không còn thì `StateError`.
+  Future<void> updateCustomActivity(int id, CustomActivityInput input);
+
+  /// Xóa (ẩn, [archived] true) hay Hoàn tác (false) hoạt động tự thêm [id]. Không còn thì `StateError`.
+  Future<void> setCustomActivityArchived(int id, bool archived);
+
   Future<void> close();
 
   /// Xuất toàn bộ dữ liệu người dùng dạng JSON đọc được (dùng cho Quyền riêng tư → Xuất dữ liệu).
@@ -339,6 +352,7 @@ class InMemoryJournalRepository implements JournalRepository {
   final _uiState = <String, String>{};
   final _foods = <FoodEntry>[];
   final _customFoods = <CustomFood>[];
+  final _customActivities = <CustomActivity>[];
   final _products = <Product>[];
   final _ingredients = <ProductIngredient>[];
   final _boxes = <StockBox>[];
@@ -2086,18 +2100,86 @@ class InMemoryJournalRepository implements JournalRepository {
   @override
   Future<List<WorkoutRecord>> workoutsOn(String day) async => [
     for (final w in _workouts)
-      if (w.day == day) w,
+      if (w.day == day) _withCustom(w),
   ]..sort((a, b) => a.startAt.compareTo(b.startAt));
 
   @override
   Future<List<WorkoutRecord>> workoutsBetween(String fromDay, String toDay) async =>
       [
         for (final w in _workouts)
-          if (w.day.compareTo(fromDay) >= 0 && w.day.compareTo(toDay) <= 0) w,
+          if (w.day.compareTo(fromDay) >= 0 && w.day.compareTo(toDay) <= 0) _withCustom(w),
       ]..sort((a, b) {
         final c = a.day.compareTo(b.day);
         return c != 0 ? c : a.startAt.compareTo(b.startAt);
       });
+
+  /// Buổi tập kèm số của hoạt động tự thêm hiện tại (như phép nối của bản CSDL).
+  WorkoutRecord _withCustom(WorkoutRecord w) {
+    final id = customActivityIdOf(w.workout.activityCode);
+    final c = id == null ? null : _customActivities.where((a) => a.id == id).firstOrNull;
+    return WorkoutRecord(
+      w.id,
+      w.startAt,
+      w.day,
+      WorkoutEntry(activityCode: w.workout.activityCode, minutes: w.workout.minutes, day: w.day, custom: c?.params),
+      customName: c?.name,
+    );
+  }
+
+  @override
+  Future<List<CustomActivity>> customActivities({bool includeArchived = false}) async => [
+    for (final a in _customActivities)
+      if (includeArchived || !a.archived) a,
+  ];
+
+  @override
+  Future<int> addCustomActivity(CustomActivityInput input) async {
+    checkCustomActivityInput(input);
+    final id = _nextId++;
+    _customActivities.add(
+      CustomActivity(
+        id: id,
+        name: input.name.trim(),
+        kcalPerHour: input.kcalPerHour,
+        intensity: input.intensity,
+        muscleStrengthening: input.muscleStrengthening,
+      ),
+    );
+    _changed(JournalWrites.customActivity);
+    return id;
+  }
+
+  @override
+  Future<void> updateCustomActivity(int id, CustomActivityInput input) async {
+    checkCustomActivityInput(input);
+    final i = _customActivities.indexWhere((a) => a.id == id);
+    if (i < 0) throw StateError('Không còn hoạt động $id');
+    _customActivities[i] = CustomActivity(
+      id: id,
+      name: input.name.trim(),
+      kcalPerHour: input.kcalPerHour,
+      intensity: input.intensity,
+      muscleStrengthening: input.muscleStrengthening,
+      archived: _customActivities[i].archived,
+    );
+    _changed(JournalWrites.customActivity);
+  }
+
+  @override
+  Future<void> setCustomActivityArchived(int id, bool archived) async {
+    final i = _customActivities.indexWhere((a) => a.id == id);
+    if (i < 0) throw StateError('Không còn hoạt động $id');
+    final a = _customActivities[i];
+    _customActivities[i] = CustomActivity(
+      id: id,
+      name: a.name,
+      kcalPerHour: a.kcalPerHour,
+      intensity: a.intensity,
+      muscleStrengthening: a.muscleStrengthening,
+      archived: archived,
+    );
+    _changed(JournalWrites.customActivity);
+  }
 
   @override
   Future<List<String>> recentActivityCodes({int limit = 5}) async {

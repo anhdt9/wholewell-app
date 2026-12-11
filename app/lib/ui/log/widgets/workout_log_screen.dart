@@ -1,12 +1,16 @@
 /// Thêm buổi tập mới hoặc sửa/xóa một buổi tập đã ghi: hộp thoại toàn màn hình (đặc tả ui-dong-bo, K3; thiết kế
-/// audit-ux-2026-12-04, mục 16). Thêm: chọn trong danh sách (nhóm "Gần đây" ở đầu). Sửa: biểu mẫu ngắn.
+/// audit-ux-2026-12-04, mục 16). Thêm: chọn trong danh sách (nhóm "Gần đây" ở đầu, rồi "Hoạt động của bạn" kèm dòng
+/// "Thêm hoạt động", đặc tả custom-activity). Sửa: biểu mẫu ngắn.
 library;
 
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
-import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/listenable_memo.dart';
+import '../../../domain/activity_choice.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../../common/delete_undo.dart';
@@ -15,6 +19,7 @@ import '../../core/activity_icon.dart';
 import '../../core/system_bar_padding.dart';
 import '../../labels.dart';
 import '../view_models/workout_log_view_model.dart';
+import 'custom_activity_form_screen.dart';
 
 class WorkoutLogScreen extends StatefulWidget {
   const WorkoutLogScreen({super.key, required this.viewModel});
@@ -69,10 +74,39 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   }
 
   /// Calo của [a] theo số phút đang nhập; null khi chưa tính được hoặc đang ẩn calo.
-  int? _kcal(Activity a) {
+  int? _kcal(ActivityChoice a) {
     final minutes = _parsedMinutes;
     if (minutes == null || _vm.hideCalories) return null;
     return _vm.kcal(a, minutes)?.round();
+  }
+
+  /// Hoạt động đang chọn. Hoạt động tự thêm vừa bị xóa thì coi như bỏ chọn (Hoàn tác thì chọn lại), trừ khi đó là
+  /// hoạt động của buổi tập đang sửa.
+  ActivityChoice? get _selected {
+    final a = _vm.activity(_code);
+    final deleted = a?.custom?.archived ?? false;
+    return deleted && _code != _vm.editing?.workout.activityCode ? null : a;
+  }
+
+  /// Mở biểu mẫu thêm ([editing] null, tên điền sẵn [name]) hay sửa hoạt động tự thêm; thêm xong thì chọn hoạt động mới.
+  Future<void> _openActivityForm({CustomActivity? editing, String name = ''}) async {
+    final id = await Navigator.of(context).push<int>(
+      MaterialPageRoute(
+        builder: (_) => CustomActivityFormScreen(viewModel: _vm, editing: editing, initialName: name),
+      ),
+    );
+    if (id != null && editing == null && mounted) _select(customActivityCode(id));
+  }
+
+  /// Xóa từ nút ⋮: xóa ngay, báo "Đã xóa …" kèm Hoàn tác.
+  Future<void> _deleteActivity(CustomActivity c) async {
+    if (_vm.deleteActivity.running) return;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    await _vm.deleteActivity.execute(c.id);
+    final result = _vm.deleteActivity.result;
+    _vm.deleteActivity.clearResult();
+    if (result != null) showDeleteResult(messenger, l10n, c.name, result);
   }
 
   void _select(String code) => setState(() {
@@ -87,7 +121,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
 
   Future<void> _save() async {
     if (_vm.save.running || _vm.delete.running) return;
-    final selected = _vm.activity(_code);
+    final selected = _selected;
     final minutes = _parsedMinutes;
     setState(() {
       _minutesError = minutes == null;
@@ -101,7 +135,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
       return;
     }
     if (selected == null || minutes == null) return;
-    await _vm.save.execute(WorkoutEntry(activityCode: selected.code, minutes: minutes));
+    await _vm.save.execute(selected.entry(minutes));
     if (!mounted || _vm.save.result == null) return;
     if (_vm.save.completed) {
       Navigator.of(context).pop();
@@ -167,8 +201,8 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final vm = _vm;
-    final selected = vm.activity(_code);
-    final kcal = selected == null ? null : _kcal(selected);
+    final selected = _selected;
+    final summary = selected == null ? null : _summary(l10n, selected);
 
     return RadioGroup<String>(
       groupValue: _code,
@@ -201,15 +235,10 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                     ),
                   ),
                   // Hoạt động đang chọn: calo rồi MET (danh sách bên dưới chỉ có calo).
-                  if (selected != null)
+                  if (summary != null)
                     Gutter(
                       bottom: AppSpacing.sm,
-                      child: Text(
-                        kcal == null
-                            ? l10n.workoutSummaryMet(activityLabel(selected.nameVi), fmt(selected.met))
-                            : l10n.workoutSummary(activityLabel(selected.nameVi), kcal),
-                        style: tabularNumberStyle(theme.textTheme.bodyMedium),
-                      ),
+                      child: Text(summary, style: tabularNumberStyle(theme.textTheme.bodyMedium)),
                     ),
                   if (_pickError) _pickErrorLine(l10n),
                 ],
@@ -224,12 +253,24 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                   // Chờ nhóm "Gần đây" rồi mới dựng danh sách, để không chèn dòng vào giữa lúc đang xem.
                   if (!vm.recentLoaded)
                     const DelayedProgress()
-                  else if (vm.recent.isEmpty) ...[
-                    const SizedBox(height: AppSpacing.md),
-                    ..._radioCard(l10n, vm.others),
-                  ] else ...[
-                    SectionHeader.aboveCard(l10n.workoutRecent),
-                    ..._radioCard(l10n, vm.recent),
+                  else ...[
+                    if (vm.recent.isNotEmpty) ...[
+                      SectionHeader.aboveCard(l10n.workoutRecent),
+                      ..._radioCard(l10n, vm.recent),
+                    ],
+                    // Luôn hiện, kể cả khi chưa có hoạt động nào: dòng cuối là "Thêm hoạt động" (thiết kế
+                    // custom-activity, khác đặc tả 1).
+                    SectionHeader.aboveCard(l10n.workoutMine),
+                    ...GroupCardSlice.of([
+                      for (final a in vm.mine) _mineRow(l10n, a),
+                      ListRow(
+                        leading: IconBadge(AppDuotone.add, tone: context.dsColors.series5),
+                        title: l10n.workoutAddActivity,
+                        subtitle: l10n.workoutAddActivityHint,
+                        trailing: const Chevron(),
+                        onTap: _openActivityForm,
+                      ),
+                    ]),
                     SectionHeader.aboveCard(l10n.workoutOthers),
                     ..._radioCard(l10n, vm.others),
                   ],
@@ -242,28 +283,70 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     );
   }
 
-  String? _kcalLine(AppLocalizations l10n, Activity a) {
+  /// Dòng tóm tắt hoạt động đang chọn: calo, hay MET khi chưa tính được calo (thư viện); hoạt động tự thêm ghi "(số
+  /// bạn nhập)", không có số thì "chưa có số calo", đang ẩn calo thì không có dòng.
+  String? _summary(AppLocalizations l10n, ActivityChoice a) {
+    final name = activityLabel(a.name);
+    final kcal = _kcal(a);
+    final library = a.library;
+    if (library != null) {
+      return kcal == null ? l10n.workoutSummaryMet(name, fmt(library.met)) : l10n.workoutSummary(name, kcal);
+    }
+    if (_vm.hideCalories) return null;
+    if (kcal != null) return l10n.workoutSummaryCustom(name, kcal);
+    return a.custom!.kcalPerHour == null ? l10n.workoutSummaryCustomNoKcal(name) : null;
+  }
+
+  String? _kcalLine(AppLocalizations l10n, ActivityChoice a) {
+    if (_vm.hideCalories) return null;
+    if (a.custom?.kcalPerHour == null && a.isCustom) return l10n.workoutNoKcal;
     final kcal = _kcal(a);
     return kcal == null ? null : l10n.todayKcal(kcal);
   }
 
   /// Hơn 50 hoạt động: thẻ nhóm dựng dần theo chỗ đang xem.
-  List<Widget> _radioCard(AppLocalizations l10n, List<Activity> activities) => GroupCardSlice.of([
+  List<Widget> _radioCard(AppLocalizations l10n, List<ActivityChoice> activities) => GroupCardSlice.of([
     for (final a in activities)
       RadioRow<String>(
         value: a.code,
-        title: activityLabel(a.nameVi),
+        title: activityLabel(a.name),
         subtitle: _kcalLine(l10n, a),
         trailing: DuotoneIcon(activityIcon(a.code)),
       ),
   ]);
 
+  /// Dòng hoạt động tự thêm: chạm để chọn, ⋮ để sửa hay xóa.
+  Widget _mineRow(AppLocalizations l10n, ActivityChoice a) {
+    final c = a.custom!;
+    return RadioRow<String>(
+      value: a.code,
+      title: c.name,
+      subtitle: _kcalLine(l10n, a),
+      trailing: RowMenuButton(
+        tooltip: l10n.workoutActivityMenu(c.name),
+        items: [
+          RowMenuItem(
+            label: l10n.editAction,
+            icon: AppIcons.edit,
+            onPressed: () => _openActivityForm(editing: c),
+          ),
+          RowMenuItem(
+            label: l10n.deleteAction,
+            icon: AppIcons.delete,
+            destructive: true,
+            onPressed: () => _deleteActivity(c),
+          ),
+        ],
+      ),
+    );
+  }
+
   /// Biểu mẫu ngắn: hoạt động, thời lượng, giờ, calo, xóa.
   Widget _editForm(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final selected = _vm.activity(_code);
-    final kcal = selected == null ? null : _kcal(selected);
+    final selected = _selected;
+    final energy = selected == null ? null : _energyLine(l10n, selected);
 
     return ListView(
       padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
@@ -277,15 +360,23 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                 clearTooltip: l10n.searchClearTooltip,
                 anchor: (context, open) => ListRow(
                   leading: IconBadge(activityIcon(_code ?? ''), tone: context.dsColors.series5),
-                  title: activityLabel(selected?.nameVi ?? _vm.editingName),
+                  title: activityLabel(selected?.name ?? _vm.editingName),
                   subtitle: l10n.workoutActivity,
                   trailing: const Chevron(),
                   onTap: open,
                 ),
-                results: (context, query, close) => _resultTiles(context, query, (code) {
-                  close();
-                  _select(code);
-                }),
+                results: (context, query, close) => _resultTiles(
+                  context,
+                  query,
+                  (code) {
+                    close();
+                    _select(code);
+                  },
+                  (name) {
+                    close();
+                    unawaited(_openActivityForm(name: name));
+                  },
+                ),
               ),
             ],
           ),
@@ -296,48 +387,73 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
           top: AppSpacing.md,
           child: GroupCard(children: [_timeTile(l10n)]),
         ),
-        if (selected != null)
+        if (energy != null)
           Gutter(
             top: AppSpacing.md,
-            child: Text(
-              kcal == null ? l10n.workoutMet(fmt(selected.met)) : l10n.workoutEnergy(kcal),
-              style: tabularNumberStyle(theme.textTheme.titleMedium),
-            ),
+            child: Text(energy, style: tabularNumberStyle(theme.textTheme.titleMedium)),
           ),
         DestructiveCard(label: l10n.removeFromDiary, onPressed: _delete),
       ],
     );
   }
 
-  /// Kết quả trong màn tìm: chưa gõ thì chia "Gần đây" và "Hoạt động khác"; đang gõ thì một danh sách. Chạm một dòng
-  /// là chọn ([onPick]).
-  List<Widget> _resultTiles(BuildContext context, String query, ValueChanged<String> onPick) {
+  /// Calo của buổi tập đang sửa: như dòng tóm tắt của màn Thêm, không kèm tên.
+  String? _energyLine(AppLocalizations l10n, ActivityChoice a) {
+    final kcal = _kcal(a);
+    final library = a.library;
+    if (library != null) return kcal == null ? l10n.workoutMet(fmt(library.met)) : l10n.workoutEnergy(kcal);
+    if (_vm.hideCalories) return null;
+    if (kcal != null) return l10n.workoutEnergyCustom(kcal);
+    return a.custom!.kcalPerHour == null ? l10n.workoutNoKcal : null;
+  }
+
+  /// Kết quả trong màn tìm: chưa gõ thì chia "Gần đây", "Hoạt động của bạn" và "Hoạt động khác"; đang gõ thì một danh
+  /// sách. Chạm một dòng là chọn ([onPick]); không có kết quả thì có nút thêm hoạt động mang chữ đang gõ ([onAdd]).
+  List<Widget> _resultTiles(
+    BuildContext context,
+    String query,
+    ValueChanged<String> onPick,
+    ValueChanged<String> onAdd,
+  ) {
     final l10n = AppLocalizations.of(context);
     final tone = context.dsColors.series5;
-    Widget tile(Activity a) => Semantics(
+    Widget tile(ActivityChoice a) => Semantics(
       selected: a.code == _code,
       child: ListRow(
         leading: IconBadge(activityIcon(a.code), tone: tone),
-        title: activityLabel(a.nameVi),
+        title: activityLabel(a.name),
         subtitle: _kcalLine(l10n, a),
         trailing: a.code == _code ? Icon(AppIcons.check, color: context.dsColors.brand.text) : null,
         onTap: () => onPick(a.code),
       ),
     );
     if (query.isEmpty && _vm.recent.isNotEmpty) {
+      final mine = _vm.mine;
       return [
         SectionHeader(l10n.workoutRecent),
         for (final a in _vm.recent) tile(a),
+        if (mine.isNotEmpty) ...[SectionHeader(l10n.workoutMine), for (final a in mine) tile(a)],
         SectionHeader(l10n.workoutOthers),
         for (final a in _vm.others) tile(a),
       ];
     }
     final acts = _vm.activities(query);
     if (acts.isEmpty) {
+      final name = query.trim();
       return [
         Padding(
           padding: const EdgeInsets.all(AppSpacing.xl),
-          child: Align(alignment: Alignment.topCenter, child: Text(l10n.workoutNoMatch)),
+          child: Column(
+            children: [
+              Text(l10n.workoutNoMatch, textAlign: TextAlign.center),
+              const SizedBox(height: AppSpacing.md),
+              FilledButton.icon(
+                onPressed: () => onAdd(name),
+                icon: const Icon(AppIcons.add),
+                label: Text(l10n.workoutAddNamed(name)),
+              ),
+            ],
+          ),
         ),
       ];
     }
@@ -350,10 +466,18 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     builder: (context, _) => ListView(
       // Bàn phím ẩn thì chừa thanh điều hướng (Android 15+ vẽ app dưới thanh; rà soát 09/12/2026, mục 9.1).
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom).withSystemBottom(context),
-      children: _resultTiles(context, _search.text, (code) {
-        _search.closeView(null);
-        _select(code);
-      }),
+      children: _resultTiles(
+        context,
+        _search.text,
+        (code) {
+          _search.closeView(null);
+          _select(code);
+        },
+        (name) {
+          _search.closeView(null);
+          unawaited(_openActivityForm(name: name));
+        },
+      ),
     ),
   );
 }

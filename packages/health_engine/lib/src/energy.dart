@@ -62,11 +62,22 @@ int eerKcal(ReferencePack pack, Profile p) {
   return kcal.round();
 }
 
-/// kcal ≈ MET × cân nặng (kg) × số giờ.
+/// kcal ≈ MET × cân nặng (kg) × số giờ. Hoạt động tự thêm: calo của 1 giờ người dùng nhập × số giờ, không theo cân nặng
+/// (đặc tả custom-activity); để trống thì `NotComputed`.
 double workoutKcal(ReferencePack pack, Profile p, WorkoutEntry w) {
+  if (w.custom != null) {
+    return customWorkoutKcal(w) ?? (throw const NotComputed(NotComputedReason.customActivityNoKcal));
+  }
   final a = pack.activities[w.activityCode];
   if (a == null) throw const NotComputed(NotComputedReason.unknownActivity);
   return a.met * p.weightKg * (w.minutes / 60);
+}
+
+/// Calo của buổi tập hoạt động tự thêm (đặc tả custom-activity): calo của 1 giờ người dùng nhập × số giờ, không cần hồ
+/// sơ; null khi không phải hoạt động tự thêm hay người dùng để trống số calo.
+double? customWorkoutKcal(WorkoutEntry w) {
+  final perHour = w.custom?.kcalPerHour;
+  return perHour == null ? null : perHour * (w.minutes / 60);
 }
 
 class ActivityMinutes {
@@ -105,14 +116,31 @@ ActivitySummary activitySummary(ReferencePack pack, Iterable<WorkoutEntry> worko
   final strengthDayKeys = <String>{};
   var anonIndex = 0;
   for (final w in workouts) {
-    final a = pack.activities[w.activityCode];
-    if (a == null) continue;
-    if (a.met >= pack.vigorousMinMet) {
-      vig += w.minutes;
-    } else if (a.met >= pack.moderateMinMet) {
-      mod += w.minutes;
+    final WorkoutIntensity intensity;
+    final bool strengthening;
+    if (w.custom case final c?) {
+      // Hoạt động tự thêm: mức gắng sức người dùng chọn (đặc tả custom-activity).
+      intensity = c.intensity;
+      strengthening = c.muscleStrengthening;
+    } else if (pack.activities[w.activityCode] case final a?) {
+      intensity = a.met >= pack.vigorousMinMet
+          ? WorkoutIntensity.vigorous
+          : a.met >= pack.moderateMinMet
+          ? WorkoutIntensity.moderate
+          : WorkoutIntensity.light;
+      strengthening = a.muscleStrengthening;
+    } else {
+      continue;
     }
-    if (a.muscleStrengthening) {
+    switch (intensity) {
+      case WorkoutIntensity.vigorous:
+        vig += w.minutes;
+      case WorkoutIntensity.moderate:
+        mod += w.minutes;
+      case WorkoutIntensity.light:
+        break;
+    }
+    if (strengthening) {
       strengthDayKeys.add(w.day ?? '__anon_${anonIndex++}');
     }
   }
@@ -173,7 +201,7 @@ ActivitySuggestion? suggestActivityLevel(
 }) {
   final known = [
     for (final w in lastDays)
-      if (pack.activities.containsKey(w.activityCode)) w,
+      if (w.custom != null || pack.activities.containsKey(w.activityCode)) w,
   ];
   if (loggedDays < pack.palSuggestionMinLoggedDays || known.isEmpty) return null;
   final s = activitySummary(pack, known, days: days);

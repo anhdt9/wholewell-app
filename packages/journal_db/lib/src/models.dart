@@ -723,12 +723,85 @@ class DayTimesSettings {
   );
 }
 
+/// Tiền tố mã buổi tập của hoạt động tự thêm (đặc tả custom-activity): `custom:<id>`.
+const customActivityCodePrefix = 'custom:';
+
+/// Mã buổi tập của hoạt động tự thêm [id].
+String customActivityCode(int id) => '$customActivityCodePrefix$id';
+
+/// Mã hoạt động tự thêm trong [code]; null khi là hoạt động của thư viện.
+int? customActivityIdOf(String code) =>
+    code.startsWith(customActivityCodePrefix) ? int.tryParse(code.substring(customActivityCodePrefix.length)) : null;
+
+/// Tên tối đa của hoạt động tự thêm.
+const customActivityNameMax = 40;
+
+/// Calo của 1 giờ tối đa của hoạt động tự thêm (quy tắc của app, chặn số gõ nhầm; đặc tả custom-activity).
+const customActivityKcalPerHourMax = 2000.0;
+
+/// Dữ liệu thêm, sửa một hoạt động tự thêm.
+class CustomActivityInput {
+  final String name;
+
+  /// Calo của 1 giờ; null khi để trống.
+  final double? kcalPerHour;
+  final WorkoutIntensity intensity;
+  final bool muscleStrengthening;
+
+  const CustomActivityInput({
+    required this.name,
+    this.kcalPerHour,
+    required this.intensity,
+    this.muscleStrengthening = false,
+  });
+}
+
+/// Kiểm dữ liệu hoạt động tự thêm: tên 1–40 ký tự (sau khi bỏ khoảng trắng hai đầu), calo lớn hơn 0 và tối đa 2.000.
+/// Sai thì `ArgumentError`. Trùng tên do app kiểm (cần cả tên trong thư viện).
+void checkCustomActivityInput(CustomActivityInput input) {
+  final name = input.name.trim();
+  if (name.isEmpty || name.length > customActivityNameMax) throw ArgumentError.value(input.name, 'name');
+  final kcal = input.kcalPerHour;
+  if (kcal != null && (!kcal.isFinite || kcal <= 0 || kcal > customActivityKcalPerHourMax)) {
+    throw ArgumentError.value(kcal, 'kcalPerHour');
+  }
+}
+
+/// Hoạt động người dùng tự thêm (đặc tả custom-activity). Xóa là ẩn ([archived]): buổi tập cũ vẫn có tên và số.
+class CustomActivity {
+  final int id;
+  final String name;
+  final double? kcalPerHour;
+  final WorkoutIntensity intensity;
+  final bool muscleStrengthening;
+  final bool archived;
+
+  const CustomActivity({
+    required this.id,
+    required this.name,
+    this.kcalPerHour,
+    required this.intensity,
+    this.muscleStrengthening = false,
+    this.archived = false,
+  });
+
+  /// Mã buổi tập.
+  String get code => customActivityCode(id);
+
+  /// Số đưa cho engine.
+  CustomActivityParams get params =>
+      CustomActivityParams(kcalPerHour: kcalPerHour, intensity: intensity, muscleStrengthening: muscleStrengthening);
+}
+
 class WorkoutRecord {
   final int id;
   final DateTime startAt;
   final String day;
   final WorkoutEntry workout;
-  const WorkoutRecord(this.id, this.startAt, this.day, this.workout);
+
+  /// Tên hoạt động tự thêm (kể cả đã xóa), đọc cùng buổi tập; null với hoạt động của thư viện.
+  final String? customName;
+  const WorkoutRecord(this.id, this.startAt, this.day, this.workout, {this.customName});
 }
 
 class WaterRecord {

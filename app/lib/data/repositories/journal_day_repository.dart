@@ -40,6 +40,8 @@ abstract interface class JournalDayRepository {
     JournalTables.intakeLines,
     JournalTables.doseBoxDeductions,
     JournalTables.workoutEntries,
+    // Buổi tập đọc kèm số của hoạt động tự thêm: sửa số thì tính lại.
+    JournalTables.customActivities,
   };
 
   /// Bảng mà [watchWater] đọc (dấu của thời gian biểu uống nước cho biết lần nào ghi theo lịch).
@@ -51,6 +53,7 @@ abstract interface class JournalDayRepository {
     JournalTables.doseEntries,
     JournalTables.waterEntries,
     JournalTables.workoutEntries,
+    JournalTables.customActivities,
   };
 
   /// Bảng mà [watchRecentActivities] đọc.

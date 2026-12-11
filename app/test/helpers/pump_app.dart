@@ -434,6 +434,7 @@ WaterLogScreen testWaterLogScreen(AppBootstrap state) {
 WorkoutLogScreen testWorkoutLogScreen(AppBootstrap state, {WorkoutRecord? editing}) {
   final vm = WorkoutLogViewModel(
     journalDay: state.journalDayRepository,
+    activities: state.activityRepository,
     viewedDay: state.viewedDay,
     settings: state.settingsRepository,
     pack: state.pack,

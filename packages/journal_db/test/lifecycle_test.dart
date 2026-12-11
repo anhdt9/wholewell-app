@@ -1,4 +1,5 @@
 // Tiêu chí đạt "Xóa, di chuyển" (docs/specs/encrypted-db.md).
+import 'package:health_engine/health_engine.dart' show WorkoutEntry, WorkoutIntensity;
 import 'package:journal_db/journal_db.dart';
 import 'package:test/test.dart';
 
@@ -217,11 +218,33 @@ void main() {
 
     final migrated = await reopened(o);
     final v = await migrated.db.customSelect('SELECT schema_version FROM meta').getSingle();
-    expect(v.data['schema_version'], 8);
+    expect(v.data['schema_version'], currentSchemaVersion);
     expect(await migrated.waterSchedule(), isNull);
     expect((await migrated.waterOn(dayKey(testNow()))).single.ml, 300);
     await migrated.createWaterSchedule(const [(timeOfDay: 600, ml: 200)], now: testNow());
     expect((await migrated.waterSchedule())!.slots.single.ml, 200);
+  });
+
+  test('nâng v8 lên v9 (hoạt động tự thêm): buổi tập cũ giữ nguyên, chưa có hoạt động tự thêm, thêm được', () async {
+    final dir = tempDir();
+    final o = testOpener(dir, FakeSecureKeyStore());
+    final repo = await createdRepo(o);
+    await repo.addWorkout(testNow(), const WorkoutEntry(activityCode: '12050', minutes: 30));
+    for (final sql in dropCustomActivitiesTables) {
+      await repo.db.customStatement(sql);
+    }
+    await repo.db.customStatement('UPDATE meta SET schema_version = 8');
+    await repo.close();
+
+    final migrated = await reopened(o);
+    final v = await migrated.db.customSelect('SELECT schema_version FROM meta').getSingle();
+    expect(v.data['schema_version'], 9);
+    expect(await migrated.customActivities(), isEmpty);
+    expect((await migrated.workoutsOn(dayKey(testNow()))).single.workout.activityCode, '12050');
+    final id = await migrated.addCustomActivity(
+      const CustomActivityInput(name: 'Pickleball', kcalPerHour: 400, intensity: WorkoutIntensity.moderate),
+    );
+    expect((await migrated.customActivities()).single.id, id);
   });
 
   test('lược đồ mới hơn bản app (cài bản cũ hơn): Cần cập nhật, tệp không đổi', () async {

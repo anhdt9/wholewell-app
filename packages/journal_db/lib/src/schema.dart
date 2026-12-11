@@ -10,7 +10,7 @@ import 'package:sqlite3/sqlite3.dart' show Database;
 import 'models.dart' show defaultScheduleSetName;
 
 /// Phiên bản lược đồ bản app này biết.
-const currentSchemaVersion = 8;
+const currentSchemaVersion = 9;
 
 /// Các bước di chuyển lược đồ mặc định (từ phiên bản n lên n + 1).
 final Map<int, void Function(Database db)> defaultDbMigrations = {
@@ -49,7 +49,28 @@ final Map<int, void Function(Database db)> defaultDbMigrations = {
       db.execute(sql);
     }
   },
+  8: (db) {
+    for (final sql in customActivitiesSchema) {
+      db.execute(sql);
+    }
+  },
 };
+
+/// Hoạt động tự thêm (v9; đặc tả custom-activity), chỉ thêm bảng. Buổi tập dùng hoạt động này lưu
+/// `workout_entries.activity_code = 'custom:<id>'`. Xóa là ẩn (`archived`), không xóa dòng: buổi tập cũ vẫn có tên và số.
+/// Tên không trùng do app kiểm (so cả tên trong thư viện, không phân biệt hoa thường và dấu).
+const customActivitiesSchema = <String>[
+  '''
+CREATE TABLE custom_activities (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 40),
+  kcal_per_hour REAL CHECK (kcal_per_hour IS NULL OR (kcal_per_hour > 0 AND kcal_per_hour <= 2000)),
+  intensity TEXT NOT NULL CHECK (intensity IN ('light', 'moderate', 'vigorous')),
+  muscle_strengthening INTEGER NOT NULL DEFAULT 0 CHECK (muscle_strengthening IN (0, 1)),
+  created_at INTEGER NOT NULL,
+  archived INTEGER NOT NULL DEFAULT 0 CHECK (archived IN (0, 1))
+)''',
+];
 
 /// Thời gian biểu uống nước (v8; đặc tả water-schedule), chỉ thêm bảng. `water_schedule` có nhiều nhất một dòng (chưa
 /// có dòng là chưa tạo). `water_slots`: mỗi giờ một lượng (ml), giờ không trùng; `starts_on` là ngày đầu tiên giờ đó có
@@ -125,7 +146,7 @@ const hotQueryIndexes = <String>[
   'CREATE INDEX IF NOT EXISTS schedules_valid ON schedules (valid_to, valid_from)',
 ];
 
-/// Các câu tạo lược đồ mới nhất (v8), chạy trong một giao dịch khi tạo CSDL mới.
+/// Các câu tạo lược đồ mới nhất (v9), chạy trong một giao dịch khi tạo CSDL mới.
 List<String> get schemaCurrent => [
   ...schemaV1.map((s) {
     if (s.contains('CREATE TABLE products (')) {
@@ -167,6 +188,7 @@ CREATE TABLE settings (
   ...schedulesKindColumns,
   ...scheduleSetsSchema,
   ...waterScheduleSchema,
+  ...customActivitiesSchema,
 ];
 
 /// Các câu tạo lược đồ v1, chạy trong một giao dịch.

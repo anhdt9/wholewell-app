@@ -158,6 +158,20 @@ class IntakeItem {
   double amountForUlKey(String key) => ulNutrients?[key] ?? nutrients[key] ?? 0;
 }
 
+/// Mức gắng sức người dùng chọn cho hoạt động tự thêm (đặc tả custom-activity): nhẹ không tính vào phút vận động; vừa,
+/// mạnh tính như hoạt động của thư viện từ 3 MET, từ 6 MET.
+enum WorkoutIntensity { light, moderate, vigorous }
+
+/// Số của hoạt động người dùng tự thêm (đặc tả custom-activity). Số calo là số người dùng tự nhập, không theo cân nặng.
+class CustomActivityParams {
+  /// Calo của 1 giờ; null khi người dùng để trống (buổi tập không có số calo).
+  final double? kcalPerHour;
+  final WorkoutIntensity intensity;
+  final bool muscleStrengthening;
+
+  const CustomActivityParams({this.kcalPerHour, required this.intensity, this.muscleStrengthening = false});
+}
+
 /// Một buổi tập người dùng tự nhập.
 class WorkoutEntry {
   final String activityCode;
@@ -166,7 +180,10 @@ class WorkoutEntry {
   /// Ngày YYYY-MM-DD (dùng để đếm số ngày phân biệt tập tăng cơ).
   final String? day;
 
-  const WorkoutEntry({required this.activityCode, required this.minutes, this.day});
+  /// Hoạt động tự thêm: số của hoạt động thay cho MET của thư viện; null với hoạt động của thư viện.
+  final CustomActivityParams? custom;
+
+  const WorkoutEntry({required this.activityCode, required this.minutes, this.day, this.custom});
 }
 
 /// Lý do engine không tính được một giá trị (để UI giải thích, không đoán).
@@ -176,6 +193,9 @@ enum NotComputedReason {
   missingGestationWeek,
   missingPrePregnancyBmi,
   unknownActivity,
+
+  /// Hoạt động tự thêm không có số calo (người dùng để trống).
+  customActivityNoKcal,
   missingFoodBetaCaroteneFactor,
   missingEsterRatio,
   missingCompoundRatio,

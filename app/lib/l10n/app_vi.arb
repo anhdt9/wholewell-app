@@ -2867,6 +2867,146 @@
   "@workoutOthers": {
     "description": "Danh sách hoạt động: nhóm còn lại."
   },
+  "workoutMine": "Hoạt động của bạn",
+  "@workoutMine": {
+    "description": "Danh sách hoạt động: nhóm hoạt động người dùng tự thêm (đặc tả custom-activity)."
+  },
+  "workoutAddActivity": "Thêm hoạt động",
+  "@workoutAddActivity": {
+    "description": "Dòng cuối nhóm hoạt động của bạn: mở biểu mẫu thêm hoạt động."
+  },
+  "workoutAddActivityHint": "Hoạt động chưa có trong danh sách",
+  "@workoutAddActivityHint": {
+    "description": "Dòng phụ của dòng Thêm hoạt động."
+  },
+  "workoutAddNamed": "Thêm “{name}”",
+  "@workoutAddNamed": {
+    "description": "Màn tìm hoạt động, không có kết quả: nút thêm hoạt động mang chữ đang gõ.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutActivityMenu": "Việc khác với {name}",
+  "@workoutActivityMenu": {
+    "description": "Nhãn trợ năng của nút ⋮ trên dòng hoạt động tự thêm.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutNoKcal": "Chưa có số calo",
+  "@workoutNoKcal": {
+    "description": "Dòng phụ của hoạt động tự thêm không có số calo."
+  },
+  "workoutSummaryCustom": "{name}: {kcal} kcal (số bạn nhập)",
+  "@workoutSummaryCustom": {
+    "description": "Thêm buổi tập: hoạt động tự thêm đang chọn và calo theo số người dùng nhập.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutSummaryCustomNoKcal": "{name}: chưa có số calo",
+  "@workoutSummaryCustomNoKcal": {
+    "description": "Thêm buổi tập: hoạt động tự thêm đang chọn, không có số calo.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutEnergyCustom": "{kcal} kcal (số bạn nhập)",
+  "@workoutEnergyCustom": {
+    "description": "Sửa buổi tập: calo của hoạt động tự thêm.",
+    "placeholders": {
+      "kcal": {
+        "type": "int"
+      }
+    }
+  },
+  "customActivityAddTitle": "Thêm hoạt động",
+  "@customActivityAddTitle": {
+    "description": "Tiêu đề biểu mẫu thêm hoạt động tự thêm."
+  },
+  "customActivityEditTitle": "Sửa hoạt động",
+  "@customActivityEditTitle": {
+    "description": "Tiêu đề biểu mẫu sửa hoạt động tự thêm."
+  },
+  "customActivityName": "Tên hoạt động",
+  "@customActivityName": {
+    "description": "Biểu mẫu hoạt động: nhãn ô tên."
+  },
+  "customActivityNameRequired": "Nhập tên hoạt động",
+  "@customActivityNameRequired": {
+    "description": "Biểu mẫu hoạt động: lỗi tên trống."
+  },
+  "customActivityNameTaken": "Đã có hoạt động tên này",
+  "@customActivityNameTaken": {
+    "description": "Biểu mẫu hoạt động: lỗi tên trùng hoạt động của thư viện hay hoạt động tự thêm khác."
+  },
+  "customActivityIntensity": "Mức gắng sức",
+  "@customActivityIntensity": {
+    "description": "Biểu mẫu hoạt động: tiêu đề nhóm chọn mức gắng sức."
+  },
+  "customActivityLight": "Nhẹ",
+  "@customActivityLight": {
+    "description": "Mức gắng sức nhẹ."
+  },
+  "customActivityLightHint": "Không tính vào phút vận động",
+  "@customActivityLightHint": {
+    "description": "Dòng phụ của mức nhẹ."
+  },
+  "customActivityModerate": "Vừa",
+  "@customActivityModerate": {
+    "description": "Mức gắng sức vừa."
+  },
+  "customActivityModerateHint": "Tính vào phút vận động vừa",
+  "@customActivityModerateHint": {
+    "description": "Dòng phụ của mức vừa."
+  },
+  "customActivityVigorous": "Mạnh",
+  "@customActivityVigorous": {
+    "description": "Mức gắng sức mạnh."
+  },
+  "customActivityVigorousHint": "Mỗi phút tính bằng 2 phút vận động vừa",
+  "@customActivityVigorousHint": {
+    "description": "Dòng phụ của mức mạnh."
+  },
+  "customActivityKcal": "Calo của 1 giờ",
+  "@customActivityKcal": {
+    "description": "Biểu mẫu hoạt động: nhãn ô calo của 1 giờ."
+  },
+  "customActivityKcalSuffix": "kcal",
+  "@customActivityKcalSuffix": {
+    "description": "Hậu tố ô calo của 1 giờ."
+  },
+  "customActivityKcalHelper": "Không bắt buộc. Số bạn tự nhập, app không kiểm; để trống thì buổi tập không có số calo.",
+  "@customActivityKcalHelper": {
+    "description": "Gợi ý dưới ô calo của 1 giờ."
+  },
+  "customActivityKcalInvalid": "Nhập số lớn hơn 0, tối đa 2.000",
+  "@customActivityKcalInvalid": {
+    "description": "Biểu mẫu hoạt động: lỗi số calo."
+  },
+  "customActivityStrength": "Tập tăng cơ",
+  "@customActivityStrength": {
+    "description": "Biểu mẫu hoạt động: công tắc tập tăng cơ."
+  },
+  "customActivityStrengthHint": "Ngày có buổi tập này được đếm vào số ngày tập tăng cơ",
+  "@customActivityStrengthHint": {
+    "description": "Dòng phụ công tắc tập tăng cơ."
+  },
+  "customActivityDelete": "Xóa hoạt động",
+  "@customActivityDelete": {
+    "description": "Biểu mẫu sửa hoạt động: nút xóa."
+  },
   "workoutTime": "Giờ",
   "@workoutTime": {
     "description": "Buổi tập: giờ bắt đầu."
@@ -4587,6 +4727,10 @@
   "reasonIncompleteMacroData": "Có món chưa nhập đủ đạm, béo, carb.",
   "@reasonIncompleteMacroData": {
     "description": "Lý do chưa đánh giá tỷ lệ: món nhập theo nhãn thiếu số."
+  },
+  "reasonCustomActivityNoKcal": "Hoạt động tự thêm chưa có số calo.",
+  "@reasonCustomActivityNoKcal": {
+    "description": "Lý do chưa tính: hoạt động tự thêm để trống số calo."
   },
   "countUnitTablet": "viên",
   "@countUnitTablet": {
