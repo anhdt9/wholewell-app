@@ -2452,8 +2452,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String nutrientDayUlSemantics(int day, int month, String amount, String unit, String limitAmount) {
-    return '$day/$month: $amount $unit, tính vào giới hạn $limitAmount $unit';
+  String nutrientDayUlSemantics(int day, int month, String amount, String unit, String limitAmount, String limitUnit) {
+    return '$day/$month: $amount $unit, tính vào giới hạn $limitAmount $limitUnit';
   }
 
   @override

@@ -273,6 +273,9 @@ class NutrientDetailViewModel extends ChangeNotifier {
   }
 
   /// Định nghĩa mang giới hạn an toàn của chất (vitamin A: retinol, theo `ulKey`).
+  /// Chất dùng để xét giới hạn: retinol của vitamin A, axit folic của folate (đơn vị riêng, µg); chất khác là chính nó.
+  NutrientDef? get ulDef => _ulDef;
+
   NutrientDef? get _ulDef {
     final d = def;
     final key = d?.ulKey;

@@ -93,6 +93,11 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
     final nu = NutrientUnits.of(context);
     _amt = (v) => nu.text(def.id, v);
     final u = nu.unit(def);
+    // Giới hạn của vitamin A, folate tính theo retinol, axit folic (µg), khác đơn vị của tổng (rà soát dinh dưỡng thể
+    // thao 11/12/2026, mục 2).
+    final ulDef = vm.ulDef ?? def;
+    final ulU = nu.unit(ulDef);
+    String ulAmt(double v) => nu.text(ulDef.id, v);
     final target = activeStatus.target;
     final foodAndFortified = activeStatus.foodAmount + activeStatus.fortifiedAmount;
     final ulExceeded = activeStatus.ul != null && activeStatus.ulAmount > activeStatus.ul!;
@@ -192,7 +197,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
-                            l10n.nutrientUlAmount(_amt(activeStatus.ulAmount), _amt(activeStatus.ul!), u),
+                            l10n.nutrientUlAmount(ulAmt(activeStatus.ulAmount), ulAmt(activeStatus.ul!), ulU),
                             style: tabularNumberStyle(
                               t.titleMedium?.copyWith(color: ulExceeded ? context.dsColors.danger.text : cs.onSurface),
                             ),
@@ -269,6 +274,8 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                   scopedUl: vm.hasScopedUl,
                   unit: u,
                   format: _amt,
+                  ulUnit: ulU,
+                  ulFormat: ulAmt,
                 ),
               ),
             ],
@@ -450,6 +457,10 @@ class _SevenDayChartCard extends StatelessWidget {
   /// Định dạng lượng theo đơn vị hiển thị.
   final String Function(double) format;
 
+  /// Đơn vị và định dạng của phần tính vào giới hạn (khác [unit] ở vitamin A, folate).
+  final String ulUnit;
+  final String Function(double) ulFormat;
+
   const _SevenDayChartCard({
     required this.days,
     required this.targetValue,
@@ -458,6 +469,8 @@ class _SevenDayChartCard extends StatelessWidget {
     required this.scopedUl,
     required this.unit,
     required this.format,
+    required this.ulUnit,
+    required this.ulFormat,
   });
 
   @override
@@ -519,7 +532,8 @@ class _SevenDayChartCard extends StatelessWidget {
                             values[i].day.month,
                             format(values[i].amount),
                             unit,
-                            format(values[i].ulAmount),
+                            ulFormat(values[i].ulAmount),
+                            ulUnit,
                           )
                         : l10n.nutrientDaySemantics(
                             values[i].day.day,
@@ -567,7 +581,7 @@ class _SevenDayChartCard extends StatelessWidget {
                   LegendItem(
                     mark: LegendMark.dash,
                     color: ds.danger.color,
-                    text: l10n.nutrientUlLegend(format(ulValue!), unit),
+                    text: l10n.nutrientUlLegend(ulFormat(ulValue!), ulUnit),
                   ),
                 if (showUlPart)
                   LegendItem(mark: LegendMark.column, color: ds.series2.color, text: l10n.nutrientUlPartLegend),

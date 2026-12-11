@@ -4366,8 +4366,8 @@ abstract class AppLocalizations {
   /// Chi tiết chất: nhãn trợ năng của một cột khi giới hạn chỉ tính một phần nguồn.
   ///
   /// In vi, this message translates to:
-  /// **'{day}/{month}: {amount} {unit}, tính vào giới hạn {limitAmount} {unit}'**
-  String nutrientDayUlSemantics(int day, int month, String amount, String unit, String limitAmount);
+  /// **'{day}/{month}: {amount} {unit}, tính vào giới hạn {limitAmount} {limitUnit}'**
+  String nutrientDayUlSemantics(int day, int month, String amount, String unit, String limitAmount, String limitUnit);
 
   /// Chi tiết chất: chú thích phần cột 7 ngày được so với giới hạn an toàn.
   ///
