@@ -6092,9 +6092,9 @@
       }
     }
   },
-  "todayGroupUnder": "Thiếu {count}",
+  "todayGroupUnder": "{count} dưới mức",
   "@todayGroupUnder": {
-    "description": "Hôm nay: tóm tắt nhóm nhiều chất, số chất dưới mức khuyến nghị.",
+    "description": "Hôm nay: tóm tắt nhóm nhiều chất, số chất có lượng đã ghi dưới mức khuyến nghị hoặc mức tham chiếu. Không dùng chữ \"Thiếu\": app chỉ biết lượng đã ghi, chưa đủ để kết luận thiếu chất (chủ dự án duyệt 11/12/2026).",
     "placeholders": {
       "count": {
         "type": "int"
