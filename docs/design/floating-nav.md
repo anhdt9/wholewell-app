@@ -1,7 +1,117 @@
 # Thiết kế UX: Thanh tab nổi và nút tròn kiểu viên thuốc
 
-Trạng thái: Đã duyệt (chủ dự án 09/12/2026)  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án 09/12/2026); phần "Đổi 12/12/2026": Nháp  <!-- Nháp | Đã duyệt -->
 Đặc tả: không cần. Chỉ đổi cách trình bày thanh tab và nút nổi của màn chính; số tab, đích đến, hành động giữ nguyên.
+
+## Đổi 12/12/2026 (nháp, chờ duyệt)
+
+Chủ dự án yêu cầu (12/12/2026):
+- nút tròn xuống ngang hàng thanh tab, tách riêng như kiểu đầu (09/12), cao bằng thanh;
+- chỉ mục đang chọn có chữ, mục khác chỉ có biểu tượng;
+- màn 320 dp phải vừa một hàng;
+- cuộn xuống thì ẩn cả thanh và nút, cuộn lên thì hiện lại, chỉ khi nội dung dài hơn một màn.
+
+### Bố cục
+
+```
+360 dp, nút ghi bên phải (mặc định)
+┌────────────────────────────────────┐
+│  … nội dung cuộn, chạy sau thanh   │
+│                                    │
+│   ╭─────────────────────────╮ ╭──╮ │
+│   │╭────────────╮           │ │  │ │
+│   ││ ▣ Hôm nay  │   ⬭    👤 │ │ +│ │  thanh và nút cùng cao 60 dp
+│   │╰────────────╯           │ │  │ │
+│   ╰─────────────────────────╯ ╰──╯ │
+└────────────────────────────────────┘
+      12 dp trên vùng cử chỉ hệ thống
+
+Tab Tôi: không có nút, thanh giữ nguyên chỗ
+┌────────────────────────────────────┐
+│   ╭─────────────────────────╮      │
+│   │  ▣     ⬭    ╭───────╮   │      │
+│   │             │ 👤 Tôi │   │      │
+│   │             ╰───────╯   │      │
+│   ╰─────────────────────────╯      │
+└────────────────────────────────────┘
+
+Nút ghi bên trái (Tôi → Hiển thị): đối xứng
+┌────────────────────────────────────┐
+│ ╭──╮ ╭─────────────────────────╮   │
+│ │ +│ │╭────────────╮           │   │
+│ ╰──╯ │╰ ▣ Hôm nay ─╯  ⬭    👤  │   │
+│      ╰─────────────────────────╯   │
+└────────────────────────────────────┘
+```
+
+- **Một hàng:** thanh và nút tròn cùng hàng, cùng đáy (cách vùng cử chỉ 12 dp), cùng cao 60 dp. Nút cách mép 16 dp, cách thanh 8 dp. Thay "nút tròn 56 dp ở trên thanh" của mục "Đổi kiểu" và lần đổi 11/12.
+- **Nút tròn:** tròn 60 dp, màu và biểu tượng như hiện nay (+ Ghi, ✎ Sửa, + Thêm sản phẩm; lời nhắc khi nhấn giữ giữ nguyên). Tab Tôi: nút thu nhỏ rồi mờ đi trong 150 ms, thanh không xê dịch.
+- **Thanh:** rộng cố định bằng lúc mục dài nhất ("Hôm nay") đang chọn, nên đổi tab không làm thanh co giãn. Thanh nằm giữa phần còn lại của hàng: từ mép 16 dp tới cạnh nút trừ 8 dp. Vì vậy ở tab Tôi thanh vẫn ở chỗ cũ.
+- **Mục chưa chọn:** chỉ biểu tượng 24 dp, ô chạm 52 × 52 dp. Nhãn vẫn là nhãn cho trình đọc màn hình và lời nhắc khi nhấn giữ.
+- **Mục đang chọn:** viên thuốc `selected` chứa biểu tượng tô đặc và chữ nằm ngang (biểu tượng bên trái). Đệm trái 12 dp, cách chữ 6 dp, đệm phải 14 dp. Chữ `labelMedium` (13 sp, đậm 600), màu thương hiệu. Khi đổi tab, viên thuốc trượt và đổi bề rộng trong 200 ms. Chữ mục mới hiện dần, chữ mục cũ mờ đi. Hệ thống tắt hiệu ứng thì đổi ngay.
+- **Giữ nguyên:**
+  - chạm không gợn sóng;
+  - chạm tab đang mở thì cuộn lên đầu;
+  - quay về Hôm nay thì về hôm nay;
+  - nút Back, rung nhẹ.
+
+### Bề ngang (đo bằng phông thật của app, 12/12/2026)
+
+Nhãn `labelMedium`: "Hôm nay" 56,1 dp, "Bổ sung" 51,1 dp, "Tôi" 19,7 dp ở chữ 100%. Ở chữ 130%: 72,9, 66,5 và 25,6 dp.
+
+Thanh cần = 4 + 2 × mục chưa chọn + (12 + 24 + 6 + chữ + 14) + 4. Mục chưa chọn rộng 52 dp, chật thì co còn 48 dp (vẫn đủ vùng chạm).
+
+| Màn, cỡ chữ | Chỗ cho thanh | Thanh cần | Kết quả |
+|---|---|---|---|
+| 320 dp, 100% | 320 − 16 − 60 − 8 − 16 = 220 | 224,1 với mục 52 dp; 216,1 khi mục co còn 48 dp | Vừa một hàng |
+| 320 dp, 130% | 220 | 232,9 khi mục 48 dp | Chữ "Hôm nay" thu nhỏ khoảng 18% cho vừa; không cắt, không xuống dòng |
+| 360 dp, 100% | 260 | 224,1 | Vừa |
+| 360 dp, 130% | 260 | 240,9 | Vừa |
+
+Chữ trong thanh vẫn tối đa 130% như hiện nay. Chữ 200% của máy cũng chỉ phóng tới 130% trong thanh.
+
+### Ẩn khi cuộn
+
+- **Khi nào:** chỉ khi danh sách của tab đang mở dài hơn màn (cuộn được). Danh sách ngắn thì thanh và nút luôn hiện.
+- **Cuộn xuống** (vuốt nội dung lên): thanh và nút cùng trượt xuống khỏi màn và mờ đi, 200 ms. **Cuộn lên:** trượt lên hiện lại, 200 ms. Chỉ tính cuộn do người dùng kéo. Cuộn do app (chạm tab để lên đầu) thì hiện lại.
+- **Luôn hiện lại khi:**
+  - đổi tab;
+  - về đầu danh sách;
+  - danh sách co lại vừa màn (vd. xóa mục);
+  - mở bảng Ghi rồi đóng.
+- **Trình đọc màn hình bật** (TalkBack): không ẩn, để người dùng luôn tới được thanh.
+- **Hệ thống tắt hiệu ứng:** ẩn và hiện ngay, không trượt.
+- **Đệm đáy danh sách giữ nguyên:** mục cuối vẫn cuộn lên được phía trên thanh khi thanh hiện.
+- **Thông báo nhỏ:** thanh ẩn thì thông báo nằm sát đáy (trên vùng cử chỉ); thanh hiện thì nằm trên thanh như hiện nay.
+- **Bàn phím mở:** thanh và nút ẩn như hiện nay.
+
+### Trạng thái thêm
+
+| Trường hợp | Thanh | Nút tròn |
+|---|---|---|
+| Đang cuộn xuống, danh sách dài | ẩn | ẩn |
+| Cuộn lên, về đầu, đổi tab | hiện | hiện (trừ tab Tôi) |
+| Danh sách vừa một màn | luôn hiện | luôn hiện (trừ tab Tôi) |
+| TalkBack bật | luôn hiện | luôn hiện (trừ tab Tôi) |
+
+### Nội dung chữ
+
+Không thêm chuỗi mới.
+
+### Ghi chú khi làm
+
+- `FloatingTabBar` nhận thêm nút tròn (tùy chọn) và bên đặt nút. Hàng gồm thanh và nút đặt trong `bottomNavigationBar`; bỏ `floatingActionButton` của màn chính, để Scaffold không đặt nút lên trên thanh.
+- **Ẩn khi cuộn:** màn chính nghe `UserScrollNotification` của tab đang mở. Có cuộn được thì đổi trạng thái hiện/ẩn và trượt cả hàng bằng `AnimatedSlide` cùng `AnimatedOpacity`.
+- **Test:**
+  - 320 dp với chữ 100% và 130%: một hàng, không tràn, mỗi mục ô chạm ≥ 48 dp;
+  - chỉ mục đang chọn có chữ hiện, mục khác có nhãn trình đọc màn hình;
+  - nút trái và phải;
+  - tab Tôi không có nút, thanh không xê dịch;
+  - cuộn xuống thì ẩn, cuộn lên thì hiện;
+  - danh sách ngắn không ẩn;
+  - TalkBack (`accessibleNavigation`) không ẩn;
+  - chạm tab đang mở thì hiện lại.
+- Golden sinh lại qua CI. Ảnh máy ảo 320 dp và 360 dp, sáng và tối, gửi chủ dự án xem trước khi mở PR.
 
 > **Đổi 11/12/2026 (chủ dự án duyệt ảnh mẫu):**
 > - **Thanh rộng vừa đủ, nằm giữa:** mỗi mục 76 dp, thanh 2 × 4 + 3 × 76 = 236 dp, cao 60 dp, cách vùng cử chỉ 12 dp; màn hẹp thì co lại, luôn cách hai mép ít nhất 16 dp. Nền chọn vẫn trượt giữa các mục. Thay "các mục chia đều bề ngang" (cách hai mép 16 dp) của mục "Đổi kiểu" bên dưới. Lần thanh ngắn trước (09/12) lệch trái cạnh nút tròn nên trông lệch; nay nút tròn ở trên thanh nên thanh giữa màn cân.
