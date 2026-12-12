@@ -9,7 +9,6 @@ import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/domain/portion_label.dart';
 import 'package:wholewell/l10n/app_localizations.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
-import 'package:wholewell/ui/core/floating_tab_bar.dart';
 import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/diary/widgets/diary_day_screen.dart';
 import 'package:wholewell/ui/diary/widgets/diary_screen.dart';
@@ -333,7 +332,7 @@ void main() {
       addTearDown(tester.view.reset);
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
-      await tester.tap(find.descendant(of: find.byType(FloatingTabBar), matching: find.text('Bổ sung')));
+      await tester.tap(tabItem('Bổ sung'));
       await tester.pumpAndSettle();
 
       // Thẻ lịch uống: một dòng "Hôm nay (đã uống 0/3)", rồi chỉ giờ chưa uống kế tiếp kèm tên (chưa uống gì nên không có

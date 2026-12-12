@@ -13,7 +13,6 @@ import 'package:wholewell/ui/labels.dart';
 import 'helpers/pump_app.dart';
 
 import 'package:wholewell/domain/supplement_label_parser.dart';
-import 'package:wholewell/ui/core/floating_tab_bar.dart';
 
 void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
@@ -243,7 +242,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Mở tab Bổ sung (tab 3/4).
-      await tester.tap(find.descendant(of: find.byType(FloatingTabBar), matching: find.text('Bổ sung')));
+      await tester.tap(tabItem('Bổ sung'));
       await tester.pumpAndSettle();
       expect(find.text('Chưa có sản phẩm bổ sung nào.'), findsOneWidget);
 
@@ -450,7 +449,7 @@ void main() {
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.descendant(of: find.byType(FloatingTabBar), matching: find.text('Bổ sung')));
+      await tester.tap(tabItem('Bổ sung'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Thêm sản phẩm'));
       await tester.pumpAndSettle();
@@ -486,7 +485,7 @@ void main() {
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.descendant(of: find.byType(FloatingTabBar), matching: find.text('Bổ sung')));
+      await tester.tap(tabItem('Bổ sung'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Thêm sản phẩm'));
       await tester.pumpAndSettle();

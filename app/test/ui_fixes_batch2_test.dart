@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/log/widgets/water_log_screen.dart';
-import 'package:wholewell/ui/core/floating_tab_bar.dart';
 import 'package:wholewell/ui/today/widgets/warnings_box.dart';
 
 import 'helpers/pump_app.dart';
@@ -193,7 +192,7 @@ void main() {
   }
 
   group('tab-return-today: rời Hôm nay rồi quay lại thì về hôm nay', () {
-    Finder tab(String label) => find.descendant(of: find.byType(FloatingTabBar), matching: find.text(label));
+    Finder tab(String label) => tabItem(label);
 
     for (final other in ['Bổ sung', 'Tôi']) {
       testWidgets('qua $other rồi về Hôm nay', (tester) async {

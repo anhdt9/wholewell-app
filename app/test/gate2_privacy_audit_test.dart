@@ -10,7 +10,6 @@ import 'package:wholewell/domain/models/editable_ingredient.dart';
 import 'package:wholewell/ui/supplements/widgets/confirm_ingredients_screen.dart';
 import 'package:wholewell/ui/privacy_policy_screen.dart';
 import 'package:wholewell/ui/privacy_policy_text.dart';
-import 'package:wholewell/ui/core/floating_tab_bar.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -208,7 +207,7 @@ void main() {
 
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Tôi'));
+      await tester.tap(tabItem('Tôi'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Quyền riêng tư'));
       await tester.pumpAndSettle();
@@ -256,7 +255,7 @@ void main() {
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.descendant(of: find.byType(FloatingTabBar), matching: find.text('Bổ sung')));
+      await tester.tap(tabItem('Bổ sung'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Thêm sản phẩm'));
       await tester.pumpAndSettle();

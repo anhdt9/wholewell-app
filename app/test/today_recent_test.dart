@@ -58,14 +58,14 @@ void main() {
     final bar = find.byType(FloatingTabBar);
     expect(tester.widget<FloatingTabBar>(bar).items, hasLength(3));
     for (final label in ['Hôm nay', 'Bổ sung', 'Tôi']) {
-      expect(find.descendant(of: bar, matching: find.text(label)), findsOneWidget);
+      expect(tabItem(label), findsOneWidget);
     }
-    expect(find.descendant(of: bar, matching: find.text('Nhật ký')), findsNothing);
+    expect(tabItem('Nhật ký'), findsNothing);
     // Bổ sung có nút nổi thêm sản phẩm, Tôi không có nút nổi.
-    await tester.tap(find.descendant(of: bar, matching: find.text('Bổ sung')));
+    await tester.tap(tabItem('Bổ sung'));
     await tester.pumpAndSettle();
     expect(find.text('Thêm sản phẩm'), findsOneWidget);
-    await tester.tap(find.descendant(of: bar, matching: find.text('Tôi')));
+    await tester.tap(tabItem('Tôi'));
     await tester.pumpAndSettle();
     expect(find.byType(FloatingActionButton), findsNothing);
     expect(tester.takeException(), isNull);

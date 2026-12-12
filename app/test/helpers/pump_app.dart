@@ -17,6 +17,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/services/barcode_service.dart';
+import 'package:wholewell/ui/core/floating_tab_bar.dart';
 import 'package:wholewell/domain/models/food_data_coverage.dart';
 import 'package:provider/provider.dart';
 import 'package:wholewell/config/app_coordinator.dart';
@@ -621,5 +622,19 @@ Future<void> openDiaryDay(WidgetTester tester) async {
   final home = tester.element(find.byType(HomeScreen));
   // Không chờ: route chỉ xong khi đóng màn.
   unawaited(home.push<void>(AppRoutes.diary));
+  await tester.pumpAndSettle();
+}
+
+/// Mục của thanh tab theo tên (thiết kế floating-nav, đổi 12/12/2026): mục đang chọn có chữ, mục khác chỉ có biểu
+/// tượng kèm lời nhắc khi nhấn giữ.
+Finder tabItem(String label) => find.descendant(
+  of: find.byType(FloatingTabBar),
+  matching: find.byWidgetPredicate((w) => (w is Text && w.data == label) || (w is Tooltip && w.message == label)),
+);
+
+/// Thanh tab ẩn khi người dùng cuộn xuống: kéo nhẹ danh sách dọc đang hiện (như cuộn lên) để thanh hiện lại.
+Future<void> revealTabBar(WidgetTester tester) async {
+  final list = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).hitTestable();
+  await tester.drag(list.first, const Offset(0, 40));
   await tester.pumpAndSettle();
 }

@@ -154,7 +154,8 @@ void main() {
       expect(find.text('Năng lượng'), findsOneWidget);
 
       // Mở Tôi -> Hiển thị -> tắt Hiện số calo (ẩn), rồi bật lại.
-      await tester.tap(find.text('Tôi'));
+      await revealTabBar(tester);
+      await tester.tap(tabItem('Tôi'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Hiển thị'));
       await tester.pumpAndSettle();
@@ -167,11 +168,11 @@ void main() {
       expect(await tester.runAsync(state2.hideCalories), isTrue);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Hôm nay'));
+      await tester.tap(tabItem('Hôm nay'));
       await tester.pumpAndSettle();
       expect(find.text('Năng lượng'), findsNothing);
 
-      await tester.tap(find.text('Tôi'));
+      await tester.tap(tabItem('Tôi'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Hiển thị'));
       await tester.pumpAndSettle();
@@ -183,7 +184,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Hôm nay'));
+      await tester.tap(tabItem('Hôm nay'));
       await tester.pumpAndSettle();
       expect(find.text('Năng lượng'), findsOneWidget);
     });
@@ -318,7 +319,8 @@ void main() {
       expect(find.text('Chưa có mức calo tham chiếu cho người 18 tuổi.'), findsOneWidget);
 
       // Mở Tôi -> Hồ sơ -> tắt câu thận trọng -> Lưu -> Hôm nay cập nhật ngay.
-      await tester.tap(find.text('Tôi'));
+      await revealTabBar(tester);
+      await tester.tap(tabItem('Tôi'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Hồ sơ'));
       await tester.pumpAndSettle();
@@ -328,7 +330,7 @@ void main() {
       await tester.ensureVisible(find.text('Lưu'));
       await tester.tap(find.text('Lưu'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Hôm nay'));
+      await tester.tap(tabItem('Hôm nay'));
       await tester.pumpAndSettle();
 
       expect(find.text(_cautionBanner), findsNothing);

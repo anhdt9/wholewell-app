@@ -1,9 +1,9 @@
 # Thiết kế UX: Thanh tab nổi và nút tròn kiểu viên thuốc
 
-Trạng thái: Đã duyệt (chủ dự án 09/12/2026); phần "Đổi 12/12/2026": Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án 09/12/2026; phần "Đổi 12/12/2026" duyệt 12/12/2026)
 Đặc tả: không cần. Chỉ đổi cách trình bày thanh tab và nút nổi của màn chính; số tab, đích đến, hành động giữ nguyên.
 
-## Đổi 12/12/2026 (nháp, chờ duyệt)
+## Đổi 12/12/2026 (chủ dự án duyệt 12/12/2026)
 
 Chủ dự án yêu cầu (12/12/2026):
 - nút tròn xuống ngang hàng thanh tab, tách riêng như kiểu đầu (09/12), cao bằng thanh;
@@ -112,6 +112,8 @@ Không thêm chuỗi mới.
   - TalkBack (`accessibleNavigation`) không ẩn;
   - chạm tab đang mở thì hiện lại.
 - Golden sinh lại qua CI. Ảnh máy ảo 320 dp và 360 dp, sáng và tối, gửi chủ dự án xem trước khi mở PR.
+- **Điều chỉnh khi làm (12/12/2026):** hàng thanh và nút chỉ trượt khỏi màn, chỗ của hàng vẫn giữ nguyên. Vì vậy thông báo nhỏ luôn nằm ở chỗ cũ, trên chỗ của thanh, kể cả khi thanh ẩn (không tụt xuống đáy như mục "Ẩn khi cuộn" ghi). Làm vậy để đệm đáy danh sách và vị trí thông báo không nhảy mỗi lần thanh ẩn hay hiện.
+- Cuộn từ đầu danh sách: `UserScrollNotification` đến trước khi vị trí đổi, nên màn chính xét hướng kéo trước, sau đó mới xét "đang ở đầu danh sách" (chỉ với `ScrollUpdateNotification`).
 
 > **Đổi 11/12/2026 (chủ dự án duyệt ảnh mẫu):**
 > - **Thanh rộng vừa đủ, nằm giữa:** mỗi mục 76 dp, thanh 2 × 4 + 3 × 76 = 236 dp, cao 60 dp, cách vùng cử chỉ 12 dp; màn hẹp thì co lại, luôn cách hai mép ít nhất 16 dp. Nền chọn vẫn trượt giữa các mục. Thay "các mục chia đều bề ngang" (cách hai mép 16 dp) của mục "Đổi kiểu" bên dưới. Lần thanh ngắn trước (09/12) lệch trái cạnh nút tròn nên trông lệch; nay nút tròn ở trên thanh nên thanh giữa màn cân.

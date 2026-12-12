@@ -108,7 +108,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Vào tab Tôi -> thấy Chưa sao lưu (gộp tệp và Drive, đặc tả audit-decisions-2026-12, T1).
-      await tester.tap(find.text('Tôi'));
+      await tester.tap(tabItem('Tôi'));
       await tester.pumpAndSettle();
       expect(find.text('Sao lưu và khôi phục'), findsOneWidget);
       expect(find.text('Chưa sao lưu'), findsOneWidget);
@@ -313,7 +313,7 @@ void main() {
 
       await pumpWholeWellApp(tester, state!);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Tôi'));
+      await tester.tap(tabItem('Tôi'));
       await tester.pumpAndSettle();
       await _scrollAboveTabBar(tester, find.text('Sao lưu và khôi phục'));
       await tester.tap(find.text('Sao lưu và khôi phục'));
@@ -358,7 +358,7 @@ void main() {
 
       await pumpWholeWellApp(tester, state!);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Tôi'));
+      await tester.tap(tabItem('Tôi'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Quyền riêng tư'));
       await tester.pumpAndSettle();
@@ -458,7 +458,7 @@ void main() {
 
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Tôi'));
+      await tester.tap(tabItem('Tôi'));
       await tester.pumpAndSettle();
       await _scrollAboveTabBar(tester, find.text('Sao lưu và khôi phục'));
       await tester.tap(find.text('Sao lưu và khôi phục'));
@@ -641,7 +641,7 @@ void main() {
 
         await pumpWholeWellApp(tester, appState);
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Tôi'));
+        await tester.tap(tabItem('Tôi'));
         await tester.pumpAndSettle();
         await tester.ensureVisible(find.text('Quyền riêng tư'));
         await tester.pumpAndSettle();
