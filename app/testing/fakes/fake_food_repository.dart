@@ -47,8 +47,23 @@ class FakeFoodRepository extends ChangeNotifier implements FoodRepository {
     return Result.ok(libraryHits);
   }
 
+  /// Chi tiết theo mã món (ưu tiên hơn [detail]); giá trị null là món không còn trong thư viện.
+  Map<String, FoodDetail?> details = {};
+
   @override
-  Future<Result<FoodDetail?>> libraryFood(String foodRef) async => Result.ok(detail);
+  Future<Result<FoodDetail?>> libraryFood(String foodRef) async =>
+      Result.ok(details.containsKey(foodRef) ? details[foodRef] : detail);
+
+  /// Nguyên liệu món mẫu trả cho [recipeTemplateItems]; [templateError] khác null thì trả lỗi.
+  List<HomeRecipeItem> templateItems = const [];
+  Exception? templateError;
+
+  @override
+  Future<Result<List<HomeRecipeItem>>> recipeTemplateItems(String foodRef) async {
+    calls.add('template:$foodRef');
+    final e = templateError;
+    return e == null ? Result.ok(templateItems) : Result.error(e);
+  }
 
   @override
   Future<Result<FoodEntry?>> foodById(int id) async => const Result.ok(null);

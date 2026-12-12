@@ -113,6 +113,7 @@ def main() -> int:
         if any(i["fdcId"] == 168935 for i in rec["ingredients"]):
             err(f"recipe:{rec['slug']}: dùng usda:168935 (cơm nấu có muối)")
 
+    check_recipe_ingredients(con, recipes)
     n_vi, n_cases = check_vi_names(con)
 
     if errors:
@@ -124,6 +125,58 @@ def main() -> int:
     print(f"Thư viện món OK: {len(recipes)} công thức, {known} đã biết đường bổ sung")
     print(f"Tên tiếng Việt OK: {n_vi} món, {n_cases} truy vấn tiếng Việt ra đúng món trong {TOP_N} kết quả đầu")
     return 0
+
+
+def check_recipe_ingredients(con: sqlite3.Connection, recipes: list[dict]) -> None:
+    """Nguyên liệu món mẫu để chép sang Món nhà nấu (đặc tả docs/specs/home-recipe-from-template.md)."""
+    rows: dict[str, list[tuple[int, str, float]]] = {}
+    for fid, pos, ing, grams in con.execute(
+        "SELECT food_id, position, ingredient_id, grams FROM recipe_ingredients ORDER BY food_id, position"
+    ):
+        rows.setdefault(fid, []).append((pos, ing, grams))
+    want_ids = {f"recipe:{r['slug']}" for r in recipes}
+    for extra in sorted(set(rows) - want_ids):
+        err(f"recipe_ingredients: {extra} không phải món mẫu")
+    for rec in recipes:
+        rid = f"recipe:{rec['slug']}"
+        got = rows.get(rid, [])
+        want = [(pos, f"usda:{i['fdcId']}", float(i["grams"])) for pos, i in enumerate(rec["ingredients"])]
+        if got != want:
+            err(f"{rid}: recipe_ingredients {got} khác vn_recipes.json {want}")
+            continue
+        for _, ing, grams in got:
+            if grams <= 0:
+                err(f"{rid}: nguyên liệu {ing} có {grams} g (Món nhà nấu cần > 0)")
+            if con.execute("SELECT 1 FROM foods WHERE id = ?", (ing,)).fetchone() is None:
+                err(f"{rid}: nguyên liệu {ing} không có trong foods")
+        total = sum(g for _, _, g in got)
+        default = con.execute(
+            "SELECT p.grams FROM foods f JOIN food_portions p ON p.id = f.default_portion_id WHERE f.id = ?", (rid,)
+        ).fetchone()
+        if default is None or abs(default[0] - total) > 1e-6:
+            err(f"{rid}: tổng {total} g nguyên liệu khác khẩu phần mặc định {None if default is None else default[0]} g")
+        # Số mỗi 100 g tính lại từ bảng nguyên liệu khớp số của món mẫu (chép sang Món nhà nấu, chia 1 phần, ra cùng số).
+        acc: dict[tuple, float] = {}
+        for _, ing, grams in got:
+            for nid, src, form, unit, amt in con.execute(
+                "SELECT nutrient_id, source, form, unit, amount FROM food_nutrients_per_100g WHERE food_id = ?", (ing,)
+            ):
+                key = (nid, src, form, unit)
+                acc[key] = acc.get(key, 0.0) + amt * grams / total
+        stored = {
+            (nid, src, form, unit): amt
+            for nid, src, form, unit, amt in con.execute(
+                "SELECT nutrient_id, source, form, unit, amount FROM food_nutrients_per_100g WHERE food_id = ?", (rid,)
+            )
+        }
+        for key, amt in stored.items():
+            if key[0] == "addedSugar" and key not in acc and amt == 0:
+                continue  # mọi nguyên liệu đã biết, không có đường thêm: món ghi rõ 0 g
+            if abs(acc.get(key, 0.0) - amt) > 1e-4 + 1e-6 * abs(amt):
+                err(f"{rid}: {key} món mẫu {amt}, tính lại từ nguyên liệu {acc.get(key)}")
+        for key in acc:
+            if key not in stored and key[0] not in ("addedSugar", "energyKcal"):
+                err(f"{rid}: {key} có ở nguyên liệu nhưng món mẫu không có")
 
 
 # Tên tiếng Việt (đặc tả docs/specs/food-names-vi.md).

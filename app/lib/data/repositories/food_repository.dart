@@ -44,6 +44,10 @@ abstract interface class FoodRepository implements Listenable {
   /// Chi tiết món trong thư viện; null khi không còn món đó.
   Future<Result<FoodDetail?>> libraryFood(String foodRef);
 
+  /// Nguyên liệu của món mẫu [foodRef] theo thứ tự công thức, dạng nguyên liệu Món nhà nấu (đặc tả
+  /// home-recipe-from-template); món không phải món mẫu trả rỗng.
+  Future<Result<List<HomeRecipeItem>>> recipeTemplateItems(String foodRef);
+
   Future<Result<FoodEntry?>> foodById(int id);
 
   /// Ghi lại một món gần đây vào bữa [meal] lúc [at].
@@ -156,6 +160,16 @@ class JournalFoodRepository implements FoodRepository {
   Future<Result<FoodDetail?>> libraryFood(String foodRef) => _guard(() async {
     final fl = await _library.ready();
     return fl?.getById(foodRef);
+  });
+
+  @override
+  Future<Result<List<HomeRecipeItem>>> recipeTemplateItems(String foodRef) => _guard(() async {
+    final fl = await _library.ready();
+    if (fl == null) throw const FoodLibraryIntegrityException('Thư viện món không mở được');
+    return [
+      for (final i in await fl.recipeIngredients(foodRef))
+        HomeRecipeItem(foodRef: i.foodRef, nameSnapshot: i.nameVi, grams: i.grams),
+    ];
   });
 
   @override

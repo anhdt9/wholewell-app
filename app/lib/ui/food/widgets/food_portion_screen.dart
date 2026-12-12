@@ -18,9 +18,13 @@ import '../view_models/food_portion_view_model.dart';
 import 'quantity_stepper.dart';
 
 class FoodPortionScreen extends StatefulWidget {
-  const FoodPortionScreen({super.key, required this.viewModel});
+  const FoodPortionScreen({super.key, required this.viewModel, this.onCustomizeRecipe});
 
   final FoodPortionViewModel viewModel;
+
+  /// Món Việt mẫu: dòng "Chỉnh nguyên liệu cho nhà mình" (đặc tả home-recipe-from-template). Chạm thì gọi hàm này rồi
+  /// đóng màn, không ghi, không hỏi; màn trước mở Tạo món nhà nấu điền sẵn. Null thì không có dòng.
+  final VoidCallback? onCustomizeRecipe;
 
   @override
   State<FoodPortionScreen> createState() => _FoodPortionScreenState();
@@ -157,6 +161,24 @@ class _FoodPortionScreenState extends State<FoodPortionScreen> {
                 child: UlPreviewCard(title: l10n.foodPreviewTitle, flags: vm.ulPreview, pack: vm.pack),
               ),
       ),
+      if (widget.onCustomizeRecipe case final onCustomize?)
+        Gutter(
+          top: AppSpacing.lg,
+          child: GroupCard(
+            children: [
+              ListRow(
+                leading: IconBadge(AppDuotone.homeRecipe, tone: context.dsColors.brand),
+                title: l10n.homeRecipeFromTemplate,
+                subtitle: l10n.homeRecipeFromTemplateHint,
+                trailing: const Chevron(),
+                onTap: () {
+                  onCustomize();
+                  Navigator.of(context).pop();
+                },
+              ),
+            ],
+          ),
+        ),
     ];
 
     return FormDialog(

@@ -31,6 +31,10 @@ String _foodDb(Directory dir) {
         food_id TEXT NOT NULL, nutrient_id TEXT NOT NULL, source TEXT NOT NULL, form TEXT, amount REAL NOT NULL,
         ul_amount REAL, unit TEXT NOT NULL
       );
+      CREATE TABLE recipe_ingredients (
+        food_id TEXT NOT NULL, position INTEGER NOT NULL, ingredient_id TEXT NOT NULL, grams REAL NOT NULL,
+        PRIMARY KEY (food_id, position)
+      );
       CREATE VIRTUAL TABLE foods_fts USING fts5(
         name_vi, aliases_vi, search_ascii, name_en, content='foods', content_rowid='rowid'
       );
@@ -42,6 +46,8 @@ String _foodDb(Directory dir) {
         'pho bo beef noodle soup', 1, 1, 0, 0, 'p1');
       INSERT INTO food_portions VALUES ('p1', 'recipe:pho-bo', '1 bát', 450);
       INSERT INTO food_nutrients_per_100g VALUES ('recipe:pho-bo', 'energyKcal', 'food', NULL, 100, NULL, 'kcal');
+      INSERT INTO foods VALUES ('usda:1', 'usda_sr', 'Gạo', NULL, NULL, 'gao', 0, 1, 0, 0, NULL);
+      INSERT INTO recipe_ingredients VALUES ('recipe:pho-bo', 0, 'usda:1', 450);
       INSERT INTO foods_fts(foods_fts) VALUES ('rebuild');
       INSERT INTO foods_fts_vi(foods_fts_vi) VALUES ('rebuild');
     ''')
@@ -109,6 +115,9 @@ void main() {
     final detail = await repo.getById('recipe:pho-bo');
     expect(detail?.portions.single.grams, 450);
     expect(await repo.getById('khong-co'), isNull);
+    // Nguyên liệu món mẫu (đặc tả home-recipe-from-template) đi qua isolate nền.
+    final ings = await repo.recipeIngredients('recipe:pho-bo');
+    expect([for (final i in ings) (i.foodRef, i.nameVi, i.grams)], [('usda:1', 'Gạo', 450.0)]);
   });
 
   test('thư viện DSLD ở isolate nền: mã vạch, tìm theo tên, chi tiết', () async {

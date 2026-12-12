@@ -115,6 +115,12 @@ class SqliteFoodLibraryRepository implements FoodLibraryRepository {
       if (hasViIndex.isEmpty) {
         throw const FoodLibraryIntegrityException('Thiếu chỉ mục tìm có dấu trong thư viện món');
       }
+      final hasRecipeIngredients = db.select(
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'recipe_ingredients'",
+      );
+      if (hasRecipeIngredients.isEmpty) {
+        throw const FoodLibraryIntegrityException('Thiếu bảng nguyên liệu món mẫu trong thư viện món');
+      }
       final m = rows.first;
       final meta = FoodLibraryMeta(
         libraryVersion: m['library_version'] as String,
@@ -268,6 +274,20 @@ class SqliteFoodLibraryRepository implements FoodLibraryRepository {
   @override
   List<IntakeLine> computeLines(FoodDetail food, double grams, {required ReferencePack pack}) =>
       computeFoodIntakeLines(food, grams, pack: pack);
+
+  @override
+  Future<List<RecipeIngredient>> recipeIngredients(String foodRef) async => [
+    for (final r in _db.select(
+      'SELECT r.ingredient_id, f.name_vi, r.grams FROM recipe_ingredients r '
+      'JOIN foods f ON f.id = r.ingredient_id WHERE r.food_id = ? ORDER BY r.position',
+      [foodRef],
+    ))
+      RecipeIngredient(
+        foodRef: r['ingredient_id'] as String,
+        nameVi: r['name_vi'] as String,
+        grams: (r['grams'] as num).toDouble(),
+      ),
+  ];
 
   @override
   Future<void> close() async => _db.close();

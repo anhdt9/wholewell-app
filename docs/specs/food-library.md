@@ -57,6 +57,7 @@ Công cụ Python `tools/build_food_library.py` đọc dữ liệu tải về c�
     - `niacin_fortified_unseparated` (`0 | 1`), `folate_unseparated` (`0 | 1`; `1` cho món Foundation Foods hoặc món SR Legacy chỉ có `Folate, total` `1177` mà thiếu `1186`/`1187`/`1190`)
   - `food_portions`: `id`, `food_id`, `label_vi`, `grams` (khối lượng 1 đơn vị khẩu phần, vd. `1 bát = 200 g`; luôn cho chọn thêm `gram`).
   - `food_nutrients_per_100g`: `food_id`, `nutrient_id`, `source` (`food` | `fortified`), `form` (`TEXT`, nullable: `folic_acid`, `natural_folate`, `retinol`, `synthetic_2r`, `natural_2r`…), `amount` (`REAL`), `ul_amount` (`REAL`, nullable — lưu giá trị tính vào UL nếu khác `amount`, vd. `val × 2` cho `vitE` `fortified` không có footnote *RRR*; `NULL` khi dùng trực tiếp `amount` hoặc không tính vào UL), `unit` (`TEXT`).
+  - `recipe_ingredients` (thêm 12/12/2026, đặc tả [home-recipe-from-template](home-recipe-from-template.md)): `food_id` (`recipe:<slug>`), `position`, `ingredient_id` (`usda:<fdc_id>`), `grams`; nguyên liệu của món mẫu theo thứ tự trong `vn_recipes.json`, để chép sang Món nhà nấu. Thư viện thiếu bảng này thì app báo lỗi toàn vẹn.
   - **Bộ khóa chuẩn trong `food_nutrients_per_100g`:**
     - Các khóa trong `pack.nutrients` (bao gồm cả `retinol`, `folicAcid`, `carbohydrate`, `protein`, `fiber`, `linoleic`, `ala`, các vitamin & khoáng chất);
     - 3 khóa tính toán ngoài `pack.nutrients` của engine (`assessment.dart`): `energyKcal` (`kcal`), `fat` (`g`), `addedSugar` (`g`);

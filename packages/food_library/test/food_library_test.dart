@@ -53,6 +53,13 @@ String _createSampleLibraryDb(Directory dir) {
       ul_amount REAL,
       unit TEXT NOT NULL
     );
+    CREATE TABLE recipe_ingredients (
+      food_id TEXT NOT NULL,
+      position INTEGER NOT NULL,
+      ingredient_id TEXT NOT NULL,
+      grams REAL NOT NULL,
+      PRIMARY KEY (food_id, position)
+    );
     CREATE VIRTUAL TABLE foods_fts USING fts5(
       name_vi,
       aliases_vi,
@@ -113,6 +120,10 @@ String _createSampleLibraryDb(Directory dir) {
   );
   db.execute("INSERT INTO food_nutrients_per_100g VALUES ('usda:999001', 'folate', 'food', NULL, 50, NULL, 'ug_DFE')");
 
+  // Nguyên liệu món mẫu (thứ tự theo position, chèn ngược để kiểm ORDER BY).
+  db.execute("INSERT INTO recipe_ingredients VALUES ('recipe:pho-bo', 1, 'usda:999001', 50)");
+  db.execute("INSERT INTO recipe_ingredients VALUES ('recipe:pho-bo', 0, 'usda:173904', 400)");
+
   db.execute("INSERT INTO foods_fts(foods_fts) VALUES ('rebuild')");
   db.execute("INSERT INTO foods_fts_vi(foods_fts_vi) VALUES ('rebuild')");
   db.close();
@@ -169,6 +180,64 @@ void main() {
       SqliteFoodLibraryRepository.openVerifiedPath(path: path, expectedSha256: 'test', alreadyVerified: true),
       throwsA(isA<FoodLibraryIntegrityException>()),
     );
+  });
+
+  test('thư viện thiếu bảng nguyên liệu món mẫu thì báo lỗi toàn vẹn (home-recipe-from-template)', () async {
+    final dir = Directory.systemTemp.createTempSync('wholewell_fl_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final path = _createSampleLibraryDb(dir);
+    sqlite3.open(path)
+      ..execute('DROP TABLE recipe_ingredients')
+      ..close();
+    await expectLater(
+      SqliteFoodLibraryRepository.openVerifiedPath(path: path, expectedSha256: 'test', alreadyVerified: true),
+      throwsA(isA<FoodLibraryIntegrityException>()),
+    );
+  });
+
+  test('recipeIngredients: nguyên liệu món mẫu theo thứ tự, kèm tên; món khác trả rỗng', () async {
+    final dir = Directory.systemTemp.createTempSync('wholewell_fl_');
+    final path = _createSampleLibraryDb(dir);
+    final repo = await SqliteFoodLibraryRepository.openVerifiedPath(
+      path: path,
+      expectedSha256: 'test',
+      alreadyVerified: true,
+    );
+    addTearDown(() async {
+      await repo.close();
+      dir.deleteSync(recursive: true);
+    });
+    final ings = await repo.recipeIngredients('recipe:pho-bo');
+    expect(
+      [for (final i in ings) (i.foodRef, i.nameVi, i.grams)],
+      [('usda:173904', 'Ngũ cốc ăn sáng tăng cường', 400.0), ('usda:999001', 'Sữa hạt RRR vitamin E', 50.0)],
+    );
+    expect(await repo.recipeIngredients('usda:173904'), isEmpty);
+    expect(await repo.recipeIngredients('recipe:khong-co'), isEmpty);
+  });
+
+  test('thư viện thật: 34 món mẫu có nguyên liệu, tổng gam bằng khẩu phần mặc định; phở bò 6 nguyên liệu', () async {
+    final repo = await SqliteFoodLibraryRepository.openVerifiedPath(
+      path: '../../app/assets/food_library.db',
+      expectedSha256: 'test',
+      alreadyVerified: true,
+    );
+    addTearDown(repo.close);
+    final pho = await repo.recipeIngredients('recipe:pho-bo');
+    expect([for (final i in pho) i.grams], [180, 75, 250, 20, 20, 5]);
+    final ids = sqlite3.open('../../app/assets/food_library.db', mode: OpenMode.readOnly);
+    addTearDown(ids.close);
+    final recipeIds = [for (final r in ids.select("SELECT id FROM foods WHERE kind = 'recipe'")) r['id'] as String];
+    expect(recipeIds, hasLength(34));
+    for (final id in recipeIds) {
+      final ings = await repo.recipeIngredients(id);
+      final detail = (await repo.getById(id))!;
+      expect(ings, isNotEmpty, reason: id);
+      expect(ings.fold<double>(0, (s, i) => s + i.grams), detail.defaultPortion!.grams, reason: id);
+      for (final i in ings) {
+        expect(await repo.getById(i.foodRef), isNotNull, reason: '$id: ${i.foodRef}');
+      }
+    }
   });
 
   test('truy vấn khớp trọn từ: bỏ dấu sao, giữ dấu khi gõ có dấu, bỏ tầng có dấu khi không cần', () {

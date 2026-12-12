@@ -8575,6 +8575,36 @@ abstract class AppLocalizations {
   /// **'Sửa món'**
   String get homeRecipeEditAction;
 
+  /// Chọn khẩu phần của món Việt mẫu (đặc tả home-recipe-from-template): dòng chép công thức sang Món nhà nấu
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉnh nguyên liệu cho nhà mình'**
+  String get homeRecipeFromTemplate;
+
+  /// Chọn khẩu phần của món Việt mẫu (đặc tả home-recipe-from-template): dòng phụ
+  ///
+  /// In vi, this message translates to:
+  /// **'Chép công thức sang Món nhà nấu để sửa gam.'**
+  String get homeRecipeFromTemplateHint;
+
+  /// Tên điền sẵn khi chép món Việt mẫu sang Món nhà nấu (đặc tả home-recipe-from-template)
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} nhà mình'**
+  String homeRecipeFromTemplateName(String name);
+
+  /// Menu của dòng món nhà nấu (đặc tả home-recipe-from-template): tạo món mới chép từ món này
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhân bản'**
+  String get homeRecipeDuplicate;
+
+  /// Tên điền sẵn khi nhân bản món nhà nấu (đặc tả home-recipe-from-template)
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} (bản sao)'**
+  String homeRecipeDuplicateName(String name);
+
   /// Món nhà nấu (đặc tả home-recipes): dòng phụ của nguyên liệu bị bỏ khỏi thư viện
   ///
   /// In vi, this message translates to:

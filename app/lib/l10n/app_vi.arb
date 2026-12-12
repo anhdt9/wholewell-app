@@ -7805,6 +7805,36 @@
   "@homeRecipeEditAction": {
     "description": "Món nhà nấu (đặc tả home-recipes): mở màn sửa món"
   },
+  "homeRecipeFromTemplate": "Chỉnh nguyên liệu cho nhà mình",
+  "@homeRecipeFromTemplate": {
+    "description": "Chọn khẩu phần của món Việt mẫu (đặc tả home-recipe-from-template): dòng chép công thức sang Món nhà nấu"
+  },
+  "homeRecipeFromTemplateHint": "Chép công thức sang Món nhà nấu để sửa gam.",
+  "@homeRecipeFromTemplateHint": {
+    "description": "Chọn khẩu phần của món Việt mẫu (đặc tả home-recipe-from-template): dòng phụ"
+  },
+  "homeRecipeFromTemplateName": "{name} nhà mình",
+  "@homeRecipeFromTemplateName": {
+    "description": "Tên điền sẵn khi chép món Việt mẫu sang Món nhà nấu (đặc tả home-recipe-from-template)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRecipeDuplicate": "Nhân bản",
+  "@homeRecipeDuplicate": {
+    "description": "Menu của dòng món nhà nấu (đặc tả home-recipe-from-template): tạo món mới chép từ món này"
+  },
+  "homeRecipeDuplicateName": "{name} (bản sao)",
+  "@homeRecipeDuplicateName": {
+    "description": "Tên điền sẵn khi nhân bản món nhà nấu (đặc tả home-recipe-from-template)",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "homeRecipeMissingItem": "Không còn trong thư viện",
   "@homeRecipeMissingItem": {
     "description": "Món nhà nấu (đặc tả home-recipes): dòng phụ của nguyên liệu bị bỏ khỏi thư viện"

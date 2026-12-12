@@ -12,8 +12,12 @@ class FakeFoodLibraryRepository implements FoodLibraryRepository {
   @override
   final FoodLibraryMeta meta;
 
+  /// Nguyên liệu của món mẫu theo mã món.
+  final Map<String, List<RecipeIngredient>> _recipeIngredients;
+
   FakeFoodLibraryRepository(
     Iterable<FoodDetail> foods, {
+    Map<String, List<RecipeIngredient>> recipeIngredients = const {},
     this.meta = const FoodLibraryMeta(
       libraryVersion: 'fake-1',
       usdaRelease: 'test',
@@ -22,7 +26,8 @@ class FakeFoodLibraryRepository implements FoodLibraryRepository {
       packVersion: '2026.11.25-2',
       sha256: 'fake',
     ),
-  }) : _foods = List.unmodifiable(foods);
+  }) : _foods = List.unmodifiable(foods),
+       _recipeIngredients = recipeIngredients;
 
   @override
   Future<List<FoodSummary>> search(String query, {int limit = 30}) async {
@@ -63,6 +68,10 @@ class FakeFoodLibraryRepository implements FoodLibraryRepository {
     }
     return null;
   }
+
+  @override
+  Future<List<RecipeIngredient>> recipeIngredients(String foodRef) async =>
+      List.unmodifiable(_recipeIngredients[foodRef] ?? const <RecipeIngredient>[]);
 
   @override
   List<IntakeLine> computeLines(FoodDetail food, double grams, {required ReferencePack pack}) =>
