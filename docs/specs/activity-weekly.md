@@ -32,7 +32,8 @@ Engine đã tính phút vận động vừa, mạnh, phút tương đương vừ
 - **Đối chiếu câu mức khuyến nghị (12/12/2026):**
   - Trang ODPHP "Top 10 Things to Know About the Second Edition of the Physical Activity Guidelines for Americans", mở bằng Claude in Chrome: người lớn 150–300 phút vận động vừa mỗi tuần, tập tăng cơ "at least 2 days each week".
   - Bản tóm tắt PAG bản 2 (`odphp.health.gov/sites/default/files/2019-10/PAG_ExecutiveSummary.pdf`), trang 4, Key Guidelines for Adults: 150–300 phút vừa, "or 75 minutes (1 hour and 15 minutes) to 150 minutes (2 hours and 30 minutes) a week of vigorous-intensity aerobic physical activity, or an equivalent combination". Tăng cơ "on 2 or more days a week".
-  - Câu "1 phút mạnh tính bằng 2 phút vừa" là cách quy đổi app đang dùng (`ActivityMinutes.moderateEquivalent`, AGENTS.md). Nó suy từ việc PAG đặt 75–150 phút mạnh ngang 150–300 phút vừa; bản tóm tắt không có câu nói thẳng tỷ lệ này. Bản PDF đầy đủ (trên 10 MB) không đọc được bằng công cụ.
+  - Câu "1 phút mạnh tính bằng 2 phút vừa" là cách quy đổi app đang dùng (`ActivityMinutes.moderateEquivalent`, AGENTS.md). Bản tóm tắt không có câu nói thẳng tỷ lệ này.
+  - **Đối chiếu tỷ lệ 1:2 (12/12/2026):** mở bản PDF đầy đủ (`odphp.health.gov/sites/default/files/2019-09/Physical_Activity_Guidelines_2nd_edition.pdf`) bằng Claude in Chrome. Chương 4 Active Adults, mục "How Intense?", trang 58: "2 minutes of moderate-intensity activity counts the same as 1 minute of vigorous-intensity activity". Câu gốc gọi đây là "a general rule of thumb", ví dụ 30 phút vừa gần bằng 15 phút mạnh. Cách tính của app (`moderate + 2 * vigorous`) và câu "1 phút mạnh tính bằng 2 phút vừa" khớp nguồn.
 
 ## Thiết kế kỹ thuật
 
