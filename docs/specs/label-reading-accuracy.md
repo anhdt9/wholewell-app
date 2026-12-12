@@ -52,7 +52,7 @@ Chữ "(as …)" trên nhãn bị bỏ đi. Dạng folate cũng hỏng khi OCR �
 
 ## Ràng buộc
 
-- Áp dụng quy tắc trong AGENTS.md: OCR và AI chạy trên máy, người dùng xác nhận từng dòng, engine quyết định mọi số và cảnh báo.
+- Áp dụng quy tắc trong AGENTS.md: OCR chạy trên máy, không dùng AI tạo sinh (đã bỏ Gemini Nano ở PR #255), người dùng xác nhận từng dòng, engine quyết định mọi số và cảnh báo.
 - Dạng trên nhãn là **chữ để xem**, không đổi cách tính. Cách tính vẫn chỉ theo các dạng engine đã biết, như hiện nay.
 - Không gợi ý dạng nào tốt hơn, không so giá, không gợi ý nhãn hàng.
 - Sản phẩm đã lưu không tự đổi. Muốn có dạng thì người dùng sửa dòng hoặc chụp lại.
@@ -133,7 +133,6 @@ Chữ "(as …)" trên nhãn bị bỏ đi. Dạng folate cũng hỏng khi OCR �
 
 - Gợi ý, xếp hạng hay so dạng tốt, xấu; so giá.
 - Đổi cách tính giới hạn hay mức khuyến nghị theo dạng mới (vd. B12 methylcobalamin so với cyanocobalamin): nguồn không đặt số khác nhau.
-- Tự tải mô hình AI; đổi cách dùng AI trên máy (vẫn chỉ gợi ý, đối chiếu với chữ OCR như hiện nay).
 - Tự cập nhật sản phẩm đã lưu.
 
 ## Chia PR
