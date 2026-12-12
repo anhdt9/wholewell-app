@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chỉ kết nối mã hóa (HTTPS), kể cả với debug. App chỉ ra mạng khi sao lưu Google Drive, đều qua HTTPS.
+     Android 9+ đã mặc định chặn, khai rõ để bản sau không vô tình mở (rà soát tổng hợp trước MVP 11/12/2026, mục 5.4). -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

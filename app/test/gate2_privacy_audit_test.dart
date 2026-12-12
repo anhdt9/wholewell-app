@@ -44,6 +44,15 @@ void main() {
       final manifest = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
       expect(manifest, contains('android:allowBackup="false"'));
       expect(manifest, contains('android:fullBackupContent="false"'));
+      // Chỉ kết nối mã hóa, khai rõ thay vì dựa vào mặc định của Android 9+ (rà soát 11/12/2026, mục 5.4).
+      expect(manifest, contains('android:networkSecurityConfig="@xml/network_security_config"'));
+      final netConfig = File('android/app/src/main/res/xml/network_security_config.xml').readAsStringSync();
+      expect(netConfig, contains('<base-config cleartextTrafficPermitted="false"'));
+      expect(netConfig.contains('cleartextTrafficPermitted="true"'), isFalse);
+      for (final variant in ['main', 'debug', 'profile']) {
+        final m = File('android/app/src/$variant/AndroidManifest.xml').readAsStringSync();
+        expect(m.contains('usesCleartextTraffic'), isFalse, reason: '$variant không được bật usesCleartextTraffic');
+      }
       // Sao lưu Drive cần mạng: khai rõ, không dựa vào plugin gộp vào (rà soát sâu 09/12/2026, P2-6).
       expect(manifest, contains('<uses-permission android:name="android.permission.INTERNET" />'));
       for (final forbiddenPerm in [
