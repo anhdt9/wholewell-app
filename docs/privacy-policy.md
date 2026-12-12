@@ -1,6 +1,6 @@
 # Chính sách quyền riêng tư — WholeWell
 
-Cập nhật lần cuối: 11/12/2026  
+Cập nhật lần cuối: 12/12/2026  
 Nhà phát triển: Đặng Thế Anh  
 Email liên hệ: wholewell.apps@gmail.com
 
@@ -27,7 +27,7 @@ WholeWell **không** đọc dữ liệu từ Health Connect, Apple HealthKit, th
 - Khóa mã hóa riêng của cơ sở dữ liệu được tạo ngẫu nhiên trên máy và bảo vệ bởi kho khóa của hệ điều hành (Android Keystore yêu cầu thiết bị đã mở khóa).
 - Ứng dụng tắt cơ chế sao lưu tự động của hệ điều hành (`allowBackup="false"`, chặn chuyển dữ liệu ngoài ý muốn) để tránh rò rỉ dữ liệu chưa kiểm soát.
 - **Thông báo nhắc giờ trên màn hình khóa:** Khi bạn bật nhắc giờ, thông báo nhắc uống bổ sung hiện tên sản phẩm bạn đã đặt (ví dụ `"Vitamin C 500 mg"`), có thể nhìn thấy trên màn hình khóa; ứng dụng không hiển thị tên chất hay liều lượng. Thông báo `"Có sản phẩm sắp hết"` hiện tên sản phẩm và số còn lại dự kiến. Thông báo `"Có hộp tới tháng hết hạn"` hiện tên sản phẩm và tháng hết hạn của hộp. Bạn có thể ẩn nội dung thông báo trên màn hình khóa bằng cài đặt của điện thoại, hoặc tắt nhắc giờ trong `Tôi → Nhắc giờ`. Nếu bạn dùng thời gian biểu uống nước, thông báo nhắc uống nước hiện giờ uống và lượng nước bạn đặt (ví dụ `"Đến giờ uống nước · 10:00"`, `"200 ml"`), không có tên sản phẩm hay chất nào.
-- **Nhật ký lỗi trên máy:** Khi ứng dụng gặp lỗi lập trình, ứng dụng ghi vào một tệp nhỏ trong thư mục riêng của ứng dụng (tối đa khoảng 512 KB, tự xoay vòng) giờ xảy ra, loại lỗi và vị trí trong mã nguồn. Tệp không chứa dữ liệu sức khỏe, nhật ký, tên sản phẩm hay hồ sơ, không được mã hóa, không vào bản sao lưu và không được gửi đi đâu.
+- **Nhật ký lỗi trên máy:** Khi ứng dụng gặp lỗi lập trình, ứng dụng ghi vào một tệp nhỏ trong thư mục riêng của ứng dụng (tối đa khoảng 512 KB, tự xoay vòng) giờ xảy ra, loại lỗi và vị trí trong mã nguồn. Tệp không chứa dữ liệu sức khỏe, nhật ký, tên sản phẩm hay hồ sơ, không được mã hóa, không vào bản sao lưu và không được gửi đi đâu. Bạn có thể tự lưu tệp này ra ở Tôi → Quyền riêng tư → Xuất nhật ký lỗi để gửi khi cần hỗ trợ; tệp được lưu chỉ có thêm phiên bản ứng dụng và phiên bản Android. Xóa toàn bộ dữ liệu thì tệp nhật ký lỗi trên máy cũng bị xóa.
 - **Dữ liệu nhắc giờ ngoài cơ sở dữ liệu mã hóa:** Để nhắc đúng giờ cả khi máy vừa khởi động lại và chưa mở khóa, ứng dụng lưu riêng các giờ nhắc, mã lịch, ngày hiệu lực và ngày trong tuần ở bộ nhớ cài đặt của ứng dụng trên máy (không mã hóa, không gửi đi đâu). Với thời gian biểu uống nước, phần này có thêm giờ uống, lượng nước mỗi lần, và những giờ đã đánh dấu trong ngày. Phần này có thêm tên sản phẩm (cho nhắc giờ, báo sắp hết và nhắc hạn dùng) và tháng hết hạn của hộp; không có tên chất hay liều lượng. Rút đồng ý hoặc xóa toàn bộ dữ liệu cũng xóa phần này.
 - WholeWell **không** vận hành máy chủ lưu trữ dữ liệu sức khỏe của bạn. Nhà phát triển không thể xem hay truy cập nhật ký của bạn.
 

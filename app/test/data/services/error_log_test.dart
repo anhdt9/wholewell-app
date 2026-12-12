@@ -1,4 +1,5 @@
 // Nhật ký lỗi trên máy (rà soát Flutter 08/12/2026, mục 1).
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:app_core/app_core.dart';
@@ -56,4 +57,23 @@ void main() {
       expect(text, isNot(contains(secret)));
     }
   });
+
+  test(
+    'đọc bản cũ (.1) trước bản đang ghi, mã hỏng không làm lỗi; trống thì null; xóa cả hai tệp (error-log-export)',
+    () async {
+      final log = FileErrorLog.inSupportDir(dir);
+      expect(log.file.path, endsWith('/logs/errors.log'));
+      expect(await log.readAll(), isNull);
+      log.file.parent.createSync(recursive: true);
+      log.rotated.writeAsStringSync('cũ\n');
+      log.file.writeAsBytesSync([...utf8.encode('mới '), 0xff, 0x0a]);
+      final text = await log.readAll();
+      expect(text, startsWith('cũ\nmới '));
+      expect(text, contains('\uFFFD'));
+      await log.clear();
+      expect(log.file.existsSync() || log.rotated.existsSync(), isFalse);
+      expect(await log.readAll(), isNull);
+      await log.clear();
+    },
+  );
 }

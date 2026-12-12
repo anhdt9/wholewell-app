@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/data/repositories/error_log_repository.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/me/view_models/day_times_view_model.dart';
@@ -21,6 +22,7 @@ import 'package:wholewell/ui/me/widgets/profile_screen.dart';
 import 'package:wholewell/ui/me/widgets/sources_screen.dart';
 
 import '../../../testing/fakes/fake_backup_repository.dart';
+import '../../../testing/fakes/fake_error_log_repository.dart';
 import '../../../testing/fakes/fake_journal_day_repository.dart';
 import '../../../testing/fakes/fake_onboarding_repository.dart';
 import '../../../testing/fakes/fake_settings_repository.dart';
@@ -45,8 +47,18 @@ ProfileViewModel _profileVm(
   return vm;
 }
 
-PrivacyViewModel _privacyVm(FakeSettingsRepository settings, FakeBackupRepository backup, FakeOnboardingRepository o) {
-  final vm = PrivacyViewModel(settings: settings, backup: backup, onboarding: o);
+PrivacyViewModel _privacyVm(
+  FakeSettingsRepository settings,
+  FakeBackupRepository backup,
+  FakeOnboardingRepository o, {
+  ErrorLogRepository? errorLog,
+}) {
+  final vm = PrivacyViewModel(
+    settings: settings,
+    backup: backup,
+    onboarding: o,
+    errorLog: errorLog ?? FakeErrorLogRepository(),
+  );
   addTearDown(vm.dispose);
   return vm;
 }
@@ -480,6 +492,70 @@ void main() {
     expect(backup.calls, ['exportReadableJson', 'exportReadableJson']);
   });
 
+  testWidgets('màn Quyền riêng tư: xuất nhật ký lỗi báo trống, đã lưu, lỗi; hủy không báo (error-log-export)', (
+    tester,
+  ) async {
+    final errorLog = FakeErrorLogRepository(outcome: ErrorLogExportOutcome.empty);
+    final vm = _privacyVm(
+      FakeSettingsRepository(),
+      FakeBackupRepository(),
+      FakeOnboardingRepository(),
+      errorLog: errorLog,
+    );
+    await pumpScreen(tester, PrivacyScreen(viewModel: vm));
+    final row = find.widgetWithText(ListTile, 'Xuất nhật ký lỗi');
+    await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Tệp chữ để gửi khi app chạy sai. Không có dữ liệu sức khỏe.'), findsOneWidget);
+    expect(find.descendant(of: row, matching: find.byIcon(AppDuotone.errorLog.secondary)), findsOneWidget);
+
+    Future<void> tapRow() async {
+      ScaffoldMessenger.of(tester.element(row)).clearSnackBars();
+      await tester.pumpAndSettle();
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+    }
+
+    await tapRow();
+    expect(find.text('Chưa có lỗi nào được ghi.'), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing, reason: 'không hỏi lại: tệp không có dữ liệu sức khỏe');
+
+    errorLog.outcome = ErrorLogExportOutcome.saved;
+    await tapRow();
+    expect(find.text('Đã lưu nhật ký lỗi.'), findsOneWidget);
+
+    errorLog.outcome = ErrorLogExportOutcome.cancelled;
+    await tapRow();
+    expect(find.byType(SnackBar), findsNothing, reason: 'hủy chọn chỗ lưu: không báo');
+
+    errorLog.error = const UnknownException('x');
+    await tapRow();
+    expect(find.text('Chưa lưu được nhật ký lỗi. Thử lại, hoặc chọn chỗ lưu khác.'), findsOneWidget);
+    expect(errorLog.exports, 4);
+  });
+
+  testWidgets('màn Quyền riêng tư: đang xuất nhật ký lỗi thì các dòng khác vẫn bấm được, chạm thêm bị bỏ qua', (
+    tester,
+  ) async {
+    final errorLog = _SlowErrorLogRepository();
+    final vm = _privacyVm(
+      FakeSettingsRepository(),
+      FakeBackupRepository(),
+      FakeOnboardingRepository(),
+      errorLog: errorLog,
+    );
+    await pumpScreen(tester, PrivacyScreen(viewModel: vm));
+    final row = find.widgetWithText(ListTile, 'Xuất nhật ký lỗi');
+    await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(row);
+    await tester.pump();
+    await tester.tap(row);
+    await tester.pump();
+    expect(errorLog.exports, 1);
+    expect(tester.widget<ListTile>(find.widgetWithText(ListTile, 'Xuất dữ liệu')).enabled, isTrue);
+    errorLog.done.complete(const Result.ok(ErrorLogExportOutcome.cancelled));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('màn Quyền riêng tư: thẻ chờ xóa Drive; Drive tắt thì rút đồng ý không hỏi Drive', (tester) async {
     final backup = FakeBackupRepository()..setPendingDelete(active: true, needsReauth: true);
     final onboarding = FakeOnboardingRepository();
@@ -509,4 +585,15 @@ void main() {
     await tester.scrollUntilVisible(find.text('Tất cả nguồn chuẩn'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('Tất cả nguồn chuẩn'), findsOneWidget);
   });
+}
+
+class _SlowErrorLogRepository implements ErrorLogRepository {
+  final done = Completer<Result<ErrorLogExportOutcome>>();
+  int exports = 0;
+
+  @override
+  Future<Result<ErrorLogExportOutcome>> export() {
+    exports++;
+    return done.future;
+  }
 }

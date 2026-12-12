@@ -12,6 +12,7 @@ import 'package:journal_db/journal_db.dart';
 import 'package:wholewell/data/repositories/backup_repository.dart';
 import 'package:wholewell/data/services/drive/google_drive.dart' show readBackupStream;
 import 'package:wholewell/data/services/drive_service.dart';
+import 'package:wholewell/data/services/error_log.dart';
 import 'package:wholewell/domain/dose_lines.dart';
 import 'package:wholewell/domain/dsld_ingredient_mapper.dart';
 import 'package:wholewell/domain/label_food_builder.dart';
@@ -192,13 +193,17 @@ void main() {
     test('mở app và xóa toàn bộ dữ liệu đều dọn tệp tạm (cả ảnh nhãn)', () async {
       final files = FakeBackupFileService();
       final ocr = FakeOcrService();
-      final state = testApp(pack: pack, backupFiles: files, ocr: ocr);
+      final errorLog = FakeErrorLogService('x');
+      final state = testApp(pack: pack, backupFiles: files, ocr: ocr, errorLog: errorLog);
       addTearDown(state.dispose);
       await state.start();
       await Future<void>.delayed(Duration.zero);
       expect((files.purgeCalls, ocr.purgeCalls), (1, 1));
+      expect(errorLog.clears, 0, reason: 'mở app không xóa nhật ký lỗi');
       await state.clear();
       expect((files.purgeCalls, ocr.purgeCalls), (2, 2));
+      // Xóa toàn bộ dữ liệu xóa cả nhật ký lỗi (đặc tả error-log-export).
+      expect(errorLog.clears, 1);
     });
   });
 

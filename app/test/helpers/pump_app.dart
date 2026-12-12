@@ -29,6 +29,7 @@ import 'package:wholewell/data/services/backup_file_service.dart';
 import 'package:wholewell/data/services/drive/drive_backup_files.dart';
 import 'package:wholewell/data/services/drive/drive_pending_delete_store.dart';
 import 'package:wholewell/data/services/drive/google_auth.dart';
+import 'package:wholewell/data/services/error_log.dart';
 import 'package:wholewell/data/services/journal_db_service.dart';
 import 'package:wholewell/data/services/label_ai_service.dart';
 import 'package:wholewell/data/services/ocr_service.dart';
@@ -104,6 +105,7 @@ AppBootstrap testApp({
   GoogleAuth? googleAuth,
   DriveBackupFiles? driveBackupFiles,
   DrivePendingDeleteStore? drivePendingDeleteStore,
+  ErrorLogService? errorLog,
   FoodDataCoverage foodDataCoverage = FoodDataCoverage.none,
 }) => AppBootstrap.withJournal(
   pack: pack ?? testPack,
@@ -120,6 +122,7 @@ AppBootstrap testApp({
   googleAuth: googleAuth,
   driveBackupFiles: driveBackupFiles,
   drivePendingDeleteStore: drivePendingDeleteStore,
+  errorLog: errorLog,
 );
 
 /// Phụ thuộc của app với CSDL mã hóa thật mở bằng [opener] (phiên bắt đầu ở trạng thái đang mở), bản giả cho phần
