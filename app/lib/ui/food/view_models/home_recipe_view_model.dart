@@ -41,6 +41,25 @@ class HomeRecipeViewModel extends ChangeNotifier {
     _loaded = true;
   }
 
+  /// Tạo món mới điền sẵn [name], [servings], [items] (chép từ món mẫu hoặc nhân bản món nhà nấu; đặc tả
+  /// home-recipe-from-template): đọc chi tiết từng nguyên liệu như khi sửa, Lưu tạo món mới. Đóng khi chưa sửa gì so với
+  /// bản điền sẵn thì không hỏi.
+  HomeRecipeViewModel.prefilled({
+    required FoodRepository food,
+    required SettingsRepository settings,
+    required this.pack,
+    required String name,
+    required double servings,
+    required List<HomeRecipeItem> items,
+  }) : _food = food,
+       recipe = null {
+    _name = name;
+    _servings = servings;
+    _rows = [for (final i in items) HomeRecipeRow(foodRef: i.foodRef, name: i.nameSnapshot, grams: i.grams)];
+    _init(settings);
+    unawaited(_loadDetails());
+  }
+
   /// Sửa [recipe]: đọc chi tiết từng nguyên liệu trong thư viện.
   HomeRecipeViewModel.edit({
     required FoodRepository food,
@@ -101,7 +120,7 @@ class HomeRecipeViewModel extends ChangeNotifier {
   bool get isEdit => recipe != null;
   bool get hideCalories => _settings.value.hideCalories ?? false;
 
-  /// Đã đọc xong nguyên liệu (sửa món); tạo mới thì luôn xong.
+  /// Đã đọc xong nguyên liệu (sửa món, tạo điền sẵn); tạo mới trống thì luôn xong.
   bool get loaded => _loaded;
 
   /// Đọc thư viện lỗi khi mở món để sửa.

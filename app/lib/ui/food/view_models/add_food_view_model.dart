@@ -54,6 +54,7 @@ class AddFoodViewModel extends ChangeNotifier {
     archiveHome = Command1(_archiveHome);
     homeFood = Command1(_food.homeRecipeFood);
     libraryFood = Command1(_food.libraryFood);
+    templateItems = Command1(_food.recipeTemplateItems);
     _onSettings();
     unawaited(refresh(''));
   }
@@ -77,6 +78,9 @@ class AddFoodViewModel extends ChangeNotifier {
 
   /// Chi tiết món thư viện trước khi chọn khẩu phần.
   late final Command1<FoodDetail?, String> libraryFood;
+
+  /// Nguyên liệu của món mẫu (đối số: mã món) để chép sang Món nhà nấu (đặc tả home-recipe-from-template).
+  late final Command1<List<HomeRecipeItem>, String> templateItems;
 
   /// Bỏ lưu món nhà nấu (đối số: mã món); xong thì tải lại danh sách.
   late final Command1<void, int> archiveHome;
@@ -167,6 +171,21 @@ class AddFoodViewModel extends ChangeNotifier {
   /// ViewModel của màn Tạo món nhà nấu (màn hủy khi đóng).
   HomeRecipeViewModel createHomeRecipe() =>
       HomeRecipeViewModel.create(food: _food, settings: _settingsRepo, pack: pack);
+
+  /// ViewModel của màn Tạo món nhà nấu điền sẵn (chép món mẫu, nhân bản; màn hủy khi đóng). [name] do màn dựng theo
+  /// chuỗi giao diện.
+  HomeRecipeViewModel createHomeRecipeFrom({
+    required String name,
+    required double servings,
+    required List<HomeRecipeItem> items,
+  }) => HomeRecipeViewModel.prefilled(
+    food: _food,
+    settings: _settingsRepo,
+    pack: pack,
+    name: name,
+    servings: servings,
+    items: items,
+  );
 
   /// ViewModel của màn Sửa món nhà nấu [recipe] (màn hủy khi đóng).
   HomeRecipeViewModel editHomeRecipe(HomeRecipe recipe) =>
@@ -439,6 +458,7 @@ class AddFoodViewModel extends ChangeNotifier {
     archiveHome.dispose();
     homeFood.dispose();
     libraryFood.dispose();
+    templateItems.dispose();
     super.dispose();
   }
 }

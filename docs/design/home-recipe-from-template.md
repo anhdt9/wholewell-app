@@ -1,6 +1,6 @@
 # Thiết kế UX: Chỉnh món Việt mẫu thành Món nhà nấu, nhân bản Món nhà nấu
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án 12/12/2026)  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/home-recipe-from-template.md](../specs/home-recipe-from-template.md)
 
 Chỉ thêm hai lối vào màn **Tạo món nhà nấu** đã có ([home-recipes](home-recipes.md)). Không có màn mới.
@@ -30,7 +30,7 @@ flowchart LR
 
 ```
 ┌───────────────────────────────────────┐
-│ ✕  Chọn khẩu phần               [Lưu] │
+│ ✕  Khẩu phần                    [Lưu] │
 ├───────────────────────────────────────┤
 │ ┌ khoảng dinh dưỡng (như cũ) ───────┐ │
 │ Phở bò · ước tính                     │

@@ -28,7 +28,7 @@ RECIPES_PATH = DATA / "vn_recipes.json"
 OUT_DB = ROOT / "app/assets/food_library.db"
 OUT_MANIFEST = ROOT / "app/assets/food_library_manifest.json"
 
-LIBRARY_VERSION = "2026.12.12-2"
+LIBRARY_VERSION = "2026.12.12-3"
 BUILT_AT = "2026-12-12"
 USDA_RELEASE = "FDC Foundation 2026-10 / SR Legacy 2018-04 / FNDDS 2021-2023"
 FPED_RELEASE = "FPED 2021-2023"
@@ -614,6 +614,15 @@ def build_db(include_all_sr: bool = True) -> tuple[int, int, int]:
           ul_amount REAL,
           unit TEXT NOT NULL
         );
+        -- Nguyên liệu của món mẫu theo thứ tự trong vn_recipes.json, để chép sang Món nhà nấu
+        -- (đặc tả docs/specs/home-recipe-from-template.md). Chỉ món kind = 'recipe' có dòng.
+        CREATE TABLE recipe_ingredients (
+          food_id TEXT NOT NULL,
+          position INTEGER NOT NULL,
+          ingredient_id TEXT NOT NULL,
+          grams REAL NOT NULL,
+          PRIMARY KEY (food_id, position)
+        );
         CREATE INDEX idx_portions_food ON food_portions (food_id);
         CREATE INDEX idx_nutrients_food ON food_nutrients_per_100g (food_id);
         CREATE VIRTUAL TABLE foods_fts USING fts5(
@@ -641,6 +650,14 @@ def build_db(include_all_sr: bool = True) -> tuple[int, int, int]:
     cur.executemany("INSERT INTO foods VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", foods_rows)
     cur.executemany("INSERT INTO food_portions VALUES (?, ?, ?, ?)", portions_rows)
     cur.executemany("INSERT INTO food_nutrients_per_100g VALUES (?, ?, ?, ?, ?, ?, ?)", nutrient_rows)
+    cur.executemany(
+        "INSERT INTO recipe_ingredients VALUES (?, ?, ?, ?)",
+        [
+            (f"recipe:{rec['slug']}", pos, f"usda:{ing['fdcId']}", float(ing["grams"]))
+            for rec in recipes
+            for pos, ing in enumerate(rec["ingredients"])
+        ],
+    )
     cur.execute("INSERT INTO foods_fts(foods_fts) VALUES ('rebuild')")
     cur.execute("INSERT INTO foods_fts_vi(foods_fts_vi) VALUES ('rebuild')")
     conn.commit()

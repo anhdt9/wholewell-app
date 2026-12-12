@@ -31,6 +31,16 @@ class FoodPortion {
   const FoodPortion({required this.id, required this.labelVi, required this.grams});
 }
 
+/// Một nguyên liệu của món mẫu (`recipe:`), theo thứ tự trong công thức: mã món trong thư viện, tên tiếng Việt, gam
+/// (đặc tả home-recipe-from-template).
+class RecipeIngredient {
+  final String foodRef;
+  final String nameVi;
+  final double grams;
+
+  const RecipeIngredient({required this.foodRef, required this.nameVi, required this.grams});
+}
+
 class FoodNutrientPer100g {
   final String nutrientId;
   final IntakeSource source;

@@ -1,6 +1,6 @@
 # Đặc tả: Chỉnh món Việt mẫu thành Món nhà nấu, nhân bản Món nhà nấu
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án 12/12/2026)  <!-- Nháp | Đã duyệt -->
 Thiết kế UX: [docs/design/home-recipe-from-template.md](../design/home-recipe-from-template.md)
 Thứ tự MVP: việc thêm, chủ dự án chọn 12/12/2026 từ đề xuất mở rộng (mục A3.1, gộp nút nhân bản của A2.2); mở rộng [home-recipes](home-recipes.md).
 
@@ -65,4 +65,4 @@ Thư viện có 34 món Việt mẫu (phở bò, bún chả, cơm tấm…) vớ
 
 ## Câu hỏi còn mở
 
-- Tên điền sẵn: "Phở bò nhà mình" để không trùng với món mẫu trong kết quả tìm. Người dùng sửa được. Đồng ý?
+Không còn. Chủ dự án duyệt 12/12/2026: tên điền sẵn "{tên món mẫu} nhà mình" (vd. "Phở bò nhà mình"), để không trùng với món mẫu trong kết quả tìm; người dùng sửa được.

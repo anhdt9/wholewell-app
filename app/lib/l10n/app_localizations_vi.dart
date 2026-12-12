@@ -5083,6 +5083,25 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeRecipeEditAction => 'Sửa món';
 
   @override
+  String get homeRecipeFromTemplate => 'Chỉnh nguyên liệu cho nhà mình';
+
+  @override
+  String get homeRecipeFromTemplateHint => 'Chép công thức sang Món nhà nấu để sửa gam.';
+
+  @override
+  String homeRecipeFromTemplateName(String name) {
+    return '$name nhà mình';
+  }
+
+  @override
+  String get homeRecipeDuplicate => 'Nhân bản';
+
+  @override
+  String homeRecipeDuplicateName(String name) {
+    return '$name (bản sao)';
+  }
+
+  @override
   String get homeRecipeMissingItem => 'Không còn trong thư viện';
 
   @override

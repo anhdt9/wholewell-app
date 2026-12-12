@@ -21,6 +21,7 @@ import '../../common/swipe_to_delete.dart';
 import '../../labels.dart';
 import '../view_models/add_food_view_model.dart';
 import '../view_models/food_portion_view_model.dart';
+import '../view_models/home_recipe_view_model.dart' show HomeRecipeViewModel;
 import 'edit_food_screen.dart';
 import 'food_portion_screen.dart';
 import 'home_recipe_screen.dart';
@@ -196,8 +197,50 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       AppFeedback.showSnack(context, l10n.addFoodReadFailed);
       return;
     }
-    await _openPortion(_vm.createLibraryPortion(detail));
+    // Món Việt mẫu: màn khẩu phần có dòng chép công thức sang Món nhà nấu (đặc tả home-recipe-from-template).
+    var customize = false;
+    await _openPortion(
+      _vm.createLibraryPortion(detail),
+      onCustomizeRecipe: detail.id.startsWith('recipe:') ? () => customize = true : null,
+    );
+    if (customize && mounted) await _createHomeFromTemplate(detail);
   }
+
+  /// Chép món mẫu [template] sang Tạo món nhà nấu: tên "{tên} nhà mình", nguyên liệu và gam như món mẫu, chia 1 phần
+  /// (cả 34 món mẫu có tổng gam bằng khẩu phần mặc định). Đọc lỗi thì báo, không mở màn.
+  Future<void> _createHomeFromTemplate(FoodDetail template) async {
+    final l10n = AppLocalizations.of(context);
+    final vm = _vm;
+    if (vm.templateItems.running) return;
+    await vm.templateItems.execute(template.id);
+    if (!mounted) return;
+    final result = vm.templateItems.result;
+    vm.templateItems.clearResult();
+    final items = switch (result) {
+      Ok(:final value) when value.isNotEmpty => value,
+      _ => null,
+    };
+    if (items == null) {
+      AppFeedback.showSnack(context, l10n.addFoodReadFailed);
+      return;
+    }
+    await _createHome(
+      prefilled: vm.createHomeRecipeFrom(
+        name: l10n.homeRecipeFromTemplateName(template.nameVi),
+        servings: 1,
+        items: items,
+      ),
+    );
+  }
+
+  /// Nhân bản món nhà nấu [h]: Tạo món nhà nấu điền sẵn "{tên} (bản sao)", cùng nguyên liệu, gam, số phần.
+  Future<void> _duplicateHome(HomeRecipe h) => _createHome(
+    prefilled: _vm.createHomeRecipeFrom(
+      name: AppLocalizations.of(context).homeRecipeDuplicateName(h.name),
+      servings: h.servings,
+      items: h.items,
+    ),
+  );
 
   Future<void> _openCustomPortion(CustomFood c) async {
     await _openPortion(_vm.createCustomPortion(c));
@@ -205,11 +248,14 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
 
   /// Màn Chọn khẩu phần dùng ViewModel riêng, hủy khi màn đóng. Mở trên màn tìm (nếu đang mở): quay lại thì còn kết
   /// quả, ghi xong thì đóng cả màn tìm và ở lại Ghi món.
-  Future<void> _openPortion(FoodPortionViewModel portionVm) async {
+  Future<void> _openPortion(FoodPortionViewModel portionVm, {VoidCallback? onCustomizeRecipe}) async {
     final FoodLogFeedback? fb;
     try {
-      fb = await Navigator.of(context)
-          .push<FoodLogFeedback>(MaterialPageRoute(builder: (_) => FoodPortionScreen(viewModel: portionVm)));
+      fb = await Navigator.of(context).push<FoodLogFeedback>(
+        MaterialPageRoute(
+          builder: (_) => FoodPortionScreen(viewModel: portionVm, onCustomizeRecipe: onCustomizeRecipe),
+        ),
+      );
     } finally {
       portionVm.dispose();
     }
@@ -264,9 +310,10 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     await _openPortion(vm.createLibraryPortion(food));
   }
 
-  /// Tạo món nhà nấu; lưu xong thì mở luôn màn ghi món vừa tạo (thiết kế home-recipes).
-  Future<void> _createHome() async {
-    final editor = _vm.createHomeRecipe();
+  /// Tạo món nhà nấu ([prefilled] điền sẵn khi chép món mẫu, nhân bản); lưu xong thì mở luôn màn ghi món vừa tạo (thiết kế
+  /// home-recipes).
+  Future<void> _createHome({HomeRecipeViewModel? prefilled}) async {
+    final editor = prefilled ?? _vm.createHomeRecipe();
     final int? id;
     try {
       id = await Navigator.of(context)
@@ -452,7 +499,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     onTap: () => unawaited(_createHome()),
   );
 
-  /// Món nhà nấu: "{tên}", "{n} phần" và nhãn ước tính; ở màn chính có ⋮ (Sửa món · Bỏ lưu món này).
+  /// Món nhà nấu: "{tên}", "{n} phần" và nhãn ước tính; ở màn chính có ⋮ (Sửa món · Nhân bản · Bỏ lưu món này).
   Widget _buildHomeTile(AppLocalizations l10n, HomeRecipe h, {required bool showMenu}) => ListRow(
     leading: IconBadge(AppDuotone.homeRecipe, tone: context.dsColors.brand),
     title: h.name,
@@ -469,6 +516,11 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                 icon: AppIcons.edit,
                 label: l10n.homeRecipeEditAction,
                 onPressed: () => unawaited(_editHome(h)),
+              ),
+              RowMenuItem(
+                icon: AppIcons.copy,
+                label: l10n.homeRecipeDuplicate,
+                onPressed: () => unawaited(_duplicateHome(h)),
               ),
               RowMenuItem(icon: AppIcons.unsave, label: l10n.addFoodUnsave, onPressed: () => _confirmArchiveHome(h)),
             ],

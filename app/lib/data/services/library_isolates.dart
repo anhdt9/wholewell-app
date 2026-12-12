@@ -28,6 +28,9 @@ BackgroundCall<FoodLibraryRepository, List<FoodSummary>> _foodSearch(String quer
 BackgroundCall<FoodLibraryRepository, FoodDetail?> _foodById(String foodRef) =>
     (r) => r.getById(foodRef);
 
+BackgroundCall<FoodLibraryRepository, List<RecipeIngredient>> _foodRecipeIngredients(String foodRef) =>
+    (r) => r.recipeIngredients(foodRef);
+
 Future<void> _closeFood(FoodLibraryRepository r) => r.close();
 
 FutureOr<DsldLibraryRepository> Function() _openDsld(String path, String sha, bool verified) =>
@@ -88,6 +91,9 @@ class IsolateFoodLibraryRepository implements FoodLibraryRepository {
 
   @override
   Future<FoodDetail?> getById(String foodRef) => _host.run(_foodById(foodRef));
+
+  @override
+  Future<List<RecipeIngredient>> recipeIngredients(String foodRef) => _host.run(_foodRecipeIngredients(foodRef));
 
   @override
   List<IntakeLine> computeLines(FoodDetail food, double grams, {required ReferencePack pack}) =>

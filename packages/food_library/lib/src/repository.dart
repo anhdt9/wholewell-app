@@ -16,6 +16,10 @@ abstract interface class FoodLibraryRepository {
   FoodLibraryMeta get meta;
   Future<List<FoodSummary>> search(String query, {int limit = 30});
   Future<FoodDetail?> getById(String foodRef);
+
+  /// Nguyên liệu của món mẫu [foodRef] theo thứ tự trong công thức (để chép sang Món nhà nấu); món không phải món mẫu
+  /// trả rỗng.
+  Future<List<RecipeIngredient>> recipeIngredients(String foodRef);
   List<IntakeLine> computeLines(FoodDetail food, double grams, {required ReferencePack pack});
   Future<void> close();
 }
