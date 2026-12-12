@@ -968,40 +968,6 @@ abstract class ReminderFlutterApi {
   }
 }
 
-/// Gemini Nano trên máy (Android AICore): gợi ý tách thành phần từ chữ OCR. Null khi máy chưa có sẵn mô hình,
-/// không hỗ trợ hoặc lỗi (không tự tải mô hình).
-class LabelAiHostApi {
-  /// Constructor for [LabelAiHostApi]. The [binaryMessenger] named argument is
-  /// available for dependency injection. If it is left null, the default
-  /// BinaryMessenger will be used which routes to the host platform.
-  LabelAiHostApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
-    : pigeonVar_binaryMessenger = binaryMessenger,
-      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
-
-  final BinaryMessenger? pigeonVar_binaryMessenger;
-  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
-
-  final String pigeonVar_messageChannelSuffix;
-
-  Future<String?> extractLabelJson(String ocrText) async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.wholewell.LabelAiHostApi.extractLabelJson$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[ocrText]);
-    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
-    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: true,
-    );
-    return pigeonVar_replyValue as String?;
-  }
-}
-
 class AppInfoHostApi {
   /// Constructor for [AppInfoHostApi]. The [binaryMessenger] named argument is
   /// available for dependency injection. If it is left null, the default

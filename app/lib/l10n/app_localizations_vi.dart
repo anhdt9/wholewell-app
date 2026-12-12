@@ -1647,9 +1647,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get confirmIntro => 'Kiểm tra và đánh dấu xác nhận từng dòng trước khi lưu.';
 
   @override
-  String get confirmAiNote => 'Gợi ý do AI trên máy tách từ chữ trên ảnh. Hãy so từng số với nhãn.';
-
-  @override
   String confirmReviewCount(int count) {
     return 'Còn $count dòng cần kiểm. Bấm Sửa ở từng dòng.';
   }
@@ -1721,9 +1718,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get reviewNotOnImage => 'Chưa thấy số này trong chữ đọc từ ảnh. Bấm Sửa để so với nhãn.';
-
-  @override
   String get largeAmountWarning => 'Số này khá lớn so với mức thông thường, hãy kiểm lại đơn vị mg/µg trên nhãn.';
 
   @override
@@ -1737,9 +1731,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get editLineNewTitle => 'Thêm dòng';
-
-  @override
-  String get editLineNotOnImage => 'Chưa thấy số này trong chữ đọc từ ảnh. So số và đơn vị với nhãn rồi bấm Xác nhận.';
 
   @override
   String get nutrientLabel => 'Chất dinh dưỡng';

@@ -14,6 +14,7 @@ Giúp người dùng thêm sản phẩm thực phẩm bổ sung vào tủ thuố
   3. Ghi một lần uống (từ sản phẩm có sẵn hoặc ghi một lần không lưu sản phẩm), trừ vào hộp còn hạn sớm nhất (hoặc hỏi người dùng khi chỉ còn hộp hết hạn).
 
 ## Ràng buộc
+- **Đã bỏ AI tạo sinh ngày 12/12/2026** (chủ dự án quyết): gỡ Gemini Nano, đọc nhãn chỉ bằng OCR và `SupplementLabelParser`. Các đoạn nói về AI bên dưới là lịch sử.
 - **AI chỉ chạy trên máy, dữ liệu ở máy** (sửa ở Bổ sung 1, theo quyết định ngày 28/11/2026): OCR, quét mã vạch và AI tạo sinh (Gemini Nano qua Android AICore, chỉ để gợi ý tách thành phần từ chữ OCR) chạy hoàn toàn trên thiết bị, không gửi ảnh hay chữ trên nhãn ra ngoài. Không tự suy đoán hay tự động ghi thành phần vào CSDL khi người dùng chưa xác nhận từng dòng; engine quyết định mọi số và cảnh báo.
 - **Chuẩn tham chiếu & phạm vi UL:**
   - Quy đổi đơn vị nhãn (IU, DFE, NE, RAE) và hợp chất qua `UnitConverter.convertIntakeLine(IntakeLineInput)` có sẵn trong `packages/health_engine/lib/src/units.dart`.

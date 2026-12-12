@@ -23,7 +23,6 @@ enum IngredientReviewReason {
   noAmount,
   noUnit,
   unitIncompatible,
-  notOnImage,
   ambiguousNumber,
   groupsDiffer,
 
@@ -39,7 +38,6 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
     this.rawOcrLines = const [],
     this.editing = false,
     this.fromDsld = false,
-    this.showAiNote = false,
   }) : _lines = [...initialLines] {
     _settings = settings.watch(notifyListeners);
   }
@@ -55,9 +53,6 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
   /// Điền sẵn từ thư viện nhãn DSLD.
   final bool fromDsld;
 
-  /// Có gợi ý của AI trên máy.
-  final bool showAiNote;
-
   final List<EditableIngredient> _lines;
   late final CacheHandle<SettingsData> _settings;
 
@@ -71,7 +66,6 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
     if (!unitCompatible(nutrientId: l.nutrientId, form: l.form, amount: amount, unit: unit, isCompound: l.isCompound)) {
       return IngredientReviewReason.unitIncompatible;
     }
-    if (l.needsCheck) return IngredientReviewReason.notOnImage;
     if (l.groupsDiffer) return IngredientReviewReason.groupsDiffer;
     if (l.ambiguousAmount) return IngredientReviewReason.ambiguousNumber;
     if (!l.duplicateReviewed && hasDuplicate(l)) return IngredientReviewReason.duplicateNutrient;

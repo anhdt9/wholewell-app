@@ -1,6 +1,5 @@
 // Sửa lỗi kiểm toán 02/12/2026, phần A (docs/specs/audit-fixes-2026-12.md): số liệu khi nhập nhãn bổ sung và món, đi
 // qua đường nhập thật (chữ nhãn hoặc dữ liệu DSLD → dòng thành phần đã lưu → dòng nhật ký, lượng tính giới hạn).
-import 'dart:convert';
 
 import 'package:clock/clock.dart';
 import 'package:dsld_library/dsld_library.dart';
@@ -51,13 +50,6 @@ Future<List<IntakeLine>> _savedDoseLines(List<EditableIngredient> lines) async {
 Future<List<IntakeLine>> _fromLabel(String line) => _savedDoseLines([
   for (final p in SupplementLabelParser.parseLines([line])) EditableIngredient.fromParsed(p),
 ]);
-
-/// Chữ OCR [ocr] và gợi ý AI [aiIngredients] qua bước hợp nhất của màn quét, rồi lưu như bấm Xác nhận.
-Future<List<IntakeLine>> _fromAi(List<String> ocr, List<Map<String, Object>> aiIngredients) {
-  final ai = SupplementLabelParser.parseAiJson(jsonEncode({'ingredients': aiIngredients}), ocr)!;
-  final merged = SupplementLabelParser.crossCheckAi(ai, SupplementLabelParser.parsePackage(ocr), ocr);
-  return _savedDoseLines([for (final p in merged.ingredients) EditableIngredient.fromParsed(p)]);
-}
 
 double _sum(List<IntakeLine> lines, String nutrientId, {bool ul = false}) =>
     lines.fold(0.0, (s, l) => s + ((ul ? l.ulAmounts : l.amounts)?[nutrientId] ?? 0));
@@ -128,16 +120,6 @@ void main() {
       expect(vm.reviewReason(vm.lines.single), IngredientReviewReason.ambiguousNumber);
       expect(vm.allConfirmed, isFalse);
     });
-
-    test('AI: số khớp chữ kiểu 1.000 trên ảnh thì dòng AI cũng phải kiểm', () {
-      final ocr = ['Vitamin D 1.000 IU'];
-      final ai = SupplementLabelParser.parseAiJson(
-        '{"ingredients":[{"name":"Vitamin D","amount":1000,"unit":"IU"}]}',
-        ocr,
-      )!;
-      final merged = SupplementLabelParser.crossCheckAi(ai, SupplementLabelParser.parsePackage(ocr), ocr);
-      expect(merged.ingredients.single.ambiguousAmount, isTrue);
-    });
   });
 
   group('A2 vitamin A theo dạng', () {
@@ -162,47 +144,14 @@ void main() {
       expect(_sum(lines, 'retinol'), closeTo(5000, 1e-9));
     });
 
-    test(
-      'tái kiểm: AI chỉ nhận beta-caroten mà ảnh ghi cả retinyl: vẫn tính 5.000 µg vào giới hạn sau khi lưu',
-      () async {
-        for (final ocr in [
-          'Vitamin A (as retinyl palmitate and beta-carotene) 5000 mcg RAE',
-          'Vitamin A (as retinyl palmitate, beta-carotene) 5000 mcg RAE',
-        ]) {
-          final lines = await _fromAi(
-            [ocr],
-            [
-              {'name': 'Vitamin A', 'amount': 5000, 'unit': 'mcg RAE', 'form': 'beta-carotene'},
-            ],
-          );
-          expect(_sum(lines, 'retinol'), closeTo(5000, 1e-9), reason: ocr);
-        }
-        // Ảnh chỉ ghi beta-caroten và AI cũng vậy: không tính vào giới hạn.
-        final beta = await _fromAi(
-          ['Vitamin A (as beta-carotene) 900 mcg RAE'],
-          [
-            {'name': 'Vitamin A', 'amount': 900, 'unit': 'mcg RAE', 'form': 'beta-carotene'},
-          ],
-        );
-        expect(_sum(beta, 'retinol'), 0);
-      },
-    );
-
-    test('kiểm lại f2ccbf7: hai dạng không có ngoặc, cách nhau dấu phẩy: OCR và AI đều tính 5.000 µg', () async {
+    test('kiểm lại f2ccbf7: hai dạng không có ngoặc, cách nhau dấu phẩy: OCR tính 5.000 µg', () async {
       const ocr = 'Vitamin A as retinyl palmitate, beta-carotene 5000 mcg RAE';
       final lines = await _fromLabel(ocr);
       expect(lines, hasLength(1));
       expect(_sum(lines, 'retinol'), closeTo(5000, 1e-9));
-      final ai = await _fromAi(
-        [ocr],
-        [
-          {'name': 'Vitamin A', 'amount': 5000, 'unit': 'mcg RAE', 'form': 'beta-carotene'},
-        ],
-      );
-      expect(_sum(ai, 'retinol'), closeTo(5000, 1e-9));
     });
 
-    test('tái kiểm 03/12/2026: OCR ngắt dòng ngay sau "retinyl palmitate,": OCR và AI vẫn tính 5.000 µg', () async {
+    test('tái kiểm 03/12/2026: OCR ngắt dòng ngay sau "retinyl palmitate,": OCR vẫn tính 5.000 µg', () async {
       for (final ocr in [
         ['Vitamin A (as retinyl palmitate,', 'beta-carotene) 5000 mcg RAE'],
         ['Vitamin A as retinyl palmitate,', 'beta-carotene 5000 mcg RAE'],
@@ -211,10 +160,6 @@ void main() {
           for (final p in SupplementLabelParser.parseLines(ocr)) EditableIngredient.fromParsed(p),
         ]);
         expect(_sum(parsed, 'retinol'), closeTo(5000, 1e-9), reason: '$ocr');
-        final ai = await _fromAi(ocr, [
-          {'name': 'Vitamin A', 'amount': 5000, 'unit': 'mcg RAE', 'form': 'beta-carotene'},
-        ]);
-        expect(_sum(ai, 'retinol'), closeTo(5000, 1e-9), reason: 'AI $ocr');
       }
     });
 
@@ -228,27 +173,10 @@ void main() {
         final lines = await _fromLabel(ocr);
         expect(_sum(lines, 'retinol'), closeTo(500, 1e-9), reason: ocr);
         expect(_sum(lines, 'vitA'), closeTo(3500, 1e-9), reason: ocr);
-        final ai = await _fromAi(
-          [ocr],
-          [
-            {'name': 'Vitamin A', 'amount': 3000, 'unit': 'mcg RAE', 'form': 'beta-carotene'},
-            {'name': 'Vitamin A', 'amount': 500, 'unit': 'mcg RAE', 'form': 'retinyl palmitate'},
-          ],
-        );
-        expect(_sum(ai, 'retinol'), closeTo(500, 1e-9), reason: 'AI $ocr');
       }
       // Không tách được lượng nào thuộc dạng nào: vẫn tính thận trọng (không bao giờ ít hơn phần retinyl).
       final mixed = await _fromLabel('Vitamin A 3000 mcg RAE (as beta-carotene) 500 mcg RAE (as retinyl palmitate)');
       expect(_sum(mixed, 'retinol'), greaterThanOrEqualTo(500));
-    });
-
-    test('nhánh AI: hỗn hợp cũng là dạng chưa rõ', () {
-      final ai = SupplementLabelParser.parseAiJson(
-        '{"ingredients":[{"name":"Vitamin A","amount":5000,"unit":"mcg RAE", '
-        '"form":"retinyl palmitate and beta-carotene"}]}',
-        const [],
-      )!;
-      expect(ai.ingredients.single.form, NutrientForm.unknown);
     });
   });
 
@@ -263,54 +191,22 @@ void main() {
     expect(_sum(b, 'folicAcid'), _sum(a, 'folicAcid'));
   });
 
-  test(
-    'A3 tái kiểm: AI trả cả folate và axit folic trong ngoặc: hai thứ tự chữ, sau khi lưu bằng kết quả OCR',
-    () async {
-      final ocrOnly = await _fromLabel('Folate 680 mcg DFE (folic acid 400 mcg)');
-      for (final ocr in ['Folate 680 mcg DFE (folic acid 400 mcg)', 'Folate 680 mcg DFE (400 mcg folic acid)']) {
-        final lines = await _fromAi(
-          [ocr],
-          [
-            {'name': 'Folate', 'amount': 680, 'unit': 'mcg DFE'},
-            {'name': 'Folic acid', 'amount': 400, 'unit': 'mcg'},
-          ],
-        );
-        expect(lines, hasLength(1), reason: ocr);
-        expect(_sum(lines, 'folate'), closeTo(680, 1e-9), reason: ocr);
-        expect(_sum(lines, 'folicAcid'), closeTo(_sum(ocrOnly, 'folicAcid'), 1e-9), reason: ocr);
-      }
-      // Kiểm lại f2ccbf7: OCR tách phần ngoặc sang dòng sau, hoặc đọc thêm một dòng rời "400 mcg".
-      const bothAi = [
-        {'name': 'Folate', 'amount': 680, 'unit': 'mcg DFE'},
-        {'name': 'Folic acid', 'amount': 400, 'unit': 'mcg'},
-      ];
-      for (final ocr in [
-        ['Folate 680 mcg DFE', '(400 mcg folic acid)'],
-        ['Folate 680 mcg DFE', '(folic acid 400 mcg)'],
-        ['Folate 680 mcg DFE (400 mcg folic acid)', '400 mcg'],
-      ]) {
-        for (final lines in [
-          await _savedDoseLines([
-            for (final p in SupplementLabelParser.parseLines(ocr)) EditableIngredient.fromParsed(p),
-          ]),
-          await _fromAi(ocr, bothAi),
-        ]) {
-          expect(lines, hasLength(1), reason: '$ocr');
-          expect(_sum(lines, 'folate'), closeTo(680, 1e-9), reason: '$ocr');
-          expect(_sum(lines, 'folicAcid'), closeTo(_sum(ocrOnly, 'folicAcid'), 1e-9), reason: '$ocr');
-        }
-      }
-      // Axit folic ghi riêng một dòng nhãn (không phải trong ngoặc của dòng folate): vẫn là một dòng riêng.
-      final separate = await _fromAi(
-        ['Folate 680 mcg DFE', 'Folic acid 400 mcg'],
-        [
-          {'name': 'Folate', 'amount': 680, 'unit': 'mcg DFE'},
-          {'name': 'Folic acid', 'amount': 400, 'unit': 'mcg'},
-        ],
-      );
-      expect(separate, hasLength(2));
-    },
-  );
+  test('A3 tái kiểm: OCR tách phần ngoặc sang dòng sau hay đọc thêm dòng rời "400 mcg": một dòng folate', () async {
+    final ocrOnly = await _fromLabel('Folate 680 mcg DFE (folic acid 400 mcg)');
+    // Kiểm lại f2ccbf7.
+    for (final ocr in [
+      ['Folate 680 mcg DFE', '(400 mcg folic acid)'],
+      ['Folate 680 mcg DFE', '(folic acid 400 mcg)'],
+      ['Folate 680 mcg DFE (400 mcg folic acid)', '400 mcg'],
+    ]) {
+      final lines = await _savedDoseLines([
+        for (final p in SupplementLabelParser.parseLines(ocr)) EditableIngredient.fromParsed(p),
+      ]);
+      expect(lines, hasLength(1), reason: '$ocr');
+      expect(_sum(lines, 'folate'), closeTo(680, 1e-9), reason: '$ocr');
+      expect(_sum(lines, 'folicAcid'), closeTo(_sum(ocrOnly, 'folicAcid'), 1e-9), reason: '$ocr');
+    }
+  });
 
   test(
     'A3 tái kiểm 03/12/2026: nhãn làm tròn (1700 µg DFE, 1020 µg axit folic): lưu đúng 1.020 µg, một dòng',
@@ -327,23 +223,6 @@ void main() {
         expect(saved, hasLength(1), reason: '$ocr');
         expect(_sum(saved, 'folate'), closeTo(1700, 1e-9), reason: '$ocr');
         expect(_sum(saved, 'folicAcid'), closeTo(1020, 1e-9), reason: '$ocr');
-        // AI trả cả hai, hoặc bỏ lượng axit folic: vẫn một dòng, 1.020 µg.
-        for (final ai in [
-          [
-            {'name': 'Folate', 'amount': 1700, 'unit': 'mcg DFE'},
-            if (ocr.first.contains('1.02 mg'))
-              {'name': 'Folic acid', 'amount': 1.02, 'unit': 'mg'}
-            else
-              {'name': 'Folic acid', 'amount': 1020, 'unit': 'mcg'},
-          ],
-          [
-            {'name': 'Folate', 'amount': 1700, 'unit': 'mcg DFE'},
-          ],
-        ]) {
-          final lines = await _fromAi(ocr, ai);
-          expect(lines, hasLength(1), reason: 'AI $ocr ${ai.length}');
-          expect(_sum(lines, 'folicAcid'), closeTo(1020, 1e-9), reason: 'AI $ocr ${ai.length}');
-        }
       }
       // Lượng vượt giới hạn 1.000 µg của người lớn: có cờ vượt.
       final p = testPack;

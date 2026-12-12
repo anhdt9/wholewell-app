@@ -28,7 +28,6 @@ import 'package:journal_db/models.dart' show DoseEntry, WaterRecord, WaterSlot, 
 import '../data/repositories/viewed_day_repository.dart';
 import '../config/app_coordinator.dart';
 import '../data/services/barcode_service.dart';
-import '../data/services/label_ai_service.dart';
 import '../data/services/ocr_service.dart';
 import '../data/services/notification_service.dart';
 import '../data/services/screen_privacy_service.dart';
@@ -532,7 +531,6 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                 dsld: context.read<DsldRepository>(),
                 settings: context.read<SettingsRepository>(),
                 ocr: context.read<OcrService>(),
-                labelAi: context.read<LabelAiService>(),
                 barcode: context.read<BarcodeService>(),
                 pack: context.read<ReferencePack>(),
               ),

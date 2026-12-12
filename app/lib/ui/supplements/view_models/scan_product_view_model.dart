@@ -1,6 +1,5 @@
 /// ViewModel của màn Thêm sản phẩm (PR 6.7c): quét mã vạch (tìm sản phẩm đã lưu, rồi thư viện nhãn DSLD), chụp hoặc
-/// chọn ảnh nhãn, đọc chữ trên máy và tách thành phần (AI trên máy nếu có, đối chiếu với chữ đọc được); tạo ViewModel
-/// cho màn Xác nhận thành phần và Thông tin sản phẩm.
+/// chọn ảnh nhãn, đọc chữ trên máy và tách thành phần; tạo ViewModel cho màn Xác nhận thành phần và Thông tin sản phẩm.
 library;
 
 import 'dart:async';
@@ -16,7 +15,6 @@ import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/services/barcode_service.dart';
 import '../../../domain/dsld_ingredient_mapper.dart';
 import '../../../domain/supplement_label_parser.dart';
-import '../../../data/services/label_ai_service.dart';
 import '../../../data/services/ocr_service.dart';
 import 'confirm_ingredients_view_model.dart';
 import 'dsld_search_view_model.dart';
@@ -56,14 +54,12 @@ class ScanProductViewModel extends ChangeNotifier {
     required DsldRepository dsld,
     required SettingsRepository settings,
     required OcrService ocr,
-    required LabelAiService labelAi,
     required BarcodeService barcode,
     required this.pack,
   }) : _supplements = supplements,
        _dsld = dsld,
        _settings = settings,
        _ocr = ocr,
-       _labelAi = labelAi,
        _barcode = barcode {
     _dsld.addListener(notifyListeners);
     unawaited(_restoreLostImages());
@@ -88,7 +84,6 @@ class ScanProductViewModel extends ChangeNotifier {
   final DsldRepository _dsld;
   final SettingsRepository _settings;
   final OcrService _ocr;
-  final LabelAiService _labelAi;
   final BarcodeService _barcode;
   final ReferencePack pack;
 
@@ -302,11 +297,7 @@ class ScanProductViewModel extends ChangeNotifier {
         });
         return null;
       }
-      // Bộ đọc chữ luôn chạy; gợi ý của AI (nếu có) được đối chiếu với chữ trên ảnh.
-      final parsed = SupplementLabelParser.parsePackage(ocr.lines);
-      final aiJson = await _labelAi.extractLabelJson(ocr.lines);
-      final ai = aiJson == null ? null : SupplementLabelParser.parseAiJson(aiJson, ocr.lines);
-      return ai == null ? parsed : SupplementLabelParser.crossCheckAi(ai, parsed, ocr.lines);
+      return SupplementLabelParser.parsePackage(ocr.lines);
     } on Object catch (e, st) {
       ErrorReporter.report(e, st, source: 'scan_product_view_model');
       _set(() => _status = ScanStatus.readFailed);
@@ -329,14 +320,12 @@ class ScanProductViewModel extends ChangeNotifier {
     List<EditableIngredient> lines, {
     List<String> rawOcrLines = const [],
     bool fromDsld = false,
-    bool showAiNote = false,
   }) => ConfirmIngredientsViewModel(
     settings: _settings,
     pack: pack,
     initialLines: lines,
     rawOcrLines: rawOcrLines,
     fromDsld: fromDsld,
-    showAiNote: showAiNote,
   );
 
   /// Màn Thông tin sản phẩm cho sản phẩm mới với [ingredients] đã xác nhận. Bên gọi hủy ViewModel khi màn đóng.

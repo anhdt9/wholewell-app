@@ -1,14 +1,10 @@
 /// Bộ phân tích văn bản OCR trên nhãn thực phẩm bổ sung (thuần Dart, hỗ trợ fuzzy matching).
 library;
 
-import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:app_core/app_core.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
-
-import 'label_unit_text.dart';
 
 class ParsedIngredientLine {
   final String rawLine;
@@ -20,9 +16,6 @@ class ParsedIngredientLine {
   /// `null` khi nhãn không ghi đơn vị hoặc đơn vị không có trong danh sách: người dùng chọn theo nhãn.
   final LabelUnit? unit;
   final CompoundKind compoundKind;
-
-  /// Dòng AI chưa khớp chữ đọc từ ảnh: người dùng phải kiểm qua bảng sửa dòng.
-  final bool needsCheck;
 
   /// Số trên nhãn có một dấu chấm/phẩy và đúng 3 chữ số sau (vd. `1.000`): đọc là hàng nghìn nhưng có thể là phần
   /// thập phân; người dùng phải kiểm qua bảng sửa dòng.
@@ -40,7 +33,6 @@ class ParsedIngredientLine {
     this.amount,
     this.unit,
     this.compoundKind = CompoundKind.elemental,
-    this.needsCheck = false,
     this.ambiguousAmount = false,
     this.folicAcidUg,
   });
@@ -48,7 +40,6 @@ class ParsedIngredientLine {
   ParsedIngredientLine copyWith({
     String? form,
     CompoundKind? compoundKind,
-    bool? needsCheck,
     bool? ambiguousAmount,
     double? folicAcidUg,
   }) => ParsedIngredientLine(
@@ -59,7 +50,6 @@ class ParsedIngredientLine {
     amount: amount,
     unit: unit,
     compoundKind: compoundKind ?? this.compoundKind,
-    needsCheck: needsCheck ?? this.needsCheck,
     ambiguousAmount: ambiguousAmount ?? this.ambiguousAmount,
     folicAcidUg: folicAcidUg ?? this.folicAcidUg,
   );
@@ -73,9 +63,6 @@ class ParsedLabelPackage {
   final CountUnit? suggestedCountUnit;
   final List<String> rawLines;
 
-  /// Danh sách có gợi ý của AI trên máy (Gemini Nano).
-  final bool fromOnDeviceAi;
-
   const ParsedLabelPackage({
     required this.ingredients,
     this.suggestedProductName,
@@ -83,7 +70,6 @@ class ParsedLabelPackage {
     this.suggestedUnitsPerServing,
     this.suggestedCountUnit,
     this.rawLines = const [],
-    this.fromOnDeviceAi = false,
   });
 }
 
@@ -804,263 +790,7 @@ class SupplementLabelParser {
 
   static List<ParsedIngredientLine> parseLines(List<String> rawLines) => parsePackage(rawLines).ingredients;
 
-  /// Chuyển JSON từ Gemini Nano (on-device) thành [ParsedLabelPackage]; trả `null` nếu JSON lỗi hoặc rỗng.
-  ///
-  /// Đơn vị thiếu hoặc lạ thì để trống (không bao giờ mặc định `mg`). Kết quả cần qua [crossCheckAi]
-  /// trước khi hiện cho người dùng.
-  static ParsedLabelPackage? parseAiJson(String jsonStr, List<String> rawLines) {
-    try {
-      final decoded = jsonDecode(jsonStr);
-      if (decoded is! Map<String, dynamic>) return null;
-      final rawList = decoded['ingredients'];
-      if (rawList is! List || rawList.isEmpty) return null;
-
-      final ingredients = <ParsedIngredientLine>[];
-      for (final item in rawList) {
-        if (item is! Map<String, dynamic>) continue;
-        final name = (item['name'] as String?)?.trim() ?? '';
-        final amount = (item['amount'] as num?)?.toDouble();
-        if (name.isEmpty || amount == null || !amount.isFinite || amount <= 0) continue;
-
-        final unitStr = (item['unit'] as String?)?.trim();
-        final unit = LabelUnitText.parse(unitStr);
-        final formText = ((item['form'] as String?) ?? '').toLowerCase();
-        final explicitElemental =
-            item['elemental'] == true || formText.contains('elemental') || formText.contains('nguyên tố');
-        final nid = _matchNutrientId('$name $formText ${unit == LabelUnit.ugDfe ? 'dfe' : ''}'.toLowerCase());
-        final combined = '$name $formText'.toLowerCase();
-
-        var form = NutrientForm.unknown;
-        var compoundKind = CompoundKind.elemental;
-        if (_hasCompoundKinds(nid)) {
-          // AI đã chuẩn hóa tên nên không biết nhãn ghi "(as …)" hay tên hợp chất trần.
-          // Có hợp chất mà không ghi nguyên tố thì coi là chưa rõ dạng (thận trọng nhất);
-          // dòng khớp chữ trên ảnh được xếp lại theo đoạn chữ đó ở [crossCheckAi].
-          final (f, k) = classifyMineral(nid, combined, explicitElemental: explicitElemental);
-          if (k != CompoundKind.elemental || f != NutrientForm.unknown) {
-            compoundKind = CompoundKind.unknown;
-          }
-        } else if (nid == 'vitE') {
-          if (combined.contains('dl-alpha') || combined.contains('synthetic')) {
-            form = NutrientForm.synthetic2r;
-          } else if (combined.contains('d-alpha') || combined.contains('natural')) {
-            form = NutrientForm.natural2r;
-          }
-        } else if (nid == 'vitA') {
-          form = _vitAForm(combined);
-        } else if (nid == 'folicAcid') {
-          form = NutrientForm.folicAcid;
-        }
-
-        ingredients.add(
-          ParsedIngredientLine(
-            rawLine: '$name $amount ${unitStr ?? ''}'.trim(),
-            nutrientId: nid,
-            freeName: nid == null ? name : null,
-            form: form,
-            amount: amount,
-            unit: unit,
-            compoundKind: compoundKind,
-          ),
-        );
-      }
-      if (ingredients.isEmpty) return null;
-
-      final unitName = (decoded['unit'] as String?)?.toLowerCase().trim();
-      final countUnit = CountUnit.values.where((u) => u.name == unitName).firstOrNull;
-      return ParsedLabelPackage(
-        ingredients: _firstFiberOnly(ingredients),
-        suggestedProductName: (decoded['productName'] as String?)?.trim(),
-        suggestedBoxRemaining: (decoded['boxCount'] as num?)?.toDouble(),
-        suggestedUnitsPerServing: (decoded['servings'] as num?)?.toDouble(),
-        suggestedCountUnit: countUnit,
-        rawLines: rawLines,
-        fromOnDeviceAi: true,
-      );
-    } on Object catch (e, st) {
-      ErrorReporter.report(e, st, source: 'supplement_label_parser');
-      return null;
-    }
-  }
-
   static bool _sameAmount(double a, double b) => (a - b).abs() <= 1e-9 * math.max(1, a.abs());
-
-  /// Đối chiếu từng dòng AI với chữ đọc từ ảnh (đặc tả Bổ sung 1, mục B1.5):
-  /// - dòng khớp khi số và đơn vị có trên ảnh, bộ đọc chữ không gán cặp số đó cho dòng khác
-  ///   (kể cả dòng tên tự do), và bộ đọc chữ không đọc cùng chất đó với số khác (trừ khi nhãn
-  ///   ghi cùng chất bằng đơn vị khác trên cùng dòng, vd. "25 mcg (1,000 IU)");
-  /// - dòng không khớp (kể cả đơn vị trống) mang `needsCheck`;
-  /// - chất AI bỏ sót mà bộ đọc chữ thấy được thêm vào cuối.
-  static ParsedLabelPackage crossCheckAi(ParsedLabelPackage ai, ParsedLabelPackage parsed, List<String> ocrLines) {
-    final tokens = <(double, LabelUnit, String, int)>[];
-    final ambiguousTokens = <(double, LabelUnit)>{};
-    for (final (seg, raw) in _splitSegmentsIndexed(ocrLines)) {
-      for (final m in _amountUnitRe.allMatches(seg)) {
-        final amount = _parseNumber(m.group(1)!);
-        final unit = _ocrUnit(m.group(2)!);
-        if (amount != null && unit != null) {
-          tokens.add((amount, unit, seg, raw));
-          if (_isAmbiguousNumber(m.group(1)!)) ambiguousTokens.add((amount, unit));
-        }
-      }
-    }
-    bool same(ParsedIngredientLine p, double amount, LabelUnit unit) =>
-        p.unit == unit && p.amount != null && _sameAmount(p.amount!, amount);
-
-    final merged = <ParsedIngredientLine>[];
-    // Dòng axit folic của AI mà bộ đọc chữ không đọc ra thành dòng riêng.
-    final folicCandidates = <ParsedIngredientLine>[];
-    for (final a in ai.ingredients) {
-      final amount = a.amount;
-      final unit = a.unit;
-      if (amount == null || unit == null) {
-        merged.add(a.copyWith(needsCheck: true));
-        continue;
-      }
-      final onImage = tokens.where((t) => t.$2 == unit && _sameAmount(t.$1, amount)).toList();
-      final sameToken = parsed.ingredients.where((p) => same(p, amount, unit)).toList();
-      // Cặp số đó đã thuộc dòng khác của bộ đọc chữ, kể cả dòng tên tự do.
-      final assignedElsewhere = sameToken.isNotEmpty && !sameToken.any((p) => p.nutrientId == a.nutrientId);
-      // Bộ đọc chữ đọc cùng chất với số khác.
-      final sameNutrient = a.nutrientId == null
-          ? const <ParsedIngredientLine>[]
-          : parsed.ingredients.where((p) => p.nutrientId == a.nutrientId).toList();
-      final onImageRaws = {for (final t in onImage) t.$4};
-      final dualUnit = sameNutrient.any((p) {
-        final pUnit = p.unit;
-        final pAmount = p.amount;
-        if (pUnit == null || pAmount == null || pUnit == unit) return false;
-        return tokens.any((t) => onImageRaws.contains(t.$4) && t.$2 == pUnit && _sameAmount(t.$1, pAmount));
-      });
-      final conflict = sameNutrient.isNotEmpty && !sameNutrient.any((p) => same(p, amount, unit)) && !dualUnit;
-      if (onImage.isEmpty || assignedElsewhere || conflict) {
-        merged.add(a.copyWith(needsCheck: true));
-        continue;
-      }
-      // Axit folic ghi lại trong ngoặc của dòng folate (DFE) trên cùng dòng nhãn, vd. "Folate 680 mcg DFE (400 mcg folic
-      // acid)": là một phần của folate, không thêm dòng (bộ đọc chữ cũng bỏ); thêm thì folate bị cộng hai lần.
-      // Kể cả khi OCR tách phần trong ngoặc sang dòng sau hay đọc thêm một dòng rời: bộ đọc chữ không đọc ra dòng axit
-      // folic đó thì xét sau vòng lặp ([_dropRestatedFolicAcid]).
-      final restatesFolate = a.nutrientId == 'folicAcid' && !sameNutrient.any((p) => same(p, amount, unit));
-      // Số trên ảnh viết kiểu có thể là hàng nghìn hay phần thập phân: người dùng kiểm lại.
-      final ambiguous = ambiguousTokens.any((t) => t.$2 == unit && _sameAmount(t.$1, amount));
-      if (a.nutrientId == 'vitA') {
-        // Dạng vitamin A theo chữ trên ảnh, không chỉ theo AI: AI bỏ sót một dạng (vd. chỉ nhận beta-caroten trong
-        // "retinyl palmitate and beta-carotene") thì phần retinol mất khỏi giới hạn. Khác nhau thì là dạng chưa rõ.
-        // Bộ đọc chữ đọc cùng lượng thì lấy dạng của nó (theo đúng cụm chữ của lượng, kể cả dòng trước bị ngắt); không
-        // thì xét các dòng ảnh có lượng này, kèm dòng trước nêu vitamin A mà chưa có lượng.
-        final sameParser = sameToken.where((p) => p.nutrientId == 'vitA').firstOrNull;
-        final imageForm =
-            sameParser?.form ??
-            _vitAForm(
-              {
-                for (final t in onImage) ...[
-                  if (t.$4 > 0 &&
-                      _matchNutrientId(ocrLines[t.$4 - 1].toLowerCase()) == 'vitA' &&
-                      !_amountUnitRe.hasMatch(ocrLines[t.$4 - 1]))
-                    ocrLines[t.$4 - 1],
-                  ocrLines[t.$4],
-                ],
-              }.join(' ').toLowerCase(),
-            );
-        final forms = {a.form, imageForm};
-        merged.add(
-          a.copyWith(form: forms.length == 1 ? forms.single : NutrientForm.unknown, ambiguousAmount: ambiguous),
-        );
-      } else if (_hasCompoundKinds(a.nutrientId)) {
-        final sameParser = sameToken.where((p) => p.nutrientId == a.nutrientId).firstOrNull;
-        final (form, kind) = sameParser != null
-            ? (sameParser.form, sameParser.compoundKind)
-            : classifyMineral(a.nutrientId, onImage.first.$3);
-        merged.add(a.copyWith(form: form, compoundKind: kind, ambiguousAmount: ambiguous));
-      } else {
-        // Folate µg DFE: giữ lượng axit folic bộ đọc chữ thấy trong ngoặc của cùng dòng (A3).
-        final folic = a.nutrientId == 'folate'
-            ? sameToken.where((p) => p.nutrientId == 'folate' && p.folicAcidUg != null).firstOrNull?.folicAcidUg
-            : null;
-        final line = a.copyWith(ambiguousAmount: ambiguous, folicAcidUg: folic);
-        merged.add(line);
-        if (restatesFolate) folicCandidates.add(line);
-      }
-    }
-
-    final aiNutrients = {
-      for (final a in ai.ingredients)
-        if (a.nutrientId != null) a.nutrientId!,
-    };
-    for (final p in parsed.ingredients) {
-      final nid = p.nutrientId;
-      if (nid != null) {
-        if (!aiNutrients.contains(nid)) merged.add(p);
-        continue;
-      }
-      final amount = p.amount;
-      // Dòng tên tự do chỉ coi là đã có khi một dòng AI tên tự do khớp ảnh mang đúng số đó;
-      // dòng AI lấy nhầm số của nó (đã gắn cần kiểm) không thay được dòng này.
-      final covered =
-          amount != null &&
-          merged.any(
-            (a) =>
-                a.nutrientId == null &&
-                !a.needsCheck &&
-                a.unit == p.unit &&
-                a.amount != null &&
-                _sameAmount(a.amount!, amount),
-          );
-      if (!covered) merged.add(p);
-    }
-
-    _dropRestatedFolicAcid(merged, folicCandidates);
-    return ParsedLabelPackage(
-      ingredients: merged,
-      suggestedProductName: ai.suggestedProductName ?? parsed.suggestedProductName,
-      suggestedBoxRemaining: ai.suggestedBoxRemaining ?? parsed.suggestedBoxRemaining,
-      suggestedUnitsPerServing: ai.suggestedUnitsPerServing ?? parsed.suggestedUnitsPerServing,
-      suggestedCountUnit: ai.suggestedCountUnit ?? parsed.suggestedCountUnit,
-      rawLines: parsed.rawLines,
-      fromOnDeviceAi: true,
-    );
-  }
-
-  /// Bỏ dòng axit folic của AI (trong [candidates]) đã nằm trong dòng folate µg DFE dạng chưa rõ, vd. nhãn
-  /// "Folate 680 mcg DFE (400 mcg folic acid)" mà OCR tách phần ngoặc sang dòng sau hay đọc thêm một dòng rời "400 mcg".
-  /// Folate dạng chưa rõ đã tính phần giới hạn theo cách thận trọng nhất (như thể toàn bộ là axit folic), nên bỏ dòng
-  /// này không làm thiếu lượng tính giới hạn; giữ lại thì folate bị cộng hai lần. Chỉ bỏ khi DFE đủ chứa lượng axit
-  /// folic (1 µg axit folic = 1,7 µg DFE, chừa 5% cho làm tròn trên nhãn).
-  static void _dropRestatedFolicAcid(List<ParsedIngredientLine> merged, List<ParsedIngredientLine> candidates) {
-    if (candidates.isEmpty) return;
-    final folateDfe = merged
-        .where(
-          (l) =>
-              l.nutrientId == 'folate' &&
-              l.unit == LabelUnit.ugDfe &&
-              l.form == NutrientForm.unknown &&
-              !l.needsCheck &&
-              l.amount != null,
-        )
-        .fold<double>(0, (m, l) => math.max(m, l.amount!));
-    if (folateDfe <= 0) return;
-    for (final c in candidates) {
-      final ug = switch (c.unit) {
-        LabelUnit.ug => c.amount,
-        LabelUnit.mg => c.amount == null ? null : c.amount! * 1000,
-        _ => null,
-      };
-      if (ug == null || ug * 1.7 > folateDfe * 1.05) continue;
-      merged.remove(c);
-      // Giữ đúng số axit folic trên nhãn ở dòng folate (tái kiểm 03/12/2026, A3): nhãn làm tròn, vd. 1700 µg DFE với
-      // 1020 µg axit folic, thì số suy ra từ DFE (1000 µg) thấp hơn số thật và bỏ sót cảnh báo.
-      final k = merged.indexWhere(
-        (l) =>
-            l.nutrientId == 'folate' &&
-            l.unit == LabelUnit.ugDfe &&
-            l.form == NutrientForm.unknown &&
-            !l.needsCheck &&
-            l.amount == folateDfe,
-      );
-      if (k >= 0 && (merged[k].folicAcidUg ?? 0) < ug) merged[k] = merged[k].copyWith(folicAcidUg: ug);
-    }
-  }
 
   static final _leadingPercentRe = RegExp(r'^\s*(?:\d+(?:[.,]\d+)?\s*%\s*)+');
 
