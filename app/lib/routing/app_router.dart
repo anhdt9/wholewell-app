@@ -11,6 +11,7 @@ import 'package:provider/provider.dart';
 import '../data/repositories/activity_repository.dart';
 import '../data/repositories/backup_repository.dart';
 import '../data/repositories/dsld_repository.dart';
+import '../data/repositories/error_log_repository.dart';
 import '../data/repositories/report_export_repository.dart';
 import '../data/repositories/food_repository.dart';
 import '../data/repositories/journal_day_repository.dart';
@@ -742,6 +743,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                 settings: context.read<SettingsRepository>(),
                 backup: context.read<BackupRepository>(),
                 onboarding: context.read<OnboardingRepository>(),
+                errorLog: context.read<ErrorLogRepository>(),
               ),
               builder: (context, _) => PrivacyScreen(viewModel: context.read<PrivacyViewModel>()),
             ),

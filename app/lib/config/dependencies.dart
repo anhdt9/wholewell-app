@@ -15,6 +15,7 @@ import 'package:provider/provider.dart';
 import '../data/repositories/activity_repository.dart';
 import '../data/repositories/backup_repository.dart';
 import '../data/repositories/dsld_repository.dart';
+import '../data/repositories/error_log_repository.dart';
 import '../data/repositories/food_repository.dart';
 import '../data/repositories/journal_day_repository.dart';
 import '../data/repositories/onboarding_repository.dart';
@@ -63,6 +64,7 @@ class AppDependencies extends StatelessWidget {
       Provider<SupplementDoseRepository>.value(value: app.supplementDoseRepository),
       ListenableProvider<DsldRepository>.value(value: app.dsldRepository),
       Provider<ReportExportRepository>.value(value: app.reportExportRepository),
+      Provider<ErrorLogRepository>.value(value: app.errorLogRepository),
       Provider<OcrService>.value(value: app.ocr),
       Provider<LabelAiService>.value(value: app.labelAi),
       Provider<BarcodeService>.value(value: app.barcodeService),

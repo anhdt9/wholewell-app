@@ -177,3 +177,20 @@ abstract class LabelAiHostApi {
   @async
   String? extractLabelJson(String ocrText);
 }
+
+/// Phiên bản app và Android, ghi ở đầu tệp nhật ký lỗi khi xuất (đặc tả error-log-export). Không có định danh máy.
+class PbAppInfo {
+  PbAppInfo({required this.versionName, required this.versionCode, required this.osRelease, required this.sdkInt});
+
+  String versionName;
+  int versionCode;
+
+  /// `Build.VERSION.RELEASE`, vd. "15".
+  String osRelease;
+  int sdkInt;
+}
+
+@HostApi()
+abstract class AppInfoHostApi {
+  PbAppInfo appInfo();
+}

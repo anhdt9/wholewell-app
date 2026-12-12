@@ -1,6 +1,7 @@
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/error_log_export_outcome.dart';
 import '../../../domain/models/pending_delete_outcome.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../common/pending_drive_delete_card.dart';
@@ -40,6 +41,28 @@ class PrivacyScreen extends StatelessWidget {
         break;
       case Err():
         AppFeedback.showSnack(context, l10n.privacyExportFailed);
+    }
+  }
+
+  /// Xuất nhật ký lỗi (đặc tả error-log-export): không hỏi lại vì tệp không có dữ liệu sức khỏe; chạm thêm lúc đang
+  /// lưu thì bỏ qua.
+  Future<void> _exportErrorLog(BuildContext context) async {
+    if (viewModel.exportErrorLog.running) return;
+    final l10n = AppLocalizations.of(context);
+    await viewModel.exportErrorLog.execute();
+    if (!context.mounted) return;
+    final result = viewModel.exportErrorLog.result;
+    viewModel.exportErrorLog.clearResult();
+    switch (result) {
+      case Ok(value: ErrorLogExportOutcome.empty):
+        AppFeedback.showSnack(context, l10n.privacyErrorLogEmpty);
+      case Ok(value: ErrorLogExportOutcome.saved):
+        AppFeedback.showSnack(context, l10n.privacyErrorLogSaved);
+      // Hủy chọn chỗ lưu: không báo gì.
+      case Ok() || null:
+        break;
+      case Err():
+        AppFeedback.showSnack(context, l10n.privacyErrorLogFailed);
     }
   }
 
@@ -151,6 +174,12 @@ class PrivacyScreen extends StatelessWidget {
                   title: l10n.privacyExport,
                   enabled: !busy,
                   onTap: () => _exportData(context),
+                ),
+                ListRow(
+                  leading: IconBadge(AppDuotone.errorLog, tone: ds.brand),
+                  title: l10n.privacyErrorLogExport,
+                  subtitle: l10n.privacyErrorLogExportSubtitle,
+                  onTap: () => _exportErrorLog(context),
                 ),
                 DestructiveTile(
                   label: l10n.wipeAllAction,

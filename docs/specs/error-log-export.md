@@ -1,6 +1,6 @@
 # Đặc tả: Xuất nhật ký lỗi
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (12/12/2026)
 Thiết kế UX: [docs/design/error-log-export.md](../design/error-log-export.md)
 Thứ tự MVP: [status.md](../status.md), bảng việc còn mở, dòng "Rà soát Flutter 08/12/2026", mục 1
 
@@ -70,6 +70,6 @@ Không có số liệu hay quy tắc dinh dưỡng.
 - Ghi thêm loại thông tin mới vào nhật ký.
 - Xuất nhật ký lỗi phía Kotlin (Android).
 
-## Câu hỏi còn mở
+## Đã chốt
 
-- Có ghi phiên bản Android vào đầu tệp không? Có ích khi tìm lỗi theo đời máy; không định danh người dùng. Đề xuất: có.
+- Ghi phiên bản Android vào đầu tệp (chủ dự án duyệt 12/12/2026).

@@ -609,6 +609,60 @@ data class PbExpiryEntry (
     return "PbExpiryEntry(boxId=$boxId, day=$day, text=$text)"
   }
 }
+
+/**
+ * Phiên bản app và Android, ghi ở đầu tệp nhật ký lỗi khi xuất (đặc tả error-log-export). Không có định danh máy.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class PbAppInfo (
+  val versionName: String,
+  val versionCode: Long,
+  /** `Build.VERSION.RELEASE`, vd. "15". */
+  val osRelease: String,
+  val sdkInt: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): PbAppInfo {
+      val versionName = pigeonVar_list[0] as String
+      val versionCode = pigeonVar_list[1] as Long
+      val osRelease = pigeonVar_list[2] as String
+      val sdkInt = pigeonVar_list[3] as Long
+      return PbAppInfo(versionName, versionCode, osRelease, sdkInt)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      versionName,
+      versionCode,
+      osRelease,
+      sdkInt,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as PbAppInfo
+    return MessagesPigeonUtils.deepEquals(this.versionName, other.versionName) && MessagesPigeonUtils.deepEquals(this.versionCode, other.versionCode) && MessagesPigeonUtils.deepEquals(this.osRelease, other.osRelease) && MessagesPigeonUtils.deepEquals(this.sdkInt, other.sdkInt)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.versionName)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.versionCode)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.osRelease)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.sdkInt)
+    return result
+  }
+  override fun toString(): String {
+    return "PbAppInfo(versionName=$versionName, versionCode=$versionCode, osRelease=$osRelease, sdkInt=$sdkInt)"
+  }
+}
 private open class MessagesPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -657,6 +711,11 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
           PbExpiryEntry.fromList(it)
         }
       }
+      138.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          PbAppInfo.fromList(it)
+        }
+      }
       else -> super.readValueOfType(type, buffer)
     }
   }
@@ -696,6 +755,10 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
       }
       is PbExpiryEntry -> {
         stream.write(137)
+        writeValue(stream, value.toList())
+      }
+      is PbAppInfo -> {
+        stream.write(138)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -1152,6 +1215,37 @@ interface LabelAiHostApi {
               }
               reply.reply(wrapped)
             }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+    }
+  }
+}
+/** Generated interface from Pigeon that represents a handler of messages from Flutter. */
+interface AppInfoHostApi {
+  fun appInfo(): PbAppInfo
+
+  companion object {
+    /** The codec used by AppInfoHostApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      MessagesPigeonCodec()
+    }
+    /** Sets up an instance of `AppInfoHostApi` to handle messages through the `binaryMessenger`. */
+    @JvmOverloads
+    fun setUp(binaryMessenger: BinaryMessenger, api: AppInfoHostApi?, messageChannelSuffix: String = "") {
+      val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.wholewell.AppInfoHostApi.appInfo$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.appInfo())
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
           }
         } else {
           channel.setMessageHandler(null)

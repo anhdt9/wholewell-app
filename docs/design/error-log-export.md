@@ -1,6 +1,6 @@
 # Thiết kế UX: Xuất nhật ký lỗi
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (12/12/2026)
 Đặc tả: [docs/specs/error-log-export.md](../specs/error-log-export.md)
 
 ## Luồng người dùng
