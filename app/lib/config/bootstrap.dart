@@ -20,6 +20,7 @@ import 'package:path_provider/path_provider.dart';
 import '../data/repositories/activity_repository.dart';
 import '../data/repositories/backup_repository.dart';
 import '../data/repositories/dsld_repository.dart';
+import '../data/repositories/error_log_repository.dart';
 import '../data/repositories/food_repository.dart';
 import '../data/repositories/journal_day_repository.dart';
 import '../data/repositories/onboarding_repository.dart';
@@ -31,6 +32,7 @@ import '../data/repositories/supplement_dose_repository.dart';
 import '../data/repositories/supplement_repository.dart';
 import '../data/repositories/water_schedule_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
+import '../data/services/app_info_service.dart';
 import '../data/services/backup_file_service.dart';
 import '../data/services/barcode_service.dart';
 import '../data/services/screen_privacy_service.dart';
@@ -41,6 +43,7 @@ import '../data/services/drive/google_auth.dart';
 import '../data/services/drive/google_drive.dart';
 import '../data/services/drive_service.dart';
 import '../data/services/dsld_library_service.dart';
+import '../data/services/error_log.dart';
 import '../data/services/food_library_service.dart';
 import '../data/services/journal_db_service.dart';
 import '../data/services/label_ai_service.dart';
@@ -89,6 +92,8 @@ Future<AppBootstrap> bootstrap() async {
     barcodeService: const MobileScannerBarcodeService(),
     webLinks: const PlatformBridgeWebLinkService(),
     screenPrivacy: const PlatformBridgeScreenPrivacyService(),
+    errorLog: FileErrorLog.inSupportDir(dir),
+    appInfo: PigeonAppInfoService(),
     notifications: PigeonNotificationService(),
     backupFiles: const PlatformBridgeBackupFileService(),
     googleAuth: googleAuth,
@@ -135,8 +140,12 @@ class AppBootstrap implements SessionLifecycle {
     required DrivePendingDeleteStore drivePendingDeleteStore,
     WebLinkService? webLinks,
     ScreenPrivacyService? screenPrivacy,
+    ErrorLogService? errorLog,
+    AppInfoService? appInfo,
   }) : webLinks = webLinks ?? FakeWebLinkService(),
        screenPrivacy = screenPrivacy ?? FakeScreenPrivacyService(),
+       errorLog = errorLog ?? FakeErrorLogService(),
+       appInfo = appInfo ?? FakeAppInfoService(),
        _openFoodLibrary = openFoodLibrary,
        _openDsldLibrary = openDsldLibrary,
        _backupFiles = backupFiles,
@@ -161,6 +170,7 @@ class AppBootstrap implements SessionLifecycle {
     GoogleAuth? googleAuth,
     DriveBackupFiles? driveBackupFiles,
     DrivePendingDeleteStore? drivePendingDeleteStore,
+    ErrorLogService? errorLog,
   }) => AppBootstrap(
     pack: pack,
     foodDataCoverage: foodDataCoverage,
@@ -177,6 +187,7 @@ class AppBootstrap implements SessionLifecycle {
     googleAuth: googleAuth ?? FakeGoogleAuth(),
     driveBackupFiles: driveBackupFiles ?? FakeDriveBackupFiles(),
     drivePendingDeleteStore: drivePendingDeleteStore ?? InMemoryDrivePendingDeleteStore(),
+    errorLog: errorLog,
   );
 
   /// Nền tảng chưa có kho khóa: không mở, không ghi gì.
@@ -222,6 +233,12 @@ class AppBootstrap implements SessionLifecycle {
 
   /// Chặn chụp màn hình, chép có đánh dấu nhạy cảm khi hiện mã khôi phục; bản giả khi không truyền.
   final ScreenPrivacyService screenPrivacy;
+
+  /// Nhật ký lỗi trên máy: đọc để xuất, xóa khi xóa toàn bộ dữ liệu; bản giả khi không truyền.
+  final ErrorLogService errorLog;
+
+  /// Phiên bản app và Android cho đầu tệp nhật ký lỗi; bản giả khi không truyền.
+  final AppInfoService appInfo;
   final NotificationService notifications;
   final BackupFileService _backupFiles;
   final Future<FoodLibraryRepository> Function()? _openFoodLibrary;
@@ -262,6 +279,11 @@ class AppBootstrap implements SessionLifecycle {
   late final DsldRepository dsldRepository = LibraryDsldRepository(dsld);
   late final ReportExportRepository reportExportRepository = JournalReportExportRepository(
     db: journalDb,
+    files: _backupFiles,
+  );
+  late final ErrorLogRepository errorLogRepository = FileErrorLogRepository(
+    log: errorLog,
+    appInfo: appInfo,
     files: _backupFiles,
   );
 
@@ -379,6 +401,8 @@ class AppBootstrap implements SessionLifecycle {
     // Tệp tạm ngoài CSDL mã hóa: ảnh nhãn, bản xuất JSON đọc được (rà soát chất lượng 08/12/2026, mục 3).
     await ocr.purgeTempImages();
     await _backupFiles.purgeTempFiles();
+    // Nhật ký lỗi cũng nằm ngoài CSDL (đặc tả error-log-export).
+    await errorLog.clear();
     await sessionRepository.startOver(onCleared: () {});
   }
 

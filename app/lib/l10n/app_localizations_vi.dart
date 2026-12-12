@@ -2218,6 +2218,21 @@ class AppLocalizationsVi extends AppLocalizations {
   String get privacyExported => 'Đã xuất dữ liệu JSON.';
 
   @override
+  String get privacyErrorLogExport => 'Xuất nhật ký lỗi';
+
+  @override
+  String get privacyErrorLogExportSubtitle => 'Tệp chữ để gửi khi app chạy sai. Không có dữ liệu sức khỏe.';
+
+  @override
+  String get privacyErrorLogEmpty => 'Chưa có lỗi nào được ghi.';
+
+  @override
+  String get privacyErrorLogSaved => 'Đã lưu nhật ký lỗi.';
+
+  @override
+  String get privacyErrorLogFailed => 'Chưa lưu được nhật ký lỗi. Thử lại, hoặc chọn chỗ lưu khác.';
+
+  @override
   String sourcesPackVersion(String version) {
     return 'Phiên bản gói dữ liệu: $version';
   }

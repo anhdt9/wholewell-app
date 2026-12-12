@@ -10,8 +10,7 @@ Bảng duy nhất cho biết lỗi nào còn mở từ các báo cáo rà soát 
 
 | Báo cáo | Mục | Trạng thái |
 |---|---|---|
-| [Rà soát Flutter 08/12/2026](audit-flutter-review-2026-12-08.md) | 1. Xuất nhật ký lỗi cho người dùng (Tôi → Quyền riêng tư) | Phần ghi log đã làm (mục 152); nút xuất là màn mới, cần đặc tả và thiết kế |
-| | 3. Lọc DSLD chỉ giữ phần app dùng | Đổi dữ liệu, chờ chủ dự án duyệt; phần RAM đã làm (mục 152); gz thư viện món không cần (APK đã nén còn 3,8 MB) |
+| [Rà soát Flutter 08/12/2026](audit-flutter-review-2026-12-08.md) | 3. Lọc DSLD chỉ giữ phần app dùng | Đổi dữ liệu, chờ chủ dự án duyệt; phần RAM đã làm (mục 152); gz thư viện món không cần (APK đã nén còn 3,8 MB) |
 | | 4. Màn Hôm nay: số khung hình trên máy | PR 1, PR 2 xong (mục 153, 154); còn đo trên máy: `run_perf.py` cần kịch bản ghi nước, bấm "Đã uống" (kịch bản này ghi vào nhật ký, chờ chủ dự án quyết cách làm, mục 160) |
 | | 5. Test app dùng drift thật thay bản CSDL giả | Chưa làm: chuyển `testApp()` sang `DbOpener` đổi trạng thái phiên của khoảng 70 chỗ test, cần kế hoạch theo đợt |
 | | 6. Đặt tên test theo tính năng, `integration_test` trong `release.yml` | Chưa làm |
@@ -1065,6 +1064,12 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - `build_pack.py`: `pag.vigorousToModerate` gồm hệ số 2, link bản PDF đầy đủ PAG bản 2, câu gốc tr. 58 ("How Intense?"), ngày tra 12/12/2026 (Claude in Chrome). `verify_pack.py` kiểm hệ số và câu gốc.
     - Engine: `activitySummary` đọc `ReferencePack.vigorousToModerateFactor`; bỏ `ActivityMinutes`, `activityMinutes()` không còn nơi nào dùng. `reference_engine.py` đọc cùng số; `cases.json` sinh lại không đổi.
     - Thử đổi hệ số thành 3: `verify_pack.py` báo lỗi, 11 dòng của `cases.json` đổi; đã trả về 2.
+221. **Xuất nhật ký lỗi** ([đặc tả](specs/error-log-export.md), [thiết kế](design/error-log-export.md), chủ dự án duyệt 12/12/2026; nhánh `feat/xuat-nhat-ky-loi`). Xong việc còn treo của rà soát Flutter 08/12/2026, mục 1.
+    - Tôi → Quyền riêng tư, nhóm "Dữ liệu của bạn": dòng "Xuất nhật ký lỗi" (biểu tượng con bọ). Không hỏi lại vì tệp không có dữ liệu sức khỏe. Nhật ký trống: "Chưa có lỗi nào được ghi.", không mở hộp chọn tệp. Lưu xong: "Đã lưu nhật ký lỗi."; hủy: không báo; lỗi: báo thử lại. Đang lưu thì chạm thêm bị bỏ qua, các dòng khác vẫn bấm được.
+    - Tệp `wholewell-nhat-ky-loi-YYYYMMDD-HHmm.txt` (`text/plain`, UTF-8) lưu qua hộp chọn tệp của hệ thống. Ba dòng đầu: phiên bản app (kèm bản prod/dev), phiên bản Android (kèm API), giờ xuất; sau đó là `errors.log.1` rồi `errors.log`.
+    - Mã: `ErrorLogService` (`FileErrorLog` đọc, xóa), `AppInfoService` (Pigeon `AppInfoHostApi`, Kotlin `AppInfoHost`; bản prod/dev lấy từ `appFlavor`), `ErrorLogRepository`, `PrivacyViewModel.exportErrorLog`. Xóa toàn bộ dữ liệu, rút đồng ý xóa cả hai tệp log (`AppBootstrap.clear`).
+    - Chính sách quyền riêng tư (app và `docs/privacy-policy.md`, cập nhật 12/12/2026): thêm câu về việc tự xuất tệp, nội dung thêm khi xuất, và xóa cùng dữ liệu.
+    - Test: repository (tên tệp, ba dòng đầu, trống, hủy, lỗi; tệp xuất không có lời báo lỗi chứa tên chất), `FileErrorLog` đọc bản cũ trước, mã hỏng, xóa; màn (trống, đã lưu, hủy, lỗi, chạm thêm bỏ qua); xóa toàn bộ dữ liệu xóa nhật ký.
 222. **Thanh tab: nút tròn ngang hàng, chỉ mục đang chọn có chữ, ẩn khi cuộn** (thiết kế [floating-nav](design/floating-nav.md), phần "Đổi 12/12/2026", chủ dự án duyệt 12/12/2026).
     - `FloatingTabBar` nhận nút tròn (`action`) và bên đặt nút; nút cao bằng thanh (60 dp), cách thanh 3 dp. Màn chính bỏ `floatingActionButton`, đặt cả hàng trong `bottomNavigationBar`.
     - Thanh ở chính giữa màn (từ khoảng 382 dp); màn hẹp hơn thì thanh lùi về phía không có nút vừa đủ để nút không chạm lề 16 dp. Vị trí thanh như nhau ở mọi tab (chủ dự án chọn 12/12/2026).

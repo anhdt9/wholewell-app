@@ -5,6 +5,7 @@
 /// lỗi**, vì lời báo có thể chứa tên chất, lượng, tên sản phẩm hay hồ sơ.
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:app_core/app_core.dart';
@@ -12,8 +13,21 @@ import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
-class FileErrorLog {
+/// Đọc và xóa nhật ký lỗi trên máy (đặc tả error-log-export): xuất ra tệp do người dùng chọn chỗ lưu, xóa khi xóa toàn
+/// bộ dữ liệu.
+abstract interface class ErrorLogService {
+  /// Nội dung nhật ký, bản cũ (`.1`) trước; null khi chưa có lỗi nào. Không ném lỗi đọc mã UTF-8 hỏng (thay ký tự).
+  Future<String?> readAll();
+
+  /// Xóa cả hai tệp nhật ký.
+  Future<void> clear();
+}
+
+class FileErrorLog implements ErrorLogService {
   FileErrorLog(this.file, {this.maxBytes = 256 * 1024, this.maxFrames = 16});
+
+  /// Tệp nhật ký trong thư mục riêng [supportDir] của app (`filesDir/logs/errors.log`).
+  FileErrorLog.inSupportDir(Directory supportDir) : this(File('${supportDir.path}/logs/errors.log'));
 
   /// Tệp đang ghi; đầy thì đổi thành `<tên>.1` (thay bản cũ), nên tổng dung lượng không quá hai lần [maxBytes].
   final File file;
@@ -42,6 +56,23 @@ class FileErrorLog {
     }
   }
 
+  @override
+  Future<String?> readAll() async {
+    final b = StringBuffer();
+    for (final f in [rotated, file]) {
+      if (await f.exists()) b.write(utf8.decode(await f.readAsBytes(), allowMalformed: true));
+    }
+    final text = b.toString();
+    return text.trim().isEmpty ? null : text;
+  }
+
+  @override
+  Future<void> clear() async {
+    for (final f in [rotated, file]) {
+      if (await f.exists()) await f.delete();
+    }
+  }
+
   /// Gắn làm bộ bắt lỗi toàn cục: lỗi khi dựng hay trong callback của widget (`FlutterError.onError`), lỗi không ai bắt
   /// của Future, `Timer` (`PlatformDispatcher.onError`), và mọi chỗ gọi [ErrorReporter.report]. App vẫn chạy tiếp.
   void installGlobal() {
@@ -63,9 +94,30 @@ class FileErrorLog {
 /// cục. Không lấy được thư mục thì thôi (app vẫn chạy).
 Future<FileErrorLog?> installAppErrorLog() async {
   try {
-    final dir = await getApplicationSupportDirectory();
-    return FileErrorLog(File('${dir.path}/logs/errors.log'))..installGlobal();
+    return FileErrorLog.inSupportDir(await getApplicationSupportDirectory())..installGlobal();
   } on Object {
     return null;
+  }
+}
+
+/// Bản giả: nội dung do test đặt; [clears] đếm số lần xóa.
+class FakeErrorLogService implements ErrorLogService {
+  FakeErrorLogService([this.content]);
+
+  String? content;
+  Exception? readError;
+  int clears = 0;
+
+  @override
+  Future<String?> readAll() async {
+    final e = readError;
+    if (e != null) throw e;
+    return content;
+  }
+
+  @override
+  Future<void> clear() async {
+    clears++;
+    content = null;
   }
 }

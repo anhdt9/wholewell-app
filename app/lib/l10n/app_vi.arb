@@ -3227,6 +3227,26 @@
   "@privacyExported": {
     "description": "Quyền riêng tư: xuất dữ liệu xong."
   },
+  "privacyErrorLogExport": "Xuất nhật ký lỗi",
+  "@privacyErrorLogExport": {
+    "description": "Quyền riêng tư: dòng xuất nhật ký lỗi ra tệp chữ (đặc tả error-log-export)."
+  },
+  "privacyErrorLogExportSubtitle": "Tệp chữ để gửi khi app chạy sai. Không có dữ liệu sức khỏe.",
+  "@privacyErrorLogExportSubtitle": {
+    "description": "Quyền riêng tư: dòng phụ của Xuất nhật ký lỗi."
+  },
+  "privacyErrorLogEmpty": "Chưa có lỗi nào được ghi.",
+  "@privacyErrorLogEmpty": {
+    "description": "Quyền riêng tư: nhật ký lỗi trống, không mở hộp chọn tệp."
+  },
+  "privacyErrorLogSaved": "Đã lưu nhật ký lỗi.",
+  "@privacyErrorLogSaved": {
+    "description": "Quyền riêng tư: lưu nhật ký lỗi xong."
+  },
+  "privacyErrorLogFailed": "Chưa lưu được nhật ký lỗi. Thử lại, hoặc chọn chỗ lưu khác.",
+  "@privacyErrorLogFailed": {
+    "description": "Quyền riêng tư: lưu nhật ký lỗi lỗi (hủy chọn chỗ lưu thì không báo)."
+  },
   "sourcesPackVersion": "Phiên bản gói dữ liệu: {version}",
   "@sourcesPackVersion": {
     "description": "Nguồn số liệu: phiên bản gói dữ liệu.",

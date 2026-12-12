@@ -4009,6 +4009,36 @@ abstract class AppLocalizations {
   /// **'Đã xuất dữ liệu JSON.'**
   String get privacyExported;
 
+  /// Quyền riêng tư: dòng xuất nhật ký lỗi ra tệp chữ (đặc tả error-log-export).
+  ///
+  /// In vi, this message translates to:
+  /// **'Xuất nhật ký lỗi'**
+  String get privacyErrorLogExport;
+
+  /// Quyền riêng tư: dòng phụ của Xuất nhật ký lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp chữ để gửi khi app chạy sai. Không có dữ liệu sức khỏe.'**
+  String get privacyErrorLogExportSubtitle;
+
+  /// Quyền riêng tư: nhật ký lỗi trống, không mở hộp chọn tệp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có lỗi nào được ghi.'**
+  String get privacyErrorLogEmpty;
+
+  /// Quyền riêng tư: lưu nhật ký lỗi xong.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu nhật ký lỗi.'**
+  String get privacyErrorLogSaved;
+
+  /// Quyền riêng tư: lưu nhật ký lỗi lỗi (hủy chọn chỗ lưu thì không báo).
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa lưu được nhật ký lỗi. Thử lại, hoặc chọn chỗ lưu khác.'**
+  String get privacyErrorLogFailed;
+
   /// Nguồn số liệu: phiên bản gói dữ liệu.
   ///
   /// In vi, this message translates to:

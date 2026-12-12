@@ -489,6 +489,62 @@ class PbExpiryEntry {
   }
 }
 
+/// Phiên bản app và Android, ghi ở đầu tệp nhật ký lỗi khi xuất (đặc tả error-log-export). Không có định danh máy.
+class PbAppInfo {
+  PbAppInfo({required this.versionName, required this.versionCode, required this.osRelease, required this.sdkInt});
+
+  String versionName;
+
+  int versionCode;
+
+  /// `Build.VERSION.RELEASE`, vd. "15".
+  String osRelease;
+
+  int sdkInt;
+
+  List<Object?> _toList() {
+    return <Object?>[versionName, versionCode, osRelease, sdkInt];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static PbAppInfo decode(Object result) {
+    result as List<Object?>;
+    return PbAppInfo(
+      versionName: result[0]! as String,
+      versionCode: result[1]! as int,
+      osRelease: result[2]! as String,
+      sdkInt: result[3]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! PbAppInfo || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(versionName, other.versionName) &&
+        _deepEquals(versionCode, other.versionCode) &&
+        _deepEquals(osRelease, other.osRelease) &&
+        _deepEquals(sdkInt, other.sdkInt);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'PbAppInfo(versionName: $versionName, versionCode: $versionCode, osRelease: $osRelease, sdkInt: $sdkInt)';
+  }
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -523,6 +579,9 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is PbExpiryEntry) {
       buffer.putUint8(137);
       writeValue(buffer, value.encode());
+    } else if (value is PbAppInfo) {
+      buffer.putUint8(138);
+      writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
     }
@@ -551,6 +610,8 @@ class _PigeonCodec extends StandardMessageCodec {
         return PbLowStockEntry.decode(readValue(buffer)!);
       case 137:
         return PbExpiryEntry.decode(readValue(buffer)!);
+      case 138:
+        return PbAppInfo.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -938,5 +999,36 @@ class LabelAiHostApi {
       isNullValid: true,
     );
     return pigeonVar_replyValue as String?;
+  }
+}
+
+class AppInfoHostApi {
+  /// Constructor for [AppInfoHostApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  AppInfoHostApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  Future<PbAppInfo> appInfo() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.wholewell.AppInfoHostApi.appInfo$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as PbAppInfo;
   }
 }

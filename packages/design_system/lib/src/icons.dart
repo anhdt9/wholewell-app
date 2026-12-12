@@ -136,6 +136,9 @@ abstract final class AppDuotone {
   static const DuotoneIconData export = PhosphorIconsDuotone.downloadSimple;
   static const DuotoneIconData report = PhosphorIconsDuotone.fileCsv;
 
+  /// Xuất nhật ký lỗi (Quyền riêng tư).
+  static const DuotoneIconData errorLog = PhosphorIconsDuotone.bug;
+
   // Việc làm được từ một dòng. Dấu cộng, dấu tích hai tông của Phosphor có nền hình vuông, nằm trong ô biểu tượng thành ô
   // lồng ô: dùng nét thường cho cả hai lớp.
   static const DuotoneIconData add = DuotoneIconData(PhosphorIconsRegular.plus, PhosphorIconsRegular.plus);
