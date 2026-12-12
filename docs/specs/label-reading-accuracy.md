@@ -43,12 +43,37 @@ Mục tiêu:
 
 Chữ "(as …)" trên nhãn bị bỏ đi. Dạng folate cũng hỏng khi OCR đọc sai một chữ: `methytetrahydrofolic` không khớp mẫu methylfolate, nên folate thành "dạng chưa rõ" và tính giới hạn thận trọng.
 
-**Thư viện nhãn DSLD** cũng không có dạng: cột tên chất chỉ ghi "Vitamin B12", không ghi methylcobalamin.
+**Thư viện nhãn DSLD** đang đóng gói cũng không có dạng: cột tên chất chỉ ghi "Vitamin B12", không ghi methylcobalamin. API của DSLD thì có (mục 6).
+
+## Đo trên nhãn thật của NIH DSLD (máy ảo, 12/12/2026)
+
+Vài nhãn của chủ dự án không đủ đại diện cho mọi kiểu nhãn. Vì vậy đo thêm trên nhãn thật của DSLD:
+- lấy ngẫu nhiên 40 sản phẩm, có phân tầng theo dạng bào chế;
+- lấy ảnh nhãn trong tệp PDF của DSLD;
+- chạy ML Kit trên máy ảo, so kết quả của đường đọc hiện tại với dữ liệu NIH nhập tay.
+
+Kết quả:
+- Có 38 nhãn lấy được ảnh. Hai PDF không có ảnh JPEG nhúng.
+- 16 nhãn có chất app theo dõi, tổng 77 dòng. Trong 77 dòng đó:
+
+| | Tỷ lệ |
+|---|---|
+| Đúng chất, đúng lượng, đúng đơn vị | 41,6% |
+| Sai mà không báo (sai lượng hoặc sai đơn vị) | 6,5% |
+| Bỏ sót | 51,9% |
+
+- App còn ra thêm 11 dòng gán nhầm chất. Chỉ 4 trên 16 nhãn đúng hết.
+
+Nguyên nhân chính là chung cho mọi nhãn, không riêng nhãn nào:
+- **Không tách khung Supplement Facts.** Ảnh DSLD là nhãn trải phẳng cả vòng lọ. App gom chữ theo hàng ngang trên toàn ảnh, nên chữ quảng cáo, cảnh báo ở các mặt bên trộn vào hàng của bảng. Ví dụ: `Zinc may support a healthy immune … Selenium (as …) Zinc (as …)`.
+- **Lượng tách khỏi tên.** Số nằm ở cột phải, thường thành hàng riêng (`6`, `8`, `42 mcg 70%`), nên tên chất không có lượng đi kèm.
+- **OCR đọc sai tên.** Vd. `Cacum`, `Naçnesium`, `Chromun`, `Vanadum`, `Pctassun`. Khớp mờ hiện tại chưa bắt được.
 
 ## Người dùng và tình huống
 
 - Người mua bổ sung muốn biết sản phẩm dùng dạng nào, và so hai sản phẩm theo dạng.
 - Người chụp nhãn bằng điện thoại, ảnh hơi nghiêng, nhãn cong trên lọ, bảng một hoặc hai cột.
+- Nhãn hàng Mỹ theo khuôn Supplement Facts của FDA (21 CFR 101.36). Nhãn Nhật, Hàn, châu Âu, Việt Nam có khuôn khác.
 
 ## Ràng buộc
 
@@ -59,16 +84,30 @@ Chữ "(as …)" trên nhãn bị bỏ đi. Dạng folate cũng hỏng khi OCR �
 
 ## Nguồn
 
-- Không có số dinh dưỡng mới, trừ câu hỏi mở 1 (%DV để kiểm số).
+- Không có số dinh dưỡng mới.
+- **Daily Value của FDA** (21 CFR 101.9(c)(8)(iv), 101.36):
+  - chỉ dùng để bắt lỗi đọc số, không hiện cho người dùng, không so với mức khuyến nghị (chủ dự án duyệt 12/12/2026);
+  - đặt trong `build_pack.py` kèm nguồn, câu gốc, ngày tra và ô đối chiếu;
+  - tra bằng Claude in Chrome trên eCFR.
+- Bộ thử: nhãn và dữ liệu của NIH DSLD (CC0), qua API chính thức `api.ods.od.nih.gov/dsld` (chủ dự án duyệt tải 12/12/2026).
 - Dạng nào vào giới hạn an toàn: giữ đúng quy tắc đã duyệt ở [label-scan-inventory](label-scan-inventory.md).
 
 ## Thiết kế kỹ thuật
 
 ### 1. Dựng bảng từ OCR (sửa lỗi, không đổi giao diện)
 
+Dựa vào khuôn chung của bảng Supplement Facts: tiêu đề, khẩu phần, "Amount Per Serving", rồi mỗi hàng gồm tên (kèm dạng), lượng và đơn vị, %DV, cuối bảng là chú thích Daily Value. Không viết luật riêng cho từng nhãn.
+
+- **Tìm khung bảng.**
+  - Đầu khung: dòng tiêu đề "Supplement Facts" hoặc "Nutrition Facts", có khớp mờ.
+  - Cuối khung: chú thích "Daily Value" / "not established", hoặc "Other ingredients".
+  - Bề ngang khung lấy theo dòng tiêu đề và các khối chữ thẳng hàng với nó.
+  - Chữ ngoài khung bỏ qua.
+  - Không thấy tiêu đề (nhãn không theo khuôn FDA, hoặc ảnh chỉ chụp phần bảng) thì dùng cả ảnh như hiện nay.
 - **Xoay thẳng.** Ước góc nghiêng từ `TextLine.angle` (lấy trung vị) hoặc từ `cornerPoints`. Xoay mọi tọa độ về thẳng rồi mới gom hàng.
 - **Tách cột.** Bảng hai cột (các khối chữ chia hai nhóm theo trục ngang, có khoảng trống dọc giữa) thì đọc hết cột trái rồi tới cột phải. Không nối chữ ngang qua hai cột.
 - **Gom hàng theo đường cơ sở**, không theo dòng đầu tiên của hàng. Hàng có hai tên chất mà chỉ có một lượng thì tách lại theo vị trí.
+- **Cột số.** Gom tọa độ ngang của các cụm "số + đơn vị" và "số %" thành cột lượng và cột %DV. Mỗi lượng gán cho tên gần nhất ở bên trái, cùng hàng sau khi xoay thẳng. Lượng không có tên cùng hàng thì lấy tên ở hàng ngay trên còn thiếu lượng.
 - **Tên xuống dòng.** Dòng chỉ có tên (vd. `Folate`) mà dòng sau bắt đầu bằng `(as …)` và có lượng thì ghép làm một.
 - `OcrService` trả thêm cấu trúc hàng gồm chữ và hộp tọa độ, không chỉ danh sách chuỗi. Các bước trên đặt ở `domain/`, thuần Dart, để test được bằng dữ liệu tọa độ ghi sẵn.
 
@@ -81,7 +120,7 @@ Chữ "(as …)" trên nhãn bị bỏ đi. Dạng folate cũng hỏng khi OCR �
   - ghép từng tên với lượng theo thứ tự vị trí sau khi đã xoay thẳng;
   - số lượng không khớp số tên thì mọi dòng của hàng đó là "cần kiểm", không gán.
 - Khớp mờ tên dạng, như đang làm với tên chất. Vd. `methytetrahydrofolic` vẫn là methylfolate. Giữ quy tắc an toàn: không chắc thì thận trọng.
-- Ngoài ra sửa khớp đơn vị và tên bị lỗi OCR nhẹ: `80 ma` là mg, `Nacin` là niacin. Sửa theo danh sách cố định có test, không đoán rộng.
+- Khớp mờ tên chất và đơn vị theo độ dài từ, có danh sách lỗi OCR hay gặp lấy từ bộ thử: `80 ma` là mg, `Nacin` là niacin, `Cacum` là calcium, `Naçnesium` là magnesium. Danh sách có test, không đoán rộng: tên không đủ giống thì thành tên tự do, hoặc thành hàng trong mục "Chưa nhận ra".
 
 ### 3. Lưu và hiện dạng trên nhãn
 
@@ -96,16 +135,20 @@ Chữ "(as …)" trên nhãn bị bỏ đi. Dạng folate cũng hỏng khi OCR �
   - Chi tiết sản phẩm: danh sách thành phần;
   - Chi tiết chất: phần "đóng góp theo nguồn".
 - **DSLD:**
-  - nếu bản CSV của DSLD có cột dạng (chưa kiểm, xem câu hỏi mở 2) thì `build_dsld.py` đưa vào `facts` và bộ ánh xạ điền `labelForm`;
-  - nếu không có, dòng từ DSLD để trống dạng, người dùng tự điền.
+  - Bản ghi nhãn của API DSLD có sẵn dạng cho từng dòng (`ingredientRows[].forms[].name`, vd. Vitamin C: "Calcium L-Ascorbate").
+  - `build_dsld.py` đưa dạng vào `facts`, bộ ánh xạ điền `labelForm`, nên quét mã vạch ra luôn dạng chuẩn.
+  - Nguồn hàng loạt (câu hỏi mở 1):
+    - bản JSON đầy đủ: 584 MB, cùng đợt phát hành 16/01/2026 với bản đang đóng gói;
+    - hoặc bản CSV: 93 MB, nếu CSV có cột dạng.
+  - Gọi API cho từng sản phẩm thì quá chậm: tối đa 1.000 yêu cầu mỗi giờ.
+  - Thư viện nhãn lớn thêm khoảng vài MB.
 
 ### 4. Bắt số nghi sai
 
-- **Dòng có %DV và chất có Daily Value của FDA:**
+- **Dòng có %DV và chất có Daily Value của FDA** (bảng DV, xem mục Nguồn):
   - tính lượng mà %DV ngụ ý;
   - nếu lệch với số đọc được từ khoảng 3 lần trở lên (vd. 65 mg so với 6,5 mg ngụ ý từ 500%) thì dòng là "cần kiểm", kèm câu gợi ý số ngụ ý;
   - app không tự sửa số.
-  - Cách này cần bảng Daily Value (câu hỏi mở 1).
 - **Không có %DV:** giữ các kiểm tra hiện có (số khá lớn, số mơ hồ `1.000`).
 
 ### 5. Không bỏ sót
@@ -113,12 +156,29 @@ Chữ "(as …)" trên nhãn bị bỏ đi. Dạng folate cũng hỏng khi OCR �
 - Hàng có lượng và đơn vị mà không thành dòng thành phần thì hiện ở cuối màn Xác nhận, mục "Chưa nhận ra", mỗi hàng một nút "Thêm". Chạm "Thêm" mở bảng Sửa dòng điền sẵn chữ và lượng.
 - Mục "Chữ đã đọc từ ảnh" giữ như hiện nay.
 
-### 6. Bộ ảnh thử
+### 6. Bộ thử từ nhãn thật của NIH DSLD
 
-- Tạo bộ dữ liệu hồi quy `app/test/fixtures/labels/`. Mỗi nhãn một tệp JSON gồm khối, dòng, chữ, hộp tọa độ, góc mà ML Kit trả, kèm danh sách dòng đúng: chất, lượng, đơn vị, dạng.
-  - Chỉ lưu chữ và tọa độ, không lưu ảnh.
-  - Ghi bằng một công cụ chạy trên máy ảo hoặc máy thật (dev).
-- Bắt đầu với hai nhãn chủ dự án gửi 12/12/2026, thêm các nhãn đang có trong tủ trên S24. Cần ảnh gốc độ phân giải đầy đủ (câu hỏi mở 3).
+- **Lấy mẫu** (`tools/label_corpus/fetch_dsld_labels.py`):
+  - khoảng 1.500 sản phẩm ngẫu nhiên, có phân tầng theo dạng bào chế (viên, nang, bột, nước, kẹo dẻo…);
+  - mỗi sản phẩm lấy bản ghi nhãn từ API v9 làm đáp án (tên, dạng, lượng, đơn vị, %DV) và ảnh JPEG trong PDF nhãn;
+  - nghỉ giữa các yêu cầu để không quá giới hạn của API (khoảng 3 giờ cho 1.500 nhãn);
+  - ảnh chỉ để trong `tools/.cache`, không commit.
+- **Ảnh như chụp điện thoại.** Nhãn DSLD phẳng và rõ, còn ảnh người dùng chụp thì không. Mỗi nhãn tạo thêm vài bản bằng Pillow:
+  - cắt quanh khung bảng (như người dùng chỉ chụp phần bảng);
+  - nghiêng 3–10°;
+  - phối cảnh;
+  - cong như lọ tròn;
+  - mờ;
+  - hạ độ phân giải (cạnh dài khoảng 1.000 px);
+  - chói sáng.
+- **Chạy OCR** (`tools/label_corpus/run_ocr_eval.py`):
+  - một bản dev riêng cho công cụ đọc ảnh chạy ML Kit trên máy ảo, ghi khối, dòng, chữ, tọa độ, góc ra JSON;
+  - script chấm từng dòng: đúng, sai lọt, sót, thừa.
+- **Trong repo:**
+  - một tập con khoảng 300 nhãn × 2 bản (phẳng, giống chụp), mỗi nhãn là JSON đã nén gồm chữ, tọa độ và đáp án, cỡ vài MB, đặt ở `app/test/fixtures/labels/`;
+  - test Dart chạy bộ đọc mới trên tập con này ở CI;
+  - bộ đầy đủ chạy tay trước mỗi PR đổi bộ đọc, kết quả ghi vào status.
+- **Nhãn của chủ dự án** (B-complex, multi hai cột) dùng để thử lần cuối trên S24.
 
 ## Tiêu chí đạt
 
@@ -127,7 +187,11 @@ Chữ "(as …)" trên nhãn bị bỏ đi. Dạng folate cũng hỏng khi OCR �
 - [ ] Nhãn hai cột: không dòng nào nhận số của chất khác mà không đánh dấu cần kiểm.
 - [ ] Mọi hàng có lượng và đơn vị đều thành dòng thành phần hoặc nằm trong "Chưa nhận ra".
 - [ ] Dạng trên nhãn lưu, sửa, hiện được ở các màn đã nêu; sao lưu rồi khôi phục vẫn còn; nâng lược đồ từ v11 giữ nguyên dữ liệu cũ.
-- [ ] Bộ ảnh thử chạy trong CI. Mỗi nhãn đo số dòng đúng hoàn toàn trước và sau, ghi vào status.
+- [ ] Trên bộ thử DSLD (bản phẳng và bản giống chụp), tính trên các dòng của chất app theo dõi:
+  - **Sai lọt ≤ 0,5%.** Sai lọt là dòng sai chất, sai lượng hay sai đơn vị mà không bị đánh dấu "cần kiểm". Hiện là 6,5%.
+  - **Bỏ sót ≤ 10%.** Không tính hàng nằm trong "Chưa nhận ra". Hiện là 51,9%.
+  - Tỷ lệ dòng đúng hoàn toàn báo con số trước và sau, không đặt ngưỡng.
+- [ ] Tập con của bộ thử chạy trong CI, không được tụt so với lần ghi trước.
 
 ## Ngoài phạm vi
 
@@ -141,10 +205,12 @@ Chữ "(as …)" trên nhãn bị bỏ đi. Dạng folate cũng hỏng khi OCR �
 2. Dạng trên nhãn: lược đồ, màn, sao lưu (mục 3), sau khi thiết kế UX được duyệt.
 3. "Chưa nhận ra" và kiểm %DV (mục 4, 5).
 
+## Đã chốt (chủ dự án 12/12/2026)
+
+- Dùng %DV của FDA chỉ để bắt lỗi đọc số. Cần thêm một dòng vào bảng chuẩn tham chiếu trong AGENTS.md, ghi rõ phạm vi này.
+- Tải dữ liệu và nhãn NIH DSLD làm bộ thử và nguồn dạng.
+- Bộ thử chính là nhãn DSLD (nhãn thật, có đáp án), không dựa vào vài nhãn của chủ dự án.
+
 ## Câu hỏi còn mở
 
-1. **Kiểm số bằng %DV.** Cần bảng Daily Value của FDA (21 CFR 101.9(c)(8)(iv) và 101.36) đặt trong `build_pack.py`, có nguồn, câu gốc, ô đối chiếu. Bảng này **chỉ dùng để bắt lỗi đọc số**, không hiện, không so với mức khuyến nghị.
-   - AGENTS.md hiện chỉ cho dùng FDA để đổi đơn vị, nên cần anh duyệt thêm việc này.
-   - Không duyệt thì bỏ mục 4. Khi đó lỗi mất dấu thập phân chỉ bắt được nhờ người dùng so với nhãn.
-2. **Dạng trong DSLD.** Cần tải lại bản CSV đầy đủ của NIH DSLD (vài trăm MB, đã dùng trước đây) để xem có cột dạng không. Nếu có thì thư viện nhãn lớn thêm một ít, ngược với hướng lọc DSLD đã bàn.
-3. **Ảnh gốc.** Anh gửi ảnh gốc độ phân giải đầy đủ (không qua chat nén) của vài nhãn đang dùng, để làm bộ ảnh thử. Ảnh trong chat đã bị thu nhỏ, kết quả OCR có thể khác ảnh chụp thật.
+1. **Nguồn dạng hàng loạt cho thư viện nhãn:** tải bản JSON đầy đủ của DSLD (584 MB), hay thử bản CSV (93 MB) trước? Bản CSV chỉ dùng được nếu có cột dạng; nếu không có thì vẫn phải tải bản JSON.
