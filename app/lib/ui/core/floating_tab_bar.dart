@@ -2,7 +2,7 @@
 ///
 /// Lịch sử: 09/12/2026 thanh viên thuốc và nút tròn; 11/12/2026 thanh rộng vừa đủ ba mục ở giữa, nút trên thanh. Đổi
 /// 12/12/2026 (chủ dự án duyệt): nút tròn xuống cùng hàng, cao bằng thanh; chỉ mục đang chọn có chữ; cuộn xuống thì ẩn
-/// cả hàng, cuộn lên thì hiện.
+/// cả hàng, cuộn lên thì hiện. Cùng ngày: thanh ở chính giữa màn, nút sát thanh 3 dp; màn hẹp thì thanh lùi vừa đủ.
 library;
 
 import 'dart:math' as math;
@@ -25,9 +25,9 @@ class FloatingTabItem {
 
 /// Hàng đáy của màn chính: thanh viên thuốc cao [height] dp và nút tròn [action] cùng cao, cách vùng cử chỉ 12 dp.
 ///
-/// - Nút cách mép 16 dp, cách thanh 8 dp; [actionOnStart] đặt nút bên trái (Tôi → Hiển thị). Chỗ của nút luôn chừa, nên
-///   tab không có nút (Tôi) thì thanh không xê dịch.
-/// - Thanh rộng cố định bằng lúc mục có nhãn dài nhất đang chọn, nằm giữa phần còn lại của hàng.
+/// - Thanh rộng cố định bằng lúc mục có nhãn dài nhất đang chọn, nằm chính giữa màn; nút cách thanh [actionGap] dp,
+///   [actionOnStart] đặt nút bên trái (Tôi → Hiển thị). Màn hẹp (nút sẽ chạm lề 16 dp) thì thanh lùi về phía kia vừa
+///   đủ. Vị trí thanh tính như luôn có nút, nên tab không có nút (Tôi) thì thanh không xê dịch.
 /// - Mục chưa chọn chỉ có biểu tượng (nhãn là lời nhắc khi nhấn giữ và nhãn trình đọc màn hình); mục đang chọn có
 ///   biểu tượng tô đặc và chữ nằm ngang trong nền chọn trượt sang mục mới.
 /// - [visible] false: cả hàng trượt xuống khỏi màn và mờ đi (màn chính ẩn khi cuộn xuống).
@@ -52,8 +52,8 @@ class FloatingTabBar extends StatelessWidget {
   static const double itemWidth = 52;
   static const double minItemWidth = 48;
 
-  /// Khoảng cách giữa thanh và nút tròn.
-  static const double actionGap = AppSpacing.sm;
+  /// Khoảng cách giữa thanh và nút tròn (chủ dự án 12/12/2026).
+  static const double actionGap = 3;
 
   /// Cỡ chữ tối đa của nhãn (so với cỡ chuẩn): giữ hàng vừa màn 320 dp.
   static const double maxTextScale = 1.3;
@@ -83,20 +83,33 @@ class FloatingTabBar extends StatelessWidget {
         child: action ?? const SizedBox.shrink(key: ValueKey('no-action')),
       ),
     );
-    final bar = Expanded(
-      child: MediaQuery.withClampedTextScaling(
-        maxScaleFactor: maxTextScale,
-        child: _Bar(items: items, selectedIndex: selectedIndex, onSelected: onSelected, duration: duration),
-      ),
-    );
+    final natural = _barNaturalWidth(context, items);
     final row = Padding(
       padding: EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.md + bottom),
       child: SizedBox(
         height: height,
-        child: Row(
-          children: actionOnStart
-              ? [slot, const SizedBox(width: actionGap), bar]
-              : [bar, const SizedBox(width: actionGap), slot],
+        child: LayoutBuilder(
+          builder: (context, c) {
+            final width = c.maxWidth;
+            final barWidth = math.max(0, math.min(natural, width - actionGap - height)).toDouble();
+            // Khoảng từ mép (phía không có nút) tới thanh: giữa màn nếu nút còn vừa, không thì lùi vừa đủ.
+            final inset = math
+                .max(0, math.min((width - barWidth) / 2, width - barWidth - actionGap - height))
+                .toDouble();
+            final bar = SizedBox(
+              width: barWidth,
+              child: MediaQuery.withClampedTextScaling(
+                maxScaleFactor: maxTextScale,
+                child: _Bar(items: items, selectedIndex: selectedIndex, onSelected: onSelected, duration: duration),
+              ),
+            );
+            const gap = SizedBox(width: actionGap);
+            return Row(
+              children: actionOnStart
+                  ? [const Spacer(), slot, gap, bar, SizedBox(width: inset)]
+                  : [SizedBox(width: inset), bar, gap, slot, const Spacer()],
+            );
+          },
         ),
       ),
     );
@@ -121,6 +134,20 @@ const _selGap = 6.0;
 const _selPadEnd = 14.0;
 const _pad = AppSpacing.xs;
 
+/// Bề rộng mục đang chọn: biểu tượng, chữ và đệm (cỡ chữ đã giới hạn [FloatingTabBar.maxTextScale]).
+double _selectedWidth(BuildContext context, String label) {
+  final style = Theme.of(context).textTheme.labelMedium;
+  final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: FloatingTabBar.maxTextScale);
+  final width = measureTextWidth(label, style, scaler: scaler, direction: Directionality.of(context));
+  return _selPadStart + AppSize.barIcon + _selGap + width.ceilToDouble() + _selPadEnd;
+}
+
+/// Bề rộng thanh lúc mục có nhãn dài nhất đang chọn, các mục khác rộng [FloatingTabBar.itemWidth].
+double _barNaturalWidth(BuildContext context, List<FloatingTabItem> items) =>
+    2 * _pad +
+    (items.length - 1) * FloatingTabBar.itemWidth +
+    items.map((i) => _selectedWidth(context, i.label)).reduce(math.max);
+
 class _Bar extends StatelessWidget {
   const _Bar({required this.items, required this.selectedIndex, required this.onSelected, required this.duration});
 
@@ -132,22 +159,16 @@ class _Bar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ds = context.dsColors;
-    final style = Theme.of(context).textTheme.labelMedium;
-    final scaler = MediaQuery.textScalerOf(context);
-    final direction = Directionality.of(context);
-    double selectedWidth(String label) =>
-        _selPadStart +
-        AppSize.barIcon +
-        _selGap +
-        measureTextWidth(label, style, scaler: scaler, direction: direction).ceilToDouble() +
-        _selPadEnd;
     final others = items.length - 1;
-    final widest = items.map((i) => selectedWidth(i.label)).reduce(math.max);
+    final natural = _barNaturalWidth(context, items);
     return LayoutBuilder(
       builder: (context, c) {
-        final inner = math.min(c.maxWidth, 2 * _pad + others * FloatingTabBar.itemWidth + widest) - 2 * _pad;
+        final inner = math.min(c.maxWidth, natural) - 2 * _pad;
         // Mục đang chọn rộng vừa nội dung, chật thì nhường để mục khác còn ít nhất 48 dp (chữ thu nhỏ trong ô).
-        final sel = math.min(selectedWidth(items[selectedIndex].label), inner - others * FloatingTabBar.minItemWidth);
+        final sel = math.min(
+          _selectedWidth(context, items[selectedIndex].label),
+          inner - others * FloatingTabBar.minItemWidth,
+        );
         final other = others == 0 ? 0.0 : (inner - sel) / others;
         final widths = [for (var i = 0; i < items.length; i++) i == selectedIndex ? sel : other];
         final left = widths.take(selectedIndex).fold(0.0, (a, b) => a + b);

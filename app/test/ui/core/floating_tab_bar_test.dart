@@ -12,8 +12,8 @@ import 'package:wholewell/ui/me/widgets/me_screen.dart';
 import '../../helpers/golden.dart' show loadAppFonts;
 import '../../helpers/pump_app.dart';
 
-/// Thanh tab nổi và nút tròn (thiết kế floating-nav; đổi 12/12/2026: nút cùng hàng và cao bằng thanh, chỉ mục đang
-/// chọn có chữ, cuộn xuống thì ẩn).
+/// Thanh tab nổi và nút tròn (thiết kế floating-nav; đổi 12/12/2026: nút cùng hàng và cao bằng thanh, cách thanh 3 dp,
+/// thanh ở chính giữa màn (màn hẹp thì lùi vừa đủ), chỉ mục đang chọn có chữ, cuộn xuống thì ẩn).
 Future<AppBootstrap> _state() async {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
   final state = testApp(pack: pack, repo: InMemoryJournalRepository());
@@ -101,8 +101,8 @@ void main() {
             expect(action.size, const Size(60, 60));
             expect(bar.height, 60);
             expect(action.bottom, bar.bottom, reason: 'cùng hàng');
-            expect(action.right, width - 16);
-            expect(action.left - bar.right, greaterThanOrEqualTo(8));
+            expect(action.right, moreOrLessEquals(width - 16), reason: 'màn hẹp: thanh lùi để nút vừa lề 16 dp');
+            expect(action.left - bar.right, moreOrLessEquals(FloatingTabBar.actionGap));
             expect(bar.left, greaterThanOrEqualTo(16));
             for (final label in _labels) {
               final cell = tester.getRect(_cell(label));
@@ -164,12 +164,34 @@ void main() {
     expect(find.text('Hôm nay'), findsNothing);
   });
 
-  testWidgets('nút bên trái: đối xứng, cách mép 16 dp, cách thanh 8 dp', (tester) async {
+  testWidgets('nút bên trái: đối xứng, màn hẹp thì nút sát lề 16 dp, cách thanh 3 dp', (tester) async {
     await _pumpBar(tester, actionOnStart: true);
     final action = tester.getRect(find.byType(FloatingActionButton));
-    expect(action.left, 16);
-    expect(_bar(tester).left - action.right, greaterThanOrEqualTo(8));
+    expect(action.left, moreOrLessEquals(16));
+    expect(_bar(tester).left - action.right, moreOrLessEquals(3));
   });
+
+  for (final width in [384.0, 412.0]) {
+    testWidgets('${width.round()} dp: thanh ở chính giữa màn, nút sát thanh 3 dp ở cả hai bên; không nút thì giữ chỗ', (
+      tester,
+    ) async {
+      for (final onStart in [false, true]) {
+        for (var selected = 0; selected < 3; selected++) {
+          await _pumpBar(tester, width: width, selected: selected, actionOnStart: onStart);
+          final bar = _bar(tester);
+          final action = tester.getRect(find.byType(FloatingActionButton));
+          expect(bar.center.dx, moreOrLessEquals(width / 2), reason: 'onStart $onStart, mục $selected');
+          final gap = onStart ? bar.left - action.right : action.left - bar.right;
+          expect(gap, moreOrLessEquals(3));
+          expect(action.left, greaterThanOrEqualTo(16));
+          expect(action.right, lessThanOrEqualTo(width - 16));
+          await _pumpBar(tester, width: width, selected: selected, actionOnStart: onStart, withAction: false);
+          expect(_bar(tester), bar);
+        }
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('chạm mục gọi onSelected; nhấn giữ nút tròn hiện lời nhắc', (tester) async {
     final picked = <int>[];
