@@ -1,5 +1,4 @@
-/// Chụp hoặc chọn ảnh nhãn và nhận dạng chữ trên máy (refactor-plan 3.2). Quét mã vạch: `BarcodeService`; AI
-/// tách thành phần từ chữ OCR: `LabelAiService`.
+/// Chụp hoặc chọn ảnh nhãn và nhận dạng chữ trên máy (refactor-plan 3.2). Quét mã vạch: `BarcodeService`.
 library;
 
 import 'dart:io';

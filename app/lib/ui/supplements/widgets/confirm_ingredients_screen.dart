@@ -85,11 +85,6 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
               style: t.bodyMedium,
             ),
           ),
-          if (vm.showAiNote)
-            Gutter(
-              top: AppSpacing.md,
-              child: NoticeCard(message: l10n.confirmAiNote),
-            ),
           if (reviewCount > 0)
             Gutter(
               top: AppSpacing.md,
@@ -221,7 +216,6 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
         l10n.reviewUnitIncompatible(unitLabel(unit!.name)),
         error: true,
       ),
-      IngredientReviewReason.notOnImage => _LineNote(l10n.reviewNotOnImage),
       IngredientReviewReason.ambiguousNumber => _LineNote(l10n.reviewAmbiguousNumber),
       IngredientReviewReason.groupsDiffer => _LineNote(l10n.reviewGroupsDiffer),
       IngredientReviewReason.duplicateNutrient => _LineNote(l10n.reviewDuplicateNutrient),

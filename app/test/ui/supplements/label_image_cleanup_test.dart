@@ -18,7 +18,6 @@ ScanProductViewModel _vm(FakeOcrService ocr) => ScanProductViewModel(
   dsld: FakeDsldRepository(),
   settings: FakeSettingsRepository(SettingsData.empty),
   ocr: ocr,
-  labelAi: FakeLabelAiService(),
   barcode: FakeBarcodeService(),
   pack: testPack,
 );

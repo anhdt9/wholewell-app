@@ -32,7 +32,6 @@ import 'package:wholewell/data/services/drive/drive_pending_delete_store.dart';
 import 'package:wholewell/data/services/drive/google_auth.dart';
 import 'package:wholewell/data/services/error_log.dart';
 import 'package:wholewell/data/services/journal_db_service.dart';
-import 'package:wholewell/data/services/label_ai_service.dart';
 import 'package:wholewell/data/services/ocr_service.dart';
 import 'package:wholewell/data/services/notification_service.dart';
 import 'package:wholewell/ui/diary/view_models/diary_view_model.dart';
@@ -77,7 +76,6 @@ export 'package:wholewell/data/services/backup_file_service.dart';
 export 'package:wholewell/data/services/drive/drive_backup_files.dart';
 export 'package:wholewell/data/services/drive/drive_pending_delete_store.dart';
 export 'package:wholewell/data/services/drive/google_auth.dart';
-export 'package:wholewell/data/services/label_ai_service.dart';
 export 'package:wholewell/data/services/ocr_service.dart';
 export 'package:wholewell/data/services/notification_service.dart';
 export 'package:wholewell/data/repositories/session_repository.dart'
@@ -99,7 +97,6 @@ AppBootstrap testApp({
   Future<FoodLibraryRepository> Function()? openFoodLibrary,
   DsldLibraryRepository? dsldLibrary,
   OcrService? ocr,
-  LabelAiService? labelAi,
   BarcodeService? barcodeService,
   NotificationService? notifications,
   BackupFileService? backupFiles,
@@ -116,7 +113,6 @@ AppBootstrap testApp({
   openFoodLibrary: openFoodLibrary,
   dsldLibrary: dsldLibrary,
   ocr: ocr,
-  labelAi: labelAi,
   barcodeService: barcodeService,
   notifications: notifications,
   backupFiles: backupFiles,
@@ -142,7 +138,6 @@ AppBootstrap testAppWithOpener(
   journalDb: DriftJournalDbService(opener),
   openFoodLibrary: openFoodLibrary,
   ocr: FakeOcrService(),
-  labelAi: FakeLabelAiService(),
   barcodeService: FakeBarcodeService(),
   notifications: notifications ?? FakeNotificationService(),
   backupFiles: backupFiles ?? FakeBackupFileService(),
@@ -455,7 +450,6 @@ ScanProductScreen testScanProductScreen(AppBootstrap state) {
     dsld: state.dsldRepository,
     settings: state.settingsRepository,
     ocr: state.ocr,
-    labelAi: state.labelAi,
     barcode: state.barcodeService,
     pack: state.pack,
   );
@@ -468,7 +462,6 @@ ConfirmIngredientsScreen testConfirmIngredientsScreen(
   AppBootstrap state,
   List<EditableIngredient> lines, {
   bool fromDsld = false,
-  bool showAiNote = false,
   Future<void> Function(BuildContext ctx, List<IngredientDraft> drafts)? onConfirmed,
 }) {
   final vm = ConfirmIngredientsViewModel(
@@ -476,7 +469,6 @@ ConfirmIngredientsScreen testConfirmIngredientsScreen(
     pack: state.pack,
     initialLines: lines,
     fromDsld: fromDsld,
-    showAiNote: showAiNote,
   );
   addTearDown(vm.dispose);
   return ConfirmIngredientsScreen(viewModel: vm, onConfirmed: onConfirmed ?? (_, _) async {});

@@ -46,7 +46,6 @@ import '../data/services/dsld_library_service.dart';
 import '../data/services/error_log.dart';
 import '../data/services/food_library_service.dart';
 import '../data/services/journal_db_service.dart';
-import '../data/services/label_ai_service.dart';
 import '../data/services/library_isolates.dart';
 import '../data/services/notification_service.dart';
 import '../data/services/ocr_service.dart';
@@ -88,7 +87,6 @@ Future<AppBootstrap> bootstrap() async {
       expectedSha256: dsldManifest['dbSha256'] as String,
     ),
     ocr: MlKitOcrService(),
-    labelAi: PigeonLabelAiService(),
     barcodeService: const MobileScannerBarcodeService(),
     webLinks: const PlatformBridgeWebLinkService(),
     screenPrivacy: const PlatformBridgeScreenPrivacyService(),
@@ -131,7 +129,6 @@ class AppBootstrap implements SessionLifecycle {
     Future<DsldLibraryRepository> Function()? openDsldLibrary,
     DsldLibraryRepository? dsldLibrary,
     required this.ocr,
-    required this.labelAi,
     required this.barcodeService,
     required this.notifications,
     required BackupFileService backupFiles,
@@ -163,7 +160,6 @@ class AppBootstrap implements SessionLifecycle {
     Future<FoodLibraryRepository> Function()? openFoodLibrary,
     DsldLibraryRepository? dsldLibrary,
     OcrService? ocr,
-    LabelAiService? labelAi,
     BarcodeService? barcodeService,
     NotificationService? notifications,
     BackupFileService? backupFiles,
@@ -180,7 +176,6 @@ class AppBootstrap implements SessionLifecycle {
     openFoodLibrary: openFoodLibrary,
     dsldLibrary: dsldLibrary,
     ocr: ocr ?? FakeOcrService(),
-    labelAi: labelAi ?? FakeLabelAiService(),
     barcodeService: barcodeService ?? FakeBarcodeService(),
     notifications: notifications ?? FakeNotificationService(),
     backupFiles: backupFiles ?? FakeBackupFileService(),
@@ -196,7 +191,6 @@ class AppBootstrap implements SessionLifecycle {
     journalDb: MemoryJournalDbService(),
     initialStatus: DataStatus.unsupportedPlatform,
     ocr: FakeOcrService(),
-    labelAi: FakeLabelAiService(),
     barcodeService: FakeBarcodeService(),
     notifications: FakeNotificationService(),
     backupFiles: FakeBackupFileService(),
@@ -224,8 +218,6 @@ class AppBootstrap implements SessionLifecycle {
   final DriveService drive;
   final OcrService ocr;
 
-  /// AI đọc nhãn trên máy (Gemini Nano), chỉ gợi ý; người dùng xác nhận từng dòng.
-  final LabelAiService labelAi;
   final BarcodeService barcodeService;
 
   /// Mở trang nguồn số liệu bằng trình duyệt; bản giả khi không truyền (test, nền tảng chưa hỗ trợ).

@@ -2995,12 +2995,6 @@ abstract class AppLocalizations {
   /// **'Kiểm tra và đánh dấu xác nhận từng dòng trước khi lưu.'**
   String get confirmIntro;
 
-  /// Xác nhận thành phần: có gợi ý của AI trên máy.
-  ///
-  /// In vi, this message translates to:
-  /// **'Gợi ý do AI trên máy tách từ chữ trên ảnh. Hãy so từng số với nhãn.'**
-  String get confirmAiNote;
-
   /// Xác nhận thành phần: số dòng cần kiểm.
   ///
   /// In vi, this message translates to:
@@ -3103,12 +3097,6 @@ abstract class AppLocalizations {
   /// **'Đơn vị \"{unit}\" chưa phù hợp với chất này. Bấm Sửa để chọn lại.'**
   String reviewUnitIncompatible(String unit);
 
-  /// Dòng cần kiểm: số không có trong chữ OCR.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa thấy số này trong chữ đọc từ ảnh. Bấm Sửa để so với nhãn.'**
-  String get reviewNotOnImage;
-
   /// Thành phần: số lớn bất thường.
   ///
   /// In vi, this message translates to:
@@ -3138,12 +3126,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thêm dòng'**
   String get editLineNewTitle;
-
-  /// Sửa dòng: số không có trong chữ OCR.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa thấy số này trong chữ đọc từ ảnh. So số và đơn vị với nhãn rồi bấm Xác nhận.'**
-  String get editLineNotOnImage;
 
   /// Sửa dòng: ô chất.
   ///

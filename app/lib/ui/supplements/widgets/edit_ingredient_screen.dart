@@ -124,7 +124,6 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
         (compounds != null && compounds.isNotEmpty) ||
         SupplementLabelParser.compoundNameNutrients.contains(_nutrientId);
     final warnings = [
-      if (widget.initial.needsCheck) l10n.editLineNotOnImage,
       if (widget.initial.groupsDiffer) l10n.editLineGroupsDiffer,
       if (vm.hasDuplicate(widget.initial)) l10n.editLineDuplicateNutrient,
       if (widget.initial.ambiguousAmount) l10n.editLineAmbiguousNumber,
