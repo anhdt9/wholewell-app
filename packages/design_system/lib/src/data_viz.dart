@@ -638,3 +638,198 @@ class _DailyBarPainter extends CustomPainter {
       selectedColor != old.selectedColor ||
       breakColor != old.breakColor;
 }
+
+/// Thanh tiến độ có hai vạch mức (đặc tả activity-weekly): phần đã đạt tô màu thương hiệu từ 0 tới [value], hai vạch ở
+/// [low] và [high]. Thang đo tới [high] × [scaleFactor]; vượt thang thì thanh đầy. Không đổi màu theo kết quả (dưới
+/// mức hay quá mức đều cùng màu). [labels] là nhãn dưới thanh (đầu thanh, vạch dưới, vạch trên); chữ to không đủ chỗ
+/// thì không hiện nhãn, nên số phải có trong [semanticsLabel] và chữ quanh thanh.
+class RangeProgressBar extends StatelessWidget {
+  const RangeProgressBar({
+    super.key,
+    required this.value,
+    required this.low,
+    required this.high,
+    required this.semanticsLabel,
+    this.labels,
+    this.height = 8,
+  });
+
+  final double value;
+  final double low;
+  final double high;
+  final String semanticsLabel;
+  final (String, String, String)? labels;
+  final double height;
+
+  /// Thang đo bằng mức trên nhân hệ số này.
+  static const scaleFactor = 1.2;
+
+  /// Vị trí (0–1) của [v] trên thang của mức trên [high].
+  static double fractionOf(double v, double high) {
+    if (!v.isFinite || !high.isFinite || high <= 0) return 0;
+    return (v / (high * scaleFactor)).clamp(0.0, 1.0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final ds = context.dsColors;
+    final lowF = fractionOf(low, high);
+    final highF = fractionOf(high, high);
+    final bar = SizedBox(
+      width: double.infinity,
+      height: height + 2 * _overhang,
+      child: CustomPaint(
+        painter: _RangeProgressPainter(
+          fraction: fractionOf(value, high),
+          lowMark: lowF,
+          highMark: highF,
+          barHeight: height,
+          trackColor: cs.surfaceContainerHighest,
+          fillColor: ds.brand.color,
+          markColor: cs.onSurface,
+          markOutlineColor: cs.surface,
+        ),
+      ),
+    );
+    final labels = this.labels;
+    return Semantics(
+      label: semanticsLabel,
+      excludeSemantics: true,
+      child: labels == null
+          ? bar
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                bar,
+                _RangeLabels(texts: [labels.$1, labels.$2, labels.$3], fractions: [0, lowF, highF]),
+              ],
+            ),
+    );
+  }
+
+  static const _overhang = 3.0;
+}
+
+/// Nhãn số dưới thanh: nhãn đầu canh trái, các nhãn khác canh giữa vạch; chồng nhau hay tràn thì không vẽ nhãn nào.
+class _RangeLabels extends StatelessWidget {
+  const _RangeLabels({required this.texts, required this.fractions});
+
+  final List<String> texts;
+  final List<double> fractions;
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.dsColors;
+    final style = tabularNumberStyle(Theme.of(context).textTheme.labelSmall?.copyWith(color: ds.textSecondary));
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final sizes = [
+          for (final t in texts)
+            (TextPainter(
+              text: TextSpan(text: t, style: style),
+              textDirection: direction,
+              textScaler: scaler,
+              maxLines: 1,
+            )..layout()).size,
+        ];
+        final lefts = <double>[];
+        for (var i = 0; i < texts.length; i++) {
+          final x = i == 0 ? 0.0 : width * fractions[i] - sizes[i].width / 2;
+          lefts.add(x);
+        }
+        var fits = true;
+        for (var i = 0; i < texts.length; i++) {
+          final right = lefts[i] + sizes[i].width;
+          if (lefts[i] < 0 || right > width) fits = false;
+          if (i > 0 && lefts[i] < lefts[i - 1] + sizes[i - 1].width + AppSpacing.xs) fits = false;
+        }
+        if (!fits) return const SizedBox.shrink();
+        final height = sizes.fold<double>(0, (h, s) => math.max(h, s.height));
+        return SizedBox(
+          height: height,
+          child: Stack(
+            children: [
+              for (var i = 0; i < texts.length; i++)
+                PositionedDirectional(
+                  start: lefts[i],
+                  top: 0,
+                  child: Text(texts[i], style: style, maxLines: 1),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _RangeProgressPainter extends CustomPainter {
+  const _RangeProgressPainter({
+    required this.fraction,
+    required this.lowMark,
+    required this.highMark,
+    required this.barHeight,
+    required this.trackColor,
+    required this.fillColor,
+    required this.markColor,
+    required this.markOutlineColor,
+  });
+
+  final double fraction;
+  final double lowMark;
+  final double highMark;
+  final double barHeight;
+  final Color trackColor;
+  final Color fillColor;
+  final Color markColor;
+  final Color markOutlineColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.width <= 0 || size.height <= 0) return;
+    final top = (size.height - barHeight) / 2;
+    final track = Rect.fromLTWH(0, top, size.width, barHeight);
+    final radius = Radius.circular(barHeight / 2);
+    canvas
+      ..save()
+      ..clipRRect(RRect.fromRectAndRadius(track, radius))
+      ..drawRect(track, Paint()..color = trackColor);
+    if (fraction > 0) {
+      canvas.drawRect(Rect.fromLTWH(0, top, size.width * fraction, barHeight), Paint()..color = fillColor);
+    }
+    canvas.restore();
+    for (final m in [lowMark, highMark]) {
+      final x = (size.width * m).clamp(1.0, size.width - 1);
+      canvas
+        ..drawLine(
+          Offset(x, 0),
+          Offset(x, size.height),
+          Paint()
+            ..color = markOutlineColor
+            ..strokeWidth = 4,
+        )
+        ..drawLine(
+          Offset(x, 0),
+          Offset(x, size.height),
+          Paint()
+            ..color = markColor
+            ..strokeWidth = 2,
+        );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _RangeProgressPainter old) =>
+      fraction != old.fraction ||
+      lowMark != old.lowMark ||
+      highMark != old.highMark ||
+      barHeight != old.barHeight ||
+      trackColor != old.trackColor ||
+      fillColor != old.fillColor ||
+      markColor != old.markColor ||
+      markOutlineColor != old.markOutlineColor;
+}

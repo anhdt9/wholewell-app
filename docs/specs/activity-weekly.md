@@ -29,6 +29,10 @@ Engine đã tính phút vận động vừa, mạnh, phút tương đương vừ
 
 - Physical Activity Guidelines for Americans, bản 2 (HHS), đã có trong gói và AGENTS.md; link và ngày tra theo gói hiện có. Nếu thiết kế thêm câu giải thích mới về chuẩn, phải đối chiếu câu gốc bằng Claude in Chrome trước và ghi ngày tra.
 - MET và ngưỡng vừa, mạnh: 2024 Adult Compendium, gói hiện có.
+- **Đối chiếu câu mức khuyến nghị (12/12/2026):**
+  - Trang ODPHP "Top 10 Things to Know About the Second Edition of the Physical Activity Guidelines for Americans", mở bằng Claude in Chrome: người lớn 150–300 phút vận động vừa mỗi tuần, tập tăng cơ "at least 2 days each week".
+  - Bản tóm tắt PAG bản 2 (`odphp.health.gov/sites/default/files/2019-10/PAG_ExecutiveSummary.pdf`), trang 4, Key Guidelines for Adults: 150–300 phút vừa, "or 75 minutes (1 hour and 15 minutes) to 150 minutes (2 hours and 30 minutes) a week of vigorous-intensity aerobic physical activity, or an equivalent combination". Tăng cơ "on 2 or more days a week".
+  - Câu "1 phút mạnh tính bằng 2 phút vừa" là cách quy đổi app đang dùng (`ActivityMinutes.moderateEquivalent`, AGENTS.md). Nó suy từ việc PAG đặt 75–150 phút mạnh ngang 150–300 phút vừa; bản tóm tắt không có câu nói thẳng tỷ lệ này. Bản PDF đầy đủ (trên 10 MB) không đọc được bằng công cụ.
 
 ## Thiết kế kỹ thuật
 

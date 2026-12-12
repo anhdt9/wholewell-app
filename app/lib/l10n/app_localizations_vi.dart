@@ -5074,4 +5074,106 @@ class AppLocalizationsVi extends AppLocalizations {
   String homeRecipeServingNote(String grams) {
     return '1 phần = $grams g nguyên liệu sống';
   }
+
+  @override
+  String activityCardTitle(String range) {
+    return 'Vận động tuần này · $range';
+  }
+
+  @override
+  String activityCardTitleOther(String range) {
+    return 'Vận động · $range';
+  }
+
+  @override
+  String activityModerateEquivalent(String minutes) {
+    return '$minutes phút vận động vừa (tương đương)';
+  }
+
+  @override
+  String activityStrengthDays(String days, String target) {
+    return 'Tập tăng cơ $days / $target ngày';
+  }
+
+  @override
+  String get activityCardEmpty => 'Chưa ghi buổi tập nào tuần này.';
+
+  @override
+  String activityBarSemantics(String minutes, String low, String high) {
+    return '$minutes phút vận động vừa tương đương, mức khuyến nghị $low đến $high phút mỗi tuần';
+  }
+
+  @override
+  String get activityScreenTitle => 'Vận động';
+
+  @override
+  String activityThisWeek(String range) {
+    return 'Tuần này · $range';
+  }
+
+  @override
+  String activityMinutesDetail(String moderate, String vigorous) {
+    return 'Vừa $moderate phút · Mạnh $vigorous phút';
+  }
+
+  @override
+  String activityGuideline(
+    String moderateLow,
+    String moderateHigh,
+    String vigorousLow,
+    String vigorousHigh,
+    String days,
+  ) {
+    return 'Mức khuyến nghị cho người lớn: $moderateLow–$moderateHigh phút vận động vừa mỗi tuần, hoặc $vigorousLow–$vigorousHigh phút vận động mạnh, hoặc kết hợp hai mức tương đương. 1 phút mạnh tính bằng 2 phút vừa. Tập tăng cơ từ $days ngày mỗi tuần.';
+  }
+
+  @override
+  String get activityWorkoutsThisWeek => 'Buổi tập tuần này';
+
+  @override
+  String activityWorkoutDate(String weekday, String date) {
+    return '$weekday $date';
+  }
+
+  @override
+  String activityWorkoutMinutes(String minutes) {
+    return '$minutes phút';
+  }
+
+  @override
+  String get activityIntensityLight => 'nhẹ · không tính vào phút';
+
+  @override
+  String get activityIntensityModerate => 'vừa';
+
+  @override
+  String get activityIntensityVigorous => 'mạnh';
+
+  @override
+  String get activityStrengthTag => 'tăng cơ';
+
+  @override
+  String activityPastWeeks(int count) {
+    return '$count tuần trước';
+  }
+
+  @override
+  String activityPastWeekSummary(String minutes, String days) {
+    return '$minutes phút · tăng cơ $days';
+  }
+
+  @override
+  String get activityPastWeekNone => 'Không có buổi tập';
+
+  @override
+  String get activityScreenEmpty => 'Chưa có buổi tập nào. Ghi buổi tập bằng nút Ghi.';
+
+  @override
+  String get activityLoadFailed => 'Chưa đọc được buổi tập.';
+
+  @override
+  String get displayShowActivityCard => 'Vận động tuần này';
+
+  @override
+  String get displayShowActivityCardHint => 'Phút vận động vừa trong tuần và số ngày tập tăng cơ.';
 }

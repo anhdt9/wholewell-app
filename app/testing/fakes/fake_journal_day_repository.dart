@@ -4,7 +4,8 @@ library;
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:health_engine/health_engine.dart' show IntakeItem, WorkoutEntry;
-import 'package:journal_db/models.dart' show DoseEntry, DoseSnapshot, FoodEntry, JournalEntryKind, WaterRecord;
+import 'package:journal_db/models.dart'
+    show DoseEntry, DoseSnapshot, FoodEntry, JournalEntryKind, WaterRecord, WorkoutRecord;
 import 'package:wholewell/data/repositories/journal_day_repository.dart';
 import 'package:wholewell/data/repositories/table_cache.dart';
 import 'package:wholewell/domain/water_quick_add.dart';
@@ -345,6 +346,32 @@ class FakeJournalDayRepository implements JournalDayRepository {
     return h;
   }
 
+  /// Buổi tập trả cho [watchActivityWeeks] (mọi khoảng, màn tự chia tuần).
+  List<WorkoutRecord> weekWorkouts = const [];
+
+  /// Đọc buổi tập theo tuần lỗi; [weekWorkoutsLoading] là chưa đọc xong.
+  Object? weekWorkoutsError;
+  bool weekWorkoutsLoading = false;
+
+  /// (ngày, số tuần) được hỏi ở [watchActivityWeeks], theo thứ tự; handle đang nghe.
+  final activityWeeksCalls = <(DateTime, int)>[];
+  final activityWeeksHandles = <_WeeksHandle>[];
+
+  @override
+  CacheHandle<List<WorkoutRecord>> watchActivityWeeks(DateTime day, int weeks, VoidCallback onChange) {
+    activityWeeksCalls.add((_dateOnly(day), weeks));
+    final h = _WeeksHandle(this, onChange);
+    activityWeeksHandles.add(h);
+    return h;
+  }
+
+  /// Báo buổi tập đổi (như ghi, sửa, xóa buổi tập) cho mọi handle đang nghe.
+  void notifyWeekWorkouts() {
+    for (final h in [...activityWeeksHandles]) {
+      h.onChange();
+    }
+  }
+
   /// Mã hoạt động ghi gần nhất trả cho [watchRecentActivities].
   List<String> recentActivities = const [];
 
@@ -436,6 +463,28 @@ class _FakeHandle<V> implements CacheHandle<V> {
 
   @override
   void cancel() => _owner.remove(this);
+}
+
+class _WeeksHandle implements CacheHandle<List<WorkoutRecord>> {
+  _WeeksHandle(this._repo, this.onChange);
+
+  final FakeJournalDayRepository _repo;
+  final VoidCallback onChange;
+
+  @override
+  List<WorkoutRecord> get value => loaded && error == null ? _repo.weekWorkouts : const [];
+
+  @override
+  bool get loaded => !_repo.weekWorkoutsLoading;
+
+  @override
+  Object? get error => _repo.weekWorkoutsError;
+
+  @override
+  Future<List<WorkoutRecord>> refresh() async => value;
+
+  @override
+  void cancel() => _repo.activityWeeksHandles.remove(this);
 }
 
 class _FakeUndo implements UndoableDelete {

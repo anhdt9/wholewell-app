@@ -31,6 +31,10 @@ abstract final class UiStateKeys {
   /// `0`: đã tắt thẻ Năng lượng ở Tôi → Hiển thị; không có khóa là bật (đặc tả today-compact, phần 4).
   static const todayEnergyCard = 'today_energy_card';
 
+  /// `1`: thẻ Vận động tuần này đang bật ở Tôi → Hiển thị; không có khóa là tắt. Người cài mới được bật lúc xong
+  /// onboarding, người đã cài giữ tắt (đặc tả activity-weekly, câu hỏi 2).
+  static const todayActivityCard = 'today_activity_card';
+
   /// `0`: đã tắt "Báo khi sản phẩm sắp hết" ở Tôi → Nhắc giờ; không có khóa là bật (đặc tả planner, đợt 2).
   static const lowStockNotice = 'low_stock_notice';
 

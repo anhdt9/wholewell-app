@@ -400,6 +400,74 @@ void main() {
     });
   });
 
+  group('RangeProgressBar (activity-weekly)', () {
+    test('thang đo tới 1,2 lần mức trên; vượt thang thì đầy, số lạ về 0', () {
+      expect(RangeProgressBar.fractionOf(180, 300), closeTo(0.5, 1e-9));
+      expect(RangeProgressBar.fractionOf(300, 300), closeTo(1 / 1.2, 1e-9));
+      expect(RangeProgressBar.fractionOf(1000, 300), 1);
+      expect(RangeProgressBar.fractionOf(-5, 300), 0);
+      expect(RangeProgressBar.fractionOf(double.nan, 300), 0);
+      expect(RangeProgressBar.fractionOf(10, 0), 0);
+    });
+
+    testWidgets('trình đọc màn hình đọc câu của thanh; nhãn số dưới vạch khi đủ chỗ', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _pumpHome(
+        tester,
+        (_) => const Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 300,
+            child: RangeProgressBar(
+              value: 120,
+              low: 150,
+              high: 300,
+              labels: ('0', '150', '300'),
+              semanticsLabel: '120 phút, mức 150 đến 300',
+            ),
+          ),
+        ),
+      );
+      expect(find.bySemanticsLabel('120 phút, mức 150 đến 300'), findsOneWidget);
+      expect(find.text('150'), findsOneWidget);
+      expect(find.text('300'), findsOneWidget);
+      // Nhãn "300" canh giữa vạch ở 300/360 của 300 dp.
+      final x = tester.getCenter(find.text('300')).dx - tester.getTopLeft(find.byType(RangeProgressBar)).dx;
+      expect(x, closeTo(250, 0.5));
+      semantics.dispose();
+    });
+
+    testWidgets('chữ 200% trên thanh hẹp: không có nhãn, không tràn; sáng và tối', (tester) async {
+      for (final b in Brightness.values) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: _theme(b),
+            home: const MediaQuery(
+              data: MediaQueryData(textScaler: TextScaler.linear(2)),
+              child: Scaffold(
+                body: Align(
+                  alignment: Alignment.topLeft,
+                  child: SizedBox(
+                    width: 120,
+                    child: RangeProgressBar(
+                      value: 999,
+                      low: 150,
+                      high: 300,
+                      labels: ('0', '150', '300'),
+                      semanticsLabel: 'x',
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        expect(find.text('150'), findsNothing);
+        expect(tester.takeException(), isNull);
+      }
+    });
+  });
+
   testWidgets('widget dựng được ở sáng/tối, cỡ chữ 200% mà không tràn', (tester) async {
     _phone(tester, const Size(360, 1200));
     for (final b in Brightness.values) {

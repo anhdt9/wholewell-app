@@ -26,6 +26,7 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
     widget.viewModel.setShowUpcomingDose.addListener(_onUpcomingDoseResult);
     widget.viewModel.setShowWaterCard.addListener(_onWaterCardResult);
     widget.viewModel.setShowEnergyCard.addListener(_onEnergyCardResult);
+    widget.viewModel.setShowActivityCard.addListener(_onActivityCardResult);
     widget.viewModel.setVitaminDIu.addListener(_onVitaminDResult);
     widget.viewModel.setFabLeft.addListener(_onFabLeftResult);
   }
@@ -35,6 +36,7 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
   void _onUpcomingDoseResult() => _showErrorOnce(widget.viewModel.setShowUpcomingDose);
   void _onWaterCardResult() => _showErrorOnce(widget.viewModel.setShowWaterCard);
   void _onEnergyCardResult() => _showErrorOnce(widget.viewModel.setShowEnergyCard);
+  void _onActivityCardResult() => _showErrorOnce(widget.viewModel.setShowActivityCard);
   void _onVitaminDResult() => _showErrorOnce(widget.viewModel.setVitaminDIu);
   void _onFabLeftResult() => _showErrorOnce(widget.viewModel.setFabLeft);
 
@@ -52,6 +54,7 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
     widget.viewModel.setShowUpcomingDose.removeListener(_onUpcomingDoseResult);
     widget.viewModel.setShowWaterCard.removeListener(_onWaterCardResult);
     widget.viewModel.setShowEnergyCard.removeListener(_onEnergyCardResult);
+    widget.viewModel.setShowActivityCard.removeListener(_onActivityCardResult);
     widget.viewModel.setVitaminDIu.removeListener(_onVitaminDResult);
     widget.viewModel.setFabLeft.removeListener(_onFabLeftResult);
     super.dispose();
@@ -94,6 +97,12 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
                     subtitle: l10n.displayShowCaloriesHint,
                     value: !vm.hideCalories,
                     onChanged: (show) => vm.setHideCalories.execute(!show),
+                  ),
+                  SwitchRow(
+                    title: l10n.displayShowActivityCard,
+                    subtitle: l10n.displayShowActivityCardHint,
+                    value: vm.showActivityCard,
+                    onChanged: vm.setShowActivityCard.execute,
                   ),
                   SwitchRow(
                     title: l10n.displayShowWaterCard,

@@ -8556,6 +8556,156 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'1 phần = {grams} g nguyên liệu sống'**
   String homeRecipeServingNote(String grams);
+
+  /// Thẻ Vận động ở Hôm nay khi đang xem tuần này (activity-weekly); range là "08/12–14/12".
+  ///
+  /// In vi, this message translates to:
+  /// **'Vận động tuần này · {range}'**
+  String activityCardTitle(String range);
+
+  /// Thẻ Vận động khi đang xem ngày của tuần khác.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vận động · {range}'**
+  String activityCardTitleOther(String range);
+
+  /// Số chính: phút vừa cộng phút mạnh tính gấp đôi.
+  ///
+  /// In vi, this message translates to:
+  /// **'{minutes} phút vận động vừa (tương đương)'**
+  String activityModerateEquivalent(String minutes);
+
+  /// Số ngày có buổi tập tăng cơ trong tuần so với mức khuyến nghị.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tập tăng cơ {days} / {target} ngày'**
+  String activityStrengthDays(String days, String target);
+
+  /// Thẻ Vận động khi tuần chưa có buổi tập.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa ghi buổi tập nào tuần này.'**
+  String get activityCardEmpty;
+
+  /// Trình đọc màn hình đọc thanh phút vận động.
+  ///
+  /// In vi, this message translates to:
+  /// **'{minutes} phút vận động vừa tương đương, mức khuyến nghị {low} đến {high} phút mỗi tuần'**
+  String activityBarSemantics(String minutes, String low, String high);
+
+  /// Tiêu đề màn Vận động theo tuần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vận động'**
+  String get activityScreenTitle;
+
+  /// Đầu phần tuần này ở màn Vận động.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuần này · {range}'**
+  String activityThisWeek(String range);
+
+  /// Phút vừa và phút mạnh của tuần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vừa {moderate} phút · Mạnh {vigorous} phút'**
+  String activityMinutesDetail(String moderate, String vigorous);
+
+  /// Câu mức khuyến nghị theo Physical Activity Guidelines bản 2; số đọc từ gói dữ liệu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mức khuyến nghị cho người lớn: {moderateLow}–{moderateHigh} phút vận động vừa mỗi tuần, hoặc {vigorousLow}–{vigorousHigh} phút vận động mạnh, hoặc kết hợp hai mức tương đương. 1 phút mạnh tính bằng 2 phút vừa. Tập tăng cơ từ {days} ngày mỗi tuần.'**
+  String activityGuideline(
+    String moderateLow,
+    String moderateHigh,
+    String vigorousLow,
+    String vigorousHigh,
+    String days,
+  );
+
+  /// Đầu danh sách buổi tập của tuần này.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi tập tuần này'**
+  String get activityWorkoutsThisWeek;
+
+  /// Thứ và ngày của buổi tập, vd. "T2 08/12".
+  ///
+  /// In vi, this message translates to:
+  /// **'{weekday} {date}'**
+  String activityWorkoutDate(String weekday, String date);
+
+  /// Số phút của buổi tập.
+  ///
+  /// In vi, this message translates to:
+  /// **'{minutes} phút'**
+  String activityWorkoutMinutes(String minutes);
+
+  /// Buổi tập nhẹ: không tính vào phút vận động.
+  ///
+  /// In vi, this message translates to:
+  /// **'nhẹ · không tính vào phút'**
+  String get activityIntensityLight;
+
+  /// Mức gắng sức vừa.
+  ///
+  /// In vi, this message translates to:
+  /// **'vừa'**
+  String get activityIntensityModerate;
+
+  /// Mức gắng sức mạnh.
+  ///
+  /// In vi, this message translates to:
+  /// **'mạnh'**
+  String get activityIntensityVigorous;
+
+  /// Buổi tập tăng cơ.
+  ///
+  /// In vi, this message translates to:
+  /// **'tăng cơ'**
+  String get activityStrengthTag;
+
+  /// Đầu phần các tuần trước ở màn Vận động.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} tuần trước'**
+  String activityPastWeeks(int count);
+
+  /// Tóm tắt một tuần trước: phút vừa tương đương và số ngày tập tăng cơ.
+  ///
+  /// In vi, this message translates to:
+  /// **'{minutes} phút · tăng cơ {days}'**
+  String activityPastWeekSummary(String minutes, String days);
+
+  /// Tuần trước không có buổi tập.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có buổi tập'**
+  String get activityPastWeekNone;
+
+  /// Màn Vận động khi 5 tuần chưa có buổi tập.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có buổi tập nào. Ghi buổi tập bằng nút Ghi.'**
+  String get activityScreenEmpty;
+
+  /// Màn Vận động đọc lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đọc được buổi tập.'**
+  String get activityLoadFailed;
+
+  /// Công tắc thẻ Vận động ở Tôi → Hiển thị.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vận động tuần này'**
+  String get displayShowActivityCard;
+
+  /// Mô tả công tắc thẻ Vận động.
+  ///
+  /// In vi, this message translates to:
+  /// **'Phút vận động vừa trong tuần và số ngày tập tăng cơ.'**
+  String get displayShowActivityCardHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
