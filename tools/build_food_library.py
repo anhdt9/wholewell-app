@@ -28,7 +28,7 @@ RECIPES_PATH = DATA / "vn_recipes.json"
 OUT_DB = ROOT / "app/assets/food_library.db"
 OUT_MANIFEST = ROOT / "app/assets/food_library_manifest.json"
 
-LIBRARY_VERSION = "2026.12.12-1"
+LIBRARY_VERSION = "2026.12.12-2"
 BUILT_AT = "2026-12-12"
 USDA_RELEASE = "FDC Foundation 2026-10 / SR Legacy 2018-04 / FNDDS 2021-2023"
 FPED_RELEASE = "FPED 2021-2023"
@@ -624,6 +624,14 @@ def build_db(include_all_sr: bool = True) -> tuple[int, int, int]:
           content='foods',
           content_rowid='rowid'
         );
+        -- Chỉ mục giữ dấu: tìm khớp trọn từ đúng dấu ("bơ" khác "bò"), đặc tả docs/specs/food-search-exact-word.md.
+        CREATE VIRTUAL TABLE foods_fts_vi USING fts5(
+          name_vi,
+          aliases_vi,
+          content='foods',
+          content_rowid='rowid',
+          tokenize='unicode61 remove_diacritics 0'
+        );
         """
     )
     cur.execute(
@@ -634,6 +642,7 @@ def build_db(include_all_sr: bool = True) -> tuple[int, int, int]:
     cur.executemany("INSERT INTO food_portions VALUES (?, ?, ?, ?)", portions_rows)
     cur.executemany("INSERT INTO food_nutrients_per_100g VALUES (?, ?, ?, ?, ?, ?, ?)", nutrient_rows)
     cur.execute("INSERT INTO foods_fts(foods_fts) VALUES ('rebuild')")
+    cur.execute("INSERT INTO foods_fts_vi(foods_fts_vi) VALUES ('rebuild')")
     conn.commit()
     cur.execute("VACUUM")
     conn.close()

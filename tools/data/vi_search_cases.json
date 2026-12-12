@@ -369,5 +369,18 @@
   {"q": "rau mùi tươi", "expect": "usda:169997"},
   {"q": "hành tây tươi", "expect": "usda:790646"},
   {"q": "dưa leo tươi", "expect": "usda:2346406"},
-  {"q": "khoai tây tươi", "expect": "usda:170028"}
+  {"q": "khoai tây tươi", "expect": "usda:170028"},
+  {"q": "ổi", "expect": "usda:173044"},
+  {"q": "ớt", "expect": "usda:170106"},
+  {"q": "bơ", "expect": "usda:171705"},
+  {"q": "na", "expect": "usda:168175"},
+  {"q": "sả", "expect": "usda:168573"},
+  {"q": "lê", "expect": "usda:168177"},
+  {"q": "mận", "expect": "usda:169949"},
+  {"q": "dứa", "expect": "usda:2346398"},
+  {"q": "su su", "expect": "usda:169344"},
+  {"q": "bí đỏ", "expect": "usda:168448"},
+  {"q": "ba chỉ", "expect": "usda:167812"},
+  {"q": "cá mú", "expect": "usda:171962"},
+  {"q": "mì ý", "expect": "usda:2758998"}
 ]

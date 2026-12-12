@@ -34,12 +34,16 @@ String _foodDb(Directory dir) {
       CREATE VIRTUAL TABLE foods_fts USING fts5(
         name_vi, aliases_vi, search_ascii, name_en, content='foods', content_rowid='rowid'
       );
+      CREATE VIRTUAL TABLE foods_fts_vi USING fts5(
+        name_vi, aliases_vi, content='foods', content_rowid='rowid', tokenize='unicode61 remove_diacritics 0'
+      );
       INSERT INTO meta VALUES ('lib-1', 'FDC', 'FPED', '2026-11-29', 'pack-1');
       INSERT INTO foods VALUES ('recipe:pho-bo', 'recipe', 'Phở bò', 'Beef noodle soup', 'pho bo',
         'pho bo beef noodle soup', 1, 1, 0, 0, 'p1');
       INSERT INTO food_portions VALUES ('p1', 'recipe:pho-bo', '1 bát', 450);
       INSERT INTO food_nutrients_per_100g VALUES ('recipe:pho-bo', 'energyKcal', 'food', NULL, 100, NULL, 'kcal');
       INSERT INTO foods_fts(foods_fts) VALUES ('rebuild');
+      INSERT INTO foods_fts_vi(foods_fts_vi) VALUES ('rebuild');
     ''')
     ..close();
   return path;

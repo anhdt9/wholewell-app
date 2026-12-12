@@ -1,6 +1,6 @@
 # Đặc tả: Tìm món ưu tiên khớp trọn từ và đúng dấu
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (12/12/2026)
 Thiết kế UX: không cần (không đổi màn, chỉ đổi thứ tự kết quả tìm)
 Thứ tự MVP: phát hiện ở [status.md](../status.md) mục 217, sau [tên tiếng Việt cho thư viện món](food-names-vi.md)
 
