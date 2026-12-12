@@ -140,6 +140,10 @@ if pag.get("weeklyModerateMin") != [150, 300] or pag.get("weeklyVigorousMin") !=
     err(f"PAG weekly min sai: {pag}")
 if pag.get("strengthDaysPerWeek") != 2:
     err(f"PAG strengthDaysPerWeek sai: {pag.get('strengthDaysPerWeek')}")
+# PAG bản 2, tr. 58: 2 phút vừa tính bằng 1 phút mạnh.
+v2m = pag.get("vigorousToModerate") or {}
+if v2m.get("factor") != 2 or "counts the same as 1 minute of vigorous" not in v2m.get("quote", ""):
+    err(f"PAG vigorousToModerate sai: {v2m}")
 # Quy tắc của app (không phải chuẩn): ngưỡng gợi ý mức vận động (đặc tả audit-ux-2026-12-04, mục 17).
 pal = p["palSuggestion"]
 if pal.get("kind") != "app_heuristic" or pal.get("minLoggedDays") != 4:
