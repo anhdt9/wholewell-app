@@ -9,7 +9,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/services/barcode_service.dart';
-import 'package:wholewell/ui/core/floating_tab_bar.dart';
 import 'package:wholewell/ui/supplements/view_models/archived_products_view_model.dart';
 import 'package:wholewell/ui/supplements/view_models/product_detail_view_model.dart';
 import 'package:wholewell/ui/supplements/widgets/archived_products_screen.dart';
@@ -49,7 +48,7 @@ Future<void> _dose(JournalRepository journal, int productId, DateTime at) => jou
 );
 
 Future<void> _openSupplementsTab(WidgetTester tester) async {
-  await tester.tap(find.descendant(of: find.byType(FloatingTabBar), matching: find.text('Bổ sung')));
+  await tester.tap(tabItem('Bổ sung'));
   await tester.pumpAndSettle();
 }
 

@@ -15,7 +15,6 @@ import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/domain/expiry_reminders.dart';
 import 'package:wholewell/domain/use_cases/stock_overview_use_case.dart';
-import 'package:wholewell/ui/core/floating_tab_bar.dart';
 import 'package:wholewell/ui/supplements/view_models/finished_boxes_view_model.dart';
 import 'package:wholewell/ui/supplements/view_models/product_detail_view_model.dart';
 import 'package:wholewell/ui/supplements/view_models/stock_overview_view_model.dart';
@@ -362,7 +361,7 @@ void main() {
       await state.addSchedule(low, 480, 2, validFrom: dayKey(clock.now()));
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
-      await tester.tap(find.descendant(of: find.byType(FloatingTabBar), matching: find.text('Bổ sung')));
+      await tester.tap(tabItem('Bổ sung'));
       await tester.pumpAndSettle();
       expect(find.text('Sản phẩm'), findsOneWidget);
       expect(find.text('1 sắp hết · 1 sắp hết hạn'), findsOneWidget);

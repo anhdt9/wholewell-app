@@ -6,7 +6,6 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
-import 'package:wholewell/ui/core/floating_tab_bar.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -52,7 +51,7 @@ void main() {
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.descendant(of: find.byType(FloatingTabBar), matching: find.text('Bổ sung')));
+    await tester.tap(tabItem('Bổ sung'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Magie Cao'));
     await tester.pumpAndSettle();
@@ -125,7 +124,7 @@ void main() {
 
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
-    await tester.tap(find.descendant(of: find.byType(FloatingTabBar), matching: find.text('Bổ sung')));
+    await tester.tap(tabItem('Bổ sung'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Kẽm 15'));
     await tester.pumpAndSettle();
@@ -213,8 +212,10 @@ void main() {
     await pageBack(tester);
     await tester.pumpAndSettle();
 
-    // Sang Tôi -> Hiển thị tắt thẻ Bạn có biết.
-    await tester.tap(find.text('Tôi'));
+    // Sang Tôi -> Hiển thị tắt thẻ Bạn có biết. Đã cuộn xuống nên thanh tab đang ẩn: cuộn lên cho hiện lại.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 200));
+    await tester.pumpAndSettle();
+    await tester.tap(tabItem('Tôi'));
     await tester.pumpAndSettle();
     expect(find.text('Giờ trong ngày'), findsOneWidget);
     expect(find.text('Nhắc giờ'), findsOneWidget);
@@ -225,7 +226,7 @@ void main() {
     await pageBack(tester);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Hôm nay'));
+    await tester.tap(tabItem('Hôm nay'));
     await tester.pumpAndSettle();
     expect(find.text('Bạn có biết'), findsNothing);
   });
@@ -330,7 +331,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(scheduler.syncedSlots, hasLength(1));
 
-    await tester.tap(find.descendant(of: find.byType(FloatingTabBar), matching: find.text('Bổ sung')));
+    await tester.tap(tabItem('Bổ sung'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Hôm nay (đã uống 0/1)'));
     await tester.pumpAndSettle();

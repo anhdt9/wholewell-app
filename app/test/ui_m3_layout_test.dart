@@ -402,7 +402,7 @@ void main() {
 
             if (!drive) {
               for (final tab in _tabs) {
-                await tester.tap(find.descendant(of: find.byType(FloatingTabBar), matching: find.text(tab)));
+                await tester.tap(tabItem(tab));
                 await tester.pumpAndSettle();
                 await check('tab $tab');
               }

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
@@ -138,7 +139,41 @@ class _HomeScreenState extends State<HomeScreen> {
   void _selectTab(int i) {
     if (i == _tab) return;
     widget.todayViewModel.resetToToday();
-    setState(() => _tab = i);
+    setState(() {
+      _tab = i;
+      _navVisible = true;
+    });
+  }
+
+  /// Thanh tab và nút tròn đang hiện; cuộn xuống thì ẩn, cuộn lên thì hiện (thiết kế floating-nav, đổi 12/12/2026).
+  bool _navVisible = true;
+
+  void _setNavVisible(bool v) {
+    if (v != _navVisible && mounted) setState(() => _navVisible = v);
+  }
+
+  /// Chỉ thanh cuộn dọc chính của tab (độ sâu 0) và chỉ khi nội dung dài hơn màn; về đầu danh sách thì hiện lại.
+  bool _onScroll(ScrollNotification n) {
+    if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
+    final m = n.metrics;
+    if (m.maxScrollExtent <= m.minScrollExtent) {
+      _setNavVisible(true);
+    } else if (n is UserScrollNotification) {
+      // Hướng đổi được báo trước khi vị trí đổi: kéo từ đầu danh sách xuống vẫn ẩn.
+      if (n.direction == ScrollDirection.reverse) _setNavVisible(false);
+      if (n.direction == ScrollDirection.forward) _setNavVisible(true);
+    } else if (n is ScrollUpdateNotification && m.pixels <= m.minScrollExtent) {
+      _setNavVisible(true);
+    }
+    return false;
+  }
+
+  /// Danh sách co lại vừa một màn (vd. xóa mục) thì hiện lại.
+  bool _onScrollMetrics(ScrollMetricsNotification n) {
+    if (n.depth == 0 && n.metrics.axis == Axis.vertical && n.metrics.maxScrollExtent <= n.metrics.minScrollExtent) {
+      _setNavVisible(true);
+    }
+    return false;
   }
 
   /// Chạm mục trên thanh điều hướng. Chạm lại tab đang mở: cuộn lên đầu; ở Hôm nay đang xem ngày khác thì về hôm nay.
@@ -150,6 +185,7 @@ class _HomeScreenState extends State<HomeScreen> {
         today.resetToToday();
       }
       final scroll = _scrolls[i];
+      _setNavVisible(true);
       if (scroll.hasClients) {
         scroll.animateTo(0, duration: Durations.medium2, curve: Curves.easeInOutCubicEmphasized);
       }
@@ -223,36 +259,25 @@ class _HomeScreenState extends State<HomeScreen> {
                 offstage: i != _tab,
                 child: TickerMode(
                   enabled: i == _tab,
-                  child: PrimaryScrollController(controller: _scrolls[i], child: _page(i)),
+                  child: NotificationListener<ScrollMetricsNotification>(
+                    onNotification: _onScrollMetrics,
+                    child: NotificationListener<ScrollNotification>(
+                      onNotification: _onScroll,
+                      child: PrimaryScrollController(controller: _scrolls[i], child: _page(i)),
+                    ),
+                  ),
                 ),
               ),
         ],
       ),
-      // Nút tròn ở góc phải (hoặc trái, theo Tôi → Hiển thị), Scaffold đặt ngay trên thanh tab; tab Tôi không có nút
-      // (thiết kế floating-nav).
-      floatingActionButtonLocation: _fabLeft
-          ? FloatingActionButtonLocation.startFloat
-          : FloatingActionButtonLocation.endFloat,
-      floatingActionButton: switch (_tab) {
-        0 => ListenableBuilder(
-          listenable: today,
-          builder: (context, _) {
-            final d = today.day;
-            return FloatingTabAction(
-              heroTag: 'log_sheet',
-              // Ngày khác hôm nay: icon bút, lời nhắc "Sửa" (ui-fixes-batch-2, mục 3).
-              icon: today.viewingToday ? AppIcons.add : AppIcons.edit,
-              tooltip: today.viewingToday ? l10n.homeLogAction : l10n.homeEditAction,
-              onPressed: () => showLogSheet(context, day: d),
-            );
-          },
-        ),
-        1 => SupplementsAddProductFab(viewModel: widget.supplementsViewModel),
-        _ => null,
-      },
+      // Nút tròn cùng hàng với thanh, bên phải hoặc trái theo Tôi → Hiển thị; tab Tôi không có nút. TalkBack bật thì
+      // không ẩn khi cuộn (thiết kế floating-nav, đổi 12/12/2026).
       bottomNavigationBar: FloatingTabBar(
         selectedIndex: _tab,
         onSelected: _onDestination,
+        actionOnStart: _fabLeft,
+        visible: _navVisible || MediaQuery.accessibleNavigationOf(context),
+        action: _action(l10n, today),
         items: [
           FloatingTabItem(icon: AppIcons.tabToday, selectedIcon: AppIcons.tabTodaySelected, label: l10n.homeTabToday),
           FloatingTabItem(
@@ -265,6 +290,25 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+
+  Widget? _action(AppLocalizations l10n, TodayViewModel today) => switch (_tab) {
+    0 => ListenableBuilder(
+      key: const ValueKey('action-today'),
+      listenable: today,
+      builder: (context, _) {
+        final d = today.day;
+        return FloatingTabAction(
+          heroTag: 'log_sheet',
+          // Ngày khác hôm nay: icon bút, lời nhắc "Sửa" (ui-fixes-batch-2, mục 3).
+          icon: today.viewingToday ? AppIcons.add : AppIcons.edit,
+          tooltip: today.viewingToday ? l10n.homeLogAction : l10n.homeEditAction,
+          onPressed: () => showLogSheet(context, day: d),
+        );
+      },
+    ),
+    1 => SupplementsAddProductFab(key: const ValueKey('action-supplements'), viewModel: widget.supplementsViewModel),
+    _ => null,
+  };
 
   /// Thanh trên của Hôm nay (rà mật độ 09/12/2026, D2, phương án A): tên ngày ở lề trái cùng kiểu tiêu đề tab Bổ sung,
   /// Tôi; cụm "‹ ngày ▾ ›" sát nhau, nằm bên phải sát ô cuối (chủ dự án 10/12/2026: để tên ngày có chỗ ở màn hẹp); ô cuối

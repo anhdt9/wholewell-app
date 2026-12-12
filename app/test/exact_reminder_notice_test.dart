@@ -7,7 +7,6 @@ import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/data/repositories/ui_state_keys.dart';
-import 'package:wholewell/ui/core/floating_tab_bar.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -65,7 +64,7 @@ Future<AppBootstrap> _readyState(
 }
 
 Future<void> _openTab(WidgetTester tester, String label) async {
-  await tester.tap(find.descendant(of: find.byType(FloatingTabBar), matching: find.text(label)));
+  await tester.tap(tabItem(label));
   await tester.pumpAndSettle();
 }
 

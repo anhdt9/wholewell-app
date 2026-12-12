@@ -8,7 +8,6 @@ import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/today/widgets/today_screen.dart';
-import 'package:wholewell/ui/core/floating_tab_bar.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -22,7 +21,7 @@ Future<AppBootstrap> _state(ReferencePack pack) async {
   return state;
 }
 
-Finder _tab(String label) => find.descendant(of: find.byType(FloatingTabBar), matching: find.text(label));
+Finder _tab(String label) => tabItem(label);
 
 void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
@@ -41,6 +40,7 @@ void main() {
 
     await tester.drag(find.byType(TodayScreen), const Offset(0, -300));
     await tester.pumpAndSettle();
+    await revealTabBar(tester); // cuộn xuống làm thanh ẩn; kéo nhẹ lên cho hiện lại
     final offset = todayScroll().pixels;
     expect(offset, greaterThan(0));
 

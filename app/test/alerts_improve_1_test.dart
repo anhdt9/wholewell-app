@@ -315,7 +315,7 @@ void main() {
       }
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Bổ sung').last);
+      await tester.tap(tabItem('Bổ sung'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Canxi Carbonat 600'));
       await tester.pumpAndSettle();

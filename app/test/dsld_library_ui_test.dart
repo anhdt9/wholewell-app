@@ -7,7 +7,6 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:wholewell/data/services/barcode_service.dart';
 import 'package:wholewell/config/bootstrap.dart';
-import 'package:wholewell/ui/core/floating_tab_bar.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -114,7 +113,7 @@ void main() {
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.descendant(of: find.byType(FloatingTabBar), matching: find.text('Bổ sung')));
+    await tester.tap(tabItem('Bổ sung'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Thêm sản phẩm'));
     await tester.pumpAndSettle();
@@ -149,7 +148,7 @@ void main() {
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.descendant(of: find.byType(FloatingTabBar), matching: find.text('Bổ sung')));
+    await tester.tap(tabItem('Bổ sung'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Thêm sản phẩm'));
     await tester.pumpAndSettle();
@@ -168,7 +167,7 @@ void main() {
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.descendant(of: find.byType(FloatingTabBar), matching: find.text('Bổ sung')));
+    await tester.tap(tabItem('Bổ sung'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Thêm sản phẩm'));
     await tester.pumpAndSettle();
@@ -198,7 +197,7 @@ void main() {
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.descendant(of: find.byType(FloatingTabBar), matching: find.text('Bổ sung')));
+    await tester.tap(tabItem('Bổ sung'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Thêm sản phẩm'));
     await tester.pumpAndSettle();

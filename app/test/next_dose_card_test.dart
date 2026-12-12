@@ -337,7 +337,7 @@ void main() {
       final title = find.text('Lần uống 19:15');
       expect(title, findsOneWidget);
 
-      await tester.tap(find.text('Tôi'));
+      await tester.tap(tabItem('Tôi'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Hiển thị'));
       await tester.pumpAndSettle();
@@ -346,7 +346,7 @@ void main() {
       await tester.pumpAndSettle();
       await pageBack(tester);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Hôm nay'));
+      await tester.tap(tabItem('Hôm nay'));
       await tester.pumpAndSettle();
       expect(title, findsNothing);
 

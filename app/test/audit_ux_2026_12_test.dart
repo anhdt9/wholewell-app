@@ -141,7 +141,7 @@ void main() {
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
       for (final tab in ['Bổ sung', 'Tôi']) {
-        await tester.tap(find.descendant(of: find.byType(FloatingTabBar), matching: find.text(tab)));
+        await tester.tap(tabItem(tab));
         await tester.pumpAndSettle();
         expect(_tab(tester), isNot(0));
         await tester.binding.handlePopRoute();

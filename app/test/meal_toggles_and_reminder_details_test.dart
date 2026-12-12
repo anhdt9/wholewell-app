@@ -55,7 +55,7 @@ void main() {
 
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Tôi'));
+      await tester.tap(tabItem('Tôi'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Giờ trong ngày'));
       await tester.pumpAndSettle();
