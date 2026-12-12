@@ -216,6 +216,9 @@ class ReferencePack {
   final Range weeklyModerateMin;
   final Range weeklyVigorousMin;
   final int strengthDaysPerWeek;
+
+  /// Phút tương đương vừa = phút vừa + hệ số × phút mạnh (Physical Activity Guidelines bản 2, tr. 58: 2).
+  final double vigorousToModerateFactor;
   final Map<String, double> palSuggestionThresholds;
 
   /// Số ngày tối thiểu (trong 7 ngày) có mục nhật ký thì mới gợi ý mức vận động; quy tắc của app.
@@ -253,6 +256,7 @@ class ReferencePack {
     required this.weeklyModerateMin,
     required this.weeklyVigorousMin,
     required this.strengthDaysPerWeek,
+    required this.vigorousToModerateFactor,
     required this.palSuggestionThresholds,
     required this.palSuggestionMinLoggedDays,
     required this.unitConversions,
@@ -392,6 +396,7 @@ class ReferencePack {
       weeklyModerateMin: rangeOf(pag['weeklyModerateMin'] as List),
       weeklyVigorousMin: rangeOf(pag['weeklyVigorousMin'] as List),
       strengthDaysPerWeek: (pag['strengthDaysPerWeek'] as num).toInt(),
+      vigorousToModerateFactor: _d((pag['vigorousToModerate'] as Map<String, dynamic>)['factor']),
       palSuggestionThresholds: _numMap(pal['moderateEquivalentMinPerDay']),
       palSuggestionMinLoggedDays: (pal['minLoggedDays'] as num).toInt(),
       unitConversions: {

@@ -80,15 +80,6 @@ double? customWorkoutKcal(WorkoutEntry w) {
   return perHour == null ? null : perHour * (w.minutes / 60);
 }
 
-class ActivityMinutes {
-  final double moderate;
-  final double vigorous;
-  const ActivityMinutes(this.moderate, this.vigorous);
-
-  /// Phút tương đương vừa: phút mạnh tính gấp đôi (như Physical Activity Guidelines).
-  double get moderateEquivalent => moderate + 2 * vigorous;
-}
-
 class ActivitySummary {
   final double moderateMinutes;
   final double vigorousMinutes;
@@ -144,7 +135,8 @@ ActivitySummary activitySummary(ReferencePack pack, Iterable<WorkoutEntry> worko
       strengthDayKeys.add(w.day ?? '__anon_${anonIndex++}');
     }
   }
-  final eq = mod + 2 * vig;
+  // Phút tương đương vừa: phút mạnh nhân hệ số của Physical Activity Guidelines (gói dữ liệu).
+  final eq = mod + pack.vigorousToModerateFactor * vig;
   final perDay = eq / days;
   final t = pack.palSuggestionThresholds;
   final ActivityLevel suggested;
@@ -166,12 +158,6 @@ ActivitySummary activitySummary(ReferencePack pack, Iterable<WorkoutEntry> worko
     strengthDaysTarget: pack.strengthDaysPerWeek,
     suggestedLevel: suggested,
   );
-}
-
-/// Phút vận động vừa (3–5,9 MET) và mạnh (từ 6 MET).
-ActivityMinutes activityMinutes(ReferencePack pack, Iterable<WorkoutEntry> ws) {
-  final s = activitySummary(pack, ws);
-  return ActivityMinutes(s.moderateMinutes, s.vigorousMinutes);
 }
 
 /// Gợi ý mức vận động kèm cơ sở của gợi ý, để giao diện nói rõ cho người dùng.

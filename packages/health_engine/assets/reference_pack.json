@@ -2387,7 +2387,14 @@
    75,
    150
   ],
-  "strengthDaysPerWeek": 2
+  "strengthDaysPerWeek": 2,
+  "vigorousToModerate": {
+   "factor": 2,
+   "url": "https://odphp.health.gov/sites/default/files/2019-09/Physical_Activity_Guidelines_2nd_edition.pdf",
+   "accessedDate": "2026-12-12",
+   "quote": "2 minutes of moderate-intensity activity counts the same as 1 minute of vigorous-intensity activity",
+   "quoteAt": "Chapter 4. Active Adults, How Intense?, tr. 58"
+  }
  },
  "palSuggestion": {
   "kind": "app_heuristic",

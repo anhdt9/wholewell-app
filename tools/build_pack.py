@@ -410,10 +410,17 @@ ACTIVITIES = [
 
 PAG = {"source": "pag_2", "moderateMinMet": 3.0, "vigorousMinMet": 6.0,
        "weeklyModerateMin": [150, 300], "weeklyVigorousMin": [75, 150],
-       "strengthDaysPerWeek": 2}
+       "strengthDaysPerWeek": 2,
+       # Phút tương đương vừa = phút vừa + hệ số × phút mạnh (đối chiếu bản PDF đầy đủ bằng Claude in Chrome).
+       "vigorousToModerate": {
+           "factor": 2,
+           "url": "https://odphp.health.gov/sites/default/files/2019-09/Physical_Activity_Guidelines_2nd_edition.pdf",
+           "accessedDate": "2026-12-12",
+           "quote": "2 minutes of moderate-intensity activity counts the same as 1 minute of vigorous-intensity activity",
+           "quoteAt": "Chapter 4. Active Adults, How Intense?, tr. 58"}}
 
 # Gợi ý mức vận động cho EER từ nhật ký (heuristic của app, KHÔNG phải chuẩn):
-# phút tương đương vừa mỗi ngày (phút mạnh tính gấp đôi, như PAG) trung bình 7 ngày.
+# phút tương đương vừa mỗi ngày (phút mạnh nhân PAG.vigorousToModerate.factor) trung bình 7 ngày.
 # Chỉ gợi ý khi ít nhất minLoggedDays trong 7 ngày có mục nhật ký và có buổi tập (chốt 04/12/2026).
 PAL_SUGGESTION = {"kind": "app_heuristic",
                   "minLoggedDays": 4,

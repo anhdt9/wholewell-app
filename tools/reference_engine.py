@@ -411,7 +411,7 @@ def activity_summary(ws, pack=PACK, days=7):
             mod += w["minutes"]
         if strengthening:
             strength_keys.add(w.get("day") or f"__anon_{i}")
-    eq = mod + 2 * vig
+    eq = mod + pack["pag"]["vigorousToModerate"]["factor"] * vig
     per_day = eq / days
     t = pack["palSuggestion"]["moderateEquivalentMinPerDay"]
     if per_day >= t["veryActive"]:
