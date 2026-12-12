@@ -22,7 +22,7 @@ App cũng quản lý kho và lịch uống bổ sung, và cảnh báo khi vượ
 
 - **Người dùng MVP:** người khỏe mạnh từ 18 tuổi, không mang thai, không cho con bú. Người dùng thuốc theo chỉ định hoặc có bệnh mạn tính dùng **chế độ thận trọng**.
 - Không máy chủ, không SDK phân tích hay báo lỗi, không quảng cáo.
-- **AI tạo sinh chỉ chạy trên máy:** Gemini Nano qua Android AICore (`LabelAiService`, `LabelGenAiExtractor.kt`) gợi ý tách thành phần từ chữ OCR trên nhãn; người dùng xác nhận từng dòng. Chủ dự án quyết giữ tính năng này ngày 28/11/2026. Đừng gỡ.
+- **Không dùng AI tạo sinh:** chủ dự án quyết 12/12/2026 bỏ Gemini Nano trên máy (đã gỡ `LabelAiService`, `LabelGenAiExtractor.kt`). Đọc nhãn chỉ bằng OCR và bộ đọc theo quy tắc; người dùng xác nhận từng dòng.
 
 ## 2. Trạng thái (30/11/2026)
 
@@ -107,7 +107,7 @@ Chi tiết và lý do ở AGENTS.md, plan.md, đặc tả. Những điểm hay b
 - **ODA** (Linus Pauling Institute) chỉ để tham khảo, chỉ bật từ giai đoạn 3.
 - **Đường bổ sung** chỉ có giới hạn ≤10 g mỗi bữa, không có giới hạn theo % năng lượng.
 - **Dạng chưa rõ:** so mức khuyến nghị lấy số nhỏ nhất, tính giới hạn lấy số lớn nhất, ghi "chưa chắc". Đây là quy tắc của app.
-- **AI tạo sinh chỉ trên máy**, chỉ để gợi ý; người dùng xác nhận từng dòng, engine quyết định mọi số và cảnh báo. Không lưu tên bệnh, tên thuốc.
+- **Không dùng AI tạo sinh**; người dùng xác nhận từng dòng, engine quyết định mọi số và cảnh báo. Không lưu tên bệnh, tên thuốc.
 - **Lưu sẵn lượng chất mỗi lần ghi**, kèm dữ liệu gốc và `pack_version`.
 - **Sửa lịch** có hiệu lực từ hôm nay; nếu hôm nay đã đánh dấu lần uống theo lịch cũ thì từ ngày mai.
 - **Thư viện món và DSLD** mở song song ở isolate nền; màn Hôm nay không chờ chúng (duyệt 29/11/2026).

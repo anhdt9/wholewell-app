@@ -1081,3 +1081,12 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Tên tiếng Việt cho 9 nguyên liệu món mẫu còn mang tên USDA tiếng Anh, thấy khi thử trên máy ảo (màn Tạo món nhà nấu hiện từng nguyên liệu): Hành khô (sống), Nước dùng bò đóng hộp, Nước dùng gà ít muối đóng hộp, Giấm trắng (chưng cất), Dầu đậu nành tinh luyện, Sữa đặc, Nước tương giảm muối, Bánh mì ổ, Đường trắng (cát hoặc viên). `vi_food_names.json` 636 món; 384 truy vấn tiếng Việt vẫn ra đúng món; mọi nguyên liệu của món mẫu đã có tên Việt.
     - Khẩu phần của món mẫu có dòng "Chỉnh nguyên liệu cho nhà mình": đóng màn (không ghi), mở Tạo món nhà nấu điền sẵn "{tên} nhà mình", nguyên liệu và gam như món mẫu, chia 1 phần. Menu ⋮ của món nhà nấu thêm "Nhân bản" ("{tên} (bản sao)", cùng nguyên liệu, số phần). Lưu luôn tạo món mới; đóng khi chưa sửa thì không hỏi. Không đổi CSDL nhật ký, engine, gói dữ liệu.
     - Test: `packages/food_library` (đọc nguyên liệu, thiếu bảng, thư viện thật), `app/test/ui/food/home_recipe_from_template_test.dart` (luồng chép, nhân bản, lỗi đọc, nguyên liệu không còn; trên thư viện thật cả 34 món chép sang chia 1 phần ra cùng số với món mẫu ở khẩu phần mặc định).
+225. **Bỏ AI tạo sinh trên máy (Gemini Nano)** (chủ dự án quyết 12/12/2026, thay quyết định 28/11/2026; nhánh `refactor/bo-gemini-nano`).
+    - Lý do: AI trên máy không dùng được trên máy thật. Lần chụp nhãn B-complex trên S24 ngày 12/12/2026 chỉ chạy bộ đọc chữ.
+    - Đọc nhãn nay chỉ còn OCR ML Kit trên máy và `SupplementLabelParser`. Đã gỡ:
+      - `LabelAiService`, `LabelGenAiExtractor.kt`, `LabelGenAiRules.kt` và kênh Pigeon `LabelAiHostApi`;
+      - thư viện `com.google.mlkit:genai-prompt`;
+      - `parseAiJson`, `crossCheckAi`;
+      - dòng "Gợi ý do AI trên máy…", lý do cần kiểm "Chưa thấy số này trong chữ đọc từ ảnh" (chỉ dòng AI có).
+    - Chính sách quyền riêng tư (bản trong app và `docs/privacy-policy.md`) bỏ đoạn Gemini Nano, ghi "không dùng AI tạo sinh". AGENTS.md, kiến trúc, handoff, plan sửa theo.
+    - Test: bỏ `label_ai_safety_test.dart`, `LabelGenAiRulesTest.kt` và các nhánh AI trong `audit_fixes_a_test`, `scan_and_confirm_test`, `label_scan_inventory_test`; các ca của bộ đọc chữ giữ nguyên.
