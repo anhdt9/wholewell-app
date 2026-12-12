@@ -20,9 +20,10 @@ Future<String> computeFileSha256(String path) async {
   return digest.toString();
 }
 
-/// Xây truy vấn MATCH an toàn cho FTS5 từ chuỗi tìm kiếm bất kỳ.
+/// Xây truy vấn MATCH an toàn cho FTS5 từ chuỗi tìm kiếm bất kỳ, trên các từ đã bỏ dấu.
+/// [prefix]: khớp đầu từ (`"tu"*`); false thì khớp trọn từ (`"tu"`).
 /// Trả null nếu chuỗi không có token chữ-số nào.
-String? buildSafeFts5MatchQuery(String raw) {
+String? buildSafeFts5MatchQuery(String raw, {bool prefix = true}) {
   final ascii = normalizeSearchAscii(raw);
   if (ascii.isEmpty) return null;
   final tokens = [
@@ -30,8 +31,35 @@ String? buildSafeFts5MatchQuery(String raw) {
       if (t.isNotEmpty) t,
   ];
   if (tokens.isEmpty) return null;
-  // Bọc ngoặc kép từng token + `*` prefix để tránh mọi ký tự cú pháp FTS5 (", *, -, (, ), :).
-  return [for (final t in tokens) '"$t"*'].join(' ');
+  // Bọc ngoặc kép từng token để tránh mọi ký tự cú pháp FTS5 (", *, -, (, ), :).
+  final star = prefix ? '*' : '';
+  return [for (final t in tokens) '"$t"$star'].join(' ');
+}
+
+/// Truy vấn MATCH khớp trọn từ, giữ dấu, cho bảng `foods_fts_vi` (đặc tả food-search-exact-word).
+/// Từ là chuỗi liền các chữ cái, chữ số tiếng Việt (chữ thường, như bàn phím gửi vào). Trả null khi không có từ nào
+/// mang dấu (tầng này không thêm gì so với tìm không dấu) hoặc chuỗi có dấu tổ hợp rời (NFD; Dart không có hàm chuẩn
+/// hóa, nên để tầng không dấu lo).
+String? buildAccentedFts5MatchQuery(String raw) {
+  final tokens = <String>[];
+  final current = StringBuffer();
+  void flush() {
+    if (current.isNotEmpty) tokens.add(current.toString());
+    current.clear();
+  }
+
+  for (final rune in raw.toLowerCase().runes) {
+    if (rune >= 0x0300 && rune <= 0x036F) return null;
+    final ch = String.fromCharCode(rune);
+    if (normalizeSearchAscii(ch).isNotEmpty) {
+      current.write(ch);
+    } else {
+      flush();
+    }
+  }
+  flush();
+  if (!tokens.any((t) => normalizeSearchAscii(t) != t)) return null;
+  return [for (final t in tokens) '"$t"'].join(' ');
 }
 
 FoodKind _kindOf(String s) => switch (s) {
@@ -76,12 +104,16 @@ class SqliteFoodLibraryRepository implements FoodLibraryRepository {
     if (actual.toLowerCase() != expectedSha256.toLowerCase()) {
       throw FoodLibraryIntegrityException('Sai SHA-256 thư viện món (kỳ vọng $expectedSha256, thực tế $actual)');
     }
-    late final Database db;
+    Database? db;
     try {
       db = sqlite3.open(path, mode: OpenMode.readOnly);
       final rows = db.select('SELECT * FROM meta LIMIT 1');
       if (rows.isEmpty) {
         throw const FoodLibraryIntegrityException('Thiếu bảng meta trong thư viện món');
+      }
+      final hasViIndex = db.select("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'foods_fts_vi'");
+      if (hasViIndex.isEmpty) {
+        throw const FoodLibraryIntegrityException('Thiếu chỉ mục tìm có dấu trong thư viện món');
       }
       final m = rows.first;
       final meta = FoodLibraryMeta(
@@ -94,8 +126,11 @@ class SqliteFoodLibraryRepository implements FoodLibraryRepository {
       );
       return SqliteFoodLibraryRepository._(db, meta);
     } on FoodLibraryIntegrityException {
+      // Đóng tệp khi mở lỗi, không giữ khóa tệp (Windows không xóa được tệp đang mở).
+      db?.close();
       rethrow;
     } on Object catch (e) {
+      db?.close();
       throw FoodLibraryIntegrityException('Không mở được thư viện món: $e');
     }
   }
@@ -105,11 +140,36 @@ class SqliteFoodLibraryRepository implements FoodLibraryRepository {
   static const _kcalOf = '''COALESCE((SELECT SUM(n.amount) FROM food_nutrients_per_100g n
                          WHERE n.food_id = t.id AND n.nutrient_id = 'energyKcal'), 0.0)''';
 
+  /// Món khớp [match] trên bảng FTS5 [table], xếp món Việt soạn sẵn trước, rồi điểm bm25, rồi tên ngắn trước.
+  ResultSet _searchTier(String table, String weights, String match, int limit) => _db.select(
+    '''
+    SELECT t.*, $_kcalOf AS kcal
+    FROM (
+      SELECT f.id, f.kind, f.name_vi, f.name_en, f.is_estimate, f.added_sugar_known,
+             f.default_portion_id,
+             p.label_vi AS portion_label, p.grams AS portion_grams,
+             (f.kind = 'recipe') AS is_recipe,
+             bm25($table, $weights) AS rank,
+             length(f.name_vi) AS name_len
+      FROM $table
+      JOIN foods f ON f.rowid = $table.rowid
+      LEFT JOIN food_portions p ON p.id = f.default_portion_id
+      WHERE $table MATCH ?
+      ORDER BY is_recipe DESC, rank, name_len
+      LIMIT ?
+    ) t
+    ORDER BY t.is_recipe DESC, t.rank, t.name_len
+    ''',
+    [match, limit],
+  );
+
+  /// Tìm ba tầng (đặc tả docs/specs/food-search-exact-word.md): khớp trọn từ đúng dấu (chỉ khi gõ có dấu), khớp trọn
+  /// từ không dấu, khớp đầu từ không dấu. Ghép theo thứ tự tầng, bỏ món đã có ở tầng trên, cắt ở [limit].
   @override
   Future<List<FoodSummary>> search(String query, {int limit = 30}) async {
     if (limit <= 0) return const [];
-    final ResultSet rows;
     final trimmed = query.trim();
+    final List<Row> rows;
     if (trimmed.isEmpty) {
       rows = _db.select(
         '''
@@ -129,29 +189,22 @@ class SqliteFoodLibraryRepository implements FoodLibraryRepository {
         [limit],
       );
     } else {
-      final ftsQuery = buildSafeFts5MatchQuery(trimmed);
-      if (ftsQuery == null) return const [];
-      rows = _db.select(
-        '''
-        SELECT t.*, $_kcalOf AS kcal
-        FROM (
-          SELECT f.id, f.kind, f.name_vi, f.name_en, f.is_estimate, f.added_sugar_known,
-                 f.default_portion_id,
-                 p.label_vi AS portion_label, p.grams AS portion_grams,
-                 (f.kind = 'recipe') AS is_recipe,
-                 bm25(foods_fts, 10.0, 5.0, 8.0, 3.0) AS rank,
-                 length(f.name_vi) AS name_len
-          FROM foods_fts
-          JOIN foods f ON f.rowid = foods_fts.rowid
-          LEFT JOIN food_portions p ON p.id = f.default_portion_id
-          WHERE foods_fts MATCH ?
-          ORDER BY is_recipe DESC, rank, name_len
-          LIMIT ?
-        ) t
-        ORDER BY t.is_recipe DESC, t.rank, t.name_len
-        ''',
-        [ftsQuery, limit],
-      );
+      final prefixQuery = buildSafeFts5MatchQuery(trimmed);
+      if (prefixQuery == null) return const [];
+      final accentedQuery = buildAccentedFts5MatchQuery(trimmed);
+      final tiers = [
+        if (accentedQuery != null) ('foods_fts_vi', '10.0, 5.0', accentedQuery),
+        ('foods_fts', '10.0, 5.0, 8.0, 3.0', buildSafeFts5MatchQuery(trimmed, prefix: false)!),
+        ('foods_fts', '10.0, 5.0, 8.0, 3.0', prefixQuery),
+      ];
+      final seen = <String>{};
+      rows = [];
+      for (final (table, weights, match) in tiers) {
+        if (rows.length >= limit) break;
+        for (final r in _searchTier(table, weights, match, limit)) {
+          if (rows.length < limit && seen.add(r['id'] as String)) rows.add(r);
+        }
+      }
     }
     return [
       for (final r in rows)

@@ -8,6 +8,8 @@ import pathlib
 import sqlite3
 import time
 
+from check_food_library import tiered_search
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DB_PATH = ROOT / "app/assets/food_library.db"
 RECIPES_PATH = ROOT / "tools/data/vn_recipes.json"
@@ -102,15 +104,11 @@ def main():
     elapsed_ms = (time.perf_counter() - t0) * 1000
     avg_ms = elapsed_ms / len(unique_q)
 
-    # Truy vấn tiếng Việt của đặc tả tên món (tools/data/vi_search_cases.json), đo với cách xếp hạng của app.
+    # Truy vấn tiếng Việt của đặc tả tên món (tools/data/vi_search_cases.json), đo với cách tìm ba tầng của app.
     vi_cases = json.loads((ROOT / "tools/data/vi_search_cases.json").read_text(encoding="utf-8"))
     t1 = time.perf_counter()
     for c in vi_cases:
-        cur.execute(
-            "SELECT f.id FROM foods_fts JOIN foods f ON f.rowid = foods_fts.rowid WHERE foods_fts MATCH ? "
-            "ORDER BY (f.kind = 'recipe') DESC, bm25(foods_fts, 10.0, 5.0, 8.0, 3.0), length(f.name_vi) LIMIT 30",
-            (safe_match(c["q"]),),
-        ).fetchall()
+        tiered_search(conn, c["q"], 30)
     vi_avg_ms = (time.perf_counter() - t1) * 1000 / len(vi_cases)
 
     # Kiểm dữ liệu tách nguồn trong food_library.db

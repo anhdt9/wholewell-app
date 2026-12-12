@@ -136,15 +136,56 @@ VI_GROUPS = {
     "banh-keo",
 }
 
-# Cùng truy vấn và cách xếp hạng với SqliteFoodLibraryRepository.search (packages/food_library).
-SEARCH_SQL = """
-SELECT f.id, (f.kind = 'recipe') AS is_recipe, bm25(foods_fts, 10.0, 5.0, 8.0, 3.0) AS rank,
-       length(f.name_vi) AS name_len
-FROM foods_fts JOIN foods f ON f.rowid = foods_fts.rowid
-WHERE foods_fts MATCH ?
-ORDER BY is_recipe DESC, rank, name_len
+# Cùng cách tìm ba tầng với SqliteFoodLibraryRepository.search (packages/food_library; đặc tả
+# docs/specs/food-search-exact-word.md): khớp trọn từ đúng dấu, rồi trọn từ không dấu, rồi đầu từ không dấu.
+TIER_SQL = """
+SELECT f.id FROM {table} JOIN foods f ON f.rowid = {table}.rowid
+WHERE {table} MATCH ?
+ORDER BY (f.kind = 'recipe') DESC, bm25({table}, {weights}), length(f.name_vi)
 LIMIT ?
 """
+FTS_WEIGHTS = {"foods_fts": "10.0, 5.0, 8.0, 3.0", "foods_fts_vi": "10.0, 5.0"}
+
+
+def accented_tokens(text: str) -> list[str] | None:
+    """Từ có dấu như bàn phím gửi vào (chữ thường); None nếu không có từ nào mang dấu hoặc có dấu tổ hợp rời."""
+    tokens: list[str] = []
+    cur = ""
+    for ch in text.lower():
+        if unicodedata.category(ch) == "Mn":
+            return None
+        if search_ascii(ch):
+            cur += ch
+        else:
+            if cur:
+                tokens.append(cur)
+            cur = ""
+    if cur:
+        tokens.append(cur)
+    if not any(search_ascii(t) != t for t in tokens):
+        return None
+    return tokens
+
+
+def tiered_search(con: sqlite3.Connection, q: str, limit: int) -> list[str]:
+    ascii_tokens = [t for t in search_ascii(q).split(" ") if t]
+    if not ascii_tokens:
+        return []
+    tiers = []
+    vi = accented_tokens(q)
+    if vi:
+        tiers.append(("foods_fts_vi", " ".join(f'"{t}"' for t in vi)))
+    tiers.append(("foods_fts", " ".join(f'"{t}"' for t in ascii_tokens)))
+    tiers.append(("foods_fts", " ".join(f'"{t}"*' for t in ascii_tokens)))
+    ids: list[str] = []
+    for table, match in tiers:
+        if len(ids) >= limit:
+            break
+        sql = TIER_SQL.format(table=table, weights=FTS_WEIGHTS[table])
+        for (fid,) in con.execute(sql, (match, limit)):
+            if fid not in ids:
+                ids.append(fid)
+    return ids[:limit]
 
 
 def search_ascii(text: str) -> str:
@@ -181,9 +222,7 @@ def check_vi_names(con: sqlite3.Connection) -> tuple[int, int]:
 
     cases = json.loads(VI_SEARCH_CASES_PATH.read_text(encoding="utf-8"))
     for c in cases:
-        tokens = [t for t in search_ascii(c["q"]).split(" ") if t]
-        match = " ".join(f'"{t}"*' for t in tokens)
-        ids = [r[0] for r in con.execute(SEARCH_SQL, (match, TOP_N))]
+        ids = tiered_search(con, c["q"], TOP_N)
         if c["expect"] not in ids:
             err(f"tìm {c['q']!r}: {c['expect']} không nằm trong {TOP_N} kết quả đầu ({ids})")
     return len(entries), len(cases)

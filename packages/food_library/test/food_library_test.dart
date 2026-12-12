@@ -61,6 +61,13 @@ String _createSampleLibraryDb(Directory dir) {
       content='foods',
       content_rowid='rowid'
     );
+    CREATE VIRTUAL TABLE foods_fts_vi USING fts5(
+      name_vi,
+      aliases_vi,
+      content='foods',
+      content_rowid='rowid',
+      tokenize='unicode61 remove_diacritics 0'
+    );
   ''');
 
   db.execute("INSERT INTO meta VALUES ('2026.11.25-1', 'FDC 2026-10', 'FPED 2021-2023', '2026-11-25', '2026.11.25-2')");
@@ -107,6 +114,7 @@ String _createSampleLibraryDb(Directory dir) {
   db.execute("INSERT INTO food_nutrients_per_100g VALUES ('usda:999001', 'folate', 'food', NULL, 50, NULL, 'ug_DFE')");
 
   db.execute("INSERT INTO foods_fts(foods_fts) VALUES ('rebuild')");
+  db.execute("INSERT INTO foods_fts_vi(foods_fts_vi) VALUES ('rebuild')");
   db.close();
   return path;
 }
@@ -146,6 +154,35 @@ void main() {
     expect(await repo.search('"*()-:'), isEmpty);
     final specialQuery = await repo.search('pho "bo" (tai) -nam*');
     expect(specialQuery.single.id, 'recipe:pho-bo');
+    // Có dấu kèm ký tự đặc biệt: tầng đúng dấu cũng không văng lỗi.
+    expect((await repo.search('phở "bò" (tái)*')).single.id, 'recipe:pho-bo');
+  });
+
+  test('thư viện thiếu chỉ mục tìm có dấu thì báo lỗi toàn vẹn (food-search-exact-word)', () async {
+    final dir = Directory.systemTemp.createTempSync('wholewell_fl_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final path = _createSampleLibraryDb(dir);
+    sqlite3.open(path)
+      ..execute('DROP TABLE foods_fts_vi')
+      ..close();
+    await expectLater(
+      SqliteFoodLibraryRepository.openVerifiedPath(path: path, expectedSha256: 'test', alreadyVerified: true),
+      throwsA(isA<FoodLibraryIntegrityException>()),
+    );
+  });
+
+  test('truy vấn khớp trọn từ: bỏ dấu sao, giữ dấu khi gõ có dấu, bỏ tầng có dấu khi không cần', () {
+    expect(buildSafeFts5MatchQuery('Cá  mú', prefix: false), '"ca" "mu"');
+    expect(buildSafeFts5MatchQuery('Cá mú'), '"ca"* "mu"*');
+    expect(buildAccentedFts5MatchQuery('Cá  MÚ'), '"cá" "mú"');
+    expect(buildAccentedFts5MatchQuery('Ổi'), '"ổi"');
+    expect(buildAccentedFts5MatchQuery('"bơ"*(-:'), '"bơ"');
+    expect(buildAccentedFts5MatchQuery('đậu-phộng'), '"đậu" "phộng"');
+    // Không có từ mang dấu: tầng có dấu trùng tầng không dấu nên bỏ.
+    expect(buildAccentedFts5MatchQuery('ca mu'), isNull);
+    expect(buildAccentedFts5MatchQuery('"*()-:'), isNull);
+    // Dấu tổ hợp rời (NFD): để tầng không dấu lo.
+    expect(buildAccentedFts5MatchQuery('bo\u031B'), isNull);
   });
 
   test('computeLines giữ totalSugar ngoài engine, tách folicAcid và ulAmounts của vitE', () async {
@@ -184,44 +221,87 @@ void main() {
     expect(rrrVe.ulAmounts, isNull);
   });
 
-  test(
-    'tìm trên thư viện thật: tính calo sau khi cắt N dòng cho kết quả như câu cũ (rà soát 09/12/2026, mục 9.2)',
-    () async {
-      const path = '../../app/assets/food_library.db';
-      final repo = await SqliteFoodLibraryRepository.openVerifiedPath(
-        path: path,
-        expectedSha256: 'test',
-        alreadyVerified: true,
-      );
-      addTearDown(repo.close);
-      final db = sqlite3.open(path, mode: OpenMode.readOnly);
-      addTearDown(db.close);
-      // Câu trước khi sửa: tính calo cho mọi món khớp rồi mới sắp xếp, cắt.
-      List<(String, double)> old(String query, int limit) {
-        const kcal = '''COALESCE((SELECT SUM(n.amount) FROM food_nutrients_per_100g n
+  test('tìm trên thư viện thật: tính calo sau khi cắt N dòng cho kết quả như câu tính calo cho mọi món khớp '
+      '(rà soát 09/12/2026, mục 9.2; ba tầng theo food-search-exact-word)', () async {
+    const path = '../../app/assets/food_library.db';
+    final repo = await SqliteFoodLibraryRepository.openVerifiedPath(
+      path: path,
+      expectedSha256: 'test',
+      alreadyVerified: true,
+    );
+    addTearDown(repo.close);
+    final db = sqlite3.open(path, mode: OpenMode.readOnly);
+    addTearDown(db.close);
+    // Tính calo cho mọi món khớp rồi mới sắp xếp, cắt; ghép ba tầng như đặc tả.
+    const kcal = '''COALESCE((SELECT SUM(n.amount) FROM food_nutrients_per_100g n
           WHERE n.food_id = f.id AND n.nutrient_id = 'energyKcal'), 0.0)''';
-        final fts = buildSafeFts5MatchQuery(query);
-        final rows = query.trim().isEmpty
-            ? db.select(
-                'SELECT f.id, $kcal AS kcal FROM foods f LEFT JOIN food_portions p ON p.id = f.default_portion_id '
-                "ORDER BY (f.kind = 'recipe') DESC, f.name_vi LIMIT ?",
-                [limit],
-              )
-            : db.select(
-                'SELECT f.id, $kcal AS kcal FROM foods_fts JOIN foods f ON f.rowid = foods_fts.rowid '
-                'LEFT JOIN food_portions p ON p.id = f.default_portion_id WHERE foods_fts MATCH ? '
-                "ORDER BY (f.kind = 'recipe') DESC, bm25(foods_fts, 10.0, 5.0, 8.0, 3.0), length(f.name_vi) LIMIT ?",
-                [fts, limit],
-              );
-        return [for (final r in rows) (r['id'] as String, (r['kcal'] as num).toDouble())];
+    List<(String, double)> tier(String table, String weights, String match, int limit) => [
+      for (final r in db.select(
+        'SELECT f.id, $kcal AS kcal FROM $table JOIN foods f ON f.rowid = $table.rowid '
+        'LEFT JOIN food_portions p ON p.id = f.default_portion_id WHERE $table MATCH ? '
+        "ORDER BY (f.kind = 'recipe') DESC, bm25($table, $weights), length(f.name_vi) LIMIT ?",
+        [match, limit],
+      ))
+        (r['id'] as String, (r['kcal'] as num).toDouble()),
+    ];
+    List<(String, double)> reference(String query, int limit) {
+      if (query.trim().isEmpty) {
+        return [
+          for (final r in db.select(
+            'SELECT f.id, $kcal AS kcal FROM foods f LEFT JOIN food_portions p ON p.id = f.default_portion_id '
+            "ORDER BY (f.kind = 'recipe') DESC, f.name_vi LIMIT ?",
+            [limit],
+          ))
+            (r['id'] as String, (r['kcal'] as num).toDouble()),
+        ];
       }
+      final accented = buildAccentedFts5MatchQuery(query);
+      final all = [
+        if (accented != null) ...tier('foods_fts_vi', '10.0, 5.0', accented, limit),
+        ...tier('foods_fts', '10.0, 5.0, 8.0, 3.0', buildSafeFts5MatchQuery(query, prefix: false)!, limit),
+        ...tier('foods_fts', '10.0, 5.0, 8.0, 3.0', buildSafeFts5MatchQuery(query)!, limit),
+      ];
+      final seen = <String>{};
+      return [
+        for (final e in all)
+          if (seen.add(e.$1)) e,
+      ].take(limit).toList();
+    }
 
-      for (final q in ['', 'c', 'a', 'com', 'cơm gà', 'thit bo', 'sua']) {
-        final now = await repo.search(q, limit: 50);
-        expect([for (final f in now) (f.id, f.energyKcalPer100g)], old(q, 50), reason: 'tìm "$q"');
-      }
-    },
-  );
+    for (final q in ['', 'c', 'a', 'com', 'cơm gà', 'thit bo', 'sua', 'bơ', 'ổi', 'thit b']) {
+      final now = await repo.search(q, limit: 50);
+      expect([for (final f in now) (f.id, f.energyKcalPer100g)], reference(q, 50), reason: 'tìm "$q"');
+    }
+  });
+
+  test('tìm trên thư viện thật: từ ngắn ra đúng món, có dấu không lẫn món khác dấu (food-search-exact-word)', () async {
+    final repo = await SqliteFoodLibraryRepository.openVerifiedPath(
+      path: '../../app/assets/food_library.db',
+      expectedSha256: 'test',
+      alreadyVerified: true,
+    );
+    addTearDown(repo.close);
+    Future<List<String>> top5(String q) async => [for (final f in await repo.search(q, limit: 5)) f.id];
+
+    expect(await top5('ổi'), contains('usda:173044'));
+    expect(await top5('ớt'), contains('usda:170106'));
+    expect(await top5('sả'), contains('usda:168573'));
+    expect(await top5('cá mú'), contains('usda:171962'));
+    expect(await top5('mì ý'), contains('usda:2758998'));
+    expect((await repo.search('ổi', limit: 1)).single.nameVi, 'Ổi');
+
+    // "bơ" có dấu: quả bơ trong 5 món đầu, không món bò nào đứng trước nó.
+    final bo = [for (final f in await repo.search('bơ', limit: 30)) f.nameVi];
+    final avocado = bo.indexOf('Quả bơ');
+    expect(avocado, inInclusiveRange(0, 4));
+    expect(bo.take(avocado).where((n) => n.toLowerCase().contains('bò')), isEmpty);
+    // "bo" không dấu vẫn ra cả bò và bơ.
+    final boAscii = [for (final f in await repo.search('bo', limit: 30)) f.nameVi];
+    expect(boAscii, contains('Phở bò'));
+    expect(boAscii, contains('Quả bơ'));
+    // Gõ dở vẫn ra như khớp đầu từ.
+    expect(await repo.search('thit b', limit: 5), isNotEmpty);
+  });
 
   test('tìm trên thư viện thật: tên tiếng Việt, không dấu, cách gọi Bắc và Nam ra cùng món (food-names-vi)', () async {
     final repo = await SqliteFoodLibraryRepository.openVerifiedPath(
