@@ -12,6 +12,7 @@ import pathlib
 import re
 import sqlite3
 import sys
+import unicodedata
 
 from food_coverage import nutrients_without_food_data
 
@@ -112,6 +113,8 @@ def main() -> int:
         if any(i["fdcId"] == 168935 for i in rec["ingredients"]):
             err(f"recipe:{rec['slug']}: dùng usda:168935 (cơm nấu có muối)")
 
+    n_vi, n_cases = check_vi_names(con)
+
     if errors:
         print("THƯ VIỆN MÓN LỖI:")
         for e in errors:
@@ -119,7 +122,71 @@ def main() -> int:
         return 1
     known = sum(1 for r in recipes if food(f"recipe:{r['slug']}")[0] == 1)
     print(f"Thư viện món OK: {len(recipes)} công thức, {known} đã biết đường bổ sung")
+    print(f"Tên tiếng Việt OK: {n_vi} món, {n_cases} truy vấn tiếng Việt ra đúng món trong {TOP_N} kết quả đầu")
     return 0
+
+
+# Tên tiếng Việt (đặc tả docs/specs/food-names-vi.md).
+VI_NAMES_PATH = ROOT / "tools/data/vi_food_names.json"
+VI_SEARCH_CASES_PATH = ROOT / "tools/data/vi_search_cases.json"
+MIN_VI_NAMES = 500
+TOP_N = 5
+VI_GROUPS = {
+    "tinh-bot", "thit", "ca-hai-san", "trung-sua", "dau-hat", "rau-cu", "trai-cay", "gia-vi", "dau-mo", "do-uong",
+    "banh-keo",
+}
+
+# Cùng truy vấn và cách xếp hạng với SqliteFoodLibraryRepository.search (packages/food_library).
+SEARCH_SQL = """
+SELECT f.id, (f.kind = 'recipe') AS is_recipe, bm25(foods_fts, 10.0, 5.0, 8.0, 3.0) AS rank,
+       length(f.name_vi) AS name_len
+FROM foods_fts JOIN foods f ON f.rowid = foods_fts.rowid
+WHERE foods_fts MATCH ?
+ORDER BY is_recipe DESC, rank, name_len
+LIMIT ?
+"""
+
+
+def search_ascii(text: str) -> str:
+    """Bỏ dấu tiếng Việt, chữ thường, chỉ giữ chữ và số (như norm_ascii của build_food_library và normalizeSearchAscii)."""
+    s = unicodedata.normalize("NFKD", (text or "").replace("đ", "d").replace("Đ", "D").lower())
+    s = "".join(ch for ch in s if unicodedata.category(ch) != "Mn")
+    return " ".join(re.findall(r"[a-z0-9]+", s))
+
+
+def check_vi_names(con: sqlite3.Connection) -> tuple[int, int]:
+    entries = json.loads(VI_NAMES_PATH.read_text(encoding="utf-8"))
+    if len(entries) < MIN_VI_NAMES:
+        err(f"vi_food_names.json: {len(entries)} món, cần ít nhất {MIN_VI_NAMES}")
+    seen_ids: set[int] = set()
+    seen_names: dict[str, int] = {}
+    for e in entries:
+        fid = e["fdcId"]
+        if fid in seen_ids:
+            err(f"vi_food_names.json: fdcId {fid} lặp")
+        seen_ids.add(fid)
+        if e["group"] not in VI_GROUPS:
+            err(f"usda:{fid}: nhóm {e['group']!r} không có trong danh sách")
+        if not e["name"].strip() or any(not a.strip() for a in e["aliases"]):
+            err(f"usda:{fid}: tên hoặc một tên gọi khác rỗng")
+        key = search_ascii(e["name"])
+        if key in seen_names:
+            err(f"usda:{fid}: tên {e['name']!r} trùng với usda:{seen_names[key]} (sau khi bỏ dấu)")
+        seen_names[key] = fid
+        row = con.execute("SELECT name_vi, name_en, aliases_vi FROM foods WHERE id = ?", (f"usda:{fid}",)).fetchone()
+        if row is None:
+            err(f"usda:{fid}: có trong vi_food_names.json nhưng không có trong thư viện")
+        elif row[0] != e["name"] or row[1] != e["usda"] or row[2] != ("; ".join(e["aliases"]) or None):
+            err(f"usda:{fid}: thư viện ghi {row!r}, tệp tên ghi {(e['name'], e['usda'])!r}; chạy lại build_food_library.py")
+
+    cases = json.loads(VI_SEARCH_CASES_PATH.read_text(encoding="utf-8"))
+    for c in cases:
+        tokens = [t for t in search_ascii(c["q"]).split(" ") if t]
+        match = " ".join(f'"{t}"*' for t in tokens)
+        ids = [r[0] for r in con.execute(SEARCH_SQL, (match, TOP_N))]
+        if c["expect"] not in ids:
+            err(f"tìm {c['q']!r}: {c['expect']} không nằm trong {TOP_N} kết quả đầu ({ids})")
+    return len(entries), len(cases)
 
 
 if __name__ == "__main__":

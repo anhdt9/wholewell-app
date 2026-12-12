@@ -1,6 +1,7 @@
 # Đặc tả: Tên tiếng Việt cho thư viện món
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
+Duyệt: chủ dự án, 12/12/2026 (làm 600 món; tên chính và cách duyệt theo đề xuất)
 Thiết kế UX: không cần (không đổi màn nào, chỉ đổi dữ liệu tên; xem mục "Thiết kế kỹ thuật")
 Thứ tự MVP: việc tiếp theo sau mục 216 trong [status.md](../status.md); rà soát tính năng 11/12/2026, mục 1.1
 
@@ -105,8 +106,8 @@ Không đổi. App đã hiện `name_vi` làm tên chính và `name_en` làm dò
 - Đổi cách xếp hạng tìm kiếm hay giao diện Ghi món. Nếu kiểm ở trên cho thấy cần đổi xếp hạng, ghi lại và đề xuất riêng.
 - Dịch nhãn khẩu phần (đã có tiếng Việt).
 
-## Câu hỏi còn mở
+## Đã chốt (12/12/2026)
 
-1. **Tên chính theo miền nào?** Đề xuất: tên chính là cách gọi phổ biến trên bao bì và ở siêu thị (vd. "Thịt heo" như các mục đang có, "Đậu phộng" hay "Lạc"…), tên miền còn lại vào tên gọi khác. Hoặc ghép cả hai trong ngoặc khi ngắn ("Lạc (đậu phộng)") như vài mục hiện có. Tìm kiếm ra cùng món với cả hai cách.
-2. **Duyệt danh sách:** anh/chị duyệt cả danh sách (khoảng 600 dòng, tôi xuất bảng theo nhóm), hay chấm mẫu khoảng 50 dòng ngẫu nhiên rồi duyệt PR?
-3. **Số lượng:** giữ mục tiêu 600 cho lần này, hay làm 300 món hay dùng nhất trước rồi thêm dần?
+1. **Tên chính:** cách gọi phổ biến trên bao bì và ở siêu thị; tên miền còn lại vào tên gọi khác. Ghép trong ngoặc chỉ khi tên chính dễ hiểu lầm.
+2. **Duyệt danh sách:** chủ dự án chấm mẫu khoảng 50 dòng ngẫu nhiên (agent xuất kèm bảng đầy đủ theo nhóm) rồi duyệt PR.
+3. **Số lượng:** làm 600 món trong lần này.
