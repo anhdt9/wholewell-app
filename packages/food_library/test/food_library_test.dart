@@ -222,4 +222,30 @@ void main() {
       }
     },
   );
+
+  test('tìm trên thư viện thật: tên tiếng Việt, không dấu, cách gọi Bắc và Nam ra cùng món (food-names-vi)', () async {
+    final repo = await SqliteFoodLibraryRepository.openVerifiedPath(
+      path: '../../app/assets/food_library.db',
+      expectedSha256: 'test',
+      alreadyVerified: true,
+    );
+    addTearDown(repo.close);
+    Future<List<String>> top5(String q) async => [for (final f in await repo.search(q, limit: 5)) f.id];
+
+    expect(await top5('rau muong'), contains('usda:169301'));
+    expect(await top5('rau muống'), contains('usda:169301'));
+    // Thịt heo (Nam) và thịt lợn (Bắc).
+    expect(await top5('thịt heo xay'), contains('usda:2514745'));
+    expect(await top5('thit lon xay'), contains('usda:2514745'));
+    // Đậu phộng (Nam) và lạc (Bắc).
+    expect(await top5('đậu phộng rang'), contains('usda:173806'));
+    expect(await top5('lạc rang'), contains('usda:173806'));
+    // Dứa (Bắc) và thơm, khóm (Nam).
+    expect(await top5('trái thơm'), contains('usda:2346398'));
+    expect(await top5('khóm'), contains('usda:2346398'));
+
+    final muong = (await repo.search('rau muống', limit: 1)).single;
+    expect(muong.nameVi, 'Rau muống (sống)');
+    expect(muong.nameEn, 'Water convolvulus,raw');
+  });
 }

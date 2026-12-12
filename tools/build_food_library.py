@@ -28,8 +28,8 @@ RECIPES_PATH = DATA / "vn_recipes.json"
 OUT_DB = ROOT / "app/assets/food_library.db"
 OUT_MANIFEST = ROOT / "app/assets/food_library_manifest.json"
 
-LIBRARY_VERSION = "2026.12.09-2"
-BUILT_AT = "2026-12-09"
+LIBRARY_VERSION = "2026.12.12-1"
+BUILT_AT = "2026-12-12"
 USDA_RELEASE = "FDC Foundation 2026-10 / SR Legacy 2018-04 / FNDDS 2021-2023"
 FPED_RELEASE = "FPED 2021-2023"
 
@@ -40,66 +40,25 @@ VIET_MAP = str.maketrans(
     "AAAAAAAAAAAAAAAAADEEEEEEEEEEEIIIIIOOOOOOOOOOOOOOOOOUUUUUUUUUUUYYYYY",
 )
 
-# Từ điển ánh xạ một số thực phẩm phổ biến (fdcId -> (name_vi, aliases_vi)) để người Việt tìm nhanh.
-COMMON_VI_NAMES = {
-    # Cơm nấu không muối (rà soát chất lượng 08/12/2026, mục 4): 168935 là cơm nấu có muối (382 mg natri/100 g).
-    169757: ("Cơm gạo tẻ trắng", "com trang gao te"),
-    168935: ("Cơm gạo tẻ trắng nấu có muối", "com trang gao te co muoi"),
-    169711: ("Xôi nếp trắng (chín)", "xoi nep gao nep"),
-    168914: ("Bún / phở tươi chín", "bun tuoi banh pho mi gao"),
-    172675: ("Bánh mì Pháp / ổ mì", "banh mi khong o banh mi"),
-    2646175: ("Thịt bò nạc (thăn/bắp sống)", "thit bo song"),
-    2646174: ("Thịt bò vai (sống)", "thit bo vai"),
-    167819: ("Thịt heo thăn nạc (nấu/om)", "thit lon nac thit heo"),
-    167812: ("Thịt heo ba chỉ (sống)", "thit ba chi ba roi"),
-    2514745: ("Thịt heo xay (sống)", "thit lon xay thit bam"),
-    171075: ("Ức gà nướng (cả da)", "thit ga uc ga"),
-    172385: ("Đùi gà (sống)", "dui ga"),
-    172409: ("Thịt vịt quay/nướng", "thit vit quay"),
-    323604: ("Trứng gà tươi (tách vỏ)", "trung ga"),
-    173424: ("Trứng gà luộc chín", "trung luoc"),
-    172448: ("Đậu phụ (đậu hũ) cứng", "dau phu dau hu"),
-    746782: ("Sữa tươi nguyên kem (bổ sung vitamin D)", "sua tuoi co duong khong duong"),
-    1999630: ("Sữa đậu nành không đường", "sua dau nanh"),
-    2257044: ("Sữa đậu nành có đường", "sua dau nanh"),
-    171275: ("Sữa đặc có đường", "sua dac"),
-    171994: ("Cá thu nướng/áp chảo", "ca thu"),
-    2684442: ("Cá rô phi (sống)", "ca ro phi"),
-    2684443: ("Tôm sú / tôm thẻ (sống)", "tom tuoi"),
-    174223: ("Mực ống (sống)", "muc tuoi"),
-    168517: ("Cải thìa (cải chíp) luộc", "rau cai thia cai chip"),
-    169257: ("Cải xanh (cải bẹ) luộc", "rau cai xanh"),
-    168463: ("Rau chân vịt (bó xôi) luộc", "rau chan vit bo xoi"),
-    747447: ("Bông cải xanh (súp lơ xanh)", "bong cai xanh sup lo"),
-    169975: ("Bắp cải trắng (sống)", "bap cai"),
-    170050: ("Cà chua chín (nấu)", "ca chua"),
-    2258586: ("Cà rốt tươi", "ca rot"),
-    2346406: ("Dưa chuột (dưa leo) tươi", "dua chuot dua leo"),
-    790577: ("Hành tây tím/tây tươi", "hanh tay"),
-    1104647: ("Tỏi tươi", "toi"),
-    169231: ("Gừng tươi", "gung"),
-    169997: ("Rau mùi (ngò rí) tươi", "rau mui ngo ri"),
-    169137: ("Giá đỗ xanh luộc", "gia do"),
-    173944: ("Chuối chín tươi", "chuoi"),
-    169910: ("Xoài chín tươi", "xoai"),
-    171705: ("Quả bơ tươi", "bo qua bo"),
-    746771: ("Cam vàng tươi", "cam"),
-    169926: ("Đu đủ chín tươi", "du du"),
-    167765: ("Dưa hấu tươi", "dua hau"),
-    2346398: ("Dứa (thơm) tươi", "dua thom khom"),
-    173806: ("Lạc (đậu phộng) rang không muối", "lac dau phong"),
-    174256: ("Đậu xanh hạt khô", "dau xanh do xanh"),
-    746784: ("Đường cát trắng", "duong cat trang"),
-    171881: ("Cà phê đen pha sẵn", "ca phe den"),
-    2706457: ("Nước mắm", "nuoc mam"),
-    172473: ("Xì dầu (nước tương) ít muối", "xi dau nuoc tuong"),
-    2346401: ("Khoai tây tươi gọt vỏ", "khoai tay"),
-    2346404: ("Khoai lang ruột cam tươi", "khoai lang"),
-    2710826: ("Ngô (bắp) ngọt tươi", "ngo ngot bap ngot"),
-    746769: ("Xà lách tươi", "rau xa lach"),
-    1999629: ("Nấm mỡ trắng", "nam"),
-    2512380: ("Gạo lứt hạt dài", "gao lut"),
-}
+VI_NAMES_PATH = DATA / "vi_food_names.json"
+
+
+def load_vi_names() -> dict[int, dict]:
+    """Tên tiếng Việt và tên gọi khác theo fdcId (đặc tả docs/specs/food-names-vi.md).
+
+    Mỗi mục giữ mô tả USDA lúc dịch (`usda`); build dừng nếu bản USDA đang dùng ghi khác, vì fdcId có thể đã chỉ sang
+    món khác.
+    """
+    entries = json.loads(VI_NAMES_PATH.read_text(encoding="utf-8"))
+    by_id: dict[int, dict] = {}
+    for e in entries:
+        if e["fdcId"] in by_id:
+            raise SystemExit(f"vi_food_names.json: fdcId {e['fdcId']} lặp")
+        by_id[e["fdcId"]] = e
+    return by_id
+
+
+VI_NAMES = load_vi_names()
 
 # Các nhóm USDA được coi là nguyên liệu thô/tươi không pha trộn (Câu hỏi đã chốt 1).
 RAW_SAFE_CATEGORIES = {
@@ -520,6 +479,8 @@ def build_db(include_all_sr: bool = True) -> tuple[int, int, int]:
     nutrient_rows = []
     by_fdc_nuts: dict[str, list[tuple]] = {}
     by_fdc_meta: dict[str, tuple[bool, bool]] = {}
+    vi_seen: set[int] = set()
+    vi_mismatch: list[str] = []
 
     def process_item(kind: str, obj: dict, force_keep: bool = False):
         fdc_id = int(obj["fdcId"])
@@ -556,7 +517,14 @@ def build_db(include_all_sr: bool = True) -> tuple[int, int, int]:
         food_id = f"usda:{fdc_id}"
         by_fdc_nuts[food_id] = nuts
         by_fdc_meta[food_id] = (niacin_unsep, folate_unsep, bool(added_sugar_known))
-        vi_name, aliases_vi = COMMON_VI_NAMES.get(fdc_id, (desc, None))
+        vi = VI_NAMES.get(fdc_id)
+        if vi is not None:
+            if vi["usda"] != desc:
+                vi_mismatch.append(f"{fdc_id}: tệp tên ghi {vi['usda']!r}, USDA ghi {desc!r}")
+            vi_seen.add(fdc_id)
+            vi_name, aliases_vi = vi["name"], "; ".join(vi["aliases"]) or None
+        else:
+            vi_name, aliases_vi = desc, None
         # Chỉ đưa tên tiếng Việt không dấu vào search_ascii; name_en đã được FTS5 đánh chỉ mục riêng.
         search_ascii = norm_ascii(f"{vi_name} {aliases_vi or ''}")
         seen_norm_names.add(norm_ascii(desc))
@@ -587,7 +555,14 @@ def build_db(include_all_sr: bool = True) -> tuple[int, int, int]:
         process_item("usda_fndds", obj, force_keep=True)
     for obj in sr_legacy:
         fid = int(obj["fdcId"])
-        process_item("usda_sr", obj, force_keep=(fid in recipe_fdc_ids or fid in COMMON_VI_NAMES))
+        process_item("usda_sr", obj, force_keep=(fid in recipe_fdc_ids or fid in VI_NAMES))
+
+    missing_vi = sorted(set(VI_NAMES) - vi_seen)
+    if vi_mismatch or missing_vi:
+        raise SystemExit(
+            "vi_food_names.json không khớp bản USDA đang dùng:\n  "
+            + "\n  ".join(vi_mismatch + [f"{i}: không có trong bản USDA đang dùng" for i in missing_vi])
+        )
 
     # Công thức món Việt
     for rec in recipes:

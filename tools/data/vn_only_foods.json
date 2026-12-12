@@ -15,11 +15,6 @@
     "suggestion_vi": "Nhập theo nhãn hũ hoặc chọn thịt heo kho gần nhất."
   },
   {
-    "name_vi": "Chao (đậu phụ lên men)",
-    "reason_vi": "Chưa có hàm lượng natri và vi chất chuẩn trong USDA.",
-    "suggestion_vi": "Nhập theo nhãn hũ chao."
-  },
-  {
     "name_vi": "Bánh đúc nóng / bánh đúc lạc",
     "reason_vi": "Bột gạo nấu nước vôi trong/nước tro không có mã chuẩn tương ứng trong USDA.",
     "suggestion_vi": "Nhập theo nhãn nếu mua đóng gói hoặc chọn cháo/bánh gạo gần nhất."
@@ -60,7 +55,7 @@
     "suggestion_vi": "Ghi nhận vào mục Nước uống."
   },
   {
-    "name_vi": "Rau đay / mồng tơi / lá lốt / rau ngót",
+    "name_vi": "Lá lốt / rau ngót",
     "reason_vi": "Một số rau bản địa nhiệt đới chưa có mã riêng trong USDA.",
     "suggestion_vi": "Chọn rau lá xanh nấu chín tương đương (vd. rau chân vịt/dền)."
   },
@@ -73,5 +68,50 @@
     "name_vi": "Bánh pía / bánh đậu xanh đóng hộp",
     "reason_vi": "Công thức hãng sản xuất khác nhau rất lớn về dầu, mỡ và đường bổ sung.",
     "suggestion_vi": "Nhập theo nhãn dinh dưỡng trên bao bì để giữ đúng đường bổ sung."
+  },
+  {
+    "name_vi": "Cá tra / cá basa",
+    "reason_vi": "USDA chỉ có cá nheo Mỹ (catfish), khác loài với cá tra, cá basa. Không gán vào loài gần giống (đặc tả tên tiếng Việt cho thư viện món).",
+    "suggestion_vi": "Chọn \"Cá (sống, chưa rõ loại)\" hoặc nhập theo nhãn gói cá phi lê."
+  },
+  {
+    "name_vi": "Cá lóc / cá trê",
+    "reason_vi": "Thư viện USDA đang dùng không có loài này; không gán vào loài gần giống (đặc tả tên tiếng Việt cho thư viện món).",
+    "suggestion_vi": "Chọn \"Cá (sống, chưa rõ loại)\" hoặc \"Cá (đã nấu chín, chưa rõ loại)\"."
+  },
+  {
+    "name_vi": "Lươn",
+    "reason_vi": "USDA chỉ có cá chình (eel), khác loài với lươn đồng.",
+    "suggestion_vi": "Tạo món nhà nấu hoặc nhập theo nhãn."
+  },
+  {
+    "name_vi": "Ốc (ốc bươu, ốc len, ốc hương…)",
+    "reason_vi": "Thư viện USDA đang dùng không có loài này; không gán vào loài gần giống (đặc tả tên tiếng Việt cho thư viện món).",
+    "suggestion_vi": "Tạo món nhà nấu hoặc nhập theo nhãn."
+  },
+  {
+    "name_vi": "Tôm càng xanh",
+    "reason_vi": "USDA chỉ có tôm nuôi chung và tôm hùm đất (crayfish), khác loài.",
+    "suggestion_vi": "Chọn \"Tôm nuôi (sống)\" nếu chấp nhận số gần đúng, hoặc nhập theo nhãn."
+  },
+  {
+    "name_vi": "Rau má / tía tô / kinh giới / rau răm",
+    "reason_vi": "Thư viện USDA đang dùng không có loài này; không gán vào loài gần giống (đặc tả tên tiếng Việt cho thư viện món).",
+    "suggestion_vi": "Lượng rau thơm thường nhỏ, có thể bỏ qua hoặc nhập theo nhãn."
+  },
+  {
+    "name_vi": "Chả lụa / giò lụa / nem chua",
+    "reason_vi": "Thành phần khác nhau theo nơi làm; USDA không có món tương ứng.",
+    "suggestion_vi": "Nhập theo nhãn gói."
+  },
+  {
+    "name_vi": "Bột ngọt (mì chính)",
+    "reason_vi": "Thư viện USDA đang dùng không có mục bột ngọt.",
+    "suggestion_vi": "Nhập theo nhãn gói (natri ghi trên nhãn)."
+  },
+  {
+    "name_vi": "Đường thốt nốt",
+    "reason_vi": "Thư viện USDA đang dùng không có loài này; không gán vào loài gần giống (đặc tả tên tiếng Việt cho thư viện món).",
+    "suggestion_vi": "Nhập theo nhãn gói."
   }
 ]

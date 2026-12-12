@@ -102,6 +102,17 @@ def main():
     elapsed_ms = (time.perf_counter() - t0) * 1000
     avg_ms = elapsed_ms / len(unique_q)
 
+    # Truy vấn tiếng Việt của đặc tả tên món (tools/data/vi_search_cases.json), đo với cách xếp hạng của app.
+    vi_cases = json.loads((ROOT / "tools/data/vi_search_cases.json").read_text(encoding="utf-8"))
+    t1 = time.perf_counter()
+    for c in vi_cases:
+        cur.execute(
+            "SELECT f.id FROM foods_fts JOIN foods f ON f.rowid = foods_fts.rowid WHERE foods_fts MATCH ? "
+            "ORDER BY (f.kind = 'recipe') DESC, bm25(foods_fts, 10.0, 5.0, 8.0, 3.0), length(f.name_vi) LIMIT 30",
+            (safe_match(c["q"]),),
+        ).fetchall()
+    vi_avg_ms = (time.perf_counter() - t1) * 1000 / len(vi_cases)
+
     # Kiểm dữ liệu tách nguồn trong food_library.db
     vit_e_fort = cur.execute(
         "SELECT food_id, amount, ul_amount FROM food_nutrients_per_100g "
@@ -129,6 +140,7 @@ def main():
     print(f"Công thức Việt: {len(recipes)} (có cờ chưa tách nguồn: {recipe_unsep}) | Món chỉ có ở VN (chưa có công thức): {len(vn_only)}")
     print(f"Tách nguồn OK: vitE_fort={vit_e_fort[0]}, folicAcid={folic[0]}, FPED_addedSugar={fped_row[0]}, folate_unseparated={sr_unsep}")
     print(f"Kiểm khớp {len(unique_q)} thực phẩm: {matched}/{len(unique_q)} khớp | TB {avg_ms:.2f} ms/truy vấn")
+    print(f"Truy vấn tiếng Việt (xếp hạng như app, 30 kết quả): {len(vi_cases)} truy vấn | TB {vi_avg_ms:.2f} ms/truy vấn")
     if missed:
         print("Không khớp:", missed)
     conn.close()
