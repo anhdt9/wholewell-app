@@ -563,7 +563,8 @@ class SupplementLabelParser {
       for (final part in parts) {
         final p = part.trim();
         if (p.isEmpty) continue;
-        final matches = _amountUnitRe.allMatches(p).toList();
+        // Chỉ cắt ở lượng nằm ngoài ngoặc: "Calcium (S. cerevisiae; 2000 mg) 100 mg" là một thành phần.
+        final matches = [for (final m in _amountUnitRe.allMatches(p)) if (_depthAt(p, m.start) == 0) m];
         if (matches.length <= 1) {
           segments.add((p, ri));
         } else {
@@ -584,11 +585,16 @@ class SupplementLabelParser {
     return segments;
   }
 
+  /// Dấu chấm dẫn dòng giữa tên và lượng ("Niacinamide......30 mg"): bỏ, không thì thành số ".30".
+  static final _leaderDotsRe = RegExp(r'(?:\.\s?){2,}|…+');
+
   /// Chữ O đọc nhầm thay số 0 giữa các chữ số hay ngay trước đơn vị: "1Omg" là 10 mg.
   static final _letterOInNumberRe = RegExp(r'(?<=\d)[oO](?=\d|\s*(?:mg|mcg|iu)\b)', caseSensitive: false);
 
   static ParsedLabelPackage parsePackage(List<String> rawLines) {
-    final indexed = _splitSegmentsIndexed([for (final l in rawLines) l.replaceAll(_letterOInNumberRe, '0')]);
+    final indexed = _splitSegmentsIndexed([
+      for (final l in rawLines) l.replaceAll(_leaderDotsRe, ' ').replaceAll(_letterOInNumberRe, '0'),
+    ]);
     final lines = [for (final (seg, _) in indexed) seg];
     final ingredients = <ParsedIngredientLine>[];
     String? suggestedName;
@@ -655,7 +661,7 @@ class SupplementLabelParser {
       final lowerLine = line.toLowerCase();
       if (_ignoredHeaderWords.any(lowerLine.contains)) continue;
 
-      final m = _amountUnitRe.firstMatch(line);
+      final m = _amountOf(line);
       final lineNutrient = _matchNutrientId(lowerLine);
 
       if (m == null) {
@@ -687,7 +693,9 @@ class SupplementLabelParser {
 
       final amount = _parseNumber(m.group(1)!);
       if (amount == null || amount <= 0) continue;
-      final ambiguous = _isAmbiguousNumber(m.group(1)!);
+      // Số cần kiểm: dấu chấm/phẩy mơ hồ, hay hàng có thêm một số đứng riêng ngoài ngoặc trước lượng ("Zinc 8 42 mcg": OCR
+      // ghép hai hàng, không biết số nào đúng). Số thiếu số 0 đầu (".025 mg") không cần kiểm (rà soát A1).
+      final ambiguous = _isAmbiguousNumber(m.group(1)!) || _strayNumberBefore(line, m.start);
 
       final unit = _ocrUnit(m.group(2)!);
 
@@ -728,7 +736,12 @@ class SupplementLabelParser {
       final sameNutrientContext = lineNutrient != null && pendingNutrientId == lineNutrient && i - pendingIndex <= 3
           ? contextBuffer.join(' ').toLowerCase()
           : '';
-      if (matchedNid == null && pendingNutrientId != null && i - pendingIndex <= 3) {
+      // Chỉ mượn tên ở trên khi dòng này không có tên riêng ("(as …) 25 mcg", "as … 900 mcg", "25 mcg"); "5-HTP 150 mg"
+      // ngay sau "Zinc (as …" chưa có lượng là thành phần khác, mượn thì kẽm nhận 150 mg.
+      if (matchedNid == null &&
+          pendingNutrientId != null &&
+          i - pendingIndex <= 3 &&
+          !_hasOwnName(line, m.start)) {
         matchedNid = pendingNutrientId;
         combinedLine = '${contextBuffer.join(' ')} $line';
       }
@@ -800,6 +813,41 @@ class SupplementLabelParser {
   static List<ParsedIngredientLine> parseLines(List<String> rawLines) => parsePackage(rawLines).ingredients;
 
   static bool _sameAmount(double a, double b) => (a - b).abs() <= 1e-9 * math.max(1, a.abs());
+
+  static int _depthAt(String s, int index) {
+    final before = s.substring(0, index);
+    return '('.allMatches(before).length - ')'.allMatches(before).length;
+  }
+
+  /// Lượng của dòng: lượng đầu tiên ngoài ngoặc; không có thì lượng đầu tiên (dòng nằm trong ngoặc).
+  static RegExpMatch? _amountOf(String line) {
+    final all = _amountUnitRe.allMatches(line).toList();
+    if (all.isEmpty) return null;
+    return all.where((m) => _depthAt(line, m.start) <= 0).firstOrNull ?? all.first;
+  }
+
+  static final _standaloneNumberRe = RegExp(r'(?<![\w.,\-/])\d+(?:[.,]\d+)?(?![\w.,%\-/])');
+
+  /// Trước lượng, ngoài ngoặc, có một số đứng riêng (không dính chữ như "B12", "5-HTP", "D3").
+  static bool _strayNumberBefore(String line, int amountStart) {
+    final head = line.substring(0, amountStart);
+    return _standaloneNumberRe.allMatches(head).any((n) => _depthAt(head, n.start) == 0);
+  }
+
+  /// Phần trước lượng có tên riêng: chữ (từ 3 chữ cái) ngoài ngoặc, không phải "as"/"from" mở đầu phần dạng.
+  static bool _hasOwnName(String line, int amountStart) {
+    final head = line.substring(0, amountStart).trim();
+    if (head.isEmpty || head.startsWith('(')) return false;
+    if (RegExp(r'^(as|from)\b', caseSensitive: false).hasMatch(head)) return false;
+    final outside = StringBuffer();
+    var depth = 0;
+    for (final ch in head.split('')) {
+      if (ch == '(') depth++;
+      if (depth == 0) outside.write(ch);
+      if (ch == ')' && depth > 0) depth--;
+    }
+    return RegExp('[a-zA-ZÀ-ỹ]{3,}').hasMatch(outside.toString());
+  }
 
   static final _leadingPercentRe = RegExp(r'^\s*(?:\d+(?:[.,]\d+)?\s*%\s*)+');
 

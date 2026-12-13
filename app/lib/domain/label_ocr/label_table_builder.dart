@@ -203,9 +203,30 @@ abstract final class LabelTableBuilder {
           endY ??= s.box.bottom + s.h * 0.2;
           continue;
         }
-        // Nới khung theo cụm thẳng hàng (vd. cột %DV vượt ra ngoài tiêu đề), giới hạn để không ăn sang mặt bên.
+        // Nới khung theo cụm thẳng hàng, giới hạn để không ăn sang mặt bên.
         left = math.max(math.min(left, s.box.left), hdr.box.left - 0.3 * w);
         right = math.min(math.max(right, s.box.right), hdr.box.right + 0.3 * w);
+      }
+      // Cột số có thể nằm ngoài bề ngang tiêu đề (tiêu đề hẹp hơn bảng): nhận cụm chỉ gồm số, đơn vị, % nằm cùng hàng
+      // và gần một cụm đã trong khung. Chữ mặt bên hiếm khi chỉ là số.
+      final bottom = endY ?? double.infinity;
+      var grew = true;
+      while (grew) {
+        grew = false;
+        for (final s in below) {
+          if (frame.contains(s) || s.box.top > bottom || !_isAmountOnly(s.text)) continue;
+          final mate = frame.any(
+            (f) =>
+                f != hdr &&
+                (f.box.bottom - s.box.bottom).abs() <= 0.6 * math.min(f.h, s.h),
+          );
+          // Cùng hàng với một cụm trong khung và không xa mép phải khung quá một bề ngang tiêu đề.
+          if (mate && s.box.left < right + w && s.box.right > left) {
+            frame.add(s);
+            right = math.max(right, s.box.right);
+            grew = true;
+          }
+        }
       }
       taken.addAll(frame);
       frames.add(frame);
@@ -311,11 +332,16 @@ abstract final class LabelTableBuilder {
   );
 
   static final _amountOnlyRe = RegExp(
-    r'^\s*(\d[\d.,]*\s*(mg|mcg|µg|ug|g|iu|i\.u\.|%|mcg\s*dfe|mcg\s*rae|mg\s*ne)?\s*[†*]*\s*)+$',
+    r'^\s*([<≤]?\s*\d[\d.,]*\s*(mcg\s*dfe|mcg\s*rae|mg\s*ne|mg|mcg|µg|ug|g|iu|i\.u\.|%)?\s*[†*]*\s*)+$',
     caseSensitive: false,
   );
   /// Có một từ từ 4 chữ cái trở lên (tên chất), không tính đơn vị.
   static final _nameRe = RegExp('[A-Za-z]{4,}');
+  /// Cụm chỉ có lượng: số kèm đơn vị hay %, hoặc một số ngắn (đơn vị nằm ở cột riêng). Dãy số dài (mã vạch) không tính.
+  static bool _isAmountOnly(String t) =>
+      _amountOnlyRe.hasMatch(t) &&
+      (RegExp(r'[a-zA-Zµ%]').hasMatch(t) || RegExp(r'^\s*[<≤]?\s*\d[\d.,]{0,5}\s*[†*]*\s*$').hasMatch(t));
+
   static final _hasAmountRe = RegExp(r'\d[\d.,]*\s*(mg|mcg|µg|ug|g|iu)\b', caseSensitive: false);
 
   /// Ghép hàng chỉ có lượng vào hàng ngay trên còn thiếu lượng; ghép hàng bắt đầu bằng "(" hay "as" vào tên ở trên.
