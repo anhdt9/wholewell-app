@@ -1,5 +1,5 @@
 {
-  "note": "Dòng đáp án DSLD sai, loại khỏi bộ chấm (chủ dự án duyệt 13/12/2026). Mỗi dòng đã đối chiếu với ảnh nhãn (label.jpg) ngày 13/12/2026: số in trên nhãn và %DV cạnh nó khớp với 'label', đáp án DSLD ghi 'dsld'. Chỉ dùng cho bộ chấm label_corpus_eval_test, không dùng trong app.",
+  "note": "Dòng đáp án DSLD không chấm được, loại khỏi bộ chấm (chủ dự án duyệt 13/12/2026). Mỗi dòng đã đối chiếu với ảnh nhãn (label.jpg) ngày 13/12/2026: nhãn in 'label', đáp án DSLD ghi 'dsld'. Không có 'reason': đáp án sai đơn vị hay sai số (số % in cạnh lượng khớp với nhãn). 'reason' = 'cột': nhãn in nhiều cột khẩu phần, app đọc cột đầu, đáp án lấy cột khác. Chỉ dùng cho bộ chấm label_corpus_eval_test, không dùng trong app.",
   "rows": [
     {"id": "247918", "nutrient": "vitB12", "label": "500 mcg", "dsld": "500 mg"},
     {"id": "247918", "nutrient": "biotin", "label": "500 mcg", "dsld": "500 mg"},
@@ -14,6 +14,12 @@
     {"id": "322838", "nutrient": "selenium", "label": "100 mcg, 182%", "dsld": "100 mg"},
     {"id": "333443", "nutrient": "vitC", "label": "100 mg, 111%", "dsld": "100 mcg"},
     {"id": "66396", "nutrient": "thiamin", "label": "1.5 mg, 100%", "dsld": "1.5 IU"},
-    {"id": "66396", "nutrient": "copper", "label": "0.4 mg, 20%", "dsld": "1.4 mg"}
+    {"id": "66396", "nutrient": "copper", "label": "0.4 mg, 20%", "dsld": "1.4 mg"},
+    {"id": "17019", "nutrient": "vitA", "label": "14,320 IU mỗi khẩu phần; 28,640 IU mỗi ngày", "dsld": "28640 IU", "reason": "cột"},
+    {"id": "17019", "nutrient": "vitE", "label": "200 IU mỗi khẩu phần; 400 IU mỗi ngày", "dsld": "400 IU", "reason": "cột"},
+    {"id": "235589", "nutrient": "vitB6", "label": "25 mg nửa muỗng; 50 mg một muỗng", "dsld": "50 mg", "reason": "cột"},
+    {"id": "26008", "nutrient": "thiamin", "label": "1.5 mg mỗi viên (cột nửa viên chỉ có %)", "dsld": "0.75 mg", "reason": "cột"},
+    {"id": "26008", "nutrient": "riboflavin", "label": "1.7 mg mỗi viên (cột nửa viên chỉ có %)", "dsld": "0.85 mg", "reason": "cột"},
+    {"id": "26008", "nutrient": "niacin", "label": "20 mg mỗi viên (cột nửa viên chỉ có %)", "dsld": "10 mg", "reason": "cột"}
   ]
 }
