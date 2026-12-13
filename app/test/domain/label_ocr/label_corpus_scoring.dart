@@ -220,9 +220,7 @@ LabelScore scoreLabel(List<TruthRow> want, List<GotLine> parsed) {
   final got = [
     for (final p in parsed)
       if (_trackedIds.contains(p.id))
-        (dup[(p.id, p.form)]! > 1)
-            ? (id: p.id, form: p.form, amount: p.amount, unit: p.unit, flagged: true)
-            : p,
+        (dup[(p.id, p.form)]! > 1) ? (id: p.id, form: p.form, amount: p.amount, unit: p.unit, flagged: true) : p,
   ];
   final used = List<bool>.filled(got.length, false);
   final s = LabelScore()

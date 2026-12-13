@@ -139,6 +139,29 @@ void main() {
     expect(pkg!.ingredients.single.nutrientId, 'vitC');
   });
 
+  test('đọc nhãn: hàng OCR không chắc lượng thuộc hàng nào thì dòng là "cần kiểm", sửa xong thì hết', () async {
+    final s = _scan();
+    await s.vm.addImage(fromCamera: false);
+    s.ocr.nextOcrResult = const OcrLabelResult(
+      lines: ['Supplement Facts', 'Vitamin D3 (as cholecalciferol) 44 mg', 'Zinc 8 42 mcg 70%', 'Vitamin C 90 mg'],
+      uncertainLines: {1},
+    );
+    final pkg = await s.vm.analyzeImages();
+    final lines = [for (final p in pkg!.ingredients) EditableIngredient.fromParsed(p)];
+    final vm = _confirm(lines);
+    expect(
+      [for (final l in vm.lines) (l.nutrientId, vm.reviewReason(l))],
+      [
+        ('vitD', IngredientReviewReason.rowUnclear),
+        ('zinc', IngredientReviewReason.rowUnclear),
+        ('vitC', null),
+      ],
+      reason: 'hàng 1 do bước dựng bảng báo; hàng kẽm có thêm số đứng riêng "8" trước lượng',
+    );
+    vm.saveLine(1, EditableIngredient(nutrientId: 'zinc', labelAmount: 8, labelUnit: LabelUnit.mg, confirmed: true));
+    expect(vm.reviewReason(vm.lines[1]), isNull);
+  });
+
   test('Xác nhận thành phần: dòng cần kiểm, chọn tất cả bỏ qua dòng cần kiểm, sửa dòng, chuyển thành thành phần', () {
     final vm = _confirm([
       EditableIngredient(nutrientId: 'vitC', labelAmount: 500, labelUnit: LabelUnit.mg),

@@ -64,19 +64,24 @@ void main() {
         final newLines = [for (final r in rows) r.text];
         final parsed = SupplementLabelParser.parsePackage(
           newLines,
-          uncertainRows: {for (final (i, r) in rows.indexed) if (r.uncertain) i},
+          uncertainRows: {
+            for (final (i, r) in rows.indexed)
+              if (r.uncertain) i,
+          },
         ).ingredients;
         final a = scoreLabel(want, [for (final p in parsed) gotOf(p, pack)]);
         after.add(a);
         if (dumpDir != null && (a.ok < a.rows || a.extra > 0)) {
           dump
-            ..writeln('=== $variant $id  đúng ${a.ok}/${a.rows} sai ${a.wrong} cần kiểm ${a.flagged} sót ${a.missing} '
-                'thừa ${a.extra}')
+            ..writeln(
+              '=== $variant $id  đúng ${a.ok}/${a.rows} sai ${a.wrong} cần kiểm ${a.flagged} sót ${a.missing} '
+              'thừa ${a.extra}',
+            )
             ..writeln('  đáp án: ${[for (final w in want) '${w.nutrientId} ${w.amount} ${w.unit?.name}'].join(' | ')}')
-            ..writeln('  ra: ${[
-              for (final p in parsed)
-                if (p.nutrientId != null) '${p.nutrientId} ${p.amount} ${p.unit?.name}',
-            ].join(' | ')}')
+            ..writeln(
+              '  ra: ${[for (final p in parsed)
+                if (p.nutrientId != null) '${p.nutrientId} ${p.amount} ${p.unit?.name}'].join(' | ')}',
+            )
             ..writeln('  hàng:')
             ..writeAll([for (final l in newLines) '    $l\n']);
         }

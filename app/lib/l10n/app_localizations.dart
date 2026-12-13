@@ -5767,6 +5767,18 @@ abstract class AppLocalizations {
   /// **'Dấu chấm hoặc phẩy trong số này có thể là hàng nghìn hoặc phần thập phân. Bấm Sửa để so với nhãn.'**
   String get reviewAmbiguousNumber;
 
+  /// Dòng cần kiểm: hàng trên nhãn có nhiều chất hay nhiều số (thiết kế label-reading-accuracy).
+  ///
+  /// In vi, this message translates to:
+  /// **'Hàng này trên nhãn có nhiều chất, app chưa chắc số nào của chất nào. Bấm Sửa và nhập theo nhãn.'**
+  String get reviewRowUnclear;
+
+  /// Sửa dòng: hàng trên nhãn có nhiều chất hay nhiều số.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hàng này trên nhãn có nhiều chất, app chưa chắc số nào của chất nào. So với nhãn rồi bấm Xác nhận.'**
+  String get editLineRowUnclear;
+
   /// Sửa dòng: số kiểu 1.000 có hai cách đọc.
   ///
   /// In vi, this message translates to:

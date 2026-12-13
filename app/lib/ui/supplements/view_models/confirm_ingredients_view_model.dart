@@ -24,6 +24,9 @@ enum IngredientReviewReason {
   noUnit,
   unitIncompatible,
   ambiguousNumber,
+
+  /// Hàng trên nhãn có nhiều chất hay nhiều số: không chắc số nào của chất nào (đặc tả label-reading-accuracy).
+  rowUnclear,
   groupsDiffer,
 
   /// Danh sách có dòng khác cùng chất, cùng dạng: cộng cả hai có thể gấp đôi lượng (đặc tả audit-logic-2026-12, mục 3).
@@ -66,6 +69,7 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
     if (!unitCompatible(nutrientId: l.nutrientId, form: l.form, amount: amount, unit: unit, isCompound: l.isCompound)) {
       return IngredientReviewReason.unitIncompatible;
     }
+    if (l.rowUncertain) return IngredientReviewReason.rowUnclear;
     if (l.groupsDiffer) return IngredientReviewReason.groupsDiffer;
     if (l.ambiguousAmount) return IngredientReviewReason.ambiguousNumber;
     if (!l.duplicateReviewed && hasDuplicate(l)) return IngredientReviewReason.duplicateNutrient;

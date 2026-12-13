@@ -70,7 +70,12 @@ class OcrTextLine {
   /// Dòng thẳng từ hộp chữ nhật (test, ảnh không có góc).
   factory OcrTextLine.box(String text, OcrBox b, {List<OcrWord> words = const []}) => OcrTextLine(
     text: text,
-    corners: [OcrPoint(b.left, b.top), OcrPoint(b.right, b.top), OcrPoint(b.right, b.bottom), OcrPoint(b.left, b.bottom)],
+    corners: [
+      OcrPoint(b.left, b.top),
+      OcrPoint(b.right, b.top),
+      OcrPoint(b.right, b.bottom),
+      OcrPoint(b.left, b.bottom),
+    ],
     words: words,
   );
 
@@ -110,11 +115,14 @@ class OcrPage {
       for (final l in lines)
         {
           't': l.text,
-          'c': [for (final p in l.corners) ...[_round(p.x), _round(p.y)]],
+          'c': [
+            for (final p in l.corners) ...[_round(p.x), _round(p.y)],
+          ],
           if (l.angle != 0) 'a': _round(l.angle),
           if (l.words.isNotEmpty)
             'w': [
-              for (final w in l.words) [w.text, _round(w.box.left), _round(w.box.top), _round(w.box.right), _round(w.box.bottom)],
+              for (final w in l.words)
+                [w.text, _round(w.box.left), _round(w.box.top), _round(w.box.right), _round(w.box.bottom)],
             ],
         },
     ],

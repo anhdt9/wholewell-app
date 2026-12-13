@@ -218,11 +218,7 @@ abstract final class LabelTableBuilder {
         grew = false;
         for (final s in below) {
           if (frame.contains(s) || s.box.top > bottom || !_isAmountOnly(s.text)) continue;
-          final mate = frame.any(
-            (f) =>
-                f != hdr &&
-                (f.box.bottom - s.box.bottom).abs() <= 0.6 * math.min(f.h, s.h),
-          );
+          final mate = frame.any((f) => f != hdr && (f.box.bottom - s.box.bottom).abs() <= 0.6 * math.min(f.h, s.h));
           // Cùng hàng với một cụm trong khung và không xa mép phải khung quá một bề ngang tiêu đề.
           if (mate && s.box.left < right + w && s.box.right > left) {
             frame.add(s);
@@ -284,7 +280,8 @@ abstract final class LabelTableBuilder {
     // Bảng hai cột thật: mỗi bên có cả tên chất và lượng. Bảng một cột cũng có khoảng trống giữa cột tên và cột số,
     // nhưng bên phải chỉ có số.
     bool isTableHalf(List<_Seg> side) =>
-        side.where((s) => _nameRe.hasMatch(s.text)).length >= 3 && side.where((s) => _hasAmountRe.hasMatch(s.text)).length >= 2;
+        side.where((s) => _nameRe.hasMatch(s.text)).length >= 3 &&
+        side.where((s) => _hasAmountRe.hasMatch(s.text)).length >= 2;
     if (!isTableHalf(leftSegs) || !isTableHalf(rightSegs)) return [frame];
     final wide = frame.where((s) => s.box.width >= 0.45 * width).toList();
     return [
@@ -358,15 +355,19 @@ abstract final class LabelTableBuilder {
 
   /// Hai cụm chồng nhau theo chiều ngang thì không cùng hàng (chữ nhỏ nằm ngay dưới chữ khác).
   static bool _overlapsX(List<_Seg> row, _Seg s) => row.any(
-    (x) => math.min(x.box.right, s.box.right) - math.max(x.box.left, s.box.left) > 0.3 * math.min(x.box.width, s.box.width),
+    (x) =>
+        math.min(x.box.right, s.box.right) - math.max(x.box.left, s.box.left) >
+        0.3 * math.min(x.box.width, s.box.width),
   );
 
   static final _amountOnlyRe = RegExp(
     r'^\s*([<≤]?\s*\d[\d.,]*\s*(mcg\s*dfe|mcg\s*rae|mg\s*ne|mg|mcg|µg|ug|g|iu|i\.u\.|%)?\s*[†*]*\s*)+$',
     caseSensitive: false,
   );
+
   /// Có một từ từ 4 chữ cái trở lên (tên chất), không tính đơn vị.
   static final _nameRe = RegExp('[A-Za-z]{4,}');
+
   /// Cụm chỉ có lượng: số kèm đơn vị hay %, hoặc một số ngắn (đơn vị nằm ở cột riêng). Dãy số dài (mã vạch) không tính.
   static bool _isAmountOnly(String t) =>
       _amountOnlyRe.hasMatch(t) &&

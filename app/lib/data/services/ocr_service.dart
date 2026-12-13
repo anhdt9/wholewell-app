@@ -27,8 +27,16 @@ class OcrLabelResult {
 
   /// Chữ kèm tọa độ của từng ảnh (đặc tả label-reading-accuracy, mục 1).
   final List<OcrPage> pages;
+
+  /// Chỉ số trong [lines] của hàng mà bước dựng bảng không chắc lượng thuộc hàng nào.
+  final Set<int> uncertainLines;
   final String? errorMessage;
-  const OcrLabelResult({this.lines = const [], this.pages = const [], this.errorMessage});
+  const OcrLabelResult({
+    this.lines = const [],
+    this.pages = const [],
+    this.uncertainLines = const {},
+    this.errorMessage,
+  });
 }
 
 /// Chụp/chọn ảnh nhãn và nhận dạng chữ trên máy.
@@ -190,7 +198,15 @@ class MlKitOcrService implements OcrService {
       final recognized = await rec.processImage(input);
 
       final page = pageFromRecognizedText(recognized);
-      return OcrLabelResult(lines: LabelTableBuilder.buildLines(page), pages: [page]);
+      final rows = LabelTableBuilder.build(page);
+      return OcrLabelResult(
+        lines: [for (final r in rows) r.text],
+        pages: [page],
+        uncertainLines: {
+          for (final (i, r) in rows.indexed)
+            if (r.uncertain) i,
+        },
+      );
     } on Object catch (e, st) {
       ErrorReporter.report(e, st, source: 'ocr_service');
       return const OcrLabelResult(errorMessage: 'Không đọc được chữ rõ trên ảnh. Hãy chụp lại hoặc nhập tay.');
@@ -201,12 +217,14 @@ class MlKitOcrService implements OcrService {
   Future<OcrLabelResult> recognizeLabelFromImages(List<String> imagePaths) async {
     final all = <String>[];
     final pages = <OcrPage>[];
+    final uncertain = <int>{};
     String? err;
     for (final path in imagePaths) {
       final res = await recognizeLabelFromImage(path);
       if (res.errorMessage != null) {
         err = res.errorMessage;
       } else {
+        uncertain.addAll([for (final i in res.uncertainLines) all.length + i]);
         all.addAll(res.lines);
         pages.addAll(res.pages);
       }
@@ -214,7 +232,7 @@ class MlKitOcrService implements OcrService {
     if (all.isEmpty && err != null) {
       return OcrLabelResult(errorMessage: err);
     }
-    return OcrLabelResult(lines: all, pages: pages);
+    return OcrLabelResult(lines: all, pages: pages, uncertainLines: uncertain);
   }
 
   @override
@@ -308,18 +326,20 @@ class FakeOcrService implements OcrService {
   Future<OcrLabelResult> recognizeLabelFromImages(List<String> imagePaths) async {
     final all = <String>[];
     final pages = <OcrPage>[];
+    final uncertain = <int>{};
     String? err;
     for (final p in imagePaths) {
       final res = await recognizeLabelFromImage(p);
       if (res.errorMessage != null) {
         err = res.errorMessage;
       } else {
+        uncertain.addAll([for (final i in res.uncertainLines) all.length + i]);
         all.addAll(res.lines);
         pages.addAll(res.pages);
       }
     }
     if (all.isEmpty && err != null) return OcrLabelResult(errorMessage: err);
-    return OcrLabelResult(lines: all, pages: pages);
+    return OcrLabelResult(lines: all, pages: pages, uncertainLines: uncertain);
   }
 
   /// Số lần mở cài đặt của app.

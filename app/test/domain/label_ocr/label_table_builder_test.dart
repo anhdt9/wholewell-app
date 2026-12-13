@@ -87,7 +87,10 @@ void main() {
       expect(rows, contains('Vitamin A (as retinyl palmitate) 450 mcg RAE'));
       expect(rows, contains('Iodine (as potassium iodide) 150 mcg'));
       expect(rows, contains('Zinc (as zinc oxide) 11 mg'));
-      expect(rows.indexOf('Vitamin D3 (as cholecalciferol) 20 mcg'), lessThan(rows.indexOf('Iodine (as potassium iodide) 150 mcg')));
+      expect(
+        rows.indexOf('Vitamin D3 (as cholecalciferol) 20 mcg'),
+        lessThan(rows.indexOf('Iodine (as potassium iodide) 150 mcg')),
+      );
       final parsed = SupplementLabelParser.parsePackage(rows).ingredients;
       expect([for (final p in parsed) (p.nutrientId, p.amount)], containsAll([('iodine', 150.0), ('zinc', 11.0)]));
     });

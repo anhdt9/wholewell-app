@@ -305,8 +305,18 @@ class SupplementLabelParser {
       'mcgrae' || 'µgrae' || 'μgrae' || 'ugrae' => LabelUnit.ugRae,
       'mgne' => LabelUnit.mgNe,
       'mg' || 'mq' || 'm9' || 'ma' || 'milligram' || 'milligrams' => LabelUnit.mg,
-      'mcg' || 'µg' || 'μg' || 'ug' || 'meg' || 'ucg' || 'pcg' || 'u9' || 'mca' || 'mcq' || 'microgram' || 'micrograms' =>
-        LabelUnit.ug,
+      'mcg' ||
+      'µg' ||
+      'μg' ||
+      'ug' ||
+      'meg' ||
+      'ucg' ||
+      'pcg' ||
+      'u9' ||
+      'mca' ||
+      'mcq' ||
+      'microgram' ||
+      'micrograms' => LabelUnit.ug,
       // "U" đứng riêng sau số: OCR mất chữ I của IU ("400 U").
       'iu' || 'ui' || '1u' || 'lu' || 'u' || 'internationalunit' || 'internationalunits' => LabelUnit.iu,
       'g' || 'gram' || 'grams' => LabelUnit.g,
@@ -570,7 +580,10 @@ class SupplementLabelParser {
         final p = part.trim();
         if (p.isEmpty) continue;
         // Chỉ cắt ở lượng nằm ngoài ngoặc: "Calcium (S. cerevisiae; 2000 mg) 100 mg" là một thành phần.
-        final matches = [for (final m in _amountUnitRe.allMatches(p)) if (_depthAt(p, m.start) == 0) m];
+        final matches = [
+          for (final m in _amountUnitRe.allMatches(p))
+            if (_depthAt(p, m.start) == 0) m,
+        ];
         if (matches.length <= 1) {
           segments.add((p, ri));
         } else {
@@ -747,10 +760,7 @@ class SupplementLabelParser {
           : '';
       // Chỉ mượn tên ở trên khi dòng này không có tên riêng ("(as …) 25 mcg", "as … 900 mcg", "25 mcg"); "5-HTP 150 mg"
       // ngay sau "Zinc (as …" chưa có lượng là thành phần khác, mượn thì kẽm nhận 150 mg.
-      if (matchedNid == null &&
-          pendingNutrientId != null &&
-          i - pendingIndex <= 3 &&
-          !_hasOwnName(line, m.start)) {
+      if (matchedNid == null && pendingNutrientId != null && i - pendingIndex <= 3 && !_hasOwnName(line, m.start)) {
         matchedNid = pendingNutrientId;
         combinedLine = '${contextBuffer.join(' ')} $line';
       }

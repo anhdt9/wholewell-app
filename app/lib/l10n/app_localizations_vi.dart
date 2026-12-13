@@ -3320,6 +3320,14 @@ class AppLocalizationsVi extends AppLocalizations {
       'Dấu chấm hoặc phẩy trong số này có thể là hàng nghìn hoặc phần thập phân. Bấm Sửa để so với nhãn.';
 
   @override
+  String get reviewRowUnclear =>
+      'Hàng này trên nhãn có nhiều chất, app chưa chắc số nào của chất nào. Bấm Sửa và nhập theo nhãn.';
+
+  @override
+  String get editLineRowUnclear =>
+      'Hàng này trên nhãn có nhiều chất, app chưa chắc số nào của chất nào. So với nhãn rồi bấm Xác nhận.';
+
+  @override
   String get editLineAmbiguousNumber =>
       'Dấu chấm hoặc phẩy trong số này có thể là hàng nghìn hoặc phần thập phân. So số với nhãn rồi bấm Xác nhận.';
 
