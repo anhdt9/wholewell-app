@@ -29,6 +29,9 @@ enum IngredientReviewReason {
   /// Hàng trên nhãn có nhiều chất hay nhiều số: không chắc số nào của chất nào (đặc tả label-reading-accuracy).
   rowUnclear,
 
+  /// Lượng đã đọc theo số % in cạnh nó: chọn một cách đọc khác của cùng chữ số (đặc tả label-reading-accuracy, mục 4).
+  readByPercent,
+
   /// Lượng đọc được lệch hẳn lượng mà số % in cạnh nó ngụ ý (đặc tả label-reading-accuracy, mục 4).
   percentMismatch,
   groupsDiffer,
@@ -47,6 +50,20 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
     this.fromDsld = false,
   }) : _lines = [...initialLines] {
     _settings = settings.watch(notifyListeners);
+    for (final l in _lines) {
+      final r = LabelPercentCheck.pickReading(
+        pack,
+        nutrientId: l.nutrientId,
+        amount: l.labelAmount,
+        unit: l.labelUnit,
+        percents: l.labelPercents,
+        alternatives: l.altAmounts,
+      );
+      if (r == null) continue;
+      l
+        ..labelAmount = r.amount
+        ..readByPercent = r.percent;
+    }
   }
 
   final ReferencePack pack;
@@ -73,6 +90,7 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
     if (!unitCompatible(nutrientId: l.nutrientId, form: l.form, amount: amount, unit: unit, isCompound: l.isCompound)) {
       return IngredientReviewReason.unitIncompatible;
     }
+    if (l.readByPercent != null) return IngredientReviewReason.readByPercent;
     // Lượng khớp với số % in cạnh nó thì đã đọc đúng số và đúng chất: bỏ dấu "hàng không chắc", "số mơ hồ".
     final agrees = percentAgrees(l);
     if (l.rowUncertain && !agrees) return IngredientReviewReason.rowUnclear;

@@ -232,6 +232,16 @@ bool _needsReview(ReferencePack pack, String? id, String form, double? amount, L
     );
 
 GotLine gotOf(ParsedIngredientLine p, ReferencePack pack) {
+  // Như màn Xác nhận: lượng lệch số % mà một cách đọc khác của cùng chữ số khớp thì lấy cách đọc đó, dòng cần kiểm.
+  final pick = LabelPercentCheck.pickReading(
+    pack,
+    nutrientId: p.nutrientId,
+    amount: p.amount,
+    unit: p.unit,
+    percents: p.labelPercents,
+    alternatives: p.altAmounts,
+  );
+  if (pick != null) return (id: p.nutrientId, form: p.form, amount: pick.amount, unit: p.unit, flagged: true);
   // Cùng thứ tự kiểm với màn Xác nhận (ConfirmIngredientsViewModel.reviewReason).
   final agrees = LabelPercentCheck.agrees(
     pack,

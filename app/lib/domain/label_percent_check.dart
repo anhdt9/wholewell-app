@@ -2,7 +2,8 @@
 ///
 /// Số % trên nhãn là lượng chia cho Daily Value của FDA (21 CFR 101.9(c)(8)(iv), (c)(9)). OCR hay đọc mất dấu thập
 /// phân hay một chữ số ("19 mg 158%" thay cho 1,9 mg): lượng mà % ngụ ý lệch hẳn lượng đọc được. Daily Value chỉ dùng
-/// ở đây, không hiện cho người dùng, không so với mức khuyến nghị. App không tự sửa số.
+/// ở đây, không hiện cho người dùng, không so với mức khuyến nghị. App không tạo số mới: chỉ chọn giữa các cách đọc của
+/// cùng chữ số trên nhãn (`LabelPercentCheck.pickReading`), dòng vẫn cần kiểm.
 library;
 
 import 'dart:math' as math;
@@ -27,6 +28,32 @@ abstract final class LabelPercentCheck {
       first ??= implied;
     }
     return (percent: percents.first, implied: first!);
+  }
+
+  /// Khi [amount] lệch số % ([check]) mà đúng một cách đọc trong [alternatives] (cùng chữ số trên nhãn, xem
+  /// `ParsedIngredientLine.altAmounts`) khớp chặt với một số % ([agrees]): cách đọc đó và số % nó khớp. Không cách nào
+  /// khớp, hay nhiều cách khớp, thì null.
+  static ({double amount, double percent})? pickReading(
+    ReferencePack pack, {
+    required String? nutrientId,
+    required double? amount,
+    required LabelUnit? unit,
+    required List<double> percents,
+    required List<double> alternatives,
+  }) {
+    if (alternatives.isEmpty) return null;
+    if (check(pack, nutrientId: nutrientId, amount: amount, unit: unit, percents: percents) == null) return null;
+    final hits = <double, double>{};
+    for (final a in alternatives) {
+      for (final p in percents) {
+        if (agrees(pack, nutrientId: nutrientId, amount: a, unit: unit, percents: [p])) {
+          hits[a] = p;
+          break;
+        }
+      }
+    }
+    if (hits.length != 1) return null;
+    return (amount: hits.keys.single, percent: hits.values.single);
   }
 
   /// Lượng đọc được khớp chặt với một cách đọc số % trên nhãn theo một bảng Daily Value cùng loại đơn vị: chỉ lệch

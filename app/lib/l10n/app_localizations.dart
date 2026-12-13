@@ -5779,6 +5779,18 @@ abstract class AppLocalizations {
   /// **'Số này chưa khớp với % in trên nhãn ({percent}%): theo đó khoảng {amount} {unit}. Bấm Sửa để so với nhãn.'**
   String reviewPercentMismatch(String percent, String amount, String unit);
 
+  /// Dòng cần kiểm: lượng đã chọn theo cách đọc khớp với % in trên nhãn (thiết kế label-reading-accuracy).
+  ///
+  /// In vi, this message translates to:
+  /// **'Số này đọc theo % in trên nhãn ({percent}%): {amount} {unit}. Bấm Sửa nếu khác nhãn.'**
+  String reviewReadByPercent(String percent, String amount, String unit);
+
+  /// Sửa dòng: lượng đã chọn theo cách đọc khớp với % in trên nhãn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số này đọc theo % in trên nhãn ({percent}%): {amount} {unit}. So với nhãn rồi bấm Xác nhận.'**
+  String editLineReadByPercent(String percent, String amount, String unit);
+
   /// Sửa dòng: lượng lệch hẳn lượng mà % in trên nhãn ngụ ý.
   ///
   /// In vi, this message translates to:
