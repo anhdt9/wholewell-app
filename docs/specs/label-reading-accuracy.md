@@ -1,7 +1,7 @@
 # Đặc tả: Đọc nhãn bổ sung chính xác và giữ dạng của chất
 
 Trạng thái: Đã duyệt (chủ dự án 13/12/2026)
-Thiết kế UX: [docs/design/label-reading-accuracy.md](../design/label-reading-accuracy.md) (nháp, chờ duyệt)
+Thiết kế UX: [docs/design/label-reading-accuracy.md](../design/label-reading-accuracy.md) (đã duyệt 13/12/2026)
 Thứ tự MVP: mục mới trong docs/status.md (chủ dự án báo lỗi 12/12/2026)
 
 ## Mục tiêu
@@ -125,15 +125,16 @@ Dựa vào khuôn chung của bảng Supplement Facts: tiêu đề, khẩu phầ
 ### 3. Lưu và hiện dạng trên nhãn
 
 - **Dữ liệu:**
-  - `product_ingredients` thêm cột `label_form TEXT NULL`, lược đồ v11 lên v12;
+  - bảng `ingredients` và bảng lần uống `intake_lines` thêm cột `label_form TEXT NULL`, cùng một lần nâng lược đồ v11 lên v12;
   - `IngredientDraft`, `ProductIngredient`, `EditableIngredient` thêm `labelForm`;
   - tệp sao lưu và bản xuất đọc được (JSON) mang theo trường này, tệp cũ không có thì để trống;
-  - lần uống đã ghi không đổi.
+  - lần uống mới lưu dạng trên nhãn kèm các số của lần đó; lần uống đã ghi không đổi.
 - **Hiện ở:**
   - Xác nhận thành phần: dòng phụ ghi "6 mg · thiamine HCl";
-  - bảng Sửa dòng: ô chữ "Dạng trên nhãn". Ô chọn dạng tính giới hạn hiện có đổi tên để khỏi trùng;
+  - bảng Sửa dòng: ô chữ "Dạng trên nhãn". Ba ô chọn cách tính hiện có đổi tên để khỏi trùng: "Số trên nhãn tính theo", "Vitamin E tính theo", "Vitamin A tính theo";
   - Chi tiết sản phẩm: danh sách thành phần;
-  - Chi tiết chất: phần "đóng góp theo nguồn".
+  - Chi tiết chất: phần "đóng góp theo nguồn", lấy dạng từ lần uống.
+- **Ảnh hàng trên nhãn:** dưới mỗi dòng đọc từ ảnh (màn Xác nhận, bảng Sửa dòng, mục "Chưa nhận ra") có dải ảnh cắt đúng vùng của hàng sau khi xoay thẳng, lấy từ bước dựng bảng (mục 1). Ảnh chỉ trong bộ nhớ tới khi rời màn, không lưu.
 - **DSLD:**
   - Bản ghi nhãn của API DSLD có sẵn dạng cho từng dòng (`ingredientRows[].forms[].name`, vd. Vitamin C: "Calcium L-Ascorbate").
   - `build_dsld.py` đưa dạng vào `facts`, bộ ánh xạ điền `labelForm`, nên quét mã vạch ra luôn dạng chuẩn.
@@ -201,13 +202,14 @@ Dựa vào khuôn chung của bảng Supplement Facts: tiêu đề, khẩu phầ
 
 1. Bộ ảnh thử, dựng bảng từ OCR, bộ đọc một hàng ra một dòng (mục 1, 2, 6). Sửa lỗi, không đổi giao diện.
 2. Dạng trên nhãn: lược đồ, màn, sao lưu (mục 3), sau khi thiết kế UX được duyệt.
-3. "Chưa nhận ra" và kiểm %DV (mục 4, 5).
+3. "Chưa nhận ra", kiểm %DV, ảnh hàng trên nhãn (mục 3, 4, 5).
 
 ## Đã chốt (chủ dự án 12/12/2026)
 
 - Dùng %DV của FDA chỉ để bắt lỗi đọc số. Cần thêm một dòng vào bảng chuẩn tham chiếu trong AGENTS.md, ghi rõ phạm vi này.
 - Tải dữ liệu và nhãn NIH DSLD làm bộ thử và nguồn dạng; dạng hàng loạt lấy từ bản JSON đầy đủ (13/12/2026).
 - Bộ thử chính là nhãn DSLD (nhãn thật, có đáp án), không dựa vào vài nhãn của chủ dự án.
+- Duyệt cùng thiết kế UX (13/12/2026): ảnh hàng trên nhãn, lần uống lưu dạng trên nhãn, đổi tên ba ô chọn cách tính.
 
 ## Câu hỏi còn mở
 

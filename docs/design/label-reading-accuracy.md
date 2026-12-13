@@ -1,6 +1,6 @@
 # Thiết kế UX: Đọc nhãn bổ sung chính xác và giữ dạng của chất
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt (chủ dự án 13/12/2026)
 Đặc tả: [docs/specs/label-reading-accuracy.md](../specs/label-reading-accuracy.md)
 
 Phạm vi: phần có giao diện của đặc tả. Gồm dạng trên nhãn (mục 3, PR 2), "Chưa nhận ra" và kiểm số theo % trên nhãn (mục 4, 5, PR 3). Thêm ảnh hàng trên nhãn dưới mỗi dòng: bổ sung khi thiết kế, xem mục cuối. Mục 1, 2, 6 (dựng bảng, bộ đọc, bộ thử) không đổi giao diện.
@@ -241,9 +241,9 @@ Số lần chạm của luồng chính không đổi. Dạng trên nhãn đượ
 - [x] Cỡ chữ 200%: dòng phụ xuống dòng; ở bảng Sửa dòng, lượng và đơn vị xếp dọc như hiện nay. Dải ảnh giữ cao 32 dp vì là ảnh, không phải chữ. Nút "Thêm" và dải ảnh có vùng chạm ≥ 32 dp. Cảnh báo có biểu tượng và chữ, không chỉ màu.
 - [x] Không quảng cáo ở màn cảnh báo: MVP không có quảng cáo.
 
-## Bổ sung khi thiết kế (chờ chủ dự án duyệt cùng thiết kế này)
+## Bổ sung khi thiết kế (duyệt cùng thiết kế 13/12/2026, đã ghi vào đặc tả)
 
-Ba điểm chưa có trong đặc tả đã duyệt. Thiết kế được duyệt thì cập nhật đặc tả theo:
+Ba điểm chưa có trong đặc tả đã duyệt. Đặc tả đã cập nhật theo:
 
 1. **Ảnh hàng trên nhãn** dưới mỗi dòng và ở bảng Sửa dòng. Dùng vùng tọa độ của hàng mà bước dựng bảng (đặc tả mục 1) đã có. Làm ở PR 3, cùng "Chưa nhận ra".
 2. **Lần uống lưu dạng trên nhãn.** Bảng `intake_lines` thêm cột `label_form`, cùng lần nâng lược đồ v12 với bảng `ingredients`. Đặc tả mục 3 ghi tên bảng là `product_ingredients`; tên đúng trong lược đồ là `ingredients`.
