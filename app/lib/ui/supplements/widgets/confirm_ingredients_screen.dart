@@ -218,6 +218,13 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
       ),
       IngredientReviewReason.ambiguousNumber => _LineNote(l10n.reviewAmbiguousNumber),
       IngredientReviewReason.rowUnclear => _LineNote(l10n.reviewRowUnclear),
+      IngredientReviewReason.percentMismatch => _LineNote(
+        l10n.reviewPercentMismatch(
+          fmt(_vm.percentMismatch(l)!.percent),
+          fmt(_vm.percentMismatch(l)!.implied),
+          unitLabel(unit!.name),
+        ),
+      ),
       IngredientReviewReason.groupsDiffer => _LineNote(l10n.reviewGroupsDiffer),
       IngredientReviewReason.duplicateNutrient => _LineNote(l10n.reviewDuplicateNutrient),
       null => _vm.largeAmountWarning(l) ? _LineNote(l10n.largeAmountWarning) : null,

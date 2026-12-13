@@ -29,6 +29,11 @@ class ParsedIngredientLine {
   /// acid)"; null khi nhãn không ghi (tái kiểm 03/12/2026, A3).
   final double? folicAcidUg;
 
+  /// Số % in sau lượng trên nhãn (cột %DV), vd. [158] trong "Thiamin 1.9 mg 158%"; rỗng khi không có hay ghi "<1%".
+  /// OCR mất hay đọc nhầm dấu % thành chữ số ("133 mg 459" là 45%): hai cách đọc, cách hay gặp đứng trước. Chỉ để bắt
+  /// số đọc sai (đặc tả label-reading-accuracy, mục 4).
+  final List<double> labelPercents;
+
   const ParsedIngredientLine({
     required this.rawLine,
     this.nutrientId,
@@ -40,6 +45,7 @@ class ParsedIngredientLine {
     this.ambiguousAmount = false,
     this.rowUncertain = false,
     this.folicAcidUg,
+    this.labelPercents = const [],
   });
 
   ParsedIngredientLine copyWith({
@@ -58,6 +64,7 @@ class ParsedIngredientLine {
     ambiguousAmount: ambiguousAmount ?? this.ambiguousAmount,
     rowUncertain: rowUncertain,
     folicAcidUg: folicAcidUg ?? this.folicAcidUg,
+    labelPercents: labelPercents,
   );
 }
 
@@ -86,7 +93,7 @@ class SupplementLabelParser {
   // Số: nhiều nhóm hàng nghìn (`1,234,567`, `1.000.000`) trước, rồi số thường, rồi số thập phân thiếu số 0 đầu (`.025`);
   // không bắt đầu giữa một số khác.
   static final _amountUnitRe = RegExp(
-    r'(?<!\d)(?<!\d[.,])(\d{1,3}(?:,\d{3}){2,}|\d{1,3}(?:\.\d{3}){2,}|\d+(?:[.,]\d+)?|[.,]\d+)\s*(mcg\s*dfe|µg\s*dfe|μg\s*dfe|ug\s*dfe|mcg\s*rae|µg\s*rae|μg\s*rae|ug\s*rae|mg\s*ne|micrograms?|milligrams?|grams?|international\s+units?|mcg|µg|μg|ug|meg|ucg|pcg|u9|mca|mcq|mog|mcn|ncg|mc|mg|mq|m9|ma|mo|iu|iú|íu|ui|1u|lu|u|g)(?![a-zA-ZÀ-ỹ])',
+    r'(?<!\d)(?<!\d[.,])(\d{1,3}(?:,\d{3}){2,}|\d{1,3}(?:\.\d{3}){2,}|\d+(?:[.,]\d+)?|[.,]\d+)\s*((?:mcg|µg|μg|ug|mca|mcq|mog|meg)\s*d[fe]?e|(?:mcg|µg|μg|ug|mca|mcq|mog|meg)\s*rae|mg\s*ne|micrograms?|milligrams?|grams?|international\s+units?|mcg|µg|μg|ug|meg|ucg|pcg|u9|mca|mcq|mog|mcn|ncg|mc|mg|mq|m9|ma|mo|iu|iú|íu|ui|1u|lu|u|g)(?![a-zA-ZÀ-ỹ])',
     caseSensitive: false,
   );
 
@@ -299,11 +306,15 @@ class SupplementLabelParser {
 
   /// Đơn vị OCR: bỏ hết khoảng trắng trước khi so, nên `mcgdfe`, `mgne` cũng đọc được. "mo" có thể là mg hay mcg đọc
   /// sai: giữ lượng, để trống đơn vị cho người dùng chọn theo nhãn.
+  static final _ugDfeRe = RegExp(r'^(?:mcg|µg|μg|ug|mca|mcq|mog|meg)d[fe]?e$');
+  static final _ugRaeRe = RegExp(r'^(?:mcg|µg|μg|ug|mca|mcq|mog|meg)rae$');
+
   static LabelUnit? _ocrUnit(String raw) {
     final u = raw.toLowerCase().replaceAll(RegExp(r'\s+'), '');
+    // "668 mca DEE", "200 mog DE", "40 mcq RAE": OCR đọc hỏng cả hai phần của µg DFE, µg RAE.
+    if (_ugDfeRe.hasMatch(u)) return LabelUnit.ugDfe;
+    if (_ugRaeRe.hasMatch(u)) return LabelUnit.ugRae;
     return switch (u) {
-      'mcgdfe' || 'µgdfe' || 'μgdfe' || 'ugdfe' => LabelUnit.ugDfe,
-      'mcgrae' || 'µgrae' || 'μgrae' || 'ugrae' => LabelUnit.ugRae,
       'mgne' => LabelUnit.mgNe,
       'mg' || 'mq' || 'm9' || 'ma' || 'milligram' || 'milligrams' => LabelUnit.mg,
       'mcg' ||
@@ -628,9 +639,11 @@ class SupplementLabelParser {
           // Nhiều cặp số + đơn vị nối liền không dấu phẩy: cắt ngay sau mỗi đơn vị.
           var start = 0;
           for (final m in matches) {
-            final slice = p.substring(start, m.end).trim();
+            // Số % ngay sau lượng thuộc lượng đó ("Vitamin A 3,500 IU 70% Phosphorus 50 mg").
+            final end = _percentAfterRe.matchAsPrefix(p, m.end)?.end ?? m.end;
+            final slice = p.substring(start, end).trim();
             if (slice.isNotEmpty) segments.add((slice, ri));
-            start = m.end;
+            start = end;
           }
           final tail = p.substring(start).trim();
           if (tail.isNotEmpty && RegExp(r'[a-zA-ZÀ-ỹ]{2,}').hasMatch(tail)) {
@@ -790,6 +803,7 @@ class SupplementLabelParser {
           _guessedUnits.contains(m.group(2)!.toLowerCase());
 
       final unit = _ocrUnit(m.group(2)!);
+      final labelPercents = _percentsAfter(line, m.end);
 
       // Đoạn trong ngoặc ghi lại cùng chất trên cùng dòng nhãn, vd.
       // "Calcium 500 mg (as calcium carbonate 1250 mg)": số trong ngoặc là khối lượng nguồn,
@@ -886,6 +900,7 @@ class SupplementLabelParser {
           folicAcidUg: matchedNid == 'folate' && unit == LabelUnit.ugDfe
               ? _folicAcidInParens(rawLines[rawIndex], rawIndex + 1 < rawLines.length ? rawLines[rawIndex + 1] : null)
               : null,
+          labelPercents: labelPercents,
         ),
       );
       lastAddedRaw = rawIndex;
@@ -903,6 +918,11 @@ class SupplementLabelParser {
       ingredients.insert(pos, ParsedIngredientLine(rawLine: lines[i], nutrientId: nid));
       order.insert(pos, i);
     }
+
+    // Cùng một hàng đọc hai lần (nhãn in hai lần, hay bước dựng bảng lấy lại): giữ một dòng, không thì màn Xác nhận
+    // coi là hai dòng trùng chất. Chỉ bỏ khi chữ của hàng, chất, dạng, lượng, đơn vị đều trùng.
+    final seen = <(String, String?, String, double?, LabelUnit?)>{};
+    ingredients.retainWhere((l) => seen.add((l.rawLine, l.nutrientId, l.form, l.amount, l.unit)));
 
     return ParsedLabelPackage(
       ingredients: _firstFiberOnly(ingredients),
@@ -956,6 +976,38 @@ class SupplementLabelParser {
   }
 
   static final _percentOnlyRe = RegExp(r'^[^\d(]*\d+(?:[.,]\d+)?\s*%\s*$');
+
+  /// Số % đứng ngay sau lượng (cách bằng khoảng trắng, dấu phẩy hay dấu sao chú thích); "<1%" không tính.
+  static final _percentAfterRe = RegExp(
+    r'[\s,;:*†‡.…]*(?:\([^()]{0,40}\)[\s,;:*†‡.…]*)?(\d{1,3}(?:,\d{3})+|\d+(?:[.,]\d+)?)\s*%',
+  );
+
+  /// Số nguyên đứng riêng ngay sau lượng, không có dấu %: OCR mất dấu % ("Iron 14 mg 70") hay đọc nó thành chữ số.
+  static final _bareNumberAfterRe = RegExp(r'[\s,;:*†‡.…]*(\d{2,5})(?![\d.,%a-zA-ZÀ-ỹ])');
+
+  /// Số % sau lượng (xem [ParsedIngredientLine.labelPercents]). Số đứng riêng từ hai chữ số: chính số đó, hoặc bỏ chữ
+  /// số cuối (dấu % đọc thành chữ số); chữ số cuối là 9 thì cách sau đứng trước. Một chữ số thì có thể là chú thích.
+  static List<double> _percentsAfter(String line, int amountEnd) {
+    final pm = _percentAfterRe.matchAsPrefix(line, amountEnd);
+    if (pm != null) {
+      final raw = pm.group(1)!;
+      final v = _parseNumber(raw);
+      if (v == null || v <= 0) return const [];
+      // "45%" đọc thành "459%": chữ số 9 cuối có thể là dấu % đọc nhầm.
+      final cut = RegExp(r'^\d{2,}9$').hasMatch(raw) ? double.parse(raw.substring(0, raw.length - 1)) : null;
+      return [v, if (cut != null && cut > 0) cut];
+    }
+    final bm = _bareNumberAfterRe.matchAsPrefix(line, amountEnd);
+    if (bm == null) return const [];
+    final digits = bm.group(1)!;
+    final whole = double.parse(digits);
+    final cut = double.parse(digits.substring(0, digits.length - 1));
+    // "13%" đọc thành "1370": dấu % đọc thành "70".
+    final cut2 = digits.length >= 3 && digits.endsWith('70')
+        ? double.parse(digits.substring(0, digits.length - 2))
+        : null;
+    return [if (digits.endsWith('9')) cut, ?cut2, whole, if (!digits.endsWith('9')) cut].where((v) => v > 0).toList();
+  }
 
   static const _guessedUnits = {'mc', 'mcn', 'ncg'};
 

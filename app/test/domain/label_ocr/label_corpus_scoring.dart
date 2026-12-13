@@ -7,6 +7,7 @@ library;
 
 import 'package:health_engine/health_engine.dart';
 import 'package:wholewell/domain/label_ocr/ocr_page.dart';
+import 'package:wholewell/domain/label_percent_check.dart';
 import 'package:wholewell/domain/supplement_ingredient_helper.dart';
 import 'package:wholewell/domain/supplement_label_parser.dart';
 
@@ -163,6 +164,9 @@ class LabelScore {
   int extra = 0;
   int labelsAllOk = 0;
 
+  /// Dòng đúng mà màn Xác nhận vẫn đánh dấu cần kiểm (làm phiền người dùng vô ích).
+  int okFlagged = 0;
+
   void add(LabelScore o) {
     labels += o.labels;
     rows += o.rows;
@@ -172,6 +176,7 @@ class LabelScore {
     missing += o.missing;
     extra += o.extra;
     labelsAllOk += o.labelsAllOk;
+    okFlagged += o.okFlagged;
   }
 
   String pct(int n) => rows == 0 ? '-' : '${(100 * n / rows).toStringAsFixed(1)}%';
@@ -180,7 +185,7 @@ class LabelScore {
   String toString() =>
       'nhãn $labels, dòng $rows: đúng $ok (${pct(ok)}), sai lọt $wrong (${pct(wrong)}), '
       'cần kiểm $flagged (${pct(flagged)}), sót $missing (${pct(missing)}), thừa $extra, '
-      'nhãn đúng hết $labelsAllOk/$labels';
+      'nhãn đúng hết $labelsAllOk/$labels, dòng đúng mà bị đánh dấu $okFlagged';
 }
 
 /// Id chất của bộ đọc so với id của đáp án: axit folic ghi µg (không DFE) là dòng folate của DSLD.
@@ -205,16 +210,34 @@ bool _needsReview(ReferencePack pack, String? id, String form, double? amount, L
       isCompound: compound,
     );
 
-GotLine gotOf(ParsedIngredientLine p, ReferencePack pack) => (
-  id: p.nutrientId,
-  form: p.form,
-  amount: p.amount,
-  unit: p.unit,
-  flagged:
-      p.ambiguousAmount ||
-      p.rowUncertain ||
-      _needsReview(pack, p.nutrientId, p.form, p.amount, p.unit, p.compoundKind == CompoundKind.compound),
-);
+GotLine gotOf(ParsedIngredientLine p, ReferencePack pack) {
+  // Cùng thứ tự kiểm với màn Xác nhận (ConfirmIngredientsViewModel.reviewReason).
+  final agrees = LabelPercentCheck.agrees(
+    pack,
+    nutrientId: p.nutrientId,
+    amount: p.amount,
+    unit: p.unit,
+    percents: p.labelPercents,
+  );
+  final mismatch = LabelPercentCheck.check(
+    pack,
+    nutrientId: p.nutrientId,
+    amount: p.amount,
+    unit: p.unit,
+    percents: p.labelPercents,
+  );
+  return (
+    id: p.nutrientId,
+    form: p.form,
+    amount: p.amount,
+    unit: p.unit,
+    flagged:
+        (p.ambiguousAmount && !agrees) ||
+        (p.rowUncertain && !agrees) ||
+        mismatch != null ||
+        _needsReview(pack, p.nutrientId, p.form, p.amount, p.unit, p.compoundKind == CompoundKind.compound),
+  );
+}
 
 /// Dòng của đường đọc cũ ghi trong tệp OCR của công cụ đọc ảnh (`currentParsed`).
 GotLine gotOfProbe(Map<String, Object?> j, ReferencePack pack) {
@@ -264,6 +287,7 @@ LabelScore scoreLabel(List<TruthRow> want, List<GotLine> parsed) {
         used[k] = true;
         matched[wi] = true;
         s.ok++;
+        if (got[k].flagged) s.okFlagged++;
         break;
       }
     }

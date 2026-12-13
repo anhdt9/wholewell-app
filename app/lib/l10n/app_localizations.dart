@@ -5773,6 +5773,18 @@ abstract class AppLocalizations {
   /// **'Hàng này trên nhãn có nhiều chất, app chưa chắc số nào của chất nào. Bấm Sửa và nhập theo nhãn.'**
   String get reviewRowUnclear;
 
+  /// Dòng cần kiểm: lượng đọc được lệch hẳn lượng mà % in trên nhãn ngụ ý (thiết kế label-reading-accuracy).
+  ///
+  /// In vi, this message translates to:
+  /// **'Số này chưa khớp với % in trên nhãn ({percent}%): theo đó khoảng {amount} {unit}. Bấm Sửa để so với nhãn.'**
+  String reviewPercentMismatch(String percent, String amount, String unit);
+
+  /// Sửa dòng: lượng lệch hẳn lượng mà % in trên nhãn ngụ ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số này chưa khớp với % in trên nhãn ({percent}%): theo đó khoảng {amount} {unit}. So với nhãn rồi bấm Xác nhận.'**
+  String editLinePercentMismatch(String percent, String amount, String unit);
+
   /// Sửa dòng: hàng trên nhãn có nhiều chất hay nhiều số.
   ///
   /// In vi, this message translates to:

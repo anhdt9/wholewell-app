@@ -5172,6 +5172,36 @@
   "@reviewRowUnclear": {
     "description": "Dòng cần kiểm: hàng trên nhãn có nhiều chất hay nhiều số (thiết kế label-reading-accuracy)."
   },
+  "reviewPercentMismatch": "Số này chưa khớp với % in trên nhãn ({percent}%): theo đó khoảng {amount} {unit}. Bấm Sửa để so với nhãn.",
+  "@reviewPercentMismatch": {
+    "description": "Dòng cần kiểm: lượng đọc được lệch hẳn lượng mà % in trên nhãn ngụ ý (thiết kế label-reading-accuracy).",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "editLinePercentMismatch": "Số này chưa khớp với % in trên nhãn ({percent}%): theo đó khoảng {amount} {unit}. So với nhãn rồi bấm Xác nhận.",
+  "@editLinePercentMismatch": {
+    "description": "Sửa dòng: lượng lệch hẳn lượng mà % in trên nhãn ngụ ý.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "editLineRowUnclear": "Hàng này trên nhãn có nhiều chất, app chưa chắc số nào của chất nào. So với nhãn rồi bấm Xác nhận.",
   "@editLineRowUnclear": {
     "description": "Sửa dòng: hàng trên nhãn có nhiều chất hay nhiều số."

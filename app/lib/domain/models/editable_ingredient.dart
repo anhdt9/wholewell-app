@@ -38,6 +38,10 @@ class EditableIngredient {
   /// này khi người dùng đổi chất, đơn vị hay lượng.
   double? folicAcidUg;
 
+  /// Số % in cạnh lượng trên nhãn (các cách đọc, xem `ParsedIngredientLine.labelPercents`), để bắt số đọc sai (đặc tả label-reading-accuracy, mục 4). Bảng sửa dòng không giữ
+  /// số này: người dùng đã so với nhãn thì không kiểm nữa.
+  List<double> labelPercents;
+
   EditableIngredient({
     this.nutrientId,
     this.freeName,
@@ -52,6 +56,7 @@ class EditableIngredient {
     this.groupsDiffer = false,
     this.duplicateReviewed = false,
     this.folicAcidUg,
+    this.labelPercents = const [],
   });
 
   factory EditableIngredient.fromParsed(ParsedIngredientLine p) {
@@ -67,6 +72,7 @@ class EditableIngredient {
       ambiguousAmount: p.ambiguousAmount,
       rowUncertain: p.rowUncertain,
       folicAcidUg: p.folicAcidUg,
+      labelPercents: p.labelPercents,
     );
   }
 
