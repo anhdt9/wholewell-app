@@ -167,7 +167,7 @@ String _scoreId(String id) => id == 'folicAcid' ? 'folate' : id;
 
 final _trackedIds = {...dsldGroupToId.values, 'folicAcid'};
 
-/// Một dòng app ra, để chấm. [flagged]: màn Xác nhận sẽ đánh dấu cần kiểm (thiếu lượng hay đơn vị, đơn vị không phù hợp
+/// Một dòng app ra, để chấm. `flagged`: màn Xác nhận sẽ đánh dấu cần kiểm (thiếu lượng hay đơn vị, đơn vị không phù hợp
 /// với chất, số mơ hồ).
 typedef GotLine = ({String? id, String form, double? amount, LabelUnit? unit, bool flagged});
 
