@@ -188,6 +188,9 @@ class LabelScore {
   /// Dòng đúng mà màn Xác nhận vẫn đánh dấu cần kiểm (làm phiền người dùng vô ích).
   int okFlagged = 0;
 
+  /// Dòng sai lọt: (đáp án, chỉ số dòng app ra trong danh sách đưa vào [scoreLabel]), để in ra xem.
+  final List<(TruthRow, int)> wrongLines = [];
+
   void add(LabelScore o) {
     labels += o.labels;
     rows += o.rows;
@@ -300,10 +303,15 @@ LabelScore scoreLabel(List<TruthRow> want, List<GotLine> parsed) {
   for (final p in parsed) {
     dup[(p.id, p.form)] = (dup[(p.id, p.form)] ?? 0) + 1;
   }
+  final gotIndex = [
+    for (final (i, p) in parsed.indexed)
+      if (_trackedIds.contains(p.id)) i,
+  ];
   final got = [
-    for (final p in parsed)
-      if (_trackedIds.contains(p.id))
-        (dup[(p.id, p.form)]! > 1) ? (id: p.id, form: p.form, amount: p.amount, unit: p.unit, flagged: true) : p,
+    for (final i in gotIndex)
+      (dup[(parsed[i].id, parsed[i].form)]! > 1)
+          ? (id: parsed[i].id, form: parsed[i].form, amount: parsed[i].amount, unit: parsed[i].unit, flagged: true)
+          : parsed[i],
   ];
   final used = List<bool>.filled(got.length, false);
   final s = LabelScore()
@@ -337,6 +345,7 @@ LabelScore scoreLabel(List<TruthRow> want, List<GotLine> parsed) {
         s.flagged++;
       } else {
         s.wrong++;
+        s.wrongLines.add((w, gotIndex[k]));
       }
     }
   }
