@@ -10,7 +10,7 @@ import 'package:sqlite3/sqlite3.dart' show Database;
 import 'models.dart' show defaultScheduleSetName;
 
 /// Phiên bản lược đồ bản app này biết.
-const currentSchemaVersion = 11;
+const currentSchemaVersion = 12;
 
 /// Các bước di chuyển lược đồ mặc định (từ phiên bản n lên n + 1).
 final Map<int, void Function(Database db)> defaultDbMigrations = {
@@ -64,7 +64,20 @@ final Map<int, void Function(Database db)> defaultDbMigrations = {
       db.execute(sql);
     }
   },
+  11: (db) {
+    for (final sql in labelFormColumns) {
+      db.execute(sql);
+    }
+  },
 };
+
+/// Dạng trên nhãn (v12; đặc tả label-reading-accuracy, mục 3): chữ trên nhãn sau "as" hay trong ngoặc, vd. "thiamine
+/// HCl", giữ nguyên như in để người dùng so với lọ. Chỉ để xem, không đổi cách tính (cách tính vẫn theo `form`). Lần
+/// uống lưu dạng của lần đó; dòng cũ để `NULL`.
+const labelFormColumns = <String>[
+  'ALTER TABLE ingredients ADD COLUMN label_form TEXT',
+  'ALTER TABLE intake_lines ADD COLUMN label_form TEXT',
+];
 
 /// Món nhà nấu (v11; đặc tả home-recipes), chỉ thêm bảng. Lần ghi món dùng `food_entries.food_ref = 'home:<id>'` và lưu
 /// sẵn dòng chất như mọi món. Bỏ lưu là ẩn (`archived`), không xóa dòng. Nguyên liệu xóa theo món.
@@ -235,6 +248,7 @@ CREATE TABLE settings (
   ...customActivitiesSchema,
   ...boxesFinishedAtSchema,
   ...homeRecipesSchema,
+  ...labelFormColumns,
 ];
 
 /// Các câu tạo lược đồ v1, chạy trong một giao dịch.

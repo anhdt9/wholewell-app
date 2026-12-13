@@ -38,6 +38,10 @@ class ParsedIngredientLine {
   /// đầu số không có số 0 (".25" là 25). Chỉ dùng khi lượng lệch số % trên nhãn (đặc tả label-reading-accuracy, mục 4).
   final List<double> altAmounts;
 
+  /// Dạng trên nhãn, đúng chữ in trên nhãn: phần trong "(as …)", "(from …)", sau "as", hay tên hợp chất ("Calcium
+  /// Carbonate"). Chỉ để xem (đặc tả label-reading-accuracy, mục 3); cách tính theo [form].
+  final String? labelForm;
+
   const ParsedIngredientLine({
     required this.rawLine,
     this.nutrientId,
@@ -51,6 +55,7 @@ class ParsedIngredientLine {
     this.folicAcidUg,
     this.labelPercents = const [],
     this.altAmounts = const [],
+    this.labelForm,
   });
 
   ParsedIngredientLine copyWith({
@@ -58,6 +63,7 @@ class ParsedIngredientLine {
     CompoundKind? compoundKind,
     bool? ambiguousAmount,
     double? folicAcidUg,
+    String? labelForm,
   }) => ParsedIngredientLine(
     rawLine: rawLine,
     nutrientId: nutrientId,
@@ -70,6 +76,8 @@ class ParsedIngredientLine {
     rowUncertain: rowUncertain,
     folicAcidUg: folicAcidUg ?? this.folicAcidUg,
     labelPercents: labelPercents,
+    altAmounts: altAmounts,
+    labelForm: labelForm ?? this.labelForm,
   );
 }
 
@@ -90,6 +98,9 @@ class ParsedLabelPackage {
     this.rawLines = const [],
   });
 }
+
+/// Độ dài tối đa của chữ dạng trên nhãn (đọc được hoặc người dùng gõ).
+const labelFormMaxLength = 120;
 
 /// Phân tích các dòng text OCR thành danh sách dòng thành phần và gợi ý thông tin sản phẩm.
 class SupplementLabelParser {
@@ -804,6 +815,18 @@ class SupplementLabelParser {
           contextBuffer.clear();
           continue;
         }
+        // Hàng ngay dưới chỉ có phần dạng của dòng vừa đọc: "Vitamin C 500 mg" rồi "(as ascorbic acid)".
+        if ((line.startsWith('(') || RegExp(r'^as\b', caseSensitive: false).hasMatch(line)) &&
+            ingredients.isNotEmpty &&
+            indexed[i].$2 == lastAddedRaw + 1 &&
+            ingredients.last.labelForm == null &&
+            (lineNutrient == null || lineNutrient == ingredients.last.nutrientId)) {
+          final lf = _labelFormOf(line);
+          if (lf != null) {
+            ingredients[ingredients.length - 1] = ingredients.last.copyWith(labelForm: lf);
+            continue;
+          }
+        }
         if (lineNutrient != null) {
           final bare = _bareNutrientRow(line);
           final ri = indexed[i].$2;
@@ -871,7 +894,12 @@ class SupplementLabelParser {
           lineNutrient != null &&
           ingredients.isNotEmpty &&
           (ingredients.last.nutrientId == lineNutrient || restatesFolate)) {
-        final prev = ingredients.last;
+        var prev = ingredients.last;
+        // "Calcium 500 mg" rồi hàng "(as calcium carbonate 1250 mg)": dạng trên nhãn của dòng trước.
+        if (prev.labelForm == null) {
+          final lf = _labelFormOf(line.substring(0, m.start));
+          if (lf != null) ingredients[ingredients.length - 1] = prev = prev.copyWith(labelForm: lf);
+        }
         if ((lineNutrient == 'calcium' || lineNutrient == 'iron') &&
             prev.compoundKind == CompoundKind.elemental &&
             prev.form == NutrientForm.unknown) {
@@ -950,6 +978,10 @@ class SupplementLabelParser {
               : null,
           labelPercents: labelPercents,
           altAmounts: _altReadings(m.group(1)!),
+          // Phần tên: chữ mượn từ hàng trên (nếu có) và chữ trước lượng.
+          labelForm:
+              _labelFormOf(combinedLine.substring(0, combinedLine.length - line.length + m.start)) ??
+              _labelFormAfter(line.substring(m.end)),
         ),
       );
       lastAddedRaw = rawIndex;
@@ -964,7 +996,10 @@ class SupplementLabelParser {
       withAmount.add(same(nid));
       final at = order.indexWhere((o) => o > i);
       final pos = at < 0 ? ingredients.length : at;
-      ingredients.insert(pos, ParsedIngredientLine(rawLine: lines[i], nutrientId: nid));
+      ingredients.insert(
+        pos,
+        ParsedIngredientLine(rawLine: lines[i], nutrientId: nid, labelForm: _labelFormOf(lines[i])),
+      );
       order.insert(pos, i);
     }
 
@@ -1089,6 +1124,85 @@ class SupplementLabelParser {
   }
 
   static const _guessedUnits = {'mc', 'mcn', 'ncg'};
+
+  static final _formLeadRe = RegExp(r'^(?:as|from|provided\s+as|providing)\b[\s:]*', caseSensitive: false);
+
+  /// Chữ trong ngoặc chỉ là tên khác của vitamin ("Vitamin B-1", "B6", "D3"), không phải dạng.
+  static final _vitaminAliasRe = RegExp(
+    r'^(?:(?:vitamin|vit\.?)?\s*[a-k](?:[\s\-]?\d{1,2})?|cobalamin)$',
+    caseSensitive: false,
+  );
+
+  /// Dạng trên nhãn từ phần tên của hàng (trước lượng), xem [ParsedIngredientLine.labelForm]. Ngoặc có "as"/"from"
+  /// đứng trước các ngoặc khác; ngoặc chỉ có tên khác của vitamin, số kèm đơn vị hay % không phải dạng.
+  static String? _labelFormOf(String head) {
+    final h = head.replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (h.isEmpty) return null;
+    final groups = [for (final g in _parenGroupRe.allMatches(h)) g.group(1)!.trim()];
+    final usable = groups.where(_usableForm).toList();
+    var pick = usable.where(_formLeadRe.hasMatch).firstOrNull ?? usable.firstOrNull;
+    final outside = h.replaceAll(_parenGroupRe, ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+    if (pick == null) {
+      final asm = RegExp(r'\bas\s+(.+)$', caseSensitive: false).firstMatch(outside);
+      if (asm != null) pick = asm.group(1);
+    }
+    // Tên hợp chất trần: "Calcium Carbonate", "Magnesium Bisglycinate Chelate".
+    if (pick == null && outside.contains(' ') && _formWordRe.hasMatch(outside.toLowerCase())) pick = outside;
+    return _cleanForm(pick);
+  }
+
+  /// Chữ của tên hợp chất, muối, este hay dạng hóa học thường gặp trên nhãn.
+  static final _formWordRe = RegExp(
+    'carbonat|citrat|sulfat|sulphat|oxide|chelat|glycinat|picolinat|gluconat|fumarat|malate|aspartat|orotat|'
+    'ascorbat|chloride|iodide|selenite|selenate|phosphat|acetate|palmitate|succinate|mononitrate|hcl|threonat|'
+    'lactate|bitartrate|molybdate|nicotinat|cobalamin|calciferol|tocopher|pyridox|folate|mthf',
+  );
+
+  /// Dạng ghi sau lượng: "Vitamin D 25 mcg (as cholecalciferol)", "Magnesium 100 mg as magnesium glycinate". Chỉ nhận
+  /// phần có "as"/"from".
+  static String? _labelFormAfter(String tail) {
+    final asm = RegExp(r'^[\s,]*as\s+([^()%]+)', caseSensitive: false).firstMatch(tail);
+    if (asm != null) return _cleanForm(asm.group(1));
+    for (final g in _parenGroupRe.allMatches(tail)) {
+      // Có tên chất khác trước ngoặc ("125% Selenium (as sodium selenate)": hai cột ghép) thì ngoặc không thuộc dòng này.
+      if (RegExp('[a-zA-ZÀ-ỹ]{4,}').hasMatch(tail.substring(0, g.start).replaceAll(_parenGroupRe, ' '))) return null;
+      final c = g.group(1)!.trim();
+      if (_formLeadRe.hasMatch(c) && _usableForm(c)) return _cleanForm(c);
+    }
+    return null;
+  }
+
+  /// "(43% as beta-carotene)": bỏ phần trăm đứng đầu, giữ dạng.
+  static final _leadPercentFormRe = RegExp(r'^\d+(?:[.,]\d+)?\s*%\s*');
+
+  /// "(as 800 IU of retinyl palmitate)", "(K-1 as phylloquinone)": bỏ phần trước tên dạng.
+  static final _amountOfFormRe = RegExp(
+    r'^(?:(?:as|from)\s+)?\d[\d.,]*\s*[a-zA-Zµμ]{1,4}\.?\s+of\s+',
+    caseSensitive: false,
+  );
+  static final _midAsRe = RegExp(r'^[^()]{1,12}?\s+as\s+', caseSensitive: false);
+
+  static String _formCore(String c) => c
+      .trim()
+      .replaceFirst(_leadPercentFormRe, '')
+      .replaceFirst(_amountOfFormRe, '')
+      .replaceFirst(_midAsRe, '')
+      .replaceFirst(_formLeadRe, '')
+      .trim();
+
+  static bool _usableForm(String c) {
+    final t = _formCore(c);
+    if (t.length < 3 || t.contains('%') || _vitaminAliasRe.hasMatch(t)) return false;
+    return !_amountUnitRe.hasMatch(t);
+  }
+
+  static String? _cleanForm(String? raw) {
+    if (raw == null) return null;
+    var t = _formCore(raw);
+    t = t.replaceAll(RegExp(r'^[\s(\[,;:.*†‡-]+|[\s)\],;:.*†‡-]+$'), '').trim();
+    if (t.length < 3 || !RegExp('[a-zA-ZÀ-ỹ]{3}').hasMatch(t)) return null;
+    return t.length > labelFormMaxLength ? t.substring(0, labelFormMaxLength) : t;
+  }
 
   /// Xem [ParsedIngredientLine.altAmounts]: số nguyên 2–4 chữ số thì thêm dấu thập phân ở từng chỗ (trừ số tận cùng
   /// bằng 0); ".25" thì bỏ dấu.

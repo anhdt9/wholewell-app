@@ -23,6 +23,9 @@ class IntakeLine {
   /// Lượng tính giới hạn khi khác [amounts] (vd. vitamin E tự nhiên ghi theo IU).
   final Map<String, double>? ulAmounts;
 
+  /// Dạng trên nhãn của lần uống (chữ in trên nhãn), chỉ để hiện; engine không dùng.
+  final String? labelForm;
+
   const IntakeLine({
     this.nutrientId,
     this.freeName,
@@ -33,6 +36,7 @@ class IntakeLine {
     this.labelUnit,
     required this.amounts,
     this.ulAmounts,
+    this.labelForm,
   });
 
   IntakeLine scaled(double f) => IntakeLine(
@@ -45,6 +49,7 @@ class IntakeLine {
     labelUnit: labelUnit,
     amounts: {for (final e in amounts.entries) e.key: e.value * f},
     ulAmounts: ulAmounts == null ? null : {for (final e in ulAmounts!.entries) e.key: e.value * f},
+    labelForm: labelForm,
   );
 }
 

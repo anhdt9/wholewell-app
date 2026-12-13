@@ -324,6 +324,9 @@ class IngredientDraft {
   /// Dòng folate µg DFE: lượng axit folic (µg mỗi khẩu phần) nhãn ghi kèm; null khi nhãn không ghi.
   final double? folicAcidUg;
 
+  /// Dạng trên nhãn, đúng chữ in trên nhãn (vd. "thiamine HCl"); chỉ để xem, cách tính theo [form].
+  final String? labelForm;
+
   const IngredientDraft({
     this.nutrientId,
     this.freeName,
@@ -336,6 +339,7 @@ class IngredientDraft {
     this.origin = IngredientOrigin.manual,
     this.confirmed = false,
     this.folicAcidUg,
+    this.labelForm,
   });
 }
 
@@ -356,6 +360,9 @@ class ProductIngredient {
   /// Dòng folate µg DFE: lượng axit folic (µg mỗi khẩu phần) nhãn ghi kèm; null khi nhãn không ghi.
   final double? folicAcidUg;
 
+  /// Dạng trên nhãn (xem [IngredientDraft.labelForm]); null với sản phẩm lưu trước v12.
+  final String? labelForm;
+
   const ProductIngredient({
     required this.id,
     required this.productId,
@@ -370,6 +377,7 @@ class ProductIngredient {
     required this.origin,
     required this.confirmed,
     this.folicAcidUg,
+    this.labelForm,
   });
 }
 

@@ -544,7 +544,8 @@ class NutrientDetailViewModel extends ChangeNotifier {
             at: dose.at,
             name: dose.name,
             servings: dose.servings,
-            formName: known ? (_pack.compoundMeta[d.id]?[form]?.nameVi ?? form) : null,
+            // Dạng trên nhãn của lần uống (chữ in trên nhãn) thế chỗ tên dạng của app (thiết kế label-reading-accuracy).
+            formName: l.labelForm ?? (known ? (_pack.compoundMeta[d.id]?[form]?.nameVi ?? form) : null),
             formUncertain: !known && l.uncertain,
             labelAmount: l.labelUnit == null ? null : l.labelAmount,
             labelUnit: l.labelAmount == null ? null : l.labelUnit,

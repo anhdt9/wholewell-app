@@ -249,6 +249,7 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
         origin: l.origin,
         confirmed: l.confirmed,
         folicAcidUg: l.folicAcidUg,
+        labelForm: l.labelForm,
       ),
   ];
 

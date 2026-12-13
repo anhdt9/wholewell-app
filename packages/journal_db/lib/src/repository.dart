@@ -1409,6 +1409,7 @@ class InMemoryJournalRepository implements JournalRepository {
           origin: item.origin,
           confirmed: item.confirmed,
           folicAcidUg: item.folicAcidUg,
+          labelForm: item.labelForm,
         ),
       );
     }

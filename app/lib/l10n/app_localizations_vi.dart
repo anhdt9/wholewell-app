@@ -1702,6 +1702,25 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String ingredientAmountWithLabelForm(String detail, String form) {
+    return '$detail · $form';
+  }
+
+  @override
+  String ingredientCautious(String detail) {
+    return '$detail · tính thận trọng';
+  }
+
+  @override
+  String get labelFormFieldLabel => 'Dạng trên nhãn (không bắt buộc)';
+
+  @override
+  String get labelFormFieldHelper => 'Chữ trên nhãn sau \"as\" hoặc trong ngoặc. Chỉ để xem, không đổi cách tính.';
+
+  @override
+  String get labelFormClear => 'Xóa dạng trên nhãn';
+
+  @override
   String ingredientWithForm(String form, String detail) {
     return '$form · $detail';
   }
@@ -1748,7 +1767,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get unitFieldLabel => 'Đơn vị';
 
   @override
-  String get formOnLabel => 'Dạng trên nhãn';
+  String get formOnLabel => 'Số trên nhãn tính theo';
 
   @override
   String get elementalOption => 'Nguyên tố (elemental)';
@@ -1757,7 +1776,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get unknownFormCautious => 'Chưa rõ dạng (tính thận trọng)';
 
   @override
-  String get vitEFormLabel => 'Dạng vitamin E';
+  String get vitEFormLabel => 'Vitamin E tính theo';
 
   @override
   String get vitENatural => 'Tự nhiên (d-alpha)';
@@ -1766,7 +1785,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get vitESynthetic => 'Tổng hợp (dl-alpha)';
 
   @override
-  String get vitAFormLabel => 'Dạng vitamin A';
+  String get vitAFormLabel => 'Vitamin A tính theo';
 
   @override
   String get vitARetinol => 'Retinol / Retinyl (tính giới hạn)';

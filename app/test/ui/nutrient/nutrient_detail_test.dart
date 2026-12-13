@@ -153,6 +153,59 @@ void main() {
     expect(vm.sevenDays.last.day, _day);
   });
 
+  test('dạng trên nhãn của lần uống thế chỗ tên dạng của app; lần uống không có thì như cũ', () {
+    final dose = DoseEntry(
+      id: 1,
+      at: DateTime(2026, 11, 30, 8),
+      day: '2026-11-30',
+      productId: 1,
+      name: 'Magie',
+      kind: DoseKind.oneOff,
+      servings: 1,
+      packVersion: testPack.version,
+      lines: const [
+        IntakeLine(
+          nutrientId: 'magnesium',
+          source: IntakeSource.supplement,
+          form: 'magnesium_citrate',
+          amounts: {'magnesium': 300},
+          labelForm: 'magnesium citrate',
+        ),
+        IntakeLine(
+          nutrientId: 'magnesium',
+          source: IntakeSource.supplement,
+          uncertain: true,
+          amounts: {'magnesium': 100},
+          labelForm: 'magnesium bisglycinate chelate',
+        ),
+      ],
+      deductions: const [],
+    );
+    final items = intakeItemsFor(const [], [dose]);
+    final journal = FakeJournalDayRepository()
+      ..setDay(
+        _day,
+        DayJournalData(
+          foods: const [],
+          doses: [dose],
+          workouts: const [],
+          last7: [items],
+          window7Days: [
+            for (var i = 6; i >= 0; i--)
+              (day: _day.subtract(Duration(days: i)), items: i == 0 ? items : const <IntakeItem>[]),
+          ],
+          workouts7: const [],
+        ),
+      );
+    final c = _vm(journal, FakeSettingsRepository(const SettingsData(profile: _profile))).contributions;
+    expect(
+      [for (final x in c) (x as DoseContribution).formName],
+      ['magnesium citrate', 'magnesium bisglycinate chelate'],
+    );
+    // Dạng trên nhãn chỉ để xem: dòng chưa rõ dạng vẫn tính giới hạn theo cách thận trọng.
+    expect((c[1] as DoseContribution).formUncertain, isTrue);
+  });
+
   test('chưa có hồ sơ hoặc chất lạ thì không có báo cáo; đổi nhật ký thì tính lại', () {
     final journal = FakeJournalDayRepository();
     final settings = FakeSettingsRepository();

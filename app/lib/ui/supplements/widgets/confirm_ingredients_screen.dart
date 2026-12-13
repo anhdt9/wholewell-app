@@ -2,6 +2,7 @@
 /// lưu. Sửa hay thêm dòng mở hộp thoại toàn màn hình; "Tiếp tục" ghim đáy, bật khi đã xác nhận hết.
 library;
 
+import 'package:health_engine/health_engine.dart' show NutrientForm;
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -193,15 +194,33 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
         subtitle = l10n.ingredientUnitUnknown(fmt(amount));
       } else {
         subtitle = '${fmt(amount)} ${unitLabel(unit.name)}';
+        // Dạng trên nhãn (chữ in trên nhãn) thế chỗ tên hợp chất tiếng Việt, không ghi hai lần (thiết kế
+        // label-reading-accuracy).
+        final labelForm = l.labelForm;
         if (l.isCompound && l.nutrientId != null) {
           final meta = pack.compoundMeta[l.nutrientId!]?[l.form];
           if (meta != null && def != null) {
             final ratio = pack.compounds[l.nutrientId!]?[l.form];
+            final name = labelForm ?? meta.nameVi;
             subtitle = ratio != null
-                ? l10n.ingredientCompoundLine(meta.nameVi, fmt(amount), fmt(amount * ratio), unitLabel(def.unit))
-                : l10n.ingredientWithForm(meta.nameVi, subtitle);
+                ? l10n.ingredientCompoundLine(name, fmt(amount), fmt(amount * ratio), unitLabel(def.unit))
+                : l10n.ingredientWithForm(name, subtitle);
+          } else if (labelForm != null) {
+            subtitle = l10n.ingredientCautious(l10n.ingredientAmountWithLabelForm(subtitle, labelForm));
           } else {
             subtitle = l10n.ingredientWithForm(l10n.ingredientUnknownForm, subtitle);
+          }
+        } else if (labelForm != null) {
+          subtitle = l10n.ingredientAmountWithLabelForm(subtitle, labelForm);
+          // Vitamin A, E, folate chưa rõ cách tính: tính giới hạn theo cách thận trọng nhất. Folate có lượng axit folic
+          // trên nhãn thì đã rõ phần tính giới hạn.
+          final cautious = switch (l.nutrientId) {
+            'vitA' || 'vitE' => l.form == NutrientForm.unknown,
+            'folate' => l.form == NutrientForm.unknown && _vm.folicAcidOf(l) == null,
+            _ => false,
+          };
+          if (cautious) {
+            subtitle = l10n.ingredientCautious(subtitle);
           }
         }
         final folic = _vm.folicAcidOf(l);

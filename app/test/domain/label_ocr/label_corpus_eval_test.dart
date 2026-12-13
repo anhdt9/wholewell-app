@@ -38,10 +38,15 @@ void main() {
     final idsFile = Platform.environment['LABEL_EVAL_IDS'];
     final onlyIds = idsFile == null ? null : File(idsFile).readAsLinesSync().map((l) => l.trim()).toSet();
     final dump = StringBuffer();
+    final formMiss = StringBuffer();
     for (final variant in ['flat', 'photo']) {
       final before = LabelScore();
       final after = LabelScore();
       var noText = 0;
+      // Dạng trên nhãn: dòng đáp án có dạng (DSLD) mà bộ đọc ra cùng chất; có dạng; dạng có chung một từ với DSLD.
+      var formRows = 0;
+      var formGot = 0;
+      var formMatch = 0;
       for (final dir in corpus.listSync().whereType<Directory>().toList()..sort((a, b) => a.path.compareTo(b.path))) {
         final id = dir.uri.pathSegments.where((s) => s.isNotEmpty).last;
         if (onlyIds != null && !onlyIds.contains(id)) continue;
@@ -71,6 +76,19 @@ void main() {
           },
         ).ingredients;
         final a = scoreLabel(want, [for (final p in parsed) gotOf(p, pack)]);
+        for (final w in want.where((w) => w.forms.isNotEmpty)) {
+          final p = parsed.where((p) => (p.nutrientId == 'folicAcid' ? 'folate' : p.nutrientId) == w.nutrientId);
+          if (p.isEmpty) continue;
+          formRows++;
+          final lf = p.first.labelForm?.toLowerCase();
+          final words = {for (final f in w.forms) ...RegExp('[a-z]{4,}').allMatches(f.toLowerCase()).map((m) => m[0]!)};
+          if (lf != null) formGot++;
+          if (lf != null && words.any(lf.contains)) {
+            formMatch++;
+          } else if (variant == 'flat') {
+            formMiss.writeln('$id ${w.nutrientId} dsld=${w.forms} ra=<${p.first.labelForm}> | ${p.first.rawLine}');
+          }
+        }
         after.add(a);
         if (dumpDir != null && (a.ok < a.rows || a.extra > 0)) {
           dump
@@ -96,8 +114,11 @@ void main() {
       // Kết quả đo in ra để ghi vào status; test không đặt ngưỡng (bộ thử thay đổi theo lần tải).
       // ignore: avoid_print, công cụ đo chạy tay, in kết quả ra màn hình.
       print('[$variant] bỏ $noText nhãn không có chữ\n[$variant] trước: $before\n[$variant] sau:   $after');
+      // ignore: avoid_print, công cụ đo chạy tay.
+      print('[$variant] dạng: dòng có dạng $formRows, ra dạng $formGot, khớp chữ DSLD $formMatch');
     }
     if (dumpDir != null) File('$dumpDir/label_eval_dump.txt').writeAsStringSync(dump.toString());
+    if (dumpDir != null) File('$dumpDir/label_form_miss.txt').writeAsStringSync(formMiss.toString());
   });
 }
 

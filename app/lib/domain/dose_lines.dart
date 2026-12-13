@@ -37,6 +37,7 @@ List<IntakeLine> doseLinesFromIngredients(ReferencePack pack, List<ProductIngred
             freeName: ing.freeName,
             source: IntakeSource.supplement,
             form: ing.form,
+            labelForm: ing.labelForm,
             labelAmount: ing.labelAmount == null ? null : ing.labelAmount! * servings,
             labelUnit: ing.labelUnit,
             amounts: const {},
@@ -73,6 +74,7 @@ List<IntakeLine> doseLinesFromIngredients(ReferencePack pack, List<ProductIngred
         labelUnit: ing.labelUnit,
         amounts: converted.amounts,
         ulAmounts: converted.ulAmounts,
+        labelForm: ing.labelForm,
       ),
     );
   }
