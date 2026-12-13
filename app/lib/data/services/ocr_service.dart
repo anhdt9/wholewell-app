@@ -2,7 +2,6 @@
 library;
 
 import 'dart:io';
-import 'dart:math' as math;
 
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
@@ -13,6 +12,9 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:platform_bridge/platform_bridge.dart';
 
+import '../../domain/label_ocr/label_table_builder.dart';
+import '../../domain/label_ocr/ocr_page.dart';
+
 class OcrImagePickResult {
   final List<String> paths;
   final bool permissionDenied;
@@ -20,9 +22,21 @@ class OcrImagePickResult {
 }
 
 class OcrLabelResult {
+  /// Các hàng chữ theo thứ tự đọc (đã dựng bảng), đưa vào bộ đọc nhãn.
   final List<String> lines;
+
+  /// Chữ kèm tọa độ của từng ảnh (đặc tả label-reading-accuracy, mục 1).
+  final List<OcrPage> pages;
+
+  /// Chỉ số trong [lines] của hàng mà bước dựng bảng không chắc lượng thuộc hàng nào.
+  final Set<int> uncertainLines;
   final String? errorMessage;
-  const OcrLabelResult({this.lines = const [], this.errorMessage});
+  const OcrLabelResult({
+    this.lines = const [],
+    this.pages = const [],
+    this.uncertainLines = const {},
+    this.errorMessage,
+  });
 }
 
 /// Chụp/chọn ảnh nhãn và nhận dạng chữ trên máy.
@@ -44,6 +58,28 @@ abstract interface class OcrService {
 
   Future<void> dispose();
 }
+
+/// Chữ ML Kit sang [OcrPage] (dòng, bốn góc, góc nghiêng, độ tin cậy, các từ).
+OcrPage pageFromRecognizedText(RecognizedText recognized) => OcrPage([
+  for (final block in recognized.blocks)
+    for (final line in block.lines)
+      if (line.text.trim().isNotEmpty)
+        line.cornerPoints.length == 4
+            ? OcrTextLine(
+                text: line.text,
+                corners: [for (final p in line.cornerPoints) OcrPoint(p.x.toDouble(), p.y.toDouble())],
+                angle: line.angle ?? 0,
+                confidence: line.confidence,
+                words: [for (final e in line.elements) OcrWord(e.text, _box(e.boundingBox))],
+              )
+            : OcrTextLine.box(
+                line.text,
+                _box(line.boundingBox),
+                words: [for (final e in line.elements) OcrWord(e.text, _box(e.boundingBox))],
+              ),
+]);
+
+OcrBox _box(Rect r) => OcrBox(r.left, r.top, r.right, r.bottom);
 
 /// Cạnh dài tối đa của ảnh chọn bằng `image_picker`: đủ cho ML Kit đọc chữ, đỡ RAM và thời gian nén.
 const double labelImageMaxSide = 2500;
@@ -161,42 +197,16 @@ class MlKitOcrService implements OcrService {
       final input = InputImage.fromFilePath(imagePath);
       final recognized = await rec.processImage(input);
 
-      // Nhóm các TextLine theo hàng ngang (Y) để ghép cột trái (tên chất) + cột phải (số lượng).
-      final allLines = <TextLine>[
-        for (final block in recognized.blocks)
-          for (final line in block.lines)
-            if (line.text.trim().isNotEmpty) line,
-      ];
-      if (allLines.isEmpty) return const OcrLabelResult(lines: []);
-
-      allLines.sort((a, b) => a.boundingBox.top.compareTo(b.boundingBox.top));
-      final rows = <List<TextLine>>[];
-      for (final line in allLines) {
-        final cy = line.boundingBox.center.dy;
-        final h = math.max(10.0, line.boundingBox.height);
-        List<TextLine>? targetRow;
-        for (final row in rows) {
-          final ref = row.first;
-          final refCy = ref.boundingBox.center.dy;
-          final refH = math.max(10.0, ref.boundingBox.height);
-          if ((cy - refCy).abs() <= math.min(h, refH) * 0.65) {
-            targetRow = row;
-            break;
-          }
-        }
-        if (targetRow != null) {
-          targetRow.add(line);
-        } else {
-          rows.add([line]);
-        }
-      }
-
-      final merged = <String>[];
-      for (final row in rows) {
-        row.sort((a, b) => a.boundingBox.left.compareTo(b.boundingBox.left));
-        merged.add(row.map((l) => l.text.trim()).join(' '));
-      }
-      return OcrLabelResult(lines: merged);
+      final page = pageFromRecognizedText(recognized);
+      final rows = LabelTableBuilder.build(page);
+      return OcrLabelResult(
+        lines: [for (final r in rows) r.text],
+        pages: [page],
+        uncertainLines: {
+          for (final (i, r) in rows.indexed)
+            if (r.uncertain) i,
+        },
+      );
     } on Object catch (e, st) {
       ErrorReporter.report(e, st, source: 'ocr_service');
       return const OcrLabelResult(errorMessage: 'Không đọc được chữ rõ trên ảnh. Hãy chụp lại hoặc nhập tay.');
@@ -206,19 +216,23 @@ class MlKitOcrService implements OcrService {
   @override
   Future<OcrLabelResult> recognizeLabelFromImages(List<String> imagePaths) async {
     final all = <String>[];
+    final pages = <OcrPage>[];
+    final uncertain = <int>{};
     String? err;
     for (final path in imagePaths) {
       final res = await recognizeLabelFromImage(path);
       if (res.errorMessage != null) {
         err = res.errorMessage;
       } else {
+        uncertain.addAll([for (final i in res.uncertainLines) all.length + i]);
         all.addAll(res.lines);
+        pages.addAll(res.pages);
       }
     }
     if (all.isEmpty && err != null) {
       return OcrLabelResult(errorMessage: err);
     }
-    return OcrLabelResult(lines: all);
+    return OcrLabelResult(lines: all, pages: pages, uncertainLines: uncertain);
   }
 
   @override
@@ -311,17 +325,21 @@ class FakeOcrService implements OcrService {
   @override
   Future<OcrLabelResult> recognizeLabelFromImages(List<String> imagePaths) async {
     final all = <String>[];
+    final pages = <OcrPage>[];
+    final uncertain = <int>{};
     String? err;
     for (final p in imagePaths) {
       final res = await recognizeLabelFromImage(p);
       if (res.errorMessage != null) {
         err = res.errorMessage;
       } else {
+        uncertain.addAll([for (final i in res.uncertainLines) all.length + i]);
         all.addAll(res.lines);
+        pages.addAll(res.pages);
       }
     }
     if (all.isEmpty && err != null) return OcrLabelResult(errorMessage: err);
-    return OcrLabelResult(lines: all);
+    return OcrLabelResult(lines: all, pages: pages, uncertainLines: uncertain);
   }
 
   /// Số lần mở cài đặt của app.

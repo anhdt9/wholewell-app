@@ -5168,6 +5168,14 @@
   "@reviewAmbiguousNumber": {
     "description": "Dòng cần kiểm: số kiểu 1.000 có hai cách đọc."
   },
+  "reviewRowUnclear": "Hàng này trên nhãn có nhiều chất, app chưa chắc số nào của chất nào. Bấm Sửa và nhập theo nhãn.",
+  "@reviewRowUnclear": {
+    "description": "Dòng cần kiểm: hàng trên nhãn có nhiều chất hay nhiều số (thiết kế label-reading-accuracy)."
+  },
+  "editLineRowUnclear": "Hàng này trên nhãn có nhiều chất, app chưa chắc số nào của chất nào. So với nhãn rồi bấm Xác nhận.",
+  "@editLineRowUnclear": {
+    "description": "Sửa dòng: hàng trên nhãn có nhiều chất hay nhiều số."
+  },
   "editLineAmbiguousNumber": "Dấu chấm hoặc phẩy trong số này có thể là hàng nghìn hoặc phần thập phân. So số với nhãn rồi bấm Xác nhận.",
   "@editLineAmbiguousNumber": {
     "description": "Sửa dòng: số kiểu 1.000 có hai cách đọc."

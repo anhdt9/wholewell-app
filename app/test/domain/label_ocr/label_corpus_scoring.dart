@@ -1,0 +1,291 @@
+/// Chấm kết quả bộ đọc nhãn so với đáp án NIH DSLD (đặc tả label-reading-accuracy, mục 6).
+///
+/// Một dòng đáp án (chất app theo dõi) là: đúng (đúng chất, lượng sai số 1%, đúng đơn vị); sai lọt (app ra chất đó
+/// nhưng lượng hay đơn vị sai, mà không đánh dấu cần kiểm); sót (app không ra chất đó). Dòng app ra mà đáp án không có
+/// chất đó là "thừa".
+library;
+
+import 'package:health_engine/health_engine.dart';
+import 'package:wholewell/domain/label_ocr/ocr_page.dart';
+import 'package:wholewell/domain/supplement_ingredient_helper.dart';
+import 'package:wholewell/domain/supplement_label_parser.dart';
+
+/// Nhóm chất của DSLD (ingredientGroup) -> id chất trong gói dữ liệu.
+const dsldGroupToId = {
+  'Vitamin A': 'vitA',
+  'Vitamin C': 'vitC',
+  'Vitamin D': 'vitD',
+  'Vitamin E': 'vitE',
+  'Vitamin K': 'vitK',
+  'Thiamin': 'thiamin',
+  'Riboflavin': 'riboflavin',
+  'Niacin': 'niacin',
+  'Vitamin B6': 'vitB6',
+  'Folate': 'folate',
+  'Vitamin B12': 'vitB12',
+  'Pantothenic Acid': 'pantothenic',
+  'Biotin': 'biotin',
+  'Choline': 'choline',
+  'Calcium': 'calcium',
+  'Chromium': 'chromium',
+  'Copper': 'copper',
+  'Fluoride': 'fluoride',
+  'Iodine': 'iodine',
+  'Iron': 'iron',
+  'Magnesium': 'magnesium',
+  'Manganese': 'manganese',
+  'Molybdenum': 'molybdenum',
+  'Phosphorus': 'phosphorus',
+  'Selenium': 'selenium',
+  'Zinc': 'zinc',
+  'Potassium': 'potassium',
+  'Sodium': 'sodium',
+  'Chloride': 'chloride',
+  'Boron': 'boron',
+  'Nickel': 'nickel',
+  'Vanadium': 'vanadium',
+};
+
+/// Đơn vị của DSLD -> đơn vị trên nhãn của app.
+const dsldUnitToApp = {
+  'mg': LabelUnit.mg,
+  'mcg': LabelUnit.ug,
+  'Gram(s)': LabelUnit.g,
+  'IU': LabelUnit.iu,
+  'mcg DFE': LabelUnit.ugDfe,
+  'mcg RAE': LabelUnit.ugRae,
+  'mg NE': LabelUnit.mgNe,
+  'mg alpha-tocopherol': LabelUnit.mg,
+  'mg ATE': LabelUnit.mg,
+};
+
+class TruthRow {
+  final String nutrientId;
+  final double amount;
+  final LabelUnit? unit;
+  final String name;
+  final List<String> forms;
+  const TruthRow(this.nutrientId, this.amount, this.unit, this.name, this.forms);
+
+  Map<String, Object?> toJson() => {'id': nutrientId, 'q': amount, 'u': unit?.name, 'n': name, 'f': forms};
+
+  factory TruthRow.fromJson(Map<String, Object?> j) => TruthRow(
+    j['id']! as String,
+    (j['q']! as num).toDouble(),
+    j['u'] == null ? null : LabelUnit.values.byName(j['u']! as String),
+    j['n']! as String,
+    (j['f'] as List? ?? const []).cast<String>(),
+  );
+}
+
+/// Dòng đáp án của các chất app theo dõi, từ `truth.json` (bản rút gọn bản ghi nhãn DSLD).
+List<TruthRow> truthRows(Map<String, Object?> truth) {
+  final out = <TruthRow>[];
+  // Dòng con cùng chất với dòng cha là phần tách của lượng dòng cha ("Magnesium 106 mg (as Magnesium Malate 57 mg;
+  // Magnesium Aspartate 29 mg)"): trên nhãn là một dòng.
+  void walk(List<Object?> rows, [String? parentId]) {
+    for (final r in rows.cast<Map<String, Object?>>()) {
+      // Nhóm có thể kèm chú thích: "Vitamin A (unspecified)".
+      final group = (r['ingredientGroup'] as String? ?? '').replaceFirst(RegExp(r'\s*\(.*\)$'), '');
+      final id = dsldGroupToId[group];
+      final q = r['quantity'] as num?;
+      if (id != null && q != null && q != 0 && id != parentId) {
+        out.add(
+          TruthRow(
+            id,
+            q.toDouble(),
+            dsldUnitToApp[r['unit']],
+            r['name'] as String? ?? '',
+            (r['forms'] as List? ?? const []).cast<String>(),
+          ),
+        );
+      }
+      walk(r['nested'] as List? ?? const [], id);
+    }
+  }
+
+  walk(truth['rows'] as List? ?? const []);
+  return _withoutRestatements(out);
+}
+
+/// Bỏ dòng đáp án DSLD tách riêng mà trên nhãn chỉ là một dòng, hay không phải chất app tính:
+/// - tocotrienol: DSLD xếp vào nhóm vitamin E, app (theo NASEM) chỉ tính alpha-tocopherol;
+/// - "Folate 680 mcg DFE (400 mcg folic acid)": DSLD ghi thêm dòng 400 mcg, app giữ trong dòng folate;
+/// - "Vitamin D 20 mcg (800 IU)": DSLD ghi cả hai, app ra một dòng.
+List<TruthRow> _withoutRestatements(List<TruthRow> rows) {
+  final hasDfe = rows.any((r) => r.nutrientId == 'folate' && r.unit == LabelUnit.ugDfe);
+  final vitDUg = {
+    for (final r in rows)
+      if (r.nutrientId == 'vitD' && r.unit == LabelUnit.ug) r.amount,
+  };
+  return [
+    for (final r in rows)
+      if (!(r.nutrientId == 'vitE' && r.name.toLowerCase().contains('tocotrienol')) &&
+          !(hasDfe && r.nutrientId == 'folate' && r.unit == LabelUnit.ug) &&
+          !(r.nutrientId == 'vitD' && r.unit == LabelUnit.iu && vitDUg.any((ug) => (ug * 40 - r.amount).abs() < 1)))
+        r,
+  ];
+}
+
+/// Chuyển JSON của công cụ đọc ảnh (probe: khối, dòng, góc, từ) sang [OcrPage].
+OcrPage pageFromProbe(Map<String, Object?> probe) => OcrPage([
+  for (final b in (probe['blocks']! as List).cast<Map<String, Object?>>())
+    for (final l in (b['lines']! as List).cast<Map<String, Object?>>())
+      OcrTextLine(
+        text: l['text']! as String,
+        corners: [
+          for (final c in (l['corners']! as List).cast<List<Object?>>())
+            OcrPoint((c[0]! as num).toDouble(), (c[1]! as num).toDouble()),
+        ],
+        angle: (l['angle'] as num?)?.toDouble() ?? 0,
+        confidence: (l['conf'] as num?)?.toDouble(),
+        words: [
+          for (final e in (l['elements'] as List? ?? const []).cast<Map<String, Object?>>())
+            OcrWord(e['text']! as String, _box(e['box']! as Map<String, Object?>)),
+        ],
+      ),
+]);
+
+OcrBox _box(Map<String, Object?> b) => OcrBox(
+  (b['l']! as num).toDouble(),
+  (b['t']! as num).toDouble(),
+  (b['r']! as num).toDouble(),
+  (b['b']! as num).toDouble(),
+);
+
+class LabelScore {
+  int labels = 0;
+  int rows = 0;
+  int ok = 0;
+  int wrong = 0;
+  int flagged = 0;
+  int missing = 0;
+  int extra = 0;
+  int labelsAllOk = 0;
+
+  void add(LabelScore o) {
+    labels += o.labels;
+    rows += o.rows;
+    ok += o.ok;
+    wrong += o.wrong;
+    flagged += o.flagged;
+    missing += o.missing;
+    extra += o.extra;
+    labelsAllOk += o.labelsAllOk;
+  }
+
+  String pct(int n) => rows == 0 ? '-' : '${(100 * n / rows).toStringAsFixed(1)}%';
+
+  @override
+  String toString() =>
+      'nhãn $labels, dòng $rows: đúng $ok (${pct(ok)}), sai lọt $wrong (${pct(wrong)}), '
+      'cần kiểm $flagged (${pct(flagged)}), sót $missing (${pct(missing)}), thừa $extra, '
+      'nhãn đúng hết $labelsAllOk/$labels';
+}
+
+/// Id chất của bộ đọc so với id của đáp án: axit folic ghi µg (không DFE) là dòng folate của DSLD.
+String _scoreId(String id) => id == 'folicAcid' ? 'folate' : id;
+
+final _trackedIds = {...dsldGroupToId.values, 'folicAcid'};
+
+/// Một dòng app ra, để chấm. `flagged`: màn Xác nhận sẽ đánh dấu cần kiểm (thiếu lượng hay đơn vị, đơn vị không phù hợp
+/// với chất, số mơ hồ).
+typedef GotLine = ({String? id, String form, double? amount, LabelUnit? unit, bool flagged});
+
+bool _needsReview(ReferencePack pack, String? id, String form, double? amount, LabelUnit? unit, bool compound) =>
+    amount == null ||
+    amount <= 0 ||
+    unit == null ||
+    !SupplementIngredientHelper.isUnitCompatible(
+      pack,
+      nutrientId: id,
+      form: form,
+      amount: amount,
+      unit: unit,
+      isCompound: compound,
+    );
+
+GotLine gotOf(ParsedIngredientLine p, ReferencePack pack) => (
+  id: p.nutrientId,
+  form: p.form,
+  amount: p.amount,
+  unit: p.unit,
+  flagged:
+      p.ambiguousAmount ||
+      p.rowUncertain ||
+      _needsReview(pack, p.nutrientId, p.form, p.amount, p.unit, p.compoundKind == CompoundKind.compound),
+);
+
+/// Dòng của đường đọc cũ ghi trong tệp OCR của công cụ đọc ảnh (`currentParsed`).
+GotLine gotOfProbe(Map<String, Object?> j, ReferencePack pack) {
+  final id = j['nutrientId'] as String?;
+  final form = j['form'] as String? ?? NutrientForm.unknown;
+  final amount = (j['amount'] as num?)?.toDouble();
+  final unit = j['unit'] == null ? null : LabelUnit.values.byName(j['unit']! as String);
+  return (id: id, form: form, amount: amount, unit: unit, flagged: _needsReview(pack, id, form, amount, unit, false));
+}
+
+bool _amountMatches(GotLine g, TruthRow w) {
+  var a = g.amount;
+  if (a == null) return false;
+  // Vitamin D: nhãn ghi cả IU và µg, đáp án lấy một trong hai; 40 IU = 1 µg (FDA).
+  if (w.nutrientId == 'vitD' && g.unit == LabelUnit.iu && w.unit == LabelUnit.ug) {
+    a = a / 40;
+  } else if (w.nutrientId == 'vitD' && g.unit == LabelUnit.ug && w.unit == LabelUnit.iu) {
+    a = a * 40;
+  } else if (g.unit != w.unit) {
+    return false;
+  }
+  return (a - w.amount).abs() <= 0.01 * (w.amount.abs() < 1 ? 1 : w.amount.abs());
+}
+
+/// Chấm một nhãn. Dòng sai mà đã đánh dấu cần kiểm tính là "cần kiểm".
+LabelScore scoreLabel(List<TruthRow> want, List<GotLine> parsed) {
+  // Hai dòng cùng chất, cùng dạng: màn Xác nhận đánh dấu cả hai (có thể gấp đôi).
+  final dup = <(String?, String), int>{};
+  for (final p in parsed) {
+    dup[(p.id, p.form)] = (dup[(p.id, p.form)] ?? 0) + 1;
+  }
+  final got = [
+    for (final p in parsed)
+      if (_trackedIds.contains(p.id))
+        (dup[(p.id, p.form)]! > 1) ? (id: p.id, form: p.form, amount: p.amount, unit: p.unit, flagged: true) : p,
+  ];
+  final used = List<bool>.filled(got.length, false);
+  final s = LabelScore()
+    ..labels = 1
+    ..rows = want.length;
+  // Ghép các cặp khớp đúng trước (nhãn có thể có hai dòng cùng chất, vd. folate µg DFE và axit folic), rồi mới tới dòng
+  // còn lại.
+  final matched = List<bool>.filled(want.length, false);
+  for (final (wi, w) in want.indexed) {
+    for (var k = 0; k < got.length; k++) {
+      if (!used[k] && _scoreId(got[k].id!) == w.nutrientId && _amountMatches(got[k], w)) {
+        used[k] = true;
+        matched[wi] = true;
+        s.ok++;
+        break;
+      }
+    }
+  }
+  for (final (wi, w) in want.indexed) {
+    if (matched[wi]) continue;
+    final k = [
+      for (var k = 0; k < got.length; k++)
+        if (!used[k] && _scoreId(got[k].id!) == w.nutrientId) k,
+    ].firstOrNull;
+    if (k == null) {
+      s.missing++;
+    } else {
+      used[k] = true;
+      if (got[k].flagged) {
+        s.flagged++;
+      } else {
+        s.wrong++;
+      }
+    }
+  }
+  s.extra = used.where((u) => !u).length;
+  if (s.ok == want.length && s.extra == 0) s.labelsAllOk = 1;
+  return s;
+}

@@ -1,0 +1,163 @@
+import 'dart:math' as math;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:wholewell/domain/label_ocr/label_table_builder.dart';
+import 'package:wholewell/domain/label_ocr/ocr_page.dart';
+import 'package:wholewell/domain/supplement_label_parser.dart';
+
+/// Dòng OCR dựng tay: chữ bắt đầu ở (x, y) trên nhãn phẳng, cao [h], mỗi ký tự rộng 0,5h, rồi cả nhãn xoay [deg] độ
+/// quanh gốc tọa độ (như ảnh chụp nghiêng). Từ cách nhau một ký tự; hộp từ là hộp thẳng của ảnh (như ML Kit).
+OcrTextLine _line(String text, double x, double y, {double h = 20, double deg = 0}) {
+  final a = deg * math.pi / 180;
+  OcrPoint rot(double px, double py) =>
+      OcrPoint(px * math.cos(a) - py * math.sin(a), px * math.sin(a) + py * math.cos(a));
+  final cw = h * 0.5;
+  final words = <OcrWord>[];
+  var cx = x;
+  for (final w in text.split(' ')) {
+    final ww = w.length * cw;
+    words.add(OcrWord(w, OcrBox.ofPoints([rot(cx, y), rot(cx + ww, y), rot(cx + ww, y + h), rot(cx, y + h)])));
+    cx += ww + cw;
+  }
+  final r = cx - cw;
+  return OcrTextLine(text: text, corners: [rot(x, y), rot(r, y), rot(r, y + h), rot(x, y + h)], words: words);
+}
+
+List<String> _rows(List<OcrTextLine> lines) => LabelTableBuilder.buildLines(OcrPage(lines));
+
+void main() {
+  group('LabelTableBuilder', () {
+    test('ảnh nghiêng 4°: hai hàng sát nhau không dính (lỗi B12 nhận số của biotin)', () {
+      // Bảng một cột: tên ở x=0, lượng ở x=600, mỗi hàng cách 26 px. Nghiêng 4° thì cuối hàng trên thấp ngang đầu
+      // hàng dưới, gom theo tọa độ dọc của ảnh chưa xoay sẽ ghép sai.
+      const deg = 4.0;
+      final lines = [
+        _line('Supplement Facts', 0, 0, h: 40, deg: deg),
+        _line('Vitamin B12 (as methylcobalamin)', 0, 60, deg: deg),
+        _line('12 mcg', 600, 60, deg: deg),
+        _line('500%', 720, 60, deg: deg),
+        _line('Biotin (as d-biotin)', 0, 86, deg: deg),
+        _line('300 mcg', 600, 86, deg: deg),
+        _line('1000%', 720, 86, deg: deg),
+        _line('Daily Value not established.', 0, 120, deg: deg),
+      ];
+      final rows = _rows(lines);
+      expect(rows, contains('Vitamin B12 (as methylcobalamin) 12 mcg 500%'));
+      expect(rows, contains('Biotin (as d-biotin) 300 mcg 1000%'));
+      final parsed = SupplementLabelParser.parsePackage(rows).ingredients;
+      expect([for (final p in parsed) (p.nutrientId, p.amount)], containsAll([('vitB12', 12.0), ('biotin', 300.0)]));
+    });
+
+    test('chữ mặt bên ngoài khung bảng bị bỏ', () {
+      final lines = [
+        _line('Zinc may support a healthy immune', -900, 80),
+        _line('Supplement Facts', 0, 0, h: 40),
+        _line('Zinc (as zinc citrate)', 0, 80),
+        _line('10 mg', 400, 80),
+        _line('Selenium (as selenomethionine)', 0, 110),
+        _line('55 mcg', 400, 110),
+        _line('Daily Value not established.', 0, 140),
+        _line('Take 1 capsule daily with 10 mg food', 0, 400),
+      ];
+      final rows = _rows(lines);
+      expect(rows, contains('Zinc (as zinc citrate) 10 mg'));
+      expect(rows.where((r) => r.contains('immune')), isEmpty);
+      expect(rows.where((r) => r.contains('Take 1')), isEmpty, reason: 'dưới chú thích cuối bảng');
+    });
+
+    test('bảng hai cột: đọc hết cột trái rồi cột phải, không nối ngang', () {
+      // Tiêu đề bảng hai cột trải hết bề ngang hai cột.
+      final lines = [
+        _line('Supplement Facts', 0, -120, h: 140),
+        _line('Vitamin A (as retinyl palmitate)', 0, 60),
+        _line('450 mcg RAE', 380, 60),
+        _line('Iodine (as potassium iodide)', 600, 60),
+        _line('150 mcg', 960, 60),
+        _line('Vitamin C (as ascorbic acid)', 0, 90),
+        _line('90 mg', 380, 90),
+        _line('Zinc (as zinc oxide)', 600, 90),
+        _line('11 mg', 960, 90),
+        _line('Vitamin D3 (as cholecalciferol)', 0, 120),
+        _line('20 mcg', 380, 120),
+        _line('Selenium (as sodium selenate)', 600, 120),
+        _line('55 mcg', 960, 120),
+        _line('Daily Value not established.', 0, 160),
+      ];
+      final rows = _rows(lines);
+      expect(rows, contains('Vitamin A (as retinyl palmitate) 450 mcg RAE'));
+      expect(rows, contains('Iodine (as potassium iodide) 150 mcg'));
+      expect(rows, contains('Zinc (as zinc oxide) 11 mg'));
+      expect(
+        rows.indexOf('Vitamin D3 (as cholecalciferol) 20 mcg'),
+        lessThan(rows.indexOf('Iodine (as potassium iodide) 150 mcg')),
+      );
+      final parsed = SupplementLabelParser.parsePackage(rows).ingredients;
+      expect([for (final p in parsed) (p.nutrientId, p.amount)], containsAll([('iodine', 150.0), ('zinc', 11.0)]));
+    });
+
+    test('bảng một cột có khoảng trống giữa tên và số không bị tách thành hai cột', () {
+      final lines = [
+        _line('Supplement Facts', 0, 0, h: 40),
+        for (final (i, (n, a)) in [
+          ('Calcium', '123 mg'),
+          ('Magnesium', '50 mg'),
+          ('Zinc', '5 mg'),
+          ('Copper', '1 mg'),
+          ('Manganese', '2 mg'),
+          ('Chromium', '45 mcg'),
+        ].indexed) ...[_line(n, 0, 60.0 + 30 * i), _line(a, 500, 60.0 + 30 * i)],
+      ];
+      expect(_rows(lines), containsAll(['Calcium 123 mg', 'Chromium 45 mcg']));
+    });
+
+    test('lượng xuống hàng riêng thì ghép vào tên ở trên; tên xuống dòng "(as …)" ghép vào tên', () {
+      final lines = [
+        _line('Supplement Facts', 0, 0, h: 40),
+        _line('Folate', 0, 60),
+        _line('(as L-5-MTHF)', 0, 84),
+        _line('680 mcg DFE', 400, 84),
+        _line('Vitamin K2', 0, 120),
+        _line('100 mcg', 30, 144),
+      ];
+      final rows = _rows(lines);
+      expect(rows, contains('Folate (as L-5-MTHF) 680 mcg DFE'));
+      expect(rows, contains('Vitamin K2 100 mcg'));
+    });
+
+    test('tiêu đề in giãn bị OCR tách đôi vẫn nhận ra', () {
+      final lines = [
+        _line('Lorem ipsum side panel text', -700, 70),
+        _line('Sup p le m en t', 0, 0, h: 40),
+        _line('FactS', 300, 0, h: 40),
+        _line('Iron (as ferrous bisglycinate)', 0, 70),
+        _line('18 mg', 420, 70),
+      ];
+      final rows = _rows(lines);
+      expect(rows, contains('Iron (as ferrous bisglycinate) 18 mg'));
+      expect(rows.where((r) => r.contains('Lorem')), isEmpty);
+    });
+
+    test('không có tiêu đề: dùng cả ảnh', () {
+      final lines = [_line('Vitamin C', 0, 0), _line('500 mg', 300, 0)];
+      expect(_rows(lines), ['Vitamin C 500 mg']);
+    });
+
+    test('nhận tiêu đề', () {
+      expect(LabelTableBuilder.isHeader('Supplement Facts'), isTrue);
+      expect(LabelTableBuilder.isHeader('Supplemernt Facts'), isTrue);
+      expect(LabelTableBuilder.isHeader('Nutrition Facts'), isTrue);
+      expect(LabelTableBuilder.isHeader('Dietary Supplement'), isFalse);
+      expect(LabelTableBuilder.isHeader('Supplement'), isFalse);
+    });
+  });
+
+  group('OcrPage JSON', () {
+    test('ghi rồi đọc lại giữ chữ, góc, từ', () {
+      final page = OcrPage([_line('Zinc 10 mg', 1.25, 2)]);
+      final back = OcrPage.fromJson(page.toJson());
+      expect(back.lines.single.text, 'Zinc 10 mg');
+      expect(back.lines.single.words.map((w) => w.text), ['Zinc', '10', 'mg']);
+      expect(back.lines.single.corners.first.x, closeTo(1.3, 0.051));
+    });
+  });
+}

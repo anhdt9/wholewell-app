@@ -1,0 +1,450 @@
+/// Dựng các hàng của bảng Supplement Facts từ chữ OCR có tọa độ (đặc tả label-reading-accuracy, mục 1).
+///
+/// Dựa vào khuôn chung của bảng (21 CFR 101.36), không có luật riêng cho từng nhãn:
+/// 1. Xoay thẳng theo góc nghiêng trung vị của các dòng.
+/// 2. Tách dòng OCR thành cụm chữ ở chỗ có khoảng trống lớn giữa hai từ (hai cột, hai mặt nhãn).
+/// 3. Tìm khung bảng: từ tiêu đề "Supplement Facts" / "Nutrition Facts" xuống tới chú thích cuối bảng; bề ngang theo
+///    tiêu đề, nới theo các cụm thẳng hàng. Không thấy tiêu đề thì dùng cả ảnh.
+/// 4. Bảng hai cột: đọc hết cột trái rồi tới cột phải.
+/// 5. Gom hàng theo đường đáy chữ, nối trái sang phải; ghép tên xuống dòng và lượng nằm riêng một hàng.
+library;
+
+import 'dart:math' as math;
+
+import 'package:wholewell/domain/label_ocr/ocr_page.dart';
+
+/// Một hàng đã dựng: chữ nối từ trái sang phải và hộp (tọa độ đã xoay thẳng).
+///
+/// [uncertain]: có lượng nằm gần hàng tên khác gần bằng hàng này (nhãn cong, chữ nhỏ): không chắc lượng thuộc hàng nào.
+class LabelRow {
+  final String text;
+  final OcrBox box;
+  final bool uncertain;
+  const LabelRow(this.text, this.box, {this.uncertain = false});
+
+  @override
+  String toString() => 'LabelRow($text)';
+}
+
+/// Cụm chữ liền nhau trên một dòng OCR, tọa độ đã xoay thẳng.
+class _Seg {
+  final String text;
+  final OcrBox box;
+  _Seg(this.text, this.box);
+
+  double get h => box.height;
+}
+
+abstract final class LabelTableBuilder {
+  /// Các hàng của bảng (hoặc của cả ảnh khi không thấy tiêu đề bảng), theo thứ tự đọc.
+  static List<LabelRow> build(OcrPage page) {
+    if (page.lines.isEmpty) return const [];
+    final theta = skewAngle(page);
+    final segs = _mergeSplitHeaders([for (final l in page.lines) ..._segments(l, theta)]);
+    if (segs.isEmpty) return const [];
+
+    final frames = _frames(segs);
+    final rows = <LabelRow>[];
+    if (frames.isEmpty) {
+      rows.addAll(_rowsOf(segs));
+    } else {
+      for (final f in frames) {
+        for (final col in _columns(f)) {
+          rows.addAll(_rowsOf(col));
+        }
+      }
+    }
+    return _joinWrapped(rows);
+  }
+
+  /// Chữ của các hàng, đưa vào bộ đọc nhãn.
+  static List<String> buildLines(OcrPage page) => [for (final r in build(page)) r.text];
+
+  // ---------------------------------------------------------------- xoay thẳng
+
+  /// Góc nghiêng (radian) trung vị theo cạnh trên của các dòng đủ dài.
+  static double skewAngle(OcrPage page) {
+    final angles = <double>[];
+    for (final l in page.lines) {
+      final a = l.corners[0];
+      final b = l.corners[1];
+      final dx = b.x - a.x;
+      final dy = b.y - a.y;
+      final len = math.sqrt(dx * dx + dy * dy);
+      final h = _dist(l.corners[0], l.corners[3]);
+      if (len < 2 * h || len == 0) continue;
+      angles.add(math.atan2(dy, dx));
+    }
+    if (angles.isEmpty) return 0;
+    angles.sort();
+    return angles[angles.length ~/ 2];
+  }
+
+  static double _dist(OcrPoint a, OcrPoint b) => math.sqrt(math.pow(a.x - b.x, 2) + math.pow(a.y - b.y, 2));
+
+  static OcrPoint _rot(OcrPoint p, double cos, double sin) => OcrPoint(p.x * cos + p.y * sin, -p.x * sin + p.y * cos);
+
+  static OcrBox _rotBox(OcrBox b, double cos, double sin) => OcrBox.ofPoints([
+    _rot(OcrPoint(b.left, b.top), cos, sin),
+    _rot(OcrPoint(b.right, b.top), cos, sin),
+    _rot(OcrPoint(b.right, b.bottom), cos, sin),
+    _rot(OcrPoint(b.left, b.bottom), cos, sin),
+  ]);
+
+  /// Tách dòng OCR ở khoảng trống giữa hai từ lớn hơn 1,5 lần chiều cao chữ.
+  static List<_Seg> _segments(OcrTextLine line, double theta) {
+    final cos = math.cos(theta);
+    final sin = math.sin(theta);
+    final text = line.text.trim();
+    if (text.isEmpty) return const [];
+    final lineBox = OcrBox.ofPoints([for (final p in line.corners) _rot(p, cos, sin)]);
+    if (line.words.length < 2) return [_Seg(text, lineBox)];
+    // Hộp từ của ML Kit là hộp thẳng của ảnh chưa xoay: chỉ dùng tọa độ ngang (đã xoay) để tìm khoảng trống.
+    final words = [for (final w in line.words) (w.text, _rotBox(w.box, cos, sin))]
+      ..sort((a, b) => a.$2.left.compareTo(b.$2.left));
+    final h = lineBox.height;
+    final out = <_Seg>[];
+    var start = 0;
+    for (var i = 1; i <= words.length; i++) {
+      final split = i == words.length || words[i].$2.left - words[i - 1].$2.right > 1.5 * h;
+      if (!split) continue;
+      final part = words.sublist(start, i);
+      final l = part.first.$2.left;
+      final r = part.last.$2.right;
+      out.add(_Seg(part.map((w) => w.$1).join(' '), OcrBox(l, lineBox.top, r, lineBox.bottom)));
+      start = i;
+    }
+    return out;
+  }
+
+  // ---------------------------------------------------------------- khung bảng
+
+  static final _headerRe = RegExp(r'^(supp?l?e?m?e?n?t|nutr?i?t?i?o?n)\w*\s*f\w{2,3}ts?\b', caseSensitive: false);
+  static final _endRe = RegExp(
+    r'not\s+established|daily\s+values?\s+(are\s+)?based|percent\s+daily|other\s+ingred|^\W*[†*]+\s*daily',
+    caseSensitive: false,
+  );
+
+  static bool isHeader(String text) {
+    final t = text.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+    if (_headerRe.hasMatch(t)) return true;
+    // Chữ tiêu đề in giãn, OCR tách thành từng mẩu: "Sup p le m en t FactS".
+    final squeezed = t.replaceAll(RegExp('[^a-z]'), '');
+    for (final h in const ['supplementfacts', 'nutritionfacts']) {
+      if (squeezed.length >= h.length && _edit(squeezed.substring(0, h.length), h) <= 2) return true;
+    }
+    // OCR hay đọc sai một vài chữ: so mờ hai từ đầu.
+    final words = t.split(' ');
+    if (words.length < 2) return false;
+    final w0 = words[0];
+    final w1 = words[1];
+    final factsLike = _edit(w1.replaceAll(RegExp('[^a-z]'), ''), 'facts') <= 1;
+    return factsLike && (_edit(w0, 'supplement') <= 2 || _edit(w0, 'nutrition') <= 2);
+  }
+
+  static int _edit(String a, String b) {
+    if (a == b) return 0;
+    var prev = List<int>.generate(b.length + 1, (i) => i);
+    for (var i = 1; i <= a.length; i++) {
+      final cur = List<int>.filled(b.length + 1, 0)..[0] = i;
+      for (var j = 1; j <= b.length; j++) {
+        cur[j] = math.min(math.min(cur[j - 1] + 1, prev[j] + 1), prev[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1));
+      }
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+
+  static String _letters(String t) => t.toLowerCase().replaceAll(RegExp('[^a-z]'), '');
+
+  static bool _like(String text, String word) {
+    final sq = _letters(text);
+    return sq.isNotEmpty && _edit(sq, word) <= (word.length >= 8 ? 2 : 1);
+  }
+
+  /// Tiêu đề in giãn bị OCR tách hai cụm cùng hàng ("Sup p le m en t" và "FactS"): ghép làm một.
+  static List<_Seg> _mergeSplitHeaders(List<_Seg> segs) {
+    final out = [...segs];
+    for (final a in segs) {
+      if (!out.contains(a) || !(_like(a.text, 'supplement') || _like(a.text, 'nutrition'))) continue;
+      for (final c in segs) {
+        if (c == a || !out.contains(c) || !_like(c.text, 'facts')) continue;
+        final gap = c.box.left - a.box.right;
+        if ((c.box.centerY - a.box.centerY).abs() < a.h && gap >= 0 && gap < 3 * a.h) {
+          out
+            ..remove(a)
+            ..remove(c)
+            ..add(_Seg('${a.text} ${c.text}', a.box.union(c.box)));
+          break;
+        }
+      }
+    }
+    return out;
+  }
+
+  /// Mỗi tiêu đề bảng một khung: các cụm dưới tiêu đề, chồng ngang với khung, tới chú thích cuối bảng.
+  static List<List<_Seg>> _frames(List<_Seg> segs) {
+    final headers = segs.where((s) => isHeader(s.text)).toList()..sort((a, b) => a.box.top.compareTo(b.box.top));
+    final frames = <List<_Seg>>[];
+    final taken = <_Seg>{};
+    for (final hdr in headers) {
+      if (taken.contains(hdr)) continue;
+      final w = hdr.box.width;
+      var left = hdr.box.left - 0.1 * w;
+      var right = hdr.box.right + 0.1 * w;
+      final below = segs.where((s) => s != hdr && s.box.centerY > hdr.box.bottom - hdr.h * 0.3).toList()
+        ..sort((a, b) => a.box.top.compareTo(b.box.top));
+      final frame = <_Seg>[hdr];
+      double? endY;
+      for (final s in below) {
+        if (endY != null && s.box.top > endY) break;
+        final ov = math.min(right, s.box.right) - math.max(left, s.box.left);
+        if (ov < 0.5 * s.box.width) continue;
+        if (isHeader(s.text)) break; // bảng kế tiếp
+        frame.add(s);
+        if (_endRe.hasMatch(s.text)) {
+          endY ??= s.box.bottom + s.h * 0.2;
+          continue;
+        }
+        // Nới khung theo cụm thẳng hàng, giới hạn để không ăn sang mặt bên.
+        left = math.max(math.min(left, s.box.left), hdr.box.left - 0.3 * w);
+        right = math.min(math.max(right, s.box.right), hdr.box.right + 0.3 * w);
+      }
+      // Cột số có thể nằm ngoài bề ngang tiêu đề (tiêu đề hẹp hơn bảng): nhận cụm chỉ gồm số, đơn vị, % nằm cùng hàng
+      // và gần một cụm đã trong khung. Chữ mặt bên hiếm khi chỉ là số.
+      final bottom = endY ?? double.infinity;
+      var grew = true;
+      while (grew) {
+        grew = false;
+        for (final s in below) {
+          if (frame.contains(s) || s.box.top > bottom || !_isAmountOnly(s.text)) continue;
+          final mate = frame.any((f) => f != hdr && (f.box.bottom - s.box.bottom).abs() <= 0.6 * math.min(f.h, s.h));
+          // Cùng hàng với một cụm trong khung và không xa mép phải khung quá một bề ngang tiêu đề.
+          if (mate && s.box.left < right + w && s.box.right > left) {
+            frame.add(s);
+            right = math.max(right, s.box.right);
+            grew = true;
+          }
+        }
+      }
+      taken.addAll(frame);
+      frames.add(frame);
+    }
+    return frames;
+  }
+
+  // ---------------------------------------------------------------- cột
+
+  /// Bảng hai cột: có khoảng trống dọc ở giữa khung mà ít cụm nào cắt qua.
+  static List<List<_Seg>> _columns(List<_Seg> frame) {
+    if (frame.length < 8) return [frame];
+    final left = frame.map((s) => s.box.left).reduce(math.min);
+    final right = frame.map((s) => s.box.right).reduce(math.max);
+    final width = right - left;
+    if (width <= 0) return [frame];
+    // Bỏ tiêu đề và cụm rộng hơn nửa khung (tiêu đề, khẩu phần, chú thích) khi tìm khoảng trống.
+    final body = frame.where((s) => s.box.width < 0.45 * width).toList();
+    if (body.length < 6) return [frame];
+    const bins = 100;
+    final cover = List<int>.filled(bins, 0);
+    for (final s in body) {
+      final a = ((s.box.left - left) / width * bins).floor().clamp(0, bins - 1);
+      final b = ((s.box.right - left) / width * bins).ceil().clamp(0, bins);
+      for (var i = a; i < b; i++) {
+        cover[i]++;
+      }
+    }
+    // Khoảng trống dài nhất trong vùng 30–70% bề ngang.
+    var bestStart = -1;
+    var bestLen = 0;
+    var i = 30;
+    while (i < 70) {
+      if (cover[i] == 0) {
+        var j = i;
+        while (j < 70 && cover[j] == 0) {
+          j++;
+        }
+        if (j - i > bestLen) {
+          bestLen = j - i;
+          bestStart = i;
+        }
+        i = j;
+      } else {
+        i++;
+      }
+    }
+    if (bestLen < 2) return [frame];
+    final splitX = left + (bestStart + bestLen / 2) / bins * width;
+    final leftSegs = body.where((s) => s.box.centerX < splitX).toList();
+    final rightSegs = body.where((s) => s.box.centerX >= splitX).toList();
+    // Bảng hai cột thật: mỗi bên có cả tên chất và lượng. Bảng một cột cũng có khoảng trống giữa cột tên và cột số,
+    // nhưng bên phải chỉ có số.
+    bool isTableHalf(List<_Seg> side) =>
+        side.where((s) => _nameRe.hasMatch(s.text)).length >= 3 &&
+        side.where((s) => _hasAmountRe.hasMatch(s.text)).length >= 2;
+    if (!isTableHalf(leftSegs) || !isTableHalf(rightSegs)) return [frame];
+    final wide = frame.where((s) => s.box.width >= 0.45 * width).toList();
+    return [
+      [...wide.where((s) => s.box.centerY < _minTop(body)), ...leftSegs],
+      rightSegs,
+      [...wide.where((s) => s.box.centerY >= _minTop(body))],
+    ];
+  }
+
+  static double _minTop(List<_Seg> segs) => segs.map((s) => s.box.top).reduce(math.min);
+
+  // ---------------------------------------------------------------- hàng
+
+  /// Gom cụm thành hàng theo đường đáy (sai lệch ≤ 0,5 chiều cao chữ), nối trái sang phải.
+  static List<LabelRow> _rowsOf(List<_Seg> segs) {
+    if (segs.isEmpty) return const [];
+    final sorted = [...segs]..sort((a, b) => a.box.bottom.compareTo(b.box.bottom));
+    final rows = <List<_Seg>>[];
+    for (final s in sorted) {
+      List<_Seg>? target;
+      for (final r in rows.reversed) {
+        final base = r.map((x) => x.box.bottom).reduce((a, b) => a + b) / r.length;
+        final hh = math.min(s.h, r.map((x) => x.h).reduce(math.min));
+        if ((s.box.bottom - base).abs() <= 0.5 * hh && !_overlapsX(r, s)) {
+          target = r;
+          break;
+        }
+        if (s.box.bottom - base > 2 * s.h) break;
+      }
+      if (target != null) {
+        target.add(s);
+      } else {
+        rows.add([s]);
+      }
+    }
+    // Đáy chữ của phần tên trong mỗi hàng (cụm có chữ, không phải chỉ có lượng).
+    double? nameBase(List<_Seg> r) {
+      final names = r.where((x) => !_isAmountOnly(x.text) && _nameRe.hasMatch(x.text)).toList();
+      if (names.isEmpty) return null;
+      return names.map((x) => x.box.bottom).reduce((a, b) => a + b) / names.length;
+    }
+
+    final bases = [for (final r in rows) nameBase(r)];
+    bool uncertain(int i) {
+      final own = bases[i];
+      if (own == null) return false;
+      for (final s in rows[i].where((x) => _isAmountOnly(x.text))) {
+        final dOwn = (s.box.bottom - own).abs();
+        if (dOwn <= 0.2 * s.h) continue;
+        for (var j = 0; j < rows.length; j++) {
+          final other = bases[j];
+          if (j == i || other == null) continue;
+          if ((s.box.bottom - other).abs() < 2 * dOwn) return true;
+        }
+      }
+      return false;
+    }
+
+    return [
+      for (final (i, r) in rows.indexed)
+        () {
+          r.sort((a, b) => a.box.left.compareTo(b.box.left));
+          return LabelRow(
+            r.map((s) => s.text).join(' '),
+            r.map((s) => s.box).reduce((a, b) => a.union(b)),
+            uncertain: uncertain(i),
+          );
+        }(),
+    ];
+  }
+
+  /// Hai cụm chồng nhau theo chiều ngang thì không cùng hàng (chữ nhỏ nằm ngay dưới chữ khác).
+  static bool _overlapsX(List<_Seg> row, _Seg s) => row.any(
+    (x) =>
+        math.min(x.box.right, s.box.right) - math.max(x.box.left, s.box.left) >
+        0.3 * math.min(x.box.width, s.box.width),
+  );
+
+  static final _amountOnlyRe = RegExp(
+    r'^\s*([<≤]?\s*\d[\d.,]*\s*(mcg\s*dfe|mcg\s*rae|mg\s*ne|mg|mcg|µg|ug|g|iu|i\.u\.|%)?\s*[†*]*\s*)+$',
+    caseSensitive: false,
+  );
+
+  /// Có một từ từ 4 chữ cái trở lên (tên chất), không tính đơn vị.
+  static final _nameRe = RegExp('[A-Za-z]{4,}');
+
+  /// Cụm chỉ có lượng: số kèm đơn vị hay %, hoặc một số ngắn (đơn vị nằm ở cột riêng). Dãy số dài (mã vạch) không tính.
+  static bool _isAmountOnly(String t) =>
+      _amountOnlyRe.hasMatch(t) &&
+      (RegExp(r'[a-zA-Zµ%]').hasMatch(t) || RegExp(r'^\s*[<≤]?\s*\d[\d.,]{0,5}\s*[†*]*\s*$').hasMatch(t));
+
+  static final _hasAmountRe = RegExp(r'\d[\d.,]*\s*(mg|mcg|µg|ug|g|iu)\b', caseSensitive: false);
+
+  /// Ghép hàng bắt đầu bằng "(" hay "as" vào tên ở trên; ghép hàng chỉ có lượng vào hàng tên gần nhất còn thiếu lượng (trên
+  /// hoặc dưới). Hai hàng tên gần ngang nhau thì hàng được ghép là "không chắc".
+  static List<LabelRow> _joinWrapped(List<LabelRow> rows) {
+    // 1. Tên xuống dòng.
+    final named = <LabelRow>[];
+    for (final r in rows) {
+      final t = r.text.trim();
+      if (named.isNotEmpty) {
+        final prev = named.last;
+        final near = r.box.top - prev.box.bottom < 1.5 * math.max(r.box.height, prev.box.height);
+        final continuation = t.startsWith('(') || RegExp(r'^as\s', caseSensitive: false).hasMatch(t);
+        if (near && continuation && !_hasAmountRe.hasMatch(prev.text)) {
+          named[named.length - 1] = LabelRow(
+            '${prev.text} $t',
+            prev.box.union(r.box),
+            uncertain: prev.uncertain || r.uncertain,
+          );
+          continue;
+        }
+      }
+      named.add(r);
+    }
+
+    // 2. Hàng chỉ có lượng.
+    bool amountOnly(LabelRow r) => _amountOnlyRe.hasMatch(r.text.trim()) && _hasAmountRe.hasMatch(r.text);
+    bool wantsAmount(LabelRow r) => !amountOnly(r) && !_hasAmountRe.hasMatch(r.text) && _nameRe.hasMatch(r.text);
+    final extra = <int, List<(LabelRow, bool)>>{};
+    final dropped = <int>{};
+    for (var i = 0; i < named.length; i++) {
+      final a = named[i];
+      if (!amountOnly(a)) continue;
+      final h = a.box.height;
+      int? pick(int step) {
+        for (var j = i + step; j >= 0 && j < named.length; j += step) {
+          final r = named[j];
+          if (amountOnly(r)) continue;
+          final gap = step < 0 ? a.box.top - r.box.bottom : r.box.top - a.box.bottom;
+          if (gap > 1.5 * math.max(h, r.box.height)) return null;
+          return wantsAmount(r) && !extra.containsKey(j) ? j : null;
+        }
+        return null;
+      }
+
+      final up = pick(-1);
+      final down = pick(1);
+      if (up == null && down == null) continue;
+      double dist(int j) => (named[j].box.bottom - a.box.bottom).abs();
+      final int target;
+      var unsure = false;
+      if (up != null && down != null) {
+        final du = dist(up);
+        final dd = dist(down);
+        target = du <= dd ? up : down;
+        unsure = math.max(du, dd) < 2 * math.min(du, dd) + 0.2 * h;
+      } else {
+        target = (up ?? down)!;
+      }
+      extra[target] = [(a, unsure)];
+      dropped.add(i);
+    }
+    return [
+      for (var i = 0; i < named.length; i++)
+        if (!dropped.contains(i))
+          extra[i] == null
+              ? named[i]
+              : LabelRow(
+                  '${named[i].text} ${extra[i]!.first.$1.text.trim()}',
+                  named[i].box.union(extra[i]!.first.$1.box),
+                  uncertain: named[i].uncertain || extra[i]!.first.$2,
+                ),
+    ];
+  }
+}

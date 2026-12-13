@@ -127,6 +127,7 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
       if (widget.initial.groupsDiffer) l10n.editLineGroupsDiffer,
       if (vm.hasDuplicate(widget.initial)) l10n.editLineDuplicateNutrient,
       if (widget.initial.ambiguousAmount) l10n.editLineAmbiguousNumber,
+      if (widget.initial.rowUncertain) l10n.editLineRowUnclear,
     ];
 
     final amount = TextField(

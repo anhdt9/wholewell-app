@@ -22,6 +22,10 @@ class EditableIngredient {
   /// Số trên nhãn có thể là hàng nghìn hay phần thập phân (`1.000`); tắt khi người dùng xác nhận qua bảng sửa dòng.
   bool ambiguousAmount;
 
+  /// Hàng trên nhãn có nhiều số hay nằm sát hàng khác: không chắc lượng này của chất này (đặc tả label-reading-accuracy);
+  /// tắt khi người dùng xác nhận qua bảng sửa dòng.
+  bool rowUncertain;
+
   /// Thư viện nhãn ghi lượng khác nhau cho các nhóm đối tượng mà không có nhóm người lớn; tắt khi người dùng xác nhận
   /// qua bảng sửa dòng.
   bool groupsDiffer;
@@ -44,6 +48,7 @@ class EditableIngredient {
     this.origin = IngredientOrigin.manual,
     this.confirmed = false,
     this.ambiguousAmount = false,
+    this.rowUncertain = false,
     this.groupsDiffer = false,
     this.duplicateReviewed = false,
     this.folicAcidUg,
@@ -60,6 +65,7 @@ class EditableIngredient {
       origin: IngredientOrigin.ocr,
       confirmed: false,
       ambiguousAmount: p.ambiguousAmount,
+      rowUncertain: p.rowUncertain,
       folicAcidUg: p.folicAcidUg,
     );
   }

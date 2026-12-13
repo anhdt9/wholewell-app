@@ -217,6 +217,7 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
         error: true,
       ),
       IngredientReviewReason.ambiguousNumber => _LineNote(l10n.reviewAmbiguousNumber),
+      IngredientReviewReason.rowUnclear => _LineNote(l10n.reviewRowUnclear),
       IngredientReviewReason.groupsDiffer => _LineNote(l10n.reviewGroupsDiffer),
       IngredientReviewReason.duplicateNutrient => _LineNote(l10n.reviewDuplicateNutrient),
       null => _vm.largeAmountWarning(l) ? _LineNote(l10n.largeAmountWarning) : null,

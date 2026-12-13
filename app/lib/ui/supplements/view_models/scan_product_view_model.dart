@@ -297,7 +297,7 @@ class ScanProductViewModel extends ChangeNotifier {
         });
         return null;
       }
-      return SupplementLabelParser.parsePackage(ocr.lines);
+      return SupplementLabelParser.parsePackage(ocr.lines, uncertainRows: ocr.uncertainLines);
     } on Object catch (e, st) {
       ErrorReporter.report(e, st, source: 'scan_product_view_model');
       _set(() => _status = ScanStatus.readFailed);
