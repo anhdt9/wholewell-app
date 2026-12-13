@@ -143,7 +143,10 @@ class ProductDetailScreen extends StatelessWidget {
     // Chất không có mức tham chiếu: không dòng phụ; cả nhóm có một tiêu đề chung ở cuối danh sách (chủ dự án 07/12/2026).
     if (ing.nutrientId == null) return '';
     final parts = <String>[];
-    if (ing.form != NutrientForm.unknown) {
+    // Dạng trên nhãn (chữ in trên nhãn) thế chỗ tên dạng của app ở đầu dòng phụ.
+    if (ing.labelForm != null) {
+      parts.add(ing.labelForm!);
+    } else if (ing.form != NutrientForm.unknown) {
       final meta = pack.compoundMeta[ing.nutrientId!]?[ing.form];
       parts.add(meta?.nameVi ?? ing.form);
     } else if (ing.isCompound) {
@@ -407,7 +410,12 @@ class ProductDetailScreen extends StatelessWidget {
                         ),
                         for (final ing in detail.ingredients)
                           if (ing.nutrientId == null)
-                            ListSubRow(title: _ingredientName(l10n, ing, vm.pack), value: _ingredientAmount(ing)),
+                            ListSubRow(
+                              title: _ingredientName(l10n, ing, vm.pack),
+                              // Có dạng trên nhãn thì dòng phụ chỉ ghi dạng.
+                              subtitle: ing.labelForm,
+                              value: _ingredientAmount(ing),
+                            ),
                       ],
                     ],
                   ),

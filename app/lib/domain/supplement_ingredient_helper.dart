@@ -136,9 +136,13 @@ class SupplementIngredientHelper {
     required IngredientOrigin origin,
     required bool confirmed,
     double? folicAcidUg,
+    String? labelForm,
   }) {
+    // Dạng trên nhãn chỉ để xem: chuỗi rỗng coi như không có.
+    final shownForm = (labelForm?.trim().isEmpty ?? true) ? null : labelForm!.trim();
     if (nutrientId == null || labelAmount == null) {
       return IngredientDraft(
+        labelForm: shownForm,
         freeName: freeName,
         form: form,
         labelAmount: labelAmount,
@@ -150,6 +154,7 @@ class SupplementIngredientHelper {
     }
     if (isAddedSugar(nutrientId)) {
       return IngredientDraft(
+        labelForm: shownForm,
         nutrientId: addedSugarId,
         amountPerServing: labelAmount,
         unit: 'g',
@@ -173,6 +178,7 @@ class SupplementIngredientHelper {
       final def = pack.nutrients[nutrientId];
       final stdAmount = converted.amounts[nutrientId] ?? converted.amounts.values.firstOrNull;
       return IngredientDraft(
+        labelForm: shownForm,
         nutrientId: nutrientId,
         form: form,
         amountPerServing: stdAmount,
@@ -186,6 +192,7 @@ class SupplementIngredientHelper {
       );
     } on ArgumentError {
       return IngredientDraft(
+        labelForm: shownForm,
         nutrientId: nutrientId,
         form: form,
         labelAmount: labelAmount,

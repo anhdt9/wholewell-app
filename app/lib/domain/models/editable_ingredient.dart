@@ -42,6 +42,10 @@ class EditableIngredient {
   /// số này: người dùng đã so với nhãn thì không kiểm nữa.
   List<double> labelPercents;
 
+  /// Dạng trên nhãn, đúng chữ in trên nhãn (vd. "thiamine HCl"); chỉ để xem, cách tính theo [form] (đặc tả
+  /// label-reading-accuracy, mục 3).
+  String? labelForm;
+
   /// Cách đọc khác của cùng chữ số lượng (xem `ParsedIngredientLine.altAmounts`).
   List<double> altAmounts;
 
@@ -65,6 +69,7 @@ class EditableIngredient {
     this.labelPercents = const [],
     this.altAmounts = const [],
     this.readByPercent,
+    this.labelForm,
   });
 
   factory EditableIngredient.fromParsed(ParsedIngredientLine p) {
@@ -82,6 +87,7 @@ class EditableIngredient {
       folicAcidUg: p.folicAcidUg,
       labelPercents: p.labelPercents,
       altAmounts: p.altAmounts,
+      labelForm: p.labelForm,
     );
   }
 
@@ -97,6 +103,7 @@ class EditableIngredient {
       origin: i.origin,
       confirmed: unit != null && i.confirmed,
       folicAcidUg: i.folicAcidUg,
+      labelForm: i.labelForm,
     );
   }
 }

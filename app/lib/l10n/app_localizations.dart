@@ -3073,6 +3073,36 @@ abstract class AppLocalizations {
   /// **'{detail} · trong đó axit folic {amount} µg'**
   String ingredientFolicAcidPart(String detail, String amount);
 
+  /// Xác nhận thành phần: lượng kèm dạng trên nhãn (chữ in trên nhãn), vd. "6 mg · thiamine HCl".
+  ///
+  /// In vi, this message translates to:
+  /// **'{detail} · {form}'**
+  String ingredientAmountWithLabelForm(String detail, String form);
+
+  /// Xác nhận thành phần: app chưa xác định được cách tính theo dạng trên nhãn, tính giới hạn thận trọng.
+  ///
+  /// In vi, this message translates to:
+  /// **'{detail} · tính thận trọng'**
+  String ingredientCautious(String detail);
+
+  /// Sửa dòng: ô chữ dạng trên nhãn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dạng trên nhãn (không bắt buộc)'**
+  String get labelFormFieldLabel;
+
+  /// Sửa dòng: gợi ý dưới ô dạng trên nhãn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chữ trên nhãn sau \"as\" hoặc trong ngoặc. Chỉ để xem, không đổi cách tính.'**
+  String get labelFormFieldHelper;
+
+  /// Sửa dòng: nút xóa chữ trong ô dạng trên nhãn (nhãn đọc màn hình).
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa dạng trên nhãn'**
+  String get labelFormClear;
+
   /// Thành phần: dạng kèm lượng.
   ///
   /// In vi, this message translates to:
@@ -3160,7 +3190,7 @@ abstract class AppLocalizations {
   /// Sửa dòng: ô dạng hợp chất.
   ///
   /// In vi, this message translates to:
-  /// **'Dạng trên nhãn'**
+  /// **'Số trên nhãn tính theo'**
   String get formOnLabel;
 
   /// Sửa dòng: dạng nguyên tố.
@@ -3178,7 +3208,7 @@ abstract class AppLocalizations {
   /// Sửa dòng: dạng vitamin E.
   ///
   /// In vi, this message translates to:
-  /// **'Dạng vitamin E'**
+  /// **'Vitamin E tính theo'**
   String get vitEFormLabel;
 
   /// Sửa dòng: vitamin E tự nhiên.
@@ -3196,7 +3226,7 @@ abstract class AppLocalizations {
   /// Sửa dòng: dạng vitamin A.
   ///
   /// In vi, this message translates to:
-  /// **'Dạng vitamin A'**
+  /// **'Vitamin A tính theo'**
   String get vitAFormLabel;
 
   /// Sửa dòng: vitamin A dạng retinol.

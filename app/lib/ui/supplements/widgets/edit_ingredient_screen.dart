@@ -4,6 +4,7 @@ library;
 
 import '../../../domain/number_input.dart';
 
+import 'package:flutter/services.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,6 +37,9 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
   bool _isFree = false;
   late final TextEditingController _freeName;
   late final TextEditingController _amountCtrl;
+
+  /// Chữ dạng in trên nhãn ("as …", trong ngoặc): chỉ để xem, không đổi cách tính.
+  late final TextEditingController _labelForm;
   LabelUnit? _unit;
   late String _form;
   late bool _isCompound;
@@ -48,7 +52,16 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
 
   late final List<Object?> _initialValues;
 
-  List<Object?> get _values => [_nutrientId, _isFree, _freeName.text, _amountCtrl.text, _unit, _form, _isCompound];
+  List<Object?> get _values => [
+    _nutrientId,
+    _isFree,
+    _freeName.text,
+    _amountCtrl.text,
+    _unit,
+    _form,
+    _isCompound,
+    _labelForm.text,
+  ];
 
   @override
   void initState() {
@@ -57,6 +70,7 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
     _isFree = widget.initial.nutrientId == null && (widget.initial.freeName?.isNotEmpty ?? false);
     _freeName = TextEditingController(text: widget.initial.freeName ?? '');
     _amountCtrl = TextEditingController(text: _exact(widget.initial.labelAmount));
+    _labelForm = TextEditingController(text: widget.initial.labelForm ?? '');
     final unit = widget.initial.labelUnit;
     // Đơn vị không hợp với chất thì để trống cho người dùng chọn, không tự đổi sang đơn vị khác.
     _unit = unit != null && _allowedUnits.contains(unit) ? unit : null;
@@ -69,6 +83,7 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
   void dispose() {
     _freeName.dispose();
     _amountCtrl.dispose();
+    _labelForm.dispose();
     super.dispose();
   }
 
@@ -210,6 +225,27 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
                       ],
                     ),
             ),
+            Gutter(
+              top: AppSpacing.md,
+              child: TextField(
+                controller: _labelForm,
+                maxLines: null,
+                inputFormatters: [LengthLimitingTextInputFormatter(labelFormMaxLength)],
+                decoration: InputDecoration(
+                  label: Text(l10n.labelFormFieldLabel, maxLines: 2),
+                  helperText: l10n.labelFormFieldHelper,
+                  helperMaxLines: 3,
+                  suffixIcon: _labelForm.text.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: l10n.labelFormClear,
+                          icon: const Icon(AppIcons.close),
+                          onPressed: () => setState(_labelForm.clear),
+                        ),
+                ),
+                onChanged: (_) => setState(() {}),
+              ),
+            ),
             if (!_isFree && hasFormChoice)
               Gutter(
                 top: AppSpacing.md,
@@ -308,6 +344,7 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
         // Người dùng đã xem câu cảnh báo dòng trùng trong màn này và xác nhận riêng dòng.
         duplicateReviewed: true,
         // Lượng axit folic kèm dòng folate chỉ còn đúng khi chất, đơn vị và lượng không đổi.
+        labelForm: _labelForm.text.trim().isEmpty ? null : _labelForm.text.trim(),
         folicAcidUg:
             !_isFree &&
                 _nutrientId == widget.initial.nutrientId &&

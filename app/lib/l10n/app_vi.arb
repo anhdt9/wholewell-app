@@ -2495,6 +2495,39 @@
       }
     }
   },
+  "ingredientAmountWithLabelForm": "{detail} · {form}",
+  "@ingredientAmountWithLabelForm": {
+    "description": "Xác nhận thành phần: lượng kèm dạng trên nhãn (chữ in trên nhãn), vd. \"6 mg · thiamine HCl\".",
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      },
+      "form": {
+        "type": "String"
+      }
+    }
+  },
+  "ingredientCautious": "{detail} · tính thận trọng",
+  "@ingredientCautious": {
+    "description": "Xác nhận thành phần: app chưa xác định được cách tính theo dạng trên nhãn, tính giới hạn thận trọng.",
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "labelFormFieldLabel": "Dạng trên nhãn (không bắt buộc)",
+  "@labelFormFieldLabel": {
+    "description": "Sửa dòng: ô chữ dạng trên nhãn."
+  },
+  "labelFormFieldHelper": "Chữ trên nhãn sau \"as\" hoặc trong ngoặc. Chỉ để xem, không đổi cách tính.",
+  "@labelFormFieldHelper": {
+    "description": "Sửa dòng: gợi ý dưới ô dạng trên nhãn."
+  },
+  "labelFormClear": "Xóa dạng trên nhãn",
+  "@labelFormClear": {
+    "description": "Sửa dòng: nút xóa chữ trong ô dạng trên nhãn (nhãn đọc màn hình)."
+  },
   "ingredientWithForm": "{form} · {detail}",
   "@ingredientWithForm": {
     "description": "Thành phần: dạng kèm lượng.",
@@ -2564,7 +2597,7 @@
   "@unitFieldLabel": {
     "description": "Sửa dòng: ô đơn vị."
   },
-  "formOnLabel": "Dạng trên nhãn",
+  "formOnLabel": "Số trên nhãn tính theo",
   "@formOnLabel": {
     "description": "Sửa dòng: ô dạng hợp chất."
   },
@@ -2576,7 +2609,7 @@
   "@unknownFormCautious": {
     "description": "Sửa dòng: dạng chưa rõ."
   },
-  "vitEFormLabel": "Dạng vitamin E",
+  "vitEFormLabel": "Vitamin E tính theo",
   "@vitEFormLabel": {
     "description": "Sửa dòng: dạng vitamin E."
   },
@@ -2588,7 +2621,7 @@
   "@vitESynthetic": {
     "description": "Sửa dòng: vitamin E tổng hợp."
   },
-  "vitAFormLabel": "Dạng vitamin A",
+  "vitAFormLabel": "Vitamin A tính theo",
   "@vitAFormLabel": {
     "description": "Sửa dòng: dạng vitamin A."
   },
