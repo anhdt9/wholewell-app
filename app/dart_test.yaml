@@ -2,3 +2,5 @@
 tags:
   golden:
     # Ảnh golden chỉ khớp trên Linux; xem test/helpers/golden.dart.
+  corpus:
+    # Đo bộ đọc nhãn trên bộ thử DSLD đầy đủ (tools/.cache), chạy tay với LABEL_CORPUS=1.

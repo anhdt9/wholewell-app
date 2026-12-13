@@ -80,7 +80,7 @@ class SupplementLabelParser {
   // Số: nhiều nhóm hàng nghìn (`1,234,567`, `1.000.000`) trước, rồi số thường, rồi số thập phân thiếu số 0 đầu (`.025`);
   // không bắt đầu giữa một số khác.
   static final _amountUnitRe = RegExp(
-    r'(?<!\d)(?<!\d[.,])(\d{1,3}(?:,\d{3}){2,}|\d{1,3}(?:\.\d{3}){2,}|\d+(?:[.,]\d+)?|[.,]\d+)\s*(mcg\s*dfe|µg\s*dfe|μg\s*dfe|ug\s*dfe|mcg\s*rae|µg\s*rae|μg\s*rae|ug\s*rae|mg\s*ne|micrograms?|milligrams?|grams?|international\s+units?|mcg|µg|μg|ug|meg|ucg|pcg|u9|mg|mq|m9|iu|ui|1u|lu|g)(?![a-zA-ZÀ-ỹ])',
+    r'(?<!\d)(?<!\d[.,])(\d{1,3}(?:,\d{3}){2,}|\d{1,3}(?:\.\d{3}){2,}|\d+(?:[.,]\d+)?|[.,]\d+)\s*(mcg\s*dfe|µg\s*dfe|μg\s*dfe|ug\s*dfe|mcg\s*rae|µg\s*rae|μg\s*rae|ug\s*rae|mg\s*ne|micrograms?|milligrams?|grams?|international\s+units?|mcg|µg|μg|ug|meg|ucg|pcg|u9|mca|mcq|mg|mq|m9|ma|iu|ui|1u|lu|u|g)(?![a-zA-ZÀ-ỹ])',
     caseSensitive: false,
   );
 
@@ -259,10 +259,14 @@ class SupplementLabelParser {
     return _editDistance(token, keyword) <= limit;
   }
 
+  /// Tên chất khác (không phải vi chất) mà khớp mờ trùng tên vi chất: "theanine" cách "thiamine" hai chữ.
+  static const _fuzzyDeny = {'theanine'};
+
   static bool _fuzzyContains(String text, String keyword, {int? maxDist}) {
     final limit = maxDist ?? (keyword.length >= 7 ? 2 : 1);
     final tokens = _wordRe.allMatches(text.toLowerCase()).map((m) => m.group(0)!);
     for (final t in tokens) {
+      if (_fuzzyDeny.contains(t)) continue;
       if (_fuzzyEquals(t, keyword, limit)) return true;
     }
     return false;
@@ -294,9 +298,11 @@ class SupplementLabelParser {
       'mcgdfe' || 'µgdfe' || 'μgdfe' || 'ugdfe' => LabelUnit.ugDfe,
       'mcgrae' || 'µgrae' || 'μgrae' || 'ugrae' => LabelUnit.ugRae,
       'mgne' => LabelUnit.mgNe,
-      'mg' || 'mq' || 'm9' || 'milligram' || 'milligrams' => LabelUnit.mg,
-      'mcg' || 'µg' || 'μg' || 'ug' || 'meg' || 'ucg' || 'pcg' || 'u9' || 'microgram' || 'micrograms' => LabelUnit.ug,
-      'iu' || 'ui' || '1u' || 'lu' || 'internationalunit' || 'internationalunits' => LabelUnit.iu,
+      'mg' || 'mq' || 'm9' || 'ma' || 'milligram' || 'milligrams' => LabelUnit.mg,
+      'mcg' || 'µg' || 'μg' || 'ug' || 'meg' || 'ucg' || 'pcg' || 'u9' || 'mca' || 'mcq' || 'microgram' || 'micrograms' =>
+        LabelUnit.ug,
+      // "U" đứng riêng sau số: OCR mất chữ I của IU ("400 U").
+      'iu' || 'ui' || '1u' || 'lu' || 'u' || 'internationalunit' || 'internationalunits' => LabelUnit.iu,
       'g' || 'gram' || 'grams' => LabelUnit.g,
       _ => null,
     };
@@ -578,8 +584,11 @@ class SupplementLabelParser {
     return segments;
   }
 
+  /// Chữ O đọc nhầm thay số 0 giữa các chữ số hay ngay trước đơn vị: "1Omg" là 10 mg.
+  static final _letterOInNumberRe = RegExp(r'(?<=\d)[oO](?=\d|\s*(?:mg|mcg|iu)\b)', caseSensitive: false);
+
   static ParsedLabelPackage parsePackage(List<String> rawLines) {
-    final indexed = _splitSegmentsIndexed(rawLines);
+    final indexed = _splitSegmentsIndexed([for (final l in rawLines) l.replaceAll(_letterOInNumberRe, '0')]);
     final lines = [for (final (seg, _) in indexed) seg];
     final ingredients = <ParsedIngredientLine>[];
     String? suggestedName;
