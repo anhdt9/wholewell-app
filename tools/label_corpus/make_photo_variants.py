@@ -136,7 +136,7 @@ def make(label_dir: Path) -> bool:
     img = Image.open(src).convert("RGB")
     ocr = json.loads(ocr_f.read_text(encoding="utf-8"))
     box = table_box(ocr, *img.size)
-    if box:
+    if box and box[2] - box[0] > 50 and box[3] - box[1] > 50:
         l, t, r, b = box
         pad = rnd.uniform(0.03, 0.12) * (r - l)
         img = img.crop((max(0, l - pad), max(0, t - pad), min(img.width, r + pad), min(img.height, b + pad)))

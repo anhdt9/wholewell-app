@@ -440,9 +440,23 @@ class SupplementLabelParser {
     return _matchName(lower);
   }
 
+  static final _letterRe = RegExp('[a-zA-ZÀ-ỹ]');
+
+  /// [key] có trong [lower]; khóa ngắn (≤ 5 ký tự) phải đứng đầu một từ: "iod" không khớp "Standardiod", "iron" không
+  /// khớp "environment", "kali" không khớp "alkaline".
+  static bool _hasKey(String lower, String key) {
+    if (key.length > 5) return lower.contains(key);
+    var i = lower.indexOf(key);
+    while (i >= 0) {
+      if (i == 0 || !_letterRe.hasMatch(lower[i - 1])) return true;
+      i = lower.indexOf(key, i + 1);
+    }
+    return false;
+  }
+
   static String? _matchName(String lower) {
     for (final (nid, keys) in _nutrientPatterns) {
-      if (keys.any(lower.contains)) return nid;
+      if (keys.any((k) => _hasKey(lower, k))) return nid;
     }
     for (final (nid, re) in _regexPatterns) {
       if (re.hasMatch(lower)) return nid;
@@ -604,6 +618,9 @@ class SupplementLabelParser {
     return segments;
   }
 
+  /// "400 IU" OCR đọc thành "4001U"/"400lU": chữ I đọc thành 1 hay l dính vào số.
+  static final _iuAsDigitRe = RegExp(r'(?<=\d)[1lI]U\b');
+
   /// Dấu chấm dẫn dòng giữa tên và lượng ("Niacinamide......30 mg"): bỏ, không thì thành số ".30".
   static final _leaderDotsRe = RegExp(r'(?:\.\s?){2,}|…+');
 
@@ -613,7 +630,8 @@ class SupplementLabelParser {
   /// [uncertainRows]: chỉ số hàng trong [rawLines] mà bước dựng bảng không chắc lượng thuộc hàng nào.
   static ParsedLabelPackage parsePackage(List<String> rawLines, {Set<int> uncertainRows = const {}}) {
     final indexed = _splitSegmentsIndexed([
-      for (final l in rawLines) l.replaceAll(_leaderDotsRe, ' ').replaceAll(_letterOInNumberRe, '0'),
+      for (final l in rawLines)
+        l.replaceAll(_leaderDotsRe, ' ').replaceAll(_letterOInNumberRe, '0').replaceAll(_iuAsDigitRe, ' IU'),
     ]);
     final lines = [for (final (seg, _) in indexed) seg];
     final ingredients = <ParsedIngredientLine>[];

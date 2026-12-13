@@ -205,8 +205,16 @@ GotLine gotOfProbe(Map<String, Object?> j, ReferencePack pack) {
 }
 
 bool _amountMatches(GotLine g, TruthRow w) {
-  final a = g.amount;
-  if (a == null || g.unit != w.unit) return false;
+  var a = g.amount;
+  if (a == null) return false;
+  // Vitamin D: nhãn ghi cả IU và µg, đáp án lấy một trong hai; 40 IU = 1 µg (FDA).
+  if (w.nutrientId == 'vitD' && g.unit == LabelUnit.iu && w.unit == LabelUnit.ug) {
+    a = a / 40;
+  } else if (w.nutrientId == 'vitD' && g.unit == LabelUnit.ug && w.unit == LabelUnit.iu) {
+    a = a * 40;
+  } else if (g.unit != w.unit) {
+    return false;
+  }
   return (a - w.amount).abs() <= 0.01 * (w.amount.abs() < 1 ? 1 : w.amount.abs());
 }
 
