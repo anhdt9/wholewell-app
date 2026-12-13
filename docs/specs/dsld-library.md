@@ -32,6 +32,7 @@ Cho phép người dùng quét mã vạch (hoặc tìm theo tên) các sản ph�
 - Ánh xạ tên chất DSLD → `nutrient_id` của `reference_pack.json` (tái sử dụng từ điển ánh xạ chuẩn, tách `Vitamin A` / `beta-caroten` / `retinol`, `Folate` µg DFE vs `Folic Acid` µg, `Vitamin E` d-alpha vs dl-alpha, hợp chất canxi/sắt). Chất không có trong gói giữ `free_name`.
 - Xuất `app/assets/dsld_library.db.gz` (nén gzip từ SQLite chỉ đọc có index trên `barcode`, `facts(dsld_id)` và `FTS5` trên `product_name`, `brand_name`) và `app/assets/dsld_library_manifest.json` (chứa `sha256` bản nén và bản giải nén, số lượng sản phẩm, ngày dữ liệu DSLD).
 - Theo khảo sát thực tế bản CSV ngày 16/01/2026: `94.612` sản phẩm `On Market` có mã vạch 8–14 số, `819.817` dòng thành phần, `88.160` dòng `other_ingredients` → file SQLite chưa nén `107,68 MB`.
+- Cột `facts.form` (thêm 13/12/2026, [label-reading-accuracy](label-reading-accuracy.md) mục 3): dạng trên nhãn của từng dòng lấy từ bản JSON đầy đủ cùng đợt (`ingredientRows[].forms[].name`, kể cả dòng con), ghép với dòng CSV theo tên và thứ tự; nhiều dạng nối bằng dấu phẩy. Ghép được 819.817/819.817 dòng, 233.860 dòng có dạng; tệp nén 23,8 → 25,3 MB. Không có CSV thì `python tools/build_dsld.py --forms-only` lấy thư viện đang đóng gói (kiểm mã băm theo manifest) rồi điền lại cột dạng.
 
 ### 2. Gói Dart `packages/dsld_library`
 - Tương tự `packages/food_library`: kiểm tra `SHA-256` từ `dsld_library_manifest.json` trước khi mở chỉ đọc (`OpenMode.readOnly`).

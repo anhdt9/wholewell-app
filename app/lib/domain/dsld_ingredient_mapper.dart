@@ -324,6 +324,14 @@ class DsldIngredientMapper {
       isCompound: p != null && p.compoundKind != CompoundKind.elemental,
       origin: IngredientOrigin.barcode,
       confirmed: false,
+      labelForm: _labelForm(f.form),
     );
+  }
+
+  /// Dạng trên nhãn từ DSLD (chỉ để xem, không đổi cách tính); rỗng thì null, dài quá thì cắt như ô "Dạng trên nhãn".
+  static String? _labelForm(String raw) {
+    final t = raw.trim();
+    if (t.isEmpty) return null;
+    return t.length > labelFormMaxLength ? t.substring(0, labelFormMaxLength).trimRight() : t;
   }
 }
