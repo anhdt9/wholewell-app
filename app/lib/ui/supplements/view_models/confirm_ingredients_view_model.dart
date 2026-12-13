@@ -30,6 +30,9 @@ enum IngredientReviewReason {
   unitIncompatible,
   ambiguousNumber,
 
+  /// Số có thể thiếu dấu thập phân do OCR ("05", ".35").
+  lostDecimal,
+
   /// Hàng trên nhãn có nhiều chất hay nhiều số: không chắc số nào của chất nào (đặc tả label-reading-accuracy).
   rowUnclear,
 
@@ -139,6 +142,7 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
     if (percentMismatch(l) != null) return IngredientReviewReason.percentMismatch;
     if (l.groupsDiffer) return IngredientReviewReason.groupsDiffer;
     if (l.ambiguousAmount && !agrees) return IngredientReviewReason.ambiguousNumber;
+    if (l.lostDecimal && !agrees) return IngredientReviewReason.lostDecimal;
     if (!l.duplicateReviewed && hasDuplicate(l)) return IngredientReviewReason.duplicateNutrient;
     return null;
   }

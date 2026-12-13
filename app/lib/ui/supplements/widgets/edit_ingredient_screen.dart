@@ -153,6 +153,7 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
       if (widget.initial.groupsDiffer) l10n.editLineGroupsDiffer,
       if (vm.hasDuplicate(widget.initial)) l10n.editLineDuplicateNutrient,
       if (widget.initial.ambiguousAmount) l10n.editLineAmbiguousNumber,
+      if (widget.initial.lostDecimal) l10n.editLineLostDecimal,
       if (widget.initial.rowUncertain) l10n.editLineRowUnclear,
       if (widget.initial.readByPercent case final p?)
         l10n.editLineReadByPercent(fmt(p), fmt(widget.initial.labelAmount!), unitLabel(widget.initial.labelUnit!.name)),

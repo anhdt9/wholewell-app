@@ -23,6 +23,10 @@ class EditableIngredient {
   /// Số trên nhãn có thể là hàng nghìn hay phần thập phân (`1.000`); tắt khi người dùng xác nhận qua bảng sửa dòng.
   bool ambiguousAmount;
 
+  /// Số có thể thiếu dấu thập phân (xem `ParsedIngredientLine.lostDecimal`); tắt khi người dùng xác nhận qua bảng sửa
+  /// dòng.
+  bool lostDecimal;
+
   /// Hàng trên nhãn có nhiều số hay nằm sát hàng khác: không chắc lượng này của chất này (đặc tả label-reading-accuracy);
   /// tắt khi người dùng xác nhận qua bảng sửa dòng.
   bool rowUncertain;
@@ -70,6 +74,7 @@ class EditableIngredient {
     this.origin = IngredientOrigin.manual,
     this.confirmed = false,
     this.ambiguousAmount = false,
+    this.lostDecimal = false,
     this.rowUncertain = false,
     this.groupsDiffer = false,
     this.duplicateReviewed = false,
@@ -94,6 +99,7 @@ class EditableIngredient {
       origin: IngredientOrigin.ocr,
       confirmed: false,
       ambiguousAmount: p.ambiguousAmount,
+      lostDecimal: p.lostDecimal,
       rowUncertain: p.rowUncertain,
       folicAcidUg: p.folicAcidUg,
       labelPercents: p.labelPercents,

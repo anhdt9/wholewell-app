@@ -3363,6 +3363,9 @@ class AppLocalizationsVi extends AppLocalizations {
       'Dấu chấm hoặc phẩy trong số này có thể là hàng nghìn hoặc phần thập phân. Bấm Sửa để so với nhãn.';
 
   @override
+  String get reviewLostDecimal => 'Số này có thể thiếu dấu thập phân (vd. 05 là 0,5). Bấm Sửa để so với nhãn.';
+
+  @override
   String get reviewRowUnclear =>
       'Hàng này trên nhãn có nhiều chất, app chưa chắc số nào của chất nào. Bấm Sửa và nhập theo nhãn.';
 
@@ -3393,6 +3396,10 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get editLineAmbiguousNumber =>
       'Dấu chấm hoặc phẩy trong số này có thể là hàng nghìn hoặc phần thập phân. So số với nhãn rồi bấm Xác nhận.';
+
+  @override
+  String get editLineLostDecimal =>
+      'Số này có thể thiếu dấu thập phân (vd. 05 là 0,5). So số với nhãn rồi bấm Xác nhận.';
 
   @override
   String get reviewDuplicateNutrient =>

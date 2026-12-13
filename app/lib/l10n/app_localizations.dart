@@ -5833,6 +5833,12 @@ abstract class AppLocalizations {
   /// **'Dấu chấm hoặc phẩy trong số này có thể là hàng nghìn hoặc phần thập phân. Bấm Sửa để so với nhãn.'**
   String get reviewAmbiguousNumber;
 
+  /// Dòng cần kiểm: số có số 0 đầu hay bắt đầu bằng dấu chấm, OCR có thể mất dấu thập phân.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số này có thể thiếu dấu thập phân (vd. 05 là 0,5). Bấm Sửa để so với nhãn.'**
+  String get reviewLostDecimal;
+
   /// Dòng cần kiểm: hàng trên nhãn có nhiều chất hay nhiều số (thiết kế label-reading-accuracy).
   ///
   /// In vi, this message translates to:
@@ -5874,6 +5880,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Dấu chấm hoặc phẩy trong số này có thể là hàng nghìn hoặc phần thập phân. So số với nhãn rồi bấm Xác nhận.'**
   String get editLineAmbiguousNumber;
+
+  /// Sửa dòng: số có số 0 đầu hay bắt đầu bằng dấu chấm, OCR có thể mất dấu thập phân.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số này có thể thiếu dấu thập phân (vd. 05 là 0,5). So số với nhãn rồi bấm Xác nhận.'**
+  String get editLineLostDecimal;
 
   /// Xác nhận thành phần: dòng cùng chất, cùng dạng với dòng khác (đặc tả audit-logic-2026-12, mục 3).
   ///

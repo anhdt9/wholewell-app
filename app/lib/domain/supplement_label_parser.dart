@@ -21,6 +21,10 @@ class ParsedIngredientLine {
   /// thập phân; người dùng phải kiểm qua bảng sửa dòng.
   final bool ambiguousAmount;
 
+  /// Số có thể thiếu dấu thập phân do OCR: số nguyên có số 0 đầu ("05", "042") hay số bắt đầu bằng dấu chấm/phẩy
+  /// (".35"). Người dùng phải kiểm qua bảng sửa dòng; số giữ như đọc được.
+  final bool lostDecimal;
+
   /// Không chắc lượng thuộc chất này: hàng trên nhãn có thêm số đứng riêng ("Zinc 8 42 mcg"), hay lượng nằm gần hàng
   /// tên khác gần bằng hàng này (đặc tả label-reading-accuracy, mục 1, 2). Người dùng phải kiểm qua bảng sửa dòng.
   final bool rowUncertain;
@@ -51,6 +55,7 @@ class ParsedIngredientLine {
     this.unit,
     this.compoundKind = CompoundKind.elemental,
     this.ambiguousAmount = false,
+    this.lostDecimal = false,
     this.rowUncertain = false,
     this.folicAcidUg,
     this.labelPercents = const [],
@@ -78,6 +83,7 @@ class ParsedIngredientLine {
     unit: unit,
     compoundKind: compoundKind ?? this.compoundKind,
     ambiguousAmount: ambiguousAmount ?? this.ambiguousAmount,
+    lostDecimal: lostDecimal,
     rowUncertain: rowUncertain,
     folicAcidUg: folicAcidUg ?? this.folicAcidUg,
     labelPercents: labelPercents,
@@ -359,6 +365,9 @@ class SupplementLabelParser {
 
   /// Đúng một dấu chấm/phẩy và đúng 3 chữ số sau, phần nguyên khác 0 (`1.000`, `2,500`): có thể là hàng nghìn hay phần
   /// thập phân. Nhiều nhóm (`1.000.000`) thì chỉ có thể là hàng nghìn.
+  /// Xem `ParsedIngredientLine.lostDecimal`.
+  static final _lostDecimalRe = RegExp(r'^0\d+$|^[.,]\d+$');
+
   static bool _isAmbiguousNumber(String raw) => RegExp(r'^[1-9]\d{0,2}[.,]\d{3}$').hasMatch(raw.trim());
 
   /// Đơn vị OCR: bỏ hết khoảng trắng trước khi so, nên `mcgdfe`, `mgne` cũng đọc được. "mo" có thể là mg hay mcg đọc
@@ -1047,6 +1056,7 @@ class SupplementLabelParser {
           unit: unit,
           compoundKind: compoundKind,
           ambiguousAmount: ambiguous,
+          lostDecimal: _lostDecimalRe.hasMatch(m.group(1)!.trim()),
           rowUncertain: rowUncertain || _mixedRow(line, m, matchedNid),
           folicAcidUg: matchedNid == 'folate' && unit == LabelUnit.ugDfe
               ? _folicAcidInParens(rawLines[rawIndex], rawIndex + 1 < rawLines.length ? rawLines[rawIndex + 1] : null)
