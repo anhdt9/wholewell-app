@@ -32,7 +32,10 @@ LabelScore _score(String variant, ReferencePack pack) {
     final rows = LabelTableBuilder.build(OcrPage.fromJson(label['page']! as Map<String, Object?>));
     final parsed = SupplementLabelParser.parsePackage(
       [for (final r in rows) r.text],
-      uncertainRows: {for (final (i, r) in rows.indexed) if (r.uncertain) i},
+      uncertainRows: {
+        for (final (i, r) in rows.indexed)
+          if (r.uncertain) i,
+      },
     ).ingredients;
     total.add(scoreLabel(want, [for (final p in parsed) gotOf(p, pack)]));
   }
@@ -42,8 +45,10 @@ LabelScore _score(String variant, ReferencePack pack) {
 void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
   final baselineFile = File('$_dir/baseline.json');
-  final baseline = jsonDecode(baselineFile.readAsStringSync()) as Map<String, Object?>;
   final write = Platform.environment['LABEL_BASELINE_WRITE'] != null;
+  final baseline = write
+      ? const <String, Object?>{}
+      : jsonDecode(baselineFile.readAsStringSync()) as Map<String, Object?>;
   final results = <String, Map<String, int>>{};
 
   for (final variant in ['flat', 'photo']) {

@@ -320,7 +320,15 @@ class SupplementLabelParser {
       'microgram' ||
       'micrograms' => LabelUnit.ug,
       // "U" đứng riêng sau số: OCR mất chữ I của IU ("400 U").
-      'iu' || 'iú' || 'íu' || 'ui' || '1u' || 'lu' || 'u' || 'internationalunit' || 'internationalunits' => LabelUnit.iu,
+      'iu' ||
+      'iú' ||
+      'íu' ||
+      'ui' ||
+      '1u' ||
+      'lu' ||
+      'u' ||
+      'internationalunit' ||
+      'internationalunits' => LabelUnit.iu,
       'g' || 'gram' || 'grams' => LabelUnit.g,
       _ => null,
     };

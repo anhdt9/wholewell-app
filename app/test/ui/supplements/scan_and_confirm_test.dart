@@ -151,11 +151,7 @@ void main() {
     final vm = _confirm(lines);
     expect(
       [for (final l in vm.lines) (l.nutrientId, vm.reviewReason(l))],
-      [
-        ('vitD', IngredientReviewReason.rowUnclear),
-        ('zinc', IngredientReviewReason.rowUnclear),
-        ('vitC', null),
-      ],
+      [('vitD', IngredientReviewReason.rowUnclear), ('zinc', IngredientReviewReason.rowUnclear), ('vitC', null)],
       reason: 'hàng 1 do bước dựng bảng báo; hàng kẽm có thêm số đứng riêng "8" trước lượng',
     );
     vm.saveLine(1, EditableIngredient(nutrientId: 'zinc', labelAmount: 8, labelUnit: LabelUnit.mg, confirmed: true));
