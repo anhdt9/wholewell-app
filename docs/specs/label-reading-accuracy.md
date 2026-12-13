@@ -1,6 +1,6 @@
 # Đặc tả: Đọc nhãn bổ sung chính xác và giữ dạng của chất
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt (chủ dự án 13/12/2026)
 Thiết kế UX: [docs/design/label-reading-accuracy.md](../design/label-reading-accuracy.md) (viết sau khi đặc tả được duyệt)
 Thứ tự MVP: mục mới trong docs/status.md (chủ dự án báo lỗi 12/12/2026)
 
@@ -137,9 +137,7 @@ Dựa vào khuôn chung của bảng Supplement Facts: tiêu đề, khẩu phầ
 - **DSLD:**
   - Bản ghi nhãn của API DSLD có sẵn dạng cho từng dòng (`ingredientRows[].forms[].name`, vd. Vitamin C: "Calcium L-Ascorbate").
   - `build_dsld.py` đưa dạng vào `facts`, bộ ánh xạ điền `labelForm`, nên quét mã vạch ra luôn dạng chuẩn.
-  - Nguồn hàng loạt (câu hỏi mở 1):
-    - bản JSON đầy đủ: 584 MB, cùng đợt phát hành 16/01/2026 với bản đang đóng gói;
-    - hoặc bản CSV: 93 MB, nếu CSV có cột dạng.
+  - Nguồn hàng loạt: bản JSON đầy đủ của DSLD (584 MB, cùng đợt phát hành 16/01/2026 với bản đang đóng gói). Chủ dự án chọn 13/12/2026: phải có dạng của mọi chất, vì đây là điểm khác biệt chính của app.
   - Gọi API cho từng sản phẩm thì quá chậm: tối đa 1.000 yêu cầu mỗi giờ.
   - Thư viện nhãn lớn thêm khoảng vài MB.
 
@@ -208,9 +206,9 @@ Dựa vào khuôn chung của bảng Supplement Facts: tiêu đề, khẩu phầ
 ## Đã chốt (chủ dự án 12/12/2026)
 
 - Dùng %DV của FDA chỉ để bắt lỗi đọc số. Cần thêm một dòng vào bảng chuẩn tham chiếu trong AGENTS.md, ghi rõ phạm vi này.
-- Tải dữ liệu và nhãn NIH DSLD làm bộ thử và nguồn dạng.
+- Tải dữ liệu và nhãn NIH DSLD làm bộ thử và nguồn dạng; dạng hàng loạt lấy từ bản JSON đầy đủ (13/12/2026).
 - Bộ thử chính là nhãn DSLD (nhãn thật, có đáp án), không dựa vào vài nhãn của chủ dự án.
 
 ## Câu hỏi còn mở
 
-1. **Nguồn dạng hàng loạt cho thư viện nhãn:** tải bản JSON đầy đủ của DSLD (584 MB), hay thử bản CSV (93 MB) trước? Bản CSV chỉ dùng được nếu có cột dạng; nếu không có thì vẫn phải tải bản JSON.
+Không còn. Nguồn dạng hàng loạt: bản JSON đầy đủ của DSLD (chủ dự án chọn 13/12/2026).
