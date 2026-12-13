@@ -1101,9 +1101,11 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - `OcrPage` giữ vị trí, góc nghiêng, từng chữ của mỗi dòng ML Kit; `LabelTableBuilder` xoay thẳng theo góc chung, tìm khung Supplement/Nutrition Facts, tách cột, gom hàng theo đáy chữ. Lượng đứng riêng ghép vào hàng tên gần nhất; không chắc thì đánh dấu.
     - `SupplementLabelParser`: lượng ngoài ngoặc, không mượn tên dòng trước khi dòng có tên riêng, bỏ dấu chấm dẫn, các biến thể đơn vị OCR (mcq, mog, IÚ, 4001U), tên chất ngắn phải đứng đầu từ. Số lạ đứng trước lượng thì hàng thành dòng cần kiểm.
     - Hàng không chắc hiện lý do cần kiểm theo câu đã duyệt trong thiết kế ("Hàng này trên nhãn có nhiều chất…").
-    - Số đo trên bộ thử NIH DSLD (đáp án là dữ liệu nhãn DSLD), trước → sau:
-      - nhãn phẳng (148 nhãn, 645 dòng): đúng 49,3% → 63,3%; sai lọt 10,4% → 5,6%; bỏ sót 39,1% → 28,4%;
-      - nhãn giống ảnh chụp (66 nhãn, 287 dòng; cắt, cong, nghiêng, mờ): đúng 11,8% → 41,8%; sai lọt 18,5% → 7,0%; bỏ sót 66,6% → 47,4%.
-    - **Chưa đạt mục tiêu** sai lọt ≤0,5%: phần còn lại chủ yếu là OCR đọc nhầm chữ số (mất dấu thập phân, mất một chữ số), nhãn hai cột khẩu phần, nhãn cong, đáp án DSLD sai. Kiểm số theo % in trên nhãn (PR 3) là bước chặn chính.
+    - Hàng có tên chất ở đầu mà OCR làm mất hay hỏng lượng ("Niacin 5%", "Linc (from Zinc Sulfate)") ra dòng chưa có lượng để người dùng nhập theo nhãn, thay vì bị bỏ. Không áp cho danh sách thành phần, hàng chỉ có tên, hàng chỉ có % trên bảng Nutrition Facts.
+    - Số đo trên bộ thử NIH DSLD (đáp án là dữ liệu nhãn DSLD; bỏ dòng đáp án DSLD tách riêng mà trên nhãn là một dòng: tocotrienol, axit folic trong ngoặc của folate DFE, vitamin D IU kèm µg, dòng con cùng chất), trước → sau:
+      - nhãn phẳng (148 nhãn, 626 dòng): đúng 49,7% → 65,0%; sai lọt 10,9% → 6,1%; cần kiểm 1,1% → 8,1%; bỏ sót 38,3% → 20,8%;
+      - nhãn giống ảnh chụp (66 nhãn, 279 dòng; cắt, cong, nghiêng, mờ): đúng 11,5% → 41,9%; sai lọt 19,4% → 7,5%; cần kiểm 2,9% → 12,2%; bỏ sót 66,3% → 38,4%.
+    - Bỏ sót còn lại: khoảng một nửa do OCR không đọc ra tên chất. Ảnh nhãn DSLD nhỏ (chữ cao 12–13 px), ảnh chụp bằng điện thoại nét hơn; app thu ảnh chọn từ thư viện về cạnh dài 2.500 px, cần thử trên máy thật.
+    - **Chưa đạt mục tiêu** sai lọt ≤0,5%: phần còn lại chủ yếu là OCR đọc nhầm chữ số (mất dấu thập phân, mất một chữ số; vd. "19 mg 158%" thay cho 1,9 mg), nhãn hai cột khẩu phần, nhãn cong, đáp án DSLD sai. Độ tin cậy theo dòng của ML Kit không tách được số đúng và sai. Kiểm số theo % in trên nhãn (PR 3) là bước chặn chính.
     - CI: tập con 69 nhãn mỗi loại (`app/test/fixtures/labels/`, chữ OCR ghi sẵn) và mốc `baseline.json`; test hỏng khi số dòng đúng giảm hoặc sai lọt tăng. Bộ thử đầy đủ chạy tay (`LABEL_CORPUS=1`, tag `corpus`).
     - Việc tiếp theo: PR 2 (dạng trên nhãn, `label_form`, lược đồ v12, dạng từ JSON DSLD), PR 3 ("Chưa nhận ra", kiểm số theo %, ảnh hàng).
