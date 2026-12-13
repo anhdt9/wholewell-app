@@ -1092,3 +1092,8 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       - dòng "Gợi ý do AI trên máy…", lý do cần kiểm "Chưa thấy số này trong chữ đọc từ ảnh" (chỉ dòng AI có).
     - Chính sách quyền riêng tư (bản trong app và `docs/privacy-policy.md`) bỏ đoạn Gemini Nano, ghi "không dùng AI tạo sinh". AGENTS.md, kiến trúc, handoff, plan sửa theo.
     - Test: bỏ `label_ai_safety_test.dart`, `LabelGenAiRulesTest.kt` và các nhánh AI trong `audit_fixes_a_test`, `scan_and_confirm_test`, `label_scan_inventory_test`; các ca của bộ đọc chữ giữ nguyên.
+226. **Đọc nhãn bổ sung chính xác và giữ dạng của chất** ([đặc tả](specs/label-reading-accuracy.md), **đã duyệt** 13/12/2026; [thiết kế](design/label-reading-accuracy.md), **đã duyệt** 13/12/2026; nhánh `docs/dac-ta-doc-nhan-chinh-xac`). Chủ dự án báo lỗi 12/12/2026: không hiện dạng của chất, đọc sai số, sót dòng. Chủ dự án coi dạng của mọi chất là điểm khác biệt chính của app (13/12/2026).
+    - Số đo ban đầu trên 38 nhãn thật NIH DSLD: 41,6% dòng đúng, 6,5% sai lọt, 51,9% bỏ sót.
+    - Đã tải bản JSON đầy đủ của DSLD (584 MB, chỉ để ở `tools/.cache`) làm nguồn dạng cho thư viện nhãn; đang lấy bộ thử 1.500 nhãn qua API.
+    - Thiết kế bổ sung ba điểm, duyệt cùng thiết kế và đã ghi vào đặc tả: ảnh hàng trên nhãn dưới mỗi dòng, lần uống lưu dạng trên nhãn (`intake_lines.label_form`), đổi tên ba ô chọn cách tính trong bảng Sửa dòng.
+    - Việc tiếp theo: PR 1 (bộ thử, dựng bảng từ OCR, bộ đọc một hàng ra một dòng; không đổi giao diện), làm được ngay. Sau đó PR 2 (dạng trên nhãn), PR 3 ("Chưa nhận ra", kiểm số theo %, ảnh hàng).
