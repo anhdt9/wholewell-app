@@ -1,7 +1,7 @@
 # Đặc tả: Đọc nhãn bổ sung chính xác và giữ dạng của chất
 
 Trạng thái: Đã duyệt (chủ dự án 13/12/2026)
-Thiết kế UX: [docs/design/label-reading-accuracy.md](../design/label-reading-accuracy.md) (viết sau khi đặc tả được duyệt)
+Thiết kế UX: [docs/design/label-reading-accuracy.md](../design/label-reading-accuracy.md) (nháp, chờ duyệt)
 Thứ tự MVP: mục mới trong docs/status.md (chủ dự án báo lỗi 12/12/2026)
 
 ## Mục tiêu
