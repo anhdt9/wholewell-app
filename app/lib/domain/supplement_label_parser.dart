@@ -1047,7 +1047,7 @@ class SupplementLabelParser {
           unit: unit,
           compoundKind: compoundKind,
           ambiguousAmount: ambiguous,
-          rowUncertain: rowUncertain,
+          rowUncertain: rowUncertain || _mixedRow(line, m, matchedNid),
           folicAcidUg: matchedNid == 'folate' && unit == LabelUnit.ugDfe
               ? _folicAcidInParens(rawLines[rawIndex], rawIndex + 1 < rawLines.length ? rawLines[rawIndex + 1] : null)
               : null,
@@ -1151,19 +1151,48 @@ class SupplementLabelParser {
     return _standaloneNumberRe.allMatches(head).any((n) => _depthAt(head, n.start) == depth);
   }
 
+  /// Chữ ngoài ngoặc (bỏ phần trong ngoặc, kể cả ngoặc mở mà OCR mất dấu đóng).
+  static String _outsideParens(String s) {
+    final out = StringBuffer();
+    var depth = 0;
+    for (final ch in s.split('')) {
+      if (ch == '(') depth++;
+      if (depth == 0) out.write(ch);
+      if (ch == ')' && depth > 0) depth--;
+    }
+    return out.toString();
+  }
+
+  static final _sourceHeaderRe = RegExp(
+    r'((?:[a-zA-Z][\w\-]*\s+){0,2}[a-zA-Z][\w\-]*)\s*\(\s*(?:as|from|os)\b',
+    caseSensitive: false,
+  );
+
+  /// Hàng nhãn có dấu hai hàng bị ghép (hai cột, chữ nhỏ sát nhau): lượng có thể của chất khác (đặc tả
+  /// label-reading-accuracy, mục 1, 2). Dòng thành "cần kiểm", không đổi số.
+  /// - Hai chất khác nhau cùng có phần nguồn "(as …)": "Vitamin B6 (as … and Potassium (as Potassium Chloride) 4 mg".
+  /// - Ngoài ngoặc, sau lượng có tên chất khác: "Thiamin (as …) 80 mg 2500% Zinc (as zinc citrate".
+  /// - Lượng nằm trong ngoặc chưa đóng mà sau còn lượng khác: "Magnesium (from 2000 mg Magtein® 144 mg 34%".
+  static bool _mixedRow(String line, RegExpMatch m, String? nid) {
+    if (nid == null) return false;
+    String same(String? id) => id == 'folicAcid' ? 'folate' : id ?? '';
+    final headers = {
+      for (final h in _sourceHeaderRe.allMatches(line))
+        if (_matchNutrientId(h[1]!.toLowerCase()) case final id?) same(id),
+    };
+    if (headers.length > 1) return true;
+    final tail = _outsideParens(line.substring(m.end)).toLowerCase();
+    final other = tail.trim().isEmpty ? null : _matchNutrientId(tail);
+    if (other != null && same(other) != same(nid)) return true;
+    return _depthAt(line, m.start) > 0 && _amountUnitRe.hasMatch(line.substring(m.end));
+  }
+
   /// Phần trước lượng có tên riêng: chữ (từ 3 chữ cái) ngoài ngoặc, không phải "as"/"from" mở đầu phần dạng.
   static bool _hasOwnName(String line, int amountStart) {
     final head = line.substring(0, amountStart).trim();
     if (head.isEmpty || head.startsWith('(')) return false;
     if (RegExp(r'^(as|from)\b', caseSensitive: false).hasMatch(head)) return false;
-    final outside = StringBuffer();
-    var depth = 0;
-    for (final ch in head.split('')) {
-      if (ch == '(') depth++;
-      if (depth == 0) outside.write(ch);
-      if (ch == ')' && depth > 0) depth--;
-    }
-    return RegExp('[a-zA-ZÀ-ỹ]{3,}').hasMatch(outside.toString());
+    return RegExp('[a-zA-ZÀ-ỹ]{3,}').hasMatch(_outsideParens(head));
   }
 
   /// Hàng chỉ có tên và số %, có thể vài cặp trên một hàng ("Vitamin A 30% Vitamin C 50%", "Vitamin B-6 50% Folic

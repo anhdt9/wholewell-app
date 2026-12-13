@@ -79,6 +79,30 @@ void main() {
       expect(_one('Vitamin B12 30 mcg 1250%').rowUncertain, isFalse);
     });
 
+    test('hàng có dấu hai hàng nhãn bị ghép thì cần kiểm', () {
+      for (final row in const [
+        // Hai chất cùng có phần nguồn "(as …)".
+        'Vitamin B6 (as Pyridoxine Hydrochloride and Potassium (as Potassium Chloride) 4 mg',
+        // Sau lượng, ngoài ngoặc, có tên chất khác.
+        'Thiamin (as thiamin hydrochloride) 80 mg 2500% Zinc (as zinc citrate',
+        // Lượng trong ngoặc chưa đóng, sau còn lượng khác.
+        'Magnesium (from 2000 mg Magtein 144 mg 34%',
+        'Chromium (GTF polynicotinate 45 mcg 90 mcg',
+      ]) {
+        expect(_parse([row]).first.rowUncertain, isTrue, reason: row);
+      }
+      // Tên hợp chất trong ngoặc (canxi trong "calcium ascorbate"), lượng hợp chất trong ngoặc sau lượng nguyên tố: không
+      // phải hai hàng.
+      for (final row in const [
+        'Vitamin C (as Calcium Ascorbate) 500 mg 556%',
+        'Calcium 500 mg (as calcium carbonate 1250 mg)',
+        'Iodine (as potassium iodide) 150 mcg 100%',
+        'Niacin (as Niacinamide) 20 mg 125% Inositol',
+      ]) {
+        expect(_one(row).rowUncertain, isFalse, reason: row);
+      }
+    });
+
     test('hàng bước dựng bảng không chắc thì cần kiểm', () {
       final lines = _parse(['Vitamin C 60 mg', 'Zinc 15 mg'], uncertain: {1});
       expect([for (final l in lines) l.rowUncertain], [false, true]);

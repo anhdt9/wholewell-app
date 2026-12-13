@@ -1145,3 +1145,9 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Vùng hàng: bước dựng bảng cho hộp và góc của từng hàng; kết quả OCR mang vùng hàng và bytes ảnh, ghép nhiều ảnh thì dời chỉ số ảnh. Bộ đọc ghi các hàng làm ra mỗi dòng (hàng có lượng, tên mượn ở hàng trên, phần "(as …)" ở hàng dưới); chỉ gộp hàng cùng ảnh, cùng góc, nằm sát.
     - Không có dải ảnh với dòng từ thư viện nhãn, dòng thêm tay, khi sửa sản phẩm đã lưu, hay khi không biết vùng hoặc không giải mã được ảnh. Ảnh chỉ trong bộ nhớ tới khi rời màn, không lưu.
     - Trình đọc màn hình: dải ảnh là nút riêng, "Ảnh hàng trên nhãn: {chữ của hàng}. Chạm để phóng to."
+237. **Đọc nhãn: hàng bị ghép thì cần kiểm** (mục 1, 2 của [đặc tả](specs/label-reading-accuracy.md), tiêu chí "sai lọt ≤ 0,5%"; nhánh `fix/doc-nhan-sai-lot`; sửa lỗi, không đổi giao diện: dùng câu cần kiểm "hàng có nhiều chất" hiện có). Bộ đọc đánh dấu "cần kiểm" (không đổi số) khi hàng có dấu hai hàng nhãn bị ghép:
+    - hai chất khác nhau cùng có phần nguồn "(as …)";
+    - ngoài ngoặc, sau lượng có tên chất khác;
+    - lượng nằm trong ngoặc chưa đóng mà sau còn lượng khác ("Magnesium (from 2000 mg Magtein 144 mg").
+    - Bộ thử (631 nhãn phẳng): sai lọt 95 → 86 (2,9% → 2,6%), dòng đúng bị đánh dấu 222 → 226; ảnh như chụp: sai lọt 10 → 9. Đã thử và bỏ quy tắc "tên chất chỉ nằm sau lượng": sửa được 2 dòng nhưng đánh dấu nhầm 39 dòng đúng.
+    - Bộ chấm in từng dòng sai lọt ra `label_wrong.txt` (đáp án, số đọc ra, hàng gốc). Còn 86 dòng: 26 lệch đúng 10 lần (OCR mất dấu thập phân), 14 lệch 2–4 lần (đáp án theo khẩu phần hay cột khác), 14 đáp án DSLD sai hay thiếu đơn vị (nhãn và %DV in trên nhãn khớp số app đọc), 32 lỗi khác.

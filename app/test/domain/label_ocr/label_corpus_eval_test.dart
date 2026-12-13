@@ -39,6 +39,7 @@ void main() {
     final onlyIds = idsFile == null ? null : File(idsFile).readAsLinesSync().map((l) => l.trim()).toSet();
     final dump = StringBuffer();
     final formMiss = StringBuffer();
+    final wrongDump = StringBuffer();
     for (final variant in ['flat', 'photo']) {
       final before = LabelScore();
       final after = LabelScore();
@@ -99,6 +100,13 @@ void main() {
           }
         }
         after.add(a);
+        for (final (w, k) in a.wrongLines) {
+          final p = parsed[k];
+          wrongDump.writeln(
+            '$variant $id  đáp án ${w.nutrientId} ${w.amount} ${w.unit?.name} <${w.name}>  ra ${p.nutrientId} '
+            '${p.amount} ${p.unit?.name} ${p.form}  | ${p.rawLine}',
+          );
+        }
         if (dumpDir != null && (a.ok < a.rows || a.extra > 0)) {
           dump
             ..writeln(
@@ -131,6 +139,7 @@ void main() {
     }
     if (dumpDir != null) File('$dumpDir/label_eval_dump.txt').writeAsStringSync(dump.toString());
     if (dumpDir != null) File('$dumpDir/label_form_miss.txt').writeAsStringSync(formMiss.toString());
+    if (dumpDir != null) File('$dumpDir/label_wrong.txt').writeAsStringSync(wrongDump.toString());
   });
 }
 
