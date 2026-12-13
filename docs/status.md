@@ -1164,3 +1164,9 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Dựng bảng: bảng rộng hơn tiêu đề nhiều, tên chất cột phải dính số % của cột trái ("80% Magnesium") nằm sát cụm trong khung cùng hàng thì nhận vào khung (trước chỉ nhận cụm số).
     - Bộ chấm in từng dòng bị sót ra `label_missing.txt`.
     - Bộ thử (nhãn phẳng): sót 829 → 755 (25,3% → 23,1%), đúng 2156 → 2191, sai lọt 59 → 57, thừa 138 → 132, dòng đúng bị đánh dấu 226 → 230. Ảnh như chụp: sót 117 → 111. Còn sót: khoảng 70% không có tên chất trong chữ OCR (ảnh cắt mất, chữ mờ, OCR không đọc ra), bộ đọc không cứu được; tiêu chí ≤10% cần OCR tốt hơn.
+241. **Đọc nhãn: dựng khung bảng hai cột** (chủ dự án duyệt 13/12/2026; tiêu chí bỏ sót của [đặc tả](specs/label-reading-accuracy.md); nhánh `fix/doc-nhan-dung-khung`). Sửa bước dựng bảng, không đổi giao diện:
+    - Bảng hai cột rộng hơn tiêu đề: tên chất cột phải đứng ngay trước một cụm lượng đã trong khung, cùng hàng, mép trái không ra ngoài khung thì nhận vào khung (trước chỉ nhận cụm số, nên lượng cột phải dính vào hàng không tên).
+    - Chú thích cuối bảng ("Daily Value not established") chỉ kết thúc cột chứa nó: cột trái còn tiếp xuống dưới chú thích của cột phải không bị bỏ. Sau chú thích, cụm cách khung quá 3 hàng chữ không nhận.
+    - Cụm lượng có dấu chấm dẫn dòng đứng trước ("..150 mg") vẫn là cụm chỉ có lượng.
+    - `truth_errata.json`: thêm 26008 axit pantothenic (cột nửa viên; đối chiếu ảnh nhãn: mỗi viên 10 mg, DSLD 5 mg).
+    - Bộ thử (nhãn phẳng): sót 755 → 730 (23,1% → 22,3%), đúng 2191 → 2236, sai lọt 57 (thêm 1 dòng OCR đọc "1.8 mg" thành "18 ma" ở nhãn không in %, bớt 1 dòng nhờ errata), thừa 132 → 140, dòng đúng bị đánh dấu 230 → 239. Ảnh như chụp không đổi.
