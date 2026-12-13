@@ -86,7 +86,7 @@ class SupplementLabelParser {
   // Số: nhiều nhóm hàng nghìn (`1,234,567`, `1.000.000`) trước, rồi số thường, rồi số thập phân thiếu số 0 đầu (`.025`);
   // không bắt đầu giữa một số khác.
   static final _amountUnitRe = RegExp(
-    r'(?<!\d)(?<!\d[.,])(\d{1,3}(?:,\d{3}){2,}|\d{1,3}(?:\.\d{3}){2,}|\d+(?:[.,]\d+)?|[.,]\d+)\s*(mcg\s*dfe|µg\s*dfe|μg\s*dfe|ug\s*dfe|mcg\s*rae|µg\s*rae|μg\s*rae|ug\s*rae|mg\s*ne|micrograms?|milligrams?|grams?|international\s+units?|mcg|µg|μg|ug|meg|ucg|pcg|u9|mca|mcq|mog|mg|mq|m9|ma|iu|iú|íu|ui|1u|lu|u|g)(?![a-zA-ZÀ-ỹ])',
+    r'(?<!\d)(?<!\d[.,])(\d{1,3}(?:,\d{3}){2,}|\d{1,3}(?:\.\d{3}){2,}|\d+(?:[.,]\d+)?|[.,]\d+)\s*(mcg\s*dfe|µg\s*dfe|μg\s*dfe|ug\s*dfe|mcg\s*rae|µg\s*rae|μg\s*rae|ug\s*rae|mg\s*ne|micrograms?|milligrams?|grams?|international\s+units?|mcg|µg|μg|ug|meg|ucg|pcg|u9|mca|mcq|mog|mg|mq|m9|ma|mo|iu|iú|íu|ui|1u|lu|u|g)(?![a-zA-ZÀ-ỹ])',
     caseSensitive: false,
   );
 
@@ -297,7 +297,8 @@ class SupplementLabelParser {
   /// thập phân. Nhiều nhóm (`1.000.000`) thì chỉ có thể là hàng nghìn.
   static bool _isAmbiguousNumber(String raw) => RegExp(r'^[1-9]\d{0,2}[.,]\d{3}$').hasMatch(raw.trim());
 
-  /// Đơn vị OCR: bỏ hết khoảng trắng trước khi so, nên `mcgdfe`, `mgne` cũng đọc được.
+  /// Đơn vị OCR: bỏ hết khoảng trắng trước khi so, nên `mcgdfe`, `mgne` cũng đọc được. "mo" có thể là mg hay mcg đọc
+  /// sai: giữ lượng, để trống đơn vị cho người dùng chọn theo nhãn.
   static LabelUnit? _ocrUnit(String raw) {
     final u = raw.toLowerCase().replaceAll(RegExp(r'\s+'), '');
     return switch (u) {
@@ -547,7 +548,8 @@ class SupplementLabelParser {
     return (NutrientForm.unknown, CompoundKind.unknown);
   }
 
-  static final _segmentBreakRe = RegExp(r'[;,]\s+(?=[a-zA-ZÀ-ỹ(])');
+  /// `, ` hay `;` rồi chữ; hoặc dấu phẩy dính liền chữ hoa (nhãn viết liền, OCR mất dấu cách: "…(0%DV),Sodium 55mg").
+  static final _segmentBreakRe = RegExp(r'[;,]\s+(?=[a-zA-ZÀ-ỹ(])|[;,](?=[A-Z])');
 
   /// Tách [line] tại `;`/`, ` (theo [_segmentBreakRe]) nằm ngoài mọi cặp ngoặc.
   static List<String> _splitOutsideParens(String line) {
@@ -699,10 +701,10 @@ class SupplementLabelParser {
     for (var i = 0; i < lines.length; i++) {
       final line = lines[i];
       final lowerLine = line.toLowerCase();
-      if (_ignoredHeaderWords.any(lowerLine.contains)) continue;
-
       final m = _amountOf(line);
       final lineNutrient = _matchNutrientId(lowerLine);
+      // Dòng tiêu đề bảng bỏ qua; trừ dòng có chất và lượng mà kèm "% DV" (nhãn viết liền: "Iron 1 mg (6% DV)").
+      if (_ignoredHeaderWords.any(lowerLine.contains) && (m == null || lineNutrient == null)) continue;
 
       if (m == null) {
         // Đuôi phần ngoặc ghi lại axit folic của dòng folate vừa đọc, vd. "folic acid)" trong
