@@ -20,6 +20,7 @@
     {"id": "235589", "nutrient": "vitB6", "label": "25 mg nửa muỗng; 50 mg một muỗng", "dsld": "50 mg", "reason": "cột"},
     {"id": "26008", "nutrient": "thiamin", "label": "1.5 mg mỗi viên (cột nửa viên chỉ có %)", "dsld": "0.75 mg", "reason": "cột"},
     {"id": "26008", "nutrient": "riboflavin", "label": "1.7 mg mỗi viên (cột nửa viên chỉ có %)", "dsld": "0.85 mg", "reason": "cột"},
-    {"id": "26008", "nutrient": "niacin", "label": "20 mg mỗi viên (cột nửa viên chỉ có %)", "dsld": "10 mg", "reason": "cột"}
+    {"id": "26008", "nutrient": "niacin", "label": "20 mg mỗi viên (cột nửa viên chỉ có %)", "dsld": "10 mg", "reason": "cột"},
+    {"id": "26008", "nutrient": "pantothenic", "label": "10 mg mỗi viên (cột nửa viên chỉ có %)", "dsld": "5 mg", "reason": "cột"}
   ]
 }

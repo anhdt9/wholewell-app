@@ -61,6 +61,43 @@ void main() {
       expect(rows, contains('Vitamin A 3500 IU 70% Niacin 16 mg 80% Magnesium 120 mg 30%'));
     });
 
+    test('bảng hai cột rộng hơn tiêu đề: tên chất cột phải đứng trước lượng vẫn trong bảng', () {
+      final rows = _rows([
+        _line('Supplement Facts', 0, 0, h: 40),
+        _line('Vitamin A (as beta carotene)', 0, 60),
+        _line('900 mcg', 300, 60),
+        _line('Calcium (as citrate)', 420, 60),
+        _line('200 mg', 650, 60),
+        _line('Vitamin C (as ascorbic acid)', 0, 90),
+        _line('70 mg', 300, 90),
+        _line('Iron (as glycinate)', 420, 90),
+        _line('..27 mg', 650, 90),
+        _line('Daily Value not established.', 0, 130),
+      ]);
+      expect(rows, contains(allOf(contains('Calcium (as citrate)'), contains('200 mg'))));
+      expect(rows, contains(allOf(contains('Iron (as glycinate)'), contains('27 mg'))));
+    });
+
+    test('chú thích cuối cột phải không kết thúc cột trái', () {
+      final rows = _rows([
+        _line('Supplement Facts', 0, 0, h: 40),
+        _line('Vitamin A', 0, 60),
+        _line('900 mcg', 200, 60),
+        _line('Zinc', 400, 60),
+        _line('11 mg', 600, 60),
+        _line('Vitamin C', 0, 90),
+        _line('70 mg', 200, 90),
+        _line('* Daily Value not established', 400, 90),
+        _line('Folate', 0, 120),
+        _line('400 mcg', 200, 120),
+        _line('Biotin', 0, 150),
+        _line('30 mcg', 200, 150),
+        _line('Keep out of reach of children', 400, 400),
+      ]);
+      expect(rows, containsAll(['Folate 400 mcg', 'Biotin 30 mcg']));
+      expect(rows.where((r) => r.contains('Keep out')), isEmpty);
+    });
+
     test('chữ mặt bên ngoài khung bảng bị bỏ', () {
       final lines = [
         _line('Zinc may support a healthy immune', -900, 80),

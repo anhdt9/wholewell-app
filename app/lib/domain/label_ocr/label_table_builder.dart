@@ -222,15 +222,29 @@ abstract final class LabelTableBuilder {
       final below = segs.where((s) => s != hdr && s.box.centerY > hdr.box.bottom - hdr.h * 0.3).toList()
         ..sort((a, b) => a.box.top.compareTo(b.box.top));
       final frame = <_Seg>[hdr];
-      double? endY;
+      // Chú thích cuối bảng ("Daily Value not established") chỉ kết thúc cột chứa nó: bảng hai cột in chú thích dưới
+      // cột phải thì cột trái vẫn tiếp tục xuống dưới. Sau chú thích đầu tiên chỉ nhận cụm nằm ngoài bề ngang các chú
+      // thích và liền với khung (không cách quá 3 hàng chữ).
+      final ends = <_Seg>[];
+      var lastBottom = hdr.box.bottom;
+      bool closed(_Seg s) {
+        if (ends.isEmpty || s.box.top <= ends.first.box.bottom + 0.2 * s.h) return false;
+        if (s.box.top - lastBottom > 3 * s.h) return true;
+        return ends.any(
+          (e) => s.box.top > e.box.bottom && math.min(e.box.right, s.box.right) > math.max(e.box.left, s.box.left),
+        );
+      }
+
       for (final s in below) {
-        if (endY != null && s.box.top > endY) break;
+        if (ends.isNotEmpty && s.box.top - lastBottom > 3 * s.h) break;
+        if (closed(s)) continue;
         final ov = math.min(right, s.box.right) - math.max(left, s.box.left);
         if (ov < 0.5 * s.box.width) continue;
         if (isHeader(s.text)) break; // bảng kế tiếp
         frame.add(s);
+        lastBottom = math.max(lastBottom, s.box.bottom);
         if (_endRe.hasMatch(s.text)) {
-          endY ??= s.box.bottom + s.h * 0.2;
+          ends.add(s);
           continue;
         }
         // Nới khung theo cụm thẳng hàng, giới hạn để không ăn sang mặt bên.
@@ -239,24 +253,32 @@ abstract final class LabelTableBuilder {
       }
       // Cột số có thể nằm ngoài bề ngang tiêu đề (tiêu đề hẹp hơn bảng): nhận cụm chỉ gồm số, đơn vị, % nằm cùng hàng
       // và gần một cụm đã trong khung. Chữ mặt bên hiếm khi chỉ là số.
-      final bottom = endY ?? double.infinity;
       var grew = true;
       while (grew) {
         grew = false;
         for (final s in below) {
-          if (frame.contains(s) || s.box.top > bottom) continue;
+          if (frame.contains(s) || closed(s)) continue;
           bool sameRow(_Seg f) => f != hdr && (f.box.bottom - s.box.bottom).abs() <= 0.6 * math.min(f.h, s.h);
           if (_isAmountOnly(s.text)) {
             // Cùng hàng với một cụm trong khung và không xa mép phải khung quá một bề ngang tiêu đề.
             if (!frame.any(sameRow) || s.box.left >= right + w || s.box.right <= left) continue;
           } else {
-            // Bảng rộng hơn tiêu đề nhiều (hai cột): tên chất cột phải dính số % của cột trái ("80% Magnesium",
-            // "150%| Zinc"), nằm sát ngay sau một cụm trong khung cùng hàng. Chữ mặt bên không mở đầu bằng số %.
-            if (!_percentLeadRe.hasMatch(s.text)) continue;
-            final adjacent = frame.any(
-              (f) => sameRow(f) && s.box.left > f.box.right - 0.2 * s.h && s.box.left - f.box.right < 2.5 * s.h,
-            );
-            if (!adjacent || s.text.trim().split(RegExp(r'\s+')).length > 4) continue;
+            // Bảng rộng hơn tiêu đề nhiều (hai cột): tên chất cột phải nằm ngoài bề ngang tiêu đề.
+            // - Tên đứng ngay trước một cụm lượng đã trong khung cùng hàng, mép trái không ra ngoài khung: chữ mặt bên
+            //   trái nằm ngoài khung, chữ mặt bên phải nằm sau lượng.
+            // - Tên dính số % của cột trái ("80% Magnesium", "150%| Zinc"), sát ngay sau một cụm trong khung cùng hàng.
+            final words = s.text.trim().split(RegExp(r'\s+')).length;
+            final beforeAmount =
+                words <= 8 &&
+                s.box.left >= left &&
+                frame.any((f) => sameRow(f) && _isAmountOnly(f.text) && f.box.left >= s.box.right - 0.2 * s.h);
+            final afterPercent =
+                words <= 4 &&
+                _percentLeadRe.hasMatch(s.text) &&
+                frame.any(
+                  (f) => sameRow(f) && s.box.left > f.box.right - 0.2 * s.h && s.box.left - f.box.right < 2.5 * s.h,
+                );
+            if (!beforeAmount && !afterPercent) continue;
           }
           frame.add(s);
           right = math.max(right, s.box.right);
@@ -396,8 +418,9 @@ abstract final class LabelTableBuilder {
         0.3 * math.min(x.box.width, s.box.width),
   );
 
+  // Dấu chấm dẫn dòng có thể đứng trước số ("..150 mg", ".... 13 mcg").
   static final _amountOnlyRe = RegExp(
-    r'^\s*([<≤]?\s*\d[\d.,]*\s*(mcg\s*dfe|mcg\s*rae|mg\s*ne|mg|mcg|µg|ug|g|iu|i\.u\.|%)?\s*[†*]*\s*)+$',
+    r'^[\s.…·:]*([<≤]?\s*\d[\d.,]*\s*(mcg\s*dfe|mcg\s*rae|mg\s*ne|mg|mcg|µg|ug|g|iu|i\.u\.|%)?\s*[†*]*\s*)+$',
     caseSensitive: false,
   );
 
