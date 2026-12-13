@@ -83,6 +83,11 @@ void main() {
               '  ra: ${[for (final p in parsed)
                 if (p.nutrientId != null) '${p.nutrientId} ${p.amount} ${p.unit?.name}${_mark(pack, p)}'].join(' | ')}',
             )
+            ..writeln('  nguồn:')
+            ..writeAll([
+              for (final p in parsed)
+                if (p.nutrientId != null) '    ${p.nutrientId} ${p.amount} ${p.unit?.name} <${p.rawLine}>\n',
+            ])
             ..writeln('  hàng:')
             ..writeAll([for (final l in newLines) '    $l\n']);
         }

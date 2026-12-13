@@ -45,6 +45,14 @@ const dsldGroupToId = {
   'Boron': 'boron',
   'Nickel': 'nickel',
   'Vanadium': 'vanadium',
+  // DSLD còn ghi nhóm theo tên vitamin nhóm B, vd. "Vitamin B5", "Vitamin B2 (Riboflavin)".
+  'Vitamin B1': 'thiamin',
+  'Vitamin B2': 'riboflavin',
+  'Vitamin B3': 'niacin',
+  'Vitamin B5': 'pantothenic',
+  'Vitamin B7': 'biotin',
+  'Vitamin B9': 'folate',
+  'Folic Acid': 'folate',
 };
 
 /// Đơn vị của DSLD -> đơn vị trên nhãn của app.
@@ -52,6 +60,8 @@ const dsldUnitToApp = {
   'mg': LabelUnit.mg,
   'mcg': LabelUnit.ug,
   'Gram(s)': LabelUnit.g,
+  'g': LabelUnit.g,
+  'grams': LabelUnit.g,
   'IU': LabelUnit.iu,
   'mcg DFE': LabelUnit.ugDfe,
   'mcg RAE': LabelUnit.ugRae,
@@ -87,8 +97,8 @@ List<TruthRow> truthRows(Map<String, Object?> truth) {
   void walk(List<Object?> rows, [String? parentId]) {
     for (final r in rows.cast<Map<String, Object?>>()) {
       // Nhóm có thể kèm chú thích: "Vitamin A (unspecified)".
-      final group = (r['ingredientGroup'] as String? ?? '').replaceFirst(RegExp(r'\s*\(.*\)$'), '');
-      final id = dsldGroupToId[group];
+      final group = (r['ingredientGroup'] as String? ?? '').trim().replaceFirst(RegExp(r'\s*\(.*\)$'), '');
+      final id = dsldGroupToId[group] ?? _idByName(group, r['name'] as String? ?? '');
       final q = r['quantity'] as num?;
       if (id != null && q != null && q != 0 && id != parentId) {
         out.add(
@@ -106,7 +116,18 @@ List<TruthRow> truthRows(Map<String, Object?> truth) {
   }
 
   walk(truth['rows'] as List? ?? const []);
+  // Bộ đọc chỉ giữ dòng chất xơ đầu tiên (dòng tổng); dòng con ("Soluble Fiber") không tính riêng.
+  final firstFiber = out.indexWhere((r) => r.nutrientId == 'fiber');
+  out.removeWhere((r) => r.nutrientId == 'fiber' && !identical(r, out[firstFiber]));
   return _withoutRestatements(out);
+}
+
+/// Chất xơ, đường bổ sung: DSLD xếp vào nhóm chung ("Fiber (unspecified)", "Sugar"), nhận theo tên dòng.
+String? _idByName(String group, String name) {
+  final n = name.toLowerCase();
+  if (group.startsWith('Fiber') && n.contains('fiber')) return 'fiber';
+  if (group.startsWith('Sugar') && n.contains('added sugar')) return 'addedSugar';
+  return null;
 }
 
 /// Bỏ dòng đáp án DSLD tách riêng mà trên nhãn chỉ là một dòng, hay không phải chất app tính:
@@ -191,7 +212,7 @@ class LabelScore {
 /// Id chất của bộ đọc so với id của đáp án: axit folic ghi µg (không DFE) là dòng folate của DSLD.
 String _scoreId(String id) => id == 'folicAcid' ? 'folate' : id;
 
-final _trackedIds = {...dsldGroupToId.values, 'folicAcid'};
+final _trackedIds = {...dsldGroupToId.values, 'folicAcid', 'fiber', 'addedSugar'};
 
 /// Một dòng app ra, để chấm. `flagged`: màn Xác nhận sẽ đánh dấu cần kiểm (thiếu lượng hay đơn vị, đơn vị không phù hợp
 /// với chất, số mơ hồ).

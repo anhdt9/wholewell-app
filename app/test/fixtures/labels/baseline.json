@@ -1,18 +1,18 @@
 {
   "flat": {
     "labels": 69,
-    "rows": 286,
-    "ok": 180,
+    "rows": 304,
+    "ok": 193,
     "wrong": 11,
     "flagged": 20,
-    "missing": 75
+    "missing": 80
   },
   "photo": {
     "labels": 69,
-    "rows": 286,
-    "ok": 117,
+    "rows": 304,
+    "ok": 127,
     "wrong": 10,
-    "flagged": 45,
-    "missing": 114
+    "flagged": 44,
+    "missing": 123
   }
 }
