@@ -44,6 +44,16 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
     if (edited != null) _vm.saveLine(index, edited);
   }
 
+  /// "Thêm" ở mục "Chưa nhận ra": bảng Thêm dòng điền sẵn từ hàng; xác nhận thì dòng vào danh sách, hủy thì hàng giữ.
+  Future<void> _addUnrecognized(UnrecognizedRow row) async {
+    final edited = await Navigator.of(context).push<EditableIngredient>(
+      MaterialPageRoute<EditableIngredient>(
+        builder: (_) => EditIngredientScreen(viewModel: _vm, initial: _vm.lineFromUnrecognized(row), isNew: true),
+      ),
+    );
+    if (edited != null) _vm.addFromUnrecognized(row, edited);
+  }
+
   Future<void> _submit() async {
     if (!_vm.allConfirmed || _saving) return;
     setState(() => _saving = true);
@@ -139,6 +149,32 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
               ],
             ),
           ),
+          // Mục "Chưa nhận ra": sau danh sách dòng, trước chữ đã đọc từ ảnh; không chặn Lưu.
+          if (vm.unrecognized.isNotEmpty) ...[
+            SectionHeader.aboveCard(l10n.confirmUnrecognizedTitle(vm.unrecognized.length)),
+            Gutter(
+              bottom: AppSpacing.sm,
+              child: Text(l10n.confirmUnrecognizedHint, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+            ),
+            Gutter(
+              child: GroupCard(
+                children: [
+                  for (final row in vm.unrecognized)
+                    ListRow(
+                      title: row.text,
+                      titleMaxLines: 3,
+                      trailing: TextButton(
+                        onPressed: _saving ? null : () => _addUnrecognized(row),
+                        child: Text(
+                          l10n.confirmUnrecognizedAdd,
+                          semanticsLabel: l10n.confirmUnrecognizedAddSemantics(row.text),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
           if (vm.rawOcrLines.isNotEmpty)
             Gutter(
               top: AppSpacing.md,

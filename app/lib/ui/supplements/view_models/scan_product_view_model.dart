@@ -339,12 +339,14 @@ class ScanProductViewModel extends ChangeNotifier {
   ConfirmIngredientsViewModel createConfirm(
     List<EditableIngredient> lines, {
     List<String> rawOcrLines = const [],
+    List<UnrecognizedRow> unrecognized = const [],
     bool fromDsld = false,
   }) => ConfirmIngredientsViewModel(
     settings: _settings,
     pack: pack,
     initialLines: lines,
     rawOcrLines: rawOcrLines,
+    unrecognized: unrecognized,
     fromDsld: fromDsld,
   );
 
