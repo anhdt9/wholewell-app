@@ -38,6 +38,25 @@ void main() {
       );
     });
 
+    test('nhãn Việt: tên hợp chất viết kiểu Việt ("lactat", "clorid", "oxyd") là dạng', () {
+      expect(
+        _forms(const [
+          'Magnesi lactat dihydrat 470 mg',
+          'Pyridoxin hydroclorid 5 mg',
+          'Calci carbonat 1250 mg',
+          'Kẽm oxyd 10 mg',
+          'Kali clorid 99 mg',
+        ]),
+        {
+          'magnesium': 'Magnesi lactat dihydrat',
+          'vitB6': 'Pyridoxin hydroclorid',
+          'calcium': 'Calci carbonat',
+          'zinc': 'Kẽm oxyd',
+          'potassium': 'Kali clorid',
+        },
+      );
+    });
+
     test('không lấy số quy đổi, % hay tên vitamin trong ngoặc làm dạng', () {
       expect(
         _forms(const [
