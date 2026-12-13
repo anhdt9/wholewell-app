@@ -81,13 +81,15 @@ class TruthRow {
 /// Dòng đáp án của các chất app theo dõi, từ `truth.json` (bản rút gọn bản ghi nhãn DSLD).
 List<TruthRow> truthRows(Map<String, Object?> truth) {
   final out = <TruthRow>[];
-  void walk(List<Object?> rows) {
+  // Dòng con cùng chất với dòng cha là phần tách của lượng dòng cha ("Magnesium 106 mg (as Magnesium Malate 57 mg;
+  // Magnesium Aspartate 29 mg)"): trên nhãn là một dòng.
+  void walk(List<Object?> rows, [String? parentId]) {
     for (final r in rows.cast<Map<String, Object?>>()) {
       // Nhóm có thể kèm chú thích: "Vitamin A (unspecified)".
       final group = (r['ingredientGroup'] as String? ?? '').replaceFirst(RegExp(r'\s*\(.*\)$'), '');
       final id = dsldGroupToId[group];
       final q = r['quantity'] as num?;
-      if (id != null && q != null && q != 0) {
+      if (id != null && q != null && q != 0 && id != parentId) {
         out.add(
           TruthRow(
             id,
@@ -98,12 +100,31 @@ List<TruthRow> truthRows(Map<String, Object?> truth) {
           ),
         );
       }
-      walk(r['nested'] as List? ?? const []);
+      walk(r['nested'] as List? ?? const [], id);
     }
   }
 
   walk(truth['rows'] as List? ?? const []);
-  return out;
+  return _withoutRestatements(out);
+}
+
+/// Bỏ dòng đáp án DSLD tách riêng mà trên nhãn chỉ là một dòng, hay không phải chất app tính:
+/// - tocotrienol: DSLD xếp vào nhóm vitamin E, app (theo NASEM) chỉ tính alpha-tocopherol;
+/// - "Folate 680 mcg DFE (400 mcg folic acid)": DSLD ghi thêm dòng 400 mcg, app giữ trong dòng folate;
+/// - "Vitamin D 20 mcg (800 IU)": DSLD ghi cả hai, app ra một dòng.
+List<TruthRow> _withoutRestatements(List<TruthRow> rows) {
+  final hasDfe = rows.any((r) => r.nutrientId == 'folate' && r.unit == LabelUnit.ugDfe);
+  final vitDUg = {
+    for (final r in rows)
+      if (r.nutrientId == 'vitD' && r.unit == LabelUnit.ug) r.amount,
+  };
+  return [
+    for (final r in rows)
+      if (!(r.nutrientId == 'vitE' && r.name.toLowerCase().contains('tocotrienol')) &&
+          !(hasDfe && r.nutrientId == 'folate' && r.unit == LabelUnit.ug) &&
+          !(r.nutrientId == 'vitD' && r.unit == LabelUnit.iu && vitDUg.any((ug) => (ug * 40 - r.amount).abs() < 1)))
+        r,
+  ];
 }
 
 /// Chuyển JSON của công cụ đọc ảnh (probe: khối, dòng, góc, từ) sang [OcrPage].
