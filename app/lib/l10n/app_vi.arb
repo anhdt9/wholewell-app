@@ -2470,6 +2470,19 @@
       }
     }
   },
+  "labelRowImageSemantics": "Ảnh hàng trên nhãn: {text}. Chạm để phóng to.",
+  "@labelRowImageSemantics": {
+    "description": "Xác nhận thành phần, bảng Sửa dòng: nhãn đọc màn hình của dải ảnh hàng trên nhãn.",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "labelImageTitle": "Ảnh nhãn",
+  "@labelImageTitle": {
+    "description": "Tiêu đề hộp thoại ảnh nhãn phóng to vào một hàng."
+  },
   "confirmContinue": "Tiếp tục",
   "@confirmContinue": {
     "description": "Xác nhận thành phần: nút tiếp tục."

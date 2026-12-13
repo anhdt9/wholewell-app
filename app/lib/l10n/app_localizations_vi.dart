@@ -1692,6 +1692,14 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String labelRowImageSemantics(String text) {
+    return 'Ảnh hàng trên nhãn: $text. Chạm để phóng to.';
+  }
+
+  @override
+  String get labelImageTitle => 'Ảnh nhãn';
+
+  @override
   String get confirmContinue => 'Tiếp tục';
 
   @override

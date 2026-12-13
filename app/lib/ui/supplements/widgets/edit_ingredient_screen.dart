@@ -14,12 +14,22 @@ import '../../common/common_widgets.dart';
 import '../../common/form_dialog.dart';
 import '../../labels.dart';
 import '../view_models/confirm_ingredients_view_model.dart';
+import 'label_row_image.dart';
 
 class EditIngredientScreen extends StatefulWidget {
-  const EditIngredientScreen({super.key, required this.viewModel, required this.initial, this.isNew = false});
+  const EditIngredientScreen({
+    super.key,
+    required this.viewModel,
+    required this.initial,
+    this.isNew = false,
+    this.labelImages,
+  });
 
   final ConfirmIngredientsViewModel viewModel;
   final EditableIngredient initial;
+
+  /// Ảnh nhãn của màn Xác nhận, cho dải ảnh hàng của [initial] (nếu có vùng).
+  final LabelImageCache? labelImages;
 
   /// Dòng mới thêm (tiêu đề "Thêm dòng").
   final bool isNew;
@@ -183,6 +193,11 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
                 bottom: AppSpacing.md,
                 child: NoticeCard(tone: NoticeTone.warning, message: w),
               ),
+            if ((widget.labelImages, widget.initial.labelRegion) case (final images?, final region?))
+              Gutter(
+                bottom: AppSpacing.md,
+                child: LabelRowStrip(cache: images, region: region, text: widget.initial.labelRowText ?? ''),
+              ),
             Gutter(
               child: DsDropdown<String>(
                 label: l10n.nutrientLabel,
@@ -341,6 +356,8 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
         isCompound: _isCompound,
         origin: widget.initial.origin,
         confirmed: true,
+        labelRegion: widget.initial.labelRegion,
+        labelRowText: widget.initial.labelRowText,
         // Người dùng đã xem câu cảnh báo dòng trùng trong màn này và xác nhận riêng dòng.
         duplicateReviewed: true,
         // Lượng axit folic kèm dòng folate chỉ còn đúng khi chất, đơn vị và lượng không đổi.

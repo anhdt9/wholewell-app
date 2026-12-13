@@ -3061,6 +3061,18 @@ abstract class AppLocalizations {
   /// **'Thêm {text}'**
   String confirmUnrecognizedAddSemantics(String text);
 
+  /// Xác nhận thành phần, bảng Sửa dòng: nhãn đọc màn hình của dải ảnh hàng trên nhãn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh hàng trên nhãn: {text}. Chạm để phóng to.'**
+  String labelRowImageSemantics(String text);
+
+  /// Tiêu đề hộp thoại ảnh nhãn phóng to vào một hàng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ảnh nhãn'**
+  String get labelImageTitle;
+
   /// Xác nhận thành phần: nút tiếp tục.
   ///
   /// In vi, this message translates to:

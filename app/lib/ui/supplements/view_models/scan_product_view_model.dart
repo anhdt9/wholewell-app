@@ -300,6 +300,15 @@ class ScanProductViewModel extends ChangeNotifier {
     unawaited(_ocr.deleteImages([path]));
   }
 
+  List<LabelRowRegion?> _rowRegions = const [];
+  List<Uint8List> _labelImages = const [];
+
+  /// Vùng trên ảnh của từng hàng OCR của lần đọc ảnh gần nhất ([analyzeImages]), để cắt dải ảnh hàng.
+  List<LabelRowRegion?> get rowRegions => _rowRegions;
+
+  /// Ảnh nhãn (bytes) của lần đọc ảnh gần nhất. Chỉ trong bộ nhớ, bỏ khi đóng luồng thêm sản phẩm.
+  List<Uint8List> get labelImages => _labelImages;
+
   /// Đọc chữ trên mọi ảnh và tách thành phần; null khi không đọc được (xem [status]).
   Future<ParsedLabelPackage?> analyzeImages() async {
     if (_busy || _imagePaths.isEmpty) return null;
@@ -317,6 +326,8 @@ class ScanProductViewModel extends ChangeNotifier {
         });
         return null;
       }
+      _rowRegions = ocr.regions;
+      _labelImages = ocr.images;
       return SupplementLabelParser.parsePackage(ocr.lines, uncertainRows: ocr.uncertainLines);
     } on Object catch (e, st) {
       ErrorReporter.report(e, st, source: 'scan_product_view_model');
@@ -340,6 +351,8 @@ class ScanProductViewModel extends ChangeNotifier {
     List<EditableIngredient> lines, {
     List<String> rawOcrLines = const [],
     List<UnrecognizedRow> unrecognized = const [],
+    List<LabelRowRegion?> rowRegions = const [],
+    List<Uint8List> labelImages = const [],
     bool fromDsld = false,
   }) => ConfirmIngredientsViewModel(
     settings: _settings,
@@ -347,6 +360,8 @@ class ScanProductViewModel extends ChangeNotifier {
     initialLines: lines,
     rawOcrLines: rawOcrLines,
     unrecognized: unrecognized,
+    rowRegions: rowRegions,
+    labelImages: labelImages,
     fromDsld: fromDsld,
   );
 
@@ -378,6 +393,7 @@ class ScanProductViewModel extends ChangeNotifier {
     // Đóng luồng thêm sản phẩm (lưu xong hoặc hủy): xóa mọi ảnh nhãn đã chụp, chọn.
     if (_imagePaths.isNotEmpty) unawaited(_ocr.deleteImages(List.of(_imagePaths)));
     _imagePaths.clear();
+    _labelImages = const [];
     super.dispose();
   }
 }

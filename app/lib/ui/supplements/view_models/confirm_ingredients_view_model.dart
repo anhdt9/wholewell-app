@@ -13,11 +13,13 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../domain/models/editable_ingredient.dart';
 import '../../../domain/added_sugar.dart';
+import '../../../domain/label_ocr/label_row_region.dart';
 import '../../../domain/label_percent_check.dart';
 import '../../../domain/supplement_ingredient_helper.dart';
 import '../../../domain/supplement_label_parser.dart' show UnrecognizedRow;
 
 export '../../../domain/added_sugar.dart';
+export '../../../domain/label_ocr/label_row_region.dart';
 export '../../../domain/models/editable_ingredient.dart';
 export '../../../domain/supplement_label_parser.dart' show UnrecognizedRow;
 
@@ -49,6 +51,8 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
     required List<EditableIngredient> initialLines,
     this.rawOcrLines = const [],
     List<UnrecognizedRow> unrecognized = const [],
+    this.rowRegions = const [],
+    this.labelImages = const [],
     this.editing = false,
     this.fromDsld = false,
   }) : _lines = [...initialLines],
@@ -75,6 +79,15 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
   /// Chữ đọc được từ ảnh, hiện để người dùng so.
   final List<String> rawOcrLines;
 
+  /// Vùng trên ảnh của từng hàng OCR (`OcrLabelResult.regions`), để cắt dải ảnh hàng của mục "Chưa nhận ra".
+  final List<LabelRowRegion?> rowRegions;
+
+  /// Ảnh nhãn đã chụp (bytes), theo `LabelRowRegion.image`. Chỉ trong bộ nhớ tới khi rời màn, không lưu.
+  final List<Uint8List> labelImages;
+
+  /// Vùng trên ảnh của hàng [row] ở mục "Chưa nhận ra"; null khi không biết.
+  LabelRowRegion? regionOf(UnrecognizedRow row) => LabelRowRegion.of(row.rawRows, rowRegions);
+
   /// Sửa thành phần của sản phẩm đã lưu.
   final bool editing;
 
@@ -94,6 +107,8 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
     labelAmount: row.amount,
     labelUnit: row.unit,
     origin: IngredientOrigin.ocr,
+    labelRegion: regionOf(row),
+    labelRowText: row.text,
   );
 
   /// Thêm dòng người dùng vừa xác nhận ở bảng Thêm dòng từ hàng [row]: dòng vào danh sách, chưa đánh dấu xác nhận
