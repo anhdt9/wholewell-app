@@ -11,6 +11,7 @@ import '../../common/common_widgets.dart';
 import '../../labels.dart';
 import '../view_models/confirm_ingredients_view_model.dart';
 import 'edit_ingredient_screen.dart';
+import 'label_row_image.dart';
 import '../../core/unsaved_changes.dart';
 
 /// [onConfirmed] nhận thành phần đã xác nhận; màn mở nó quyết định lưu hay đi tiếp.
@@ -27,7 +28,20 @@ class ConfirmIngredientsScreen extends StatefulWidget {
 class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
   bool _saving = false;
 
+  /// Ảnh nhãn đã giải mã cho dải ảnh hàng; bỏ khi rời màn.
+  late final LabelImageCache _images = LabelImageCache(widget.viewModel.labelImages);
+
   ConfirmIngredientsViewModel get _vm => widget.viewModel;
+
+  @override
+  void dispose() {
+    _images.dispose();
+    super.dispose();
+  }
+
+  /// Dải ảnh của hàng trên nhãn; null khi dòng không có vùng (thư viện nhãn, thêm tay) hay không có ảnh.
+  Widget? _strip(LabelRowRegion? region, String text) =>
+      region == null || _images.isEmpty ? null : LabelRowStrip(cache: _images, region: region, text: text);
 
   Future<void> _confirmAllAndSubmit() async {
     _vm.setAllConfirmed(true);
@@ -38,7 +52,8 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
     final initial = index == null ? EditableIngredient() : _vm.lines[index];
     final edited = await Navigator.of(context).push<EditableIngredient>(
       MaterialPageRoute<EditableIngredient>(
-        builder: (_) => EditIngredientScreen(viewModel: _vm, initial: initial, isNew: index == null),
+        builder: (_) =>
+            EditIngredientScreen(viewModel: _vm, initial: initial, isNew: index == null, labelImages: _images),
       ),
     );
     if (edited != null) _vm.saveLine(index, edited);
@@ -48,7 +63,12 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
   Future<void> _addUnrecognized(UnrecognizedRow row) async {
     final edited = await Navigator.of(context).push<EditableIngredient>(
       MaterialPageRoute<EditableIngredient>(
-        builder: (_) => EditIngredientScreen(viewModel: _vm, initial: _vm.lineFromUnrecognized(row), isNew: true),
+        builder: (_) => EditIngredientScreen(
+          viewModel: _vm,
+          initial: _vm.lineFromUnrecognized(row),
+          isNew: true,
+          labelImages: _images,
+        ),
       ),
     );
     if (edited != null) _vm.addFromUnrecognized(row, edited);
@@ -156,24 +176,7 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
               bottom: AppSpacing.sm,
               child: Text(l10n.confirmUnrecognizedHint, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
             ),
-            Gutter(
-              child: GroupCard(
-                children: [
-                  for (final row in vm.unrecognized)
-                    ListRow(
-                      title: row.text,
-                      titleMaxLines: 3,
-                      trailing: TextButton(
-                        onPressed: _saving ? null : () => _addUnrecognized(row),
-                        child: Text(
-                          l10n.confirmUnrecognizedAdd,
-                          semanticsLabel: l10n.confirmUnrecognizedAddSemantics(row.text),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+            Gutter(child: GroupCard(children: [for (final row in vm.unrecognized) _unrecognizedRow(l10n, row)])),
           ],
           if (vm.rawOcrLines.isNotEmpty)
             Gutter(
@@ -208,6 +211,28 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  /// Một hàng ở mục "Chưa nhận ra": chữ của hàng, nút "Thêm"; dải ảnh hàng (nếu có) nằm dưới, ngoài dòng danh sách để
+  /// trình đọc màn hình chạm được riêng.
+  Widget _unrecognizedRow(AppLocalizations l10n, UnrecognizedRow row) {
+    final listRow = ListRow(
+      title: row.text,
+      titleMaxLines: 3,
+      trailing: TextButton(
+        onPressed: _saving ? null : () => _addUnrecognized(row),
+        child: Text(l10n.confirmUnrecognizedAdd, semanticsLabel: l10n.confirmUnrecognizedAddSemantics(row.text)),
+      ),
+    );
+    final strip = _strip(_vm.regionOf(row), row.text);
+    if (strip == null) return listRow;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        listRow,
+        Padding(padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm), child: strip),
+      ],
     );
   }
 
@@ -348,6 +373,15 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
             Padding(
               padding: const EdgeInsetsDirectional.only(start: AppSize.iconBadge + AppSize.rowGap, end: AppSpacing.sm),
               child: note,
+            ),
+          if (_strip(l.labelRegion, l.labelRowText ?? title) case final strip?)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(
+                start: AppSize.iconBadge + AppSize.rowGap,
+                end: AppSpacing.sm,
+                top: AppSpacing.xs,
+              ),
+              child: strip,
             ),
           if (large) Row(mainAxisAlignment: MainAxisAlignment.end, children: actions),
         ],

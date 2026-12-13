@@ -40,7 +40,7 @@ abstract final class LabelTableBuilder {
   /// Các hàng của bảng (hoặc của cả ảnh khi không thấy tiêu đề bảng), theo thứ tự đọc.
   static List<LabelRow> build(OcrPage page) {
     if (page.lines.isEmpty) return const [];
-    final theta = _tableAngle(page) ?? skewAngle(page);
+    final theta = angleOf(page);
     final segs = _mergeSplitHeaders([for (final l in page.lines) ..._segments(l, theta)]);
     if (segs.isEmpty) return const [];
 
@@ -57,6 +57,9 @@ abstract final class LabelTableBuilder {
     }
     return _joinWrapped(rows);
   }
+
+  /// Góc (radian) mà [build] xoay thẳng ảnh: hộp của các hàng nằm trong tọa độ đã xoay ngược góc này.
+  static double angleOf(OcrPage page) => _tableAngle(page) ?? skewAngle(page);
 
   /// Chữ của các hàng, đưa vào bộ đọc nhãn.
   static List<String> buildLines(OcrPage page) => [for (final r in build(page)) r.text];

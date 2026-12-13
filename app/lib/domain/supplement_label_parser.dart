@@ -56,7 +56,11 @@ class ParsedIngredientLine {
     this.labelPercents = const [],
     this.altAmounts = const [],
     this.labelForm,
+    this.rawRows = const [],
   });
+
+  /// Chỉ số các hàng OCR (trong dữ liệu đưa vào bộ đọc) làm ra dòng này, hàng có lượng đứng cuối: để cắt dải ảnh hàng.
+  final List<int> rawRows;
 
   ParsedIngredientLine copyWith({
     String? form,
@@ -64,6 +68,7 @@ class ParsedIngredientLine {
     bool? ambiguousAmount,
     double? folicAcidUg,
     String? labelForm,
+    List<int>? rawRows,
   }) => ParsedIngredientLine(
     rawLine: rawLine,
     nutrientId: nutrientId,
@@ -78,13 +83,21 @@ class ParsedIngredientLine {
     labelPercents: labelPercents,
     altAmounts: altAmounts,
     labelForm: labelForm ?? this.labelForm,
+    rawRows: rawRows ?? this.rawRows,
   );
 }
 
 /// Hàng có lượng và đơn vị mà bộ đọc không biết của chất nào: mục "Chưa nhận ra" ở màn Xác nhận (đặc tả
 /// label-reading-accuracy, mục 5).
 class UnrecognizedRow {
-  const UnrecognizedRow({required this.text, required this.name, required this.amount, this.unit, this.rawIndex = -1});
+  const UnrecognizedRow({
+    required this.text,
+    required this.name,
+    required this.amount,
+    this.unit,
+    this.rawIndex = -1,
+    this.nameRawIndex,
+  });
 
   /// Chữ đọc được của hàng (tên nếu có, và lượng).
   final String text;
@@ -96,6 +109,12 @@ class UnrecognizedRow {
 
   /// Chỉ số hàng trong dữ liệu OCR (để cắt ảnh hàng); -1 khi không rõ.
   final int rawIndex;
+
+  /// Hàng OCR riêng chứa [name] (tên và số bị tách hai hàng); null khi tên cùng hàng với lượng.
+  final int? nameRawIndex;
+
+  /// Các hàng OCR của hàng này, hàng có lượng đứng cuối.
+  List<int> get rawRows => [?nameRawIndex, rawIndex];
 }
 
 class ParsedLabelPackage {
@@ -845,7 +864,10 @@ class SupplementLabelParser {
             (lineNutrient == null || lineNutrient == ingredients.last.nutrientId)) {
           final lf = _labelFormOf(line);
           if (lf != null) {
-            ingredients[ingredients.length - 1] = ingredients.last.copyWith(labelForm: lf);
+            ingredients[ingredients.length - 1] = ingredients.last.copyWith(
+              labelForm: lf,
+              rawRows: [indexed[i].$2, ...ingredients.last.rawRows],
+            );
             continue;
           }
         }
@@ -920,7 +942,12 @@ class SupplementLabelParser {
         // "Calcium 500 mg" rồi hàng "(as calcium carbonate 1250 mg)": dạng trên nhãn của dòng trước.
         if (prev.labelForm == null) {
           final lf = _labelFormOf(line.substring(0, m.start));
-          if (lf != null) ingredients[ingredients.length - 1] = prev = prev.copyWith(labelForm: lf);
+          if (lf != null) {
+            ingredients[ingredients.length - 1] = prev = prev.copyWith(
+              labelForm: lf,
+              rawRows: [rawIndex, ...prev.rawRows],
+            );
+          }
         }
         if ((lineNutrient == 'calcium' || lineNutrient == 'iron') &&
             prev.compoundKind == CompoundKind.elemental &&
@@ -937,6 +964,7 @@ class SupplementLabelParser {
 
       String? matchedNid = lineNutrient;
       String combinedLine = line;
+      var rawRows = [rawIndex];
       // Dòng trước nêu cùng chất mà chưa có lượng (OCR ngắt giữa thành phần): chữ đó mô tả dạng của lượng này.
       final sameNutrientContext = lineNutrient != null && pendingNutrientId == lineNutrient && i - pendingIndex <= 3
           ? contextBuffer.join(' ').toLowerCase()
@@ -946,6 +974,7 @@ class SupplementLabelParser {
       if (matchedNid == null && pendingNutrientId != null && i - pendingIndex <= 3 && !_hasOwnName(line, m.start)) {
         matchedNid = pendingNutrientId;
         combinedLine = '${contextBuffer.join(' ')} $line';
+        rawRows = {for (var k = pendingIndex; k <= i; k++) indexed[k].$2}.toList();
         nameOnly.remove(pendingIndex);
       }
       pendingNutrientId = null;
@@ -973,6 +1002,7 @@ class SupplementLabelParser {
             amount: amount,
             unit: unit,
             rawIndex: rawIndex,
+            nameRawIndex: prevName.isEmpty || indexed[i - 1].$2 == rawIndex ? null : indexed[i - 1].$2,
           ),
         );
         continue;
@@ -1027,6 +1057,7 @@ class SupplementLabelParser {
           labelForm:
               _labelFormOf(combinedLine.substring(0, combinedLine.length - line.length + m.start)) ??
               _labelFormAfter(line.substring(m.end)),
+          rawRows: rawRows,
         ),
       );
       lastAddedRaw = rawIndex;
@@ -1043,7 +1074,12 @@ class SupplementLabelParser {
       final pos = at < 0 ? ingredients.length : at;
       ingredients.insert(
         pos,
-        ParsedIngredientLine(rawLine: lines[i], nutrientId: nid, labelForm: _labelFormOf(lines[i])),
+        ParsedIngredientLine(
+          rawLine: lines[i],
+          nutrientId: nid,
+          labelForm: _labelFormOf(lines[i]),
+          rawRows: [indexed[i].$2],
+        ),
       );
       order.insert(pos, i);
     }

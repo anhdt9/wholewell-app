@@ -5,6 +5,7 @@ library;
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
+import '../label_ocr/label_row_region.dart';
 import '../supplement_label_parser.dart';
 
 class EditableIngredient {
@@ -52,6 +53,13 @@ class EditableIngredient {
   /// Lượng đã đọc theo số % này trên nhãn (`LabelPercentCheck.pickReading`): dòng vẫn cần kiểm. Bảng sửa dòng không giữ.
   double? readByPercent;
 
+  /// Vùng của hàng trên ảnh nhãn (dải ảnh hàng); null với dòng từ thư viện nhãn, dòng thêm tay, hay khi không biết vùng.
+  /// Chỉ trong bộ nhớ, không lưu.
+  LabelRowRegion? labelRegion;
+
+  /// Chữ đọc được của hàng có [labelRegion], cho trình đọc màn hình của dải ảnh.
+  String? labelRowText;
+
   EditableIngredient({
     this.nutrientId,
     this.freeName,
@@ -70,9 +78,12 @@ class EditableIngredient {
     this.altAmounts = const [],
     this.readByPercent,
     this.labelForm,
+    this.labelRegion,
+    this.labelRowText,
   });
 
-  factory EditableIngredient.fromParsed(ParsedIngredientLine p) {
+  /// [regions]: vùng trên ảnh của các hàng OCR (`OcrLabelResult.regions`).
+  factory EditableIngredient.fromParsed(ParsedIngredientLine p, {List<LabelRowRegion?> regions = const []}) {
     return EditableIngredient(
       nutrientId: p.nutrientId,
       freeName: p.freeName,
@@ -88,6 +99,8 @@ class EditableIngredient {
       labelPercents: p.labelPercents,
       altAmounts: p.altAmounts,
       labelForm: p.labelForm,
+      labelRegion: LabelRowRegion.of(p.rawRows, regions),
+      labelRowText: p.rawLine,
     );
   }
 
