@@ -63,6 +63,16 @@ void main() {
       expect(_parse(['Vitamin A (as Retinyl Palmitate) 40 mcq RAE 4%']).single.unit, LabelUnit.ugRae);
     });
 
+    test('cách đọc khác của cùng chữ số lượng', () {
+      expect(_parse(['Riboflavin 65 mg 500%']).single.altAmounts, [0.65, 6.5]);
+      expect(_parse(['Thiamin 225 mg 150%']).single.altAmounts, [0.225, 2.25, 22.5]);
+      expect(_parse(['Manganese .5 mg 250%']).single.altAmounts, [5]);
+      // Số tận cùng bằng 0, số đã có dấu thập phân, số có dấu hàng nghìn: không có cách đọc khác.
+      expect(_parse(['Selenium 110 mcg 22%']).single.altAmounts, isEmpty);
+      expect(_parse(['Riboflavin 6.5 mg 500%']).single.altAmounts, isEmpty);
+      expect(_parse(['Vitamin A 3,500 IU 70%']).single.altAmounts, isEmpty);
+    });
+
     test('cùng một hàng đọc hai lần chỉ còn một dòng', () {
       final lines = _parse(['Iodine 3,000 mcg (3 mg) 2,000%', 'Iodine 3,000 mcg (3 mg) 2,000%']);
       expect(lines, hasLength(1));
@@ -99,6 +109,27 @@ void main() {
       expect(_check('folicAcid', 4000, LabelUnit.ug, [100]), isNotNull);
     });
 
+    test('chọn cách đọc khớp với %: chỉ khi lệch và đúng một cách đọc khớp chặt', () {
+      ({double amount, double percent})? pick(String id, double amount, List<double> p, List<double> alts) =>
+          LabelPercentCheck.pickReading(
+            testPack,
+            nutrientId: id,
+            amount: amount,
+            unit: LabelUnit.mg,
+            percents: p,
+            alternatives: alts,
+          );
+      expect(pick('riboflavin', 65, [500], [0.65, 6.5]), (amount: 6.5, percent: 500.0));
+      expect(pick('thiamin', 19, [158], [0.19, 1.9]), (amount: 1.9, percent: 158.0));
+      // Lượng đọc được đã khớp: giữ.
+      expect(pick('thiamin', 1.9, [158], [0.19, 19]), isNull);
+      // Không cách đọc nào khớp chặt: giữ số đọc được (dòng có câu gợi ý số ngụ ý).
+      expect(pick('thiamin', 19, [500], [0.19, 1.9]), isNull);
+      // Hai cách đọc cùng khớp (với hai cách đọc số %): không chọn.
+      expect(pick('zinc', 450, [45, 409], [4.5, 45]), isNull);
+      expect(pick('riboflavin', 65, [500], const []), isNull);
+    });
+
     test('khớp chặt (chỉ lệch do làm tròn %) mới coi là bằng chứng lượng đúng', () {
       bool agrees(String id, double amount, LabelUnit unit, List<double> p) =>
           LabelPercentCheck.agrees(testPack, nutrientId: id, amount: amount, unit: unit, percents: p);
@@ -127,6 +158,16 @@ void main() {
       expect(vm.reviewCount, 1);
     });
 
+    test('đọc theo %: lấy cách đọc khớp, dòng vẫn cần kiểm', () {
+      final l = line('riboflavin', 65, LabelUnit.mg, [500])..altAmounts = [0.65, 6.5];
+      final vm = _confirm([l]);
+      expect(l.labelAmount, 6.5);
+      expect(l.readByPercent, 500);
+      expect(vm.reviewReason(l), IngredientReviewReason.readByPercent);
+      vm.saveLine(0, EditableIngredient(nutrientId: 'riboflavin', labelAmount: 6.5, labelUnit: LabelUnit.mg));
+      expect(vm.reviewReason(vm.lines.single), isNull);
+    });
+
     test('sửa dòng qua bảng Sửa dòng thì hết cần kiểm', () {
       final l = line('thiamin', 19, LabelUnit.mg, [158]);
       final vm = _confirm([l]);
@@ -144,6 +185,32 @@ void main() {
       expect(vm.reviewReason(amb), isNull);
       expect(_confirm([noPercent]).reviewReason(noPercent), IngredientReviewReason.rowUnclear);
     });
+  });
+
+  testWidgets('màn Xác nhận và bảng Sửa dòng hiện câu số đọc theo % in trên nhãn', (tester) async {
+    usePhoneViewport(tester, size: const Size(400, 1600));
+    final state = testApp();
+    addTearDown(state.dispose);
+    await state.start();
+    final screen = testConfirmIngredientsScreen(state, [
+      EditableIngredient(
+        nutrientId: 'riboflavin',
+        labelAmount: 65,
+        labelUnit: LabelUnit.mg,
+        origin: IngredientOrigin.ocr,
+        labelPercents: const [500],
+        altAmounts: const [0.65, 6.5],
+      ),
+    ]);
+    await pumpApp(tester, state, screen);
+    expect(find.text('Số này đọc theo % in trên nhãn (500%): 6,5 mg. Bấm Sửa nếu khác nhãn.'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Sửa'));
+    await tester.pumpAndSettle();
+    expect(find.text('Số này đọc theo % in trên nhãn (500%): 6,5 mg. So với nhãn rồi bấm Xác nhận.'), findsOneWidget);
+    await tester.tap(find.text('Xác nhận'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('đọc theo % in trên nhãn'), findsNothing);
   });
 
   testWidgets('màn Xác nhận và bảng Sửa dòng hiện câu số lệch % in trên nhãn', (tester) async {

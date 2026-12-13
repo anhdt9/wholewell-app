@@ -218,6 +218,9 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
       ),
       IngredientReviewReason.ambiguousNumber => _LineNote(l10n.reviewAmbiguousNumber),
       IngredientReviewReason.rowUnclear => _LineNote(l10n.reviewRowUnclear),
+      IngredientReviewReason.readByPercent => _LineNote(
+        l10n.reviewReadByPercent(fmt(l.readByPercent!), fmt(amount!), unitLabel(unit!.name)),
+      ),
       IngredientReviewReason.percentMismatch => _LineNote(
         l10n.reviewPercentMismatch(
           fmt(_vm.percentMismatch(l)!.percent),

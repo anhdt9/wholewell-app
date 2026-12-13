@@ -217,6 +217,8 @@ Số lần chạm của luồng chính không đổi. Dạng trên nhãn đượ
 | Dòng phụ hợp chất | `{dạng trên nhãn} · nhãn {lượng} → nguyên tố {lượng} {đơn vị}` |
 | Dòng phụ không rõ cách tính | `{lượng} {đơn vị} · {dạng trên nhãn} · tính thận trọng` |
 | Câu cần kiểm: số lệch % | Số này chưa khớp với % in trên nhãn ({phần trăm}%): theo đó khoảng {số} {đơn vị}. Bấm Sửa để so với nhãn. |
+| Câu cần kiểm: đã đọc theo % (duyệt 13/12/2026) | Số này đọc theo % in trên nhãn ({phần trăm}%): {số} {đơn vị}. Bấm Sửa nếu khác nhãn. |
+| Thẻ ở bảng Sửa dòng: đã đọc theo % | Số này đọc theo % in trên nhãn ({phần trăm}%): {số} {đơn vị}. So với nhãn rồi bấm Xác nhận. |
 | Câu cần kiểm: hàng nhiều chất | Hàng này trên nhãn có nhiều chất, app chưa chắc số nào của chất nào. Bấm Sửa và nhập theo nhãn. |
 | Tiêu đề mục | Chưa nhận ra ({số}) |
 | Mô tả mục | Hàng có số trên nhãn nhưng app chưa biết là chất gì. Thêm nếu cần. |

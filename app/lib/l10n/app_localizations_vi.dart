@@ -3329,6 +3329,16 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String reviewReadByPercent(String percent, String amount, String unit) {
+    return 'Số này đọc theo % in trên nhãn ($percent%): $amount $unit. Bấm Sửa nếu khác nhãn.';
+  }
+
+  @override
+  String editLineReadByPercent(String percent, String amount, String unit) {
+    return 'Số này đọc theo % in trên nhãn ($percent%): $amount $unit. So với nhãn rồi bấm Xác nhận.';
+  }
+
+  @override
   String editLinePercentMismatch(String percent, String amount, String unit) {
     return 'Số này chưa khớp với % in trên nhãn ($percent%): theo đó khoảng $amount $unit. So với nhãn rồi bấm Xác nhận.';
   }

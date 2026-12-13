@@ -42,6 +42,12 @@ class EditableIngredient {
   /// số này: người dùng đã so với nhãn thì không kiểm nữa.
   List<double> labelPercents;
 
+  /// Cách đọc khác của cùng chữ số lượng (xem `ParsedIngredientLine.altAmounts`).
+  List<double> altAmounts;
+
+  /// Lượng đã đọc theo số % này trên nhãn (`LabelPercentCheck.pickReading`): dòng vẫn cần kiểm. Bảng sửa dòng không giữ.
+  double? readByPercent;
+
   EditableIngredient({
     this.nutrientId,
     this.freeName,
@@ -57,6 +63,8 @@ class EditableIngredient {
     this.duplicateReviewed = false,
     this.folicAcidUg,
     this.labelPercents = const [],
+    this.altAmounts = const [],
+    this.readByPercent,
   });
 
   factory EditableIngredient.fromParsed(ParsedIngredientLine p) {
@@ -73,6 +81,7 @@ class EditableIngredient {
       rowUncertain: p.rowUncertain,
       folicAcidUg: p.folicAcidUg,
       labelPercents: p.labelPercents,
+      altAmounts: p.altAmounts,
     );
   }
 

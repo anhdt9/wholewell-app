@@ -147,7 +147,8 @@ Dựa vào khuôn chung của bảng Supplement Facts: tiêu đề, khẩu phầ
 - **Dòng có %DV và chất có Daily Value của FDA** (bảng DV, xem mục Nguồn):
   - tính lượng mà %DV ngụ ý;
   - nếu lệch với số đọc được từ khoảng 3 lần trở lên (vd. 65 mg so với 6,5 mg ngụ ý từ 500%) thì dòng là "cần kiểm", kèm câu gợi ý số ngụ ý;
-  - app không tự sửa số.
+  - **chọn cách đọc khớp với %** (chủ dự án duyệt 13/12/2026): khi số lệch như trên, bộ đọc thử các cách đọc khác của **cùng chữ số trên nhãn**: thêm dấu thập phân bị mất ("65" thành 6,5 hay 0,65), bỏ dấu chấm đầu số không có số 0 (".25" thành 25). Đúng **một** cách đọc khớp chặt với % (chỉ lệch do làm tròn số %) thì dòng lấy số đó, vẫn là "cần kiểm", kèm câu nói rõ số đã đọc theo % trên nhãn. Không cách nào khớp, hay khớp nhiều cách, thì giữ số đọc được và câu gợi ý như trên. App không tạo số ngoài các cách đọc của chữ số trên nhãn, không đổi đơn vị.
+  - người dùng sửa dòng thì bỏ cả hai câu: người dùng đã so với nhãn.
 - **Không có %DV:** giữ các kiểm tra hiện có (số khá lớn, số mơ hồ `1.000`).
 
 ### 5. Không bỏ sót
@@ -206,7 +207,7 @@ Dựa vào khuôn chung của bảng Supplement Facts: tiêu đề, khẩu phầ
 
 ## Đã chốt (chủ dự án 12/12/2026)
 
-- Dùng %DV của FDA chỉ để bắt lỗi đọc số. Cần thêm một dòng vào bảng chuẩn tham chiếu trong AGENTS.md, ghi rõ phạm vi này.
+- Dùng %DV của FDA chỉ để bắt lỗi đọc số. Cần thêm một dòng vào bảng chuẩn tham chiếu trong AGENTS.md, ghi rõ phạm vi này. Mở rộng 13/12/2026: được dùng để chọn giữa các cách đọc của cùng chữ số trên nhãn, dòng vẫn cần kiểm (mục 4).
 - Tải dữ liệu và nhãn NIH DSLD làm bộ thử và nguồn dạng; dạng hàng loạt lấy từ bản JSON đầy đủ (13/12/2026).
 - Bộ thử chính là nhãn DSLD (nhãn thật, có đáp án), không dựa vào vài nhãn của chủ dự án.
 - Duyệt cùng thiết kế UX (13/12/2026): ảnh hàng trên nhãn, lần uống lưu dạng trên nhãn, đổi tên ba ô chọn cách tính.

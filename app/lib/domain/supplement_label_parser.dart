@@ -34,6 +34,10 @@ class ParsedIngredientLine {
   /// số đọc sai (đặc tả label-reading-accuracy, mục 4).
   final List<double> labelPercents;
 
+  /// Cách đọc khác của cùng chữ số lượng trên nhãn: thêm dấu thập phân OCR làm mất ("65" là 6,5 hay 0,65), bỏ dấu chấm
+  /// đầu số không có số 0 (".25" là 25). Chỉ dùng khi lượng lệch số % trên nhãn (đặc tả label-reading-accuracy, mục 4).
+  final List<double> altAmounts;
+
   const ParsedIngredientLine({
     required this.rawLine,
     this.nutrientId,
@@ -46,6 +50,7 @@ class ParsedIngredientLine {
     this.rowUncertain = false,
     this.folicAcidUg,
     this.labelPercents = const [],
+    this.altAmounts = const [],
   });
 
   ParsedIngredientLine copyWith({
@@ -944,6 +949,7 @@ class SupplementLabelParser {
               ? _folicAcidInParens(rawLines[rawIndex], rawIndex + 1 < rawLines.length ? rawLines[rawIndex + 1] : null)
               : null,
           labelPercents: labelPercents,
+          altAmounts: _altReadings(m.group(1)!),
         ),
       );
       lastAddedRaw = rawIndex;
@@ -1083,6 +1089,20 @@ class SupplementLabelParser {
   }
 
   static const _guessedUnits = {'mc', 'mcn', 'ncg'};
+
+  /// Xem [ParsedIngredientLine.altAmounts]: số nguyên 2–4 chữ số thì thêm dấu thập phân ở từng chỗ (trừ số tận cùng
+  /// bằng 0); ".25" thì bỏ dấu.
+  static List<double> _altReadings(String raw) {
+    final t = raw.trim();
+    if (RegExp(r'^[.,][1-9]\d*$').hasMatch(t)) return [double.parse(t.substring(1))];
+    if (!RegExp(r'^\d{2,4}$').hasMatch(t)) return const [];
+    // Phần thập phân tận cùng bằng 0 ("110" thành 11,0 hay 1,10; "20" thành 0,20) bỏ: nhãn không in số 0 thừa; số lệch
+    // khi đó thường do số % đọc sai chứ không phải lượng.
+    return [
+      for (var i = 0; i < t.length; i++)
+        if (!t.endsWith('0')) double.parse('0${t.substring(0, i)}.${t.substring(i)}'),
+    ].where((v) => v > 0).toList();
+  }
 
   static final _vitaminLetterRe = RegExp(r'^[a-k](?:-?\d{1,2})?$');
 

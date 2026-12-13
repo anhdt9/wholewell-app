@@ -104,7 +104,9 @@ void main() {
 /// Dấu sau dòng trong tệp kết quả: " ?" dòng cần kiểm; " %" dòng có số % trên nhãn và lượng khớp với số đó (lượng có lẽ
 /// đúng với nhãn, đáp án DSLD có thể ghi khác).
 String _mark(ReferencePack pack, ParsedIngredientLine p) {
-  if (gotOf(p, pack).flagged) return ' ?';
+  final g = gotOf(p, pack);
+  if (g.amount != p.amount) return ' →${g.amount}';
+  if (g.flagged) return ' ?';
   final hasDv = (pack.labelDailyValues[p.nutrientId == 'folicAcid' ? 'folate' : p.nutrientId] ?? const []).isNotEmpty;
   if (p.labelPercents.isEmpty || !hasDv) return '';
   final m = LabelPercentCheck.check(
