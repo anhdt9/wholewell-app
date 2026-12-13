@@ -7,6 +7,7 @@ library;
 
 import 'package:health_engine/health_engine.dart';
 import 'package:wholewell/domain/label_ocr/ocr_page.dart';
+import 'package:wholewell/domain/supplement_ingredient_helper.dart';
 import 'package:wholewell/domain/supplement_label_parser.dart';
 
 /// Nhóm chất của DSLD (ingredientGroup) -> id chất trong gói dữ liệu.
@@ -166,18 +167,42 @@ String _scoreId(String id) => id == 'folicAcid' ? 'folate' : id;
 
 final _trackedIds = {...dsldGroupToId.values, 'folicAcid'};
 
-/// Một dòng app ra, để chấm.
-typedef GotLine = ({String? id, double? amount, LabelUnit? unit, bool flagged});
+/// Một dòng app ra, để chấm. [flagged]: màn Xác nhận sẽ đánh dấu cần kiểm (thiếu lượng hay đơn vị, đơn vị không phù hợp
+/// với chất, số mơ hồ).
+typedef GotLine = ({String? id, String form, double? amount, LabelUnit? unit, bool flagged});
 
-GotLine gotOf(ParsedIngredientLine p) => (id: p.nutrientId, amount: p.amount, unit: p.unit, flagged: p.ambiguousAmount);
+bool _needsReview(ReferencePack pack, String? id, String form, double? amount, LabelUnit? unit, bool compound) =>
+    amount == null ||
+    amount <= 0 ||
+    unit == null ||
+    !SupplementIngredientHelper.isUnitCompatible(
+      pack,
+      nutrientId: id,
+      form: form,
+      amount: amount,
+      unit: unit,
+      isCompound: compound,
+    );
+
+GotLine gotOf(ParsedIngredientLine p, ReferencePack pack) => (
+  id: p.nutrientId,
+  form: p.form,
+  amount: p.amount,
+  unit: p.unit,
+  flagged:
+      p.ambiguousAmount ||
+      p.rowUncertain ||
+      _needsReview(pack, p.nutrientId, p.form, p.amount, p.unit, p.compoundKind == CompoundKind.compound),
+);
 
 /// Dòng của đường đọc cũ ghi trong tệp OCR của công cụ đọc ảnh (`currentParsed`).
-GotLine gotOfProbe(Map<String, Object?> j) => (
-  id: j['nutrientId'] as String?,
-  amount: (j['amount'] as num?)?.toDouble(),
-  unit: j['unit'] == null ? null : LabelUnit.values.byName(j['unit']! as String),
-  flagged: false,
-);
+GotLine gotOfProbe(Map<String, Object?> j, ReferencePack pack) {
+  final id = j['nutrientId'] as String?;
+  final form = j['form'] as String? ?? NutrientForm.unknown;
+  final amount = (j['amount'] as num?)?.toDouble();
+  final unit = j['unit'] == null ? null : LabelUnit.values.byName(j['unit']! as String);
+  return (id: id, form: form, amount: amount, unit: unit, flagged: _needsReview(pack, id, form, amount, unit, false));
+}
 
 bool _amountMatches(GotLine g, TruthRow w) {
   final a = g.amount;
@@ -187,29 +212,50 @@ bool _amountMatches(GotLine g, TruthRow w) {
 
 /// Chấm một nhãn. Dòng sai mà đã đánh dấu cần kiểm tính là "cần kiểm".
 LabelScore scoreLabel(List<TruthRow> want, List<GotLine> parsed) {
-  final got = parsed.where((p) => _trackedIds.contains(p.id)).toList();
+  // Hai dòng cùng chất, cùng dạng: màn Xác nhận đánh dấu cả hai (có thể gấp đôi).
+  final dup = <(String?, String), int>{};
+  for (final p in parsed) {
+    dup[(p.id, p.form)] = (dup[(p.id, p.form)] ?? 0) + 1;
+  }
+  final got = [
+    for (final p in parsed)
+      if (_trackedIds.contains(p.id))
+        (dup[(p.id, p.form)]! > 1)
+            ? (id: p.id, form: p.form, amount: p.amount, unit: p.unit, flagged: true)
+            : p,
+  ];
   final used = List<bool>.filled(got.length, false);
   final s = LabelScore()
     ..labels = 1
     ..rows = want.length;
-  for (final w in want) {
-    final cands = [
+  // Ghép các cặp khớp đúng trước (nhãn có thể có hai dòng cùng chất, vd. folate µg DFE và axit folic), rồi mới tới dòng
+  // còn lại.
+  final matched = List<bool>.filled(want.length, false);
+  for (final (wi, w) in want.indexed) {
+    for (var k = 0; k < got.length; k++) {
+      if (!used[k] && _scoreId(got[k].id!) == w.nutrientId && _amountMatches(got[k], w)) {
+        used[k] = true;
+        matched[wi] = true;
+        s.ok++;
+        break;
+      }
+    }
+  }
+  for (final (wi, w) in want.indexed) {
+    if (matched[wi]) continue;
+    final k = [
       for (var k = 0; k < got.length; k++)
         if (!used[k] && _scoreId(got[k].id!) == w.nutrientId) k,
-    ];
-    final hit = cands.where((k) => _amountMatches(got[k], w)).firstOrNull;
-    if (hit != null) {
-      used[hit] = true;
-      s.ok++;
-    } else if (cands.isNotEmpty) {
-      used[cands.first] = true;
-      if (got[cands.first].flagged) {
+    ].firstOrNull;
+    if (k == null) {
+      s.missing++;
+    } else {
+      used[k] = true;
+      if (got[k].flagged) {
         s.flagged++;
       } else {
         s.wrong++;
       }
-    } else {
-      s.missing++;
     }
   }
   s.extra = used.where((u) => !u).length;

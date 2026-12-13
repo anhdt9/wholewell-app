@@ -21,6 +21,10 @@ class ParsedIngredientLine {
   /// thập phân; người dùng phải kiểm qua bảng sửa dòng.
   final bool ambiguousAmount;
 
+  /// Không chắc lượng thuộc chất này: hàng trên nhãn có thêm số đứng riêng ("Zinc 8 42 mcg"), hay lượng nằm gần hàng
+  /// tên khác gần bằng hàng này (đặc tả label-reading-accuracy, mục 1, 2). Người dùng phải kiểm qua bảng sửa dòng.
+  final bool rowUncertain;
+
   /// Dòng folate µg DFE: lượng axit folic (µg) nhãn ghi kèm trong ngoặc, vd. "Folate 1700 mcg DFE (1020 mcg folic
   /// acid)"; null khi nhãn không ghi (tái kiểm 03/12/2026, A3).
   final double? folicAcidUg;
@@ -34,6 +38,7 @@ class ParsedIngredientLine {
     this.unit,
     this.compoundKind = CompoundKind.elemental,
     this.ambiguousAmount = false,
+    this.rowUncertain = false,
     this.folicAcidUg,
   });
 
@@ -51,6 +56,7 @@ class ParsedIngredientLine {
     unit: unit,
     compoundKind: compoundKind ?? this.compoundKind,
     ambiguousAmount: ambiguousAmount ?? this.ambiguousAmount,
+    rowUncertain: rowUncertain,
     folicAcidUg: folicAcidUg ?? this.folicAcidUg,
   );
 }
@@ -589,9 +595,10 @@ class SupplementLabelParser {
   static final _leaderDotsRe = RegExp(r'(?:\.\s?){2,}|…+');
 
   /// Chữ O đọc nhầm thay số 0 giữa các chữ số hay ngay trước đơn vị: "1Omg" là 10 mg.
-  static final _letterOInNumberRe = RegExp(r'(?<=\d)[oO](?=\d|\s*(?:mg|mcg|iu)\b)', caseSensitive: false);
+  static final _letterOInNumberRe = RegExp(r'(?<=\d)[oO](?=\d|\s*(?:mg|mcg|ma|iu)\b)', caseSensitive: false);
 
-  static ParsedLabelPackage parsePackage(List<String> rawLines) {
+  /// [uncertainRows]: chỉ số hàng trong [rawLines] mà bước dựng bảng không chắc lượng thuộc hàng nào.
+  static ParsedLabelPackage parsePackage(List<String> rawLines, {Set<int> uncertainRows = const {}}) {
     final indexed = _splitSegmentsIndexed([
       for (final l in rawLines) l.replaceAll(_leaderDotsRe, ' ').replaceAll(_letterOInNumberRe, '0'),
     ]);
@@ -693,9 +700,11 @@ class SupplementLabelParser {
 
       final amount = _parseNumber(m.group(1)!);
       if (amount == null || amount <= 0) continue;
-      // Số cần kiểm: dấu chấm/phẩy mơ hồ, hay hàng có thêm một số đứng riêng ngoài ngoặc trước lượng ("Zinc 8 42 mcg": OCR
-      // ghép hai hàng, không biết số nào đúng). Số thiếu số 0 đầu (".025 mg") không cần kiểm (rà soát A1).
-      final ambiguous = _isAmbiguousNumber(m.group(1)!) || _strayNumberBefore(line, m.start);
+      // Số mơ hồ: dấu chấm/phẩy có thể là hàng nghìn. Số thiếu số 0 đầu (".025 mg") không cần kiểm (rà soát A1).
+      final ambiguous = _isAmbiguousNumber(m.group(1)!);
+      // Hàng không chắc: thêm một số đứng riêng ngoài ngoặc trước lượng ("Zinc 8 42 mcg": OCR ghép hai hàng, không biết
+      // số nào đúng), hay bước dựng bảng không chắc lượng thuộc hàng nào.
+      final rowUncertain = _strayNumberBefore(line, m.start) || uncertainRows.contains(indexed[i].$2);
 
       final unit = _ocrUnit(m.group(2)!);
 
@@ -792,6 +801,7 @@ class SupplementLabelParser {
           unit: unit,
           compoundKind: compoundKind,
           ambiguousAmount: ambiguous,
+          rowUncertain: rowUncertain,
           folicAcidUg: matchedNid == 'folate' && unit == LabelUnit.ugDfe
               ? _folicAcidInParens(rawLines[rawIndex], rawIndex + 1 < rawLines.length ? rawLines[rawIndex + 1] : null)
               : null,
@@ -828,10 +838,12 @@ class SupplementLabelParser {
 
   static final _standaloneNumberRe = RegExp(r'(?<![\w.,\-/])\d+(?:[.,]\d+)?(?![\w.,%\-/])');
 
-  /// Trước lượng, ngoài ngoặc, có một số đứng riêng (không dính chữ như "B12", "5-HTP", "D3").
+  /// Trước lượng, cùng tầng ngoặc với lượng, có một số đứng riêng (không dính chữ như "B12", "5-HTP", "D3"). Cùng tầng
+  /// để bắt cả khi OCR mất dấu ")": "Vitamin D3 (as Cholecalciferol 2930 44 mg".
   static bool _strayNumberBefore(String line, int amountStart) {
     final head = line.substring(0, amountStart);
-    return _standaloneNumberRe.allMatches(head).any((n) => _depthAt(head, n.start) == 0);
+    final depth = _depthAt(line, amountStart);
+    return _standaloneNumberRe.allMatches(head).any((n) => _depthAt(head, n.start) == depth);
   }
 
   /// Phần trước lượng có tên riêng: chữ (từ 3 chữ cái) ngoài ngoặc, không phải "as"/"from" mở đầu phần dạng.

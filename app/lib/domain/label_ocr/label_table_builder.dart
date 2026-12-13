@@ -14,10 +14,13 @@ import 'dart:math' as math;
 import 'package:wholewell/domain/label_ocr/ocr_page.dart';
 
 /// Một hàng đã dựng: chữ nối từ trái sang phải và hộp (tọa độ đã xoay thẳng).
+///
+/// [uncertain]: có lượng nằm gần hàng tên khác gần bằng hàng này (nhãn cong, chữ nhỏ): không chắc lượng thuộc hàng nào.
 class LabelRow {
   final String text;
   final OcrBox box;
-  const LabelRow(this.text, this.box);
+  final bool uncertain;
+  const LabelRow(this.text, this.box, {this.uncertain = false});
 
   @override
   String toString() => 'LabelRow($text)';
@@ -317,11 +320,38 @@ abstract final class LabelTableBuilder {
         rows.add([s]);
       }
     }
+    // Đáy chữ của phần tên trong mỗi hàng (cụm có chữ, không phải chỉ có lượng).
+    double? nameBase(List<_Seg> r) {
+      final names = r.where((x) => !_isAmountOnly(x.text) && _nameRe.hasMatch(x.text)).toList();
+      if (names.isEmpty) return null;
+      return names.map((x) => x.box.bottom).reduce((a, b) => a + b) / names.length;
+    }
+
+    final bases = [for (final r in rows) nameBase(r)];
+    bool uncertain(int i) {
+      final own = bases[i];
+      if (own == null) return false;
+      for (final s in rows[i].where((x) => _isAmountOnly(x.text))) {
+        final dOwn = (s.box.bottom - own).abs();
+        if (dOwn <= 0.2 * s.h) continue;
+        for (var j = 0; j < rows.length; j++) {
+          final other = bases[j];
+          if (j == i || other == null) continue;
+          if ((s.box.bottom - other).abs() < 2 * dOwn) return true;
+        }
+      }
+      return false;
+    }
+
     return [
-      for (final r in rows)
+      for (final (i, r) in rows.indexed)
         () {
           r.sort((a, b) => a.box.left.compareTo(b.box.left));
-          return LabelRow(r.map((s) => s.text).join(' '), r.map((s) => s.box).reduce((a, b) => a.union(b)));
+          return LabelRow(
+            r.map((s) => s.text).join(' '),
+            r.map((s) => s.box).reduce((a, b) => a.union(b)),
+            uncertain: uncertain(i),
+          );
         }(),
     ];
   }
@@ -344,24 +374,76 @@ abstract final class LabelTableBuilder {
 
   static final _hasAmountRe = RegExp(r'\d[\d.,]*\s*(mg|mcg|µg|ug|g|iu)\b', caseSensitive: false);
 
-  /// Ghép hàng chỉ có lượng vào hàng ngay trên còn thiếu lượng; ghép hàng bắt đầu bằng "(" hay "as" vào tên ở trên.
+  /// Ghép hàng bắt đầu bằng "(" hay "as" vào tên ở trên; ghép hàng chỉ có lượng vào hàng tên gần nhất còn thiếu lượng (trên
+  /// hoặc dưới). Hai hàng tên gần ngang nhau thì hàng được ghép là "không chắc".
   static List<LabelRow> _joinWrapped(List<LabelRow> rows) {
-    final out = <LabelRow>[];
+    // 1. Tên xuống dòng.
+    final named = <LabelRow>[];
     for (final r in rows) {
       final t = r.text.trim();
-      if (out.isNotEmpty) {
-        final prev = out.last;
-        final prevHasAmount = _hasAmountRe.hasMatch(prev.text);
+      if (named.isNotEmpty) {
+        final prev = named.last;
         final near = r.box.top - prev.box.bottom < 1.5 * math.max(r.box.height, prev.box.height);
-        final amountOnly = _amountOnlyRe.hasMatch(t) && _hasAmountRe.hasMatch(t);
         final continuation = t.startsWith('(') || RegExp(r'^as\s', caseSensitive: false).hasMatch(t);
-        if (near && !prevHasAmount && (amountOnly || continuation)) {
-          out[out.length - 1] = LabelRow('${prev.text} $t', prev.box.union(r.box));
+        if (near && continuation && !_hasAmountRe.hasMatch(prev.text)) {
+          named[named.length - 1] = LabelRow(
+            '${prev.text} $t',
+            prev.box.union(r.box),
+            uncertain: prev.uncertain || r.uncertain,
+          );
           continue;
         }
       }
-      out.add(r);
+      named.add(r);
     }
-    return out;
+
+    // 2. Hàng chỉ có lượng.
+    bool amountOnly(LabelRow r) => _amountOnlyRe.hasMatch(r.text.trim()) && _hasAmountRe.hasMatch(r.text);
+    bool wantsAmount(LabelRow r) => !amountOnly(r) && !_hasAmountRe.hasMatch(r.text) && _nameRe.hasMatch(r.text);
+    final extra = <int, List<(LabelRow, bool)>>{};
+    final dropped = <int>{};
+    for (var i = 0; i < named.length; i++) {
+      final a = named[i];
+      if (!amountOnly(a)) continue;
+      final h = a.box.height;
+      int? pick(int step) {
+        for (var j = i + step; j >= 0 && j < named.length; j += step) {
+          final r = named[j];
+          if (amountOnly(r)) continue;
+          final gap = step < 0 ? a.box.top - r.box.bottom : r.box.top - a.box.bottom;
+          if (gap > 1.5 * math.max(h, r.box.height)) return null;
+          return wantsAmount(r) && !extra.containsKey(j) ? j : null;
+        }
+        return null;
+      }
+
+      final up = pick(-1);
+      final down = pick(1);
+      if (up == null && down == null) continue;
+      double dist(int j) => (named[j].box.bottom - a.box.bottom).abs();
+      final int target;
+      var unsure = false;
+      if (up != null && down != null) {
+        final du = dist(up);
+        final dd = dist(down);
+        target = du <= dd ? up : down;
+        unsure = math.max(du, dd) < 2 * math.min(du, dd) + 0.2 * h;
+      } else {
+        target = (up ?? down)!;
+      }
+      extra[target] = [(a, unsure)];
+      dropped.add(i);
+    }
+    return [
+      for (var i = 0; i < named.length; i++)
+        if (!dropped.contains(i))
+          extra[i] == null
+              ? named[i]
+              : LabelRow(
+                  '${named[i].text} ${extra[i]!.first.$1.text.trim()}',
+                  named[i].box.union(extra[i]!.first.$1.box),
+                  uncertain: named[i].uncertain || extra[i]!.first.$2,
+                ),
+    ];
   }
 }

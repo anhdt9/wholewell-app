@@ -13,6 +13,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:health_engine/health_engine.dart';
 import 'package:wholewell/domain/label_ocr/label_table_builder.dart';
 import 'package:wholewell/domain/supplement_label_parser.dart';
 
@@ -30,28 +31,44 @@ void main() {
       markTestSkipped('Chưa có bộ thử ở ${corpus.path}');
       return;
     }
+    final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
     final dumpDir = Platform.environment['LABEL_EVAL_DUMP'];
+    // Cố định tập nhãn để so hai lần chạy khi bộ thử còn đang lớn: tệp liệt kê id, mỗi dòng một id.
+    final idsFile = Platform.environment['LABEL_EVAL_IDS'];
+    final onlyIds = idsFile == null ? null : File(idsFile).readAsLinesSync().map((l) => l.trim()).toSet();
     final dump = StringBuffer();
     for (final variant in ['flat', 'photo']) {
       final before = LabelScore();
       final after = LabelScore();
+      var noText = 0;
       for (final dir in corpus.listSync().whereType<Directory>().toList()..sort((a, b) => a.path.compareTo(b.path))) {
+        final id = dir.uri.pathSegments.where((s) => s.isNotEmpty).last;
+        if (onlyIds != null && !onlyIds.contains(id)) continue;
         final ocrFile = File('${dir.path}/$variant.ocr.json');
         final truthFile = File('${dir.path}/truth.json');
         if (!ocrFile.existsSync() || !truthFile.existsSync()) continue;
         final want = truthRows(jsonDecode(truthFile.readAsStringSync()) as Map<String, Object?>);
         if (want.isEmpty) continue;
         final probe = jsonDecode(ocrFile.readAsStringSync()) as Map<String, Object?>;
+        // Ảnh lớn nhất trong PDF đôi khi chỉ là ảnh nền (chữ nhãn ở dạng vector): không có chữ để đọc, bỏ qua.
+        final page = pageFromProbe(probe);
+        if (page.lines.length < 5) {
+          noText++;
+          continue;
+        }
         // Trước: kết quả đường đọc cũ (bản app lúc chạy OCR) ghi sẵn trong tệp.
         final old = (probe['currentParsed'] as List? ?? const []).cast<Map<String, Object?>>();
-        final b = scoreLabel(want, [for (final j in old) gotOfProbe(j)]);
+        final b = scoreLabel(want, [for (final j in old) gotOfProbe(j, pack)]);
         before.add(b);
-        final newLines = LabelTableBuilder.buildLines(pageFromProbe(probe));
-        final parsed = SupplementLabelParser.parsePackage(newLines).ingredients;
-        final a = scoreLabel(want, [for (final p in parsed) gotOf(p)]);
+        final rows = LabelTableBuilder.build(page);
+        final newLines = [for (final r in rows) r.text];
+        final parsed = SupplementLabelParser.parsePackage(
+          newLines,
+          uncertainRows: {for (final (i, r) in rows.indexed) if (r.uncertain) i},
+        ).ingredients;
+        final a = scoreLabel(want, [for (final p in parsed) gotOf(p, pack)]);
         after.add(a);
         if (dumpDir != null && (a.ok < a.rows || a.extra > 0)) {
-          final id = dir.uri.pathSegments.where((s) => s.isNotEmpty).last;
           dump
             ..writeln('=== $variant $id  đúng ${a.ok}/${a.rows} sai ${a.wrong} cần kiểm ${a.flagged} sót ${a.missing} '
                 'thừa ${a.extra}')
@@ -67,7 +84,7 @@ void main() {
       if (before.labels == 0) continue;
       // Kết quả đo in ra để ghi vào status; test không đặt ngưỡng (bộ thử thay đổi theo lần tải).
       // ignore: avoid_print, công cụ đo chạy tay, in kết quả ra màn hình.
-      print('[$variant] trước: $before\n[$variant] sau:   $after');
+      print('[$variant] bỏ $noText nhãn không có chữ\n[$variant] trước: $before\n[$variant] sau:   $after');
     }
     if (dumpDir != null) File('$dumpDir/label_eval_dump.txt').writeAsStringSync(dump.toString());
   });
