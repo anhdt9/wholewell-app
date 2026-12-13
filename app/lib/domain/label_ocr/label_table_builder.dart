@@ -1,7 +1,8 @@
 /// Dựng các hàng của bảng Supplement Facts từ chữ OCR có tọa độ (đặc tả label-reading-accuracy, mục 1).
 ///
 /// Dựa vào khuôn chung của bảng (21 CFR 101.36), không có luật riêng cho từng nhãn:
-/// 1. Xoay thẳng theo góc nghiêng trung vị của các dòng.
+/// 1. Xoay thẳng theo góc nghiêng trung vị của các dòng; bảng in xoay ngang so với phần còn lại của nhãn thì xoay theo
+///    tiêu đề bảng.
 /// 2. Tách dòng OCR thành cụm chữ ở chỗ có khoảng trống lớn giữa hai từ (hai cột, hai mặt nhãn).
 /// 3. Tìm khung bảng: từ tiêu đề "Supplement Facts" / "Nutrition Facts" xuống tới chú thích cuối bảng; bề ngang theo
 ///    tiêu đề, nới theo các cụm thẳng hàng. Không thấy tiêu đề thì dùng cả ảnh.
@@ -39,7 +40,7 @@ abstract final class LabelTableBuilder {
   /// Các hàng của bảng (hoặc của cả ảnh khi không thấy tiêu đề bảng), theo thứ tự đọc.
   static List<LabelRow> build(OcrPage page) {
     if (page.lines.isEmpty) return const [];
-    final theta = skewAngle(page);
+    final theta = _tableAngle(page) ?? skewAngle(page);
     final segs = _mergeSplitHeaders([for (final l in page.lines) ..._segments(l, theta)]);
     if (segs.isEmpty) return const [];
 
@@ -78,6 +79,29 @@ abstract final class LabelTableBuilder {
     if (angles.isEmpty) return 0;
     angles.sort();
     return angles[angles.length ~/ 2];
+  }
+
+  static double _lineAngle(OcrTextLine l) =>
+      math.atan2(l.corners[1].y - l.corners[0].y, l.corners[1].x - l.corners[0].x);
+
+  /// Nhãn trải phẳng có bảng in xoay 90° so với mặt trước (chữ mặt trước nhiều hơn nên góc trung vị theo mặt trước):
+  /// góc trung vị của các dòng cùng hướng với tiêu đề bảng. Tiêu đề cùng hướng với góc trung vị thì null.
+  static double? _tableAngle(OcrPage page) {
+    final header = page.lines.where((l) => isHeader(l.text)).firstOrNull;
+    if (header == null) return null;
+    final skew = skewAngle(page);
+    double diff(double a, double b) {
+      final d = (a - b) % (2 * math.pi);
+      return math.min(d, 2 * math.pi - d);
+    }
+
+    final ha = _lineAngle(header);
+    if (diff(ha, skew) < math.pi / 6) return null;
+    final same = [
+      for (final l in page.lines)
+        if (diff(_lineAngle(l), ha) < math.pi / 12) _lineAngle(l),
+    ]..sort();
+    return same[same.length ~/ 2];
   }
 
   static double _dist(OcrPoint a, OcrPoint b) => math.sqrt(math.pow(a.x - b.x, 2) + math.pow(a.y - b.y, 2));

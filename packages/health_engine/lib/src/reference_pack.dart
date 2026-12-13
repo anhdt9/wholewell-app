@@ -192,6 +192,15 @@ class ScheduleRule {
   );
 }
 
+/// Daily Value của FDA cho một chất trên nhãn (21 CFR 101.9(c)(8)(iv), (c)(9)), theo một bảng: hiện hành hay trước năm
+/// 2016. Chỉ dùng để bắt lỗi đọc số trên nhãn, không so với mức khuyến nghị.
+class LabelDailyValue {
+  final String edition;
+  final double amount;
+  final LabelUnit unit;
+  const LabelDailyValue(this.edition, this.amount, this.unit);
+}
+
 class ReferencePack {
   final String version;
   final int minProfileAge;
@@ -235,6 +244,12 @@ class ReferencePack {
   final Map<String, Map<String, CompoundMeta>> compoundMeta;
   final List<ScheduleRule> scheduleRules;
 
+  /// Daily Value trên nhãn theo chất (mọi bảng). Gói thiếu thì rỗng: app chỉ bỏ bước kiểm số theo % in trên nhãn.
+  final Map<String, List<LabelDailyValue>> labelDailyValues;
+
+  /// Lượng đọc được lệch từ hệ số này trở lên so với lượng mà % in trên nhãn ngụ ý thì dòng cần kiểm.
+  final double labelDvMismatchFactor;
+
   ReferencePack._({
     required this.version,
     required this.minProfileAge,
@@ -265,6 +280,8 @@ class ReferencePack {
     required this.compounds,
     required this.compoundMeta,
     required this.scheduleRules,
+    required this.labelDailyValues,
+    required this.labelDvMismatchFactor,
   });
 
   factory ReferencePack.fromJsonString(String s) => ReferencePack.fromJson(jsonDecode(s) as Map<String, dynamic>);
@@ -364,6 +381,17 @@ class ReferencePack {
         },
     };
 
+    final ldv = j['labelDailyValues'] as Map<String, dynamic>?;
+    final labelDailyValues = <String, List<LabelDailyValue>>{};
+    for (final e in ((ldv?['editions'] as List?) ?? const []).cast<Map<String, dynamic>>()) {
+      for (final v in (e['values'] as Map<String, dynamic>).entries) {
+        final pair = v.value as List;
+        labelDailyValues
+            .putIfAbsent(v.key, () => [])
+            .add(LabelDailyValue(e['id'] as String, _d(pair[0]), LabelUnit.values.byName(pair[1] as String)));
+      }
+    }
+
     return ReferencePack._(
       version: j['version'] as String,
       minProfileAge: (j['minProfileAge'] as num).toInt(),
@@ -411,6 +439,8 @@ class ReferencePack {
         for (final r in ((j['scheduleRules'] as List?) ?? const []).cast<Map<String, dynamic>>())
           ScheduleRule.fromJson(r),
       ],
+      labelDailyValues: labelDailyValues,
+      labelDvMismatchFactor: (ldv?['mismatchFactor'] as num?)?.toDouble() ?? 3,
     );
   }
 }

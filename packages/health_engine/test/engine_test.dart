@@ -705,6 +705,15 @@ void main() {
     });
   });
 
+  test('đọc Daily Value trên nhãn (hai bảng của 21 CFR 101.9)', () {
+    final biotin = {for (final v in pack.labelDailyValues['biotin']!) v.edition: (v.amount, v.unit)};
+    expect(biotin, {'2016': (30.0, LabelUnit.ug), 'pre2016': (300.0, LabelUnit.ug)});
+    final vitD = {for (final v in pack.labelDailyValues['vitD']!) v.edition: (v.amount, v.unit)};
+    expect(vitD, {'2016': (20.0, LabelUnit.ug), 'pre2016': (400.0, LabelUnit.iu)});
+    expect(pack.labelDailyValues['sodium']!.single.amount, 2300);
+    expect(pack.labelDvMismatchFactor, 3);
+  });
+
   group('compoundMeta và checkIngredientSanity', () {
     test('đọc compoundMeta từ reference_pack.json', () {
       expect(pack.compounds['calcium']?['calcium_carbonate'], 0.40);

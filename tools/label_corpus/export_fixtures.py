@@ -27,7 +27,8 @@ TRACKED = {
     "Vitamin A", "Vitamin C", "Vitamin D", "Vitamin E", "Vitamin K", "Thiamin", "Riboflavin", "Niacin", "Vitamin B6",
     "Folate", "Vitamin B12", "Pantothenic Acid", "Biotin", "Choline", "Calcium", "Chromium", "Copper", "Fluoride",
     "Iodine", "Iron", "Magnesium", "Manganese", "Molybdenum", "Phosphorus", "Selenium", "Zinc", "Potassium", "Sodium",
-    "Chloride", "Boron", "Nickel", "Vanadium",
+    "Chloride", "Boron", "Nickel", "Vanadium", "Vitamin B1", "Vitamin B2", "Vitamin B3", "Vitamin B5", "Vitamin B7",
+    "Vitamin B9", "Folic Acid",
 }
 
 
@@ -63,7 +64,7 @@ def trim_rows(rows: list[dict]) -> list[dict]:
 
 def _tracked(rows: list[dict]) -> bool:
     for r in rows:
-        group = (r.get("ingredientGroup") or "").split(" (")[0]
+        group = (r.get("ingredientGroup") or "").strip().split(" (")[0]
         if group in TRACKED and r.get("quantity"):
             return True
         if _tracked(r.get("nested") or []):

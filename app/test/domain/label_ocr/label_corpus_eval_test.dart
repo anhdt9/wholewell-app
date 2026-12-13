@@ -15,6 +15,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:wholewell/domain/label_ocr/label_table_builder.dart';
+import 'package:wholewell/domain/label_percent_check.dart';
 import 'package:wholewell/domain/supplement_label_parser.dart';
 
 import 'label_corpus_scoring.dart';
@@ -80,8 +81,13 @@ void main() {
             ..writeln('  đáp án: ${[for (final w in want) '${w.nutrientId} ${w.amount} ${w.unit?.name}'].join(' | ')}')
             ..writeln(
               '  ra: ${[for (final p in parsed)
-                if (p.nutrientId != null) '${p.nutrientId} ${p.amount} ${p.unit?.name}'].join(' | ')}',
+                if (p.nutrientId != null) '${p.nutrientId} ${p.amount} ${p.unit?.name}${_mark(pack, p)}'].join(' | ')}',
             )
+            ..writeln('  nguồn:')
+            ..writeAll([
+              for (final p in parsed)
+                if (p.nutrientId != null) '    ${p.nutrientId} ${p.amount} ${p.unit?.name} <${p.rawLine}>\n',
+            ])
             ..writeln('  hàng:')
             ..writeAll([for (final l in newLines) '    $l\n']);
         }
@@ -93,4 +99,20 @@ void main() {
     }
     if (dumpDir != null) File('$dumpDir/label_eval_dump.txt').writeAsStringSync(dump.toString());
   });
+}
+
+/// Dấu sau dòng trong tệp kết quả: " ?" dòng cần kiểm; " %" dòng có số % trên nhãn và lượng khớp với số đó (lượng có lẽ
+/// đúng với nhãn, đáp án DSLD có thể ghi khác).
+String _mark(ReferencePack pack, ParsedIngredientLine p) {
+  if (gotOf(p, pack).flagged) return ' ?';
+  final hasDv = (pack.labelDailyValues[p.nutrientId == 'folicAcid' ? 'folate' : p.nutrientId] ?? const []).isNotEmpty;
+  if (p.labelPercents.isEmpty || !hasDv) return '';
+  final m = LabelPercentCheck.check(
+    pack,
+    nutrientId: p.nutrientId,
+    amount: p.amount,
+    unit: p.unit,
+    percents: p.labelPercents,
+  );
+  return m == null ? ' %' : '';
 }

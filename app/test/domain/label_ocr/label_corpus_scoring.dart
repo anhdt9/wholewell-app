@@ -7,6 +7,7 @@ library;
 
 import 'package:health_engine/health_engine.dart';
 import 'package:wholewell/domain/label_ocr/ocr_page.dart';
+import 'package:wholewell/domain/label_percent_check.dart';
 import 'package:wholewell/domain/supplement_ingredient_helper.dart';
 import 'package:wholewell/domain/supplement_label_parser.dart';
 
@@ -44,6 +45,14 @@ const dsldGroupToId = {
   'Boron': 'boron',
   'Nickel': 'nickel',
   'Vanadium': 'vanadium',
+  // DSLD còn ghi nhóm theo tên vitamin nhóm B, vd. "Vitamin B5", "Vitamin B2 (Riboflavin)".
+  'Vitamin B1': 'thiamin',
+  'Vitamin B2': 'riboflavin',
+  'Vitamin B3': 'niacin',
+  'Vitamin B5': 'pantothenic',
+  'Vitamin B7': 'biotin',
+  'Vitamin B9': 'folate',
+  'Folic Acid': 'folate',
 };
 
 /// Đơn vị của DSLD -> đơn vị trên nhãn của app.
@@ -51,6 +60,8 @@ const dsldUnitToApp = {
   'mg': LabelUnit.mg,
   'mcg': LabelUnit.ug,
   'Gram(s)': LabelUnit.g,
+  'g': LabelUnit.g,
+  'grams': LabelUnit.g,
   'IU': LabelUnit.iu,
   'mcg DFE': LabelUnit.ugDfe,
   'mcg RAE': LabelUnit.ugRae,
@@ -86,8 +97,8 @@ List<TruthRow> truthRows(Map<String, Object?> truth) {
   void walk(List<Object?> rows, [String? parentId]) {
     for (final r in rows.cast<Map<String, Object?>>()) {
       // Nhóm có thể kèm chú thích: "Vitamin A (unspecified)".
-      final group = (r['ingredientGroup'] as String? ?? '').replaceFirst(RegExp(r'\s*\(.*\)$'), '');
-      final id = dsldGroupToId[group];
+      final group = (r['ingredientGroup'] as String? ?? '').trim().replaceFirst(RegExp(r'\s*\(.*\)$'), '');
+      final id = dsldGroupToId[group] ?? _idByName(group, r['name'] as String? ?? '');
       final q = r['quantity'] as num?;
       if (id != null && q != null && q != 0 && id != parentId) {
         out.add(
@@ -105,7 +116,18 @@ List<TruthRow> truthRows(Map<String, Object?> truth) {
   }
 
   walk(truth['rows'] as List? ?? const []);
+  // Bộ đọc chỉ giữ dòng chất xơ đầu tiên (dòng tổng); dòng con ("Soluble Fiber") không tính riêng.
+  final firstFiber = out.indexWhere((r) => r.nutrientId == 'fiber');
+  out.removeWhere((r) => r.nutrientId == 'fiber' && !identical(r, out[firstFiber]));
   return _withoutRestatements(out);
+}
+
+/// Chất xơ, đường bổ sung: DSLD xếp vào nhóm chung ("Fiber (unspecified)", "Sugar"), nhận theo tên dòng.
+String? _idByName(String group, String name) {
+  final n = name.toLowerCase();
+  if (group.startsWith('Fiber') && n.contains('fiber')) return 'fiber';
+  if (group.startsWith('Sugar') && n.contains('added sugar')) return 'addedSugar';
+  return null;
 }
 
 /// Bỏ dòng đáp án DSLD tách riêng mà trên nhãn chỉ là một dòng, hay không phải chất app tính:
@@ -163,6 +185,9 @@ class LabelScore {
   int extra = 0;
   int labelsAllOk = 0;
 
+  /// Dòng đúng mà màn Xác nhận vẫn đánh dấu cần kiểm (làm phiền người dùng vô ích).
+  int okFlagged = 0;
+
   void add(LabelScore o) {
     labels += o.labels;
     rows += o.rows;
@@ -172,6 +197,7 @@ class LabelScore {
     missing += o.missing;
     extra += o.extra;
     labelsAllOk += o.labelsAllOk;
+    okFlagged += o.okFlagged;
   }
 
   String pct(int n) => rows == 0 ? '-' : '${(100 * n / rows).toStringAsFixed(1)}%';
@@ -180,13 +206,13 @@ class LabelScore {
   String toString() =>
       'nhãn $labels, dòng $rows: đúng $ok (${pct(ok)}), sai lọt $wrong (${pct(wrong)}), '
       'cần kiểm $flagged (${pct(flagged)}), sót $missing (${pct(missing)}), thừa $extra, '
-      'nhãn đúng hết $labelsAllOk/$labels';
+      'nhãn đúng hết $labelsAllOk/$labels, dòng đúng mà bị đánh dấu $okFlagged';
 }
 
 /// Id chất của bộ đọc so với id của đáp án: axit folic ghi µg (không DFE) là dòng folate của DSLD.
 String _scoreId(String id) => id == 'folicAcid' ? 'folate' : id;
 
-final _trackedIds = {...dsldGroupToId.values, 'folicAcid'};
+final _trackedIds = {...dsldGroupToId.values, 'folicAcid', 'fiber', 'addedSugar'};
 
 /// Một dòng app ra, để chấm. `flagged`: màn Xác nhận sẽ đánh dấu cần kiểm (thiếu lượng hay đơn vị, đơn vị không phù hợp
 /// với chất, số mơ hồ).
@@ -205,16 +231,34 @@ bool _needsReview(ReferencePack pack, String? id, String form, double? amount, L
       isCompound: compound,
     );
 
-GotLine gotOf(ParsedIngredientLine p, ReferencePack pack) => (
-  id: p.nutrientId,
-  form: p.form,
-  amount: p.amount,
-  unit: p.unit,
-  flagged:
-      p.ambiguousAmount ||
-      p.rowUncertain ||
-      _needsReview(pack, p.nutrientId, p.form, p.amount, p.unit, p.compoundKind == CompoundKind.compound),
-);
+GotLine gotOf(ParsedIngredientLine p, ReferencePack pack) {
+  // Cùng thứ tự kiểm với màn Xác nhận (ConfirmIngredientsViewModel.reviewReason).
+  final agrees = LabelPercentCheck.agrees(
+    pack,
+    nutrientId: p.nutrientId,
+    amount: p.amount,
+    unit: p.unit,
+    percents: p.labelPercents,
+  );
+  final mismatch = LabelPercentCheck.check(
+    pack,
+    nutrientId: p.nutrientId,
+    amount: p.amount,
+    unit: p.unit,
+    percents: p.labelPercents,
+  );
+  return (
+    id: p.nutrientId,
+    form: p.form,
+    amount: p.amount,
+    unit: p.unit,
+    flagged:
+        (p.ambiguousAmount && !agrees) ||
+        (p.rowUncertain && !agrees) ||
+        mismatch != null ||
+        _needsReview(pack, p.nutrientId, p.form, p.amount, p.unit, p.compoundKind == CompoundKind.compound),
+  );
+}
 
 /// Dòng của đường đọc cũ ghi trong tệp OCR của công cụ đọc ảnh (`currentParsed`).
 GotLine gotOfProbe(Map<String, Object?> j, ReferencePack pack) {
@@ -264,6 +308,7 @@ LabelScore scoreLabel(List<TruthRow> want, List<GotLine> parsed) {
         used[k] = true;
         matched[wi] = true;
         s.ok++;
+        if (got[k].flagged) s.okFlagged++;
         break;
       }
     }

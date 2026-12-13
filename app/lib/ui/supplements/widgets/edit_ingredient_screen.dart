@@ -11,6 +11,7 @@ import '../../../domain/supplement_label_parser.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../../common/form_dialog.dart';
+import '../../labels.dart';
 import '../view_models/confirm_ingredients_view_model.dart';
 
 class EditIngredientScreen extends StatefulWidget {
@@ -128,6 +129,8 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
       if (vm.hasDuplicate(widget.initial)) l10n.editLineDuplicateNutrient,
       if (widget.initial.ambiguousAmount) l10n.editLineAmbiguousNumber,
       if (widget.initial.rowUncertain) l10n.editLineRowUnclear,
+      if (vm.percentMismatch(widget.initial) case final m?)
+        l10n.editLinePercentMismatch(fmt(m.percent), fmt(m.implied), unitLabel(widget.initial.labelUnit!.name)),
     ];
 
     final amount = TextField(

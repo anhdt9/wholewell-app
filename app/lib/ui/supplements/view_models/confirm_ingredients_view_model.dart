@@ -13,6 +13,7 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../domain/models/editable_ingredient.dart';
 import '../../../domain/added_sugar.dart';
+import '../../../domain/label_percent_check.dart';
 import '../../../domain/supplement_ingredient_helper.dart';
 
 export '../../../domain/added_sugar.dart';
@@ -27,6 +28,9 @@ enum IngredientReviewReason {
 
   /// Hàng trên nhãn có nhiều chất hay nhiều số: không chắc số nào của chất nào (đặc tả label-reading-accuracy).
   rowUnclear,
+
+  /// Lượng đọc được lệch hẳn lượng mà số % in cạnh nó ngụ ý (đặc tả label-reading-accuracy, mục 4).
+  percentMismatch,
   groupsDiffer,
 
   /// Danh sách có dòng khác cùng chất, cùng dạng: cộng cả hai có thể gấp đôi lượng (đặc tả audit-logic-2026-12, mục 3).
@@ -69,12 +73,37 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
     if (!unitCompatible(nutrientId: l.nutrientId, form: l.form, amount: amount, unit: unit, isCompound: l.isCompound)) {
       return IngredientReviewReason.unitIncompatible;
     }
-    if (l.rowUncertain) return IngredientReviewReason.rowUnclear;
+    // Lượng khớp với số % in cạnh nó thì đã đọc đúng số và đúng chất: bỏ dấu "hàng không chắc", "số mơ hồ".
+    final agrees = percentAgrees(l);
+    if (l.rowUncertain && !agrees) return IngredientReviewReason.rowUnclear;
+    if (percentMismatch(l) != null) return IngredientReviewReason.percentMismatch;
     if (l.groupsDiffer) return IngredientReviewReason.groupsDiffer;
-    if (l.ambiguousAmount) return IngredientReviewReason.ambiguousNumber;
+    if (l.ambiguousAmount && !agrees) return IngredientReviewReason.ambiguousNumber;
     if (!l.duplicateReviewed && hasDuplicate(l)) return IngredientReviewReason.duplicateNutrient;
     return null;
   }
+
+  /// Số % in trên nhãn và lượng mà nó ngụ ý, làm tròn hai chữ số có nghĩa (số % đã làm tròn nên chỉ là khoảng), khi
+  /// lượng đọc được lệch hẳn; null khi khớp hay không kiểm được.
+  ({double percent, double implied})? percentMismatch(EditableIngredient l) {
+    final r = LabelPercentCheck.check(
+      pack,
+      nutrientId: l.nutrientId,
+      amount: l.labelAmount,
+      unit: l.labelUnit,
+      percents: l.labelPercents,
+    );
+    if (r == null || r.implied <= 0) return null;
+    return (percent: r.percent, implied: double.parse(r.implied.toStringAsPrecision(2)));
+  }
+
+  bool percentAgrees(EditableIngredient l) => LabelPercentCheck.agrees(
+    pack,
+    nutrientId: l.nutrientId,
+    amount: l.labelAmount,
+    unit: l.labelUnit,
+    percents: l.labelPercents,
+  );
 
   /// Danh sách có dòng khác (không phải [l]) cùng chất và cùng dạng với [l]. Khác dạng (vd. vitamin A có sẵn và
   /// beta-caroten) là hai dòng hợp lệ, không tính.

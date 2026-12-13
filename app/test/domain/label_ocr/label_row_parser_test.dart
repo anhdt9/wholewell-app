@@ -29,6 +29,37 @@ void main() {
       }
     });
 
+    test('IU OCR đọc thành |L, IJ, 1.U., 1.0.', () {
+      for (final row in [
+        'Vitamin D 400 |L 100%',
+        'Vitamin D 400 IJ 100%',
+        'Vitamin D 400|1U 100%',
+        'Vitamin D 400 1.U. 100%',
+        'Vitamin D 400 1.0. 100%',
+      ]) {
+        final l = _one(row);
+        expect((l.amount, l.unit), (400, LabelUnit.iu), reason: row);
+      }
+    });
+
+    test('đơn vị trong ngoặc: "mcg (RAE)", "mcg (DFE)"', () {
+      final a = _one('Vitamin A 1125 mcg (RAE) 125%');
+      expect((a.amount, a.unit), (1125, LabelUnit.ugRae));
+      final f = _one('Folate 400 mcg (DFE) 100%');
+      expect((f.amount, f.unit), (400, LabelUnit.ugDfe));
+    });
+
+    test('nhãn kẻ dấu chấm dẫn dòng: dấu chấm sót trước lượng không thành số thập phân', () {
+      final lines = _parse([
+        'Biotin.......... .5000 mcg 1667%',
+        'Niacin (as niacinamide)......... .25 mg 125%',
+        'Zinc (as zinc oxide)........ .30 mg 273%',
+        'Vitamin B12...... .025 mg',
+      ]);
+      expect([for (final l in lines) l.amount], [5000, 25, 30, 0.025]);
+      expect(_one('Copper .25 mg').amount, 0.25);
+    });
+
     test('"mo" giữ lượng, để trống đơn vị cho người dùng chọn', () {
       final p = _one('Biotin 300 mo');
       expect((p.nutrientId, p.amount, p.unit), ('biotin', 300, null));
@@ -58,6 +89,22 @@ void main() {
     test('dấu Latin OCR thêm vào không làm mất tên chất', () {
       expect(_one('Vitamín B6 2 mg 143%').nutrientId, 'vitB6');
       expect(_one('Mançanese 2 mg').nutrientId, 'manganese');
+    });
+
+    test('tên thành phần khác có chữ của vi chất không thành vi chất', () {
+      for (final row in [
+        'Calcium Fructoborate 216 mg',
+        'Caprylic Acid (from Magnesium Caprylate) 500 mg',
+        'Creatine (as magnesium creatine chelate) 225 mg',
+        'Inositol (as inositol niacinate) 2 mg',
+        'Garlic (Allium sativum) 200 mg',
+        'N Methyl Tyramine 25 mg',
+      ]) {
+        expect(_parse([row]).where((l) => l.nutrientId != null), isEmpty, reason: row);
+      }
+      expect(_one('Magnesium (as magnesium caprylate) 400 mg').nutrientId, 'magnesium');
+      final niacin = _one('Niacin (as Niacinamide) 20 mg 125% Inositol');
+      expect((niacin.nutrientId, niacin.amount), ('niacin', 20));
     });
 
     test('tên chất ngắn phải đứng đầu từ', () {
@@ -107,6 +154,34 @@ void main() {
       expect([for (final l in lines) l.nutrientId], ['sodium', 'iron']);
       final supp = _parse(['Supplement Facts', 'Niacin 5%', 'Iron 1mg 6%']);
       expect([for (final l in supp) (l.nutrientId, l.amount)], [('niacin', null), ('iron', 1)]);
+    });
+
+    test('Nutrition Facts: hàng vài cặp tên và % không thành dòng; số mất đơn vị vẫn ra dòng chưa có lượng', () {
+      final lines = _parse([
+        'Nutrition Facts',
+        'Sodium 190mg 8%',
+        'Vitamin A 30% Vitamin C 50%',
+        'Vitamin B-6 50% Folic Acid 45%',
+        'Vitamin A 4% • Calcium 35% • Iron 2%',
+        'Vitamin D 2% Vitamin E O%',
+        'Potassium 80 2%',
+      ]);
+      expect([for (final l in lines) (l.nutrientId, l.amount)], [('sodium', 190), ('potassium', null)]);
+    });
+
+    test('phần ngoặc tràn xuống hàng dưới nêu lại cùng chất thì không thêm dòng', () {
+      final lines = _parse([
+        'Iodine 3,000 mcg (3 mg) 2,000%',
+        '(as potassium iodide 1,400 mcg, sodium iodide',
+        '1,400 mcg, molecular iodine [from kelp] 200 mcg)',
+        'Zinc 15 mg',
+      ]);
+      expect([for (final l in lines) (l.nutrientId, l.amount)], [('iodine', 3000), ('zinc', 15)]);
+    });
+
+    test('folate ghi theo µg DFE sau dòng folate ghi theo khối lượng vẫn ra dòng', () {
+      final lines = _parse(['Folate (as 12 mcg of 5-methyltetrahydrofolate (from glutamic acid', '20 mcg DFE']);
+      expect(lines.where((l) => l.unit == LabelUnit.ugDfe).map((l) => l.amount), [20]);
     });
 
     test('danh sách thành phần và hàng chỉ có tên không thành dòng', () {

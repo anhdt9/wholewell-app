@@ -3324,6 +3324,16 @@ class AppLocalizationsVi extends AppLocalizations {
       'Hàng này trên nhãn có nhiều chất, app chưa chắc số nào của chất nào. Bấm Sửa và nhập theo nhãn.';
 
   @override
+  String reviewPercentMismatch(String percent, String amount, String unit) {
+    return 'Số này chưa khớp với % in trên nhãn ($percent%): theo đó khoảng $amount $unit. Bấm Sửa để so với nhãn.';
+  }
+
+  @override
+  String editLinePercentMismatch(String percent, String amount, String unit) {
+    return 'Số này chưa khớp với % in trên nhãn ($percent%): theo đó khoảng $amount $unit. So với nhãn rồi bấm Xác nhận.';
+  }
+
+  @override
   String get editLineRowUnclear =>
       'Hàng này trên nhãn có nhiều chất, app chưa chắc số nào của chất nào. So với nhãn rồi bấm Xác nhận.';
 

@@ -137,6 +137,21 @@ void main() {
       expect(rows.where((r) => r.contains('Lorem')), isEmpty);
     });
 
+    test('bảng in xoay 90° so với mặt trước nhiều chữ hơn: xoay theo tiêu đề bảng', () {
+      final lines = [
+        for (var i = 0; i < 8; i++) _line('Front panel directions and warnings line $i', 2000, 100.0 + 30 * i),
+        _line('Supplement Facts', 0, 0, h: 30, deg: -90),
+        _line('Serving Size 1 Drop', 0, 40, deg: -90),
+        _line('Vitamin D', 0, 80, deg: -90),
+        _line('25 mcg', 260, 80, deg: -90),
+        _line('125%', 400, 80, deg: -90),
+        _line('Daily Value not established.', 0, 120, deg: -90),
+      ];
+      final rows = _rows(lines);
+      expect(rows, contains('Vitamin D 25 mcg 125%'));
+      expect(rows.where((r) => r.contains('Front panel')), isEmpty);
+    });
+
     test('không có tiêu đề: dùng cả ảnh', () {
       final lines = [_line('Vitamin C', 0, 0), _line('500 mg', 300, 0)];
       expect(_rows(lines), ['Vitamin C 500 mg']);
