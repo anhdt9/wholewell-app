@@ -267,6 +267,7 @@ GotLine gotOf(ParsedIngredientLine p, ReferencePack pack) {
     unit: p.unit,
     flagged:
         (p.ambiguousAmount && !agrees) ||
+        (p.lostDecimal && !agrees) ||
         (p.rowUncertain && !agrees) ||
         mismatch != null ||
         _needsReview(pack, p.nutrientId, p.form, p.amount, p.unit, p.compoundKind == CompoundKind.compound),

@@ -297,6 +297,7 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
         error: true,
       ),
       IngredientReviewReason.ambiguousNumber => _LineNote(l10n.reviewAmbiguousNumber),
+      IngredientReviewReason.lostDecimal => _LineNote(l10n.reviewLostDecimal),
       IngredientReviewReason.rowUnclear => _LineNote(l10n.reviewRowUnclear),
       IngredientReviewReason.readByPercent => _LineNote(
         l10n.reviewReadByPercent(fmt(l.readByPercent!), fmt(amount!), unitLabel(unit!.name)),

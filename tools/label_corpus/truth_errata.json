@@ -1,0 +1,19 @@
+{
+  "note": "Dòng đáp án DSLD sai, loại khỏi bộ chấm (chủ dự án duyệt 13/12/2026). Mỗi dòng đã đối chiếu với ảnh nhãn (label.jpg) ngày 13/12/2026: số in trên nhãn và %DV cạnh nó khớp với 'label', đáp án DSLD ghi 'dsld'. Chỉ dùng cho bộ chấm label_corpus_eval_test, không dùng trong app.",
+  "rows": [
+    {"id": "247918", "nutrient": "vitB12", "label": "500 mcg", "dsld": "500 mg"},
+    {"id": "247918", "nutrient": "biotin", "label": "500 mcg", "dsld": "500 mg"},
+    {"id": "272485", "nutrient": "copper", "label": "0.2 mg", "dsld": "0.2 mcg"},
+    {"id": "272644", "nutrient": "selenium", "label": "4.5 mcg", "dsld": "4.5 mg"},
+    {"id": "275915", "nutrient": "vitE", "label": "50 mg α-TE", "dsld": "50 (không có đơn vị)"},
+    {"id": "279325", "nutrient": "thiamin", "label": "500 mg, 41667%", "dsld": "500 mcg"},
+    {"id": "295660", "nutrient": "vitB12", "label": "500 mcg, 20,833%", "dsld": "500 mg"},
+    {"id": "303800", "nutrient": "vitC", "label": "300 mg, 333%", "dsld": "300 g"},
+    {"id": "305312", "nutrient": "vitE", "label": "13.4 mg, 89%", "dsld": "13.4 g"},
+    {"id": "315467", "nutrient": "chromium", "label": "400 mcg, 1,143%", "dsld": "400 mg"},
+    {"id": "322838", "nutrient": "selenium", "label": "100 mcg, 182%", "dsld": "100 mg"},
+    {"id": "333443", "nutrient": "vitC", "label": "100 mg, 111%", "dsld": "100 mcg"},
+    {"id": "66396", "nutrient": "thiamin", "label": "1.5 mg, 100%", "dsld": "1.5 IU"},
+    {"id": "66396", "nutrient": "copper", "label": "0.4 mg, 20%", "dsld": "1.4 mg"}
+  ]
+}

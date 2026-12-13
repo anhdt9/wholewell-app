@@ -40,6 +40,15 @@ void main() {
     final dump = StringBuffer();
     final formMiss = StringBuffer();
     final wrongDump = StringBuffer();
+    // Dòng đáp án DSLD sai, đã đối chiếu ảnh nhãn: không chấm.
+    final errata = {
+      for (final r
+          in ((jsonDecode(File('../tools/label_corpus/truth_errata.json').readAsStringSync())
+                      as Map<String, Object?>)['rows']!
+                  as List)
+              .cast<Map<String, Object?>>())
+        (r['id']! as String, r['nutrient']! as String),
+    };
     for (final variant in ['flat', 'photo']) {
       final before = LabelScore();
       final after = LabelScore();
@@ -57,7 +66,9 @@ void main() {
         final ocrFile = File('${dir.path}/$variant.ocr.json');
         final truthFile = File('${dir.path}/truth.json');
         if (!ocrFile.existsSync() || !truthFile.existsSync()) continue;
-        final want = truthRows(jsonDecode(truthFile.readAsStringSync()) as Map<String, Object?>);
+        final want = truthRows(jsonDecode(truthFile.readAsStringSync()) as Map<String, Object?>)
+            .where((w) => !errata.contains((id, w.nutrientId)))
+            .toList();
         if (want.isEmpty) continue;
         final probe = jsonDecode(ocrFile.readAsStringSync()) as Map<String, Object?>;
         // Ảnh lớn nhất trong PDF đôi khi chỉ là ảnh nền (chữ nhãn ở dạng vector): không có chữ để đọc, bỏ qua.
@@ -85,7 +96,12 @@ void main() {
         for (final w in want.where((w) => !gotIds.contains(w.nutrientId))) {
           if (pkg.unrecognized.any((u) => (u.amount - w.amount).abs() <= w.amount * 0.01)) unrecCovers++;
         }
-        final a = scoreLabel(want, [for (final p in parsed) gotOf(p, pack)]);
+        // Dòng app ra của chất có đáp án sai cũng không chấm (không thành "thừa").
+        final scored = [
+          for (final p in parsed)
+            if (!errata.contains((id, p.nutrientId == 'folicAcid' ? 'folate' : p.nutrientId))) p,
+        ];
+        final a = scoreLabel(want, [for (final p in scored) gotOf(p, pack)]);
         for (final w in want.where((w) => w.forms.isNotEmpty)) {
           final p = parsed.where((p) => (p.nutrientId == 'folicAcid' ? 'folate' : p.nutrientId) == w.nutrientId);
           if (p.isEmpty) continue;
@@ -101,7 +117,7 @@ void main() {
         }
         after.add(a);
         for (final (w, k) in a.wrongLines) {
-          final p = parsed[k];
+          final p = scored[k];
           wrongDump.writeln(
             '$variant $id  đáp án ${w.nutrientId} ${w.amount} ${w.unit?.name} <${w.name}>  ra ${p.nutrientId} '
             '${p.amount} ${p.unit?.name} ${p.form}  | ${p.rawLine}',

@@ -5240,6 +5240,10 @@
   "@reviewAmbiguousNumber": {
     "description": "Dòng cần kiểm: số kiểu 1.000 có hai cách đọc."
   },
+  "reviewLostDecimal": "Số này có thể thiếu dấu thập phân (vd. 05 là 0,5). Bấm Sửa để so với nhãn.",
+  "@reviewLostDecimal": {
+    "description": "Dòng cần kiểm: số có số 0 đầu hay bắt đầu bằng dấu chấm, OCR có thể mất dấu thập phân."
+  },
   "reviewRowUnclear": "Hàng này trên nhãn có nhiều chất, app chưa chắc số nào của chất nào. Bấm Sửa và nhập theo nhãn.",
   "@reviewRowUnclear": {
     "description": "Dòng cần kiểm: hàng trên nhãn có nhiều chất hay nhiều số (thiết kế label-reading-accuracy)."
@@ -5311,6 +5315,10 @@
   "editLineAmbiguousNumber": "Dấu chấm hoặc phẩy trong số này có thể là hàng nghìn hoặc phần thập phân. So số với nhãn rồi bấm Xác nhận.",
   "@editLineAmbiguousNumber": {
     "description": "Sửa dòng: số kiểu 1.000 có hai cách đọc."
+  },
+  "editLineLostDecimal": "Số này có thể thiếu dấu thập phân (vd. 05 là 0,5). So số với nhãn rồi bấm Xác nhận.",
+  "@editLineLostDecimal": {
+    "description": "Sửa dòng: số có số 0 đầu hay bắt đầu bằng dấu chấm, OCR có thể mất dấu thập phân."
   },
   "reviewDuplicateNutrient": "Nhãn có hai dòng cùng chất này. So với nhãn: xóa dòng thừa, hoặc bấm Sửa để xác nhận từng dòng.",
   "@reviewDuplicateNutrient": {
