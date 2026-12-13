@@ -132,6 +132,48 @@ else:
     if not set(sfe.get("nutrients", [])) <= set(compounds):
         err("supplementFactsElemental.nutrients phải là chất có hợp chất trong gói")
 
+# ---- Daily Value trên nhãn (21 CFR 101.9(c)(8)(iv), (c)(9)): chỉ để bắt lỗi đọc số trên nhãn
+# Ô nhập lại độc lập từ eCFR (bản 20/11/2026) và CFR bản in 2015, tra 13/12/2026.
+GOLDEN_DV = {
+    ("2016", "vitD"): [20, "ug"], ("2016", "calcium"): [1300, "mg"], ("2016", "vitA"): [900, "ugRae"],
+    ("2016", "folate"): [400, "ugDfe"], ("2016", "niacin"): [16, "mgNe"], ("2016", "biotin"): [30, "ug"],
+    ("2016", "chromium"): [35, "ug"], ("2016", "copper"): [0.9, "mg"], ("2016", "sodium"): [2300, "mg"],
+    ("2016", "vitB12"): [2.4, "ug"], ("2016", "zinc"): [11, "mg"], ("2016", "magnesium"): [420, "mg"],
+    ("2016", "vitE"): [15, "mg"], ("2016", "molybdenum"): [45, "ug"],
+    ("pre2016", "vitA"): [5000, "iu"], ("pre2016", "vitD"): [400, "iu"], ("pre2016", "vitE"): [30, "iu"],
+    ("pre2016", "biotin"): [300, "ug"], ("pre2016", "chromium"): [120, "ug"], ("pre2016", "vitB12"): [6, "ug"],
+    ("pre2016", "copper"): [2.0, "mg"], ("pre2016", "zinc"): [15, "mg"], ("pre2016", "selenium"): [70, "ug"],
+    ("pre2016", "folate"): [400, "ug"], ("pre2016", "niacin"): [20, "mg"], ("pre2016", "pantothenic"): [10, "mg"],
+}
+LABEL_UNITS = {"g", "mg", "ug", "iu", "ugRae", "ugDfe", "mgNe"}
+ldv = p.get("labelDailyValues")
+if not isinstance(ldv, dict):
+    err("thiếu labelDailyValues")
+else:
+    if ldv.get("use") != "label_ocr_check_only":
+        err("labelDailyValues chỉ dùng để bắt lỗi đọc số trên nhãn (use = label_ocr_check_only)")
+    if ldv.get("mismatchFactor") != 3.0:
+        err(f"labelDailyValues.mismatchFactor {ldv.get('mismatchFactor')} != 3.0 (đặc tả mục 4)")
+    eds = {e.get("id"): e for e in ldv.get("editions", [])}
+    if set(eds) != {"2016", "pre2016"}:
+        err(f"labelDailyValues.editions sai: {sorted(eds)}")
+    for eid, e in eds.items():
+        if e.get("source") not in src_ids:
+            err(f"labelDailyValues {eid}: nguồn lạ {e.get('source')}")
+        for k in ("url", "quote", "accessedDate", "paragraph"):
+            if not e.get(k):
+                err(f"labelDailyValues {eid} thiếu {k}")
+        for nid, v in (e.get("values") or {}).items():
+            if nid not in N:
+                err(f"labelDailyValues {eid}: chất lạ {nid}")
+            if not (isinstance(v, list) and len(v) == 2 and isinstance(v[0], (int, float)) and v[0] > 0
+                    and v[1] in LABEL_UNITS):
+                err(f"labelDailyValues {eid}/{nid}: giá trị sai {v}")
+    for (eid, nid), want in GOLDEN_DV.items():
+        got = (eds.get(eid, {}).get("values") or {}).get(nid)
+        if got != want:
+            err(f"GOLDEN DV {eid}/{nid}: {got} != {want}")
+
 # ---- vận động & PAG
 pag = p["pag"]
 if pag.get("source") not in src_ids:
@@ -286,6 +328,11 @@ def required_source_refs(pack):
     refs = []
     for top in ("eer", "amdr", "addedSugar", "pag", "unitConversions", "supplementFactsElemental"):
         refs.append((f"pack.{top}.source", (pack.get(top) or {}).get("source")))
+    editions = (pack.get("labelDailyValues") or {}).get("editions") or []
+    if not editions:
+        refs.append(("pack.labelDailyValues.editions", None))
+    for e in editions:
+        refs.append((f"pack.labelDailyValues.editions[{e.get('id')}].source", e.get("source")))
     refs.append(("pack.unitConversions.ulSource", (pack.get("unitConversions") or {}).get("ulSource")))
     for name in ("nutrients", "activities", "scheduleRules"):
         items = pack.get(name) or []
@@ -396,4 +443,5 @@ if errors:
         print(" -", x)
     sys.exit(1)
 print(f"OK: schema {p['schema']}, {len(N)} chất, {len(groups)} nhóm, {len(acts)} hoạt động; "
-      f"{len(GOLDEN_TARGET)} ô mục tiêu, {len(GOLDEN_UL)} ô UL và {len(GOLDEN_STRENGTH)} cờ tăng cơ khớp")
+      f"{len(GOLDEN_TARGET)} ô mục tiêu, {len(GOLDEN_UL)} ô UL, {len(GOLDEN_DV)} ô DV trên nhãn và "
+      f"{len(GOLDEN_STRENGTH)} cờ tăng cơ khớp")

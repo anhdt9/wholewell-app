@@ -54,6 +54,20 @@ SOURCES = [
      "title": "eCFR – 21 CFR 101.36 Nutrition labeling of dietary supplements",
      "url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-C/section-101.36",
      "retrieved": "2026-11-28"},
+    # Daily Value trên nhãn (đặc tả label-reading-accuracy, mục 4): tra bằng Claude in Chrome 13/12/2026 qua API chính
+    # thức của eCFR (bản 20/11/2026) và CFR bản in 01/04/2015 trên govinfo (bảng trước sửa đổi 81 FR 33742, 27/05/2016).
+    {"id": "fda_21cfr_101_9", "label": "A",
+     "title": "eCFR – 21 CFR 101.9 Nutrition labeling of food, (c)(8)(iv) RDI và (c)(9) DRV",
+     "url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-A/section-101.9",
+     "retrieved": "2026-12-13",
+     "quote": "The following RDIs, nomenclature, and units of measure are established for the following vitamins and minerals",
+     "quoteAt": "(c)(8)(iv)"},
+    {"id": "fda_21cfr_101_9_2015", "label": "A",
+     "title": "GPO – 21 CFR 101.9 (CFR bản in 01/04/2015), (c)(8)(iv): bảng RDI trước sửa đổi năm 2016",
+     "url": "https://www.govinfo.gov/content/pkg/CFR-2015-title21-vol2/xml/CFR-2015-title21-vol2-sec101-9.xml",
+     "retrieved": "2026-12-13",
+     "quote": "The following RDIs and nomenclature are established for the following vitamins and minerals",
+     "quoteAt": "(c)(8)(iv)"},
     {"id": "fda_unit_conversions", "label": "A",
      "title": "FDA – Guidance for Industry: Converting Units of Measure for Folate, Niacin, and Vitamins A, D, and E (2019); 21 CFR 101.9, 101.36",
      "url": "https://www.fda.gov/media/129863/download",
@@ -486,6 +500,54 @@ SUPPLEMENT_FACTS_ELEMENTAL = {
     "nutrients": ["calcium", "iron"],
 }
 
+# Daily Value của FDA trên nhãn: CHỈ để bắt lỗi đọc số (đặc tả label-reading-accuracy, mục 4; chủ dự án duyệt
+# 12/12/2026). Không hiện cho người dùng, không so với mức khuyến nghị. Lượng đọc được lệch từ 3 lần trở lên với lượng
+# mà % in trên nhãn ngụ ý theo mọi bảng cùng loại đơn vị thì dòng là "cần kiểm"; app không tự sửa số.
+# Hai bảng vì nhãn cũ còn trên thị trường in % theo bảng trước năm 2016. Cột "Adults and children ≥ 4 years".
+# Đơn vị là tên LabelUnit của engine (ug, mg, ugRae, ugDfe, mgNe, iu).
+LABEL_DAILY_VALUES = {
+    "use": "label_ocr_check_only",
+    "mismatchFactor": 3.0,
+    "editions": [
+        {
+            "id": "2016",
+            "source": "fda_21cfr_101_9",
+            "paragraph": "(c)(8)(iv), (c)(9)",
+            "url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-A/section-101.9",
+            "accessedDate": "2026-12-13",
+            "quote": "The following RDIs, nomenclature, and units of measure are established for the following vitamins and minerals",
+            "values": {
+                "vitD": [20, "ug"], "calcium": [1300, "mg"], "iron": [18, "mg"], "potassium": [4700, "mg"],
+                "vitA": [900, "ugRae"], "vitC": [90, "mg"], "vitE": [15, "mg"], "vitK": [120, "ug"],
+                "thiamin": [1.2, "mg"], "riboflavin": [1.3, "mg"], "niacin": [16, "mgNe"], "vitB6": [1.7, "mg"],
+                "folate": [400, "ugDfe"], "vitB12": [2.4, "ug"], "biotin": [30, "ug"], "pantothenic": [5, "mg"],
+                "phosphorus": [1250, "mg"], "iodine": [150, "ug"], "magnesium": [420, "mg"], "zinc": [11, "mg"],
+                "selenium": [55, "ug"], "copper": [0.9, "mg"], "manganese": [2.3, "mg"], "chromium": [35, "ug"],
+                "molybdenum": [45, "ug"], "chloride": [2300, "mg"], "choline": [550, "mg"],
+                # (c)(9), DRV
+                "sodium": [2300, "mg"],
+            },
+        },
+        {
+            "id": "pre2016",
+            "source": "fda_21cfr_101_9_2015",
+            "paragraph": "(c)(8)(iv)",
+            "url": "https://www.govinfo.gov/content/pkg/CFR-2015-title21-vol2/xml/CFR-2015-title21-vol2-sec101-9.xml",
+            "accessedDate": "2026-12-13",
+            "quote": "The following RDIs and nomenclature are established for the following vitamins and minerals",
+            "values": {
+                "vitA": [5000, "iu"], "vitC": [60, "mg"], "calcium": [1000, "mg"], "iron": [18, "mg"],
+                "vitD": [400, "iu"], "vitE": [30, "iu"], "vitK": [80, "ug"], "thiamin": [1.5, "mg"],
+                "riboflavin": [1.7, "mg"], "niacin": [20, "mg"], "vitB6": [2.0, "mg"], "folate": [400, "ug"],
+                "vitB12": [6, "ug"], "biotin": [300, "ug"], "pantothenic": [10, "mg"], "phosphorus": [1000, "mg"],
+                "iodine": [150, "ug"], "magnesium": [400, "mg"], "zinc": [15, "mg"], "selenium": [70, "ug"],
+                "copper": [2.0, "mg"], "manganese": [2.0, "mg"], "chromium": [120, "ug"], "molybdenum": [75, "ug"],
+                "chloride": [3400, "mg"],
+            },
+        },
+    ],
+}
+
 # Quy tắc lịch (tra NIH ODS Health Professional fact sheets ngày 23/11/2026, docs/plan.md mục 4).
 # Mọi quy tắc đều chạy bằng dữ liệu ở cả Python reference_engine và Dart health_engine.
 SCHEDULE_RULES = [
@@ -599,6 +661,7 @@ def main():
         "unitConversions": UNIT_CONVERSIONS,
         "compoundMeta": COMPOUND_META,
         "supplementFactsElemental": SUPPLEMENT_FACTS_ELEMENTAL,
+        "labelDailyValues": LABEL_DAILY_VALUES,
         "scheduleRules": SCHEDULE_RULES,
     }
     out = pathlib.Path(__file__).resolve().parent.parent / "packages/health_engine/assets/reference_pack.json"
