@@ -86,7 +86,7 @@ class SupplementLabelParser {
   // Số: nhiều nhóm hàng nghìn (`1,234,567`, `1.000.000`) trước, rồi số thường, rồi số thập phân thiếu số 0 đầu (`.025`);
   // không bắt đầu giữa một số khác.
   static final _amountUnitRe = RegExp(
-    r'(?<!\d)(?<!\d[.,])(\d{1,3}(?:,\d{3}){2,}|\d{1,3}(?:\.\d{3}){2,}|\d+(?:[.,]\d+)?|[.,]\d+)\s*(mcg\s*dfe|µg\s*dfe|μg\s*dfe|ug\s*dfe|mcg\s*rae|µg\s*rae|μg\s*rae|ug\s*rae|mg\s*ne|micrograms?|milligrams?|grams?|international\s+units?|mcg|µg|μg|ug|meg|ucg|pcg|u9|mca|mcq|mg|mq|m9|ma|iu|ui|1u|lu|u|g)(?![a-zA-ZÀ-ỹ])',
+    r'(?<!\d)(?<!\d[.,])(\d{1,3}(?:,\d{3}){2,}|\d{1,3}(?:\.\d{3}){2,}|\d+(?:[.,]\d+)?|[.,]\d+)\s*(mcg\s*dfe|µg\s*dfe|μg\s*dfe|ug\s*dfe|mcg\s*rae|µg\s*rae|μg\s*rae|ug\s*rae|mg\s*ne|micrograms?|milligrams?|grams?|international\s+units?|mcg|µg|μg|ug|meg|ucg|pcg|u9|mca|mcq|mog|mg|mq|m9|ma|iu|iú|íu|ui|1u|lu|u|g)(?![a-zA-ZÀ-ỹ])',
     caseSensitive: false,
   );
 
@@ -315,10 +315,11 @@ class SupplementLabelParser {
       'u9' ||
       'mca' ||
       'mcq' ||
+      'mog' ||
       'microgram' ||
       'micrograms' => LabelUnit.ug,
       // "U" đứng riêng sau số: OCR mất chữ I của IU ("400 U").
-      'iu' || 'ui' || '1u' || 'lu' || 'u' || 'internationalunit' || 'internationalunits' => LabelUnit.iu,
+      'iu' || 'iú' || 'íu' || 'ui' || '1u' || 'lu' || 'u' || 'internationalunit' || 'internationalunits' => LabelUnit.iu,
       'g' || 'gram' || 'grams' => LabelUnit.g,
       _ => null,
     };
@@ -621,8 +622,9 @@ class SupplementLabelParser {
   /// "400 IU" OCR đọc thành "4001U"/"400lU": chữ I đọc thành 1 hay l dính vào số.
   static final _iuAsDigitRe = RegExp(r'(?<=\d)[1lI]U\b');
 
-  /// Dấu chấm dẫn dòng giữa tên và lượng ("Niacinamide......30 mg"): bỏ, không thì thành số ".30".
-  static final _leaderDotsRe = RegExp(r'(?:\.\s?){2,}|…+');
+  /// Dấu chấm dẫn dòng giữa tên và lượng ("Niacinamide......30 mg", "(… gluconate).1 mg"): bỏ, không thì thành số
+  /// ".30", ".1". Số thập phân thiếu số 0 đầu có dấu cách trước (" .025 mg") vẫn giữ.
+  static final _leaderDotsRe = RegExp(r'(?:\.\s?){2,}|…+|(?<=[a-zA-Z)])\.(?=\d)');
 
   /// Chữ O đọc nhầm thay số 0 giữa các chữ số hay ngay trước đơn vị: "1Omg" là 10 mg.
   static final _letterOInNumberRe = RegExp(r'(?<=\d)[oO](?=\d|\s*(?:mg|mcg|ma|iu)\b)', caseSensitive: false);
