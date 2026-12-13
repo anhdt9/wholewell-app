@@ -1153,9 +1153,9 @@ class SupplementLabelParser {
 
   /// Chữ của tên hợp chất, muối, este hay dạng hóa học thường gặp trên nhãn.
   static final _formWordRe = RegExp(
-    'carbonat|citrat|sulfat|sulphat|oxide|chelat|glycinat|picolinat|gluconat|fumarat|malate|aspartat|orotat|'
-    'ascorbat|chloride|iodide|selenite|selenate|phosphat|acetate|palmitate|succinate|mononitrate|hcl|threonat|'
-    'lactate|bitartrate|molybdate|nicotinat|cobalamin|calciferol|tocopher|pyridox|folate|mthf',
+    r'carbonat|citrat|sulfat|sulphat|oxid(?:e|\b)|oxyd|chelat|glycinat|picolinat|gluconat|fumarat|malat|aspartat|'
+    'orotat|ascorbat|c?h?lorid|iodid|selenit|selenat|phosphat|acetat|palmitat|succinat|mononitrat|hcl|threonat|'
+    'lactat|bitartrat|molybdat|nicotinat|cobalamin|calciferol|tocopher|pyridox|folate|mthf',
   );
 
   /// Dạng ghi sau lượng: "Vitamin D 25 mcg (as cholecalciferol)", "Magnesium 100 mg as magnesium glycinate". Chỉ nhận
