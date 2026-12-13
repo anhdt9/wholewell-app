@@ -170,14 +170,6 @@ abstract class ReminderFlutterApi {
   void onLogRequestsPending();
 }
 
-/// Gemini Nano trên máy (Android AICore): gợi ý tách thành phần từ chữ OCR. Null khi máy chưa có sẵn mô hình,
-/// không hỗ trợ hoặc lỗi (không tự tải mô hình).
-@HostApi()
-abstract class LabelAiHostApi {
-  @async
-  String? extractLabelJson(String ocrText);
-}
-
 /// Phiên bản app và Android, ghi ở đầu tệp nhật ký lỗi khi xuất (đặc tả error-log-export). Không có định danh máy.
 class PbAppInfo {
   PbAppInfo({required this.versionName, required this.versionCode, required this.osRelease, required this.sdkInt});

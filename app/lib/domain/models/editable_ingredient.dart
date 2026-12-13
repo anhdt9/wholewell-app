@@ -19,9 +19,6 @@ class EditableIngredient {
   IngredientOrigin origin;
   bool confirmed;
 
-  /// Dòng AI chưa khớp chữ đọc từ ảnh; tắt khi người dùng xác nhận qua bảng sửa dòng.
-  bool needsCheck;
-
   /// Số trên nhãn có thể là hàng nghìn hay phần thập phân (`1.000`); tắt khi người dùng xác nhận qua bảng sửa dòng.
   bool ambiguousAmount;
 
@@ -46,7 +43,6 @@ class EditableIngredient {
     this.isCompound = false,
     this.origin = IngredientOrigin.manual,
     this.confirmed = false,
-    this.needsCheck = false,
     this.ambiguousAmount = false,
     this.groupsDiffer = false,
     this.duplicateReviewed = false,
@@ -63,7 +59,6 @@ class EditableIngredient {
       isCompound: p.compoundKind != CompoundKind.elemental,
       origin: IngredientOrigin.ocr,
       confirmed: false,
-      needsCheck: p.needsCheck,
       ambiguousAmount: p.ambiguousAmount,
       folicAcidUg: p.folicAcidUg,
     );

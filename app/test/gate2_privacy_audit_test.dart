@@ -77,7 +77,6 @@ void main() {
         basenames,
         containsAll([
           'MainActivity.kt',
-          'LabelGenAiExtractor.kt',
           'ReminderLogic.kt',
           'ReminderReceiver.kt',
           'ReminderScheduler.kt',

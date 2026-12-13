@@ -2396,10 +2396,6 @@
   "@confirmIntro": {
     "description": "Xác nhận thành phần: lời đầu."
   },
-  "confirmAiNote": "Gợi ý do AI trên máy tách từ chữ trên ảnh. Hãy so từng số với nhãn.",
-  "@confirmAiNote": {
-    "description": "Xác nhận thành phần: có gợi ý của AI trên máy."
-  },
   "confirmReviewCount": "Còn {count} dòng cần kiểm. Bấm Sửa ở từng dòng.",
   "@confirmReviewCount": {
     "description": "Xác nhận thành phần: số dòng cần kiểm.",
@@ -2528,10 +2524,6 @@
       }
     }
   },
-  "reviewNotOnImage": "Chưa thấy số này trong chữ đọc từ ảnh. Bấm Sửa để so với nhãn.",
-  "@reviewNotOnImage": {
-    "description": "Dòng cần kiểm: số không có trong chữ OCR."
-  },
   "largeAmountWarning": "Số này khá lớn so với mức thông thường, hãy kiểm lại đơn vị mg/µg trên nhãn.",
   "@largeAmountWarning": {
     "description": "Thành phần: số lớn bất thường."
@@ -2551,10 +2543,6 @@
   "editLineNewTitle": "Thêm dòng",
   "@editLineNewTitle": {
     "description": "Sửa dòng thành phần: tiêu đề khi thêm dòng mới."
-  },
-  "editLineNotOnImage": "Chưa thấy số này trong chữ đọc từ ảnh. So số và đơn vị với nhãn rồi bấm Xác nhận.",
-  "@editLineNotOnImage": {
-    "description": "Sửa dòng: số không có trong chữ OCR."
   },
   "nutrientLabel": "Chất dinh dưỡng",
   "@nutrientLabel": {

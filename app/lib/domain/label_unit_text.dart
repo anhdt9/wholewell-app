@@ -1,4 +1,4 @@
-/// Đọc chữ đơn vị trên nhãn (JSON của AI trên máy, NIH DSLD) theo một danh sách cố định.
+/// Đọc chữ đơn vị trên nhãn (NIH DSLD) theo một danh sách cố định.
 ///
 /// Không đoán: chữ không có trong danh sách trả `null`, người dùng chọn đơn vị theo nhãn
 /// (đặc tả `label-scan-inventory`, Bổ sung 1, mục B1.5).

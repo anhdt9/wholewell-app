@@ -27,7 +27,6 @@ import '../data/repositories/supplement_dose_repository.dart';
 import '../data/repositories/supplement_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
 import '../data/services/barcode_service.dart';
-import '../data/services/label_ai_service.dart';
 import '../data/services/ocr_service.dart';
 import '../data/services/notification_service.dart';
 import '../data/services/screen_privacy_service.dart';
@@ -66,7 +65,6 @@ class AppDependencies extends StatelessWidget {
       Provider<ReportExportRepository>.value(value: app.reportExportRepository),
       Provider<ErrorLogRepository>.value(value: app.errorLogRepository),
       Provider<OcrService>.value(value: app.ocr),
-      Provider<LabelAiService>.value(value: app.labelAi),
       Provider<BarcodeService>.value(value: app.barcodeService),
       Provider<WebLinkService>.value(value: app.webLinks),
       Provider<ScreenPrivacyService>.value(value: app.screenPrivacy),

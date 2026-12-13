@@ -16,7 +16,6 @@ Bảng duy nhất cho biết lỗi nào còn mở từ các báo cáo rà soát 
 | | 6. Đặt tên test theo tính năng, `integration_test` trong `release.yml` | Chưa làm |
 | | 9. Chỉ build `arm64-v8a` | Chờ chủ dự án quyết có hỗ trợ máy 32 bit không; hiện trạng và hai hướng ghi ở [ADR 0014](adr/0014-phat-hanh.md). APK prod nay thật sự chỉ có `arm64-v8a` (mục 158) |
 | [Kiểm toán 02/12/2026](audit-2026-12-02.md) | C2: ngắt giữa lúc đang mã hóa tại chỗ khi khôi phục | Giới hạn đã biết: bỏ bản tạm (mục 87, sửa sau tái kiểm 03/12) |
-| [Kiểm giao diện 03/12/2026](audit-ui-2026-12-03.md) | Giảm số lần chạm khi ghi món, ghi bổ sung | Ghi món: đặc tả [ghi nhiều món](specs/food-multi-log.md) và [ghi lại bữa](specs/food-repeat-meal.md) và thiết kế đã duyệt, đang code (mục 161); ghi bổ sung: chưa có đặc tả |
 | [Rà soát Flutter best practices 08/12/2026](audit-flutter-best-practices-2026-12-08.md) | 6–8 (hiệu năng, giao diện, trải nghiệm); 9.1 sửa đơn vị đếm, khẩu phần của sản phẩm đã có hộp, lịch; 9.1 cân nặng lúc tập; 9.2 đo trên máy tầm trung; 9.3 và 10 (giao diện, trải nghiệm, máy tính bảng, Predictive Back, tổng quan 7 ngày, tiến độ OCR) | Lỗi thật đã sửa (mục 156, 158, 160); phần còn lại là việc mới hoặc đổi thiết kế, cần đặc tả hoặc chủ dự án quyết (lý do từng mục ở mục 158, 160; màu dòng vượt ở 9.3 lệch thiết kế đã duyệt). Tổng quan 7 ngày, ghi nhiều món, chép bữa trước: đặc tả và thiết kế đã duyệt, đang code (mục 161) |
 
 [Rà soát logic 03/12/2026](audit-logic-quality-2026-12-03.md) mục 1–10: đã sửa hết (mục 94, 96, 97, 98). Kiểm toán 02/12/2026 A–E: đã sửa (mục 87), trừ dòng C2 ở trên.
@@ -1081,6 +1080,18 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Tên tiếng Việt cho 9 nguyên liệu món mẫu còn mang tên USDA tiếng Anh, thấy khi thử trên máy ảo (màn Tạo món nhà nấu hiện từng nguyên liệu): Hành khô (sống), Nước dùng bò đóng hộp, Nước dùng gà ít muối đóng hộp, Giấm trắng (chưng cất), Dầu đậu nành tinh luyện, Sữa đặc, Nước tương giảm muối, Bánh mì ổ, Đường trắng (cát hoặc viên). `vi_food_names.json` 636 món; 384 truy vấn tiếng Việt vẫn ra đúng món; mọi nguyên liệu của món mẫu đã có tên Việt.
     - Khẩu phần của món mẫu có dòng "Chỉnh nguyên liệu cho nhà mình": đóng màn (không ghi), mở Tạo món nhà nấu điền sẵn "{tên} nhà mình", nguyên liệu và gam như món mẫu, chia 1 phần. Menu ⋮ của món nhà nấu thêm "Nhân bản" ("{tên} (bản sao)", cùng nguyên liệu, số phần). Lưu luôn tạo món mới; đóng khi chưa sửa thì không hỏi. Không đổi CSDL nhật ký, engine, gói dữ liệu.
     - Test: `packages/food_library` (đọc nguyên liệu, thiếu bảng, thư viện thật), `app/test/ui/food/home_recipe_from_template_test.dart` (luồng chép, nhân bản, lỗi đọc, nguyên liệu không còn; trên thư viện thật cả 34 món chép sang chia 1 phần ra cùng số với món mẫu ở khẩu phần mặc định).
+224. **Dọn bảng "Đang mở", ghi kết quả stress test trên máy ảo** (tài liệu; nhánh `docs/cap-nhat-status-ghi-bo-sung`).
+    - Bỏ dòng "Giảm số lần chạm khi ghi món, ghi bổ sung" của kiểm giao diện 03/12/2026 vì đã xong: ghi bổ sung nhanh ở mục 91 (PR #130), ghi nhiều món và ghi lại bữa ở mục 161 (PR #185, #186). Ghi lần uống ngoài lịch: nút Ghi → Bổ sung → nút "Ghi" cạnh sản phẩm, 3 chạm; lần uống có lịch: 1 chạm "Đã uống" trên Hôm nay. Chủ dự án quyết 12/12/2026 không rút thêm.
+    - Stress test bản dev trên máy ảo Small_Phone (API 30, 320 dp), 12/12/2026, sau mục 222: 15 vòng qua 3 tab có cuộn, 150 lần chạm tab liên tục, monkey 5.000 rồi 15.000 sự kiện, khởi động nguội 10 lần (1,0–1,4 s, một lần 3,8 s), tắt tiến trình khi ở nền 3 lần. Không crash, không ANR; "Xuất nhật ký lỗi" báo chưa có lỗi nào. Bộ nhớ 109 → 123 → 108 MB.
+225. **Bỏ AI tạo sinh trên máy (Gemini Nano)** (chủ dự án quyết 12/12/2026, thay quyết định 28/11/2026; nhánh `refactor/bo-gemini-nano`).
+    - Lý do: AI trên máy không dùng được trên máy thật. Lần chụp nhãn B-complex trên S24 ngày 12/12/2026 chỉ chạy bộ đọc chữ.
+    - Đọc nhãn nay chỉ còn OCR ML Kit trên máy và `SupplementLabelParser`. Đã gỡ:
+      - `LabelAiService`, `LabelGenAiExtractor.kt`, `LabelGenAiRules.kt` và kênh Pigeon `LabelAiHostApi`;
+      - thư viện `com.google.mlkit:genai-prompt`;
+      - `parseAiJson`, `crossCheckAi`;
+      - dòng "Gợi ý do AI trên máy…", lý do cần kiểm "Chưa thấy số này trong chữ đọc từ ảnh" (chỉ dòng AI có).
+    - Chính sách quyền riêng tư (bản trong app và `docs/privacy-policy.md`) bỏ đoạn Gemini Nano, ghi "không dùng AI tạo sinh". AGENTS.md, kiến trúc, handoff, plan sửa theo.
+    - Test: bỏ `label_ai_safety_test.dart`, `LabelGenAiRulesTest.kt` và các nhánh AI trong `audit_fixes_a_test`, `scan_and_confirm_test`, `label_scan_inventory_test`; các ca của bộ đọc chữ giữ nguyên.
 226. **Đọc nhãn bổ sung chính xác và giữ dạng của chất** ([đặc tả](specs/label-reading-accuracy.md), **đã duyệt** 13/12/2026; [thiết kế](design/label-reading-accuracy.md), **đã duyệt** 13/12/2026; nhánh `docs/dac-ta-doc-nhan-chinh-xac`). Chủ dự án báo lỗi 12/12/2026: không hiện dạng của chất, đọc sai số, sót dòng. Chủ dự án coi dạng của mọi chất là điểm khác biệt chính của app (13/12/2026).
     - Số đo ban đầu trên 38 nhãn thật NIH DSLD: 41,6% dòng đúng, 6,5% sai lọt, 51,9% bỏ sót.
     - Đã tải bản JSON đầy đủ của DSLD (584 MB, chỉ để ở `tools/.cache`) làm nguồn dạng cho thư viện nhãn; đang lấy bộ thử 1.500 nhãn qua API.

@@ -12,7 +12,6 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         // Kênh riêng của app qua Pigeon (pigeons/messages.dart, PR 4b).
-        LabelAiHostApi.setUp(messenger, LabelGenAiExtractor())
         AppInfoHostApi.setUp(messenger, AppInfoHost(applicationContext))
         val api = ReminderFlutterApi(messenger)
         val scheduler = ReminderScheduler(applicationContext, this, api)

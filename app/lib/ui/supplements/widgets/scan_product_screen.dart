@@ -185,11 +185,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
     final pkg = await _vm.analyzeImages();
     if (pkg == null || !mounted) return;
     await _openConfirm(
-      _vm.createConfirm(
-        [for (final p in pkg.ingredients) EditableIngredient.fromParsed(p)],
-        rawOcrLines: pkg.rawLines,
-        showAiNote: pkg.fromOnDeviceAi,
-      ),
+      _vm.createConfirm([for (final p in pkg.ingredients) EditableIngredient.fromParsed(p)], rawOcrLines: pkg.rawLines),
       barcode: _vm.barcode,
       name: pkg.suggestedProductName,
       boxRemaining: pkg.suggestedBoxRemaining,
