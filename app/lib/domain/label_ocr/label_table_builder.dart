@@ -244,14 +244,23 @@ abstract final class LabelTableBuilder {
       while (grew) {
         grew = false;
         for (final s in below) {
-          if (frame.contains(s) || s.box.top > bottom || !_isAmountOnly(s.text)) continue;
-          final mate = frame.any((f) => f != hdr && (f.box.bottom - s.box.bottom).abs() <= 0.6 * math.min(f.h, s.h));
-          // Cùng hàng với một cụm trong khung và không xa mép phải khung quá một bề ngang tiêu đề.
-          if (mate && s.box.left < right + w && s.box.right > left) {
-            frame.add(s);
-            right = math.max(right, s.box.right);
-            grew = true;
+          if (frame.contains(s) || s.box.top > bottom) continue;
+          bool sameRow(_Seg f) => f != hdr && (f.box.bottom - s.box.bottom).abs() <= 0.6 * math.min(f.h, s.h);
+          if (_isAmountOnly(s.text)) {
+            // Cùng hàng với một cụm trong khung và không xa mép phải khung quá một bề ngang tiêu đề.
+            if (!frame.any(sameRow) || s.box.left >= right + w || s.box.right <= left) continue;
+          } else {
+            // Bảng rộng hơn tiêu đề nhiều (hai cột): tên chất cột phải dính số % của cột trái ("80% Magnesium",
+            // "150%| Zinc"), nằm sát ngay sau một cụm trong khung cùng hàng. Chữ mặt bên không mở đầu bằng số %.
+            if (!_percentLeadRe.hasMatch(s.text)) continue;
+            final adjacent = frame.any(
+              (f) => sameRow(f) && s.box.left > f.box.right - 0.2 * s.h && s.box.left - f.box.right < 2.5 * s.h,
+            );
+            if (!adjacent || s.text.trim().split(RegExp(r'\s+')).length > 4) continue;
           }
+          frame.add(s);
+          right = math.max(right, s.box.right);
+          grew = true;
         }
       }
       taken.addAll(frame);
@@ -399,6 +408,8 @@ abstract final class LabelTableBuilder {
   static bool _isAmountOnly(String t) =>
       _amountOnlyRe.hasMatch(t) &&
       (RegExp(r'[a-zA-Zµ%]').hasMatch(t) || RegExp(r'^\s*[<≤]?\s*\d[\d.,]{0,5}\s*[†*]*\s*$').hasMatch(t));
+
+  static final _percentLeadRe = RegExp(r'^\s*\d{1,4}\s*%\s*\|?\s*[A-Za-z]{3,}');
 
   static final _hasAmountRe = RegExp(r'\d[\d.,]*\s*(mg|mcg|µg|ug|g|iu)\b', caseSensitive: false);
 

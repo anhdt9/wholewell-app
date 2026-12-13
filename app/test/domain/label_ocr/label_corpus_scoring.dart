@@ -191,6 +191,9 @@ class LabelScore {
   /// Dòng sai lọt: (đáp án, chỉ số dòng app ra trong danh sách đưa vào [scoreLabel]), để in ra xem.
   final List<(TruthRow, int)> wrongLines = [];
 
+  /// Dòng đáp án bị sót (app không ra dòng nào của chất đó), để in ra xem.
+  final List<TruthRow> missingLines = [];
+
   void add(LabelScore o) {
     labels += o.labels;
     rows += o.rows;
@@ -340,6 +343,7 @@ LabelScore scoreLabel(List<TruthRow> want, List<GotLine> parsed) {
     ].firstOrNull;
     if (k == null) {
       s.missing++;
+      s.missingLines.add(w);
     } else {
       used[k] = true;
       if (got[k].flagged) {

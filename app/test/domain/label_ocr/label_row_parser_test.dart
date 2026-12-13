@@ -214,4 +214,70 @@ void main() {
       expect(_parse(['Niacinamide, Zinc Oxide, d-Calcium Pantothenate, Copper Sulfate,']), isEmpty);
     });
   });
+
+  group('nhãn hai cột và chữ OCR đọc sai', () {
+    test('tên trước lượng là tên của lượng, không lấy tên cột bên cạnh', () {
+      final lines = _parse(['Vitamin A (Beta Carotene) 11,000 IU 220%| Folate (5-MTHF). 60%']);
+      expect([for (final l in lines) (l.nutrientId, l.amount)], [('vitA', 11000), ('folate', null)]);
+    });
+
+    test('tên chất cột bên cạnh sau lượng ra dòng chưa có lượng; "0%" thì không', () {
+      final lines = _parse([
+        'Vitamin A 1125 mcg (RAE) 125%Selenium (as sodium selenate).',
+        'Vitamin D 2000 IU 250% Chromium',
+        'Riboflavin (B2) 1.7 mg 100%| Iron 0%',
+        'Thiamin 5 mg 117% Alpha Lipoic Acid.',
+      ]);
+      expect(
+        [for (final l in lines) (l.nutrientId, l.amount)],
+        [('vitA', 1125), ('selenium', null), ('vitD', 2000), ('chromium', null), ('riboflavin', 1.7), ('thiamin', 5)],
+      );
+    });
+
+    test('đoạn mở đầu bằng ngoặc của hàng trên: tên chất ngoài ngoặc', () {
+      expect(_one('(14% as beta-carotene) Vitamin B6 3 mg').nutrientId, 'vitB6');
+      expect(_one('(as beta-carotene) 3000 mcg RAE').nutrientId, 'vitA');
+    });
+
+    test('chữ "vitamin" đọc sai một, hai chữ', () {
+      for (final (row, id) in [
+        ('Vilamin C 60 mg', 'vitC'),
+        ('Yitamin E 30 IU', 'vitE'),
+        ('Viłamin D3 400 IU', 'vitD'),
+        ('Vtamin K 80 mcg', 'vitK'),
+        ('VilaminC 60 mg', 'vitC'),
+      ]) {
+        expect(_one(row).nutrientId, id, reason: row);
+      }
+      for (final row in ['L-Glutamine 98 mg', 'L-Giutamine 98 mg', 'stamina Saturated Fat 15 mg']) {
+        expect(_parse([row]).where((l) => l.nutrientId != null), isEmpty, reason: row);
+      }
+    });
+
+    test('"(as" đọc thành "las": hàng tên chưa có lượng vẫn ra dòng', () {
+      expect(
+        [
+          for (final l in _parse(['Vitamin C las ascorbic acid)'])) (l.nutrientId, l.amount),
+        ],
+        [('vitC', null)],
+      );
+    });
+
+    test('chất xơ mất lượng ra dòng chưa có lượng, kể cả trên Nutrition Facts; "0%" thì không', () {
+      expect(
+        [
+          for (final l in _parse(['Dietary Fber 11%'])) (l.nutrientId, l.amount),
+        ],
+        [('fiber', null)],
+      );
+      final nf = _parse(['Nutrition Facts', 'Dietary Fiber 12%', 'Vitamin A 45%']);
+      expect([for (final l in nf) (l.nutrientId, l.amount)], [('fiber', null)]);
+      expect(_parse(['Nutrition Facts', 'Dietary Fiber 0%']), isEmpty);
+    });
+
+    test('số 1 đọc thành chữ l trước g', () {
+      final l = _one('Dietary Fiber lg 4%');
+      expect((l.nutrientId, l.amount, l.unit), ('fiber', 1, LabelUnit.g));
+    });
+  });
 }

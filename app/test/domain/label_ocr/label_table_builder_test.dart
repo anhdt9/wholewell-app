@@ -48,6 +48,19 @@ void main() {
       expect([for (final p in parsed) (p.nutrientId, p.amount)], containsAll([('vitB12', 12.0), ('biotin', 300.0)]));
     });
 
+    test('bảng rộng hơn tiêu đề: tên chất cột phải dính số % vẫn trong bảng', () {
+      final rows = _rows([
+        _line('Supplement Facts', 0, 0, h: 40),
+        _line('Vitamin A', 0, 60),
+        _line('3500 IU 70% Niacin', 200, 60),
+        _line('16 mg', 420, 60),
+        _line('80% Magnesium', 500, 60),
+        _line('120 mg 30%', 800, 60),
+        _line('Daily Value not established.', 0, 100),
+      ]);
+      expect(rows, contains('Vitamin A 3500 IU 70% Niacin 16 mg 80% Magnesium 120 mg 30%'));
+    });
+
     test('chữ mặt bên ngoài khung bảng bị bỏ', () {
       final lines = [
         _line('Zinc may support a healthy immune', -900, 80),
