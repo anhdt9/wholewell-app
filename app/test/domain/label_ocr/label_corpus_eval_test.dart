@@ -40,6 +40,7 @@ void main() {
     final dump = StringBuffer();
     final formMiss = StringBuffer();
     final wrongDump = StringBuffer();
+    final missingDump = StringBuffer();
     // Dòng đáp án DSLD sai, đã đối chiếu ảnh nhãn: không chấm.
     final errata = {
       for (final r
@@ -116,6 +117,15 @@ void main() {
           }
         }
         after.add(a);
+        for (final w in a.missingLines) {
+          // Hàng có chữ gần với tên chất trên nhãn (từ đầu của tên, từ 4 chữ cái), để biết OCR có đọc ra tên không.
+          final key = RegExp('[a-z]{4,}').firstMatch(w.name.toLowerCase())?[0];
+          final hits = key == null ? const <String>[] : newLines.where((l) => l.toLowerCase().contains(key)).toList();
+          missingDump.writeln(
+            '$variant $id  ${w.nutrientId} ${w.amount} ${w.unit?.name} <${w.name}>  hàng: '
+            '${hits.isEmpty ? '-' : hits.map((h) => '<$h>').join(' ')}',
+          );
+        }
         for (final (w, k) in a.wrongLines) {
           final p = scored[k];
           wrongDump.writeln(
@@ -156,6 +166,7 @@ void main() {
     if (dumpDir != null) File('$dumpDir/label_eval_dump.txt').writeAsStringSync(dump.toString());
     if (dumpDir != null) File('$dumpDir/label_form_miss.txt').writeAsStringSync(formMiss.toString());
     if (dumpDir != null) File('$dumpDir/label_wrong.txt').writeAsStringSync(wrongDump.toString());
+    if (dumpDir != null) File('$dumpDir/label_missing.txt').writeAsStringSync(missingDump.toString());
   });
 }
 
