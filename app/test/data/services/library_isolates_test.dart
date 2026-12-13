@@ -70,7 +70,7 @@ String _dsldDb(Directory dir) {
       CREATE TABLE facts (
         id INTEGER PRIMARY KEY AUTOINCREMENT, dsld_id INTEGER NOT NULL, ingredient TEXT NOT NULL,
         category TEXT NOT NULL, amount TEXT NOT NULL, unit TEXT NOT NULL, dv_percent TEXT NOT NULL,
-        dv_group TEXT NOT NULL
+        dv_group TEXT NOT NULL, form TEXT NOT NULL DEFAULT ''
       );
       CREATE VIRTUAL TABLE products_fts USING fts5(
         product_name, brand_name, content='products', content_rowid='dsld_id'

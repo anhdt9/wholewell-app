@@ -2,7 +2,11 @@
 """Đóng gói cơ sở dữ liệu NIH DSLD (chỉ On Market + có mã vạch hợp lệ) thành SQLite chỉ đọc nén gzip.
 
 Chạy: python tools/build_dsld.py
-Đầu vào: tools/.cache/dsld/csv/DSLD-full-database-CSV/*.csv
+  (hoặc python tools/build_dsld.py --forms-only: không cần CSV, lấy thư viện đang đóng gói rồi điền lại cột dạng)
+Đầu vào:
+  - tools/.cache/dsld/csv/DSLD-full-database-CSV/*.csv
+  - tools/.cache/dsld/json/DSLD-full-database-JSON.zip (bản JSON đầy đủ cùng đợt phát hành): dạng trên nhãn của từng
+    dòng (`ingredientRows[].forms[].name`, kể cả dòng con), đặc tả label-reading-accuracy mục 3
 Đầu ra:
   - app/assets/dsld_library.db.gz
   - app/assets/dsld_library_manifest.json
@@ -14,17 +18,20 @@ import json
 import pathlib
 import re
 import sqlite3
+import sys
+import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CACHE_DSLD = pathlib.Path(__file__).resolve().parent / ".cache" / "dsld"
 CSV_DIR = CACHE_DSLD / "csv" / "DSLD-full-database-CSV"
+JSON_ZIP = CACHE_DSLD / "json" / "DSLD-full-database-JSON.zip"
 TMP_DB = CACHE_DSLD / "dsld_library.db"
 OUT_GZ = ROOT / "app/assets/dsld_library.db.gz"
 OUT_MANIFEST = ROOT / "app/assets/dsld_library_manifest.json"
 
-LIBRARY_VERSION = "2026.01.16-1"
-DSLD_RELEASE = "NIH DSLD Bulk CSV 2026-01-16 (On Market + Valid Barcode)"
-BUILT_AT = "2026-11-26"
+LIBRARY_VERSION = "2026.01.16-2"
+DSLD_RELEASE = "NIH DSLD Bulk CSV 2026-01-16 (On Market + Valid Barcode); forms from Bulk JSON 2026-01-16"
+BUILT_AT = "2026-12-13"
 
 
 def sha256_file(path: pathlib.Path) -> str:
@@ -37,6 +44,131 @@ def sha256_file(path: pathlib.Path) -> str:
 
 def normalize_barcode(raw: str) -> str:
     return re.sub(r"\D", "", raw.strip())
+
+
+def _norm_name(name: str) -> str:
+    """Tên dòng để ghép CSV với JSON: CSV đổi dấu phẩy thành ";" và nháy kép thành nháy đơn."""
+    return re.sub(r"\s+", " ", name.replace(";", ",").replace('"', "'")).strip().lower()
+
+
+def _flat_rows(rows: list) -> list:
+    out = []
+    for r in rows or []:
+        out.append(r)
+        out.extend(_flat_rows(r.get("nestedRows") or []))
+    return out
+
+
+def _form_text(row: dict) -> str:
+    """Các dạng của một dòng, đúng chữ DSLD, nối bằng dấu phẩy theo thứ tự trên nhãn; bỏ tên trùng."""
+    names: list[str] = []
+    for f in row.get("forms") or []:
+        name = re.sub(r"\s+", " ", (f.get("name") or "")).strip()
+        if name and name not in names:
+            names.append(name)
+    return ", ".join(names)
+
+
+def add_forms(conn: sqlite3.Connection) -> tuple[int, int]:
+    """Điền cột `facts.form` từ bản JSON: mỗi sản phẩm ghép dòng CSV với dòng JSON (dòng con trải phẳng) theo tên và
+    thứ tự. CSV lặp một dòng cho mỗi khẩu phần hay nhóm %DV, nên dòng trùng tên liền nhau dùng cùng dòng JSON. Không
+    ghép được thì để rỗng. Trả về (số dòng ghép được, số dòng có dạng)."""
+    if not JSON_ZIP.exists():
+        raise SystemExit(f"Không tìm thấy {JSON_ZIP}. Hãy tải bản JSON đầy đủ của DSLD trước.")
+    cur = conn.cursor()
+    cols = [r[1] for r in cur.execute("PRAGMA table_info(facts)")]
+    if "form" not in cols:
+        cur.execute("ALTER TABLE facts ADD COLUMN form TEXT NOT NULL DEFAULT ''")
+    else:
+        cur.execute("UPDATE facts SET form = ''")
+    by_product: dict[int, list[tuple[int, str]]] = {}
+    for fid, dsld_id, ingredient in cur.execute("SELECT id, dsld_id, ingredient FROM facts ORDER BY dsld_id, id"):
+        by_product.setdefault(dsld_id, []).append((fid, ingredient))
+    matched = 0
+    updates: list[tuple[str, int]] = []
+    with zipfile.ZipFile(JSON_ZIP) as z:
+        for dsld_id, facts in by_product.items():
+            try:
+                label = json.loads(z.read(f"DSLD-full-database-JSON/{dsld_id}.json"))
+            except KeyError:
+                continue
+            rows = _flat_rows(label.get("ingredientRows") or [])
+            names = [_norm_name(r.get("name") or "") for r in rows]
+            j = 0
+            for fid, ingredient in facts:
+                key = _norm_name(ingredient)
+                k = j
+                while k < len(rows) and names[k] != key:
+                    k += 1
+                if k == len(rows):
+                    continue
+                j = k
+                matched += 1
+                form = _form_text(rows[k])
+                if form:
+                    updates.append((form, fid))
+    cur.executemany("UPDATE facts SET form = ? WHERE id = ?", updates)
+    conn.commit()
+    return matched, len(updates)
+
+
+def _finish(fact_count: int, product_count: int) -> None:
+    """Ghi meta, nén gzip, ghi manifest."""
+    conn = sqlite3.connect(TMP_DB)
+    conn.execute(
+        "UPDATE meta SET library_version = ?, dsld_release = ?, built_at = ?",
+        (LIBRARY_VERSION, DSLD_RELEASE, BUILT_AT),
+    )
+    conn.commit()
+    conn.execute("VACUUM;")
+    conn.close()
+
+    OUT_GZ.parent.mkdir(parents=True, exist_ok=True)
+    with TMP_DB.open("rb") as src, OUT_GZ.open("wb") as raw_out:
+        with gzip.GzipFile(filename="", mode="wb", compresslevel=9, fileobj=raw_out, mtime=0) as dst:
+            for chunk in iter(lambda: src.read(1024 * 1024), b""):
+                dst.write(chunk)
+
+    db_sha = sha256_file(TMP_DB)
+    gz_sha = sha256_file(OUT_GZ)
+    db_bytes = TMP_DB.stat().st_size
+    gz_bytes = OUT_GZ.stat().st_size
+
+    manifest = {
+        "libraryVersion": LIBRARY_VERSION,
+        "dsldRelease": DSLD_RELEASE,
+        "builtAt": BUILT_AT,
+        "productCount": product_count,
+        "factCount": fact_count,
+        "dbSha256": db_sha,
+        "gzSha256": gz_sha,
+        "dbBytes": db_bytes,
+        "gzBytes": gz_bytes,
+    }
+    OUT_MANIFEST.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    print(f"Built {TMP_DB} ({db_bytes:,} bytes, sha256={db_sha})")
+    print(f"Compressed {OUT_GZ} ({gz_bytes:,} bytes, sha256={gz_sha})")
+    print(f"Products: {product_count:,}, Facts: {fact_count:,}")
+
+
+def forms_only() -> None:
+    """Không có CSV: giải nén thư viện đang đóng gói (kiểm mã băm theo manifest), điền lại cột dạng, đóng gói lại."""
+    manifest = json.loads(OUT_MANIFEST.read_text(encoding="utf-8"))
+    TMP_DB.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(OUT_GZ, "rb") as src, TMP_DB.open("wb") as dst:
+        for chunk in iter(lambda: src.read(1024 * 1024), b""):
+            dst.write(chunk)
+    if sha256_file(TMP_DB) != manifest["dbSha256"]:
+        raise SystemExit("Thư viện đang đóng gói không khớp mã băm trong manifest.")
+    conn = sqlite3.connect(TMP_DB)
+    matched, with_form = add_forms(conn)
+    product_count, fact_count = conn.execute(
+        "SELECT (SELECT COUNT(*) FROM products), (SELECT COUNT(*) FROM facts)"
+    ).fetchone()
+    conn.close()
+    print(f"Forms: matched {matched:,} of {fact_count:,} facts, with form {with_form:,}")
+    _finish(fact_count, product_count)
 
 
 def build() -> None:
@@ -159,7 +291,8 @@ def build() -> None:
             amount TEXT NOT NULL,
             unit TEXT NOT NULL,
             dv_percent TEXT NOT NULL,
-            dv_group TEXT NOT NULL
+            dv_group TEXT NOT NULL,
+            form TEXT NOT NULL DEFAULT ''
         );
     """)
     cur.executemany(
@@ -175,37 +308,14 @@ def build() -> None:
     )
     cur.execute("INSERT INTO products_fts(products_fts) VALUES('rebuild');")
     conn.commit()
-    cur.execute("VACUUM;")
+    matched, with_form = add_forms(conn)
     conn.close()
-
-    OUT_GZ.parent.mkdir(parents=True, exist_ok=True)
-    with TMP_DB.open("rb") as src, OUT_GZ.open("wb") as raw_out:
-        with gzip.GzipFile(filename="", mode="wb", compresslevel=9, fileobj=raw_out, mtime=0) as dst:
-            for chunk in iter(lambda: src.read(1024 * 1024), b""):
-                dst.write(chunk)
-
-    db_sha = sha256_file(TMP_DB)
-    gz_sha = sha256_file(OUT_GZ)
-    db_bytes = TMP_DB.stat().st_size
-    gz_bytes = OUT_GZ.stat().st_size
-
-    manifest = {
-        "libraryVersion": LIBRARY_VERSION,
-        "dsldRelease": DSLD_RELEASE,
-        "builtAt": BUILT_AT,
-        "productCount": len(products_rows),
-        "factCount": len(facts_rows),
-        "dbSha256": db_sha,
-        "gzSha256": gz_sha,
-        "dbBytes": db_bytes,
-        "gzBytes": gz_bytes,
-    }
-    OUT_MANIFEST.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-
-    print(f"Built {TMP_DB} ({db_bytes:,} bytes, sha256={db_sha})")
-    print(f"Compressed {OUT_GZ} ({gz_bytes:,} bytes, sha256={gz_sha})")
-    print(f"Products: {len(products_rows):,}, Facts: {len(facts_rows):,}")
+    print(f"Forms: matched {matched:,} of {len(facts_rows):,} facts, with form {with_form:,}")
+    _finish(len(facts_rows), len(products_rows))
 
 
 if __name__ == "__main__":
-    build()
+    if "--forms-only" in sys.argv[1:]:
+        forms_only()
+    else:
+        build()

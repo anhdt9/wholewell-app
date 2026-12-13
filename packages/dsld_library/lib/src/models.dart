@@ -53,6 +53,9 @@ class DsldFact {
   final String dvPercent;
   final String dvGroup;
 
+  /// Dạng ghi trên nhãn của dòng (vd. "Cholecalciferol"), nhiều dạng nối bằng dấu phẩy; rỗng khi nhãn không ghi.
+  final String form;
+
   const DsldFact({
     required this.ingredient,
     required this.category,
@@ -60,6 +63,7 @@ class DsldFact {
     required this.unit,
     required this.dvPercent,
     required this.dvGroup,
+    this.form = '',
   });
 }
 
