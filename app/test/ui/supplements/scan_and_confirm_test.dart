@@ -80,6 +80,35 @@ void main() {
     expect(await s.vm.lookupBarcode('  '), isNull);
   });
 
+  test('thư viện nhãn đang chuẩn bị (lần đầu sau khi xóa dữ liệu): chờ xong rồi tra, không báo nhầm chưa có', () async {
+    final s = _scan();
+    s.dsld
+      ..available = false
+      ..preparing = true;
+    s.dsld.versions['016500557647'] = [_dsld(1)];
+
+    var done = false;
+    final pending = s.vm.lookupBarcode('016500557647').whenComplete(() => done = true);
+    await Future<void>.delayed(Duration.zero);
+    expect((done, s.vm.busy, s.vm.status), (false, true, null), reason: 'chưa kết luận khi thư viện chưa mở xong');
+
+    s.dsld.finishPreparing();
+    expect(await pending, isA<DsldMatchesFound>());
+    expect((s.vm.barcode, s.vm.busy), (null, false));
+  });
+
+  test('thư viện nhãn chuẩn bị xong mà hỏng: mới báo chưa có và giữ mã', () async {
+    final s = _scan();
+    s.dsld
+      ..available = false
+      ..preparing = true;
+    final pending = s.vm.lookupBarcode('222');
+    await Future<void>.delayed(Duration.zero);
+    s.dsld.finishPreparing(failed: true);
+    expect(await pending, isA<BarcodeNotFound>());
+    expect((s.vm.barcode, s.vm.status), ('222', ScanStatus.notInLibrary));
+  });
+
   test('mã từ camera: bỏ mã vừa mở, bỏ khi đã giữ mã; ảnh chọn có mã vạch thì tra mã đó', () async {
     final s = _scan(barcode: FakeBarcodeService(nextBarcodeFromImage: '333'));
     expect(s.vm.takeLiveCode(' 444 ', routeIsCurrent: true), '444');

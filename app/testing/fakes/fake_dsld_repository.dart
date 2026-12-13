@@ -28,6 +28,14 @@ class FakeDsldRepository extends ChangeNotifier implements DsldRepository {
   @override
   bool broken = false;
 
+  /// Thư viện chuẩn bị xong: mở được, hoặc hỏng khi [failed].
+  void finishPreparing({bool failed = false}) {
+    preparing = false;
+    available = !failed;
+    broken = failed;
+    notifyListeners();
+  }
+
   /// Mọi phiên bản nhãn theo mã vạch (mặc định: bản trong [byBarcode]).
   final versions = <String, List<DsldProductDetail>>{};
 

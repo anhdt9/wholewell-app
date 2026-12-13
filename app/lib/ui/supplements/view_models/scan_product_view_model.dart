@@ -180,6 +180,10 @@ class ScanProductViewModel extends ChangeNotifier {
       if (saved is Err<Product?>) return _lookupFailed();
       final product = (saved as Ok<Product?>).value;
       if (product != null) return SavedProductFound(product);
+      // Thư viện nhãn đang chuẩn bị (lần đầu sau khi cài hay xóa dữ liệu): chờ xong rồi mới tra, để không báo nhầm
+      // "chưa có trong thư viện" và giữ mã đó (camera sẽ bỏ qua khi quét lại).
+      await _waitForDsld();
+      if (_disposed) return null;
       if (_dsld.available) {
         final matches = await _dsld.matchesByBarcode(trimmed);
         if (matches.isNotEmpty) return DsldMatchesFound(matches);
@@ -194,6 +198,22 @@ class ScanProductViewModel extends ChangeNotifier {
       return _lookupFailed();
     } finally {
       _set(() => _busy = false);
+    }
+  }
+
+  /// Xong ngay khi thư viện nhãn không đang chuẩn bị; còn lại xong khi chuẩn bị xong (mở được hay hỏng).
+  Future<void> _waitForDsld() async {
+    if (!_dsld.preparing) return;
+    final done = Completer<void>();
+    void check() {
+      if (!_dsld.preparing && !done.isCompleted) done.complete();
+    }
+
+    _dsld.addListener(check);
+    try {
+      await done.future;
+    } finally {
+      _dsld.removeListener(check);
     }
   }
 
