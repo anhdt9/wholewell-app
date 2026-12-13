@@ -160,7 +160,7 @@ class SqliteDsldLibraryRepository implements DsldLibraryRepository {
     final dsldId = r['dsld_id'] as int;
     final factRows = _db.select(
       '''
-      SELECT ingredient, category, amount, unit, dv_percent, dv_group
+      SELECT ingredient, category, amount, unit, dv_percent, dv_group, form
       FROM facts
       WHERE dsld_id = ?
       ORDER BY id ASC
@@ -186,6 +186,7 @@ class SqliteDsldLibraryRepository implements DsldLibraryRepository {
             unit: f['unit'] as String,
             dvPercent: f['dv_percent'] as String,
             dvGroup: f['dv_group'] as String,
+            form: f['form'] as String,
           ),
       ],
     );

@@ -45,13 +45,14 @@ Future<String> _createSampleDb(String dir) async {
       amount TEXT NOT NULL,
       unit TEXT NOT NULL,
       dv_percent TEXT NOT NULL,
-      dv_group TEXT NOT NULL
+      dv_group TEXT NOT NULL,
+      form TEXT NOT NULL DEFAULT ''
     );
   ''');
   db.execute('''
-    INSERT INTO facts (dsld_id, ingredient, category, amount, unit, dv_percent, dv_group) VALUES
-      (268234, 'Vitamin D', 'vitamin', '125', 'mcg', '625', 'Adults'),
-      (100001, 'Riboflavin', 'vitamin', '100', 'mg', '7692', 'Adults');
+    INSERT INTO facts (dsld_id, ingredient, category, amount, unit, dv_percent, dv_group, form) VALUES
+      (268234, 'Vitamin D', 'vitamin', '125', 'mcg', '625', 'Adults', 'Cholecalciferol'),
+      (100001, 'Riboflavin', 'vitamin', '100', 'mg', '7692', 'Adults', '');
   ''');
   db.execute('CREATE INDEX idx_products_barcode ON products(barcode);');
   db.execute('CREATE INDEX idx_facts_dsld_id ON facts(dsld_id);');
@@ -88,6 +89,7 @@ void main() {
     expect(by12.first.productName, 'Vitamin D3 + K2');
     expect(by12.first.otherIngredients, 'Coconut oil, tapioca starch');
     expect(by12.first.facts.single.ingredient, 'Vitamin D');
+    expect(by12.first.facts.single.form, 'Cholecalciferol');
 
     final by13 = await repo.findByBarcode('0023249012344');
     expect(by13, hasLength(1));
@@ -106,6 +108,7 @@ void main() {
     final detail = await repo.getDetail(100001);
     expect(detail, isNotNull);
     expect(detail!.facts.single.amount, '100');
+    expect(detail.facts.single.form, isEmpty);
   });
 
   test('FakeDsldLibraryRepository supports barcode variants and search', () async {
