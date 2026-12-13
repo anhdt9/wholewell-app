@@ -81,8 +81,28 @@ class ParsedIngredientLine {
   );
 }
 
+/// Hàng có lượng và đơn vị mà bộ đọc không biết của chất nào: mục "Chưa nhận ra" ở màn Xác nhận (đặc tả
+/// label-reading-accuracy, mục 5).
+class UnrecognizedRow {
+  const UnrecognizedRow({required this.text, required this.name, required this.amount, this.unit, this.rawIndex = -1});
+
+  /// Chữ đọc được của hàng (tên nếu có, và lượng).
+  final String text;
+
+  /// Phần tên đọc được (có thể rỗng khi hàng chỉ có số).
+  final String name;
+  final double amount;
+  final LabelUnit? unit;
+
+  /// Chỉ số hàng trong dữ liệu OCR (để cắt ảnh hàng); -1 khi không rõ.
+  final int rawIndex;
+}
+
 class ParsedLabelPackage {
   final List<ParsedIngredientLine> ingredients;
+
+  /// Hàng có lượng mà không thành dòng thành phần (xem [UnrecognizedRow]).
+  final List<UnrecognizedRow> unrecognized;
   final String? suggestedProductName;
   final double? suggestedBoxRemaining;
   final double? suggestedUnitsPerServing;
@@ -91,6 +111,7 @@ class ParsedLabelPackage {
 
   const ParsedLabelPackage({
     required this.ingredients,
+    this.unrecognized = const [],
     this.suggestedProductName,
     this.suggestedBoxRemaining,
     this.suggestedUnitsPerServing,
@@ -724,6 +745,7 @@ class SupplementLabelParser {
     ]);
     final lines = [for (final (seg, _) in indexed) seg];
     final ingredients = <ParsedIngredientLine>[];
+    final unrecognized = <UnrecognizedRow>[];
     String? suggestedName;
     double? suggestedBoxCount;
     double? suggestedUnitsPerServing;
@@ -931,7 +953,30 @@ class SupplementLabelParser {
 
       final lower = combinedLine.toLowerCase();
       final freeName = matchedNid == null ? _extractName(line, m.start) : null;
-      if (matchedNid == null && (freeName == null || freeName.length < 2)) continue;
+      if (matchedNid == null && (freeName == null || freeName.length < 2)) {
+        // Phần ngoặc nêu lại lượng của dòng vừa đọc ("(400 mcg Folic Acid)" dưới dòng folate): không phải hàng riêng.
+        if (line.startsWith('(') && lastAddedRaw >= 0 && rawIndex - lastAddedRaw <= 1) continue;
+        // Không đọc ra tên: hàng vào mục "Chưa nhận ra". OCR hay tách tên và số thành hai hàng: hàng ngay trên chỉ có
+        // chữ (không có lượng, không phải tiêu đề) thì là tên.
+        final prev = i > 0 ? lines[i - 1] : '';
+        final prevName =
+            i > 0 &&
+                _amountOf(prev) == null &&
+                !_ignoredHeaderWords.any(prev.toLowerCase().contains) &&
+                RegExp('[a-zA-ZÀ-ỹ]{2}').hasMatch(prev)
+            ? prev.trim()
+            : '';
+        unrecognized.add(
+          UnrecognizedRow(
+            text: prevName.isEmpty ? line.trim() : '$prevName ${line.trim()}',
+            name: prevName,
+            amount: amount,
+            unit: unit,
+            rawIndex: rawIndex,
+          ),
+        );
+        continue;
+      }
 
       var form = NutrientForm.unknown;
       var compoundKind = CompoundKind.elemental;
@@ -1010,6 +1055,7 @@ class SupplementLabelParser {
 
     return ParsedLabelPackage(
       ingredients: _firstFiberOnly(ingredients),
+      unrecognized: unrecognized,
       suggestedProductName: suggestedName,
       suggestedBoxRemaining: suggestedBoxCount,
       suggestedUnitsPerServing: suggestedUnitsPerServing,

@@ -3037,6 +3037,30 @@ abstract class AppLocalizations {
   /// **'Chữ đã đọc từ ảnh ({count} dòng)'**
   String confirmOcrText(int count);
 
+  /// Xác nhận thành phần: tiêu đề mục hàng có số mà app chưa biết là chất gì (đặc tả label-reading-accuracy, mục 5).
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa nhận ra ({count})'**
+  String confirmUnrecognizedTitle(int count);
+
+  /// Xác nhận thành phần: mô tả mục Chưa nhận ra.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hàng có số trên nhãn nhưng app chưa biết là chất gì. Thêm nếu cần.'**
+  String get confirmUnrecognizedHint;
+
+  /// Xác nhận thành phần: nút thêm một hàng của mục Chưa nhận ra thành dòng thành phần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm'**
+  String get confirmUnrecognizedAdd;
+
+  /// Xác nhận thành phần: nhãn đọc màn hình của nút Thêm ở mục Chưa nhận ra.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm {text}'**
+  String confirmUnrecognizedAddSemantics(String text);
+
   /// Xác nhận thành phần: nút tiếp tục.
   ///
   /// In vi, this message translates to:

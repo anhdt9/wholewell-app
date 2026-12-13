@@ -2444,6 +2444,32 @@
       }
     }
   },
+  "confirmUnrecognizedTitle": "Chưa nhận ra ({count})",
+  "@confirmUnrecognizedTitle": {
+    "description": "Xác nhận thành phần: tiêu đề mục hàng có số mà app chưa biết là chất gì (đặc tả label-reading-accuracy, mục 5).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmUnrecognizedHint": "Hàng có số trên nhãn nhưng app chưa biết là chất gì. Thêm nếu cần.",
+  "@confirmUnrecognizedHint": {
+    "description": "Xác nhận thành phần: mô tả mục Chưa nhận ra."
+  },
+  "confirmUnrecognizedAdd": "Thêm",
+  "@confirmUnrecognizedAdd": {
+    "description": "Xác nhận thành phần: nút thêm một hàng của mục Chưa nhận ra thành dòng thành phần."
+  },
+  "confirmUnrecognizedAddSemantics": "Thêm {text}",
+  "@confirmUnrecognizedAddSemantics": {
+    "description": "Xác nhận thành phần: nhãn đọc màn hình của nút Thêm ở mục Chưa nhận ra.",
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
   "confirmContinue": "Tiếp tục",
   "@confirmContinue": {
     "description": "Xác nhận thành phần: nút tiếp tục."

@@ -15,9 +15,11 @@ import '../../../domain/models/editable_ingredient.dart';
 import '../../../domain/added_sugar.dart';
 import '../../../domain/label_percent_check.dart';
 import '../../../domain/supplement_ingredient_helper.dart';
+import '../../../domain/supplement_label_parser.dart' show UnrecognizedRow;
 
 export '../../../domain/added_sugar.dart';
 export '../../../domain/models/editable_ingredient.dart';
+export '../../../domain/supplement_label_parser.dart' show UnrecognizedRow;
 
 /// Lý do một dòng phải kiểm qua bảng sửa dòng, theo thứ tự ưu tiên hiển thị.
 enum IngredientReviewReason {
@@ -46,9 +48,11 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
     required this.pack,
     required List<EditableIngredient> initialLines,
     this.rawOcrLines = const [],
+    List<UnrecognizedRow> unrecognized = const [],
     this.editing = false,
     this.fromDsld = false,
-  }) : _lines = [...initialLines] {
+  }) : _lines = [...initialLines],
+       _unrecognized = [...unrecognized] {
     _settings = settings.watch(notifyListeners);
     for (final l in _lines) {
       final r = LabelPercentCheck.pickReading(
@@ -78,6 +82,29 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
   final bool fromDsld;
 
   final List<EditableIngredient> _lines;
+  final List<UnrecognizedRow> _unrecognized;
+
+  /// Hàng có lượng mà bộ đọc không biết của chất nào: mục "Chưa nhận ra" (đặc tả label-reading-accuracy, mục 5). Không
+  /// tính vào số đã xác nhận, không chặn Lưu.
+  List<UnrecognizedRow> get unrecognized => List.unmodifiable(_unrecognized);
+
+  /// Dòng điền sẵn cho bảng Thêm dòng từ hàng [row]: tên đọc được thì là "Chất khác" với tên đó; lượng, đơn vị từ hàng.
+  EditableIngredient lineFromUnrecognized(UnrecognizedRow row) => EditableIngredient(
+    freeName: row.name.isEmpty ? null : row.name,
+    labelAmount: row.amount,
+    labelUnit: row.unit,
+    origin: IngredientOrigin.ocr,
+  );
+
+  /// Thêm dòng người dùng vừa xác nhận ở bảng Thêm dòng từ hàng [row]: dòng vào danh sách, chưa đánh dấu xác nhận
+  /// (thiết kế label-reading-accuracy); hàng rời mục "Chưa nhận ra".
+  void addFromUnrecognized(UnrecognizedRow row, EditableIngredient line) {
+    if (!_unrecognized.remove(row)) return;
+    _edited = true;
+    _lines.add(line..confirmed = false);
+    notifyListeners();
+  }
+
   late final CacheHandle<SettingsData> _settings;
 
   List<EditableIngredient> get lines => List.unmodifiable(_lines);

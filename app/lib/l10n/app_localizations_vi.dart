@@ -1676,6 +1676,22 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String confirmUnrecognizedTitle(int count) {
+    return 'Chưa nhận ra ($count)';
+  }
+
+  @override
+  String get confirmUnrecognizedHint => 'Hàng có số trên nhãn nhưng app chưa biết là chất gì. Thêm nếu cần.';
+
+  @override
+  String get confirmUnrecognizedAdd => 'Thêm';
+
+  @override
+  String confirmUnrecognizedAddSemantics(String text) {
+    return 'Thêm $text';
+  }
+
+  @override
   String get confirmContinue => 'Tiếp tục';
 
   @override

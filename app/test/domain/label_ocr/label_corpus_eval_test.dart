@@ -47,6 +47,9 @@ void main() {
       var formRows = 0;
       var formGot = 0;
       var formMatch = 0;
+      // Mục "Chưa nhận ra": số hàng; dòng đáp án không có trong kết quả mà lượng có ở một hàng của mục.
+      var unrecRows = 0;
+      var unrecCovers = 0;
       for (final dir in corpus.listSync().whereType<Directory>().toList()..sort((a, b) => a.path.compareTo(b.path))) {
         final id = dir.uri.pathSegments.where((s) => s.isNotEmpty).last;
         if (onlyIds != null && !onlyIds.contains(id)) continue;
@@ -68,13 +71,19 @@ void main() {
         before.add(b);
         final rows = LabelTableBuilder.build(page);
         final newLines = [for (final r in rows) r.text];
-        final parsed = SupplementLabelParser.parsePackage(
+        final pkg = SupplementLabelParser.parsePackage(
           newLines,
           uncertainRows: {
             for (final (i, r) in rows.indexed)
               if (r.uncertain) i,
           },
-        ).ingredients;
+        );
+        final parsed = pkg.ingredients;
+        unrecRows += pkg.unrecognized.length;
+        final gotIds = {for (final p in parsed) p.nutrientId == 'folicAcid' ? 'folate' : p.nutrientId};
+        for (final w in want.where((w) => !gotIds.contains(w.nutrientId))) {
+          if (pkg.unrecognized.any((u) => (u.amount - w.amount).abs() <= w.amount * 0.01)) unrecCovers++;
+        }
         final a = scoreLabel(want, [for (final p in parsed) gotOf(p, pack)]);
         for (final w in want.where((w) => w.forms.isNotEmpty)) {
           final p = parsed.where((p) => (p.nutrientId == 'folicAcid' ? 'folate' : p.nutrientId) == w.nutrientId);
@@ -101,6 +110,7 @@ void main() {
               '  ra: ${[for (final p in parsed)
                 if (p.nutrientId != null) '${p.nutrientId} ${p.amount} ${p.unit?.name}${_mark(pack, p)}'].join(' | ')}',
             )
+            ..writeln('  chưa nhận ra: ${[for (final u in pkg.unrecognized) '<${u.text}>'].join(' ')}')
             ..writeln('  nguồn:')
             ..writeAll([
               for (final p in parsed)
@@ -116,6 +126,8 @@ void main() {
       print('[$variant] bỏ $noText nhãn không có chữ\n[$variant] trước: $before\n[$variant] sau:   $after');
       // ignore: avoid_print, công cụ đo chạy tay.
       print('[$variant] dạng: dòng có dạng $formRows, ra dạng $formGot, khớp chữ DSLD $formMatch');
+      // ignore: avoid_print, công cụ đo chạy tay.
+      print('[$variant] chưa nhận ra: $unrecRows hàng, phủ $unrecCovers dòng đáp án bị sót');
     }
     if (dumpDir != null) File('$dumpDir/label_eval_dump.txt').writeAsStringSync(dump.toString());
     if (dumpDir != null) File('$dumpDir/label_form_miss.txt').writeAsStringSync(formMiss.toString());
