@@ -11,8 +11,14 @@ const testConsent = ConsentInput(contentVersion: 'test-1', ageYears: 35, caution
 
 const testPack = 'test-pack-1';
 
-/// Bỏ hai bảng món nhà nấu (v11), để giả lập CSDL cũ hơn v11.
-const dropHomeRecipesTables = ['DROP TABLE home_recipe_items', 'DROP TABLE home_recipes'];
+/// Bỏ cột dạng trên nhãn (v12), để giả lập CSDL cũ hơn v12.
+const dropLabelFormColumns = [
+  'ALTER TABLE ingredients DROP COLUMN label_form',
+  'ALTER TABLE intake_lines DROP COLUMN label_form',
+];
+
+/// Bỏ hai bảng món nhà nấu (v11) và phần của v12, để giả lập CSDL cũ hơn v11.
+const dropHomeRecipesTables = [...dropLabelFormColumns, 'DROP TABLE home_recipe_items', 'DROP TABLE home_recipes'];
 
 /// Bỏ cột ngày dùng hết của hộp (v10) và phần của v11, để giả lập CSDL cũ hơn v10.
 const dropBoxesFinishedAt = [...dropHomeRecipesTables, 'ALTER TABLE boxes DROP COLUMN finished_at'];

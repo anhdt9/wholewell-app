@@ -621,8 +621,8 @@ class DriftJournalRepository implements JournalRepository {
     for (final l in lines) {
       await _insert(
         'INSERT INTO intake_lines (food_entry_id, dose_entry_id, day, nutrient_id, free_name, source, '
-        'form, uncertain, label_amount, label_unit, amounts, ul_amounts) '
-        'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        'form, uncertain, label_amount, label_unit, amounts, ul_amounts, label_form) '
+        'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         [
           foodId,
           doseId,
@@ -636,6 +636,7 @@ class DriftJournalRepository implements JournalRepository {
           l.labelUnit,
           jsonEncode(l.amounts),
           l.ulAmounts == null ? null : jsonEncode(l.ulAmounts),
+          l.labelForm,
         ],
       );
     }
@@ -651,6 +652,7 @@ class DriftJournalRepository implements JournalRepository {
     labelUnit: r['label_unit'] as String?,
     amounts: _decode(r['amounts']),
     ulAmounts: r['ul_amounts'] == null ? null : _decode(r['ul_amounts']),
+    labelForm: r['label_form'] as String?,
   );
 
   Future<Map<int, List<IntakeLine>>> _linesBetween(String fromDay, String toDay, String column) async {
@@ -1178,6 +1180,7 @@ class DriftJournalRepository implements JournalRepository {
     origin: IngredientOrigin.values.byName(r['origin']! as String),
     confirmed: (r['confirmed'] as int? ?? 0) != 0,
     folicAcidUg: r['folic_acid_ug'] == null ? null : _d(r['folic_acid_ug']),
+    labelForm: r['label_form'] as String?,
   );
 
   @override
@@ -1251,8 +1254,8 @@ class DriftJournalRepository implements JournalRepository {
         await _insert(
           'INSERT INTO ingredients '
           '(product_id, nutrient_id, free_name, form, amount_per_serving, unit, label_amount, label_unit, is_compound, origin, '
-          'confirmed, folic_acid_ug) '
-          'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          'confirmed, folic_acid_ug, label_form) '
+          'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
           [
             productId,
             item.nutrientId,
@@ -1266,6 +1269,7 @@ class DriftJournalRepository implements JournalRepository {
             item.origin.name,
             item.confirmed ? 1 : 0,
             item.folicAcidUg,
+            item.labelForm,
           ],
         );
       }
