@@ -51,6 +51,15 @@ void main() {
     expect(await _keys.isDeviceUnlocked(), isTrue);
   });
 
+  test('tạo, đọc, xóa khóa trên Android Keystore', () async {
+    final key = await _keys.createDbKey();
+    final read = await _keys.readDbKey();
+    expect(read, isA<KeyPresent>());
+    expect((read as KeyPresent).key, key);
+    await _keys.deleteDbKey();
+    expect(await _keys.readDbKey(), isA<KeyAbsent>());
+  });
+
   test('tạo CSDL mã hóa, ghi, đóng rồi mở lại vẫn đọc được', () async {
     final opener = await _opener();
     final now = clock.now();

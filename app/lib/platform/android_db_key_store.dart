@@ -43,7 +43,7 @@ class AndroidDbKeyStore implements SecureKeyStore {
       await SecureKeyApi().create(_config, key);
     } on PlatformException catch (e) {
       if (e.code == 'exists') throw const KeyAlreadyExistsException();
-      throw StateError('Không tạo được khóa (${e.code})');
+      throw StateError('Không tạo được khóa (${e.code}: ${e.message})');
     }
     return key;
   }
