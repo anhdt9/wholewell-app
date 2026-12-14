@@ -63,7 +63,7 @@ class SecureKeyHost(private val context: Context) : SecureKeyApi {
                 createBlocking(config, key)
             } catch (e: Exception) {
                 // Chỉ tên lớp lỗi (không có khóa) để biết vì sao không tạo được.
-                throw FlutterError("create_failed", e.javaClass.name)
+                throw FlutterError("create_failed", "${e.javaClass.name}: ${e.message} / ${e.cause?.javaClass?.name}: ${e.cause?.message}")
             }
         }
     }

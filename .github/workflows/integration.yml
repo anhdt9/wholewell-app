@@ -16,6 +16,10 @@ permissions:
 
 jobs:
   android:
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [31, 33, 34, 35]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -39,7 +43,7 @@ jobs:
       - name: Chạy integration_test trên máy ảo Android 14 (x86_64, bản dev)
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api-level }}
           arch: x86_64
           target: google_apis
           disable-animations: true
