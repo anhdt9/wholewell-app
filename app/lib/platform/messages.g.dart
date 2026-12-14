@@ -998,3 +998,57 @@ class AppInfoHostApi {
     return pigeonVar_replyValue! as PbAppInfo;
   }
 }
+
+/// Cắt vùng bảng của ảnh nhãn để đọc chữ lần hai (đặc tả label-reading-accuracy, mục 1).
+class LabelImageHostApi {
+  /// Constructor for [LabelImageHostApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  LabelImageHostApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  /// Cắt hộp [left], [top], [right], [bottom] (tọa độ ảnh đã xoay theo EXIF, như ML Kit trả) của ảnh [path], phóng
+  /// [scale] lần (cạnh dài không quá [maxSide]), ghi JPEG vào [outPath]. Trả false (không ghi) khi không đọc được ảnh,
+  /// thiếu bộ nhớ, hay vùng gần bằng cả ảnh mà không phải phóng (đọc lại cũng như lần đầu).
+  Future<bool> cropForOcr(
+    String path,
+    double left,
+    double top,
+    double right,
+    double bottom,
+    double scale,
+    int maxSide,
+    String outPath,
+  ) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.wholewell.LabelImageHostApi.cropForOcr$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[
+      path,
+      left,
+      top,
+      right,
+      bottom,
+      scale,
+      maxSide,
+      outPath,
+    ]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
+}

@@ -13,8 +13,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:platform_bridge/platform_bridge.dart';
 
 import '../../domain/label_ocr/label_row_region.dart';
+import '../../domain/label_ocr/label_second_read.dart';
 import '../../domain/label_ocr/label_table_builder.dart';
 import '../../domain/label_ocr/ocr_page.dart';
+import '../../platform/messages.g.dart';
 
 class OcrImagePickResult {
   final List<String> paths;
@@ -122,6 +124,11 @@ OcrBox _box(Rect r) => OcrBox(r.left, r.top, r.right, r.bottom);
 /// Cạnh dài tối đa của ảnh chọn bằng `image_picker`: đủ cho ML Kit đọc chữ, đỡ RAM và thời gian nén.
 const double labelImageMaxSide = 2500;
 
+/// Lần đọc thứ hai trên vùng bảng: phóng để chữ trong bảng cao khoảng chừng này (điểm ảnh), tối đa 4 lần, cạnh dài ảnh
+/// cắt không quá [secondReadMaxSide] (đỡ RAM). Đo trên bộ thử nhãn DSLD (14/12/2026).
+const double secondReadTextHeight = 32;
+const int secondReadMaxSide = 4096;
+
 /// Cài đặt thật dùng `google_mlkit_document_scanner` (làm phẳng nhãn cong) + `image_picker` + `google_mlkit_text_recognition`.
 ///
 /// Ảnh nhãn không mã hóa, nên chỉ ở trong thư mục tạm riêng ([labelImageDirName] trong thư mục cache): ảnh nhận về được
@@ -129,12 +136,17 @@ const double labelImageMaxSide = 2500;
 class MlKitOcrService implements OcrService {
   final ImagePicker _picker;
   final Future<Directory> Function() _cacheDir;
+  final LabelImageHostApi _labelImage;
   TextRecognizer? _recognizer;
   DocumentScanner? _scanner;
 
-  MlKitOcrService({ImagePicker? picker, Future<Directory> Function() cacheDir = getTemporaryDirectory})
-    : _picker = picker ?? ImagePicker(),
-      _cacheDir = cacheDir;
+  MlKitOcrService({
+    ImagePicker? picker,
+    Future<Directory> Function() cacheDir = getTemporaryDirectory,
+    LabelImageHostApi? labelImage,
+  }) : _picker = picker ?? ImagePicker(),
+       _cacheDir = cacheDir,
+       _labelImage = labelImage ?? LabelImageHostApi();
 
   static const labelImageDirName = 'label_images';
   var _seq = 0;
@@ -232,10 +244,7 @@ class MlKitOcrService implements OcrService {
   Future<OcrLabelResult> recognizeLabelFromImage(String imagePath) async {
     try {
       final rec = _recognizer ??= TextRecognizer(script: TextRecognitionScript.latin);
-      final input = InputImage.fromFilePath(imagePath);
-      final recognized = await rec.processImage(input);
-
-      final page = pageFromRecognizedText(recognized);
+      final page = pageFromRecognizedText(await rec.processImage(InputImage.fromFilePath(imagePath)));
       final rows = LabelTableBuilder.build(page);
       final angle = LabelTableBuilder.angleOf(page);
       // Ảnh cho dải ảnh hàng; không đọc được tệp thì chỉ mất dải ảnh, chữ vẫn dùng.
@@ -245,19 +254,76 @@ class MlKitOcrService implements OcrService {
       } on Object catch (e, st) {
         ErrorReporter.report(e, st, source: 'ocr_service');
       }
-      return OcrLabelResult(
-        lines: [for (final r in rows) r.text],
-        pages: [page],
-        uncertainLines: {
+      final second = await _secondRead(rec, imagePath, page);
+      final rows2 = second == null ? const <LabelRow>[] : LabelTableBuilder.build(second.page);
+      final angle2 = second == null ? 0.0 : LabelTableBuilder.angleOf(second.page);
+      final merged = LabelSecondRead.merge(
+        [for (final r in rows) r.text],
+        {
           for (final (i, r) in rows.indexed)
             if (r.uncertain) i,
         },
-        regions: bytes == null ? const [] : [for (final r in rows) LabelRowRegion(0, r.box, angle)],
-        images: [?bytes],
+        [for (final r in rows2) r.text],
+        {
+          for (final (i, r) in rows2.indexed)
+            if (r.uncertain) i,
+        },
+      );
+      final images = [?bytes, ?second?.bytes];
+      final secondImage = bytes == null ? 0 : 1;
+      return OcrLabelResult(
+        lines: merged.lines,
+        pages: [page, ?second?.page],
+        uncertainLines: merged.uncertainLines,
+        regions: images.isEmpty
+            ? const []
+            : [
+                for (final (pass, j) in merged.sources)
+                  pass == 0
+                      ? (bytes == null ? null : LabelRowRegion(0, rows[j].box, angle))
+                      : LabelRowRegion(secondImage, rows2[j].box, angle2),
+              ],
+        images: images,
       );
     } on Object catch (e, st) {
       ErrorReporter.report(e, st, source: 'ocr_service');
       return const OcrLabelResult(errorMessage: 'Không đọc được chữ rõ trên ảnh. Hãy chụp lại hoặc nhập tay.');
+    }
+  }
+
+  /// Đọc lại vùng bảng đã cắt riêng, phóng khi chữ nhỏ (xem `LabelSecondRead`). Null khi không cần hay không làm được;
+  /// lỗi ở bước này không làm hỏng lần đọc đầu.
+  Future<({OcrPage page, Uint8List bytes})?> _secondRead(TextRecognizer rec, String imagePath, OcrPage page) async {
+    final region = LabelTableBuilder.tableRegion(page);
+    if (region == null || region.textHeight <= 0) return null;
+    File? out;
+    try {
+      final dir = await (await _labelDir()).create(recursive: true);
+      out = File('${dir.path}/${clock.now().microsecondsSinceEpoch}_${_seq++}_bang.jpg');
+      final b = region.box;
+      final scale = (secondReadTextHeight / region.textHeight).clamp(1.0, 4.0);
+      final ok = await _labelImage.cropForOcr(
+        imagePath,
+        b.left,
+        b.top,
+        b.right,
+        b.bottom,
+        scale,
+        secondReadMaxSide,
+        out.path,
+      );
+      if (!ok) return null;
+      final page2 = pageFromRecognizedText(await rec.processImage(InputImage.fromFilePath(out.path)));
+      return (page: page2, bytes: await out.readAsBytes());
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'ocr_service');
+      return null;
+    } finally {
+      try {
+        if (out != null && out.existsSync()) await out.delete();
+      } on FileSystemException {
+        // Dọn lúc mở app sau (thư mục tạm của ảnh nhãn).
+      }
     }
   }
 

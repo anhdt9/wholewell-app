@@ -1214,3 +1214,54 @@ interface AppInfoHostApi {
     }
   }
 }
+/**
+ * Cắt vùng bảng của ảnh nhãn để đọc chữ lần hai (đặc tả label-reading-accuracy, mục 1).
+ *
+ * Generated interface from Pigeon that represents a handler of messages from Flutter.
+ */
+interface LabelImageHostApi {
+  /**
+   * Cắt hộp [left], [top], [right], [bottom] (tọa độ ảnh đã xoay theo EXIF, như ML Kit trả) của ảnh [path], phóng
+   * [scale] lần (cạnh dài không quá [maxSide]), ghi JPEG vào [outPath]. Trả false (không ghi) khi không đọc được ảnh,
+   * thiếu bộ nhớ, hay vùng gần bằng cả ảnh mà không phải phóng (đọc lại cũng như lần đầu).
+   */
+  suspend fun cropForOcr(path: String, left: Double, top: Double, right: Double, bottom: Double, scale: Double, maxSide: Long, outPath: String): Boolean
+
+  companion object {
+    /** The codec used by LabelImageHostApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      MessagesPigeonCodec()
+    }
+    /** Sets up an instance of `LabelImageHostApi` to handle messages through the `binaryMessenger`. */
+    @JvmOverloads
+    fun setUp(binaryMessenger: BinaryMessenger, api: LabelImageHostApi?, messageChannelSuffix: String = "") {
+      val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.wholewell.LabelImageHostApi.cropForOcr$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val pathArg = args[0] as String
+            val leftArg = args[1] as Double
+            val topArg = args[2] as Double
+            val rightArg = args[3] as Double
+            val bottomArg = args[4] as Double
+            val scaleArg = args[5] as Double
+            val maxSideArg = args[6] as Long
+            val outPathArg = args[7] as String
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.cropForOcr(pathArg, leftArg, topArg, rightArg, bottomArg, scaleArg, maxSideArg, outPathArg))
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+    }
+  }
+}

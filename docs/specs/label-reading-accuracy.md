@@ -110,6 +110,18 @@ Dựa vào khuôn chung của bảng Supplement Facts: tiêu đề, khẩu phầ
 - **Cột số.** Gom tọa độ ngang của các cụm "số + đơn vị" và "số %" thành cột lượng và cột %DV. Mỗi lượng gán cho tên gần nhất ở bên trái, cùng hàng sau khi xoay thẳng. Lượng không có tên cùng hàng thì lấy tên ở hàng ngay trên còn thiếu lượng.
 - **Tên xuống dòng.** Dòng chỉ có tên (vd. `Folate`) mà dòng sau bắt đầu bằng `(as …)` và có lượng thì ghép làm một.
 - `OcrService` trả thêm cấu trúc hàng gồm chữ và hộp tọa độ, không chỉ danh sách chuỗi. Các bước trên đặt ở `domain/`, thuần Dart, để test được bằng dữ liệu tọa độ ghi sẵn.
+- **Đọc lần hai vùng bảng** (thêm 14/12/2026).
+  - Lý do: ML Kit thu nhỏ ảnh lớn trước khi đọc, và đọc kém chữ thấp dưới khoảng 20 điểm ảnh. Phần lớn dòng còn sót là do OCR không đọc ra chữ.
+  - Cách làm:
+    - Sau lần đọc cả ảnh, lấy vùng quanh khung bảng: nới lề, bên phải nới thêm nửa bề ngang khung để lấy cột phải. Không thấy tiêu đề bảng thì lấy quanh mọi chữ.
+    - Cắt vùng đó từ ảnh gốc (Android, chỉ giải mã vùng cần cắt). Phóng để chữ trong bảng cao khoảng 32 điểm ảnh: tối đa 4 lần, cạnh dài không quá 4.096 điểm ảnh.
+    - Đọc lại vùng đã cắt.
+  - Bỏ lần hai khi vùng gần bằng cả ảnh mà không cần phóng.
+  - Gộp hai lần đọc:
+    - Lần đầu làm gốc.
+    - Chất chỉ lần hai đọc ra thì thêm các hàng của lần hai làm ra dòng đó.
+    - Chất cả hai lần cùng đọc ra mà lượng khác nhau thì dòng cần kiểm, trừ khi lượng khớp số % trên nhãn.
+  - Dải ảnh hàng của các hàng lấy từ lần hai cắt từ ảnh vùng bảng. Ảnh này chỉ giữ trong bộ nhớ như ảnh nhãn; tệp tạm xóa ngay sau khi đọc.
 
 ### 2. Bộ đọc nhãn: một hàng ra một dòng
 

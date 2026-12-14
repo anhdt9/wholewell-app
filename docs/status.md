@@ -1170,3 +1170,10 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Cụm lượng có dấu chấm dẫn dòng đứng trước ("..150 mg") vẫn là cụm chỉ có lượng.
     - `truth_errata.json`: thêm 26008 axit pantothenic (cột nửa viên; đối chiếu ảnh nhãn: mỗi viên 10 mg, DSLD 5 mg).
     - Bộ thử (nhãn phẳng): sót 755 → 730 (23,1% → 22,3%), đúng 2191 → 2236, sai lọt 57 (thêm 1 dòng OCR đọc "1.8 mg" thành "18 ma" ở nhãn không in %, bớt 1 dòng nhờ errata), thừa 132 → 140, dòng đúng bị đánh dấu 230 → 239. Ảnh như chụp không đổi.
+242. **Đọc nhãn: đọc lần hai vùng bảng** (chủ dự án chọn hướng xử lý ảnh trước OCR 14/12/2026; tiêu chí bỏ sót của [đặc tả](specs/label-reading-accuracy.md), mục 1 "Đọc lần hai vùng bảng"; nhánh `fix/doc-nhan-lan-hai`). Không đổi giao diện:
+    - ML Kit thu nhỏ ảnh lớn trước khi đọc và đọc kém chữ nhỏ. Sau lần đọc cả ảnh, app cắt vùng quanh khung bảng (`LabelTableBuilder.tableRegion`), phóng để chữ cao khoảng 32 điểm ảnh (tối đa 4 lần, cạnh dài ≤ 4.096), đọc lại.
+    - Cắt ảnh bằng Android (`LabelImageHost`, Pigeon `LabelImageHostApi`): chỉ giải mã vùng cần cắt, theo hướng EXIF; đã thử ảnh xoay 90°, 180°, 270° trên máy ảo.
+    - Gộp (`LabelSecondRead`): lần đầu làm gốc; chất chỉ lần hai đọc ra thì thêm hàng của lần hai; hai lần lệch lượng thì dòng cần kiểm (trừ khi khớp số %). Dải ảnh hàng của hàng lần hai cắt từ ảnh vùng bảng.
+    - Bộ chấm: bản `a+b` gộp hai lần đọc như app, `LABEL_EXPORT_REGIONS` xuất vùng cắt, `label_scores.txt` điểm từng nhãn.
+    - Bộ thử (nhãn phẳng): sót 730 → 340 (22,3% → 10,4%), đúng 2236 → 2561 (68,3% → 78,2%), sai lọt 57 → 44, thừa 140 → 189, cần kiểm 250 → 328; không nhãn nào bớt dòng đúng. Ảnh như chụp: sót 111 → 88 (37,2% → 29,5%), đúng 131 → 144, sai lọt 8 → 6.
+    - Thời gian: lần đọc thứ hai trên máy ảo mất khoảng 40% thời gian lần đầu (chưa đo trên máy thật).
