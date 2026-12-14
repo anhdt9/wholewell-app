@@ -50,8 +50,18 @@ app_resumed() { sh_ dumpsys activity activities | grep -E 'mResumedActivity|topR
 key_sum() { sh_ run-as "$PKG" md5sum "$KEY_FILE" | cut -d' ' -f1; }
 
 run_flow() {
-  log "flutter test $1"
-  "$FLUTTER" test "integration_test/device_flows/$1" --flavor dev --no-uninstall --no-dds ${ANDROID_SERIAL:+-d "$ANDROID_SERIAL"}
+  local out=build/device_flows_test.log
+  mkdir -p build
+  for attempt in 1 2; do
+    log "flutter test $1"
+    if "$FLUTTER" test "integration_test/device_flows/$1" --flavor dev --no-uninstall \
+      ${ANDROID_SERIAL:+-d "$ANDROID_SERIAL"} 2>&1 | tee "$out"; then
+      return 0
+    fi
+    # Máy CI đôi khi không khởi được DDS lúc nạp bài test (trước khi bài test chạy): thử lại một lần.
+    grep "Failed to start Dart Development Service" "$out" >/dev/null || return 1
+    [ "$attempt" = 2 ] && return 1
+  done
 }
 
 install_dev() {
