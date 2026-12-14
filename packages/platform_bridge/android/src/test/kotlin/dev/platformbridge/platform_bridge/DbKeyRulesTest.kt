@@ -2,10 +2,22 @@ package dev.platformbridge.platform_bridge
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DbKeyRulesTest {
+    @Test
+    fun taoLaiKhongRangBuocChiKhiMayKhongCoKhoaManHinh() {
+        val keystoreError = java.security.ProviderException("Keystore key generation failed")
+        assertTrue(DbKeyRules.retryWithoutUnlockedDeviceRequired(keystoreError, deviceSecure = false))
+        // Máy có khóa màn hình: giữ lỗi, không bỏ ràng buộc.
+        assertFalse(DbKeyRules.retryWithoutUnlockedDeviceRequired(keystoreError, deviceSecure = true))
+        // Lỗi khác (vd. ghi tệp): không tạo lại.
+        assertFalse(DbKeyRules.retryWithoutUnlockedDeviceRequired(IllegalStateException("rename"), deviceSecure = false))
+    }
+
     @Test
     fun phanLoaiBonTrangThai() {
         assertEquals("absent", DbKeyRules.classify(false, false, null))
