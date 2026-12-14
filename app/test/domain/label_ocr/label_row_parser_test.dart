@@ -280,4 +280,46 @@ void main() {
       expect((l.nutrientId, l.amount, l.unit), ('fiber', 1, LabelUnit.g));
     });
   });
+
+  group('dấu hiệu lượng của hàng khác', () {
+    test('tên chất chỉ có sau lượng: lấy lượng đứng sau tên', () {
+      final p = _one('|Tanin B:) 24 mg 200%| Iron 18 mg 100%');
+      expect((p.nutrientId, p.amount, p.unit), ('iron', 18, LabelUnit.mg));
+    });
+
+    test('tên chất chỉ có sau lượng, không có lượng sau tên: hàng không chắc', () {
+      final p = _one('as your health professional advises 264mg Iodine do not exceed');
+      expect(p.nutrientId, 'iodine');
+      expect(p.rowUncertain, isTrue);
+    });
+
+    test('Nutrition Facts in lượng trước tên đường bổ sung: không phải hàng không chắc', () {
+      final p = _one('Includes 3g Added Sugars 6%');
+      expect((p.nutrientId, p.amount, p.rowUncertain), ('addedSugar', 3, false));
+    });
+
+    test('số % giữa tên và lượng: hàng không chắc, số % dùng để so lượng', () {
+      final shifted = _one('Pantothenic Acid 20% 260mg');
+      expect(shifted.rowUncertain, isTrue);
+      expect(shifted.labelPercents, [20]);
+      final sameRow = _one('Iron 7% 1.2 mg');
+      expect(sameRow.labelPercents, [7]);
+      // % của cột bên cạnh đứng trước tên, hay % trong ngoặc: không tính.
+      expect(_one('80% Magnesium 120 mg 30%').labelPercents, [30]);
+      expect(_one('80% Magnesium 120 mg 30%').rowUncertain, isFalse);
+      expect(_one('Vitamin A (14% as beta-carotene) 900 mcg').rowUncertain, isFalse);
+    });
+
+    test('đơn vị lệch hẳn cỡ thường in của chất: hàng không chắc', () {
+      expect(_one('Iodine 301g').rowUncertain, isTrue);
+      expect(_one('Vitamin E (as d-alpha tocopheryl acetate) 16 mcg').rowUncertain, isTrue);
+      expect(_one('Iodine 150 mcg 100%').rowUncertain, isFalse);
+      expect(_one('Vitamin C 1 g 1111%').rowUncertain, isFalse);
+    });
+
+    test('µg DFE OCR cụt thành "mog DF"', () {
+      final p = _one('Folate (as Calcium L-5-Methyltetrahydrofolate) 200 mog DF');
+      expect((p.nutrientId, p.amount, p.unit), ('folate', 200, LabelUnit.ugDfe));
+    });
+  });
 }
