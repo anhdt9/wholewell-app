@@ -21,7 +21,8 @@ import kotlinx.coroutines.withContext
  * Khóa an toàn (chuyển nguyên logic từ DbKeyStore của app, refactor-plan PR 4a; đặc tả encrypted-db, mục Khóa).
  *
  * Khóa 32 byte (tạo ở Dart) được mã hóa bằng một khóa AES-256-GCM trong Android Keystore tạo với
- * setUnlockedDeviceRequired(true): chỉ giải mã được khi máy đã mở khóa. Bản đã mã hóa nằm trong
+ * setUnlockedDeviceRequired(true): chỉ giải mã được khi máy đã mở khóa (máy không có khóa màn hình mà Keystore không
+ * tạo được khóa này thì tạo khóa không ràng buộc, xem [DbKeyRules.retryWithoutUnlockedDeviceRequired]). Bản đã mã hóa nằm trong
  * noBackupFilesDir. Alias và tên tệp do app truyền ([PbKeyStoreConfig]); đổi là mất dữ liệu đã có.
  * Không ghi khóa ra log. Thao tác chạy tuần tự trên một luồng nền chung.
  */
@@ -113,19 +114,16 @@ class SecureKeyHost(private val context: Context) : SecureKeyApi {
         val ks = keyStore()
         // Alias còn sót mà không có bản khóa: không còn dữ liệu nào dùng nó.
         if (ks.containsAlias(config.alias)) ks.deleteEntry(config.alias)
-        val gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE)
-        gen.init(
-            KeyGenParameterSpec.Builder(
-                config.alias,
-                KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
-            )
-                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                .setKeySize(256)
-                .setUnlockedDeviceRequired(true)
-                .build(),
-        )
-        val secret = gen.generateKey()
+        val secret = try {
+            generateWrapKey(config.alias, unlockedDeviceRequired = true)
+        } catch (e: Exception) {
+            // Android 12–14 trên máy chưa từng đặt khóa màn hình: Keystore không tạo được khóa
+            // setUnlockedDeviceRequired ("User ECDH key missing"). Không có khóa màn hình thì ràng buộc này không có
+            // tác dụng, nên tạo khóa không ràng buộc. Máy có khóa màn hình vẫn báo lỗi như cũ.
+            if (!DbKeyRules.retryWithoutUnlockedDeviceRequired(e, deviceSecure())) throw e
+            if (ks.containsAlias(config.alias)) ks.deleteEntry(config.alias)
+            generateWrapKey(config.alias, unlockedDeviceRequired = false)
+        }
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, secret)
         val out = DbKeyRules.pack(cipher.iv, cipher.doFinal(key))
@@ -139,6 +137,22 @@ class SecureKeyHost(private val context: Context) : SecureKeyApi {
             throw IllegalStateException("rename")
         }
     }
+
+    private fun generateWrapKey(alias: String, unlockedDeviceRequired: Boolean): SecretKey {
+        val gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE)
+        gen.init(
+            KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setKeySize(256)
+                .setUnlockedDeviceRequired(unlockedDeviceRequired)
+                .build(),
+        )
+        return gen.generateKey()
+    }
+
+    /** Máy có khóa màn hình an toàn (mã PIN, hình vẽ, mật khẩu). */
+    private fun deviceSecure(): Boolean = context.getSystemService(KeyguardManager::class.java)?.isDeviceSecure ?: true
 
     private fun deleteBlocking(config: PbKeyStoreConfig) {
         // Xóa bản khóa trước: dữ liệu không đọc được ngay cả khi xóa alias lỗi.

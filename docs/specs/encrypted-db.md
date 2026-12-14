@@ -54,6 +54,7 @@ Lưu mọi dữ liệu người dùng trên máy trong một CSDL mã hóa, thay
 - Khóa CSDL: 32 byte ngẫu nhiên từ `Random.secure()`, tạo một lần ở bước Đồng ý.
 - Giữ khóa qua interface `SecureKeyStore` (có bản giả để test):
   - Android: khóa CSDL được mã hóa bằng một khóa AES trong Android Keystore tạo với `setUnlockedDeviceRequired(true)`; bản đã mã hóa lưu trong vùng riêng của app. flutter_secure_storage không có tùy chọn này nên viết phần native nhỏ.
+    - **Máy không có khóa màn hình (chủ dự án duyệt 14/12/2026):** Android 12–14 chưa từng đặt khóa màn hình không tạo được khóa `setUnlockedDeviceRequired` (Keystore báo `ProviderException`, "User ECDH key missing"; thấy trên máy ảo API 31, 33, 34). Khi đó, và chỉ khi máy không có khóa màn hình an toàn (`KeyguardManager.isDeviceSecure` là false), tạo lại khóa AES không có ràng buộc này. Máy không có khóa màn hình thì ràng buộc vốn không có tác dụng. Khóa tạo theo cách này giữ nguyên khi người dùng đặt khóa màn hình sau đó. Máy có khóa màn hình mà tạo lỗi thì vẫn báo lỗi như cũ.
   - iOS: Keychain với `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` (không đồng bộ iCloud Keychain).
 - **`readDbKey()` trả bốn trạng thái phân biệt**, không gộp lỗi vào "không có khóa":
   - `KeyPresent(key)`.
@@ -241,7 +242,7 @@ Màn "Cần cập nhật": "Cần cập nhật WholeWell. Dữ liệu của bạ
 
 - [ ] Truy vấn một ngày với 2 năm dữ liệu giả lập dưới 50 ms trên máy tầm trung.
 - [ ] Android 12+: mở khóa và khóa máy, khởi động lại máy, cài đè bản mới.
-- [ ] Máy không đặt khóa màn hình: tạo và đọc khóa được.
+- [ ] Máy không đặt khóa màn hình: tạo và đọc khóa được (máy ảo API 30, 31, 33, 34, 35 trong `integration.yml`).
 - [ ] Đổi mã khóa màn hình, xóa khóa màn hình: ghi lại khóa có còn đọc được không; nếu nền tảng vô hiệu khóa thì app ra `KeyLost` (màn "Không mở được"), không tự tạo khóa mới.
 - [ ] Tiến trình app được dựng lại khi máy đang khóa (nhắc giờ, khởi động máy): không đọc khóa, không mở CSDL, không tạo khóa; mở khóa máy rồi mở app thì dữ liệu còn nguyên.
 

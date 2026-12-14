@@ -14,6 +14,14 @@ object DbKeyRules {
         OTHER,
     }
 
+    /**
+     * Tạo khóa bọc có setUnlockedDeviceRequired lỗi: tạo lại không ràng buộc chỉ khi máy không có khóa màn hình an
+     * toàn và lỗi là lỗi của Keystore (ProviderException). Android 12–14 chưa từng đặt khóa màn hình không tạo được
+     * loại khóa này ("User ECDH key missing"); không có khóa màn hình thì ràng buộc không có tác dụng.
+     */
+    fun retryWithoutUnlockedDeviceRequired(error: Throwable, deviceSecure: Boolean): Boolean =
+        !deviceSecure && error is java.security.ProviderException
+
     /** Độ dài khóa CSDL (byte). */
     const val KEY_LENGTH = 32
 
