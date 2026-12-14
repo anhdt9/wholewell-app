@@ -1053,100 +1053,103 @@ void main() {
       });
     });
 
-    test('endSchedule, relinkDoseOccurrence, settings, notificationConsent trên cả Drift tệp và trong bộ nhớ', () async {
-      final repos = <JournalRepository>[
-        memoryJournalRepository(),
-        await createdRepo(testOpener(tempDir(), FakeSecureKeyStore(), now: () => DateTime(2026, 11, 26, 9, 0))),
-      ];
-      for (final repo in repos) {
-        final s0 = await repo.loadDayTimesSettings();
-        expect(s0.breakfast, 420);
-        expect(s0.dayTimesConfirmed, isFalse);
-        expect(s0.showTipCard, isTrue);
-        expect(s0.hasBreakfast, isTrue);
-        expect(s0.hasLunch, isTrue);
-        expect(s0.hasDinner, isTrue);
-        expect(s0.reminderShowDetails, isTrue, reason: 'mặc định bật hiện tên sản phẩm (07/12/2026)');
+    test(
+      'endSchedule, relinkDoseOccurrence, settings, notificationConsent trên cả Drift tệp và trong bộ nhớ',
+      () async {
+        final repos = <JournalRepository>[
+          memoryJournalRepository(),
+          await createdRepo(testOpener(tempDir(), FakeSecureKeyStore(), now: () => DateTime(2026, 11, 26, 9, 0))),
+        ];
+        for (final repo in repos) {
+          final s0 = await repo.loadDayTimesSettings();
+          expect(s0.breakfast, 420);
+          expect(s0.dayTimesConfirmed, isFalse);
+          expect(s0.showTipCard, isTrue);
+          expect(s0.hasBreakfast, isTrue);
+          expect(s0.hasLunch, isTrue);
+          expect(s0.hasDinner, isTrue);
+          expect(s0.reminderShowDetails, isTrue, reason: 'mặc định bật hiện tên sản phẩm (07/12/2026)');
 
-        await repo.saveDayTimesSettings(
-          s0.copyWith(
-            breakfast: 450,
-            dayTimesConfirmed: true,
-            showTipCard: false,
-            hasBreakfast: false,
-            hasLunch: false,
-            hasDinner: false,
-            reminderShowDetails: false,
-          ),
-        );
-        final s1 = await repo.loadDayTimesSettings();
-        expect(s1.breakfast, 450);
-        expect(s1.dayTimesConfirmed, isTrue);
-        expect(s1.showTipCard, isFalse);
-        expect(s1.hasBreakfast, isFalse);
-        expect(s1.hasLunch, isFalse);
-        expect(s1.hasDinner, isFalse);
-        expect(s1.reminderShowDetails, isFalse);
+          await repo.saveDayTimesSettings(
+            s0.copyWith(
+              breakfast: 450,
+              dayTimesConfirmed: true,
+              showTipCard: false,
+              hasBreakfast: false,
+              hasLunch: false,
+              hasDinner: false,
+              reminderShowDetails: false,
+            ),
+          );
+          final s1 = await repo.loadDayTimesSettings();
+          expect(s1.breakfast, 450);
+          expect(s1.dayTimesConfirmed, isTrue);
+          expect(s1.showTipCard, isFalse);
+          expect(s1.hasBreakfast, isFalse);
+          expect(s1.hasLunch, isFalse);
+          expect(s1.hasDinner, isFalse);
+          expect(s1.reminderShowDetails, isFalse);
 
-        await repo.saveShowTipCard(true);
-        expect((await repo.loadDayTimesSettings()).showTipCard, isTrue);
+          await repo.saveShowTipCard(true);
+          expect((await repo.loadDayTimesSettings()).showTipCard, isTrue);
 
-        expect(await repo.latestNotificationConsent(), isNull);
-        await repo.grantNotificationConsent('notif-1');
-        expect((await repo.latestNotificationConsent())?.contentVersion, 'notif-1');
-        await repo.withdrawNotificationConsent();
-        expect(await repo.latestNotificationConsent(), isNull);
+          expect(await repo.latestNotificationConsent(), isNull);
+          await repo.grantNotificationConsent('notif-1');
+          expect((await repo.latestNotificationConsent())?.contentVersion, 'notif-1');
+          await repo.withdrawNotificationConsent();
+          expect(await repo.latestNotificationConsent(), isNull);
 
-        final pid = await repo.addProduct('Canxi D3', CountUnit.tablet, 1);
-        final sid1 = await repo.addSchedule(pid, 480, 1, validFrom: '2026-11-20');
-        final sid2 = await repo.addSchedule(pid, 1200, 1, validFrom: '2026-11-20');
-        expect(await repo.schedulesOn('2026-11-26'), hasLength(2));
+          final pid = await repo.addProduct('Canxi D3', CountUnit.tablet, 1);
+          final sid1 = await repo.addSchedule(pid, 480, 1, validFrom: '2026-11-20');
+          final sid2 = await repo.addSchedule(pid, 1200, 1, validFrom: '2026-11-20');
+          expect(await repo.schedulesOn('2026-11-26'), hasLength(2));
 
-        // Kho = 0 vẫn ghi được lần uống theo lịch và tính vào giới hạn.
-        final rec = await repo.recordDose(
-          DoseInput(
-            at: DateTime(2026, 11, 26, 8, 5),
-            productId: pid,
-            name: 'Canxi D3',
-            kind: DoseKind.scheduled,
-            servings: 1,
-            packVersion: '1',
-            lines: const [],
-            occurrence: OccurrenceRef(sid1, '2026-11-26'),
-          ),
-        );
-        expect(rec, isA<DoseRecorded>());
-        final doseId = (rec as DoseRecorded).id;
-        expect((await repo.occurrencesOn('2026-11-26')).single.scheduleId, sid1);
+          // Kho = 0 vẫn ghi được lần uống theo lịch và tính vào giới hạn.
+          final rec = await repo.recordDose(
+            DoseInput(
+              at: DateTime(2026, 11, 26, 8, 5),
+              productId: pid,
+              name: 'Canxi D3',
+              kind: DoseKind.scheduled,
+              servings: 1,
+              packVersion: '1',
+              lines: const [],
+              occurrence: OccurrenceRef(sid1, '2026-11-26'),
+            ),
+          );
+          expect(rec, isA<DoseRecorded>());
+          final doseId = (rec as DoseRecorded).id;
+          expect((await repo.occurrencesOn('2026-11-26')).single.scheduleId, sid1);
 
-        // Chuyển occurrence sang sid2.
-        await repo.relinkDoseOccurrence(doseId, OccurrenceRef(sid2, '2026-11-26'));
-        expect((await repo.occurrencesOn('2026-11-26')).single.scheduleId, sid2);
+          // Chuyển occurrence sang sid2.
+          await repo.relinkDoseOccurrence(doseId, OccurrenceRef(sid2, '2026-11-26'));
+          expect((await repo.occurrencesOn('2026-11-26')).single.scheduleId, sid2);
 
-        // endSchedule trên lịch chưa đánh dấu (sid1) đóng ngay hôm nay; đã đánh dấu (sid2) đóng từ ngày mai.
-        await repo.endSchedule(sid1, today: '2026-11-26');
-        await repo.endSchedule(sid2, today: '2026-11-26');
-        expect((await repo.schedulesOn('2026-11-26')).map((s) => s.id), [sid2]);
-        expect(await repo.schedulesOn('2026-11-27'), isEmpty);
+          // endSchedule trên lịch chưa đánh dấu (sid1) đóng ngay hôm nay; đã đánh dấu (sid2) đóng từ ngày mai.
+          await repo.endSchedule(sid1, today: '2026-11-26');
+          await repo.endSchedule(sid2, today: '2026-11-26');
+          expect((await repo.schedulesOn('2026-11-26')).map((s) => s.id), [sid2]);
+          expect(await repo.schedulesOn('2026-11-27'), isEmpty);
 
-        await repo.saveProductIngredients(pid, const [
-          IngredientDraft(
-            nutrientId: 'calcium',
-            form: 'calcium_carbonate',
-            amountPerServing: 500,
-            unit: 'mg',
-            labelAmount: 1250,
-            labelUnit: 'mg',
-            isCompound: true,
-            origin: IngredientOrigin.manual,
-            confirmed: true,
-          ),
-        ]);
-        final allIng = await repo.allProductIngredients();
-        expect(allIng[pid]?.single.nutrientId, 'calcium');
+          await repo.saveProductIngredients(pid, const [
+            IngredientDraft(
+              nutrientId: 'calcium',
+              form: 'calcium_carbonate',
+              amountPerServing: 500,
+              unit: 'mg',
+              labelAmount: 1250,
+              labelUnit: 'mg',
+              isCompound: true,
+              origin: IngredientOrigin.manual,
+              confirmed: true,
+            ),
+          ]);
+          final allIng = await repo.allProductIngredients();
+          expect(allIng[pid]?.single.nutrientId, 'calcium');
 
-        await repo.close();
-      }
-    });
+          await repo.close();
+        }
+      },
+    );
   });
 }

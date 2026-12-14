@@ -32,5 +32,4 @@ void main() {
       expect(await repo.entryDayCount(fromDay: '2026-11-20', toDay: '2026-11-26'), 0);
     }
   });
-
 }
