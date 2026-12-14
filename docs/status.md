@@ -1177,3 +1177,10 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Bộ chấm: bản `a+b` gộp hai lần đọc như app, `LABEL_EXPORT_REGIONS` xuất vùng cắt, `label_scores.txt` điểm từng nhãn.
     - Bộ thử (nhãn phẳng): sót 730 → 340 (22,3% → 10,4%), đúng 2236 → 2561 (68,3% → 78,2%), sai lọt 57 → 44, thừa 140 → 189, cần kiểm 250 → 328; không nhãn nào bớt dòng đúng. Ảnh như chụp: sót 111 → 88 (37,2% → 29,5%), đúng 131 → 144, sai lọt 8 → 6.
     - Thời gian: lần đọc thứ hai trên máy ảo mất khoảng 40% thời gian lần đầu (chưa đo trên máy thật).
+243. **Đọc nhãn: bớt sai lọt** (chủ dự án duyệt 14/12/2026; tiêu chí sai lọt của [đặc tả](specs/label-reading-accuracy.md); nhánh `fix/doc-nhan-sai-lot`). Sửa bộ đọc, không đổi giao diện. Hàng có dấu lượng thuộc hàng khác thành hàng không chắc (dòng cần kiểm, trừ khi lượng khớp số %):
+    - Tên chất chỉ có sau lượng ("|Tanin B:) 24 mg 200%| Iron 18 mg 100%", chữ mặt bên "… 264mg Iodine …"): lấy lượng đầu tiên sau tên; không có thì hàng không chắc. Trừ "Includes 3g Added Sugars" (Nutrition Facts in lượng trước tên).
+    - Số % giữa tên và lượng ("Pantothenic Acid 20% 260mg", bảng in nghiêng làm lượng lệch hàng): hàng không chắc; số % đó dùng để so lượng ("Iron 7% 1.2 mg" khớp thì không đánh dấu).
+    - Đơn vị lệch hẳn cỡ thường in của chất ("Iodine 301g", "Vitamin E 16 mcg"): hàng không chắc.
+    - "200 mog DF" là µg DFE.
+    - `truth_errata.json`: thêm 6 dòng đã đối chiếu ảnh nhãn (208861 biotin 5000 mcg; 31417 vitamin A 10,000 IU, biotin thiếu đơn vị; 235589 niacin, natri và 32891 chất xơ lấy cột hay bảng khác).
+    - Bộ thử (nhãn phẳng, đọc hai lần): sai lọt 44 → 25 (1,3% → 0,8%; 3 dòng nhờ errata), đúng 2561 → 2565, dòng đúng bị đánh dấu 307 → 313. Ảnh như chụp: sai lọt 6. Còn lại chủ yếu OCR đọc sai chữ số ở nhãn không in % hay % hỏng ("t5 mg", "24 mcg" thay 2.4), hàng lệch ở bảng in nghiêng mà % vẫn khớp.
