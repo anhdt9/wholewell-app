@@ -55,8 +55,9 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -no-snapshot-save -no-audio -no-boot-anim -gpu swiftshader_indirect
           working-directory: app
-          # Mỗi dòng là một lệnh riêng.
+          # Mỗi dòng là một lệnh riêng. adb trên máy CI đôi khi mất máy ảo vài giây lúc nạp bài test (flutter báo không
+          # khởi được DDS): chạy lại integration_test một lần; các bài dùng khóa và thư mục riêng nên chạy lại được.
           script: |
-            flutter test integration_test --flavor dev
+            flutter test integration_test --flavor dev || (sleep 15 && adb wait-for-device && flutter test integration_test --flavor dev)
             bash ../tools/device_flows.sh
 

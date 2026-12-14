@@ -134,7 +134,7 @@ sh_ input keyevent KEYCODE_WAKEUP
 sh_ wm dismiss-keyguard || true
 
 log "dựng bản dev thật"
-"$FLUTTER" build apk --debug --flavor dev
+"$FLUTTER" build apk --debug --flavor dev --target-platform android-x64
 mkdir -p "$(dirname "$APK")"
 cp "$BUILT" "$APK"
 "$ADB" uninstall "$PKG" >/dev/null 2>&1 || true
