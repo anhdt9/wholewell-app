@@ -49,19 +49,29 @@ device_unlocked() { sh_ dumpsys trust | grep 'deviceLocked=0' >/dev/null; }
 app_resumed() { sh_ dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | grep "$PKG" >/dev/null; }
 key_sum() { sh_ run-as "$PKG" md5sum "$KEY_FILE" | cut -d' ' -f1; }
 
+# adb trên máy CI đôi khi mất máy ảo vài giây (flutter báo không khởi được DDS hay không thấy thiết bị): chờ thấy lại.
+device_ready() {
+  "$ADB" reconnect offline >/dev/null 2>&1 || true
+  timeout 120 "$ADB" wait-for-device
+  wait_for 120 booted
+}
+booted() { [ "$(sh_ getprop sys.boot_completed 2>/dev/null)" = 1 ]; }
+
 run_flow() {
   local out=build/device_flows_test.log
   mkdir -p build
-  for attempt in 1 2; do
-    log "flutter test $1"
+  for attempt in 1 2 3; do
+    device_ready || fail "adb không thấy máy ảo"
+    log "flutter test $1 (lần $attempt)"
     if "$FLUTTER" test "integration_test/device_flows/$1" --flavor dev --no-uninstall \
       ${ANDROID_SERIAL:+-d "$ANDROID_SERIAL"} 2>&1 | tee "$out"; then
       return 0
     fi
-    # Máy CI đôi khi không khởi được DDS lúc nạp bài test (trước khi bài test chạy): thử lại một lần.
-    grep "Failed to start Dart Development Service" "$out" >/dev/null || return 1
-    [ "$attempt" = 2 ] && return 1
+    # Chỉ thử lại khi lỗi xảy ra lúc nạp bài test (bài test chưa chạy nên dữ liệu chưa đổi).
+    grep -E "Failed to start Dart Development Service|No supported devices found" "$out" >/dev/null || return 1
+    sleep 10
   done
+  return 1
 }
 
 install_dev() {
