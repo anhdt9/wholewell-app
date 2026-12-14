@@ -38,7 +38,7 @@ ReminderLogRequest _request(int slotId, DateTime tappedAt, {String day = _day, i
 );
 
 Future<AppBootstrap> _ready(FakeNotificationService notifications) async {
-  final state = testApp(repo: InMemoryJournalRepository(), notifications: notifications);
+  final state = testApp(repo: memoryJournalRepository(), notifications: notifications);
   addTearDown(state.dispose);
   await state.start();
   await state.completeFirstConsent(ageYears: 30, caution: false);
@@ -50,13 +50,13 @@ Future<AppBootstrap> _ready(FakeNotificationService notifications) async {
 
 void main() {
   group('ghi từ nút "Đã uống"', () {
-    late InMemoryJournalRepository journal;
+    late DriftJournalRepository journal;
     late LogReminderWaterUseCase useCase;
     var now = _noon;
 
     setUp(() async {
       now = _noon;
-      journal = InMemoryJournalRepository();
+      journal = memoryJournalRepository();
       addTearDown(journal.close);
       useCase = LogReminderWaterUseCase(
         water: CachedWaterScheduleRepository(MemoryJournalDbService(journal)),
@@ -217,7 +217,7 @@ void main() {
 
   testWidgets('máy chưa cho nhắc đúng giờ: thẻ báo có nút mở cài đặt; được rồi thì hết', (tester) async {
     await withClock(Clock.fixed(_noon), () async {
-      final journal = InMemoryJournalRepository();
+      final journal = memoryJournalRepository();
       await journal.createWaterSchedule(_every2h(), now: DateTime(2026, 12, 10, 6));
       final db = MemoryJournalDbService(journal);
       final n = FakeNotificationService(exactAlarmsGranted: false);
@@ -245,7 +245,7 @@ void main() {
     tester,
   ) async {
     await withClock(Clock.fixed(_noon), () async {
-      final journal = InMemoryJournalRepository();
+      final journal = memoryJournalRepository();
       await journal.createWaterSchedule(_every2h(), now: DateTime(2026, 12, 10, 6));
       final db = MemoryJournalDbService(journal);
       final n = FakeNotificationService(granted: false);

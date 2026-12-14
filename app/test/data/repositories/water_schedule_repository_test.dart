@@ -12,7 +12,7 @@ const _day = '2026-12-10';
 
 void main() {
   test('tạo, nghe ngày, ghi theo giờ, bỏ qua; bấm lần hai không ghi; sai quy tắc trả lỗi', () async {
-    final repo = CachedWaterScheduleRepository(MemoryJournalDbService(InMemoryJournalRepository()));
+    final repo = CachedWaterScheduleRepository(MemoryJournalDbService(memoryJournalRepository()));
     addTearDown(repo.dispose);
     var changes = 0;
     final handle = repo.watchDay(_day, () => changes++);
@@ -39,7 +39,7 @@ void main() {
   });
 
   test('"+50 ml" ngay sau khi đánh dấu: thành lần ghi riêng, lượng của lịch giữ nguyên', () async {
-    final journal = InMemoryJournalRepository();
+    final journal = memoryJournalRepository();
     final db = MemoryJournalDbService(journal);
     final schedule = CachedWaterScheduleRepository(db);
     final days = CachedJournalDayRepository(db);

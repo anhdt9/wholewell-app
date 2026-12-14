@@ -52,7 +52,7 @@ double _protein(FoodEntry e) =>
 
 void main() {
   test('lưu, tìm theo tên không dấu, đọc thành món ước tính', () async {
-    final j = InMemoryJournalRepository();
+    final j = memoryJournalRepository();
     final repo = _repo(j, [_rice, _pork]);
     final id = _ok(await repo.saveHomeRecipe(_input));
     final found = _ok(await repo.homeRecipes('com rang'));
@@ -65,7 +65,7 @@ void main() {
   });
 
   test('nguyên liệu không còn trong thư viện: không ghi được, báo tên lúc thêm', () async {
-    final j = InMemoryJournalRepository();
+    final j = memoryJournalRepository();
     final repo = _repo(j, [_rice]);
     final id = _ok(await repo.saveHomeRecipe(_input));
     final recipe = _ok(await repo.homeRecipes('')).singleWhere((r) => r.id == id);
@@ -75,7 +75,7 @@ void main() {
   });
 
   test('ghi một phần đi đường món thư viện; sửa món không đổi lần ghi cũ', () async {
-    final j = InMemoryJournalRepository();
+    final j = memoryJournalRepository();
     final repo = _repo(j, [_rice, _pork]);
     final id = _ok(await repo.saveHomeRecipe(_input));
     final recipe = _ok(await repo.homeRecipes('')).single;
@@ -112,7 +112,7 @@ void main() {
   });
 
   test('bỏ lưu: món ẩn khỏi danh sách, lần ghi cũ giữ nguyên', () async {
-    final j = InMemoryJournalRepository();
+    final j = memoryJournalRepository();
     final repo = _repo(j, [_rice, _pork]);
     final id = _ok(await repo.saveHomeRecipe(_input));
     _ok(await repo.archiveHomeRecipe(id));

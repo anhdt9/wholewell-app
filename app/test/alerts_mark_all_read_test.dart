@@ -14,7 +14,9 @@ import 'helpers/a11y_exceptions.dart';
 import 'helpers/pump_app.dart';
 
 /// Nhật ký trong bộ nhớ mà lần ghi trạng thái giao diện có thể bị lỗi (giả lập ghi "đã đọc" lỗi).
-class _FlakyUiStateJournal extends InMemoryJournalRepository {
+class _FlakyUiStateJournal extends DriftJournalRepository {
+  _FlakyUiStateJournal() : super(memoryJournalDatabase());
+
   bool failUiState = false;
 
   @override
@@ -24,8 +26,8 @@ class _FlakyUiStateJournal extends InMemoryJournalRepository {
   }
 }
 
-Future<AppBootstrap> _state(ReferencePack pack, {InMemoryJournalRepository? repo}) async {
-  final state = testApp(pack: pack, repo: repo ?? InMemoryJournalRepository());
+Future<AppBootstrap> _state(ReferencePack pack, {DriftJournalRepository? repo}) async {
+  final state = testApp(pack: pack, repo: repo ?? memoryJournalRepository());
   await state.start();
   await state.completeFirstConsent(ageYears: 30, caution: false);
   await state.saveOnboardingBodyProfile(

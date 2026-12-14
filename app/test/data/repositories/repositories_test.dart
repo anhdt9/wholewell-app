@@ -15,8 +15,8 @@ import 'package:wholewell/domain/water_quick_add.dart';
 
 final _now = DateTime(2026, 11, 24, 9);
 
-(InMemoryJournalRepository, MemoryJournalDbService) _db() {
-  final journal = InMemoryJournalRepository();
+(DriftJournalRepository, MemoryJournalDbService) _db() {
+  final journal = memoryJournalRepository();
   final db = MemoryJournalDbService(journal);
   addTearDown(db.dispose);
   return (journal, db);

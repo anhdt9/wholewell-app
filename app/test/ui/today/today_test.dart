@@ -4,7 +4,13 @@ import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
-import 'package:journal_db/journal_db.dart' show InMemoryJournalRepository, JournalStorageException, OnboardingStep;
+import 'package:journal_db/journal_db.dart'
+    show
+        DriftJournalRepository,
+        JournalStorageException,
+        OnboardingStep,
+        memoryJournalRepository,
+        memoryJournalDatabase;
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/day_journal_data.dart';
@@ -67,7 +73,9 @@ class _Fakes {
 }
 
 /// Lần đọc món kế tiếp lỗi.
-class _FailingFoodsRepo extends InMemoryJournalRepository {
+class _FailingFoodsRepo extends DriftJournalRepository {
+  _FailingFoodsRepo() : super(memoryJournalDatabase());
+
   bool failNext = false;
   @override
   Future<List<FoodEntry>> foodsBetween(String fromDay, String toDay) async {
@@ -382,7 +390,7 @@ void main() {
   });
 
   testWidgets('ghi nước chỉ dựng lại thẻ Nước: màn không báo đổi, báo cáo không tính lại (PR 7)', (tester) async {
-    final repo = InMemoryJournalRepository();
+    final repo = memoryJournalRepository();
     await repo.saveProfile(_profile);
     await repo.saveHideCalories(false);
     await repo.saveOnboardingStep(OnboardingStep.done);
@@ -415,7 +423,7 @@ void main() {
     tester.view.physicalSize = const Size(1200, 4000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final repo = InMemoryJournalRepository();
+    final repo = memoryJournalRepository();
     await repo.saveProfile(_profile);
     await repo.saveHideCalories(false);
     await repo.saveOnboardingStep(OnboardingStep.done);
@@ -493,7 +501,7 @@ void main() {
     tester.view.physicalSize = const Size(1200, 4000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final repo = InMemoryJournalRepository();
+    final repo = memoryJournalRepository();
     await repo.saveProfile(_profile);
     await repo.saveHideCalories(false);
     await repo.saveOnboardingStep(OnboardingStep.done);

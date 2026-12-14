@@ -9,6 +9,7 @@ export 'src/intake.dart';
 export 'src/journal_change.dart' show JournalChange, JournalTables;
 export 'src/journal_database.dart' show ExecutorFactory, backgroundExecutor, sameIsolateExecutor;
 export 'src/key_store.dart';
+export 'src/memory_journal.dart';
 export 'src/models.dart';
 export 'src/opener.dart';
 export 'src/repository.dart';

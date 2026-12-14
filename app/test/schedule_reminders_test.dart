@@ -10,7 +10,7 @@ import 'package:wholewell/config/bootstrap.dart';
 import 'helpers/pump_app.dart';
 
 Future<AppBootstrap> _makeReadyState({required ReferencePack pack, FakeNotificationService? scheduler}) async {
-  final repo = InMemoryJournalRepository();
+  final repo = memoryJournalRepository();
   final state = testApp(pack: pack, repo: repo, notifications: scheduler);
   await state.start();
   await state.completeFirstConsent(ageYears: 30, caution: false);
@@ -234,7 +234,7 @@ void main() {
   testWidgets('Cold start từ nút Đã uống trên thông báo -> Sheet xác nhận -> Hỏi hộp hết hạn -> Báo UL', (
     tester,
   ) async {
-    final repo = InMemoryJournalRepository();
+    final repo = memoryJournalRepository();
     final scheduler = FakeNotificationService(
       pendingAction: const NotificationAction(
         kind: NotificationActionKind.markTaken,

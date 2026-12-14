@@ -10,11 +10,15 @@ const wholewellKeyFileName = 'wholewell_db_key.bin';
 
 /// [SecureKeyStore] trên Android qua plugin `platform_bridge` (Keystore với `setUnlockedDeviceRequired`).
 ///
-/// Khóa không được ghi ra log; lỗi kênh không mang khóa.
+/// Khóa không được ghi ra log; lỗi kênh không mang khóa. App luôn dùng [alias], [fileName] mặc định; chỉ test trên máy
+/// (`integration_test`) truyền tên khác để không đụng khóa của app.
 class AndroidDbKeyStore implements SecureKeyStore {
-  const AndroidDbKeyStore();
+  const AndroidDbKeyStore({this.alias = wholewellKeyAlias, this.fileName = wholewellKeyFileName});
 
-  static PbKeyStoreConfig get _config => PbKeyStoreConfig(alias: wholewellKeyAlias, fileName: wholewellKeyFileName);
+  final String alias;
+  final String fileName;
+
+  PbKeyStoreConfig get _config => PbKeyStoreConfig(alias: alias, fileName: fileName);
 
   @override
   Future<KeyReadResult> readDbKey() async {
@@ -39,7 +43,7 @@ class AndroidDbKeyStore implements SecureKeyStore {
       await SecureKeyApi().create(_config, key);
     } on PlatformException catch (e) {
       if (e.code == 'exists') throw const KeyAlreadyExistsException();
-      throw StateError('Không tạo được khóa (${e.code})');
+      throw StateError('Không tạo được khóa (${e.code}: ${e.message})');
     }
     return key;
   }

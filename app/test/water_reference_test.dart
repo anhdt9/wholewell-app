@@ -12,7 +12,7 @@ import 'package:wholewell/ui/common/common_widgets.dart';
 import 'helpers/pump_app.dart';
 
 Future<AppBootstrap> _state(ReferencePack pack, {required int age, required Sex sex}) async {
-  final state = testApp(pack: pack, repo: InMemoryJournalRepository());
+  final state = testApp(pack: pack, repo: memoryJournalRepository());
   await state.start();
   await state.completeFirstConsent(ageYears: age, caution: false);
   await state.saveOnboardingBodyProfile(

@@ -299,7 +299,9 @@ void main() {
 
   group('việc 4: thận trọng, tự tăng tuổi và nước', () {
     testWidgets('CautionLabels đổi đầy đủ chuỗi (kể cả người 18 tuổi) và tắt/bật ở Hồ sơ', (tester) async {
-      final repo = InMemoryJournalRepository(initialCaution: true, initialAgeYears: 18);
+      final repo = memoryJournalRepository(
+        consent: const ConsentInput(contentVersion: mvpConsentVersion, ageYears: 18, sex: Sex.male, caution: true),
+      );
       await repo.saveProfile(const Profile(ageYears: 18, sex: Sex.female, heightCm: 160, weightKg: 52));
       await repo.saveHideCalories(false);
       await repo.saveOnboardingStep(OnboardingStep.done);
@@ -341,7 +343,7 @@ void main() {
 
     testWidgets('tự tăng tuổi chạy khi start(), không chạy trước đó, xóa nhắc khi bấm Sửa/Lưu', (tester) async {
       final oldAnchor = dayKey(clock.now().subtract(const Duration(days: 380)));
-      final repo = InMemoryJournalRepository(initialAgeYears: 35, initialAgeEnteredOn: oldAnchor);
+      final repo = memoryJournalRepository(ageEnteredOn: oldAnchor);
       await repo.saveProfile(const Profile(ageYears: 35, sex: Sex.male, heightCm: 170, weightKg: 65));
       await repo.saveHideCalories(false);
       await repo.saveOnboardingStep(OnboardingStep.done);
@@ -369,7 +371,7 @@ void main() {
     testWidgets('nước: chạm thẻ Nước mở thời gian biểu, Bảng Ghi, ghi cho ngày cũ, lọc/sửa/xóa ở Nhật ký', (
       tester,
     ) async {
-      final repo = InMemoryJournalRepository();
+      final repo = memoryJournalRepository();
       await repo.saveProfile(const Profile(ageYears: 30, sex: Sex.male, heightCm: 170, weightKg: 65));
       await repo.saveHideCalories(false);
       await repo.saveOnboardingStep(OnboardingStep.done);

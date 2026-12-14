@@ -30,14 +30,14 @@ List<WaterSlotInput> _every2h({double ml = 250}) => [
 
 class _Env {
   _Env({SettingsData settings = SettingsData.empty})
-    : journal = InMemoryJournalRepository(),
+    : journal = memoryJournalRepository(),
       settings = FakeSettingsRepository(settings) {
     final db = MemoryJournalDbService(journal);
     water = CachedWaterScheduleRepository(db);
     days = CachedJournalDayRepository(db);
   }
 
-  final InMemoryJournalRepository journal;
+  final DriftJournalRepository journal;
   final FakeSettingsRepository settings;
   late final CachedWaterScheduleRepository water;
   late final CachedJournalDayRepository days;

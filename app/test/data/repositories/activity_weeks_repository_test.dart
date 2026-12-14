@@ -8,8 +8,8 @@ import 'package:wholewell/data/repositories/journal_day_repository.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/services/journal_db_service.dart';
 
-(InMemoryJournalRepository, MemoryJournalDbService) _db() {
-  final journal = InMemoryJournalRepository();
+(DriftJournalRepository, MemoryJournalDbService) _db() {
+  final journal = memoryJournalRepository();
   final db = MemoryJournalDbService(journal);
   addTearDown(db.dispose);
   return (journal, db);

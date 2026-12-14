@@ -100,7 +100,9 @@ Future<DoseLogOutcome> _save(SupplementDoseViewModel vm, DoseEntry existing, {St
 }
 
 /// Nhật ký bộ nhớ gây lỗi theo yêu cầu: trước khi ghi, hoặc khi đọc lại sau khi đã ghi.
-class _FlakyJournal extends InMemoryJournalRepository {
+class _FlakyJournal extends DriftJournalRepository {
+  _FlakyJournal() : super(memoryJournalDatabase());
+
   bool failWrite = false;
   bool failReadAfterWrite = false;
   bool _wrote = false;

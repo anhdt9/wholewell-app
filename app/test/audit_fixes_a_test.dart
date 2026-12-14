@@ -26,7 +26,7 @@ import 'helpers/pump_app.dart';
 
 /// Lưu các dòng (như bấm Xác nhận) vào một sản phẩm rồi lấy dòng nhật ký của một khẩu phần.
 Future<List<IntakeLine>> _savedDoseLines(List<EditableIngredient> lines) async {
-  final journal = InMemoryJournalRepository();
+  final journal = memoryJournalRepository();
   final pid = await journal.addProduct('Thử', CountUnit.tablet, 1);
   await journal.saveProductIngredients(pid, [
     for (final l in lines)
@@ -239,7 +239,7 @@ void main() {
       );
       expect(flags.amounts['folicAcid'], _sum(lines, 'folicAcid'));
       // Lưu rồi mở lại để sửa: còn số axit folic; đổi lượng thì bỏ (bảng sửa dòng).
-      final journal = InMemoryJournalRepository();
+      final journal = memoryJournalRepository();
       final pid = await journal.addProduct('Thử', CountUnit.tablet, 1);
       final draft = SupplementIngredientHelper.toDraft(
         testPack,

@@ -17,7 +17,7 @@ Future<AppBootstrap> _makeReadyState({
   String? scanBarcodeFromImageResult,
   OcrService? ocr,
 }) async {
-  final repo = InMemoryJournalRepository();
+  final repo = memoryJournalRepository();
   final state = testApp(
     pack: pack,
     repo: repo,

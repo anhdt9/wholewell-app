@@ -20,7 +20,7 @@ import '../testing/fakes/fake_onboarding_repository.dart';
 import 'helpers/pump_app.dart';
 
 Future<AppBootstrap> _readyState(ReferencePack pack) async {
-  final state = testApp(pack: pack, repo: InMemoryJournalRepository());
+  final state = testApp(pack: pack, repo: memoryJournalRepository());
   await state.start();
   await state.completeFirstConsent(ageYears: 30, caution: false);
   await state.saveOnboardingBodyProfile(
@@ -152,7 +152,7 @@ void main() {
     });
 
     testWidgets('onboarding: Quay lại ở bước Điều kiện thì về Chào mừng', (tester) async {
-      final state = testApp(pack: pack, repo: InMemoryJournalRepository());
+      final state = testApp(pack: pack, repo: memoryJournalRepository());
       addTearDown(state.dispose);
       await state.start();
       await pumpApp(tester, state, OnboardingFlow(viewModel: testOnboardingViewModel(state)));

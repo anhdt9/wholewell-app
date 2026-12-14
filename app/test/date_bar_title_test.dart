@@ -19,7 +19,7 @@ void main() {
 
   Future<AppBootstrap> pumpToday(WidgetTester tester, {double? textScale, Size size = const Size(360, 800)}) async {
     usePhoneViewport(tester, size: size);
-    final state = testApp(repo: InMemoryJournalRepository());
+    final state = testApp(repo: memoryJournalRepository());
     addTearDown(state.dispose);
     await state.start();
     await state.completeFirstConsent(ageYears: 30, caution: false);

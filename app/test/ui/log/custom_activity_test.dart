@@ -20,7 +20,7 @@ import '../../helpers/pump_app.dart';
 const _profile = Profile(ageYears: 30, sex: Sex.male, heightCm: 172, weightKg: 68);
 
 Future<AppBootstrap> _ready() async {
-  final state = testApp(repo: InMemoryJournalRepository());
+  final state = testApp(repo: memoryJournalRepository());
   await state.start();
   await state.completeFirstConsent(ageYears: 30, caution: false);
   await state.saveOnboardingBodyProfile(_profile);

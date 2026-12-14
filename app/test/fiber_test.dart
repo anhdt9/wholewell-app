@@ -89,7 +89,7 @@ void main() {
     'Hôm nay: chất xơ là dòng cuối bảng đạm, béo, carb (gam, mức ước tính, trạng thái); cộng thực phẩm và bổ sung; '
     'không theo bộ lọc; chạm mở Chi tiết chất',
     (tester) async {
-      final state = testApp(pack: pack, repo: InMemoryJournalRepository());
+      final state = testApp(pack: pack, repo: memoryJournalRepository());
       await state.start();
       await state.completeFirstConsent(ageYears: 30, caution: false);
       await state.saveOnboardingBodyProfile(

@@ -193,7 +193,7 @@ void main() {
     testWidgets('Tôi -> Quyền riêng tư -> Chính sách quyền riêng tư mở tức thì đọc toàn văn offline', (tester) async {
       usePhoneViewport(tester, size: const Size(800, 1200));
       final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
-      final repo = InMemoryJournalRepository();
+      final repo = memoryJournalRepository();
       await repo.saveProfile(
         const Profile(ageYears: 30, sex: Sex.female, heightCm: 160, weightKg: 54, activityLevel: ActivityLevel.active),
       );
@@ -232,7 +232,7 @@ void main() {
         expect(EditableIngredient.fromParsed(line).confirmed, isFalse);
       }
 
-      final repo = InMemoryJournalRepository();
+      final repo = memoryJournalRepository();
       await repo.saveProfileWithCaution(
         const Profile(ageYears: 30, sex: Sex.male, heightCm: 170, weightKg: 65, activityLevel: ActivityLevel.inactive),
         caution: false,

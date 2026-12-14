@@ -1,0 +1,51 @@
+name: Integration
+
+# Test chạy trên máy ảo Android (app/integration_test): mở app thật, CSDL mã hóa với Android Keystore, sao lưu và
+# khôi phục. Máy ảo mới, bản dev, nên không có dữ liệu thật nào. release.yml gọi trước khi đóng gói; PR chỉ chạy khi
+# đổi test này hay workflow này; chạy tay được.
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "app/integration_test/**"
+      - ".github/workflows/integration.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bật KVM cho máy ảo
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: .fvmrc
+          cache: true
+      - name: Lấy phụ thuộc workspace (một lần ở gốc, đúng pubspec.lock đã commit)
+        run: flutter pub get --enforce-lockfile
+      - name: Chạy integration_test trên máy ảo Android 15 (x86_64, bản dev)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          # Android 15. Android 12–14 (31–34) chưa chạy được: máy ảo không đặt khóa màn hình thì Keystore không tạo
+          # được khóa setUnlockedDeviceRequired ("User ECDH key missing"), xem status.md mục 245.
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -no-snapshot-save -no-audio -no-boot-anim -gpu swiftshader_indirect
+          working-directory: app
+          script: flutter test integration_test --flavor dev
+

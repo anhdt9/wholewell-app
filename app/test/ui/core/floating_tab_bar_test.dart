@@ -16,7 +16,7 @@ import '../../helpers/pump_app.dart';
 /// thanh ở chính giữa màn (màn hẹp thì lùi vừa đủ), chỉ mục đang chọn có chữ, cuộn xuống thì ẩn).
 Future<AppBootstrap> _state() async {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
-  final state = testApp(pack: pack, repo: InMemoryJournalRepository());
+  final state = testApp(pack: pack, repo: memoryJournalRepository());
   await state.start();
   await state.completeFirstConsent(ageYears: 30, caution: false);
   await state.saveOnboardingBodyProfile(

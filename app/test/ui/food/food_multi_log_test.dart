@@ -42,7 +42,7 @@ Future<AppBootstrap> _state({
   ],
   FoodLibraryRepository? library,
 }) async {
-  final state = testApp(repo: InMemoryJournalRepository(), foodLibrary: library);
+  final state = testApp(repo: memoryJournalRepository(), foodLibrary: library);
   addTearDown(state.dispose);
   await state.start();
   await state.saveProfile(_profile);

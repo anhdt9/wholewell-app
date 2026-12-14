@@ -20,7 +20,7 @@ final _today = DateTime(_now.year, _now.month, _now.day);
 DateTime _at(int h, [int m = 0]) => _today.add(Duration(hours: h, minutes: m));
 
 Future<AppBootstrap> _state(ReferencePack pack) async {
-  final state = testApp(pack: pack, repo: InMemoryJournalRepository());
+  final state = testApp(pack: pack, repo: memoryJournalRepository());
   await state.start();
   await state.completeFirstConsent(ageYears: 30, caution: false);
   await state.saveOnboardingBodyProfile(

@@ -18,7 +18,7 @@ import 'package:wholewell/ui/supplements/widgets/supplements_screen.dart';
 import 'helpers/pump_app.dart';
 
 Future<AppBootstrap> _makeReadyState(ReferencePack pack, {bool hideCalories = false}) async {
-  final repo = InMemoryJournalRepository();
+  final repo = memoryJournalRepository();
   final state = testApp(pack: pack, repo: repo);
   await state.start();
   await state.completeFirstConsent(ageYears: 30, caution: false);
@@ -205,7 +205,7 @@ void main() {
   });
 
   testWidgets('OnboardingFlow Chào mừng có huy hiệu và bước 1/3 có thanh tiến độ 3 đoạn', (tester) async {
-    final repo = InMemoryJournalRepository();
+    final repo = memoryJournalRepository();
     final state = testApp(pack: pack, repo: repo);
     await state.start();
     addTearDown(state.dispose);

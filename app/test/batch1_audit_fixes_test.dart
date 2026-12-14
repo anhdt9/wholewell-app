@@ -13,7 +13,7 @@ import 'package:wholewell/ui/supplements/widgets/product_info_screen.dart';
 import 'helpers/pump_app.dart';
 
 Future<AppBootstrap> _readyState(ReferencePack pack, {JournalRepository? repo}) async {
-  final state = testApp(pack: pack, repo: repo ?? InMemoryJournalRepository());
+  final state = testApp(pack: pack, repo: repo ?? memoryJournalRepository());
   await state.start();
   await state.completeFirstConsent(ageYears: 30, caution: false);
   await state.saveOnboardingBodyProfile(

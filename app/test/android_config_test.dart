@@ -41,7 +41,22 @@ void main() {
     expect(wholewellKeyAlias, 'wholewell_db_wrap_v1');
     expect(wholewellKeyFileName, 'wholewell_db_key.bin');
     final src = File('lib/platform/android_db_key_store.dart').readAsStringSync();
-    expect(src, contains('PbKeyStoreConfig(alias: wholewellKeyAlias, fileName: wholewellKeyFileName)'));
+    expect(
+      src,
+      contains('const AndroidDbKeyStore({this.alias = wholewellKeyAlias, this.fileName = wholewellKeyFileName})'),
+    );
+    expect(src, contains('PbKeyStoreConfig(alias: alias, fileName: fileName)'));
+    expect(const AndroidDbKeyStore().alias, wholewellKeyAlias);
+    expect(const AndroidDbKeyStore().fileName, wholewellKeyFileName);
+    // App luôn dùng alias, tên tệp mặc định; chỉ integration_test truyền tên riêng.
+    for (final f in Directory(
+      'lib',
+    ).listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
+      for (final m in RegExp(r'AndroidDbKeyStore\(([^)]*)\)').allMatches(f.readAsStringSync())) {
+        if (m.group(0)!.startsWith('AndroidDbKeyStore({')) continue;
+        expect(m.group(1)!.trim(), isEmpty, reason: f.path);
+      }
+    }
   });
 
   test('minSdk = 28 (setUnlockedDeviceRequired)', () {

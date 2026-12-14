@@ -29,7 +29,7 @@ const _profile = Profile(
 );
 
 Future<AppBootstrap> _state({FoodLibraryRepository? foodLibrary}) async {
-  final state = testApp(repo: InMemoryJournalRepository(), foodLibrary: foodLibrary);
+  final state = testApp(repo: memoryJournalRepository(), foodLibrary: foodLibrary);
   await state.start();
   await state.completeFirstConsent(ageYears: 30, caution: false);
   await state.saveOnboardingBodyProfile(_profile);

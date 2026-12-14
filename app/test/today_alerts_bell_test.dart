@@ -16,7 +16,7 @@ import 'helpers/pump_app.dart';
 const _caNotice = 'Canxi hấp thu tốt nhất khi mỗi lần không quá 500 mg.';
 
 Future<AppBootstrap> _state(ReferencePack pack) async {
-  final state = testApp(pack: pack, repo: InMemoryJournalRepository());
+  final state = testApp(pack: pack, repo: memoryJournalRepository());
   await state.start();
   await state.completeFirstConsent(ageYears: 30, caution: false);
   await state.saveOnboardingBodyProfile(

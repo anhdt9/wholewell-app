@@ -295,7 +295,7 @@ void main() {
   testWidgets('9.2: thẻ lần uống tới: máy ngủ rồi app trở lại thì bộ hẹn giờ tính lại theo giờ thật', (tester) async {
     var now = DateTime(2026, 12, 9, 7, 30);
     await withClock(Clock(() => now), () async {
-      final state = testApp(repo: InMemoryJournalRepository());
+      final state = testApp(repo: memoryJournalRepository());
       addTearDown(state.dispose);
       await state.start();
       await state.completeFirstConsent(ageYears: 30, caution: false);

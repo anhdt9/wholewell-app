@@ -21,7 +21,7 @@ void main() {
 
   group('LabelFoodBuilder và custom_foods', () {
     test('đường bổ sung bỏ trống -> false; nhập 0 -> true và giữ được qua custom_foods', () async {
-      final repo = InMemoryJournalRepository();
+      final repo = memoryJournalRepository();
       final state = testApp(pack: pack, repo: repo);
       await state.start();
       await state.saveProfile(profile);
@@ -158,7 +158,7 @@ void main() {
     );
 
     test('sửa khẩu phần món thư viện gọi replaceFoodLines; thiếu món trong DB mới vẫn nhân tỷ lệ an toàn', () async {
-      final repo = InMemoryJournalRepository();
+      final repo = memoryJournalRepository();
       final lib = FakeFoodLibraryRepository([sampleFood]);
       final state = testApp(pack: pack, repo: repo, foodLibrary: lib);
       await state.start();
@@ -205,7 +205,7 @@ void main() {
 
   group('Widget flow Ghi món & Ẩn số calo', () {
     testWidgets('Ghi món ẩn kcal khi bật hideCalories và hiện màn chặn khi thư viện hỏng', (tester) async {
-      final repo = InMemoryJournalRepository();
+      final repo = memoryJournalRepository();
       final lib = FakeFoodLibraryRepository([
         const FoodDetail(
           id: 'recipe:pho-bo',
@@ -288,7 +288,7 @@ void main() {
   });
 
   test('updateLoggedFood đổi ngày kiểm tra đúng cờ UL và đường bổ sung của ngày đích', () async {
-    final repo = InMemoryJournalRepository();
+    final repo = memoryJournalRepository();
     final state = testApp(pack: pack, repo: repo);
     await state.start();
     await state.saveProfile(profile);
@@ -337,7 +337,7 @@ void main() {
   });
 
   test('phản hồi ghi món chỉ báo đường của bữa vừa ghi, không báo bữa khác đã quá 10 g', () async {
-    final repo = InMemoryJournalRepository();
+    final repo = memoryJournalRepository();
     final state = testApp(pack: pack, repo: repo);
     await state.start();
     await state.saveProfile(profile);
@@ -369,7 +369,7 @@ void main() {
   });
 
   testWidgets('LabelFoodScreen đổi Vitamin E mg->IU, Folate mode không crash và tô đỏ inline vitA', (tester) async {
-    final repo = InMemoryJournalRepository();
+    final repo = memoryJournalRepository();
     final state = testApp(pack: pack, repo: repo);
     await state.start();
     await state.saveProfile(profile);

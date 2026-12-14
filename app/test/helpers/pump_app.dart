@@ -89,7 +89,8 @@ ReferencePack? _defaultPack;
 ReferencePack get testPack =>
     _defaultPack ??= ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
 
-/// Phụ thuộc của app dùng nhật ký có sẵn (mặc định bản bộ nhớ) và bản giả cho mọi phần nền tảng.
+/// Phụ thuộc của app dùng nhật ký có sẵn (mặc định CSDL drift thật trong bộ nhớ, cùng mã truy vấn với bản trên máy) và
+/// bản giả cho mọi phần nền tảng.
 AppBootstrap testApp({
   ReferencePack? pack,
   JournalRepository? repo,
@@ -107,7 +108,7 @@ AppBootstrap testApp({
   FoodDataCoverage foodDataCoverage = FoodDataCoverage.none,
 }) => AppBootstrap.withJournal(
   pack: pack ?? testPack,
-  journal: repo ?? InMemoryJournalRepository(),
+  journal: repo ?? memoryJournalRepository(),
   foodDataCoverage: foodDataCoverage,
   foodLibrary: foodLibrary,
   openFoodLibrary: openFoodLibrary,

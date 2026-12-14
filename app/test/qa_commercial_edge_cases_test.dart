@@ -13,7 +13,9 @@ import 'package:wholewell/ui/body_metrics_fields.dart';
 
 import 'helpers/pump_app.dart';
 
-class _SlowWorkoutRepo extends InMemoryJournalRepository {
+class _SlowWorkoutRepo extends DriftJournalRepository {
+  _SlowWorkoutRepo() : super(memoryJournalDatabase());
+
   @override
   Future<int> addWorkout(DateTime startAt, WorkoutEntry w) async {
     await Future<void>.delayed(const Duration(milliseconds: 80));
@@ -69,7 +71,7 @@ Future<AppBootstrap> _makeReadyState(
   JournalRepository? repo,
   FakeNotificationService? scheduler,
 }) async {
-  final state = testApp(pack: pack, repo: repo ?? InMemoryJournalRepository(), notifications: scheduler);
+  final state = testApp(pack: pack, repo: repo ?? memoryJournalRepository(), notifications: scheduler);
   await state.start();
   await state.completeFirstConsent(ageYears: 28, caution: false);
   await state.saveOnboardingBodyProfile(
@@ -289,7 +291,7 @@ void main() {
     testWidgets('ScanProductScreen nhả _busy khi quét ảnh/OCR ném ngoại lệ', (tester) async {
       final state = testApp(
         pack: pack,
-        repo: InMemoryJournalRepository(),
+        repo: memoryJournalRepository(),
         ocr: _ThrowingOcrService(),
         barcodeService: _ThrowingBarcodeService(),
       );
