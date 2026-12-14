@@ -24,7 +24,7 @@ void main() {
   test('đếm trong khoảng ngày, tính cả hai đầu (gợi ý mức vận động đếm 7 ngày)', () async {
     for (final repo in <JournalRepository>[
       await createdRepo(testOpener(tempDir(), FakeSecureKeyStore())),
-      InMemoryJournalRepository(),
+      memoryJournalRepository(),
     ]) {
       await fill(repo);
       expect(await repo.entryDayCount(fromDay: '2026-12-02', toDay: '2026-12-03'), 2);
@@ -33,10 +33,4 @@ void main() {
     }
   });
 
-  test('bản bộ nhớ đếm giống CSDL', () async {
-    final repo = InMemoryJournalRepository();
-    await fill(repo);
-    expect(await repo.entryDayCount(), 3);
-    expect(await repo.entryDayCount(atMost: 2), 2);
-  });
 }

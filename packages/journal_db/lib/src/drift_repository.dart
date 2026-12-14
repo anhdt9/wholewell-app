@@ -1,4 +1,4 @@
-/// Nhật ký trên CSDL mã hóa (thay `InMemoryJournalRepository`).
+/// Nhật ký trên CSDL mã hóa (bản duy nhất của `JournalRepository`).
 library;
 
 import 'dart:async';

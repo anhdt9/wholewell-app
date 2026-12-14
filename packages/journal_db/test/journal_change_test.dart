@@ -2,7 +2,7 @@
 //
 // Bản CSDL chạy với update hook của SQLite (`Database.updatesSync`): mỗi hàm ghi phải báo đúng một sự kiện, tập
 // bảng báo phải chứa mọi bảng SQLite thực sự đổi (kể cả xóa theo khóa ngoại), và gộp mọi ca của một hàm thì tập bảng
-// khai không thừa bảng nào. Bản bộ nhớ chạy cùng kịch bản và phải báo giống hệt bản CSDL.
+// khai không thừa bảng nào.
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -57,13 +57,6 @@ abstract class _Recorder {
   }
 
   void onStep(String name, Set<String> reportedTables, Set<String> actual) {}
-}
-
-class _MemoryRecorder extends _Recorder {
-  _MemoryRecorder(super.repo);
-
-  @override
-  Set<String> _hookTablesSince() => const {};
 }
 
 class _DriftRecorder extends _Recorder {
@@ -384,23 +377,8 @@ void main() {
     );
   });
 
-  test('bản bộ nhớ báo giống hệt bản CSDL', () async {
-    final opener = DbOpener(
-      files: DbFiles(tempDir()),
-      keys: FakeSecureKeyStore(),
-      executorFactory: hookedExecutor,
-      retryDelay: Duration.zero,
-      now: testNow,
-    );
-    final drift = _DriftRecorder(await createdRepo(opener), _hook);
-    await _scenario(drift);
-    final memory = _MemoryRecorder(InMemoryJournalRepository());
-    await _scenario(memory);
-    expect(memory.reported, drift.reported);
-  });
-
   test('lastChangeSeq tăng khi hàm ghi trả về; mọi bảng có tên trong JournalTables.all', () async {
-    final repo = InMemoryJournalRepository();
+    final repo = memoryJournalRepository();
     final events = <JournalChange>[];
     repo.changes.listen(events.add);
     await repo.addWater(testNow(), 100);

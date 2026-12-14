@@ -10,7 +10,7 @@ void main() {
     final results = <List<(int, String, OccurrenceStatus)>>[];
     for (final repo in <JournalRepository>[
       await createdRepo(testOpener(tempDir(), FakeSecureKeyStore())),
-      InMemoryJournalRepository(),
+      memoryJournalRepository(),
     ]) {
       final pid = await repo.addProduct('Magie', CountUnit.tablet, 1);
       final a = await repo.addSchedule(pid, 8 * 60, 1, validFrom: '2026-11-01');

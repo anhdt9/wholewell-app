@@ -14,7 +14,7 @@ const _tomorrow = '2026-12-07';
 /// Chạy [body] với bản trong bộ nhớ rồi bản CSDL thật, cùng một đồng hồ cố định.
 Future<void> _eachRepo(Future<void> Function(JournalRepository repo, String name) body) async {
   await withClock(Clock.fixed(_now), () async {
-    final memory = InMemoryJournalRepository();
+    final memory = memoryJournalRepository();
     await body(memory, 'bộ nhớ');
     final drift = await createdRepo(testOpener(tempDir(), FakeSecureKeyStore(), now: () => _now));
     await body(drift, 'CSDL');

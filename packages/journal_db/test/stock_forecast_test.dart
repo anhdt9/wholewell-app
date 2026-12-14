@@ -199,7 +199,7 @@ void main() {
     Future<void> onBoth(Future<void> Function(JournalRepository repo) body) async {
       final drift = await createdRepo(testOpener(tempDir(), FakeSecureKeyStore()));
       await withClock(Clock.fixed(testNow()), () async {
-        for (final repo in <JournalRepository>[drift, InMemoryJournalRepository()]) {
+        for (final repo in <JournalRepository>[drift, memoryJournalRepository()]) {
           await body(repo);
         }
       });

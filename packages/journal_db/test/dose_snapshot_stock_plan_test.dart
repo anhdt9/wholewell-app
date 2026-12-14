@@ -54,7 +54,7 @@ void main() {
   for (final kind in ['drift', 'memory']) {
     group('doseSnapshot / restoreDose ($kind)', () {
       Future<JournalRepository> repo() async =>
-          kind == 'drift' ? createdRepo(testOpener(tempDir(), FakeSecureKeyStore())) : InMemoryJournalRepository();
+          kind == 'drift' ? createdRepo(testOpener(tempDir(), FakeSecureKeyStore())) : memoryJournalRepository();
 
       const vitD = [
         IntakeLine(nutrientId: 'vitD', source: IntakeSource.supplement, amounts: {'vitD': 100.4}),

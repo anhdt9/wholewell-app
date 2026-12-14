@@ -252,7 +252,7 @@ void main() {
     });
 
     test('schedulesFrom: gồm lịch bắt đầu sau ngày, bỏ lịch đã kết thúc (Drift và bộ nhớ như nhau)', () async {
-      final mem = InMemoryJournalRepository();
+      final mem = memoryJournalRepository();
       final memPid = await mem.addProduct('Magie', CountUnit.tablet, 1);
       for (final (JournalRepository r, int p) in [(repo, pid), (mem, memPid)]) {
         final ended = await r.addSchedule(p, 7 * 60, 1, validFrom: '2026-11-01');
@@ -277,7 +277,7 @@ void main() {
     test(
       'lịch tạm dừng chưa rõ ngày uống lại (ngày năm 2999) không có lần uống nào, vẫn nằm trong lịch sắp tới',
       () async {
-        final mem = InMemoryJournalRepository();
+        final mem = memoryJournalRepository();
         final memPid = await mem.addProduct('Magie', CountUnit.tablet, 1);
         for (final (JournalRepository r, int p) in [(repo, pid), (mem, memPid)]) {
           final id = await r.addSchedule(p, 8 * 60, 1, validFrom: indefiniteResumeDay);
@@ -292,7 +292,7 @@ void main() {
     );
 
     test('endSchedule trả ngày lịch hết hiệu lực (Drift và bộ nhớ như nhau)', () async {
-      final mem = InMemoryJournalRepository();
+      final mem = memoryJournalRepository();
       final memPid = await mem.addProduct('Magie', CountUnit.tablet, 1);
       for (final (JournalRepository r, int p) in [(repo, pid), (mem, memPid)]) {
         final unmarked = await r.addSchedule(p, 7 * 60, 1, validFrom: '2026-11-01');
@@ -526,46 +526,10 @@ void main() {
     });
   });
 
-  test('InMemoryJournalRepository khớp interface mở rộng với DriftJournalRepository', () async {
-    final mem = InMemoryJournalRepository();
-    final t = DateTime(2026, 11, 24, 8, 0);
-    final id = await mem.addFood(
-      FoodEntryInput(
-        at: t,
-        meal: Meal.breakfast,
-        name: 'Sữa hạt',
-        portionUnit: 'ml',
-        portionQty: 200,
-        labelBasisQty: 100,
-        labelBasisUnit: 'ml',
-        addedSugarKnown: false,
-        packVersion: testPack,
-        lines: [line('calcium', 120, source: IntakeSource.fortified)],
-      ),
-    );
-    await mem.scaleLabelFoodPortion(id, 300);
-    expect((await mem.foodById(id))!.lines.single.amounts['calcium'], closeTo(180, 1e-9));
-    await mem.updateFoodMeta(id, at: DateTime(2026, 11, 23, 19, 0), meal: Meal.dinner);
-    expect((await mem.foodsBetween('2026-11-23', '2026-11-23')).single.meal, Meal.dinner);
-    final cid = await mem.saveCustomFood(
-      const CustomFoodInput(
-        name: 'Trà xanh đóng chai',
-        portionUnit: 'chai',
-        labelBasisQty: 1,
-        labelBasisUnit: 'chai',
-        lines: [CustomFoodLine(nutrientId: 'addedSugar', labelAmount: 0, labelUnit: 'g', source: IntakeSource.food)],
-      ),
-    );
-    expect((await mem.searchCustomFoods('tra xanh')).single.addedSugarKnown, isTrue);
-    await mem.archiveCustomFood(cid);
-    expect(await mem.searchCustomFoods(''), isEmpty);
-    await mem.close();
-  });
-
   group('hoạt động ghi gần nhất (đặc tả audit-ux-2026-12-04, mục 16)', () {
     final backends = <String, Future<JournalRepository> Function()>{
       'CSDL': () async => createdRepo(testOpener(tempDir(), FakeSecureKeyStore())),
-      'bộ nhớ': () async => InMemoryJournalRepository(),
+      'bộ nhớ': () async => memoryJournalRepository(),
     };
     for (final MapEntry(key: name, value: open) in backends.entries) {
       test('$name: mỗi mã một lần, mới nhất theo giờ bắt đầu trước, tối đa 5', () async {
@@ -650,10 +614,9 @@ void main() {
       await repo.close();
     });
 
-    test('giới tính theo đồng ý và hồ sơ; nâng cấp không truyền thì giữ nguyên (Drift, InMemory)', () async {
+    test('giới tính theo đồng ý và hồ sơ; nâng cấp không truyền thì giữ nguyên', () async {
       final driftRepo = await createdRepo(testOpener(tempDir(), FakeSecureKeyStore()));
-      final memRepo = InMemoryJournalRepository();
-      for (final repo in <JournalRepository>[driftRepo, memRepo]) {
+      for (final repo in <JournalRepository>[driftRepo]) {
         Future<Sex?> sex() async => (await repo.loadConsentProfile())?.sex;
         Future<void> upgrade(Sex? s) =>
             repo.upgradeHealthConsent(contentVersion: mvpConsentVersion, ageYears: 35, sex: s, caution: false);
@@ -707,10 +670,9 @@ void main() {
       await repo.close();
     });
 
-    test('nước uống: thêm, sửa, xóa, waterBetween, lastWaterMl trên cả Drift và InMemory', () async {
+    test('nước uống: thêm, sửa, xóa, waterBetween, lastWaterMl trên cả Drift tệp và trong bộ nhớ', () async {
       final driftRepo = await createdRepo(testOpener(tempDir(), FakeSecureKeyStore()));
-      final memRepo = InMemoryJournalRepository(initialConsentVersion: null);
-      expect(await memRepo.latestHealthConsent(), isNull);
+      final memRepo = memoryJournalRepository();
 
       for (final repo in <JournalRepository>[driftRepo, memRepo]) {
         expect(await repo.lastWaterMl(), isNull);
@@ -734,7 +696,7 @@ void main() {
     test('CRUD sản phẩm, barcode, thành phần không hồi tố lịch sử, hộp và listProducts', () async {
       final now = DateTime(2026, 11, 25, 10, 0);
       final driftRepo = await createdRepo(testOpener(tempDir(), FakeSecureKeyStore(), now: () => now));
-      final memRepo = InMemoryJournalRepository();
+      final memRepo = memoryJournalRepository();
 
       for (final repo in <JournalRepository>[driftRepo, memRepo]) {
         final pid = await repo.addProduct('Canxi D3', CountUnit.tablet, 2, barcode: '893500123');
@@ -892,7 +854,7 @@ void main() {
         'mã vạch ưu tiên sản phẩm đang dùng', () async {
       final now = DateTime(2026, 11, 25, 10, 0);
       final repos = <JournalRepository>[
-        InMemoryJournalRepository(),
+        memoryJournalRepository(),
         await createdRepo(testOpener(tempDir(), FakeSecureKeyStore(), now: () => now)),
       ];
       await withClock(Clock.fixed(now), () async {
@@ -960,7 +922,7 @@ void main() {
     test('lưu trữ sản phẩm có lịch bắt đầu sau hôm nay (đổi từ ngày mai, tạm dừng): đóng lịch, không lỗi', () async {
       final now = DateTime(2026, 11, 25, 10, 0);
       final repos = <JournalRepository>[
-        InMemoryJournalRepository(),
+        memoryJournalRepository(),
         await createdRepo(testOpener(tempDir(), FakeSecureKeyStore(), now: () => now)),
       ];
       await withClock(Clock.fixed(now), () async {
@@ -983,7 +945,7 @@ void main() {
       () async {
         final now = DateTime(2026, 12, 7, 10, 0); // thứ hai
         final repos = <JournalRepository>[
-          InMemoryJournalRepository(),
+          memoryJournalRepository(),
           await createdRepo(testOpener(tempDir(), FakeSecureKeyStore(), now: () => now)),
         ];
         await withClock(Clock.fixed(now), () async {
@@ -1020,7 +982,7 @@ void main() {
       () async {
         final now = DateTime(2026, 12, 7, 10, 0);
         final repos = <JournalRepository>[
-          InMemoryJournalRepository(),
+          memoryJournalRepository(),
           await createdRepo(testOpener(tempDir(), FakeSecureKeyStore(), now: () => now)),
         ];
         await withClock(Clock.fixed(now), () async {
@@ -1072,7 +1034,7 @@ void main() {
     test('lịch một lần (đặc tả planner, đợt 2): hiệu lực đúng một ngày, hôm sau không còn trong lịch', () async {
       final now = DateTime(2026, 11, 25, 10, 0);
       final repos = <JournalRepository>[
-        InMemoryJournalRepository(),
+        memoryJournalRepository(),
         await createdRepo(testOpener(tempDir(), FakeSecureKeyStore(), now: () => now)),
       ];
       await withClock(Clock.fixed(now), () async {
@@ -1091,9 +1053,9 @@ void main() {
       });
     });
 
-    test('endSchedule, relinkDoseOccurrence, settings, notificationConsent trên cả Drift và InMemory', () async {
+    test('endSchedule, relinkDoseOccurrence, settings, notificationConsent trên cả Drift tệp và trong bộ nhớ', () async {
       final repos = <JournalRepository>[
-        InMemoryJournalRepository(),
+        memoryJournalRepository(),
         await createdRepo(testOpener(tempDir(), FakeSecureKeyStore(), now: () => DateTime(2026, 11, 26, 9, 0))),
       ];
       for (final repo in repos) {

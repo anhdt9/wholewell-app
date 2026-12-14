@@ -48,7 +48,7 @@ Future<void> _expectSaved(JournalRepository repo, int productId, String name) as
 
 void main() {
   test('lưu chữ dạng cùng thành phần và dòng của lần uống; dòng không có dạng để trống', () async {
-    final memory = InMemoryJournalRepository();
+    final memory = memoryJournalRepository();
     final drift = await createdRepo(testOpener(tempDir(), FakeSecureKeyStore(), now: () => _now));
     for (final (repo, name) in [(memory, 'bộ nhớ'), (drift, 'CSDL')]) {
       await withClock(Clock.fixed(_now), () async {
