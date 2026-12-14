@@ -2,7 +2,7 @@ name: Integration
 
 # Test chạy trên máy ảo Android (app/integration_test): mở app thật, CSDL mã hóa với Android Keystore, sao lưu và
 # khôi phục. Máy ảo mới, bản dev, nên không có dữ liệu thật nào. release.yml gọi trước khi đóng gói; PR chỉ chạy khi
-# đổi test này hay workflow này; chạy tay được.
+# đổi test này, workflow này hay mã khóa Android (platform_bridge, app/lib/platform); chạy tay được.
 on:
   workflow_call:
   workflow_dispatch:
@@ -10,6 +10,8 @@ on:
     paths:
       - "app/integration_test/**"
       - ".github/workflows/integration.yml"
+      - "packages/platform_bridge/android/**"
+      - "app/lib/platform/**"
 
 permissions:
   contents: read
@@ -18,6 +20,12 @@ jobs:
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # Android 11–15. Android 12–14 cần riêng: máy không đặt khóa màn hình thì Keystore không tạo được khóa
+        # setUnlockedDeviceRequired, app tạo lại khóa không ràng buộc này (status.md mục 245, 246).
+        api-level: [30, 31, 33, 34, 35]
     steps:
       - uses: actions/checkout@v4
       - name: Bật KVM cho máy ảo
@@ -36,12 +44,10 @@ jobs:
           cache: true
       - name: Lấy phụ thuộc workspace (một lần ở gốc, đúng pubspec.lock đã commit)
         run: flutter pub get --enforce-lockfile
-      - name: Chạy integration_test trên máy ảo Android 15 (x86_64, bản dev)
+      - name: Chạy integration_test trên máy ảo API ${{ matrix.api-level }} (x86_64, bản dev)
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          # Android 15. Android 12–14 (31–34) chưa chạy được: máy ảo không đặt khóa màn hình thì Keystore không tạo
-          # được khóa setUnlockedDeviceRequired ("User ECDH key missing"), xem status.md mục 245.
-          api-level: 35
+          api-level: ${{ matrix.api-level }}
           arch: x86_64
           target: google_apis
           disable-animations: true
