@@ -1,7 +1,8 @@
 name: Integration
 
 # Test chạy trên máy ảo Android (app/integration_test): mở app thật, CSDL mã hóa với Android Keystore, sao lưu và
-# khôi phục. Máy ảo mới, bản dev, nên không có dữ liệu thật nào. release.yml gọi trước khi đóng gói; PR chỉ chạy khi
+# khôi phục; rồi tools/device_flows.sh (từ Android 12): bấm "Đã uống" khi app đã đóng, chuông nhắc khi máy khóa bằng mã
+# PIN. Máy ảo mới, bản dev, nên không có dữ liệu thật nào. release.yml gọi trước khi đóng gói; PR chỉ chạy khi
 # đổi test này, workflow này hay mã khóa Android (platform_bridge, app/lib/platform); chạy tay được.
 on:
   workflow_call:
@@ -10,6 +11,7 @@ on:
     paths:
       - "app/integration_test/**"
       - ".github/workflows/integration.yml"
+      - "tools/device_flows.sh"
       - "packages/platform_bridge/android/**"
       - "app/lib/platform/**"
 
@@ -19,7 +21,7 @@ permissions:
 jobs:
   android:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -44,7 +46,7 @@ jobs:
           cache: true
       - name: Lấy phụ thuộc workspace (một lần ở gốc, đúng pubspec.lock đã commit)
         run: flutter pub get --enforce-lockfile
-      - name: Chạy integration_test trên máy ảo API ${{ matrix.api-level }} (x86_64, bản dev)
+      - name: Chạy integration_test và device_flows.sh trên máy ảo API ${{ matrix.api-level }} (x86_64, bản dev)
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api-level }}
@@ -53,5 +55,8 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -no-snapshot-save -no-audio -no-boot-anim -gpu swiftshader_indirect
           working-directory: app
-          script: flutter test integration_test --flavor dev
+          # Mỗi dòng là một lệnh riêng.
+          script: |
+            flutter test integration_test --flavor dev
+            bash ../tools/device_flows.sh
 

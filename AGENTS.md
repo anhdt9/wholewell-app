@@ -117,6 +117,8 @@ cd app && flutter analyze && flutter test && flutter run
 cd app && flutter build apk --release --flavor prod --target-platform android-arm64
 # Test trên máy Android (app/integration_test; CI: integration.yml). Chỉ máy ảo mới hoặc máy ảo bản dev, không chạy trên máy có dữ liệu thật
 cd app && flutter test integration_test --flavor dev
+# "Đã uống" khi app đã đóng, chuông khi máy khóa (từ Android 12; chỉ máy ảo: gỡ bản dev, đặt rồi xóa mã PIN)
+cd app && bash ../tools/device_flows.sh
 
 # Đo hiệu năng trên máy thật (chạy từ app/, chỉ cài đè bản dev)
 python ../tools/perf/run_perf.py --flavor dev --flutter <flutter> --adb <adb> --device <serial>
