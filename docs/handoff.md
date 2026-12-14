@@ -114,7 +114,7 @@ Chi tiết và lý do ở AGENTS.md, plan.md, đặc tả. Những điểm hay b
 
 ## 6. Rủi ro và việc treo
 
-- **Nhắc giờ cho lịch đã kết thúc:** khi người dùng không mở app, chuông vẫn kêu theo danh sách khung giờ đã lưu ở phần native, kể cả cho lịch đã kết thúc. Đã ghi ở status.md việc 1; muốn sửa cần đặc tả riêng (ngày hiệu lực ở phần native, hoặc `BackgroundJobs`).
+- **Nhắc giờ cho lịch đã kết thúc:** đã sửa ở status.md mục 86 (phần native nhận ngày hiệu lực của từng lịch).
 - **Phát hành:**
   - Bản release đang ký bằng khóa debug.
   - Đổi khóa ký thì phải thêm Android OAuth client cho SHA-1 mới.
