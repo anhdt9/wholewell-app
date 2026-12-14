@@ -51,7 +51,7 @@ key_sum() { sh_ run-as "$PKG" md5sum "$KEY_FILE" | cut -d' ' -f1; }
 
 run_flow() {
   log "flutter test $1"
-  "$FLUTTER" test "integration_test/device_flows/$1" --flavor dev --no-uninstall ${ANDROID_SERIAL:+-d "$ANDROID_SERIAL"}
+  "$FLUTTER" test "integration_test/device_flows/$1" --flavor dev --no-uninstall --no-dds ${ANDROID_SERIAL:+-d "$ANDROID_SERIAL"}
 }
 
 install_dev() {
