@@ -3,7 +3,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:journal_db/journal_db.dart' show InMemoryJournalRepository;
+import 'package:journal_db/journal_db.dart' show memoryJournalRepository;
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/services/barcode_service.dart';
 import 'package:wholewell/ui/supplements/view_models/scan_product_view_model.dart';
@@ -58,7 +58,7 @@ void main() {
 
   test('mở app: dọn ảnh tạm còn sót', () async {
     final ocr = FakeOcrService();
-    final state = testApp(pack: testPack, repo: InMemoryJournalRepository(), ocr: ocr);
+    final state = testApp(pack: testPack, repo: memoryJournalRepository(), ocr: ocr);
     addTearDown(state.dispose);
     await state.start();
     await Future<void>.delayed(Duration.zero);

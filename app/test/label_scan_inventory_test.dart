@@ -195,7 +195,7 @@ void main() {
 
   group('Luồng Việc 5: 4 tab, OCR giả lập, mã vạch, kho và cảnh báo', () {
     Future<AppBootstrap> makeReadyState({required FakeOcrService ocr, required FakeBarcodeService scanner}) async {
-      final repo = InMemoryJournalRepository();
+      final repo = memoryJournalRepository();
       await repo.saveProfileWithCaution(
         const Profile(ageYears: 30, sex: Sex.male, heightCm: 170, weightKg: 65, activityLevel: ActivityLevel.inactive),
         caution: false,

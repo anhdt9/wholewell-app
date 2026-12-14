@@ -33,7 +33,7 @@ const _profile = Profile(
 );
 
 Future<AppBootstrap> _readyState(ReferencePack pack) async {
-  final state = testApp(pack: pack, repo: InMemoryJournalRepository());
+  final state = testApp(pack: pack, repo: memoryJournalRepository());
   await state.start();
   await state.completeFirstConsent(ageYears: 30, caution: false);
   await state.saveOnboardingBodyProfile(_profile);

@@ -5,7 +5,7 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
-import 'package:journal_db/journal_db.dart' show InMemoryJournalRepository, OnboardingStep;
+import 'package:journal_db/journal_db.dart' show OnboardingStep, memoryJournalRepository;
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
@@ -20,7 +20,7 @@ const _profile = Profile(ageYears: 35, sex: Sex.male, heightCm: 170, weightKg: 6
 const _disclaimer = 'Chỉ để tham khảo, không thay chẩn đoán hay tư vấn của bác sĩ.';
 
 Future<AppBootstrap> _state() async {
-  final repo = InMemoryJournalRepository();
+  final repo = memoryJournalRepository();
   await repo.saveProfile(_profile);
   await repo.saveHideCalories(false);
   await repo.saveOnboardingStep(OnboardingStep.done);

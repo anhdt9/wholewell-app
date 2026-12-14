@@ -46,6 +46,9 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # Test chạy trên máy Android (app/integration_test, workflow integration.yml).
+  integration_test:
+    sdk: flutter
   # Sinh mã kênh native (pigeons/messages.dart).
   pigeon: ^29.0.1
   # Test hẹn giờ 0 giờ của AppCoordinator (clock + Timer giả).

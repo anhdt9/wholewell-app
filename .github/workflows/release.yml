@@ -39,8 +39,13 @@ jobs:
       pull-requests: read
     uses: ./.github/workflows/ci.yml
 
-  build:
+  # Test chạy trên máy ảo Android (app/integration_test), xem integration.yml.
+  integration:
     needs: ci
+    uses: ./.github/workflows/integration.yml
+
+  build:
+    needs: [ci, integration]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

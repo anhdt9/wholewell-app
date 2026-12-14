@@ -113,7 +113,7 @@ void main() {
   });
 
   test('số chưa đánh dấu của một ngày khớp màn Lần chưa đánh dấu', () async {
-    final journal = InMemoryJournalRepository();
+    final journal = memoryJournalRepository();
     final pid = await journal.addProduct('Magie', CountUnit.tablet, 1);
     await journal.addBox(pid, 30);
     final morning = await journal.addSchedule(pid, 8 * 60, 1, validFrom: '2026-11-01');

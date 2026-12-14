@@ -17,11 +17,11 @@ import 'helpers/pump_app.dart';
 Future<AppBootstrap> _makeReadyState(
   ReferencePack pack, {
   FakeNotificationService? scheduler,
-  InMemoryJournalRepository? repo,
+  DriftJournalRepository? repo,
 }) async {
   final state = testApp(
     pack: pack,
-    repo: repo ?? InMemoryJournalRepository(),
+    repo: repo ?? memoryJournalRepository(),
     notifications: scheduler ?? FakeNotificationService(),
   );
   await state.start();
@@ -100,7 +100,7 @@ void main() {
     testWidgets('AddFoodScreen, LabelFoodScreen, EditScheduleScreen ẩn bữa tắt; EditFoodScreen giữ được món cũ', (
       tester,
     ) async {
-      final repo = InMemoryJournalRepository();
+      final repo = memoryJournalRepository();
       final state = await _makeReadyState(pack, repo: repo);
       addTearDown(state.dispose);
 

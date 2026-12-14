@@ -22,7 +22,7 @@ import 'helpers/pump_app.dart';
 /// 12:05 ngày 10/12/2026.
 final _noon = DateTime(2026, 12, 10, 12, 5);
 
-Future<AppBootstrap> _ready(InMemoryJournalRepository journal, {BarcodeService? scanner}) async {
+Future<AppBootstrap> _ready(DriftJournalRepository journal, {BarcodeService? scanner}) async {
   final state = testApp(repo: journal, barcodeService: scanner);
   addTearDown(state.dispose);
   await state.start();
@@ -85,7 +85,7 @@ void main() {
     'xem lại; dùng lại thì về danh sách chính, lịch cũ không chạy lại; nhật ký vẫn đúng tên',
     (tester) async {
       await withClock(Clock.fixed(_noon), () async {
-        final journal = InMemoryJournalRepository();
+        final journal = memoryJournalRepository();
         final zinc = await journal.addProduct('Kẽm 15', CountUnit.tablet, 1);
         await journal.addBox(zinc, 30, expiryMonth: '2027-08');
         final d3 = await journal.addProduct('Vitamin D3', CountUnit.tablet, 1);
@@ -160,7 +160,7 @@ void main() {
     'sản phẩm đang dùng cùng mã thì mở sản phẩm đang dùng',
     (tester) async {
       await withClock(Clock.fixed(_noon), () async {
-        final journal = InMemoryJournalRepository();
+        final journal = memoryJournalRepository();
         final d3 = await journal.addProduct('Vitamin D3', CountUnit.tablet, 1, barcode: '8935001');
         await journal.archiveProduct(d3);
         final state = await _ready(journal, scanner: FakeBarcodeService(nextBarcode: '8935001'));

@@ -88,7 +88,7 @@ Future<DriftJournalRepository> _drift() async {
 void main() {
   group('bữa nguồn', () {
     test('ngày 9/12, bữa trưa: lấy bữa trưa ngày gần nhất trước đó (8/12), đủ món, theo giờ ghi', () async {
-      final j = InMemoryJournalRepository();
+      final j = memoryJournalRepository();
       await _add(j, DateTime(2026, 12, 8, 12, 30), 'Cá kho tộ');
       await _add(j, DateTime(2026, 12, 8, 12), 'Cơm trắng');
       await _add(j, DateTime(2026, 12, 8, 12, 10), 'Canh chua cá');
@@ -102,7 +102,7 @@ void main() {
     });
 
     test('ngày 5/12: chỉ tìm 28/11–4/12; cách hơn 7 ngày hoặc không có thì null; món lặp giữ nguyên', () async {
-      final j = InMemoryJournalRepository();
+      final j = memoryJournalRepository();
       await _add(j, DateTime(2026, 11, 27, 12), 'Quá 7 ngày');
       await _add(j, DateTime(2026, 12, 5, 12), 'Cùng ngày đang xem');
       await _add(j, DateTime(2026, 12, 6, 12), 'Sau ngày đang xem');
@@ -120,7 +120,7 @@ void main() {
 
   test('ghi lại cả bữa: món thư viện tính lại theo gói hiện tại, món nhãn và món đã lưu giữ dòng chất; một phản hồi; '
       'Hoàn tác gỡ cả bữa', () async {
-    final j = InMemoryJournalRepository();
+    final j = memoryJournalRepository();
     await j.saveProfile(_profile);
     const labelLines = [
       IntakeLine(nutrientId: 'energyKcal', source: IntakeSource.food, amounts: {'energyKcal': 120}),
@@ -168,9 +168,11 @@ void main() {
     expect(today[0].lines.single.amounts['energyKcal'], 450, reason: 'món thư viện: 500 g × 90 kcal/100 g');
     expect(today[0].packVersion, testPack.version);
     expect(
-      [for (final l in today[1].lines) (l.nutrientId, l.source, l.amounts)],
-      [for (final l in labelLines) (l.nutrientId, l.source, l.amounts)],
+      [for (final l in today[1].lines) (l.nutrientId, l.source)],
+      [for (final l in labelLines) (l.nutrientId, l.source)],
     );
+    // Map trong record so bằng định danh: so riêng để so nội dung.
+    expect([for (final l in today[1].lines) l.amounts], [for (final l in labelLines) l.amounts]);
     expect(today[1].labelBasisQty, 1);
     expect(today[2].lines.single.amounts['energyKcal'], 250);
     expect(today[2].foodRef, 'custom:7');
@@ -181,7 +183,7 @@ void main() {
   });
 
   test('chỉ chép món ăn: bổ sung, nước, buổi tập của ngày nguồn không được chép', () async {
-    final j = InMemoryJournalRepository();
+    final j = memoryJournalRepository();
     await j.saveProfile(_profile);
     final yesterday = DateTime(2026, 12, 8, 12);
     await _add(j, yesterday, 'Cơm trắng');

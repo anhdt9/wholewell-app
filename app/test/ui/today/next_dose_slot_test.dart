@@ -1,7 +1,7 @@
 // Quyết định của thẻ "Lần uống tới" ở ViewModel (đặc tả today-screen-refactor): ghi ngay hay chỉ làm mới thẻ khi chạm,
 // thẻ ẩn hay hiện, theo giờ lúc chạm.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:journal_db/journal_db.dart' show InMemoryJournalRepository;
+import 'package:journal_db/journal_db.dart' show memoryJournalRepository;
 import 'package:journal_db/models.dart';
 import 'package:wholewell/ui/today/view_models/today_view_model.dart';
 
@@ -20,7 +20,7 @@ NextDoseSlot _slot({bool anytime = false, ScheduleWindowPhase phase = ScheduleWi
 DateTime _at(int h, int m, {int day = 8}) => DateTime(2026, 12, day, h, m);
 
 Future<TodayViewModel> _vm() async {
-  final state = testApp(pack: testPack, repo: InMemoryJournalRepository());
+  final state = testApp(pack: testPack, repo: memoryJournalRepository());
   addTearDown(state.dispose);
   await state.start();
   await state.completeFirstConsent(ageYears: 30, caution: false);

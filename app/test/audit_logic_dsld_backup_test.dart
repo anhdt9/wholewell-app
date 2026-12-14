@@ -60,7 +60,7 @@ ConfirmIngredientsViewModel _confirm(List<EditableIngredient> lines) {
 
 /// Lưu các dòng như bấm Xác nhận rồi ghi 1 khẩu phần: dòng chất của lần uống.
 Future<List<IntakeLine>> _oneServing(List<EditableIngredient> lines) async {
-  final journal = InMemoryJournalRepository();
+  final journal = memoryJournalRepository();
   final pid = await journal.addProduct('Thử', CountUnit.capsule, 2);
   await journal.saveProductIngredients(pid, [
     for (final l in lines)

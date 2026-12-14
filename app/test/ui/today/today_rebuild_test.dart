@@ -16,7 +16,7 @@ import '../../helpers/pump_app.dart';
 const _watched = ['ListView', 'TodayNutrientSection', 'EnergyAndMacroCard', 'NutrientGroupList', 'WaterCard'];
 
 Future<AppBootstrap> _pump(WidgetTester tester, ReferencePack pack) async {
-  final state = testApp(pack: pack, repo: InMemoryJournalRepository());
+  final state = testApp(pack: pack, repo: memoryJournalRepository());
   addTearDown(state.dispose);
   await state.start();
   await state.completeFirstConsent(ageYears: 30, caution: false);

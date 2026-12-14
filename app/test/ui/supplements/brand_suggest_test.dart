@@ -26,7 +26,7 @@ const _brands = [
 
 FakeDsldRepository _dsld() => FakeDsldRepository()..brands = _brands;
 
-SupplementRepository _supplements() => testApp(pack: testPack, repo: InMemoryJournalRepository()).supplementRepository;
+SupplementRepository _supplements() => testApp(pack: testPack, repo: memoryJournalRepository()).supplementRepository;
 
 List<String> _names(ProductInfoViewModel vm) => [for (final s in vm.brandSuggestions) s.brand];
 

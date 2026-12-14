@@ -17,7 +17,7 @@ const _day = '2026-12-10';
 List<WaterSlotInput> _every2h() => [for (var t = 7 * 60; t <= 21 * 60; t += 120) (timeOfDay: t, ml: 250)];
 
 Future<AppBootstrap> _app() async {
-  final state = testApp(repo: InMemoryJournalRepository());
+  final state = testApp(repo: memoryJournalRepository());
   addTearDown(state.dispose);
   await state.start();
   await state.completeFirstConsent(ageYears: 30, caution: false);

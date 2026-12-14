@@ -16,7 +16,9 @@ import '../../helpers/pump_app.dart';
 const _profile = Profile(ageYears: 35, sex: Sex.male, heightCm: 170, weightKg: 65);
 
 /// Đếm số lần đọc món và lần uống trong một khoảng ngày (đổi chế độ không được đọc thêm).
-class _CountingJournal extends InMemoryJournalRepository {
+class _CountingJournal extends DriftJournalRepository {
+  _CountingJournal() : super(memoryJournalDatabase());
+
   int rangeReads = 0;
 
   @override
@@ -32,8 +34,8 @@ class _CountingJournal extends InMemoryJournalRepository {
   }
 }
 
-Future<AppBootstrap> _state({InMemoryJournalRepository? repo, bool caution = false}) async {
-  final journal = repo ?? InMemoryJournalRepository();
+Future<AppBootstrap> _state({DriftJournalRepository? repo, bool caution = false}) async {
+  final journal = repo ?? memoryJournalRepository();
   await journal.saveHideCalories(false);
   await journal.saveOnboardingStep(OnboardingStep.done);
   final state = testApp(repo: journal);

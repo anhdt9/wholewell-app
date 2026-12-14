@@ -10,7 +10,7 @@ import 'package:wholewell/ui/nutrient/widgets/nutrient_detail_screen.dart';
 import '../../helpers/pump_app.dart';
 
 Future<AppBootstrap> _state() async {
-  final state = testApp(repo: InMemoryJournalRepository());
+  final state = testApp(repo: memoryJournalRepository());
   await state.start();
   await state.completeFirstConsent(ageYears: 30, caution: false);
   await state.saveOnboardingBodyProfile(

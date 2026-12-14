@@ -34,7 +34,7 @@ const _pho = FoodDetail(
 
 void main() {
   test('món: ghi lại món gần đây tính lại theo thư viện; chờ thư viện mở xong; chưa mở dữ liệu thì báo lỗi', () async {
-    final journal = InMemoryJournalRepository();
+    final journal = memoryJournalRepository();
     await journal.saveProfile(_profile);
     final library = FoodLibraryService();
     final repo = JournalFoodRepository(db: MemoryJournalDbService(journal), library: library, pack: testPack);
@@ -65,7 +65,7 @@ void main() {
   });
 
   test('lần uống: tự gắn với lần theo lịch chưa đánh dấu gần giờ đó; báo mới vượt giới hạn', () async {
-    final journal = InMemoryJournalRepository();
+    final journal = memoryJournalRepository();
     await journal.saveProfile(_profile);
     final pid = await journal.addProduct('Magie', CountUnit.tablet, 1);
     await journal.addSchedule(pid, 8 * 60, 1, validFrom: '2026-11-01');
@@ -96,7 +96,7 @@ void main() {
   });
 
   test('lần uống: "vẫn vượt" chỉ gồm chất mà lần này có góp theo phạm vi giới hạn, kèm lượng cả ngày', () async {
-    final journal = InMemoryJournalRepository();
+    final journal = memoryJournalRepository();
     await journal.saveProfile(_profile);
     final repo = JournalSupplementDoseRepository(db: MemoryJournalDbService(journal), pack: testPack);
     Future<FoodLogFeedback> take(String nutrientId, double amount, int hour) async {

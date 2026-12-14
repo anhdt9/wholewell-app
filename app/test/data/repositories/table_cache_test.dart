@@ -33,14 +33,14 @@ class _Loader {
 }
 
 typedef _Setup = ({
-  InMemoryJournalRepository journal,
+  DriftJournalRepository journal,
   MemoryJournalDbService db,
   _Loader loader,
   TableCache<String, int> cache,
 });
 
 _Setup _setup() {
-  final journal = InMemoryJournalRepository();
+  final journal = memoryJournalRepository();
   final db = MemoryJournalDbService(journal);
   final loader = _Loader();
   final cache = TableCache<String, int>(db: db, reads: {JournalTables.waterEntries}, load: loader.call, empty: 0);
@@ -170,7 +170,7 @@ void main() {
   test(
     'lần đọc đầu lỗi: anyFirstLoadFailed báo lỗi; retryFailedLoads đọc lại; có giá trị cũ thì không coi là lỗi',
     () async {
-      final journal = InMemoryJournalRepository();
+      final journal = memoryJournalRepository();
       final db = MemoryJournalDbService(journal);
       var fail = true;
       final cache = TableCache<String, int>(

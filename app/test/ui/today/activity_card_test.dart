@@ -3,7 +3,7 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
-import 'package:journal_db/journal_db.dart' show InMemoryJournalRepository;
+import 'package:journal_db/journal_db.dart' show memoryJournalRepository;
 
 import '../../helpers/pump_app.dart';
 
@@ -12,7 +12,7 @@ final _now = DateTime(2026, 12, 16, 9);
 void main() {
   test('tắt: không đọc; bật: tuần chứa ngày đang xem, ghi buổi tập thì cập nhật; tuần khác thì đổi tuần', () {
     return withClock(Clock.fixed(_now), () async {
-      final state = testApp(pack: testPack, repo: InMemoryJournalRepository());
+      final state = testApp(pack: testPack, repo: memoryJournalRepository());
       addTearDown(state.dispose);
       await state.start();
       await state.completeFirstConsent(ageYears: 30, caution: false);

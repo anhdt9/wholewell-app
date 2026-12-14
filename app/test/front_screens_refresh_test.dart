@@ -11,7 +11,7 @@ import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'helpers/pump_app.dart';
 
 Future<AppBootstrap> _makeState(ReferencePack pack, {bool hideCalories = false}) async {
-  final repo = InMemoryJournalRepository();
+  final repo = memoryJournalRepository();
   final state = testApp(pack: pack, repo: repo);
   await state.start();
   await state.completeFirstConsent(ageYears: 30, caution: false);

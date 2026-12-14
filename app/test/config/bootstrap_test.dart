@@ -66,7 +66,7 @@ void main() {
   });
 
   test('ẩn số calo và nhật ký lưu qua nhật ký, đọc lại khi mở lại', () async {
-    final repo = InMemoryJournalRepository();
+    final repo = memoryJournalRepository();
     final a = testApp(pack: pack, repo: repo);
     addTearDown(a.dispose);
     await a.start();
@@ -125,7 +125,7 @@ void main() {
 
   test('mở phiên khi đã xong onboarding: tự tăng tuổi, báo nhật ký đã nạp', () async {
     final oldAnchor = dayKey(clock.now().subtract(const Duration(days: 380)));
-    final repo = InMemoryJournalRepository(initialAgeYears: 35, initialAgeEnteredOn: oldAnchor);
+    final repo = memoryJournalRepository(ageEnteredOn: oldAnchor);
     await repo.saveProfile(const Profile(ageYears: 35, sex: Sex.male, heightCm: 170, weightKg: 65));
     await repo.saveHideCalories(false);
     await repo.saveOnboardingStep(OnboardingStep.done);

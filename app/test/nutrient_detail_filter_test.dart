@@ -11,7 +11,9 @@ import 'package:wholewell/ui/me/widgets/sources_screen.dart';
 import 'helpers/pump_app.dart';
 
 Future<AppBootstrap> _makeReadyState(ReferencePack pack, {bool caution = false}) async {
-  final repo = InMemoryJournalRepository(initialCaution: caution, initialAgeYears: 35);
+  final repo = memoryJournalRepository(
+    consent: ConsentInput(contentVersion: mvpConsentVersion, ageYears: 35, sex: Sex.male, caution: caution),
+  );
   await repo.saveProfile(
     const Profile(ageYears: 35, sex: Sex.female, heightCm: 160, weightKg: 55, activityLevel: ActivityLevel.lowActive),
   );

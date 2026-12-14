@@ -19,7 +19,7 @@ import 'package:wholewell/ui/supplements/widgets/supplements_screen.dart';
 import 'helpers/pump_app.dart';
 
 Future<AppBootstrap> _makeState(ReferencePack pack, {bool caution = false, bool hideCalories = false}) async {
-  final repo = InMemoryJournalRepository();
+  final repo = memoryJournalRepository();
   final state = testApp(pack: pack, repo: repo);
   await state.start();
   await state.completeFirstConsent(ageYears: 30, caution: caution);
@@ -293,7 +293,7 @@ void main() {
 
     testWidgets('OnboardingFlow và MeScreen không tràn ở 360dp 200% Light & Dark', (tester) async {
       usePhoneViewport(tester);
-      final onboardingState = testApp(pack: pack, repo: InMemoryJournalRepository());
+      final onboardingState = testApp(pack: pack, repo: memoryJournalRepository());
       await onboardingState.start();
       addTearDown(onboardingState.dispose);
 

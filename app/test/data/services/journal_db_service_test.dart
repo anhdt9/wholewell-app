@@ -40,6 +40,8 @@ List<JournalChange> _collect(Stream<JournalChange> s) {
 }
 
 void main() {
+  // Nhóm này kiểm thứ tự seq của hub với bản bộ nhớ (phát sự kiện ngay khi hàm ghi trả về). CSDL drift phát sự kiện
+  // muộn hơn, sự kiện của kết nối cũ bị bỏ đúng như thiết kế; nhóm DriftJournalDbService bên dưới kiểm với drift.
   group('JournalChangeHub', () {
     test('seq tăng liên tục qua các thế hệ; gắn kết nối thì phát "mọi bảng" mang số base', () async {
       final hub = JournalChangeHub();
@@ -216,7 +218,7 @@ void main() {
     });
 
     test('nhật ký có sẵn (không có kho CSDL): sẵn sàng ngay, không mở', () async {
-      final service = MemoryJournalDbService(InMemoryJournalRepository());
+      final service = MemoryJournalDbService(memoryJournalRepository());
       addTearDown(service.dispose);
       final session = JournalSessionRepository(service);
       addTearDown(session.dispose);

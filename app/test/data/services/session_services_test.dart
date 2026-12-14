@@ -118,7 +118,7 @@ void main() {
   });
 
   test('onboarding: đồng ý, hồ sơ cơ thể rồi sang màn chính; xóa dữ liệu kèm Drive', () async {
-    final journal = InMemoryJournalRepository();
+    final journal = memoryJournalRepository();
     final lifecycle = _FakeLifecycle();
     final auth = FakeGoogleAuth(
       initialUser: const GoogleAuthAccount(id: '1', email: 'a@example.com'),

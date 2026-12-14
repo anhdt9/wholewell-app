@@ -4,7 +4,7 @@
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
-import 'package:journal_db/journal_db.dart' show InMemoryJournalRepository, OnboardingStep;
+import 'package:journal_db/journal_db.dart' show OnboardingStep, memoryJournalRepository;
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/core/beside_or_below.dart';
@@ -16,7 +16,7 @@ import '../../helpers/pump_app.dart';
 
 Future<AppBootstrap> _pumpToday(WidgetTester tester, double width, double textScale) async {
   usePhoneViewport(tester, size: Size(width, 4000));
-  final repo = InMemoryJournalRepository();
+  final repo = memoryJournalRepository();
   await repo.saveProfile(const Profile(ageYears: 35, sex: Sex.male, heightCm: 170, weightKg: 65));
   await repo.saveOnboardingStep(OnboardingStep.done);
   final state = testApp(repo: repo);

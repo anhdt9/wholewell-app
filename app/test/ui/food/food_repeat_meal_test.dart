@@ -52,7 +52,7 @@ Future<void> _addFood(
 
 /// Hôm qua có bữa trưa 3 món (195 + 120 + 180 kcal); [extra] thêm vào mỗi món.
 Future<AppBootstrap> _state({List<IntakeLine> extra = const []}) async {
-  final state = testApp(repo: InMemoryJournalRepository());
+  final state = testApp(repo: memoryJournalRepository());
   addTearDown(state.dispose);
   await state.start();
   await state.saveProfile(_profile);
@@ -249,7 +249,7 @@ void main() {
         pack: testPack,
       );
       addTearDown(vm.dispose);
-      final state = testApp(repo: InMemoryJournalRepository());
+      final state = testApp(repo: memoryJournalRepository());
       addTearDown(state.dispose);
       await pumpApp(tester, state, AddFoodScreen(viewModel: vm));
       await tester.tap(find.widgetWithText(PillChip, 'Trưa'));

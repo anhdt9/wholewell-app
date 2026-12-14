@@ -45,7 +45,7 @@ Future<AppBootstrap> _readyState(
   bool enabled = true,
   DateTime? scheduleFrom,
 }) async {
-  final state = testApp(repo: InMemoryJournalRepository(), notifications: notifications);
+  final state = testApp(repo: memoryJournalRepository(), notifications: notifications);
   await state.start();
   await state.completeFirstConsent(ageYears: 30, caution: false);
   await state.saveOnboardingBodyProfile(

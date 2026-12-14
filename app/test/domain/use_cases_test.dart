@@ -16,7 +16,7 @@ const _profile = Profile(ageYears: 30, sex: Sex.male, heightCm: 170, weightKg: 6
 void main() {
   test('DailyReport: báo cáo ngày giống hệt báo cáo đọc thẳng từ nhật ký (readDayReport)', () {
     return withClock(Clock.fixed(_now), () async {
-      final journal = InMemoryJournalRepository();
+      final journal = memoryJournalRepository();
       final state = testApp(repo: journal);
       addTearDown(state.dispose);
       await state.start();
@@ -92,7 +92,7 @@ void main() {
 
     test('cờ vượt giới hạn theo tổng lịch hằng ngày', () {
       return withClock(Clock.fixed(_now), () async {
-        final journal = InMemoryJournalRepository();
+        final journal = memoryJournalRepository();
         final pid = await journal.addProduct('Vitamin D', CountUnit.tablet, 1);
         await journal.saveProductIngredients(pid, const [
           IngredientDraft(nutrientId: 'vitD', form: 'unknown', labelAmount: 75, labelUnit: 'ug'),
@@ -114,7 +114,7 @@ void main() {
       'todayUlFlags: cộng lần đã uống hôm nay (cả của thời gian biểu đã tắt) với phần chưa uống của lịch đang chạy',
       () {
         return withClock(Clock.fixed(_now), () async {
-          final journal = InMemoryJournalRepository();
+          final journal = memoryJournalRepository();
           // Vitamin D 60 µg mỗi lần; giới hạn 100 µg một ngày: mỗi lần riêng lẻ chưa vượt, hai lần thì vượt.
           final pid = await journal.addProduct('Vitamin D', CountUnit.tablet, 1);
           await journal.saveProductIngredients(pid, const [
@@ -181,7 +181,7 @@ void main() {
 
     test('forProductIds: chỉ cờ của chất mà các sản phẩm đó góp vào, đúng phạm vi giới hạn', () {
       return withClock(Clock.fixed(_now), () async {
-        final journal = InMemoryJournalRepository();
+        final journal = memoryJournalRepository();
         Future<int> product(String name, List<IngredientDraft> ingredients) async {
           final id = await journal.addProduct(name, CountUnit.tablet, 1);
           await journal.saveProductIngredients(id, ingredients);
@@ -230,7 +230,7 @@ void main() {
   group('ReminderSync', () {
     test('khung giờ: gom theo giờ, sắp theo giờ, mỗi lịch kèm ngày hiệu lực và tên sản phẩm', () {
       return withClock(Clock.fixed(_now), () async {
-        final journal = InMemoryJournalRepository();
+        final journal = memoryJournalRepository();
         final a = await journal.addProduct('Vitamin D', CountUnit.tablet, 1);
         final b = await journal.addProduct('Magie', CountUnit.tablet, 1);
         final today = dayKey(_now);
@@ -252,7 +252,7 @@ void main() {
 
     test('kết thúc lịch, đổi giờ sau khi đã đánh dấu hôm nay: gửi kèm ngày hiệu lực cho phần native', () {
       return withClock(Clock.fixed(_now), () async {
-        final journal = InMemoryJournalRepository();
+        final journal = memoryJournalRepository();
         final p = await journal.addProduct('Magie', CountUnit.tablet, 1);
         final today = dayKey(_now);
         final tomorrow = nextDay(today);
