@@ -1,0 +1,69 @@
+/// Gộp hai lần đọc chữ của cùng một ảnh nhãn: lần đầu trên cả ảnh, lần hai trên vùng bảng cắt riêng và phóng to khi chữ
+/// nhỏ (đặc tả label-reading-accuracy, mục 1). ML Kit thu nhỏ ảnh lớn trước khi đọc và đọc kém chữ nhỏ, nên lần hai
+/// thường đọc ra những hàng lần đầu bỏ sót.
+///
+/// Lần đầu làm gốc. Chất chỉ lần hai đọc ra thì thêm các hàng của lần hai làm ra dòng đó. Chất cả hai lần cùng đọc ra
+/// mà lượng khác nhau thì hàng có lượng của lần đầu thành hàng không chắc (dòng cần kiểm, trừ khi khớp số %).
+library;
+
+import 'package:health_engine/health_engine.dart';
+import 'package:wholewell/domain/supplement_label_parser.dart';
+
+/// Kết quả gộp: các hàng đưa vào bộ đọc nhãn, chỉ số hàng không chắc, và mỗi hàng lấy từ lần đọc nào, hàng thứ mấy.
+class SecondReadMerge {
+  final List<String> lines;
+  final Set<int> uncertainLines;
+
+  /// Cùng thứ tự với [lines]: (lần đọc 0 hay 1, chỉ số hàng trong lần đọc đó).
+  final List<(int, int)> sources;
+  const SecondReadMerge(this.lines, this.uncertainLines, this.sources);
+}
+
+abstract final class LabelSecondRead {
+  static SecondReadMerge merge(
+    List<String> first,
+    Set<int> firstUncertain,
+    List<String> second,
+    Set<int> secondUncertain,
+  ) {
+    final sources = [for (var i = 0; i < first.length; i++) (0, i)];
+    if (second.isEmpty) return SecondReadMerge(first, firstUncertain, sources);
+    final a = SupplementLabelParser.parsePackage(first, uncertainRows: firstUncertain).ingredients;
+    final b = SupplementLabelParser.parsePackage(second, uncertainRows: secondUncertain).ingredients;
+    final byKey = <String, List<ParsedIngredientLine>>{};
+    for (final q in b) {
+      final k = _key(q);
+      if (k != null) (byKey[k] ??= []).add(q);
+    }
+    final uncertain = {...firstUncertain};
+    final firstKeys = <String>{};
+    for (final p in a) {
+      final k = _key(p);
+      if (k == null) continue;
+      firstKeys.add(k);
+      final others = byKey[k];
+      final amount = p.amount;
+      if (others == null || amount == null || p.rawRows.isEmpty) continue;
+      if (!others.any((q) => _same(q, p.unit, amount))) uncertain.add(p.rawRows.last);
+    }
+    final picked = <int>{
+      for (final q in b)
+        if (_key(q) case final k? when !firstKeys.contains(k)) ...q.rawRows,
+    }.toList()..sort();
+    final lines = [...first];
+    for (final j in picked) {
+      if (secondUncertain.contains(j)) uncertain.add(lines.length);
+      lines.add(second[j]);
+      sources.add((1, j));
+    }
+    return SecondReadMerge(lines, uncertain, sources);
+  }
+
+  /// Axit folic và folate là một chất khi so hai lần đọc.
+  static String? _key(ParsedIngredientLine p) => p.nutrientId == 'folicAcid' ? 'folate' : p.nutrientId;
+
+  static bool _same(ParsedIngredientLine q, LabelUnit? unit, double amount) {
+    final x = q.amount;
+    return x != null && q.unit == unit && (x - amount).abs() <= 0.01 * amount;
+  }
+}

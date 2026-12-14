@@ -186,3 +186,22 @@ class PbAppInfo {
 abstract class AppInfoHostApi {
   PbAppInfo appInfo();
 }
+
+/// Cắt vùng bảng của ảnh nhãn để đọc chữ lần hai (đặc tả label-reading-accuracy, mục 1).
+@HostApi()
+abstract class LabelImageHostApi {
+  /// Cắt hộp [left], [top], [right], [bottom] (tọa độ ảnh đã xoay theo EXIF, như ML Kit trả) của ảnh [path], phóng
+  /// [scale] lần (cạnh dài không quá [maxSide]), ghi JPEG vào [outPath]. Trả false (không ghi) khi không đọc được ảnh,
+  /// thiếu bộ nhớ, hay vùng gần bằng cả ảnh mà không phải phóng (đọc lại cũng như lần đầu).
+  @async
+  bool cropForOcr(
+    String path,
+    double left,
+    double top,
+    double right,
+    double bottom,
+    double scale,
+    int maxSide,
+    String outPath,
+  );
+}

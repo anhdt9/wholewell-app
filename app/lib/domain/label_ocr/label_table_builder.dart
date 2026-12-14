@@ -27,6 +27,14 @@ class LabelRow {
   String toString() => 'LabelRow($text)';
 }
 
+/// Vùng bảng để đọc lại lần hai ([LabelTableBuilder.tableRegion]): hộp trên ảnh gốc (có thể tràn ra ngoài ảnh, bên
+/// cắt ảnh tự giới hạn) và chiều cao chữ trung vị trong bảng (điểm ảnh).
+class LabelTableRegion {
+  final OcrBox box;
+  final double textHeight;
+  const LabelTableRegion(this.box, this.textHeight);
+}
+
 /// Cụm chữ liền nhau trên một dòng OCR, tọa độ đã xoay thẳng.
 class _Seg {
   final String text;
@@ -56,6 +64,40 @@ abstract final class LabelTableBuilder {
       }
     }
     return _joinWrapped(rows);
+  }
+
+  /// Vùng bảng trên ảnh gốc để đọc lại lần hai (cắt riêng, phóng to khi chữ nhỏ): hộp thẳng quanh khung bảng, nới lề
+  /// (bên phải nới nửa bề ngang khung để lấy cả cột phải nằm ngoài khung), và chiều cao chữ trung vị trong khung.
+  /// Không thấy tiêu đề bảng thì lấy quanh mọi chữ. Null khi quá ít chữ.
+  static LabelTableRegion? tableRegion(OcrPage page) {
+    if (page.lines.length < 3) return null;
+    final theta = angleOf(page);
+    final segs = _mergeSplitHeaders([for (final l in page.lines) ..._segments(l, theta)]);
+    if (segs.isEmpty) return null;
+    final frames = _frames(segs);
+    final picked = frames.isEmpty ? segs : [for (final f in frames) ...f];
+    final u = picked.map((s) => s.box).reduce((a, b) => a.union(b));
+    final hs = [for (final s in picked) s.h]..sort();
+    final h = hs[hs.length ~/ 2];
+    final grown = OcrBox(
+      u.left - 2 * h,
+      u.top - h,
+      u.right + (frames.isEmpty ? 2 * h : math.max(2 * h, 0.5 * u.width)),
+      u.bottom + 3 * h,
+    );
+    // Về tọa độ ảnh gốc: xoay ngược phép xoay thẳng.
+    final cos = math.cos(theta);
+    final sin = math.sin(theta);
+    OcrPoint back(double x, double y) => OcrPoint(x * cos - y * sin, x * sin + y * cos);
+    return LabelTableRegion(
+      OcrBox.ofPoints([
+        back(grown.left, grown.top),
+        back(grown.right, grown.top),
+        back(grown.right, grown.bottom),
+        back(grown.left, grown.bottom),
+      ]),
+      h,
+    );
   }
 
   /// Góc (radian) mà [build] xoay thẳng ảnh: hộp của các hàng nằm trong tọa độ đã xoay ngược góc này.

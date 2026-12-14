@@ -225,4 +225,53 @@ void main() {
       expect(back.lines.single.corners.first.x, closeTo(1.3, 0.051));
     });
   });
+
+  group('LabelTableBuilder.tableRegion', () {
+    test('quanh khung bảng, nới lề, bỏ chữ mặt bên; chiều cao chữ trung vị trong bảng', () {
+      final region = LabelTableBuilder.tableRegion(
+        OcrPage([
+          _line('Keep out of reach of children and pets at all times', 1400, 0),
+          _line('Supplement Facts', 0, 0, h: 40),
+          _line('Vitamin C', 0, 60),
+          _line('90 mg', 400, 60),
+          _line('Zinc', 0, 90),
+          _line('11 mg', 400, 90),
+          _line('Daily Value not established.', 0, 120),
+        ]),
+      )!;
+      expect(region.textHeight, 20);
+      // Khung: x 0..~450, y 0..140. Lề trái 2h, trên 1h, dưới 3h; phải nới nửa bề ngang khung.
+      expect(region.box.left, closeTo(-40, 0.1));
+      expect(region.box.top, closeTo(-20, 0.1));
+      expect(region.box.bottom, closeTo(200, 0.1));
+      expect(region.box.right, greaterThan(600));
+      expect(region.box.right, lessThan(1400));
+    });
+
+    test('ảnh nghiêng: hộp trả về theo tọa độ ảnh gốc, vẫn chứa cả bảng', () {
+      const deg = 5.0;
+      final lines = [
+        _line('Supplement Facts', 0, 0, h: 40, deg: deg),
+        _line('Vitamin C', 0, 60, deg: deg),
+        _line('90 mg', 400, 60, deg: deg),
+        _line('Daily Value not established.', 0, 100, deg: deg),
+      ];
+      final box = LabelTableBuilder.tableRegion(OcrPage(lines))!.box;
+      for (final l in lines) {
+        for (final c in l.corners) {
+          expect(c.x, inInclusiveRange(box.left, box.right));
+          expect(c.y, inInclusiveRange(box.top, box.bottom));
+        }
+      }
+    });
+
+    test('không có tiêu đề bảng: quanh mọi chữ; quá ít chữ: null', () {
+      final region = LabelTableBuilder.tableRegion(
+        OcrPage([_line('Vitamin C 90 mg', 100, 100), _line('Zinc 11 mg', 100, 130), _line('Iron 8 mg', 100, 160)]),
+      )!;
+      expect(region.box.left, closeTo(60, 0.1));
+      expect(region.box.top, closeTo(80, 0.1));
+      expect(LabelTableBuilder.tableRegion(OcrPage([_line('Zinc 11 mg', 0, 0)])), isNull);
+    });
+  });
 }

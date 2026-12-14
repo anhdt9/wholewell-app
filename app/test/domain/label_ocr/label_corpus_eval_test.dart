@@ -5,7 +5,10 @@
 /// Không có biến `LABEL_CORPUS` thì bỏ qua (bộ đầy đủ chạy lâu, CI không có bộ thử).
 /// Mỗi nhãn cần `truth.json` và `<bản>.ocr.json` (do `tools/label_corpus/run_ocr_eval.py` lấy từ máy ảo). In số đo
 /// của đường đọc cũ (chữ do `OcrService` cũ ghép) và đường đọc mới (dựng bảng từ tọa độ). Đặt biến môi trường
-/// `LABEL_EVAL_DUMP=<thư mục>` để ghi từng nhãn ra tệp xem lỗi.
+/// `LABEL_EVAL_DUMP=<thư mục>` để ghi từng nhãn ra tệp xem lỗi (`label_scores.txt`: điểm từng nhãn, để so hai lần chạy).
+/// `LABEL_EVAL_VARIANTS=flat,photo` (mặc định) chọn bản ảnh; bản `a+b` (vd. `flat+crop2`) gộp lần đọc `a` với lần đọc
+/// vùng bảng cắt riêng `b` như app. `LABEL_EXPORT_REGIONS=1` ghi `<bản>.region.json` (vùng bảng app sẽ cắt) để tạo ảnh
+/// cắt cho lần đọc thứ hai.
 @Tags(['corpus'])
 library;
 
@@ -14,6 +17,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
+import 'package:wholewell/domain/label_ocr/label_second_read.dart';
 import 'package:wholewell/domain/label_ocr/label_table_builder.dart';
 import 'package:wholewell/domain/label_percent_check.dart';
 import 'package:wholewell/domain/supplement_label_parser.dart';
@@ -41,6 +45,8 @@ void main() {
     final formMiss = StringBuffer();
     final wrongDump = StringBuffer();
     final missingDump = StringBuffer();
+    // Điểm từng nhãn (cả nhãn đúng hết) để so hai bản ảnh hay hai lần chạy trên cùng tập nhãn.
+    final scores = StringBuffer();
     // Dòng đáp án DSLD sai, đã đối chiếu ảnh nhãn: không chấm.
     final errata = {
       for (final r
@@ -50,7 +56,7 @@ void main() {
               .cast<Map<String, Object?>>())
         (r['id']! as String, r['nutrient']! as String),
     };
-    for (final variant in ['flat', 'photo']) {
+    for (final variant in (Platform.environment['LABEL_EVAL_VARIANTS'] ?? 'flat,photo').split(',')) {
       final before = LabelScore();
       final after = LabelScore();
       var noText = 0;
@@ -64,7 +70,8 @@ void main() {
       for (final dir in corpus.listSync().whereType<Directory>().toList()..sort((a, b) => a.path.compareTo(b.path))) {
         final id = dir.uri.pathSegments.where((s) => s.isNotEmpty).last;
         if (onlyIds != null && !onlyIds.contains(id)) continue;
-        final ocrFile = File('${dir.path}/$variant.ocr.json');
+        final parts = variant.split('+');
+        final ocrFile = File('${dir.path}/${parts.first}.ocr.json');
         final truthFile = File('${dir.path}/truth.json');
         if (!ocrFile.existsSync() || !truthFile.existsSync()) continue;
         final want = truthRows(jsonDecode(truthFile.readAsStringSync()) as Map<String, Object?>)
@@ -82,15 +89,39 @@ void main() {
         final old = (probe['currentParsed'] as List? ?? const []).cast<Map<String, Object?>>();
         final b = scoreLabel(want, [for (final j in old) gotOfProbe(j, pack)]);
         before.add(b);
+        if (Platform.environment['LABEL_EXPORT_REGIONS'] != null && parts.length == 1) {
+          final r = LabelTableBuilder.tableRegion(page);
+          if (r != null) {
+            File('${dir.path}/$variant.region.json').writeAsStringSync(
+              jsonEncode({'l': r.box.left, 't': r.box.top, 'r': r.box.right, 'b': r.box.bottom, 'h': r.textHeight}),
+            );
+          }
+        }
+        // Bản "a+b" (vd. flat+crop2): như app, gộp lần đọc cả ảnh với lần đọc vùng bảng cắt riêng (LabelSecondRead).
         final rows = LabelTableBuilder.build(page);
-        final newLines = [for (final r in rows) r.text];
-        final pkg = SupplementLabelParser.parsePackage(
-          newLines,
-          uncertainRows: {
-            for (final (i, r) in rows.indexed)
-              if (r.uncertain) i,
-          },
-        );
+        var newLines = [for (final r in rows) r.text];
+        var uncertain = {
+          for (final (i, r) in rows.indexed)
+            if (r.uncertain) i,
+        };
+        final second = parts.length > 1 ? File('${dir.path}/${parts[1]}.ocr.json') : null;
+        if (second != null && second.existsSync()) {
+          final rows2 = LabelTableBuilder.build(
+            pageFromProbe(jsonDecode(second.readAsStringSync()) as Map<String, Object?>),
+          );
+          final m = LabelSecondRead.merge(
+            newLines,
+            uncertain,
+            [for (final r in rows2) r.text],
+            {
+              for (final (i, r) in rows2.indexed)
+                if (r.uncertain) i,
+            },
+          );
+          newLines = m.lines;
+          uncertain = m.uncertainLines;
+        }
+        final pkg = SupplementLabelParser.parsePackage(newLines, uncertainRows: uncertain);
         final parsed = pkg.ingredients;
         unrecRows += pkg.unrecognized.length;
         final gotIds = {for (final p in parsed) p.nutrientId == 'folicAcid' ? 'folate' : p.nutrientId};
@@ -133,6 +164,7 @@ void main() {
             '${p.amount} ${p.unit?.name} ${p.form}  | ${p.rawLine}',
           );
         }
+        scores.writeln('$variant $id ${a.ok} ${a.rows} ${a.wrong} ${a.flagged} ${a.missing} ${a.extra}');
         if (dumpDir != null && (a.ok < a.rows || a.extra > 0)) {
           dump
             ..writeln(
@@ -167,6 +199,7 @@ void main() {
     if (dumpDir != null) File('$dumpDir/label_form_miss.txt').writeAsStringSync(formMiss.toString());
     if (dumpDir != null) File('$dumpDir/label_wrong.txt').writeAsStringSync(wrongDump.toString());
     if (dumpDir != null) File('$dumpDir/label_missing.txt').writeAsStringSync(missingDump.toString());
+    if (dumpDir != null) File('$dumpDir/label_scores.txt').writeAsStringSync(scores.toString());
   });
 }
 

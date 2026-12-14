@@ -13,6 +13,7 @@ class MainActivity : FlutterActivity() {
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         // Kênh riêng của app qua Pigeon (pigeons/messages.dart, PR 4b).
         AppInfoHostApi.setUp(messenger, AppInfoHost(applicationContext))
+        LabelImageHostApi.setUp(messenger, LabelImageHost())
         val api = ReminderFlutterApi(messenger)
         val scheduler = ReminderScheduler(applicationContext, this, api)
         reminderScheduler = scheduler
