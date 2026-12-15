@@ -70,10 +70,24 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
         percents: l.labelPercents,
         alternatives: l.altAmounts,
       );
-      if (r == null) continue;
-      l
-        ..labelAmount = r.amount
-        ..readByPercent = r.percent;
+      if (r != null) {
+        l
+          ..labelAmount = r.amount
+          ..readByPercent = r.percent;
+        continue;
+      }
+      // Lượng và một cách đọc khác của cùng chữ số đều khớp số % ("Iron 14 mg 70" với nhãn 1,4 mg 7%): không biết cách
+      // nào đúng, dòng cần kiểm như số có thể thiếu dấu thập phân.
+      if (LabelPercentCheck.readingsCompete(
+        pack,
+        nutrientId: l.nutrientId,
+        amount: l.labelAmount,
+        unit: l.labelUnit,
+        percents: l.labelPercents,
+        alternatives: l.altAmounts,
+      )) {
+        l.lostDecimal = true;
+      }
     }
   }
 
@@ -167,6 +181,7 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
     amount: l.labelAmount,
     unit: l.labelUnit,
     percents: l.labelPercents,
+    alternatives: l.altAmounts,
   );
 
   /// Danh sách có dòng khác (không phải [l]) cùng chất và cùng dạng với [l]. Khác dạng (vd. vitamin A có sẵn và

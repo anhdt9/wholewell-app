@@ -255,6 +255,15 @@ GotLine gotOf(ParsedIngredientLine p, ReferencePack pack) {
     amount: p.amount,
     unit: p.unit,
     percents: p.labelPercents,
+    alternatives: p.altAmounts,
+  );
+  final competing = LabelPercentCheck.readingsCompete(
+    pack,
+    nutrientId: p.nutrientId,
+    amount: p.amount,
+    unit: p.unit,
+    percents: p.labelPercents,
+    alternatives: p.altAmounts,
   );
   final mismatch = LabelPercentCheck.check(
     pack,
@@ -270,7 +279,7 @@ GotLine gotOf(ParsedIngredientLine p, ReferencePack pack) {
     unit: p.unit,
     flagged:
         (p.ambiguousAmount && !agrees) ||
-        (p.lostDecimal && !agrees) ||
+        ((p.lostDecimal || competing) && !agrees) ||
         (p.rowUncertain && !agrees) ||
         mismatch != null ||
         _needsReview(pack, p.nutrientId, p.form, p.amount, p.unit, p.compoundKind == CompoundKind.compound),

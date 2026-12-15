@@ -46,7 +46,7 @@ abstract final class LabelPercentCheck {
     final hits = <double, double>{};
     for (final a in alternatives) {
       for (final p in percents) {
-        if (agrees(pack, nutrientId: nutrientId, amount: a, unit: unit, percents: [p])) {
+        if (_agrees(pack, nutrientId: nutrientId, amount: a, unit: unit, percents: [p])) {
           hits[a] = p;
           break;
         }
@@ -60,7 +60,48 @@ abstract final class LabelPercentCheck {
   /// trong khoảng do làm tròn số % (nửa đơn vị %) cộng 10%. Bằng chứng lượng thuộc đúng chất này và đọc đúng số (bỏ dấu
   /// "số mơ hồ", "hàng không chắc"). Chặt hơn [check] vì hai chất khác nhau có Daily Value gần nhau (sắt 18 mg, kẽm 11
   /// mg): khớp trong 3 lần không đủ để biết lượng là của chất này.
+  ///
+  /// Một cách đọc khác của cùng chữ số trong [alternatives] cũng khớp ("Iron 14 mg 70": 14 mg khớp 70%, 1,4 mg khớp 7%
+  /// khi OCR đọc dấu % thành 0) thì không biết cách nào đúng: không khớp ([readingsCompete]).
   static bool agrees(
+    ReferencePack pack, {
+    required String? nutrientId,
+    required double? amount,
+    required LabelUnit? unit,
+    required List<double> percents,
+    List<double> alternatives = const [],
+  }) =>
+      _agrees(pack, nutrientId: nutrientId, amount: amount, unit: unit, percents: percents) &&
+      !readingsCompete(
+        pack,
+        nutrientId: nutrientId,
+        amount: amount,
+        unit: unit,
+        percents: percents,
+        alternatives: alternatives,
+      );
+
+  /// [amount] không lệch số % ([check]) và một cách đọc khác của cùng chữ số ([alternatives], xem
+  /// `ParsedIngredientLine.altAmounts`) khớp chặt một cách đọc số % ([agrees]): số có thể thiếu dấu thập phân, dòng cần
+  /// kiểm. Lượng lệch số % thì [pickReading] chọn cách đọc.
+  static bool readingsCompete(
+    ReferencePack pack, {
+    required String? nutrientId,
+    required double? amount,
+    required LabelUnit? unit,
+    required List<double> percents,
+    required List<double> alternatives,
+  }) {
+    if (alternatives.isEmpty || amount == null || percents.isEmpty) return false;
+    if (check(pack, nutrientId: nutrientId, amount: amount, unit: unit, percents: percents) != null) return false;
+    return alternatives.any(
+      (a) =>
+          (a - amount).abs() > 1e-9 * amount &&
+          _agrees(pack, nutrientId: nutrientId, amount: a, unit: unit, percents: percents),
+    );
+  }
+
+  static bool _agrees(
     ReferencePack pack, {
     required String? nutrientId,
     required double? amount,

@@ -139,6 +139,35 @@ void main() {
       expect(agrees('zinc', 18, LabelUnit.mg, [100]), isFalse);
       expect(agrees('zinc', 15, LabelUnit.mg, const []), isFalse);
     });
+
+    test('lượng và một cách đọc khác của cùng chữ số đều khớp số %: không biết cách nào đúng', () {
+      bool compete(String id, double amount, List<double> p, List<double> alts) => LabelPercentCheck.readingsCompete(
+        testPack,
+        nutrientId: id,
+        amount: amount,
+        unit: LabelUnit.mg,
+        percents: p,
+        alternatives: alts,
+      );
+      // Nhãn "Iron 1.4 mg 7%", OCR "Iron 14 ma 70": 14 mg gần 70%, 1,4 mg khớp 7%.
+      expect(compete('iron', 14, [70, 7], [0.14, 1.4]), isTrue);
+      expect(
+        LabelPercentCheck.agrees(
+          testPack,
+          nutrientId: 'iron',
+          amount: 14,
+          unit: LabelUnit.mg,
+          percents: const [70, 7],
+          alternatives: const [0.14, 1.4],
+        ),
+        isFalse,
+      );
+      // Số % có dấu %, chỉ một cách đọc khớp: không cạnh tranh.
+      expect(compete('zinc', 15, [136], [0.15, 1.5]), isFalse);
+      // Lượng lệch số %: để chọn cách đọc (pickReading), không phải cạnh tranh.
+      expect(compete('thiamin', 19, [158], [0.19, 1.9]), isFalse);
+      expect(compete('iron', 14, [70, 7], const []), isFalse);
+    });
   });
 
   group('màn Xác nhận', () {
@@ -184,6 +213,15 @@ void main() {
       expect(vm.reviewReason(row), isNull);
       expect(vm.reviewReason(amb), isNull);
       expect(_confirm([noPercent]).reviewReason(noPercent), IngredientReviewReason.rowUnclear);
+    });
+
+    test('hai cách đọc cùng khớp %: dòng cần kiểm như số thiếu dấu thập phân, sửa dòng thì hết', () {
+      final l = line('iron', 14, LabelUnit.mg, [70, 7])..altAmounts = [0.14, 1.4];
+      final vm = _confirm([l]);
+      expect(l.labelAmount, 14);
+      expect(vm.reviewReason(l), IngredientReviewReason.lostDecimal);
+      vm.saveLine(0, EditableIngredient(nutrientId: 'iron', labelAmount: 1.4, labelUnit: LabelUnit.mg));
+      expect(vm.reviewReason(vm.lines.single), isNull);
     });
   });
 

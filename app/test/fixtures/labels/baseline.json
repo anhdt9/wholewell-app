@@ -2,17 +2,17 @@
   "flat": {
     "labels": 69,
     "rows": 304,
-    "ok": 194,
-    "wrong": 11,
-    "flagged": 19,
-    "missing": 80
+    "ok": 199,
+    "wrong": 7,
+    "flagged": 23,
+    "missing": 75
   },
   "photo": {
     "labels": 69,
     "rows": 304,
-    "ok": 127,
-    "wrong": 10,
-    "flagged": 44,
-    "missing": 123
+    "ok": 131,
+    "wrong": 8,
+    "flagged": 47,
+    "missing": 118
   }
 }

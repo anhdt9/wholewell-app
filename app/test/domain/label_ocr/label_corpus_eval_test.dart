@@ -194,6 +194,13 @@ void main() {
       print('[$variant] dạng: dòng có dạng $formRows, ra dạng $formGot, khớp chữ DSLD $formMatch');
       // ignore: avoid_print, công cụ đo chạy tay.
       print('[$variant] chưa nhận ra: $unrecRows hàng, phủ $unrecCovers dòng đáp án bị sót');
+      // Tiêu chí bỏ sót của đặc tả label-reading-accuracy không tính dòng có lượng nằm trong mục "Chưa nhận ra".
+      final specMissing = after.missing - unrecCovers;
+      // ignore: avoid_print, công cụ đo chạy tay.
+      print(
+        '[$variant] sót theo đặc tả (trừ dòng có trong "Chưa nhận ra"): $specMissing '
+        '(${(100 * specMissing / after.rows).toStringAsFixed(1)}%)',
+      );
     }
     if (dumpDir != null) File('$dumpDir/label_eval_dump.txt').writeAsStringSync(dump.toString());
     if (dumpDir != null) File('$dumpDir/label_form_miss.txt').writeAsStringSync(formMiss.toString());
