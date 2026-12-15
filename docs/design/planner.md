@@ -833,3 +833,251 @@ Cập nhật 06/12/2026 (chủ dự án): mục Lịch nằm trên Kho, và "Th�
 - [x] Thao tác chính (đánh dấu đã uống) không đổi; lập lịch không phải ghi nhật ký; lịch không giờ vẫn một chạm.
 - [x] Cỡ chữ 200%, vùng chạm 48 dp: 7 ô thứ xếp hàng khi đủ chỗ, không thì xuống dòng; ô thứ có chữ, không chỉ màu.
 - [x] Không quảng cáo.
+
+## Đợt 4. Lịch tập
+
+Trạng thái đợt 4: Nháp (15/12/2026)
+
+Ví dụ trong tài liệu: hôm nay thứ hai 14/12, 17:30. Lịch "Gym" thứ 2, 4, 6 lúc 18:00 gồm "Đạp xe tại chỗ, vừa sức" 20 phút và "Tập tạ, vừa sức" 40 phút, có nhắc. Tên hoạt động chỉ để minh họa, lấy từ danh sách hoạt động hiện có.
+
+### Luồng người dùng
+
+```mermaid
+flowchart LR
+  H[Hôm nay: thẻ Buổi tập theo lịch] -->|Đã tập| G[(Ghi đúng dự kiến, Hoàn tác)]
+  H -->|⋮ Ghi khác dự kiến| K[Bảng Ghi buổi tập]
+  H -->|⋮ Bỏ qua| B[(Bỏ qua, Hoàn tác)]
+  H -->|chạm thẻ| L[Lịch tập]
+  V[Vận động: dòng Lịch tập] --> L
+  N[Tôi → Nhắc giờ: dòng Lịch tập] --> L
+  TB[Thông báo Đến giờ tập] -->|chạm| L
+  L -->|Thêm lịch tập| E[Thêm lịch tập]
+  L -->|chạm một lịch| E2[Sửa lịch tập]
+  L -->|Hôm nay, Chưa đánh dấu: Đã tập, Bỏ qua, ⋮| G
+  E -->|Thêm hoạt động| P[Chọn hoạt động]
+  E -->|Lưu, bật nhắc mà Nhắc giờ chưa bật| R[Mời bật nhắc giờ]
+  W[Thêm buổi tập: chọn giờ chưa tới] -->|Đặt lịch| L1[(Lịch một lần hôm nay)]
+  W -->|có buổi theo lịch cùng hoạt động| C{Thay cho buổi theo lịch / Ghi thêm}
+```
+
+### Danh sách màn hình
+
+| Màn | Đổi gì | Vào từ | Ra tới |
+|---|---|---|---|
+| Lịch tập (mới) | Buổi hôm nay, buổi chưa đánh dấu 7 ngày trước, các lịch, tổng theo lịch tuần này | Thẻ ở Hôm nay; Vận động; Tôi → Nhắc giờ; chạm thông báo | Thêm, Sửa lịch tập; bảng Ghi buổi tập; Sửa buổi tập |
+| Thêm lịch tập, Sửa lịch tập (mới, toàn màn) | Tên, hoạt động và số phút, lặp lại, ngày, giờ, nhắc | Lịch tập | Lịch tập; Chọn hoạt động; mời bật nhắc giờ |
+| Chọn hoạt động (mới, dùng lại danh sách của Thêm buổi tập) | Tìm và chọn một hoạt động, không có ô thời lượng và giờ | Thêm, Sửa lịch tập | Màn vừa mở nó |
+| Bảng "Ghi buổi tập" (mới, bảng dưới) | Ghi khác dự kiến: bỏ bớt hoạt động, sửa số phút, giờ | Thẻ ở Hôm nay, Lịch tập (⋮) | Màn vừa mở nó |
+| Hôm nay (đổi) | Thẻ "Buổi tập theo lịch" khi hôm nay còn buổi chưa đánh dấu | Tab Hôm nay | Lịch tập |
+| Hiển thị (đổi) | Công tắc "Buổi tập theo lịch" trong nhóm "Thẻ ở màn Hôm nay" (bật sẵn) | Tôi | — |
+| Thêm buổi tập (đổi) | Giờ chưa tới: đặt lịch một lần; có buổi theo lịch cùng hoạt động: chọn thay hay ghi thêm | Nút Ghi | Hôm nay |
+| Sửa buổi tập (đổi) | Dòng "Thuộc buổi {tên} {giờ} theo lịch" khi buổi ghi từ lịch | Nhật ký, Vận động, Lịch tập | Như cũ |
+| Vận động (đổi) | Dòng "Lịch tập" dưới phần tuần này | Thẻ Vận động tuần này | Lịch tập |
+| Nhắc giờ (đổi) | Dòng "Lịch tập" ở nhóm Nhắc | Tôi | Lịch tập |
+| Thông báo "Đến giờ tập" (mới) | Nhắc đúng giờ, chạm mở Lịch tập | Hệ thống | Lịch tập |
+
+### Wireframe
+
+#### Lịch tập
+
+```
+┌──────────────────────────────────┐
+│ ←  Lịch tập                      │
+├──────────────────────────────────┤
+│ Hôm nay                          │
+│ ┌ 18:00 · Gym                    ┐│
+│ │ Đạp xe tại chỗ… · 20 phút      ││
+│ │ Tập tạ, vừa sức · 40 phút      ││
+│ │ [Đã tập]                     ⋮ ││  ⋮: Ghi khác dự kiến…, Bỏ qua
+│ └────────────────────────────────┘│
+│ Chưa đánh dấu                    │
+│ ┌ Thứ 6 11/12 · 18:00 · Gym      ┐│
+│ │ 2 hoạt động · 60 phút          ││
+│ │ [Đã tập]                     ⋮ ││
+│ └────────────────────────────────┘│
+│ Các lịch                         │
+│ ┌ Gym                          › ┐│
+│ │ Thứ 2, 4, 6 · 18:00 · 🔔       ││
+│ │ 2 hoạt động · 60 phút          ││
+│ ├ Đi bộ buổi tối               › ┤│
+│ │ Mỗi ngày · 20:30               ││
+│ │ 1 hoạt động · 30 phút          ││
+│ │ Đến hết 31/12                  ││
+│ └────────────────────────────────┘│
+│ Theo lịch tuần này (dự kiến)     │
+│ 390 phút vận động vừa (tương     │
+│ đương) · Tập tăng cơ 3 ngày      │
+│ Khuyến nghị cho người lớn: 150–  │
+│ 300 phút mỗi tuần, tập tăng cơ từ│
+│ 2 ngày. Số ở màn Vận động chỉ    │
+│ tính buổi đã ghi.                │
+│          ╭ ＋ Thêm lịch tập ╮    │  nút nổi
+└──────────────────────────────────┘
+```
+
+- **Hôm nay:** mọi buổi của hôm nay theo giờ, kể cả buổi một lần. Buổi chưa đánh dấu có nút "Đã tập" và menu ⋮ ("Ghi khác dự kiến…", "Bỏ qua"). Buổi đã tập ghi "Đã tập lúc {giờ} · {n} hoạt động · {phút} phút"; chạm mở danh sách buổi đã ghi của lần đó (chạm một buổi mở Sửa buổi tập). Buổi đã bỏ qua ghi "Đã bỏ qua", có nút "Đánh dấu lại" (trở về chưa đánh dấu).
+- **Chưa đánh dấu:** buổi của 7 ngày trước chưa đánh dấu, mới nhất trước, mỗi buổi một thẻ như trên. "Đã tập" ghi đúng ngày giờ của lịch. Không có buổi nào thì không hiện nhóm.
+- **Các lịch:** mỗi lịch một dòng: tên (trống thì "Buổi tập"), kiểu lặp và giờ (cách ghi như lịch uống: "Mỗi ngày", "Thứ 2, 4, 6", "Chỉ hôm nay"), biểu tượng chuông khi có nhắc, số hoạt động và tổng phút, "Đến hết {ngày}" nếu có. Chạm mở Sửa lịch tập. Lịch đã hết hạn không hiện.
+- **Theo lịch tuần này:** từ thứ hai tới chủ nhật của tuần này, cộng mọi buổi theo lịch (cả ngày đã qua, không xét đã tập hay chưa) bằng cách tính của màn Vận động (`activitySummary`): phút vận động vừa quy đổi và số ngày tập tăng cơ, đặt cạnh khuyến nghị. Chỉ để biết: không thanh tiến độ, không màu, không khen chê. Hoạt động người dùng tự thêm mà chưa rõ mức gắng sức thì không vào tổng, ghi thêm "Chưa tính {n} hoạt động chưa rõ mức gắng sức".
+
+#### Thêm lịch tập, Sửa lịch tập
+
+```
+┌──────────────────────────────────┐
+│ ✕ Thêm lịch tập              Lưu │
+├──────────────────────────────────┤
+│ ┌ Tên (tùy chọn) ───────────────┐│
+│ │ Gym                           ││
+│ └───────────────────────────────┘│
+│ Hoạt động                        │
+│ Đạp xe tại chỗ, vừa sức          │
+│ ┌──────── phút ┐            ✕    │
+│ │ 20           │                 │
+│ └──────────────┘                 │
+│ Tập tạ, vừa sức                  │
+│ ┌──────── phút ┐            ✕    │
+│ │ 40           │                 │
+│ └──────────────┘                 │
+│ ＋ Thêm hoạt động              ›  │
+│ Lặp lại                          │
+│ ( Mỗi ngày )( Theo thứ )         │
+│ [T2][T3][T4][T5][T6][T7][CN]     │  ← chỉ khi Theo thứ
+│ 📅 Bắt đầu     hôm nay         › │  ← chỉ khi thêm
+│ 📅 Kết thúc    Không có        › │
+│ ⏱ Giờ          18:00           › │
+│ 🔔 Nhắc giờ              [ ─● ]  │
+│ 🗑 Xóa lịch này                   │  ← chỉ khi sửa
+└──────────────────────────────────┘
+```
+
+- **Hoạt động:** ít nhất một, tối đa 10; mỗi dòng một hoạt động và số phút (1–600). "Thêm hoạt động" mở Chọn hoạt động; chọn xong thêm dòng mới, con trỏ vào ô phút. Một hoạt động có thể nằm hai lần (vd. khởi động và thả lỏng cùng là đi bộ).
+- **Lặp lại, Bắt đầu, Kết thúc:** cùng khối và luật với Đặt lịch uống ở đợt 3 (chọn đủ 7 thứ thành "Mỗi ngày", kết thúc là "đến hết ngày", không trước ngày bắt đầu).
+- **Giờ:** bắt buộc (lịch tập không có kiểu "không giờ cố định"; đặc tả không có).
+- **Nhắc giờ:** bật sẵn. Bật mà Nhắc giờ của app chưa bật thì sau khi lưu mở màn mời bật như lịch uống; không bật vẫn lưu.
+- **Sửa:** thay đổi áp dụng từ hôm nay; buổi hôm nay đã đánh dấu thì từ ngày mai. Buổi đã ghi và buổi của các ngày trước (kể cả trong "Chưa đánh dấu") giữ theo lịch cũ.
+- **Xóa lịch này:** hỏi "Xóa lịch tập này?" ("Các buổi đã ghi vẫn ở nhật ký."); xóa xong về Lịch tập, thông báo nhỏ "Đã xóa lịch" + "Hoàn tác". Lịch kết thúc từ hôm nay (buổi hôm nay chưa đánh dấu cũng mất); buổi đã ghi giữ nguyên.
+- Đóng khi đã đổi: hỏi "Bỏ thay đổi?".
+
+#### Chọn hoạt động
+
+Cùng danh sách và ô tìm của "Thêm buổi tập" (Gần đây, Hoạt động của bạn, Hoạt động khác, "Thêm “{tên}”" khi không có), bỏ ô thời lượng, ô giờ và dòng calo của hoạt động đang chọn. Chạm một hoạt động là chọn và quay lại.
+
+#### Bảng "Ghi buổi tập" (Ghi khác dự kiến)
+
+```
+┌──────────────────────────────────┐
+│ Ghi buổi tập · Gym 18:00         │
+│ ☑ Đạp xe tại chỗ, vừa sức        │
+│   ┌──────── phút ┐               │
+│   │ 20           │               │
+│   └──────────────┘               │
+│ ☑ Tập tạ, vừa sức                │
+│   ┌──────── phút ┐               │
+│   │ 25           │               │
+│   └──────────────┘               │
+│ ⏱ Giờ          18:00           › │
+│ [Hủy]                    [Lưu]   │
+└──────────────────────────────────┘
+```
+
+- Điền sẵn đúng dự kiến. Bỏ tích một hoạt động thì không ghi hoạt động đó; phải còn ít nhất một. Giờ không quá hiện tại; ngày là ngày của buổi. Muốn thêm hoạt động khác thì ghi bằng nút Ghi như thường.
+- Lưu: mỗi hoạt động được tích thành một buổi tập trong nhật ký, buổi theo lịch thành đã tập.
+
+#### Thẻ "Buổi tập theo lịch" ở Hôm nay
+
+```
+┌──────────────────────────────────┐
+│ 🏃 Buổi tập theo lịch           › │
+│    18:00 · Gym                   │
+│    2 hoạt động · 60 phút         │
+│    [Đã tập]                   ⋮  │
+└──────────────────────────────────┘
+```
+
+- Đặt ngay dưới thẻ lần uống sắp tới. Hiện buổi chưa đánh dấu sớm nhất của hôm nay; hôm nay không còn buổi nào chưa đánh dấu thì không có thẻ. Còn nhiều buổi thì thêm dòng "Còn {n} buổi khác hôm nay".
+- "Đã tập" bấm được lúc nào trong ngày: đã tới giờ thì ghi theo giờ lịch, chưa tới thì ghi theo giờ hiện tại. Bấm xong thẻ chuyển sang buổi kế (hoặc biến mất), thông báo nhỏ "Đã ghi buổi tập {giờ}" + "Hoàn tác". Hoàn tác xóa các buổi vừa ghi và trả buổi theo lịch về chưa đánh dấu.
+- Chạm phần còn lại của thẻ mở Lịch tập. Tắt thẻ ở Tôi → Hiển thị.
+
+#### Thêm buổi tập: giờ chưa tới, và buổi theo lịch cùng hoạt động
+
+```
+│ ⏱ Giờ          19:00           › │
+│ Giờ này chưa tới: app đặt lịch   │
+│ một lần hôm nay, chưa ghi vào    │
+│ nhật ký.                         │
+│ 🔔 Nhắc lúc 19:00         [ ─● ] │
+│                     [Đặt lịch]   │  ← nút lưu đổi chữ
+```
+
+```
+│ Hôm nay có buổi Gym 18:00 theo   │
+│ lịch, gồm hoạt động này.         │
+│ (•) Thay cho buổi theo lịch      │
+│ ( ) Ghi thêm                     │
+```
+
+- **Giờ chưa tới** (chỉ khi đang ghi cho hôm nay): thay lỗi "giờ chưa tới" bằng lời báo trên; nút lưu thành "Đặt lịch"; lưu tạo lịch một lần (một hoạt động, số phút đã nhập), không ghi nhật ký. Lịch một lần hiện ở Lịch tập (nhóm Hôm nay, dòng "Chỉ hôm nay" ở Các lịch) và thẻ ở Hôm nay; hôm sau không còn.
+- **Có buổi theo lịch chưa đánh dấu cùng ngày, gồm hoạt động vừa chọn:** hiện khối chọn, chọn sẵn "Thay cho buổi theo lịch". "Thay cho" thì buổi vừa ghi thuộc buổi theo lịch đó và buổi theo lịch thành đã tập (các hoạt động khác của buổi không tự ghi). "Ghi thêm" thì buổi theo lịch vẫn chờ và vẫn nhắc. Nhiều buổi khớp thì lấy buổi gần giờ chọn nhất.
+
+#### Sửa buổi tập
+
+- Buổi ghi từ lịch có dòng chú thích "Thuộc buổi {tên} {giờ} theo lịch" dưới giờ. Sửa số phút, giờ như thường. Xóa: còn buổi khác của lần đó thì lần đó vẫn đã tập; xóa buổi cuối cùng thì lần đó trở về chưa đánh dấu.
+
+#### Thông báo "Đến giờ tập"
+
+```
+Đến giờ tập · 18:00
+2 hoạt động · 60 phút
+```
+
+- Không hiện tên lịch hay tên hoạt động (đặc tả: mặc định không hiện tên). Chạm mở Lịch tập. Không có nút ghi (ngoài phạm vi đặc tả). Buổi đã đánh dấu hay bỏ qua trước giờ thì không nhắc. App đã đóng vẫn nhắc như nhắc uống.
+
+### Thêm so với đặc tả (duyệt thiết kế là duyệt cả)
+
+- **Tên lịch** (tùy chọn, tối đa 40 ký tự) để phân biệt các lịch; trống thì "Buổi tập". Không hiện trên thông báo.
+- **Buổi đã tập** là buổi có ít nhất một buổi tập trong nhật ký thuộc nó; xóa hết thì trở về chưa đánh dấu (đúng tiêu chí của đặc tả). "Bỏ qua" là trạng thái lưu riêng, đổi lại được.
+- **Thẻ ở Hôm nay** chỉ cho buổi của hôm nay; buổi các ngày trước chưa đánh dấu nằm ở Lịch tập, nhóm "Chưa đánh dấu" (7 ngày, như lần uống). Công tắc thẻ ở Hiển thị.
+- **Lịch tập không hiện calo** ở đâu (kể cả khi đang hiện số calo), để không thành "được ăn thêm vì sẽ tập". Calo chỉ tính từ buổi đã ghi, như hiện nay.
+- **Dữ liệu** (lược đồ nâng một bản): bảng `workout_plans` (tên, giờ, mặt nạ thứ như `schedules.weekdays`, ngày bắt đầu, ngày kết thúc, nhắc, thời điểm tạo), `workout_plan_items` (lịch, thứ tự, mã hoạt động, số phút), `workout_plan_skips` (lịch, ngày); bảng buổi tập thêm hai cột có thể trống: lịch và ngày của buổi theo lịch mà nó thuộc. Sửa lịch đang chạy là kết thúc lịch cũ hôm qua (hay hôm nay) và tạo lịch mới, nên quá khứ giữ nguyên. Sao lưu là bản chép CSDL nên có bảng mới; bản JSON đọc được thêm các bảng này; bản sao lưu cũ khôi phục rồi nâng lược đồ như thường.
+- **Nhắc giờ:** phần Android lưu giờ, mã lịch, số hoạt động, tổng phút ngoài CSDL mã hóa (như nhắc uống). Chính sách quyền riêng tư và dòng lưu ý ở Nhắc giờ thêm câu về nhắc tập.
+
+### Trạng thái
+
+| Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
+|---|---|---|---|---|
+| Lịch tập | Chưa có lịch: "Chưa có lịch tập. Đặt giờ và các hoạt động để được nhắc và đánh dấu một chạm." + nút "Thêm lịch tập"; có lịch mà hôm nay không có buổi: nhóm Hôm nay ghi "Hôm nay không có buổi theo lịch." | Đọc lần đầu: vòng quay giữa màn; nút "Đã tập" quay khi đang ghi, bấm thêm không ghi đôi | Đọc lỗi: "Chưa đọc được lịch tập." + "Thử lại"; ghi lỗi: "Chưa lưu được. Thử lại" | Nhắc giờ của app đang tắt mà có lịch bật nhắc: thẻ "Nhắc giờ đang tắt" + "Bật" (như thời gian biểu uống nước) |
+| Thêm, Sửa lịch tập | Chưa có hoạt động: "Thêm ít nhất một hoạt động." và "Lưu" tắt | "Lưu" quay | "Số phút từ 1 đến 600."; Theo thứ chưa chọn thứ: "Chọn ít nhất một thứ."; kết thúc trước bắt đầu: "Ngày kết thúc phải sau ngày bắt đầu."; lưu lỗi: "Chưa lưu được" | — |
+| Bảng Ghi buổi tập | Bỏ tích hết: "Chọn ít nhất một hoạt động." và "Lưu" tắt | "Lưu" quay | Giờ quá hiện tại: "Giờ này chưa tới."; lưu lỗi: "Chưa lưu được" | — |
+| Thẻ ở Hôm nay | Không có buổi chưa đánh dấu hôm nay: không có thẻ | "Đã tập" quay | Ghi lỗi: thông báo nhỏ "Chưa lưu được. Thử lại", thẻ giữ nguyên | — |
+| Thêm buổi tập | — | Như cũ | Đặt lịch lỗi: "Chưa lưu được" | — |
+
+### Nội dung chữ
+
+| Vị trí | Chữ hiển thị |
+|---|---|
+| Tiêu đề màn | Lịch tập · Thêm lịch tập · Sửa lịch tập · Chọn hoạt động |
+| Nhóm ở Lịch tập | Hôm nay · Chưa đánh dấu · Các lịch · Theo lịch tuần này (dự kiến) |
+| Thẻ buổi | {giờ} · {tên} · {thứ} {ngày} · {giờ} · {tên} · {n} hoạt động · {phút} phút · {hoạt động} · {phút} phút |
+| Nút, menu của buổi | Đã tập · Ghi khác dự kiến… · Bỏ qua · Đánh dấu lại |
+| Trạng thái buổi | Đã tập lúc {giờ} · {n} hoạt động · {phút} phút · Đã bỏ qua |
+| Dòng lịch | {tên} · {kiểu lặp} · {giờ} · Chỉ hôm nay · Đến hết {ngày} · Buổi tập (tên trống) |
+| Tổng tuần | {phút} phút vận động vừa (tương đương) · Tập tăng cơ {n} ngày · Khuyến nghị cho người lớn: 150–300 phút mỗi tuần, tập tăng cơ từ 2 ngày. Số ở màn Vận động chỉ tính buổi đã ghi. · Chưa tính {n} hoạt động chưa rõ mức gắng sức |
+| Biểu mẫu lịch | Tên (tùy chọn) · Hoạt động · Thêm hoạt động · phút · Lặp lại · Mỗi ngày · Theo thứ · Bắt đầu · Kết thúc · Không có · Giờ · Nhắc giờ · Xóa lịch này |
+| Hỏi xóa | Xóa lịch tập này? · Các buổi đã ghi vẫn ở nhật ký. · Xóa · Hủy · Đã xóa lịch · Hoàn tác |
+| Bảng Ghi buổi tập | Ghi buổi tập · {tên} {giờ} · Giờ · Hủy · Lưu |
+| Thẻ ở Hôm nay | Buổi tập theo lịch · Còn {n} buổi khác hôm nay · Đã ghi buổi tập {giờ} · Hoàn tác |
+| Hiển thị | Buổi tập theo lịch · Buổi tập theo lịch chưa đánh dấu của hôm nay và nút Đã tập. |
+| Thêm buổi tập | Giờ này chưa tới: app đặt lịch một lần hôm nay, chưa ghi vào nhật ký. · Nhắc lúc {giờ} · Đặt lịch · Hôm nay có buổi {tên} {giờ} theo lịch, gồm hoạt động này. · Thay cho buổi theo lịch · Ghi thêm |
+| Sửa buổi tập | Thuộc buổi {tên} {giờ} theo lịch |
+| Vận động, Nhắc giờ | Lịch tập |
+| Thông báo | Đến giờ tập · {giờ} / {n} hoạt động · {phút} phút |
+| Trống, lỗi | Chưa có lịch tập. Đặt giờ và các hoạt động để được nhắc và đánh dấu một chạm. · Hôm nay không có buổi theo lịch. · Chưa đọc được lịch tập. · Thêm ít nhất một hoạt động. · Số phút từ 1 đến 600. · Chọn ít nhất một hoạt động. · Chọn ít nhất một thứ. · Ngày kết thúc phải sau ngày bắt đầu. · Chưa lưu được. Thử lại |
+
+### Kiểm theo nguyên tắc (`docs/design/README.md`)
+
+- [x] Lời lẽ đúng vai tham chiếu: chỉ xếp lịch theo lựa chọn của người dùng; không gợi ý hoạt động, số phút hay ngày tập; tổng tuần chỉ đặt cạnh khuyến nghị, không khen chê, không màu.
+- [x] Ẩn số calo: lịch tập không hiện calo ở đâu; không có "được ăn thêm vì đã tập".
+- [x] Đánh dấu đã tập một chạm từ Hôm nay; lập lịch không phải ghi nhật ký; buổi chưa đánh dấu không vào calo hay tổng vận động.
+- [x] Thông báo không hiện tên hoạt động hay tên lịch.
+- [x] Cỡ chữ 200%, vùng chạm: nút "Đã tập" và menu ⋮ tách hàng khi chữ lớn; ô thứ có chữ, không chỉ màu.
+- [x] Không quảng cáo.
