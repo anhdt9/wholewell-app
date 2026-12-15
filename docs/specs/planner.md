@@ -4,6 +4,8 @@ Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Thiết kế UX: [docs/design/planner.md](../design/planner.md) (mỗi đợt một phần, duyệt riêng)
 Thứ tự MVP: việc thêm, chủ dự án yêu cầu và duyệt 05/12/2026; mục 116 trong [docs/status.md](../status.md)
 
+> **Đổi 16/12/2026 (chủ dự án quyết):** lịch kế hoạch chỉ gồm lịch uống bổ sung và lịch tập; **bỏ lịch món ăn (đợt 5)**, không làm. Phần đợt 5 bên dưới giữ để tra lịch sử.
+
 > **Đổi 11/12/2026 (chủ dự án quyết):** bỏ công tắc "Hiện tên sản phẩm trên thông báo". Thông báo nhắc uống bổ sung luôn kèm tên sản phẩm (không tên chất, không liều lượng), thông báo "Có sản phẩm sắp hết" luôn nêu tên và số còn lại. Giá trị cũ của công tắc (`reminder_show_details`) vẫn lưu trong CSDL và bản sao lưu nhưng app không đọc nữa. Phần dưới giữ để tra lịch sử.
 
 ## Mục tiêu
@@ -67,7 +69,7 @@ Không có số liệu hay quy tắc dinh dưỡng mới. Dùng thứ đã có t
 | 2 | Uống một lần trong hôm nay, "Nhắc sau 30 phút", báo sắp hết | Không |
 | 3 | Lịch uống theo thứ, ngày kết thúc, không giờ cố định | Có (nâng từ bản 5) |
 | 4 | Lịch tập | Có |
-| 5 | Lịch món ăn | Có |
+| 5 | ~~Lịch món ăn~~ (bỏ 16/12/2026) | — |
 
 Mỗi đợt có thiết kế UX được duyệt, một PR riêng.
 
@@ -129,7 +131,7 @@ Mỗi lần đến hạn đánh dấu riêng: đã làm thì ghi vào nhật ký
 - Nhắc: thông báo "Đến giờ tập · {giờ}", mặc định không hiện tên hoạt động; chạm mở app.
 - Tổng lịch tuần: phút vận động vừa quy đổi và số ngày tăng cơ đặt cạnh khuyến nghị (150–300 phút, ít nhất 2 ngày), dùng hàm `activitySummary` có sẵn. Chỉ để biết.
 
-### Đợt 5. Lịch món ăn
+### Đợt 5. Lịch món ăn (bỏ, chủ dự án quyết 16/12/2026)
 
 - Đặt: một hoặc nhiều món (thư viện hoặc món đã lưu), hoặc gõ tên và kcal người dùng tự ước (**không bắt buộc**; app không đoán số); lượng ăn, bữa, giờ (không bắt buộc), hằng ngày hoặc theo thứ. Ở màn ghi món, chọn giờ chưa tới thì đặt lịch một lần (hôm nay).
 - Màn lịch ghi kcal dự kiến của ngày; đúng ngày đó Hôm nay có dòng "Dự kiến thêm {kcal} kcal", **không cộng vào phần đã nạp**.

@@ -911,6 +911,10 @@ class WorkoutPlan {
   final bool remind;
   final List<WorkoutPlanItem> items;
 
+  /// Mã dòng lịch thay cho dòng này khi người dùng sửa lịch; null khi chưa bị thay. Dòng đã bị thay không hiện ở "Các
+  /// lịch" nhưng vẫn là lịch của các buổi trước ngày áp dụng.
+  final int? replacedBy;
+
   const WorkoutPlan({
     required this.id,
     this.name,
@@ -920,6 +924,7 @@ class WorkoutPlan {
     this.validTo,
     this.remind = true,
     required this.items,
+    this.replacedBy,
   });
 
   /// Tổng số phút của các hoạt động.

@@ -136,6 +136,33 @@ void main() {
       expect(planLogTime(s, DateTime(2026, 12, 14, 19)), DateTime(2026, 12, 14, 18));
     });
 
+    test('Các lịch: bỏ lịch đã hết hạn và bản cũ đã bị bản sửa thay (bản cũ vẫn là lịch của buổi hôm nay)', () {
+      const old = WorkoutPlan(
+        id: 1,
+        name: 'Gym',
+        timeOfDay: 18 * 60,
+        validFrom: '2026-12-01',
+        validTo: '2026-12-15',
+        items: [_bike],
+        replacedBy: 2,
+      );
+      final next = _plan(id: 2, weekdays: allWeekdays, validFrom: '2026-12-15');
+      final ended = _plan(id: 3, validTo: _today);
+      expect(
+        [
+          for (final p in listedPlans([old, next, ended], _today)) p.id,
+        ],
+        [2],
+      );
+      expect(
+        [
+          for (final s in planSessionsOn(_today, plans: [old, next], skips: const [], logged: const [])) s.plan.id,
+        ],
+        [1],
+        reason: 'buổi hôm nay theo bản cũ',
+      );
+    });
+
     test('nhắc giờ: lịch có nhắc chưa hết hạn; lịch đã đánh dấu hôm nay', () {
       const off = WorkoutPlan(id: 3, timeOfDay: 600, validFrom: '2026-12-01', remind: false, items: [_bike]);
       final ended = _plan(id: 4, validTo: _today);

@@ -1225,3 +1225,10 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - App: màn Lịch tập (`/workout-plans`: hôm nay, chưa đánh dấu 7 ngày, các lịch, tổng theo lịch tuần này bằng `activitySummary`), Thêm / Sửa lịch tập (khối "Lặp lại" chuyển sang `ui/core` để dùng chung), Chọn hoạt động (màn Thêm buổi tập ở chế độ chọn), bảng Ghi khác dự kiến (`ui/core`), thẻ "Buổi tập theo lịch" ở Hôm nay kèm công tắc ở Hiển thị, dòng "Lịch tập" ở Vận động và Nhắc giờ. Thêm buổi tập: giờ chưa tới của hôm nay thành lịch một lần; có buổi theo lịch cùng hoạt động thì chọn "Thay cho buổi theo lịch / Ghi thêm"; Sửa buổi tập có dòng "Thuộc buổi … theo lịch". Lịch tập không hiện calo.
     - Nhắc tập: kênh Android riêng "Nhắc tập", một chuông cho giờ kế tiếp theo thứ, buổi đã đánh dấu không kêu, thông báo "Đến giờ tập · {giờ}" / "{n} hoạt động · {phút} phút" không tên, chạm mở Lịch tập; chuông đặt lại khi khởi động máy; xóa dữ liệu thì hủy. Chính sách quyền riêng tư và lời lưu ý ở Nhắc giờ thêm câu về nhắc tập.
     - Test: `journal_db/test/workout_plan_test.dart`, contract test báo bảng (77 hàm ghi), `app/test/workout_plan_test.dart`, `WorkoutReminderLogicTest.kt`.
+
+254. **Lịch tập: sửa sau khi thử trên S24; bỏ lịch món ăn** (nhánh `fix/lich-tap-loi-vao`; thử bản prod trên S24 ngày 16/12/2026).
+    - Màn Vận động khi chưa có buổi tập nào có nút "Lịch tập": trước đó người mới chưa bật nhắc giờ không có đường vào Lịch tập.
+    - Bảng "Ghi khác dự kiến" điền sẵn giờ lúc mở bảng (trước lấy giờ lúc mở màn).
+    - Sửa lịch khi buổi hôm nay đã đánh dấu: bản cũ không còn hiện thừa ở "Các lịch" thành dòng "Chỉ hôm nay". Lược đồ v14 thêm `workout_plans.replaced_by`.
+    - Chủ dự án quyết 16/12/2026: lịch kế hoạch chỉ còn lịch uống bổ sung và lịch tập, **bỏ lịch món ăn (đợt 5)**; sửa AGENTS.md và [đặc tả](specs/planner.md).
+    - Đã thử trên S24: Lịch tập, Thêm lịch tập, Chọn hoạt động, mời bật nhắc giờ, "Đã tập", Bỏ qua và Đánh dấu lại, Ghi khác dự kiến, Sửa buổi tập ("Thuộc buổi … theo lịch", xóa thì buổi về chưa đánh dấu), Thêm buổi tập với giờ chưa tới thành lịch một lần, thẻ ở Hôm nay, sửa lịch áp dụng từ mai. Chưa thử nhắc giờ: Nhắc giờ chưa bật trên máy.

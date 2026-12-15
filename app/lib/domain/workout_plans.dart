@@ -112,10 +112,11 @@ List<PlanSession> unmarkedPlanSessions(
     ).where((s) => s.status == PlanSessionStatus.pending).toList().reversed,
 ];
 
-/// Các lịch hiện ở "Các lịch": chưa hết hạn tính tới [today] (gồm lịch sắp bắt đầu), theo giờ rồi mã.
+/// Các lịch hiện ở "Các lịch": chưa hết hạn tính tới [today] (gồm lịch sắp bắt đầu) và chưa bị bản sửa thay (bản cũ
+/// chỉ còn là lịch của buổi hôm nay đã đánh dấu), theo giờ rồi mã.
 List<WorkoutPlan> listedPlans(List<WorkoutPlan> plans, String today) => [
   for (final p in plans)
-    if (p.validTo == null || p.validTo!.compareTo(today) > 0) p,
+    if (p.replacedBy == null && (p.validTo == null || p.validTo!.compareTo(today) > 0)) p,
 ];
 
 /// Giờ ghi khi bấm "Đã tập": đã tới giờ của buổi thì theo giờ lịch, chưa tới (chỉ hôm nay) thì giờ hiện tại.
