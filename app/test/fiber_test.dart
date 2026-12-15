@@ -45,19 +45,9 @@ void main() {
         brandName: 'Brand',
         servingSize: '1 Scoop',
         supplementForm: 'Powder',
-        netContents: '30',
         suggestedUse: '',
         otherIngredients: '',
-        facts: [
-          DsldFact(
-            ingredient: 'Dietary Fiber',
-            category: 'fiber',
-            amount: '5',
-            unit: 'Gram(s)',
-            dvPercent: '',
-            dvGroup: '',
-          ),
-        ],
+        facts: [DsldFact(ingredient: 'Dietary Fiber', category: 'fiber', amount: '5', unit: 'Gram(s)', dvGroup: '')],
       );
       final mapped = DsldIngredientMapper.mapProduct(detail, pack);
       final fiber = mapped.ingredients.singleWhere((l) => l.nutrientId == 'fiber');

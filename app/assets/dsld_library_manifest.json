@@ -1,11 +1,11 @@
 {
-  "libraryVersion": "2026.01.16-2",
+  "libraryVersion": "2026.01.16-3",
   "dsldRelease": "NIH DSLD Bulk CSV 2026-01-16 (On Market + Valid Barcode); forms from Bulk JSON 2026-01-16",
-  "builtAt": "2026-12-13",
+  "builtAt": "2026-12-15",
   "productCount": 94612,
   "factCount": 819817,
-  "dbSha256": "f20b8f097d45a4fa7d7f39bbceee3ae362cd9f2dad22a81b8d07f845b24e77d3",
-  "gzSha256": "2bddb8d470793e6ae9a3f91ea016ede1aece21c773ad626d0508fabe60a92b25",
-  "dbBytes": 118337536,
-  "gzBytes": 25322176
+  "dbSha256": "ff246c8e5e7199c60b48d04e2068ba37a093725ea302194c9bd1099ea4dfceda",
+  "gzSha256": "9b39a0925b60eca310cb5e32c67f595141cdb26921d10a5beddc9809f266f5bc",
+  "dbBytes": 85417984,
+  "gzBytes": 22662446
 }

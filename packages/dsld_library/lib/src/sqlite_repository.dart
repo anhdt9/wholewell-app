@@ -38,7 +38,18 @@ class SqliteDsldLibraryRepository implements DsldLibraryRepository {
   @override
   final DsldLibraryMeta meta;
 
-  SqliteDsldLibraryRepository._(this._db, this.meta);
+  /// Chữ của loại thành phần và nhóm giá trị hằng ngày theo mã (lược đồ gọn, đặc tả dsld-slim): vài chục dòng, đọc một
+  /// lần khi mở.
+  final Map<int, String> _categories;
+  final Map<int, String> _dvGroups;
+
+  SqliteDsldLibraryRepository._(this._db, this.meta)
+    : _categories = _names(_db, 'categories'),
+      _dvGroups = _names(_db, 'dv_groups');
+
+  static Map<int, String> _names(Database db, String table) => {
+    for (final r in db.select('SELECT id, name FROM $table')) r['id'] as int: r['name'] as String,
+  };
 
   /// Mở trực tiếp đường dẫn tệp sau khi xác minh SHA-256. [alreadyVerified]: bên gọi đã kiểm SHA-256 của tệp này (kho
   /// tệp ghi dấu sau lần kiểm đầu), không băm lại.
@@ -82,7 +93,7 @@ class SqliteDsldLibraryRepository implements DsldLibraryRepository {
     final placeholders = List.filled(variants.length, '?').join(',');
     final rows = _db.select('''
       SELECT dsld_id, barcode, product_name, brand_name, serving_size,
-             supplement_form, net_contents, suggested_use, other_ingredients
+             supplement_form, suggested_use, other_ingredients
       FROM products
       WHERE barcode IN ($placeholders)
       ORDER BY dsld_id DESC
@@ -145,7 +156,7 @@ class SqliteDsldLibraryRepository implements DsldLibraryRepository {
     final rows = _db.select(
       '''
       SELECT dsld_id, barcode, product_name, brand_name, serving_size,
-             supplement_form, net_contents, suggested_use, other_ingredients
+             supplement_form, suggested_use, other_ingredients
       FROM products
       WHERE dsld_id = ?
       LIMIT 1
@@ -160,7 +171,7 @@ class SqliteDsldLibraryRepository implements DsldLibraryRepository {
     final dsldId = r['dsld_id'] as int;
     final factRows = _db.select(
       '''
-      SELECT ingredient, category, amount, unit, dv_percent, dv_group, form
+      SELECT ingredient, category_id, amount, unit, dv_group_id, form
       FROM facts
       WHERE dsld_id = ?
       ORDER BY id ASC
@@ -174,18 +185,16 @@ class SqliteDsldLibraryRepository implements DsldLibraryRepository {
       brandName: r['brand_name'] as String,
       servingSize: r['serving_size'] as String,
       supplementForm: r['supplement_form'] as String,
-      netContents: r['net_contents'] as String,
       suggestedUse: r['suggested_use'] as String,
       otherIngredients: r['other_ingredients'] as String,
       facts: [
         for (final f in factRows)
           DsldFact(
             ingredient: f['ingredient'] as String,
-            category: f['category'] as String,
+            category: _categories[f['category_id'] as int] ?? '',
             amount: f['amount'] as String,
             unit: f['unit'] as String,
-            dvPercent: f['dv_percent'] as String,
-            dvGroup: f['dv_group'] as String,
+            dvGroup: _dvGroups[f['dv_group_id'] as int] ?? '',
             form: f['form'] as String,
           ),
       ],

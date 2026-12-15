@@ -45,7 +45,6 @@ DsldLibraryRepository _fakeDsld() => FakeDsldLibraryRepository(
       brandName: 'Sports Research',
       servingSize: '1 Liquid Veggie Softgel',
       supplementForm: 'Softgel',
-      netContents: '60 Softgels',
       suggestedUse: 'Take 1 veggie softgel daily with food.',
       otherIngredients: 'Coconut oil, tapioca starch, vegetable glycerin.',
       facts: [
@@ -54,7 +53,6 @@ DsldLibraryRepository _fakeDsld() => FakeDsldLibraryRepository(
           category: 'vitamin',
           amount: '125',
           unit: 'mcg',
-          dvPercent: '625',
           dvGroup: 'Adults',
         ),
       ],
@@ -66,19 +64,9 @@ DsldLibraryRepository _fakeDsld() => FakeDsldLibraryRepository(
       brandName: 'Sports Research',
       servingSize: '1 Softgel(s)',
       supplementForm: 'Softgel',
-      netContents: '60 Softgels',
       suggestedUse: 'Take 1 softgel daily.',
       otherIngredients: 'Rice bran oil, gelatin.',
-      facts: [
-        DsldFact(
-          ingredient: 'Vitamin C',
-          category: 'vitamin',
-          amount: '60',
-          unit: 'mg',
-          dvPercent: '67',
-          dvGroup: 'Adults',
-        ),
-      ],
+      facts: [DsldFact(ingredient: 'Vitamin C', category: 'vitamin', amount: '60', unit: 'mg', dvGroup: 'Adults')],
     ),
     DsldProductDetail(
       dsldId: 326285,
@@ -87,19 +75,9 @@ DsldLibraryRepository _fakeDsld() => FakeDsldLibraryRepository(
       brandName: 'Sports Research',
       servingSize: '1 Softgel(s)',
       supplementForm: 'Softgel',
-      netContents: '60 Softgels',
       suggestedUse: 'Take 1 softgel daily.',
       otherIngredients: 'Rice bran oil.',
-      facts: [
-        DsldFact(
-          ingredient: 'Vitamin C',
-          category: 'vitamin',
-          amount: '60',
-          unit: 'mg',
-          dvPercent: '67',
-          dvGroup: 'Adults',
-        ),
-      ],
+      facts: [DsldFact(ingredient: 'Vitamin C', category: 'vitamin', amount: '60', unit: 'mg', dvGroup: 'Adults')],
     ),
   ],
 );

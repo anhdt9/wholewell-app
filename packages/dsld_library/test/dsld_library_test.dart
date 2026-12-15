@@ -26,33 +26,37 @@ Future<String> _createSampleDb(String dir) async {
       brand_name TEXT NOT NULL,
       serving_size TEXT NOT NULL,
       supplement_form TEXT NOT NULL,
-      net_contents TEXT NOT NULL,
       suggested_use TEXT NOT NULL,
       other_ingredients TEXT NOT NULL DEFAULT ''
     );
   ''');
   db.execute('''
     INSERT INTO products VALUES
-      (268234, '023249012344', 'Vitamin D3 + K2', 'Sports Research', '1 Liquid Veggie Softgel', 'Softgel', '60 Softgels', 'Take 1 softgel daily', 'Coconut oil, tapioca starch'),
-      (100001, '0074312706400', 'B-2 100 mg', 'Nature''s Bounty', '1 Tablet', 'Tablet', '100 Tablets', 'Take 1 tablet daily', 'Vegetable cellulose');
+      (268234, '023249012344', 'Vitamin D3 + K2', 'Sports Research', '1 Liquid Veggie Softgel', 'Softgel', 'Take 1 softgel daily', 'Coconut oil, tapioca starch'),
+      (100001, '0074312706400', 'B-2 100 mg', 'Nature''s Bounty', '1 Tablet', 'Tablet', 'Take 1 tablet daily', 'Vegetable cellulose');
   ''');
+  // Lược đồ gọn (đặc tả dsld-slim): loại và nhóm giá trị hằng ngày lưu mã số.
+  db.execute('CREATE TABLE categories (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);');
+  db.execute('CREATE TABLE dv_groups (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);');
+  db.execute("INSERT INTO categories VALUES (1, 'vitamin'), (2, 'mineral');");
+  db.execute("INSERT INTO dv_groups VALUES (1, 'Adults'), (2, '');");
   db.execute('''
     CREATE TABLE facts (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      id INTEGER PRIMARY KEY,
       dsld_id INTEGER NOT NULL,
       ingredient TEXT NOT NULL,
-      category TEXT NOT NULL,
+      category_id INTEGER NOT NULL REFERENCES categories(id),
       amount TEXT NOT NULL,
       unit TEXT NOT NULL,
-      dv_percent TEXT NOT NULL,
-      dv_group TEXT NOT NULL,
+      dv_group_id INTEGER NOT NULL REFERENCES dv_groups(id),
       form TEXT NOT NULL DEFAULT ''
     );
   ''');
   db.execute('''
-    INSERT INTO facts (dsld_id, ingredient, category, amount, unit, dv_percent, dv_group, form) VALUES
-      (268234, 'Vitamin D', 'vitamin', '125', 'mcg', '625', 'Adults', 'Cholecalciferol'),
-      (100001, 'Riboflavin', 'vitamin', '100', 'mg', '7692', 'Adults', '');
+    INSERT INTO facts (dsld_id, ingredient, category_id, amount, unit, dv_group_id, form) VALUES
+      (268234, 'Vitamin D', 1, '125', 'mcg', 1, 'Cholecalciferol'),
+      (268234, 'Zinc', 2, '10', 'mg', 2, ''),
+      (100001, 'Riboflavin', 1, '100', 'mg', 1, '');
   ''');
   db.execute('CREATE INDEX idx_products_barcode ON products(barcode);');
   db.execute('CREATE INDEX idx_facts_dsld_id ON facts(dsld_id);');
@@ -88,8 +92,11 @@ void main() {
     expect(by12, hasLength(1));
     expect(by12.first.productName, 'Vitamin D3 + K2');
     expect(by12.first.otherIngredients, 'Coconut oil, tapioca starch');
-    expect(by12.first.facts.single.ingredient, 'Vitamin D');
-    expect(by12.first.facts.single.form, 'Cholecalciferol');
+    // Loại và nhóm giá trị hằng ngày đọc ra đúng chữ từ bảng mã, theo thứ tự dòng trên nhãn.
+    expect(
+      [for (final f in by12.first.facts) (f.ingredient, f.category, f.dvGroup, f.form)],
+      [('Vitamin D', 'vitamin', 'Adults', 'Cholecalciferol'), ('Zinc', 'mineral', '', '')],
+    );
 
     final by13 = await repo.findByBarcode('0023249012344');
     expect(by13, hasLength(1));
@@ -121,18 +128,10 @@ void main() {
           brandName: 'Sports Research',
           servingSize: '1 Softgel',
           supplementForm: 'Softgel',
-          netContents: '60 Softgels',
           suggestedUse: '1 daily',
           otherIngredients: 'Coconut oil',
           facts: [
-            DsldFact(
-              ingredient: 'Vitamin D',
-              category: 'vitamin',
-              amount: '125',
-              unit: 'mcg',
-              dvPercent: '625',
-              dvGroup: 'Adults',
-            ),
+            DsldFact(ingredient: 'Vitamin D', category: 'vitamin', amount: '125', unit: 'mcg', dvGroup: 'Adults'),
           ],
         ),
       ],
@@ -231,7 +230,6 @@ void main() {
             brandName: 'Sports Research',
             servingSize: '1 Scoop',
             supplementForm: 'Powder',
-            netContents: '450 g',
             suggestedUse: '',
             otherIngredients: '',
             facts: [],

@@ -2,7 +2,11 @@
 """Đóng gói cơ sở dữ liệu NIH DSLD (chỉ On Market + có mã vạch hợp lệ) thành SQLite chỉ đọc nén gzip.
 
 Chạy: python tools/build_dsld.py
-  (hoặc python tools/build_dsld.py --forms-only: không cần CSV, lấy thư viện đang đóng gói rồi điền lại cột dạng)
+  (hoặc python tools/build_dsld.py --forms-only: không cần CSV, lấy thư viện đang đóng gói, chuyển sang lược đồ gọn nếu
+  còn lược đồ cũ, rồi điền lại cột dạng)
+
+Lược đồ gọn (đặc tả docs/specs/dsld-slim.md): `facts.category`, `facts.dv_group` lưu mã số trỏ tới bảng `categories`,
+`dv_groups`; không có `products.net_contents`, `facts.dv_percent` (app không đọc).
 Đầu vào:
   - tools/.cache/dsld/csv/DSLD-full-database-CSV/*.csv
   - tools/.cache/dsld/json/DSLD-full-database-JSON.zip (bản JSON đầy đủ cùng đợt phát hành): dạng trên nhãn của từng
@@ -29,9 +33,9 @@ TMP_DB = CACHE_DSLD / "dsld_library.db"
 OUT_GZ = ROOT / "app/assets/dsld_library.db.gz"
 OUT_MANIFEST = ROOT / "app/assets/dsld_library_manifest.json"
 
-LIBRARY_VERSION = "2026.01.16-2"
+LIBRARY_VERSION = "2026.01.16-3"
 DSLD_RELEASE = "NIH DSLD Bulk CSV 2026-01-16 (On Market + Valid Barcode); forms from Bulk JSON 2026-01-16"
-BUILT_AT = "2026-12-13"
+BUILT_AT = "2026-12-15"
 
 
 def sha256_file(path: pathlib.Path) -> str:
@@ -152,6 +156,82 @@ def _finish(fact_count: int, product_count: int) -> None:
     print(f"Products: {product_count:,}, Facts: {fact_count:,}")
 
 
+def _create_schema(cur: sqlite3.Cursor) -> None:
+    cur.execute("""
+        CREATE TABLE meta (
+            library_version TEXT NOT NULL,
+            dsld_release TEXT NOT NULL,
+            built_at TEXT NOT NULL,
+            product_count INTEGER NOT NULL,
+            fact_count INTEGER NOT NULL
+        );
+    """)
+    cur.execute("""
+        CREATE TABLE products (
+            dsld_id INTEGER PRIMARY KEY,
+            barcode TEXT NOT NULL,
+            product_name TEXT NOT NULL,
+            brand_name TEXT NOT NULL,
+            serving_size TEXT NOT NULL,
+            supplement_form TEXT NOT NULL,
+            suggested_use TEXT NOT NULL,
+            other_ingredients TEXT NOT NULL DEFAULT ''
+        );
+    """)
+    _create_fact_tables(cur)
+
+
+def _create_fact_tables(cur: sqlite3.Cursor, facts: str = "facts") -> None:
+    """Bảng dòng thành phần và hai bảng mã: chữ của loại và nhóm %DV lặp ở mỗi dòng nên lưu một lần."""
+    cur.execute("CREATE TABLE categories (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);")
+    cur.execute("CREATE TABLE dv_groups (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);")
+    cur.execute(f"""
+        CREATE TABLE {facts} (
+            id INTEGER PRIMARY KEY,
+            dsld_id INTEGER NOT NULL,
+            ingredient TEXT NOT NULL,
+            category_id INTEGER NOT NULL REFERENCES categories(id),
+            amount TEXT NOT NULL,
+            unit TEXT NOT NULL,
+            dv_group_id INTEGER NOT NULL REFERENCES dv_groups(id),
+            form TEXT NOT NULL DEFAULT ''
+        );
+    """)
+
+
+def _create_indexes(cur: sqlite3.Cursor) -> None:
+    cur.execute("CREATE INDEX IF NOT EXISTS idx_products_barcode ON products(barcode);")
+    cur.execute("CREATE INDEX IF NOT EXISTS idx_facts_dsld_id ON facts(dsld_id);")
+
+
+def slim_legacy(conn: sqlite3.Connection) -> bool:
+    """Chuyển thư viện lược đồ cũ (chữ loại, nhóm %DV ở mỗi dòng; có `net_contents`, `dv_percent`) sang lược đồ gọn,
+    giữ nguyên mã dòng, thứ tự và mọi chữ app đọc. Mã của loại, nhóm theo thứ tự xuất hiện đầu tiên, như khi dựng từ
+    CSV. Đã là lược đồ gọn thì không làm gì; trả về có chuyển hay không."""
+    cur = conn.cursor()
+    fact_cols = [r[1] for r in cur.execute("PRAGMA table_info(facts)")]
+    if "dv_group" not in fact_cols:
+        return False
+    _create_fact_tables(cur, facts="facts_slim")
+    cur.execute("INSERT INTO categories(name) SELECT category FROM facts GROUP BY category ORDER BY MIN(id)")
+    cur.execute("INSERT INTO dv_groups(name) SELECT dv_group FROM facts GROUP BY dv_group ORDER BY MIN(id)")
+    cur.execute("""
+        INSERT INTO facts_slim (id, dsld_id, ingredient, category_id, amount, unit, dv_group_id, form)
+        SELECT f.id, f.dsld_id, f.ingredient, c.id, f.amount, f.unit, g.id, f.form
+        FROM facts f JOIN categories c ON c.name = f.category JOIN dv_groups g ON g.name = f.dv_group
+        ORDER BY f.id
+    """)
+    cur.execute("DROP TABLE facts")
+    cur.execute("ALTER TABLE facts_slim RENAME TO facts")
+    if cur.execute("SELECT 1 FROM sqlite_master WHERE name = 'sqlite_sequence'").fetchone():
+        cur.execute("DELETE FROM sqlite_sequence WHERE name = 'facts'")
+    if "net_contents" in [r[1] for r in cur.execute("PRAGMA table_info(products)")]:
+        cur.execute("ALTER TABLE products DROP COLUMN net_contents")
+    _create_indexes(cur)
+    conn.commit()
+    return True
+
+
 def forms_only() -> None:
     """Không có CSV: giải nén thư viện đang đóng gói (kiểm mã băm theo manifest), điền lại cột dạng, đóng gói lại."""
     manifest = json.loads(OUT_MANIFEST.read_text(encoding="utf-8"))
@@ -162,6 +242,8 @@ def forms_only() -> None:
     if sha256_file(TMP_DB) != manifest["dbSha256"]:
         raise SystemExit("Thư viện đang đóng gói không khớp mã băm trong manifest.")
     conn = sqlite3.connect(TMP_DB)
+    if slim_legacy(conn):
+        print("Chuyển sang lược đồ gọn (docs/specs/dsld-slim.md)")
     matched, with_form = add_forms(conn)
     product_count, fact_count = conn.execute(
         "SELECT (SELECT COUNT(*) FROM products), (SELECT COUNT(*) FROM facts)"
@@ -185,7 +267,7 @@ def build() -> None:
         raise SystemExit(f"Thiếu tệp CSV trong {CSV_DIR}")
 
     valid_ids: set[str] = set()
-    products_rows: list[tuple[int, str, str, str, str, str, str, str, str]] = []
+    products_rows: list[tuple[int, str, str, str, str, str, str, str]] = []
 
     for p in overview_files:
         with p.open("r", encoding="utf-8-sig", newline="") as f:
@@ -204,7 +286,6 @@ def build() -> None:
                     row["Brand Name"].strip(),
                     row["Serving Size"].strip(),
                     row["Supplement Form [LanguaL]"].strip(),
-                    row["Net Contents"].strip(),
                     row["Suggested Use"].strip(),
                     "",
                 ))
@@ -220,25 +301,29 @@ def build() -> None:
                         other_map[int(dsld_id_str)] = txt
 
     products_rows = [
-        r[:8] + (other_map.get(r[0], ""),)
+        r[:7] + (other_map.get(r[0], ""),)
         for r in products_rows
     ]
 
-    facts_rows: list[tuple[int, str, str, str, str, str, str]] = []
+    # Mã của loại, nhóm %DV theo thứ tự xuất hiện đầu tiên.
+    categories: dict[str, int] = {}
+    dv_groups: dict[str, int] = {}
+    facts_rows: list[tuple[int, str, int, str, str, int]] = []
     for p in facts_files:
         with p.open("r", encoding="utf-8-sig", newline="") as f:
             for row in csv.DictReader(f):
                 dsld_id_str = row["DSLD ID"].strip()
                 if dsld_id_str not in valid_ids:
                     continue
+                category = row["DSLD Ingredient Categories"].strip()
+                dv_group = row["Daily Value Target Group"].strip()
                 facts_rows.append((
                     int(dsld_id_str),
                     row["Ingredient"].strip(),
-                    row["DSLD Ingredient Categories"].strip(),
+                    categories.setdefault(category, len(categories) + 1),
                     row["Amount Per Serving"].strip(),
                     row["Amount Per Serving Unit"].strip(),
-                    row["% Daily Value per Serving"].strip(),
-                    row["Daily Value Target Group"].strip(),
+                    dv_groups.setdefault(dv_group, len(dv_groups) + 1),
                 ))
 
     if TMP_DB.exists():
@@ -250,58 +335,19 @@ def build() -> None:
     cur.execute("PRAGMA journal_mode=OFF;")
     cur.execute("PRAGMA synchronous=OFF;")
 
-    cur.execute("""
-        CREATE TABLE meta (
-            library_version TEXT NOT NULL,
-            dsld_release TEXT NOT NULL,
-            built_at TEXT NOT NULL,
-            product_count INTEGER NOT NULL,
-            fact_count INTEGER NOT NULL
-        );
-    """)
+    _create_schema(cur)
     cur.execute(
         "INSERT INTO meta VALUES (?,?,?,?,?)",
         (LIBRARY_VERSION, DSLD_RELEASE, BUILT_AT, len(products_rows), len(facts_rows)),
     )
-
-    cur.execute("""
-        CREATE TABLE products (
-            dsld_id INTEGER PRIMARY KEY,
-            barcode TEXT NOT NULL,
-            product_name TEXT NOT NULL,
-            brand_name TEXT NOT NULL,
-            serving_size TEXT NOT NULL,
-            supplement_form TEXT NOT NULL,
-            net_contents TEXT NOT NULL,
-            suggested_use TEXT NOT NULL,
-            other_ingredients TEXT NOT NULL DEFAULT ''
-        );
-    """)
+    cur.executemany("INSERT INTO products VALUES (?,?,?,?,?,?,?,?)", products_rows)
+    cur.executemany("INSERT INTO categories (id, name) VALUES (?, ?)", [(i, n) for n, i in categories.items()])
+    cur.executemany("INSERT INTO dv_groups (id, name) VALUES (?, ?)", [(i, n) for n, i in dv_groups.items()])
     cur.executemany(
-        "INSERT INTO products VALUES (?,?,?,?,?,?,?,?,?)",
-        products_rows,
-    )
-
-    cur.execute("""
-        CREATE TABLE facts (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            dsld_id INTEGER NOT NULL,
-            ingredient TEXT NOT NULL,
-            category TEXT NOT NULL,
-            amount TEXT NOT NULL,
-            unit TEXT NOT NULL,
-            dv_percent TEXT NOT NULL,
-            dv_group TEXT NOT NULL,
-            form TEXT NOT NULL DEFAULT ''
-        );
-    """)
-    cur.executemany(
-        "INSERT INTO facts (dsld_id, ingredient, category, amount, unit, dv_percent, dv_group) VALUES (?,?,?,?,?,?,?)",
+        "INSERT INTO facts (dsld_id, ingredient, category_id, amount, unit, dv_group_id) VALUES (?,?,?,?,?,?)",
         facts_rows,
     )
-
-    cur.execute("CREATE INDEX idx_products_barcode ON products(barcode);")
-    cur.execute("CREATE INDEX idx_facts_dsld_id ON facts(dsld_id);")
+    _create_indexes(cur)
     cur.execute(
         "CREATE VIRTUAL TABLE products_fts USING fts5("
         "product_name, brand_name, content='products', content_rowid='dsld_id');"

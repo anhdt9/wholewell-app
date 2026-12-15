@@ -15,7 +15,7 @@ import '../../helpers/pump_app.dart';
 const _adult = 'Adults and children 4 or more years of age';
 
 DsldFact _fact(String ing, String amount, String unit, {String cat = 'mineral'}) =>
-    DsldFact(ingredient: ing, category: cat, amount: amount, unit: unit, dvPercent: '', dvGroup: _adult);
+    DsldFact(ingredient: ing, category: cat, amount: amount, unit: unit, dvGroup: _adult);
 
 /// Cùng cấu trúc sản phẩm DSLD 2955: một nhóm đối tượng, 2 viên một khẩu phần, hai dòng canxi và hai dòng vitamin D.
 DsldProductDetail _like2955() => DsldProductDetail(
@@ -25,7 +25,6 @@ DsldProductDetail _like2955() => DsldProductDetail(
   brandName: '',
   servingSize: '2 Capsule(s)',
   supplementForm: 'Capsule',
-  netContents: '',
   suggestedUse: '',
   otherIngredients: '',
   facts: [

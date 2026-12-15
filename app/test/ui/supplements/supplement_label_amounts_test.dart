@@ -43,7 +43,7 @@ double _sum(List<IntakeLine> lines, String nutrientId, {bool ul = false}) =>
     lines.fold(0.0, (s, l) => s + ((ul ? l.ulAmounts : l.amounts)?[nutrientId] ?? 0));
 
 DsldFact _fact(String ing, String amount, String unit, String group, {String cat = 'vitamin'}) =>
-    DsldFact(ingredient: ing, category: cat, amount: amount, unit: unit, dvPercent: '', dvGroup: group);
+    DsldFact(ingredient: ing, category: cat, amount: amount, unit: unit, dvGroup: group);
 
 DsldProductDetail _dsld({String serving = '1 Tablet(s)', String form = 'Tablet', List<DsldFact> facts = const []}) =>
     DsldProductDetail(
@@ -53,7 +53,6 @@ DsldProductDetail _dsld({String serving = '1 Tablet(s)', String form = 'Tablet',
       brandName: '',
       servingSize: serving,
       supplementForm: form,
-      netContents: '',
       suggestedUse: '',
       otherIngredients: '',
       facts: facts,

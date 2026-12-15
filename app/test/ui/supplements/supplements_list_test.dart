@@ -47,7 +47,6 @@ const _detailC = DsldProductDetail(
   brandName: 'Hãng A',
   servingSize: '1 Tablet(s)',
   supplementForm: 'Tablet',
-  netContents: '',
   suggestedUse: '',
   otherIngredients: '',
   facts: [],

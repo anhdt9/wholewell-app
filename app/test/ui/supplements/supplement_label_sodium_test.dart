@@ -26,14 +26,13 @@ DsldProductDetail _dsld(List<DsldFact> facts) => DsldProductDetail(
   brandName: 'Brand',
   servingSize: '1 Tablet',
   supplementForm: 'Tablet',
-  netContents: '60',
   suggestedUse: '',
   otherIngredients: '',
   facts: facts,
 );
 
 DsldFact _fact(String ingredient, String amount, String unit, {String category = 'mineral'}) =>
-    DsldFact(ingredient: ingredient, category: category, amount: amount, unit: unit, dvPercent: '', dvGroup: '');
+    DsldFact(ingredient: ingredient, category: category, amount: amount, unit: unit, dvGroup: '');
 
 ProductIngredient _ingredient(EditableIngredient e) => ProductIngredient(
   id: 1,
