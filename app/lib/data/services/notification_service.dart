@@ -8,7 +8,15 @@ import 'package:journal_db/models.dart' show allWeekdays;
 
 import '../../platform/messages.g.dart';
 
-enum NotificationActionKind { markTaken, openTodayDoses, openUlAlerts, openSupplements, openWaterSchedule, openStock }
+enum NotificationActionKind {
+  markTaken,
+  openTodayDoses,
+  openUlAlerts,
+  openSupplements,
+  openWaterSchedule,
+  openStock,
+  openWorkoutPlans,
+}
 
 class NotificationAction {
   final NotificationActionKind kind;
@@ -94,6 +102,17 @@ typedef ExpiryEntry = ({int boxId, String day, String? text});
 /// tiên giờ có hiệu lực (`YYYY-MM-DD`).
 typedef WaterReminderSlot = ({int slotId, int timeOfDayMinutes, String amountText, String startsOn});
 
+/// Một lịch tập cần nhắc (đặc tả planner, đợt 4): mã lịch, phút trong ngày, hiệu lực `[validFrom, validTo)`, mặt nạ thứ
+/// và dòng dưới của thông báo ("2 hoạt động · 60 phút").
+typedef WorkoutReminderPlan = ({
+  int planId,
+  int timeOfDayMinutes,
+  String validFrom,
+  String? validTo,
+  int weekdays,
+  String text,
+});
+
 /// Một khung giờ nhắc và các lịch chưa kết thúc ở giờ đó; phần native chọn lịch theo ngày chuông kêu.
 class ScheduledReminderSlot {
   final int timeOfDayMinutes;
@@ -133,6 +152,15 @@ abstract interface class NotificationService {
     required List<WaterReminderSlot> slots,
     required String day,
     required List<int> handledSlotIds,
+  });
+
+  /// Nhắc tập (đặc tả planner, đợt 4): thay toàn bộ các lịch có nhắc và các lịch đã đánh dấu (đã tập hay bỏ qua) trong
+  /// [day]. Kênh riêng, chạm mở Lịch tập. [enabled] false: hủy chuông và thông báo.
+  Future<void> syncWorkouts({
+    required bool enabled,
+    required List<WorkoutReminderPlan> plans,
+    required String day,
+    required List<int> handledPlanIds,
   });
 
   Future<void> cancelWindow(int timeOfDayMinutes);
@@ -193,6 +221,7 @@ class PigeonNotificationService implements NotificationService {
       PbNotificationActionKind.openSupplements => NotificationActionKind.openSupplements,
       PbNotificationActionKind.openWaterSchedule => NotificationActionKind.openWaterSchedule,
       PbNotificationActionKind.openStock => NotificationActionKind.openStock,
+      PbNotificationActionKind.openWorkoutPlans => NotificationActionKind.openWorkoutPlans,
     },
     timeOfDayMinutes: a.timeOfDayMinutes,
     scheduleIds: a.scheduleIds,
@@ -266,6 +295,29 @@ class PigeonNotificationService implements NotificationService {
     ],
     day,
     handledSlotIds,
+  );
+
+  @override
+  Future<void> syncWorkouts({
+    required bool enabled,
+    required List<WorkoutReminderPlan> plans,
+    required String day,
+    required List<int> handledPlanIds,
+  }) => _api.syncWorkouts(
+    enabled,
+    [
+      for (final p in plans)
+        PbWorkoutPlan(
+          planId: p.planId,
+          timeOfDayMinutes: p.timeOfDayMinutes,
+          validFrom: p.validFrom,
+          validTo: p.validTo,
+          weekdays: p.weekdays,
+          text: p.text,
+        ),
+    ],
+    day,
+    handledPlanIds,
   );
 
   @override
@@ -359,6 +411,10 @@ class FakeNotificationService implements NotificationService {
   /// Lần [syncWater] gần nhất (null: chưa gọi) và số lần đã gọi.
   ({bool enabled, List<WaterReminderSlot> slots, String day, List<int> handledSlotIds})? water;
   int waterSyncs = 0;
+
+  /// Lần [syncWorkouts] gần nhất (null: chưa gọi) và số lần đã gọi.
+  ({bool enabled, List<WorkoutReminderPlan> plans, String day, List<int> handledPlanIds})? workouts;
+  int workoutSyncs = 0;
 
   /// Lần gọi [markHandled] gần nhất (null: chưa gọi).
   ({String day, List<int> scheduleIds})? handled;
@@ -458,6 +514,22 @@ class FakeNotificationService implements NotificationService {
       slots: List.unmodifiable(slots),
       day: day,
       handledSlotIds: List.unmodifiable(handledSlotIds),
+    );
+  }
+
+  @override
+  Future<void> syncWorkouts({
+    required bool enabled,
+    required List<WorkoutReminderPlan> plans,
+    required String day,
+    required List<int> handledPlanIds,
+  }) async {
+    workoutSyncs++;
+    workouts = (
+      enabled: enabled,
+      plans: List.unmodifiable(plans),
+      day: day,
+      handledPlanIds: List.unmodifiable(handledPlanIds),
     );
   }
 

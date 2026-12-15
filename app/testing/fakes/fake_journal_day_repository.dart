@@ -5,7 +5,7 @@ import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:health_engine/health_engine.dart' show IntakeItem, WorkoutEntry;
 import 'package:journal_db/models.dart'
-    show DoseEntry, DoseSnapshot, FoodEntry, JournalEntryKind, WaterRecord, WorkoutRecord;
+    show DoseEntry, DoseSnapshot, FoodEntry, JournalEntryKind, WaterRecord, WorkoutPlanSession, WorkoutRecord;
 import 'package:wholewell/data/repositories/journal_day_repository.dart';
 import 'package:wholewell/data/repositories/table_cache.dart';
 import 'package:wholewell/domain/water_quick_add.dart';
@@ -411,7 +411,7 @@ class FakeJournalDayRepository implements JournalDayRepository {
   }
 
   @override
-  Future<Result<void>> addWorkout(DateTime startAt, WorkoutEntry workout) async =>
+  Future<Result<void>> addWorkout(DateTime startAt, WorkoutEntry workout, {WorkoutPlanSession? plan}) async =>
       _write('workout:add:${workout.activityCode}:${workout.minutes}@${_hhmm(startAt)}', null);
 
   @override

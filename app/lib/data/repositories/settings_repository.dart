@@ -65,6 +65,7 @@ Future<SettingsData> loadSettings(SettingsJournal journal, void _) async {
     UiStateKeys.todayWaterCard,
     UiStateKeys.todayEnergyCard,
     UiStateKeys.todayActivityCard,
+    UiStateKeys.todayPlanCard,
     UiStateKeys.hiddenDoseSlot,
     UiStateKeys.lowStockNotice,
     UiStateKeys.themeMode,
@@ -119,6 +120,9 @@ abstract interface class SettingsRepository {
 
   /// Hiện hay ẩn thẻ Vận động tuần này trên Hôm nay (đặc tả activity-weekly).
   Future<Result<void>> setShowActivityCard(bool show);
+
+  /// Hiện hay ẩn thẻ "Buổi tập theo lịch" trên Hôm nay (thiết kế planner, đợt 4).
+  Future<Result<void>> setShowPlanCard(bool show);
 
   /// Bật hay tắt thông báo chung "Có sản phẩm sắp hết" (đặc tả planner, đợt 2).
   Future<Result<void>> setLowStockNotice(bool on);
@@ -208,6 +212,9 @@ class CachedSettingsRepository implements SettingsRepository {
 
   @override
   Future<Result<void>> setShowEnergyCard(bool show) => _setCardShown(UiStateKeys.todayEnergyCard, show);
+
+  @override
+  Future<Result<void>> setShowPlanCard(bool show) => _setCardShown(UiStateKeys.todayPlanCard, show);
 
   /// Thẻ mặc định tắt: bật ghi `1`, tắt xóa khóa.
   @override

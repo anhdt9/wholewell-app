@@ -11,8 +11,19 @@ const testConsent = ConsentInput(contentVersion: 'test-1', ageYears: 35, caution
 
 const testPack = 'test-pack-1';
 
-/// Bỏ cột dạng trên nhãn (v12), để giả lập CSDL cũ hơn v12.
+/// Bỏ phần lịch tập (v13), để giả lập CSDL cũ hơn v13.
+const dropWorkoutPlansSchema = [
+  'DROP INDEX workout_entries_plan',
+  'ALTER TABLE workout_entries DROP COLUMN plan_day',
+  'ALTER TABLE workout_entries DROP COLUMN plan_id',
+  'DROP TABLE workout_plan_skips',
+  'DROP TABLE workout_plan_items',
+  'DROP TABLE workout_plans',
+];
+
+/// Bỏ cột dạng trên nhãn (v12) và phần của v13, để giả lập CSDL cũ hơn v12.
 const dropLabelFormColumns = [
+  ...dropWorkoutPlansSchema,
   'ALTER TABLE ingredients DROP COLUMN label_form',
   'ALTER TABLE intake_lines DROP COLUMN label_form',
 ];

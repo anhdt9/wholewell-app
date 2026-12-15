@@ -1,11 +1,11 @@
-/// Khối "Lặp lại" dùng chung của màn Đặt lịch và màn Thêm giờ, Sửa giờ: Mỗi ngày hoặc Theo thứ, kèm 7 ô thứ.
+/// Khối "Lặp lại" dùng chung của màn Đặt lịch, màn Thêm giờ, Sửa giờ và màn Thêm, Sửa lịch tập: Mỗi ngày hoặc Theo thứ, kèm 7 ô thứ.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../l10n/app_localizations.dart';
-import '../../common/common_widgets.dart';
-import '../../labels.dart';
+import '../../l10n/app_localizations.dart';
+import '../common/common_widgets.dart';
+import '../labels.dart';
 
 class RepeatSection extends StatelessWidget {
   const RepeatSection({

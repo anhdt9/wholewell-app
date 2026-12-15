@@ -13,7 +13,15 @@ import 'package:pigeon/pigeon.dart';
   ),
 )
 /// Thao tác từ thông báo nhắc giờ.
-enum PbNotificationActionKind { markTaken, openTodayDoses, openUlAlerts, openSupplements, openWaterSchedule, openStock }
+enum PbNotificationActionKind {
+  markTaken,
+  openTodayDoses,
+  openUlAlerts,
+  openSupplements,
+  openWaterSchedule,
+  openStock,
+  openWorkoutPlans,
+}
 
 class PbNotificationAction {
   PbNotificationAction({required this.kind, this.timeOfDayMinutes, required this.scheduleIds, this.day});
@@ -81,6 +89,25 @@ class PbWaterSlot {
   String startsOn;
 }
 
+/// Một lịch tập cần nhắc (đặc tả planner, đợt 4): mã lịch, phút trong ngày, hiệu lực `[validFrom, validTo)`, mặt nạ
+/// thứ (bit 0 là thứ hai) và dòng dưới của thông báo ("2 hoạt động · 60 phút"; không tên lịch, không tên hoạt động).
+class PbWorkoutPlan {
+  PbWorkoutPlan({
+    required this.planId,
+    required this.timeOfDayMinutes,
+    required this.validFrom,
+    this.validTo,
+    required this.weekdays,
+    required this.text,
+  });
+  int planId;
+  int timeOfDayMinutes;
+  String validFrom;
+  String? validTo;
+  int weekdays;
+  String text;
+}
+
 /// Một sản phẩm sắp hết: mã sản phẩm và ngày bắt đầu sắp hết (`YYYY-MM-DD`; đã sắp hết thì hôm nay); [text] là dòng
 /// "{tên}: còn {số} {đơn vị}" trên thông báo (chỉ khi người dùng bật hiện tên trên thông báo).
 class PbLowStockEntry {
@@ -132,6 +159,10 @@ abstract class ReminderHostApi {
   /// ngày [day]. Mỗi lúc một thông báo, kênh riêng; giờ đã đánh dấu không kêu, thông báo đang hiện của nó bị hủy.
   /// [enabled] false: hủy chuông, thông báo, lần nhắc lại.
   void syncWater(bool enabled, List<PbWaterSlot> slots, String day, List<int> handledSlotIds);
+
+  /// Nhắc tập (đặc tả planner, đợt 4): thay toàn bộ các lịch có nhắc, kèm các lịch đã đánh dấu (đã tập hay bỏ qua) trong
+  /// ngày [day]. Kênh riêng, mỗi lúc một thông báo; chạm mở Lịch tập. [enabled] false: hủy chuông và thông báo.
+  void syncWorkouts(bool enabled, List<PbWorkoutPlan> plans, String day, List<int> handledPlanIds);
 
   /// Hủy thông báo đang hiện của khung giờ (đã xử lý).
   void cancelWindow(int timeOfDayMinutes);

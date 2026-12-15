@@ -21,6 +21,7 @@ abstract interface class JournalRepository
         SupplementJournal,
         ScheduleJournal,
         WorkoutJournal,
+        WorkoutPlanJournal,
         ExportJournal;
 
 /// Phần chung: báo thay đổi, giao dịch, đóng CSDL.
@@ -346,7 +347,10 @@ abstract interface class ScheduleJournal {
 
 /// Buổi tập và hoạt động tự thêm.
 abstract interface class WorkoutJournal {
-  Future<int> addWorkout(DateTime startAt, WorkoutEntry w);
+  /// [plan]: buổi theo lịch mà buổi tập này thay cho ("Thay cho buổi theo lịch"; đặc tả planner, đợt 4).
+  Future<int> addWorkout(DateTime startAt, WorkoutEntry w, {WorkoutPlanSession? plan});
+
+  /// Sửa buổi tập. Buổi ghi từ lịch mà dời sang ngày khác ngày của buổi theo lịch thì không còn thuộc buổi đó.
   Future<void> updateWorkout(int id, DateTime startAt, WorkoutEntry w);
   Future<void> deleteWorkout(int id);
   Future<List<WorkoutRecord>> workoutsOn(String day);
@@ -367,6 +371,47 @@ abstract interface class WorkoutJournal {
 
   /// Xóa (ẩn, [archived] true) hay Hoàn tác (false) hoạt động tự thêm [id]. Không còn thì `StateError`.
   Future<void> setCustomActivityArchived(int id, bool archived);
+}
+
+/// Lịch tập (đặc tả planner, đợt 4): lịch, buổi bỏ qua, ghi buổi theo lịch. Buổi đã tập đọc qua
+/// [WorkoutJournal.workoutsBetween] (`WorkoutRecord.plan`).
+abstract interface class WorkoutPlanJournal {
+  /// Mọi lịch tập chưa kết thúc tính tới [day] (`validTo == null || validTo > day`), gồm cả lịch bắt đầu sau [day];
+  /// xếp theo giờ rồi mã.
+  Future<List<WorkoutPlan>> workoutPlansFrom(String day);
+
+  /// Dấu bỏ qua từ [fromDay] tới [toDay] (tính cả hai đầu), theo ngày rồi mã lịch.
+  Future<List<WorkoutPlanSkip>> workoutPlanSkipsBetween(String fromDay, String toDay);
+
+  /// Thêm lịch tập; trả mã. Dữ liệu sai thì `ArgumentError` ([checkWorkoutPlanInput]).
+  Future<int> addWorkoutPlan(WorkoutPlanInput input);
+
+  /// Sửa lịch [id] từ [today]; buổi hôm nay đã đánh dấu (đã tập hay bỏ qua) thì từ ngày mai. Lịch chưa chạy trước ngày
+  /// áp dụng thì sửa tại chỗ; còn lại đóng dòng cũ ở ngày áp dụng và mở dòng mới (buổi đã ghi, buổi các ngày trước giữ
+  /// theo lịch cũ). `StateError` khi không còn lịch hay lịch đã hết trước ngày áp dụng.
+  Future<WorkoutPlanChange> updateWorkoutPlan(int id, WorkoutPlanInput input, {required String today});
+
+  /// Xóa lịch [id]: kết thúc từ [today] (buổi hôm nay đã đánh dấu thì từ ngày mai); buổi đã ghi giữ nguyên. Trả dữ liệu
+  /// cho [undoEndWorkoutPlan]. `StateError` khi không còn lịch.
+  Future<WorkoutPlanDeletion> endWorkoutPlan(int id, {required String today});
+
+  /// Hoàn tác [endWorkoutPlan]: trả ngày kết thúc cũ.
+  Future<void> undoEndWorkoutPlan(WorkoutPlanDeletion deletion);
+
+  /// Ghi buổi theo lịch [session]: mỗi hoạt động trong [items] thành một buổi tập bắt đầu lúc [startAt], thuộc buổi
+  /// đó; bỏ dấu bỏ qua. Trả mã các buổi tập; null khi buổi đó đã có buổi tập (không ghi đôi). `StateError` khi không còn
+  /// lịch; `ArgumentError` khi [items] trống hay số phút sai.
+  Future<List<int>?> logWorkoutPlanSession(
+    WorkoutPlanSession session, {
+    required List<WorkoutPlanItem> items,
+    required DateTime startAt,
+  });
+
+  /// Bỏ qua buổi theo lịch; buổi đã tập thì giữ nguyên. `StateError` khi không còn lịch.
+  Future<void> skipWorkoutPlanSession(WorkoutPlanSession session);
+
+  /// Hủy bỏ qua ("Đánh dấu lại").
+  Future<void> clearWorkoutPlanSkip(WorkoutPlanSession session);
 }
 
 /// Xuất dữ liệu người dùng (Quyền riêng tư → Xuất dữ liệu).

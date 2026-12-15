@@ -152,6 +152,12 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                       trailing: const Chevron(),
                       onTap: () => context.pushOnce<void>(AppRoutes.waterSchedule),
                     ),
+                  // Lịch tập (thiết kế planner, đợt 4): bật tắt nhắc từng lịch ở màn Lịch tập.
+                  ListRow(
+                    title: l10n.planListTitle,
+                    trailing: const Chevron(),
+                    onTap: () => context.pushOnce<void>(AppRoutes.workoutPlans),
+                  ),
                 ],
               ),
             ),

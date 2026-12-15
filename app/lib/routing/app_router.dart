@@ -18,12 +18,13 @@ import '../data/repositories/journal_day_repository.dart';
 import '../data/repositories/onboarding_repository.dart';
 import '../data/repositories/schedule_repository.dart';
 import '../data/repositories/water_schedule_repository.dart';
+import '../data/repositories/workout_plan_repository.dart';
 import '../data/repositories/session_repository.dart';
 import '../data/repositories/settings_repository.dart';
 import '../data/repositories/supplement_dose_repository.dart';
 import '../data/repositories/supplement_repository.dart';
 
-import 'package:journal_db/models.dart' show DoseEntry, WaterRecord, WaterSlot, WorkoutRecord;
+import 'package:journal_db/models.dart' show DoseEntry, WaterRecord, WaterSlot, WorkoutPlan, WorkoutRecord;
 
 import '../data/repositories/viewed_day_repository.dart';
 import '../config/app_coordinator.dart';
@@ -82,6 +83,10 @@ import '../ui/water/view_models/water_slot_view_model.dart';
 import '../ui/water/widgets/water_create_screen.dart';
 import '../ui/water/widgets/water_schedule_screen.dart';
 import '../ui/water/widgets/water_slot_screen.dart';
+import '../ui/workout_plan/view_models/workout_plan_form_view_model.dart';
+import '../ui/workout_plan/view_models/workout_plans_view_model.dart';
+import '../ui/workout_plan/widgets/workout_plan_form_screen.dart';
+import '../ui/workout_plan/widgets/workout_plans_screen.dart';
 import '../ui/schedule/view_models/today_doses_view_model.dart';
 import '../ui/schedule/view_models/unmarked_doses_view_model.dart';
 import '../ui/supplements/view_models/archived_products_view_model.dart';
@@ -159,6 +164,12 @@ abstract final class AppRoutes {
 
   /// Thêm buổi tập, hoặc Sửa buổi tập khi `extra` là `WorkoutRecord` (route con của [home]).
   static const logWorkout = '/log-workout';
+
+  /// Lịch tập (đặc tả planner, đợt 4): danh sách; thêm; sửa (`extra` là `WorkoutPlan`); chọn hoạt động (trả mã).
+  static const workoutPlans = '/workout-plans';
+  static const workoutPlanAdd = '$workoutPlans/add';
+  static const workoutPlanEdit = '$workoutPlans/edit';
+  static const workoutPlanPickActivity = '$workoutPlans/pick-activity';
 
   /// Ghi bổ sung, hoặc Sửa lần uống khi `extra` là `DoseEntry` (route con của [home]).
   static const logSupplement = '/log-supplement';
@@ -264,6 +275,8 @@ bool isHomeLocation(String path) =>
     path == AppRoutes.logSupplement ||
     path == AppRoutes.logWater ||
     path == AppRoutes.logWorkout ||
+    path == AppRoutes.workoutPlans ||
+    path.startsWith('${AppRoutes.workoutPlans}/') ||
     path.startsWith('${AppRoutes.me}/') ||
     path.startsWith('/product/') ||
     path.startsWith('/nutrient/');
@@ -271,6 +284,18 @@ bool isHomeLocation(String path) =>
 /// [loc] là màn gốc [root] hoặc route con của nó.
 bool _inBranch(String loc, String root) =>
     root == AppRoutes.home ? isHomeLocation(loc) : loc == root || loc.startsWith('$root/');
+
+/// Màn Thêm lịch tập ([editing] null) hay Sửa lịch tập.
+Widget _workoutPlanForm(WorkoutPlan? editing) => ChangeNotifierProvider(
+  key: ValueKey(editing?.id),
+  create: (context) => WorkoutPlanFormViewModel(
+    plans: context.read<WorkoutPlanRepository>(),
+    settings: context.read<SettingsRepository>(),
+    pack: context.read<ReferencePack>(),
+    editing: editing,
+  ),
+  builder: (context, _) => WorkoutPlanFormScreen(viewModel: context.read<WorkoutPlanFormViewModel>()),
+);
 
 /// ViewModel của tính năng Sao lưu, tạo trong builder của route (ADR 3).
 /// Bảo vệ mã khôi phục ở màn tạo bản sao lưu (chặn chụp màn hình, chép nhạy cảm).
@@ -369,6 +394,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                   pack: context.read<ReferencePack>(),
                   foodDataCoverage: context.read<FoodDataCoverage>(),
                   waterSchedule: context.read<WaterScheduleRepository>(),
+                  workoutPlans: context.read<WorkoutPlanRepository>(),
                 ),
               ),
             ],
@@ -570,11 +596,45 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                   viewedDay: context.read<ViewedDayRepository>(),
                   settings: context.read<SettingsRepository>(),
                   pack: context.read<ReferencePack>(),
+                  plans: context.read<WorkoutPlanRepository>(),
                   editing: editing,
                 ),
                 builder: (context, _) => WorkoutLogScreen(viewModel: context.read<WorkoutLogViewModel>()),
               );
             },
+          ),
+          GoRoute(
+            path: AppRoutes.workoutPlans.substring(1),
+            builder: (_, _) => ChangeNotifierProvider(
+              create: (context) => WorkoutPlansViewModel(
+                plans: context.read<WorkoutPlanRepository>(),
+                settings: context.read<SettingsRepository>(),
+                pack: context.read<ReferencePack>(),
+              ),
+              builder: (context, _) => WorkoutPlansScreen(viewModel: context.read<WorkoutPlansViewModel>()),
+            ),
+            routes: [
+              GoRoute(path: 'add', builder: (_, _) => _workoutPlanForm(null)),
+              GoRoute(
+                path: 'edit',
+                builder: (_, state) =>
+                    _workoutPlanForm(state.extra is WorkoutPlan ? state.extra! as WorkoutPlan : null),
+              ),
+              GoRoute(
+                path: 'pick-activity',
+                builder: (_, _) => ChangeNotifierProvider(
+                  create: (context) => WorkoutLogViewModel(
+                    journalDay: context.read<JournalDayRepository>(),
+                    activities: context.read<ActivityRepository>(),
+                    viewedDay: context.read<ViewedDayRepository>(),
+                    settings: context.read<SettingsRepository>(),
+                    pack: context.read<ReferencePack>(),
+                    pickOnly: true,
+                  ),
+                  builder: (context, _) => WorkoutLogScreen(viewModel: context.read<WorkoutLogViewModel>()),
+                ),
+              ),
+            ],
           ),
           GoRoute(
             path: AppRoutes.logSupplement.substring(1),

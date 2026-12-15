@@ -140,24 +140,29 @@ void main() {
     expect(await repo.loadAgeBumpedNotice(), 36);
   });
 
-  test('xóa dữ liệu: hủy mọi nhắc giờ, nhắc uống nước và danh sách sắp hết, đóng nhật ký, về Chào mừng', () async {
-    final notifications = FakeNotificationService();
-    final s = testApp(pack: pack, notifications: notifications);
-    addTearDown(s.dispose);
-    await s.start();
-    await s.saveProfile(profile);
+  test(
+    'xóa dữ liệu: hủy mọi nhắc giờ, nhắc uống nước, nhắc tập và danh sách sắp hết, đóng nhật ký, về Chào mừng',
+    () async {
+      final notifications = FakeNotificationService();
+      final s = testApp(pack: pack, notifications: notifications);
+      addTearDown(s.dispose);
+      await s.start();
+      await s.saveProfile(profile);
 
-    await s.clear();
-    expect(notifications.syncedSlots, isEmpty);
-    final low = notifications.lowStock!;
-    expect(low.enabled, isFalse);
-    expect(low.entries, isEmpty);
-    expect(low.lowProductIds, isEmpty);
-    expect(notifications.water!.enabled, isFalse);
-    expect(notifications.water!.slots, isEmpty);
-    expect(s.journalDb.journal, isNull);
-    expect((s.status, s.stage), (DataStatus.welcome, SessionStage.welcome));
-  });
+      await s.clear();
+      expect(notifications.syncedSlots, isEmpty);
+      final low = notifications.lowStock!;
+      expect(low.enabled, isFalse);
+      expect(low.entries, isEmpty);
+      expect(low.lowProductIds, isEmpty);
+      expect(notifications.water!.enabled, isFalse);
+      expect(notifications.water!.slots, isEmpty);
+      expect(notifications.workouts!.enabled, isFalse);
+      expect(notifications.workouts!.plans, isEmpty);
+      expect(s.journalDb.journal, isNull);
+      expect((s.status, s.stage), (DataStatus.welcome, SessionStage.welcome));
+    },
+  );
 
   test('nền tảng chưa hỗ trợ: không mở, không có nhật ký', () async {
     final s = AppBootstrap.unsupportedPlatform(pack: pack);

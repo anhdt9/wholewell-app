@@ -362,6 +362,7 @@ TodayViewModel testTodayViewModel(AppBootstrap state) {
     notifications: state.notifications,
     pack: state.pack,
     foodDataCoverage: state.foodDataCoverage,
+    workoutPlans: state.workoutPlanRepository,
   );
   addTearDown(vm.dispose);
   return vm;

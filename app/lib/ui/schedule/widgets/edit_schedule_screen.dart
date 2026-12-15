@@ -17,7 +17,7 @@ import '../../common/ul_warning_sheet.dart';
 import '../../core/date_time_format.dart';
 import '../../labels.dart';
 import '../view_models/edit_schedule_view_model.dart';
-import 'repeat_section.dart';
+import '../../core/repeat_section.dart';
 
 class EditScheduleScreen extends StatefulWidget {
   const EditScheduleScreen({super.key, required this.viewModel});

@@ -87,6 +87,12 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
                     onChanged: vm.setShowUpcomingDose.execute,
                   ),
                   SwitchRow(
+                    title: l10n.planCardTitle,
+                    subtitle: l10n.displayPlanCardHint,
+                    value: vm.showPlanCard,
+                    onChanged: vm.setShowPlanCard.execute,
+                  ),
+                  SwitchRow(
                     title: l10n.displayShowEnergyCard,
                     subtitle: l10n.displayShowEnergyCardHint,
                     value: vm.showEnergyCard,

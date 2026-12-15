@@ -97,7 +97,7 @@ void main() {
       final withProfile = _workout(repo, settings: const SettingsData(profile: profile));
       expect(withProfile.kcal(walk, 30), greaterThan(0));
 
-      await withProfile.save.execute(WorkoutEntry(activityCode: walk.code, minutes: 45));
+      await withProfile.save.execute((entry: WorkoutEntry(activityCode: walk.code, minutes: 45), replace: null));
       final edit = _workout(
         repo,
         editing: WorkoutRecord(
@@ -107,7 +107,7 @@ void main() {
           WorkoutEntry(activityCode: walk.code, minutes: 30),
         ),
       );
-      await edit.save.execute(WorkoutEntry(activityCode: walk.code, minutes: 20));
+      await edit.save.execute((entry: WorkoutEntry(activityCode: walk.code, minutes: 20), replace: null));
       expect(repo.writes, ['workout:add:${walk.code}:45.0@09:30', 'workout:update:3:${walk.code}:20.0@18:05']);
     });
   });

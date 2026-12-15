@@ -832,7 +832,127 @@ class WorkoutRecord {
 
   /// Tên hoạt động tự thêm (kể cả đã xóa), đọc cùng buổi tập; null với hoạt động của thư viện.
   final String? customName;
-  const WorkoutRecord(this.id, this.startAt, this.day, this.workout, {this.customName});
+
+  /// Buổi theo lịch mà buổi tập này thuộc (đặc tả planner, đợt 4); null khi ghi tay.
+  final WorkoutPlanSession? plan;
+  const WorkoutRecord(this.id, this.startAt, this.day, this.workout, {this.customName, this.plan});
+}
+
+/// Số hoạt động tối đa của một lịch tập và số phút mỗi hoạt động (quy tắc của app; thiết kế planner, đợt 4).
+const maxWorkoutPlanItems = 10;
+const maxWorkoutPlanMinutes = 600;
+
+/// Độ dài tối đa của tên lịch tập.
+const workoutPlanNameMax = 40;
+
+/// Một buổi theo lịch: lịch `planId` vào ngày `day` (`YYYY-MM-DD`).
+typedef WorkoutPlanSession = ({int planId, String day});
+
+/// Một hoạt động của lịch tập và số phút.
+class WorkoutPlanItem {
+  final String activityCode;
+  final int minutes;
+  const WorkoutPlanItem(this.activityCode, this.minutes);
+}
+
+/// Dữ liệu thêm, sửa lịch tập. [validTo]: ngày đầu tiên lịch hết hiệu lực (khoảng `[validFrom, validTo)`), null khi
+/// không có ngày kết thúc. Khi sửa, [validFrom] không dùng (lịch mới chạy từ ngày áp dụng).
+class WorkoutPlanInput {
+  /// Tên (trống thì null).
+  final String? name;
+  final int timeOfDay;
+  final int weekdays;
+  final String validFrom;
+  final String? validTo;
+  final bool remind;
+  final List<WorkoutPlanItem> items;
+
+  const WorkoutPlanInput({
+    this.name,
+    required this.timeOfDay,
+    this.weekdays = allWeekdays,
+    required this.validFrom,
+    this.validTo,
+    this.remind = true,
+    required this.items,
+  });
+}
+
+/// Kiểm dữ liệu lịch tập: tên tối đa [workoutPlanNameMax] ký tự, giờ trong ngày, ít nhất một thứ, 1 tới
+/// [maxWorkoutPlanItems] hoạt động, mỗi hoạt động 1 tới [maxWorkoutPlanMinutes] phút, ngày kết thúc không trước ngày bắt
+/// đầu. Sai thì `ArgumentError`.
+void checkWorkoutPlanInput(WorkoutPlanInput input) {
+  final name = input.name?.trim();
+  if (name != null && name.length > workoutPlanNameMax) throw ArgumentError.value(input.name, 'name');
+  if (input.timeOfDay < 0 || input.timeOfDay > 1439) throw ArgumentError.value(input.timeOfDay, 'timeOfDay');
+  if (input.weekdays < 1 || input.weekdays > allWeekdays) throw ArgumentError.value(input.weekdays, 'weekdays');
+  if (input.items.isEmpty || input.items.length > maxWorkoutPlanItems) {
+    throw ArgumentError.value(input.items.length, 'items');
+  }
+  for (final i in input.items) {
+    if (i.activityCode.isEmpty) throw ArgumentError.value(i.activityCode, 'activityCode');
+    if (i.minutes < 1 || i.minutes > maxWorkoutPlanMinutes) throw ArgumentError.value(i.minutes, 'minutes');
+  }
+  final to = input.validTo;
+  if (to != null && to.compareTo(input.validFrom) < 0) throw ArgumentError.value(to, 'validTo');
+}
+
+/// Lịch tập (đặc tả planner, đợt 4): một hoặc nhiều hoạt động ở một giờ, hằng ngày hoặc theo thứ, có hiệu lực
+/// `[validFrom, validTo)`. Lịch một lần là lịch chỉ hiệu lực đúng một ngày ([oneOff]).
+class WorkoutPlan {
+  final int id;
+
+  /// Tên người dùng đặt; null khi để trống.
+  final String? name;
+  final int timeOfDay;
+  final int weekdays;
+  final String validFrom;
+  final String? validTo;
+  final bool remind;
+  final List<WorkoutPlanItem> items;
+
+  const WorkoutPlan({
+    required this.id,
+    this.name,
+    required this.timeOfDay,
+    this.weekdays = allWeekdays,
+    required this.validFrom,
+    this.validTo,
+    this.remind = true,
+    required this.items,
+  });
+
+  /// Tổng số phút của các hoạt động.
+  int get totalMinutes => items.fold(0, (sum, i) => sum + i.minutes);
+
+  /// Chạy mỗi ngày (đủ 7 thứ).
+  bool get daily => weekdays == allWeekdays;
+
+  /// Lịch chỉ hiệu lực đúng một ngày (đặt từ màn ghi buổi tập, "Chỉ hôm nay").
+  bool get oneOff => validTo != null && validTo == nextDay(validFrom);
+
+  /// Còn hiệu lực vào [day] và trúng thứ của [day].
+  bool runsOn(String day) =>
+      validFrom.compareTo(day) <= 0 &&
+      (validTo == null || validTo!.compareTo(day) > 0) &&
+      weekdayMaskHas(weekdays, day);
+}
+
+/// Dấu bỏ qua của một buổi theo lịch.
+typedef WorkoutPlanSkip = WorkoutPlanSession;
+
+/// Sửa lịch tập: mã lịch mang thay đổi (mã cũ khi sửa tại chỗ) và ngày bắt đầu có hiệu lực.
+class WorkoutPlanChange {
+  final int planId;
+  final String effectiveFrom;
+  const WorkoutPlanChange(this.planId, this.effectiveFrom);
+}
+
+/// Dữ liệu để Hoàn tác việc xóa (kết thúc) một lịch tập: ngày kết thúc trước đó.
+class WorkoutPlanDeletion {
+  final int planId;
+  final String? previousValidTo;
+  const WorkoutPlanDeletion(this.planId, this.previousValidTo);
 }
 
 class WaterRecord {

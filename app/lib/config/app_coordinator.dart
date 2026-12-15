@@ -25,11 +25,13 @@ import '../data/repositories/supplement_repository.dart';
 import '../data/repositories/table_cache.dart';
 import '../data/repositories/viewed_day_repository.dart';
 import '../data/repositories/water_schedule_repository.dart';
+import '../data/repositories/workout_plan_repository.dart';
 import '../data/services/drive_service.dart';
 import '../data/services/journal_db_service.dart';
 import '../data/services/session_lifecycle.dart';
 import '../domain/expiry_reminders.dart';
 import '../domain/low_stock.dart';
+import '../domain/workout_plans.dart';
 import '../l10n/app_localizations.dart';
 import '../ui/labels.dart';
 import '../domain/use_cases/log_reminder_doses_use_case.dart';
@@ -53,6 +55,7 @@ class AppCoordinator {
     required SettingsRepository settings,
     required SupplementDoseRepository doses,
     required WaterScheduleRepository water,
+    WorkoutPlanRepository? workoutPlans,
     required JournalDbService journalDb,
     @visibleForTesting bool Function()? atRootScreen,
   }) : _sessionLifecycle = lifecycle,
@@ -69,6 +72,7 @@ class AppCoordinator {
        _logReminder = LogReminderDosesUseCase(schedules: schedules, doses: doses, notifications: notifications),
        _waterRepo = water,
        _logWater = LogReminderWaterUseCase(water: water),
+       _planRepo = workoutPlans,
        _atRootOverride = atRootScreen;
 
   /// Lấy mọi phụ thuộc từ gốc lắp ghép [app].
@@ -88,6 +92,7 @@ class AppCoordinator {
     settings: app.settingsRepository,
     doses: app.supplementDoseRepository,
     water: app.waterScheduleRepository,
+    workoutPlans: app.workoutPlanRepository,
     journalDb: app.journalDb,
     atRootScreen: atRootScreen,
   );
@@ -107,6 +112,7 @@ class AppCoordinator {
   final LogReminderDosesUseCase _logReminder;
   final WaterScheduleRepository _waterRepo;
   final LogReminderWaterUseCase _logWater;
+  final WorkoutPlanRepository? _planRepo;
   final bool Function()? _atRootOverride;
 
   AppLifecycleListener? _lifecycle;
@@ -259,6 +265,10 @@ class AppCoordinator {
           _openSupplements.value++;
           unawaited(_router.push<void>(AppRoutes.stock));
         }
+      case NotificationActionKind.openWorkoutPlans:
+        // Thiết kế planner, đợt 4: chạm thông báo "Đến giờ tập" mở Lịch tập; đang ở màn đó rồi thì không mở thêm.
+        final top = _router.routerDelegate.currentConfiguration.lastOrNull?.matchedLocation;
+        if (top != AppRoutes.workoutPlans) unawaited(_router.push<void>(AppRoutes.workoutPlans));
       case NotificationActionKind.openWaterSchedule:
         // Đặc tả water-schedule: chạm thông báo "Đến giờ uống nước" mở thời gian biểu, mục Hôm nay. Đang ở màn đó rồi thì
         // không mở thêm màn trùng.
@@ -341,6 +351,10 @@ class AppCoordinator {
   /// Khóa của lần đồng bộ nhắc uống nước gần nhất; null: chưa đồng bộ (hoặc cần đồng bộ lại).
   String? _syncedWaterKey;
 
+  /// Lịch tập quanh [_reminderDay] (thiết kế planner, đợt 4) và khóa của lần đồng bộ nhắc tập gần nhất.
+  CacheHandle<WorkoutPlanData>? _plans;
+  String? _syncedPlansKey;
+
   /// Đồng bộ ở lần tính kế tiếp dù khung giờ không đổi (vừa nạp nhật ký, vừa qua 0 giờ).
   bool _forceSync = false;
   bool? _syncedEnabled;
@@ -372,6 +386,7 @@ class AppCoordinator {
       _catalog = _supplements.watchCatalog(_onReminderData);
       _settingsData = _settings.watch(_onReminderData);
       _water = _waterRepo.watchDay(_reminderDay!, _onReminderData);
+      _plans = _planRepo?.watch(_reminderDay!, _onReminderData);
       _forceSync = true;
     } else {
       unawaited(_refreshReminderData());
@@ -388,6 +403,7 @@ class AppCoordinator {
         _catalog!.refresh(),
         _settingsData!.refresh(),
         ?_water?.refresh(),
+        ?_plans?.refresh(),
       ]);
     } on Object catch (e, st) {
       ErrorReporter.report(e, st, source: 'app_coordinator');
@@ -396,6 +412,7 @@ class AppCoordinator {
     if (_disposed) return;
     _forceSync = true;
     _syncedWaterKey = null;
+    _syncedPlansKey = null;
     _onReminderData();
   }
 
@@ -411,11 +428,15 @@ class AppCoordinator {
     _today = _schedules.watchDay(today, _onReminderData);
     _upcoming = _schedules.watchFrom(today, _onReminderData);
     _syncedWaterKey = null;
+    _syncedPlansKey = null;
     final oldWater = _water;
+    final oldPlans = _plans;
     _water = _waterRepo.watchDay(today, _onReminderData);
+    _plans = _planRepo?.watch(today, _onReminderData);
     old.cancel();
     oldUpcoming?.cancel();
     oldWater?.cancel();
+    oldPlans?.cancel();
   }
 
   void _armMidnight() {
@@ -488,8 +509,43 @@ class AppCoordinator {
     }
   }
 
+  /// Nhắc tập: chuông cho các lịch tập có nhắc khi đã đồng ý nhắc giờ; buổi đã đánh dấu hôm nay thì không kêu. Lỗi ở
+  /// đây không chặn nhắc khác.
+  Future<void> _applyWorkouts() async {
+    final plans = _plans;
+    final settings = _settingsData;
+    final day = _reminderDay;
+    if (_disposed || plans == null || settings == null || day == null || !plans.loaded || !settings.loaded) return;
+    final d = plans.value;
+    final enabled = settings.value.notificationConsent != null;
+    final l10n = lookupAppLocalizations(const Locale('vi'));
+    final list = <WorkoutReminderPlan>[
+      if (enabled)
+        for (final p in remindedPlans(d.plans, day))
+          (
+            planId: p.id,
+            timeOfDayMinutes: p.timeOfDay,
+            validFrom: p.validFrom,
+            validTo: p.validTo,
+            weekdays: p.weekdays,
+            text: l10n.planCountLine(p.items.length, p.totalMinutes),
+          ),
+    ];
+    final handled = enabled ? handledPlanIds(day, plans: d.plans, skips: d.skips, logged: d.logged) : const <int>[];
+    final key = '$enabled|$day|${list.join(';')}|${handled.join(',')}';
+    if (key == _syncedPlansKey) return;
+    _syncedPlansKey = key;
+    try {
+      await _notifications.syncWorkouts(enabled: enabled, plans: list, day: day, handledPlanIds: handled);
+    } on Object catch (e, st) {
+      _syncedPlansKey = null;
+      ErrorReporter.report(e, st, source: 'app_coordinator');
+    }
+  }
+
   Future<void> _applyOnce() async {
     await _applyWater();
+    await _applyWorkouts();
     final day = _today;
     final upcoming = _upcoming;
     final catalog = _catalog;
@@ -620,6 +676,7 @@ class AppCoordinator {
     _catalog?.cancel();
     _settingsData?.cancel();
     _water?.cancel();
+    _plans?.cancel();
     _ulAlerts.dispose();
     _openSupplements.dispose();
     _journalReplaced.dispose();
