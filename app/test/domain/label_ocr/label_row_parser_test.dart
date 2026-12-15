@@ -216,6 +216,15 @@ void main() {
   });
 
   group('nhãn hai cột và chữ OCR đọc sai', () {
+    test('ảnh chụp: "Vitamin B 12 0.3 mcg" là B12 0,3 µg; "Niocin 1 mg" là niacin', () {
+      final b12 = _one('Vitamin B 12 0.3 mcg');
+      expect((b12.nutrientId, b12.amount, b12.unit), ('vitB12', 0.3, LabelUnit.ug));
+      final b6 = _one('Vitamin B 6 25 mg');
+      expect((b6.nutrientId, b6.amount), ('vitB6', 25));
+      final niacin = _one('Niocin 1 mg');
+      expect((niacin.nutrientId, niacin.amount, niacin.unit), ('niacin', 1, LabelUnit.mg));
+    });
+
     test('tên trước lượng là tên của lượng, không lấy tên cột bên cạnh', () {
       final lines = _parse(['Vitamin A (Beta Carotene) 11,000 IU 220%| Folate (5-MTHF). 60%']);
       expect([for (final l in lines) (l.nutrientId, l.amount)], [('vitA', 11000), ('folate', null)]);

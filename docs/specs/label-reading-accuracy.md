@@ -193,6 +193,15 @@ Dựa vào khuôn chung của bảng Supplement Facts: tiêu đề, khẩu phầ
   - bộ đầy đủ chạy tay trước mỗi PR đổi bộ đọc, kết quả ghi vào status.
 - **Nhãn của chủ dự án** (B-complex, multi hai cột) dùng để thử lần cuối trên S24.
 
+## Đo ảnh chụp (16/12/2026)
+
+Bản giống chụp đọc hai lần như app (`photo+pcs`, 69 nhãn, 298 dòng): đúng 50,7%, sai lọt 1,3% (4 dòng), bỏ sót theo đặc tả 26,2%. Bản phẳng (`flat+crop2`) đạt cả hai ngưỡng (sai lọt 0,4%, bỏ sót 9,4%).
+
+- Bỏ sót của ảnh chụp chủ yếu do OCR: trong 83 dòng sót, 43 dòng OCR không đọc ra số, 20 dòng có số mà mất hay sai đơn vị (bộ đọc không đoán mg hay µg). Chỉ khoảng 20 dòng còn đủ chữ để bộ đọc sửa; sửa hết thì bỏ sót vẫn khoảng 21%. Ngưỡng 10% cho ảnh chụp không đạt được chỉ bằng bộ đọc.
+- Sai lọt còn lại chủ yếu do ảnh nghiêng làm hàng lệch một (tên chất nhận lượng và % của hàng dưới).
+- **Đã thử và bỏ** (chủ dự án duyệt thử 16/12/2026): đánh dấu "cần kiểm" mọi dòng mà lượng không khớp chặt với số % trên nhãn. Trên ảnh chụp chỉ bắt thêm 1 dòng sai, trên bản phẳng thêm 71 dòng đúng phải kiểm; nới thành lệch từ 1,5 lần vẫn chỉ bắt 1 dòng, thêm 41 dòng đúng phải kiểm. Giữ luật lệch từ 3 lần ở mục 4. Hàng lệch có lượng khớp Daily Value cũ của chất khác cùng số (đồng và mangan đều 2 mg theo bảng cũ) thì không kiểm % nào bắt được.
+- Đã sửa trong bộ đọc: gộp "Vitamin B 12" bị tách chữ, nhận "niacin" đọc sai một chữ.
+
 ## Tiêu chí đạt
 
 - [ ] Nhãn B-complex (một cột): đủ 10 dòng, đúng chất và lượng (6,5 mg riboflavin, 8,5 mg B6, 12 µg B12, 300 µg biotin), có dạng của 9 dòng. Riêng 6,5 và 8,5: nếu OCR vẫn mất dấu chấm thì dòng là "cần kiểm" có số ngụ ý, không được hiện như đã đúng.
