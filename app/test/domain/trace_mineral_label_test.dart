@@ -13,7 +13,7 @@ import 'package:wholewell/domain/supplement_label_parser.dart';
 String? _id(String line) => SupplementLabelParser.parseLines([line]).single.nutrientId;
 
 DsldFact _fact(String ingredient, String amount, String unit) =>
-    DsldFact(ingredient: ingredient, category: 'mineral', amount: amount, unit: unit, dvPercent: '', dvGroup: '');
+    DsldFact(ingredient: ingredient, category: 'mineral', amount: amount, unit: unit, dvGroup: '');
 
 void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
@@ -77,7 +77,6 @@ void main() {
         brandName: 'Brand',
         servingSize: '1 Tablet',
         supplementForm: 'Tablet',
-        netContents: '60',
         suggestedUse: '',
         otherIngredients: '',
         facts: [_fact('Manganese', '20', 'mg'), _fact('Boron', '25', 'mg'), _fact('Vanadium', '2', 'mg')],

@@ -50,7 +50,8 @@ class DsldFact {
   final String category;
   final String amount;
   final String unit;
-  final String dvPercent;
+
+  /// Nhóm của giá trị hằng ngày trên nhãn (vd. người lớn), rỗng khi nhãn không ghi.
   final String dvGroup;
 
   /// Dạng ghi trên nhãn của dòng (vd. "Cholecalciferol"), nhiều dạng nối bằng dấu phẩy; rỗng khi nhãn không ghi.
@@ -61,7 +62,6 @@ class DsldFact {
     required this.category,
     required this.amount,
     required this.unit,
-    required this.dvPercent,
     required this.dvGroup,
     this.form = '',
   });
@@ -74,7 +74,6 @@ class DsldProductDetail {
   final String brandName;
   final String servingSize;
   final String supplementForm;
-  final String netContents;
   final String suggestedUse;
   final String otherIngredients;
   final List<DsldFact> facts;
@@ -86,7 +85,6 @@ class DsldProductDetail {
     required this.brandName,
     required this.servingSize,
     required this.supplementForm,
-    required this.netContents,
     required this.suggestedUse,
     required this.otherIngredients,
     required this.facts,

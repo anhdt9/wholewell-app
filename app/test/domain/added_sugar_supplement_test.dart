@@ -76,19 +76,11 @@ void main() {
       brandName: 'Brand',
       servingSize: '2 Gummies',
       supplementForm: 'Gummy',
-      netContents: '60',
       suggestedUse: '',
       otherIngredients: '',
       facts: [
-        DsldFact(
-          ingredient: 'Added Sugars',
-          category: 'sugar',
-          amount: '3',
-          unit: 'Gram(s)',
-          dvPercent: '',
-          dvGroup: '',
-        ),
-        DsldFact(ingredient: 'Vitamin C', category: 'vitamin', amount: '60', unit: 'mg', dvPercent: '', dvGroup: ''),
+        DsldFact(ingredient: 'Added Sugars', category: 'sugar', amount: '3', unit: 'Gram(s)', dvGroup: ''),
+        DsldFact(ingredient: 'Vitamin C', category: 'vitamin', amount: '60', unit: 'mg', dvGroup: ''),
       ],
     );
     final mapped = DsldIngredientMapper.mapProduct(detail, pack);

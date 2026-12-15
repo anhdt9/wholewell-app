@@ -1,6 +1,6 @@
 # Đặc tả: Thu gọn thư viện nhãn DSLD đóng gói
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án duyệt 15/12/2026: hướng A + B, bỏ `dv_percent`)
 
 Đề xuất cho mục 3 của [rà soát Flutter 08/12/2026](../audit-flutter-review-2026-12-08.md) (phần "lọc DSLD chỉ giữ phần app dùng"). Phần giải nén theo khối, bớt RAM đã làm ở mục 152 của [status](../status.md). Chủ dự án chọn 15/12/2026: viết đề xuất trước, duyệt rồi mới làm.
 
@@ -23,6 +23,8 @@ Người dùng cài app lần đầu: lần chạy đầu, app giải nén thư 
 NIH DSLD Bulk CSV và Bulk JSON 2026-01-16 (đang dùng, `tools/build_dsld.py`).
 
 ## Hiện trạng (đo 15/12/2026 trên bản đang đóng gói `2026.01.16-2`)
+
+Số trong mục này và mục Thiết kế tính bằng MiB (1.048.576 byte).
 
 | | Kích thước |
 |---|---|
@@ -63,6 +65,12 @@ Phần lớn nhất theo cột (dữ liệu thô, chưa tính chỉ mục):
 **Không đề xuất C:** hai mục này đang hiện ở Chi tiết sản phẩm, bỏ là mất thông tin người dùng xem được.
 
 **Không lọc bớt dòng thành phần** (thảo mộc, enzym, lợi khuẩn…): app vẫn giữ các dòng có lượng và đơn vị dưới dạng tên tự do, người dùng thấy trong danh sách thành phần.
+
+## Kết quả (15/12/2026, thư viện `2026.01.16-3`)
+
+- `python tools/build_dsld.py --forms-only` chuyển thư viện đang đóng gói sang lược đồ gọn (máy dev không còn CSV gốc; đường dựng từ CSV cũng ra lược đồ này) rồi điền lại cột dạng từ JSON: 94.612 sản phẩm, 819.817 dòng, 233.860 dòng có dạng, như trước.
+- So toàn bộ với bản cũ: mọi cột app đọc của mọi sản phẩm và mọi dòng (ghép lại chữ của loại, nhóm giá trị hằng ngày) giống hệt, cùng mã dòng và thứ tự; tìm theo tên cho cùng kết quả. Vì dữ liệu đầu vào của `DsldIngredientMapper` không đổi, kết quả ánh xạ không đổi.
+- Kích thước: tệp trên máy 118.337.536 → 85.417.984 byte (112,9 → 81,5 MiB, −28%); tệp nén trong APK 25.322.176 → 22.662.446 byte (24,1 → 21,6 MiB).
 
 ## Tiêu chí đạt
 

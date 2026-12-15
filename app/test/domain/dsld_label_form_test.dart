@@ -18,7 +18,6 @@ DsldProductDetail _product(List<DsldFact> facts) => DsldProductDetail(
   brandName: 'Hãng',
   servingSize: '1 Tablet(s)',
   supplementForm: 'Tablet',
-  netContents: '30 Tablet(s)',
   suggestedUse: '',
   otherIngredients: '',
   facts: facts,
@@ -29,7 +28,6 @@ DsldFact _fact(String ingredient, String amount, String unit, {String form = ''}
   category: 'vitamin',
   amount: amount,
   unit: unit,
-  dvPercent: '',
   dvGroup: 'Adults and children 4 or more years of age',
   form: form,
 );

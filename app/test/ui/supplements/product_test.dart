@@ -50,7 +50,6 @@ const _label = DsldProductDetail(
   brandName: 'Test',
   servingSize: '1 Tablet(s)',
   supplementForm: 'Tablet',
-  netContents: '60 Tablet(s)',
   suggestedUse: 'Uống 1 viên mỗi ngày.',
   otherIngredients: '',
   facts: [],

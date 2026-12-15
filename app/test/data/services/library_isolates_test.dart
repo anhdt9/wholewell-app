@@ -64,22 +64,26 @@ String _dsldDb(Directory dir) {
       );
       CREATE TABLE products (
         dsld_id INTEGER PRIMARY KEY, barcode TEXT NOT NULL, product_name TEXT NOT NULL, brand_name TEXT NOT NULL,
-        serving_size TEXT NOT NULL, supplement_form TEXT NOT NULL, net_contents TEXT NOT NULL,
+        serving_size TEXT NOT NULL, supplement_form TEXT NOT NULL,
         suggested_use TEXT NOT NULL, other_ingredients TEXT NOT NULL DEFAULT ''
       );
+      CREATE TABLE categories (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);
+      CREATE TABLE dv_groups (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);
       CREATE TABLE facts (
-        id INTEGER PRIMARY KEY AUTOINCREMENT, dsld_id INTEGER NOT NULL, ingredient TEXT NOT NULL,
-        category TEXT NOT NULL, amount TEXT NOT NULL, unit TEXT NOT NULL, dv_percent TEXT NOT NULL,
-        dv_group TEXT NOT NULL, form TEXT NOT NULL DEFAULT ''
+        id INTEGER PRIMARY KEY, dsld_id INTEGER NOT NULL, ingredient TEXT NOT NULL,
+        category_id INTEGER NOT NULL, amount TEXT NOT NULL, unit TEXT NOT NULL,
+        dv_group_id INTEGER NOT NULL, form TEXT NOT NULL DEFAULT ''
       );
       CREATE VIRTUAL TABLE products_fts USING fts5(
         product_name, brand_name, content='products', content_rowid='dsld_id'
       );
       INSERT INTO meta VALUES ('dsld-1', 'test', '2026-11-29', 1, 1);
       INSERT INTO products VALUES (268234, '023249012344', 'Vitamin D3 + K2', 'Sports Research', '1 Softgel',
-        'Softgel', '60 Softgels', 'Take 1 daily', 'Coconut oil');
-      INSERT INTO facts (dsld_id, ingredient, category, amount, unit, dv_percent, dv_group)
-        VALUES (268234, 'Vitamin D', 'vitamin', '125', 'mcg', '625', 'Adults');
+        'Softgel', 'Take 1 daily', 'Coconut oil');
+      INSERT INTO categories VALUES (1, 'vitamin');
+      INSERT INTO dv_groups VALUES (1, 'Adults');
+      INSERT INTO facts (dsld_id, ingredient, category_id, amount, unit, dv_group_id)
+        VALUES (268234, 'Vitamin D', 1, '125', 'mcg', 1);
       INSERT INTO products_fts(products_fts) VALUES ('rebuild');
     ''')
     ..close();
