@@ -5,6 +5,7 @@ library;
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
@@ -112,7 +113,8 @@ class _WorkoutPlansScreenState extends State<WorkoutPlansScreen> {
       plan: s.plan,
       day: s.day,
       title: planTitle(l10n, s.plan),
-      initialAt: s.day == _vm.today ? planLogTime(s, _vm.now) : s.scheduledAt,
+      // Giờ lúc mở bảng, không phải lúc mở màn (thử trên S24 16/12/2026).
+      initialAt: s.day == _vm.today ? planLogTime(s, clock.now()) : s.scheduledAt,
       activityName: _vm.activityName,
     );
     if (choice == null || !mounted) return;

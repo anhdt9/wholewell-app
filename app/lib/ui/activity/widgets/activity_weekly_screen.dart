@@ -37,7 +37,16 @@ class ActivityWeeklyScreen extends StatelessWidget {
             return ErrorState(message: l10n.activityLoadFailed, actionLabel: l10n.retryAction, onAction: vm.retry);
           }
           if (!vm.loaded) return const DelayedProgress();
-          if (vm.isEmpty) return EmptyState(icon: AppDuotone.workout, message: l10n.activityScreenEmpty);
+          // Chưa ghi buổi tập nào vẫn vào được Lịch tập (thiết kế planner, đợt 4).
+          if (vm.isEmpty) {
+            return EmptyState(
+              icon: AppDuotone.workout,
+              message: l10n.activityScreenEmpty,
+              actionLabel: l10n.planListTitle,
+              tonal: true,
+              onAction: () => context.pushOnce<void>(AppRoutes.workoutPlans),
+            );
+          }
           return _content(context, l10n, vm);
         },
       ),

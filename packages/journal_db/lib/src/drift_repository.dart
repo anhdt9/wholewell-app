@@ -2603,6 +2603,7 @@ class DriftJournalRepository implements JournalRepository {
           validTo: r['valid_to'] as String?,
           remind: r['remind'] == 1,
           items: items[r['id']] ?? const [],
+          replacedBy: r['replaced_by'] as int?,
         ),
     ];
   }
@@ -2695,6 +2696,7 @@ class DriftJournalRepository implements JournalRepository {
         await _update('UPDATE workout_plans SET valid_to = ? WHERE id = ?', [effective, id]);
         final to = input.validTo == null || input.validTo!.compareTo(effective) >= 0 ? input.validTo : effective;
         final newId = await _insertPlan(input, validFrom: effective, validTo: to);
+        await _update('UPDATE workout_plans SET replaced_by = ? WHERE id = ?', [newId, id]);
         return WorkoutPlanChange(newId, effective);
       }),
     );

@@ -113,40 +113,43 @@ void main() {
       });
     });
 
-    testWidgets('chưa có buổi tập nào: trạng thái trống; đọc lỗi: Thử lại; thận trọng có dòng nhắc chung', (
-      tester,
-    ) async {
-      await withClock(Clock.fixed(_now), () async {
-        final journal = FakeJournalDayRepository();
-        await pumpScreen(tester, ActivityWeeklyScreen(viewModel: _vm(journal)));
-        expect(find.text('Chưa có buổi tập nào. Ghi buổi tập bằng nút Ghi.'), findsOneWidget);
+    testWidgets(
+      'chưa có buổi tập nào: trạng thái trống có nút Lịch tập; đọc lỗi: Thử lại; thận trọng có dòng nhắc chung',
+      (tester) async {
+        await withClock(Clock.fixed(_now), () async {
+          final journal = FakeJournalDayRepository();
+          await pumpScreen(tester, ActivityWeeklyScreen(viewModel: _vm(journal)));
+          expect(find.text('Chưa có buổi tập nào. Ghi buổi tập bằng nút Ghi.'), findsOneWidget);
+          // Vẫn vào được Lịch tập khi chưa ghi buổi tập nào (thiết kế planner, đợt 4).
+          expect(find.text('Lịch tập'), findsOneWidget);
 
-        final failing = FakeJournalDayRepository()..weekWorkoutsError = Exception('hỏng');
-        await pumpScreen(tester, ActivityWeeklyScreen(viewModel: _vm(failing)));
-        expect(find.text('Chưa đọc được buổi tập.'), findsOneWidget);
-        expect(find.text('Thử lại'), findsOneWidget);
+          final failing = FakeJournalDayRepository()..weekWorkoutsError = Exception('hỏng');
+          await pumpScreen(tester, ActivityWeeklyScreen(viewModel: _vm(failing)));
+          expect(find.text('Chưa đọc được buổi tập.'), findsOneWidget);
+          expect(find.text('Thử lại'), findsOneWidget);
 
-        final caution = FakeJournalDayRepository()..weekWorkouts = [_w(DateTime(2026, 12, 14, 7), _moderate, 10)];
-        await pumpScreen(
-          tester,
-          ActivityWeeklyScreen(
-            viewModel: _vm(
-              caution,
-              settings: const SettingsData(
-                consentProfile: (
-                  ageYears: 40,
-                  ageEnteredOn: '2026-01-01',
-                  sex: Sex.female,
-                  caution: true,
-                  cautionAnsweredOn: '2026-01-01',
+          final caution = FakeJournalDayRepository()..weekWorkouts = [_w(DateTime(2026, 12, 14, 7), _moderate, 10)];
+          await pumpScreen(
+            tester,
+            ActivityWeeklyScreen(
+              viewModel: _vm(
+                caution,
+                settings: const SettingsData(
+                  consentProfile: (
+                    ageYears: 40,
+                    ageEnteredOn: '2026-01-01',
+                    sex: Sex.female,
+                    caution: true,
+                    cautionAnsweredOn: '2026-01-01',
+                  ),
                 ),
               ),
             ),
-          ),
-        );
-        expect(find.textContaining('Các mức trong app dành cho người khỏe mạnh.'), findsOneWidget);
-      });
-    });
+          );
+          expect(find.textContaining('Các mức trong app dành cho người khỏe mạnh.'), findsOneWidget);
+        });
+      },
+    );
 
     testWidgets('số mức khuyến nghị đọc từ gói dữ liệu', (tester) async {
       await withClock(Clock.fixed(_now), () async {

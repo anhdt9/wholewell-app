@@ -10,7 +10,7 @@ import 'package:sqlite3/sqlite3.dart' show Database;
 import 'models.dart' show defaultScheduleSetName;
 
 /// Phiên bản lược đồ bản app này biết.
-const currentSchemaVersion = 13;
+const currentSchemaVersion = 14;
 
 /// Các bước di chuyển lược đồ mặc định (từ phiên bản n lên n + 1).
 final Map<int, void Function(Database db)> defaultDbMigrations = {
@@ -74,7 +74,12 @@ final Map<int, void Function(Database db)> defaultDbMigrations = {
       db.execute(sql);
     }
   },
+  13: (db) => db.execute(workoutPlansReplacedColumn),
 };
+
+/// Lịch tập đã được thay bởi bản sửa (v14; thử trên máy 16/12/2026): mã dòng lịch mới. Dòng cũ còn hiệu lực tới ngày
+/// áp dụng (buổi các ngày trước, buổi hôm nay đã đánh dấu) nhưng không hiện ở "Các lịch". `NULL`: chưa bị thay.
+const workoutPlansReplacedColumn = 'ALTER TABLE workout_plans ADD COLUMN replaced_by INTEGER';
 
 /// Lịch tập (v13; đặc tả planner, đợt 4). `workout_plans`: giờ, mặt nạ thứ (như `schedules.weekdays`), hiệu lực
 /// `[valid_from, valid_to)`, nhắc; sửa lịch đang chạy là đóng dòng cũ và mở dòng mới nên quá khứ giữ nguyên, không xóa
@@ -294,6 +299,7 @@ CREATE TABLE settings (
   ...homeRecipesSchema,
   ...labelFormColumns,
   ...workoutPlansSchema,
+  workoutPlansReplacedColumn,
 ];
 
 /// Các câu tạo lược đồ v1, chạy trong một giao dịch.

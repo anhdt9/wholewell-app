@@ -164,6 +164,7 @@ void main() {
       expect(change.planId, isNot(id), reason: name);
       final old = await _plan(repo, id);
       expect((old.validTo, old.totalMinutes, old.runsOn(_yesterday), old.runsOn(_today)), (_today, 60, true, false));
+      expect(old.replacedBy, change.planId, reason: '$name: dòng cũ ghi dòng thay nó');
       final now = await _plan(repo, change.planId);
       expect((now.validFrom, now.timeOfDay, now.totalMinutes, now.name), (_today, 420, 45, 'Gym'), reason: name);
       expect((await repo.workoutsOn(_yesterday)).single.plan?.planId, id, reason: '$name: buổi đã ghi giữ lịch cũ');
@@ -188,7 +189,7 @@ void main() {
         );
         expect((inPlace.planId, inPlace.effectiveFrom), (fresh, _today), reason: name);
         final p = await _plan(repo, fresh);
-        expect((p.validFrom, p.validTo, p.name), (_today, '2026-12-01', 'Chạy'), reason: name);
+        expect((p.validFrom, p.validTo, p.name, p.replacedBy), (_today, '2026-12-01', 'Chạy', null), reason: name);
 
         final ended = await repo.addWorkoutPlan(_gym(validFrom: '2026-11-01', validTo: _today));
         await expectLater(repo.updateWorkoutPlan(ended, _gym(), today: _today), throwsStateError, reason: name);
@@ -251,6 +252,21 @@ void main() {
       final id = await migrated.addWorkoutPlan(_gym());
       expect((await migrated.workoutPlansFrom(_today)).single.id, id);
     });
+    await migrated.close();
+  });
+
+  test('nâng lược đồ v13 lên v14: lịch cũ giữ nguyên, chưa bị thay', () async {
+    final o = testOpener(tempDir(), FakeSecureKeyStore(), now: () => _now);
+    final repo = await createdRepo(o);
+    late int id;
+    await withClock(Clock.fixed(_now), () async => id = await repo.addWorkoutPlan(_gym()));
+    for (final sql in [...dropWorkoutPlansReplaced, 'UPDATE meta SET schema_version = 13']) {
+      await repo.db.customStatement(sql);
+    }
+    await repo.close();
+    final migrated = await reopened(o);
+    final p = (await migrated.workoutPlansFrom(_today)).single;
+    expect((p.id, p.replacedBy, p.totalMinutes), (id, null, 60));
     await migrated.close();
   });
 
