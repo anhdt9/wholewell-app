@@ -1,9 +1,8 @@
 // JournalDbService (ADR 0015, refactor-plan 3.4, PR 5a-2): một stream `changes` cố định qua mọi kết nối.
+import 'dart:async';
 import 'dart:io';
 
-import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:health_engine/health_engine.dart' show WorkoutEntry;
 import 'package:journal_db/journal_db.dart';
 import 'package:wholewell/data/repositories/session_repository.dart';
 import 'package:wholewell/data/services/journal_db_service.dart';
@@ -32,6 +31,27 @@ class _FlakyKeyStore extends FakeSecureKeyStore {
   }
 }
 
+/// Nguồn sự kiện tối thiểu cho hub: hàm ghi tăng `lastChangeSeq` ngay khi trả về, sự kiện tới sau (như hợp đồng của
+/// `JournalRepository`, mà drift không bảo đảm thứ tự đồng bộ để kiểm). Hub chỉ dùng `changes` và `lastChangeSeq`.
+class _ChangeSource implements JournalRepository {
+  final _controller = StreamController<JournalChange>.broadcast();
+  int _seq = 0;
+
+  Future<void> write(String table) async {
+    _seq++;
+    _controller.add(JournalChange(_seq, {table}));
+  }
+
+  @override
+  Stream<JournalChange> get changes => _controller.stream;
+
+  @override
+  int get lastChangeSeq => _seq;
+
+  @override
+  Object? noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
+}
+
 List<JournalChange> _collect(Stream<JournalChange> s) {
   final out = <JournalChange>[];
   final sub = s.listen(out.add);
@@ -40,23 +60,23 @@ List<JournalChange> _collect(Stream<JournalChange> s) {
 }
 
 void main() {
-  // Nhóm này kiểm thứ tự seq của hub với bản bộ nhớ (phát sự kiện ngay khi hàm ghi trả về). CSDL drift phát sự kiện
-  // muộn hơn, sự kiện của kết nối cũ bị bỏ đúng như thiết kế; nhóm DriftJournalDbService bên dưới kiểm với drift.
+  // Nhóm này kiểm thứ tự seq của hub với nguồn sự kiện tối thiểu (phát ngay khi hàm ghi trả về). CSDL drift phát sự
+  // kiện muộn hơn, sự kiện của kết nối cũ bị bỏ đúng như thiết kế; nhóm DriftJournalDbService bên dưới kiểm với drift.
   group('JournalChangeHub', () {
     test('seq tăng liên tục qua các thế hệ; gắn kết nối thì phát "mọi bảng" mang số base', () async {
       final hub = JournalChangeHub();
       addTearDown(hub.dispose);
       final events = _collect(hub.changes);
-      final a = InMemoryJournalRepository();
+      final a = _ChangeSource();
       hub.attach(a);
       expect(hub.lastChangeSeq, 1);
-      await a.addWater(clock.now(), 100);
+      await a.write(JournalTables.waterEntries);
       expect(hub.lastChangeSeq, 2, reason: 'đọc đồng bộ: đã tăng khi hàm ghi trả về');
 
-      final b = InMemoryJournalRepository();
+      final b = _ChangeSource();
       hub.attach(b);
       expect(hub.lastChangeSeq, 3);
-      await b.addWorkout(clock.now(), const WorkoutEntry(activityCode: '12030', minutes: 10));
+      await b.write(JournalTables.workoutEntries);
       expect(hub.lastChangeSeq, 4);
       await pumpEventQueue();
 
@@ -71,15 +91,15 @@ void main() {
       final hub = JournalChangeHub();
       addTearDown(hub.dispose);
       final events = _collect(hub.changes);
-      final a = InMemoryJournalRepository();
+      final a = _ChangeSource();
       hub.attach(a);
       await pumpEventQueue();
       // Ghi vào kết nối cũ (seq 2) rồi thay ngay, trước khi sự kiện kịp tới: sự kiện đó bị bỏ, "mọi bảng" của
       // thế hệ mới mang số 3 và bao trùm nó.
-      final write = a.addWater(clock.now(), 100);
-      hub.attach(InMemoryJournalRepository());
+      final write = a.write(JournalTables.waterEntries);
+      hub.attach(_ChangeSource());
       await write;
-      await a.addWater(clock.now(), 200);
+      await a.write(JournalTables.waterEntries);
       await pumpEventQueue();
       expect([for (final e in events) (e.seq, e.tables == JournalTables.all)], [(1, true), (3, true)]);
       expect(hub.lastChangeSeq, 3, reason: 'ghi vào kết nối cũ sau khi thay không đổi lastChangeSeq');
@@ -89,7 +109,7 @@ void main() {
       final hub = JournalChangeHub();
       addTearDown(hub.dispose);
       final events = _collect(hub.changes);
-      hub.attach(InMemoryJournalRepository());
+      hub.attach(_ChangeSource());
       hub.attach(null);
       expect(hub.current, isNull);
       expect(hub.lastChangeSeq, 2);
@@ -102,12 +122,12 @@ void main() {
       final hub = JournalChangeHub();
       addTearDown(hub.dispose);
       final events = _collect(hub.changes);
-      final a = InMemoryJournalRepository();
-      final early = a.addWater(clock.now(), 100);
+      final a = _ChangeSource();
+      final early = a.write(JournalTables.waterEntries);
       hub.attach(a);
       await early;
       expect(hub.lastChangeSeq, 1, reason: 'lần ghi trước khi gắn không tính thêm');
-      await a.addWater(clock.now(), 200);
+      await a.write(JournalTables.waterEntries);
       expect(hub.lastChangeSeq, 2);
       await pumpEventQueue();
       expect([for (final e in events) e.seq], [1, 2]);

@@ -10,7 +10,7 @@ Tài liệu này là đặc tả thiết kế chi tiết cho việc nâng cấp 
 
 ## Nguyên tắc bắt buộc khi triển khai
 
-1. **Offline 100% (`README.md`, `gate2_privacy_audit_test.dart`):**
+1. **Offline 100% (`README.md`, `app_wide/privacy_rules_test.dart`):**
    - **Không dùng** package `google_fonts` gọi mạng lúc runtime. Phải tải sẵn bộ font `.ttf`/`.otf` giấy phép SIL OFL nhúng vào `app/assets/fonts/` và khai báo trong `app/pubspec.yaml`.
    - **Không thêm** thư viện UI/animation nặng không cần thiết (`skeletonizer`, `flutter_animate`) để giữ chuỗi cung ứng gọn (OWASP M2); hiệu ứng dùng `AnimatedSwitcher`, `TweenAnimationBuilder` và `CustomPainter` thuần Flutter.
 2. **Ngôn ngữ tham chiếu, không phán xét (`README.md`, `mvp-overview.md` dòng 755 & 809):**

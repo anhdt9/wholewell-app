@@ -136,7 +136,7 @@ void main() {
 
   test('engine hỗ trợ ulAmounts: gộp chung nguồn cả dòng thường và dòng có ulAmounts', () async {
     expect(engineSupportsUlAmounts, isTrue);
-    final repo = InMemoryJournalRepository();
+    final repo = memoryJournalRepository();
     await repo.recordDose(
       DoseInput(
         at: DateTime(2026, 11, 24),
@@ -170,8 +170,8 @@ void main() {
     expect(flags.single.amount, closeTo(1009.0909, 1e-4));
   });
 
-  test('InMemoryJournalRepository.workoutsOn truyền đủ WorkoutEntry.day', () async {
-    final repo = InMemoryJournalRepository();
+  test('workoutsOn truyền đủ WorkoutEntry.day', () async {
+    final repo = memoryJournalRepository();
     await repo.addWorkout(DateTime(2026, 11, 24, 18), const WorkoutEntry(activityCode: '02054', minutes: 40));
     final ws = await repo.workoutsOn('2026-11-24');
     expect(ws.single.workout.day, '2026-11-24');

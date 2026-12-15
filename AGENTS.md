@@ -117,6 +117,8 @@ cd app && flutter analyze && flutter test && flutter run
 cd app && flutter build apk --release --flavor prod --target-platform android-arm64
 # Test trên máy Android (app/integration_test; CI: integration.yml). Chỉ máy ảo mới hoặc máy ảo bản dev, không chạy trên máy có dữ liệu thật
 cd app && flutter test integration_test --flavor dev
+# "Đã uống" khi app đã đóng, chuông khi máy khóa (từ Android 12; chỉ máy ảo: gỡ bản dev, đặt rồi xóa mã PIN)
+cd app && bash ../tools/device_flows.sh
 
 # Đo hiệu năng trên máy thật (chạy từ app/, chỉ cài đè bản dev)
 python ../tools/perf/run_perf.py --flavor dev --flutter <flutter> --adb <adb> --device <serial>
@@ -124,7 +126,7 @@ python ../tools/perf/run_perf.py --flavor dev --flutter <flutter> --adb <adb> --
 
 **Flavor và khóa ký (ADR 0012, 0014):** thử trên máy thì dùng dev, không đụng dữ liệu của bản thật. Không dùng `flutter run`/`flutter install`/`flutter drive` với bản prod trên máy có dữ liệu thật: khi cài đè lỗi, các lệnh này tự gỡ app (mất khóa Keystore và CSDL); cài bản prod bằng `adb install -r`. Máy có user phụ (Dual Messenger, Secure Folder) thì thêm `--user 0` để chỉ cài cho user chính. Bản release ký bằng khóa tải lên khi có biến môi trường `WW_KEYSTORE_PATH`, `WW_KEYSTORE_PASSWORD`, `WW_KEY_ALIAS`, `WW_KEY_PASSWORD` hoặc `app/android/key.properties` (không commit); thiếu thì ký bằng khóa debug, chỉ để thử. `release.yml` dừng nếu thiếu secrets, APK ký bằng khóa debug, hoặc APK prod arm64 vượt ngân sách kích thước (CI của PR không build APK nữa; bước Android/Kotlin và kiểm khuôn chỉ chạy khi tệp liên quan đổi).
 
-Test app: dựng trạng thái và màn qua `app/test/helpers/pump_app.dart` (`testApp`, `testAppWithOpener`, `pumpApp`; ghi và đọc nhật ký để dựng trạng thái qua `test_journal.dart`), không tự dựng `AppBootstrap`; nhật ký mặc định là CSDL drift thật trong bộ nhớ (`memoryJournalRepository()` của `journal_db`), không viết test mới với `InMemoryJournalRepository`; `pumpApp` kiểm trợ năng, danh sách ngoại lệ chỉ được giảm. Golden test (tag `golden`) chỉ chạy trên Linux; sinh lại ảnh mẫu bằng workflow CI chạy tay với `update_goldens`. Lint: một `analysis_options.yaml` ở gốc cho mọi package (`very_good_analysis` + strict), không thêm tệp lint riêng trong package. `flutter analyze` trong CI thất bại cả với mức info (vd. API đã ngừng dùng), nên phải sạch hoàn toàn. Đổi phụ thuộc thì chạy lại `flutter pub get` ở gốc và commit `pubspec.lock`; CI dùng `--enforce-lockfile`.
+Test app: dựng trạng thái và màn qua `app/test/helpers/pump_app.dart` (`testApp`, `testAppWithOpener`, `pumpApp`; ghi và đọc nhật ký để dựng trạng thái qua `test_journal.dart`), không tự dựng `AppBootstrap`; nhật ký mặc định là CSDL drift thật trong bộ nhớ (`memoryJournalRepository()` của `journal_db`, bản CSDL giả đã bỏ); `pumpApp` kiểm trợ năng, danh sách ngoại lệ chỉ được giảm. Golden test (tag `golden`) chỉ chạy trên Linux; sinh lại ảnh mẫu bằng workflow CI chạy tay với `update_goldens`. Lint: một `analysis_options.yaml` ở gốc cho mọi package (`very_good_analysis` + strict), không thêm tệp lint riêng trong package. `flutter analyze` trong CI thất bại cả với mức info (vd. API đã ngừng dùng), nên phải sạch hoàn toàn. Đổi phụ thuộc thì chạy lại `flutter pub get` ở gốc và commit `pubspec.lock`; CI dùng `--enforce-lockfile`.
 
 ## Quy tắc khi sửa code
 

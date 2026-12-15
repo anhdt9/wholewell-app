@@ -143,7 +143,7 @@ void main() {
 
   test('P2-7: getUiStates đọc nhiều khóa một lần, khóa chưa có thì không có; Drift và bộ nhớ như nhau', () async {
     final drift = await createdRepo(testOpener(tempDir(), FakeSecureKeyStore()));
-    for (final JournalRepository j in [drift, InMemoryJournalRepository()]) {
+    for (final JournalRepository j in [drift, memoryJournalRepository()]) {
       await j.setUiState('a', '1');
       await j.setUiState('b', '2');
       expect(await j.getUiStates(['a', 'b', 'c', 'a']), {'a': '1', 'b': '2'}, reason: '${j.runtimeType}');

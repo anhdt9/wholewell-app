@@ -66,7 +66,7 @@ Thiết kế UX làm ở bước 2, sau khi đặc tả này được duyệt. H
 - [ ] Chọn "Sports Research": ô thành "Sports Research ", con trỏ ở cuối; gõ "Creatine" ra "Sports Research Creatine"; danh sách không xổ lại.
 - [ ] Gõ 1 ký tự, ô trống, hoặc đầu tên đã là một hãng: không xổ.
 - [ ] Thư viện DSLD lỗi: không xổ, không báo lỗi, lưu sản phẩm vẫn được.
-- [ ] Không có yêu cầu mạng nào (kiểm như `gate2_privacy_audit_test`).
+- [ ] Không có yêu cầu mạng nào (kiểm như `app_wide/privacy_rules_test`).
 - [ ] Truy vấn trên S24 dưới 100 ms (đo bằng `tools/perf`).
 
 ## Điều chỉnh khi làm (10/12/2026)

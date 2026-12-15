@@ -9,7 +9,7 @@ import 'helpers.dart';
 final _now = testNow();
 
 Future<void> _eachRepo(Future<void> Function(JournalRepository repo, String name) body) async {
-  final memory = InMemoryJournalRepository();
+  final memory = memoryJournalRepository();
   await withClock(Clock.fixed(_now), () => body(memory, 'bộ nhớ'));
   final drift = await createdRepo(testOpener(tempDir(), FakeSecureKeyStore(), now: () => _now));
   await withClock(Clock.fixed(_now), () => body(drift, 'CSDL'));

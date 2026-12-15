@@ -9,7 +9,7 @@ void main() {
   for (final kind in ['drift', 'memory']) {
     group('deleteEntry / restoreEntry ($kind)', () {
       Future<JournalRepository> repo() async =>
-          kind == 'drift' ? createdRepo(testOpener(tempDir(), FakeSecureKeyStore())) : InMemoryJournalRepository();
+          kind == 'drift' ? createdRepo(testOpener(tempDir(), FakeSecureKeyStore())) : memoryJournalRepository();
 
       const day = '2026-11-24';
       final at = DateTime(2026, 11, 24, 8, 5);

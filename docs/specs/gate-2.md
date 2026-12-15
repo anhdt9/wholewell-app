@@ -40,7 +40,7 @@ Hoàn tất toàn bộ điều kiện **Cổng 2** trước khi thử nghiệm k
     - Tỷ lệ nguyên tố hợp chất canxi (`carbonate 40%`, `citrate 21%`) và sắt (`fumarate 33%`, `sulfate 20%`, `gluconate 12%`).
     - Mốc 12 tháng trước 19, 31, 51, 71 tuổi lấy UL thấp hơn giữa 2 nhóm.
     - Đường bổ sung: tách từng bữa chính ≤ 10 g, gộp chuỗi bữa phụ cách nhau < 30 phút.
-- **Kiểm tra cấu hình & riêng tư trong `app/test/gate2_privacy_audit_test.dart`:**
+- **Kiểm tra cấu hình & riêng tư trong `app/test/app_wide/privacy_rules_test.dart`:**
   - Rà `AndroidManifest.xml`, `pubspec.yaml`, `ReminderLogic.kt`: không có quyền `READ_EXTERNAL_STORAGE`/`WRITE_EXTERNAL_STORAGE`, không có SDK phân tích/quảng cáo (`firebase`, `sentry`, `crashlytics`, `admob`), `allowBackup="false"`, `ReminderLogic` không bao giờ đưa tên sản phẩm/vi chất lên thông báo màn hình khóa.
   - Kiểm tra mọi dòng OCR chưa `confirmed` không bao giờ được lưu vào `ingredients` hay `dose_entries`.
 
@@ -58,7 +58,7 @@ Hoàn tất toàn bộ điều kiện **Cổng 2** trước khi thử nghiệm k
 
 ## Tiêu chí đạt
 - [ ] `packages/health_engine/test/gate2_safety_test.dart`: kiểm đủ 0 vi phạm UL, 0 lỗi đơn vị, đối chiếu đủ mẫu DRI Calculator; `tools/verify_pack.py` & `reference_engine.py` qua 100%.
-- [ ] `app/test/gate2_privacy_audit_test.dart`: kiểm tự động quyền Android, không SDK phân tích/quảng cáo, nội dung thông báo ẩn tên chất/sản phẩm, và màn đọc `Chính sách quyền riêng tư` offline trong `Tôi → Quyền riêng tư`.
+- [ ] `app/test/app_wide/privacy_rules_test.dart`: kiểm tự động quyền Android, không SDK phân tích/quảng cáo, nội dung thông báo ẩn tên chất/sản phẩm, và màn đọc `Chính sách quyền riêng tư` offline trong `Tôi → Quyền riêng tư`.
 - [ ] Hoàn thiện `docs/privacy-policy.md`, `docs/legal-checklist.md`, `docs/closed-beta-checklist.md`, cập nhật `docs/status.md`.
 - [ ] Toàn bộ `tools/verify_pack.py`, `dart analyze/test`, `flutter analyze/test`, và `:app:testDebugUnitTest` pass 100%.
 

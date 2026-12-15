@@ -382,7 +382,7 @@ void main() {
       expect(opener.files.restoreTmp.existsSync(), isFalse);
     });
 
-    test('exportReadableJson hoạt động trên cả DriftJournalRepository và InMemoryJournalRepository', () async {
+    test('exportReadableJson xuất đủ mọi bảng', () async {
       final dir = tempDir();
       final keys = FakeSecureKeyStore();
       final opener = testOpener(dir, keys);
@@ -401,13 +401,6 @@ void main() {
       expect((tables['water_entries']! as List).length, 1);
       expect((tables['products']! as List).length, 1);
       expect((tables['ingredients']! as List).length, 1);
-
-      final memRepo = InMemoryJournalRepository();
-      addTearDown(memRepo.close);
-      await memRepo.addWater(testNow(), 300);
-      final memJson = await memRepo.exportReadableJson();
-      expect(memJson['app'], 'WholeWell');
-      expect(memJson['watersCount'], 1);
     });
 
     test('readableJsonChunks: bảng lớn đọc theo nhiều khúc, ghép lại đủ dòng, đúng thứ tự (rà tải 2 năm)', () async {
@@ -498,11 +491,11 @@ void main() {
       expect(await repo.customActivities(), isEmpty, reason: 'nâng tới v9: chưa có hoạt động tự thêm');
     });
 
-    test('drive consent: latestDriveConsent, grantDriveConsent, withdrawDriveConsent trên cả Drift và InMemory và bảo toàn khi khôi phục', () async {
+    test('drive consent: latestDriveConsent, grantDriveConsent, withdrawDriveConsent trên cả Drift tệp và trong bộ nhớ và bảo toàn khi khôi phục', () async {
       for (final isMem in [false, true]) {
         late final JournalRepository repo;
         if (isMem) {
-          repo = InMemoryJournalRepository();
+          repo = memoryJournalRepository();
           addTearDown(repo.close);
         } else {
           final opener = testOpener(tempDir(), FakeSecureKeyStore());

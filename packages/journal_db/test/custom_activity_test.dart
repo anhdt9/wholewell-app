@@ -21,7 +21,7 @@ void main() {
 
       setUp(() async {
         if (memory) {
-          repo = InMemoryJournalRepository();
+          repo = memoryJournalRepository();
           addTearDown(repo.close);
         } else {
           repo = await createdRepo(testOpener(tempDir(), FakeSecureKeyStore()));
