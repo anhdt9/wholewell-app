@@ -19,9 +19,9 @@ class _SlowWorkoutRepo extends DriftJournalRepository {
   _SlowWorkoutRepo() : super(memoryJournalDatabase());
 
   @override
-  Future<int> addWorkout(DateTime startAt, WorkoutEntry w) async {
+  Future<int> addWorkout(DateTime startAt, WorkoutEntry w, {WorkoutPlanSession? plan}) async {
     await Future<void>.delayed(const Duration(milliseconds: 80));
-    return super.addWorkout(startAt, w);
+    return super.addWorkout(startAt, w, plan: plan);
   }
 
   @override

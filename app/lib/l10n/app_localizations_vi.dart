@@ -2162,11 +2162,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get dayTimesSaved => 'Đã lưu giờ trong ngày.';
 
   @override
-  String get remindersIntro => 'Nhận thông báo khi tới giờ uống bổ sung, uống nước.';
+  String get remindersIntro => 'Nhận thông báo khi tới giờ uống bổ sung, uống nước, tập.';
 
   @override
   String get remindersPrivacyNotes =>
-      '• Thông báo nhắc uống bổ sung hiện tên sản phẩm, cả trên màn hình khóa; không hiện tên chất hay liều lượng.\n• Thông báo sắp hết hiện tên sản phẩm và số còn lại; thông báo tới tháng hết hạn hiện tên sản phẩm và tháng hết hạn.\n• Nhắc uống nước hiện giờ và lượng nước, cả trên màn hình khóa.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.';
+      '• Thông báo nhắc uống bổ sung hiện tên sản phẩm, cả trên màn hình khóa; không hiện tên chất hay liều lượng.\n• Thông báo sắp hết hiện tên sản phẩm và số còn lại; thông báo tới tháng hết hạn hiện tên sản phẩm và tháng hết hạn.\n• Nhắc uống nước hiện giờ và lượng nước, cả trên màn hình khóa.\n• Nhắc tập hiện giờ, số hoạt động và tổng số phút, không hiện tên hoạt động.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.';
 
   @override
   String get remindersConsent => 'Tôi đồng ý bật thông báo nhắc giờ trên máy này';
@@ -5279,4 +5279,206 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get displayShowActivityCardHint => 'Phút vận động vừa trong tuần và số ngày tập tăng cơ.';
+
+  @override
+  String get planListTitle => 'Lịch tập';
+
+  @override
+  String get planAddTitle => 'Thêm lịch tập';
+
+  @override
+  String get planEditTitle => 'Sửa lịch tập';
+
+  @override
+  String get planPickActivityTitle => 'Chọn hoạt động';
+
+  @override
+  String get planGroupToday => 'Hôm nay';
+
+  @override
+  String get planGroupUnmarked => 'Chưa đánh dấu';
+
+  @override
+  String get planGroupPlans => 'Các lịch';
+
+  @override
+  String get planGroupWeek => 'Theo lịch tuần này (dự kiến)';
+
+  @override
+  String planSessionHeader(String time, String name) {
+    return '$time · $name';
+  }
+
+  @override
+  String planSessionHeaderDay(String day, String time, String name) {
+    return '$day · $time · $name';
+  }
+
+  @override
+  String planItemLine(String activity, int minutes) {
+    return '$activity · $minutes phút';
+  }
+
+  @override
+  String planCountLine(int count, int minutes) {
+    return '$count hoạt động · $minutes phút';
+  }
+
+  @override
+  String get planDoneAction => 'Đã tập';
+
+  @override
+  String get planLogDifferent => 'Ghi khác dự kiến…';
+
+  @override
+  String get planSkipAction => 'Bỏ qua';
+
+  @override
+  String get planUnskipAction => 'Đánh dấu lại';
+
+  @override
+  String planSessionMenu(String time) {
+    return 'Thao tác khác cho buổi $time';
+  }
+
+  @override
+  String planDoneLine(String time, int count, String minutes) {
+    return 'Đã tập lúc $time · $count hoạt động · $minutes phút';
+  }
+
+  @override
+  String get planSkippedLine => 'Đã bỏ qua';
+
+  @override
+  String get planDefaultName => 'Buổi tập';
+
+  @override
+  String planRowSchedule(String repeat, String time) {
+    return '$repeat · $time';
+  }
+
+  @override
+  String get planRemindOn => 'Có nhắc giờ';
+
+  @override
+  String planWeekTotals(int minutes, int days) {
+    return '$minutes phút vận động vừa (tương đương) · Tập tăng cơ $days ngày';
+  }
+
+  @override
+  String planWeekNote(int low, int high, int days) {
+    return 'Khuyến nghị cho người lớn: $low–$high phút mỗi tuần, tập tăng cơ từ $days ngày. Số ở màn Vận động chỉ tính buổi đã ghi.';
+  }
+
+  @override
+  String planWeekUnknown(int count) {
+    return 'Chưa tính $count hoạt động chưa rõ mức gắng sức';
+  }
+
+  @override
+  String get planEmpty => 'Chưa có lịch tập. Đặt giờ và các hoạt động để được nhắc và đánh dấu một chạm.';
+
+  @override
+  String get planTodayNone => 'Hôm nay không có buổi theo lịch.';
+
+  @override
+  String get planLoadFailed => 'Chưa đọc được lịch tập.';
+
+  @override
+  String get planRemindersOff => 'Nhắc giờ đang tắt nên tới giờ tập không có thông báo.';
+
+  @override
+  String get planRemindersTurnOn => 'Bật';
+
+  @override
+  String get planNameLabel => 'Tên (tùy chọn)';
+
+  @override
+  String get planActivitiesHeader => 'Hoạt động';
+
+  @override
+  String get planAddActivity => 'Thêm hoạt động';
+
+  @override
+  String get planMinutesLabel => 'Số phút';
+
+  @override
+  String planRemoveActivity(String activity) {
+    return 'Bỏ $activity';
+  }
+
+  @override
+  String get planTime => 'Giờ';
+
+  @override
+  String get planRemind => 'Nhắc giờ';
+
+  @override
+  String get planDelete => 'Xóa lịch này';
+
+  @override
+  String get planDeleteTitle => 'Xóa lịch tập này?';
+
+  @override
+  String get planDeleteBody => 'Các buổi đã ghi vẫn ở nhật ký.';
+
+  @override
+  String get planDeleted => 'Đã xóa lịch';
+
+  @override
+  String get planNeedActivity => 'Thêm ít nhất một hoạt động.';
+
+  @override
+  String get planMinutesError => 'Số phút từ 1 đến 600.';
+
+  @override
+  String planLogSheetTitle(String name, String time) {
+    return 'Ghi buổi tập · $name $time';
+  }
+
+  @override
+  String get planLogPickOne => 'Chọn ít nhất một hoạt động.';
+
+  @override
+  String get planCardTitle => 'Buổi tập theo lịch';
+
+  @override
+  String planCardMore(int count) {
+    return 'Còn $count buổi khác hôm nay';
+  }
+
+  @override
+  String planLoggedSnack(String time) {
+    return 'Đã ghi buổi tập $time';
+  }
+
+  @override
+  String get displayPlanCardHint => 'Buổi tập theo lịch chưa đánh dấu của hôm nay và nút Đã tập.';
+
+  @override
+  String get workoutFutureNote => 'Giờ này chưa tới: app đặt lịch một lần hôm nay, chưa ghi vào nhật ký.';
+
+  @override
+  String workoutFutureRemind(String time) {
+    return 'Nhắc lúc $time';
+  }
+
+  @override
+  String get workoutFutureSave => 'Đặt lịch';
+
+  @override
+  String workoutPlanMatch(String name, String time) {
+    return 'Hôm nay có buổi $name $time theo lịch, gồm hoạt động này.';
+  }
+
+  @override
+  String get workoutPlanReplace => 'Thay cho buổi theo lịch';
+
+  @override
+  String get workoutPlanExtra => 'Ghi thêm';
+
+  @override
+  String workoutFromPlan(String name, String time) {
+    return 'Thuộc buổi $name $time theo lịch';
+  }
 }

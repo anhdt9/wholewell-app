@@ -3892,13 +3892,13 @@ abstract class AppLocalizations {
   /// Nhắc giờ: giới thiệu.
   ///
   /// In vi, this message translates to:
-  /// **'Nhận thông báo khi tới giờ uống bổ sung, uống nước.'**
+  /// **'Nhận thông báo khi tới giờ uống bổ sung, uống nước, tập.'**
   String get remindersIntro;
 
   /// Nhắc giờ: lưu ý quyền riêng tư.
   ///
   /// In vi, this message translates to:
-  /// **'• Thông báo nhắc uống bổ sung hiện tên sản phẩm, cả trên màn hình khóa; không hiện tên chất hay liều lượng.\n• Thông báo sắp hết hiện tên sản phẩm và số còn lại; thông báo tới tháng hết hạn hiện tên sản phẩm và tháng hết hạn.\n• Nhắc uống nước hiện giờ và lượng nước, cả trên màn hình khóa.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.'**
+  /// **'• Thông báo nhắc uống bổ sung hiện tên sản phẩm, cả trên màn hình khóa; không hiện tên chất hay liều lượng.\n• Thông báo sắp hết hiện tên sản phẩm và số còn lại; thông báo tới tháng hết hạn hiện tên sản phẩm và tháng hết hạn.\n• Nhắc uống nước hiện giờ và lượng nước, cả trên màn hình khóa.\n• Nhắc tập hiện giờ, số hoạt động và tổng số phút, không hiện tên hoạt động.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.'**
   String get remindersPrivacyNotes;
 
   /// Nhắc giờ: ô đồng ý.
@@ -8862,6 +8862,342 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Phút vận động vừa trong tuần và số ngày tập tăng cơ.'**
   String get displayShowActivityCardHint;
+
+  /// Tiêu đề màn Lịch tập; dòng mở màn ở Vận động và Nhắc giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch tập'**
+  String get planListTitle;
+
+  /// Tiêu đề màn Thêm lịch tập; nút nổi ở màn Lịch tập.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm lịch tập'**
+  String get planAddTitle;
+
+  /// Tiêu đề màn Sửa lịch tập.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa lịch tập'**
+  String get planEditTitle;
+
+  /// Tiêu đề màn Chọn hoạt động của lịch tập.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn hoạt động'**
+  String get planPickActivityTitle;
+
+  /// Lịch tập: nhóm buổi của hôm nay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay'**
+  String get planGroupToday;
+
+  /// Lịch tập: nhóm buổi chưa đánh dấu của 7 ngày trước.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đánh dấu'**
+  String get planGroupUnmarked;
+
+  /// Lịch tập: nhóm các lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các lịch'**
+  String get planGroupPlans;
+
+  /// Lịch tập: nhóm tổng theo lịch của tuần này.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo lịch tuần này (dự kiến)'**
+  String get planGroupWeek;
+
+  /// Buổi theo lịch: giờ và tên lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'{time} · {name}'**
+  String planSessionHeader(String time, String name);
+
+  /// Buổi chưa đánh dấu của ngày trước: thứ ngày, giờ, tên lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'{day} · {time} · {name}'**
+  String planSessionHeaderDay(String day, String time, String name);
+
+  /// Một hoạt động của buổi theo lịch và số phút.
+  ///
+  /// In vi, this message translates to:
+  /// **'{activity} · {minutes} phút'**
+  String planItemLine(String activity, int minutes);
+
+  /// Số hoạt động và tổng phút của lịch hay buổi theo lịch; cũng là dòng dưới của thông báo Đến giờ tập.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} hoạt động · {minutes} phút'**
+  String planCountLine(int count, int minutes);
+
+  /// Nút ghi buổi theo lịch đúng dự kiến.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tập'**
+  String get planDoneAction;
+
+  /// Menu của buổi theo lịch: mở bảng Ghi buổi tập.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi khác dự kiến…'**
+  String get planLogDifferent;
+
+  /// Menu của buổi theo lịch: bỏ qua buổi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ qua'**
+  String get planSkipAction;
+
+  /// Buổi đã bỏ qua: trả về chưa đánh dấu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh dấu lại'**
+  String get planUnskipAction;
+
+  /// Gợi ý trợ năng của nút ⋮ ở buổi theo lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thao tác khác cho buổi {time}'**
+  String planSessionMenu(String time);
+
+  /// Buổi theo lịch đã tập.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã tập lúc {time} · {count} hoạt động · {minutes} phút'**
+  String planDoneLine(String time, int count, String minutes);
+
+  /// Buổi theo lịch đã bỏ qua.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bỏ qua'**
+  String get planSkippedLine;
+
+  /// Tên của lịch tập khi người dùng để trống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi tập'**
+  String get planDefaultName;
+
+  /// Dòng lịch ở Các lịch: kiểu lặp và giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'{repeat} · {time}'**
+  String planRowSchedule(String repeat, String time);
+
+  /// Trợ năng của biểu tượng chuông ở dòng lịch tập.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có nhắc giờ'**
+  String get planRemindOn;
+
+  /// Tổng theo lịch của tuần này.
+  ///
+  /// In vi, this message translates to:
+  /// **'{minutes} phút vận động vừa (tương đương) · Tập tăng cơ {days} ngày'**
+  String planWeekTotals(int minutes, int days);
+
+  /// Lời dưới tổng theo lịch của tuần; số lấy từ gói dữ liệu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khuyến nghị cho người lớn: {low}–{high} phút mỗi tuần, tập tăng cơ từ {days} ngày. Số ở màn Vận động chỉ tính buổi đã ghi.'**
+  String planWeekNote(int low, int high, int days);
+
+  /// Tổng theo lịch: số hoạt động không vào tổng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tính {count} hoạt động chưa rõ mức gắng sức'**
+  String planWeekUnknown(int count);
+
+  /// Lịch tập: chưa có lịch nào.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có lịch tập. Đặt giờ và các hoạt động để được nhắc và đánh dấu một chạm.'**
+  String get planEmpty;
+
+  /// Lịch tập: nhóm Hôm nay trống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay không có buổi theo lịch.'**
+  String get planTodayNone;
+
+  /// Lịch tập: đọc lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đọc được lịch tập.'**
+  String get planLoadFailed;
+
+  /// Lịch tập: có lịch bật nhắc mà Nhắc giờ của app đang tắt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc giờ đang tắt nên tới giờ tập không có thông báo.'**
+  String get planRemindersOff;
+
+  /// Nút bật Nhắc giờ ở thẻ Nhắc giờ đang tắt của Lịch tập.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bật'**
+  String get planRemindersTurnOn;
+
+  /// Biểu mẫu lịch tập: ô tên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên (tùy chọn)'**
+  String get planNameLabel;
+
+  /// Biểu mẫu lịch tập: nhóm hoạt động.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hoạt động'**
+  String get planActivitiesHeader;
+
+  /// Biểu mẫu lịch tập: thêm một hoạt động.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm hoạt động'**
+  String get planAddActivity;
+
+  /// Biểu mẫu lịch tập: ô số phút của một hoạt động.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số phút'**
+  String get planMinutesLabel;
+
+  /// Gợi ý trợ năng của nút ✕ bỏ một hoạt động khỏi lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ {activity}'**
+  String planRemoveActivity(String activity);
+
+  /// Biểu mẫu lịch tập: giờ của buổi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ'**
+  String get planTime;
+
+  /// Biểu mẫu lịch tập: công tắc nhắc giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc giờ'**
+  String get planRemind;
+
+  /// Biểu mẫu lịch tập: nút xóa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa lịch này'**
+  String get planDelete;
+
+  /// Hỏi trước khi xóa lịch tập.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa lịch tập này?'**
+  String get planDeleteTitle;
+
+  /// Lời của hộp hỏi xóa lịch tập.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các buổi đã ghi vẫn ở nhật ký.'**
+  String get planDeleteBody;
+
+  /// Thông báo nhỏ sau khi xóa lịch tập.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xóa lịch'**
+  String get planDeleted;
+
+  /// Biểu mẫu lịch tập: chưa có hoạt động.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm ít nhất một hoạt động.'**
+  String get planNeedActivity;
+
+  /// Biểu mẫu lịch tập, bảng Ghi buổi tập: số phút sai.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số phút từ 1 đến 600.'**
+  String get planMinutesError;
+
+  /// Tiêu đề bảng Ghi khác dự kiến.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi buổi tập · {name} {time}'**
+  String planLogSheetTitle(String name, String time);
+
+  /// Bảng Ghi buổi tập: bỏ tích hết.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ít nhất một hoạt động.'**
+  String get planLogPickOne;
+
+  /// Tiêu đề thẻ ở Hôm nay; công tắc ở Hiển thị.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi tập theo lịch'**
+  String get planCardTitle;
+
+  /// Thẻ Buổi tập theo lịch: số buổi khác chưa đánh dấu hôm nay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {count} buổi khác hôm nay'**
+  String planCardMore(int count);
+
+  /// Thông báo nhỏ sau khi bấm Đã tập.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghi buổi tập {time}'**
+  String planLoggedSnack(String time);
+
+  /// Mô tả công tắc thẻ Buổi tập theo lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Buổi tập theo lịch chưa đánh dấu của hôm nay và nút Đã tập.'**
+  String get displayPlanCardHint;
+
+  /// Thêm buổi tập: giờ chọn chưa tới.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giờ này chưa tới: app đặt lịch một lần hôm nay, chưa ghi vào nhật ký.'**
+  String get workoutFutureNote;
+
+  /// Thêm buổi tập, giờ chưa tới: công tắc nhắc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhắc lúc {time}'**
+  String workoutFutureRemind(String time);
+
+  /// Thêm buổi tập, giờ chưa tới: nút lưu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đặt lịch'**
+  String get workoutFutureSave;
+
+  /// Thêm buổi tập: có buổi theo lịch cùng hoạt động.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay có buổi {name} {time} theo lịch, gồm hoạt động này.'**
+  String workoutPlanMatch(String name, String time);
+
+  /// Thêm buổi tập: buổi này thay cho buổi theo lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thay cho buổi theo lịch'**
+  String get workoutPlanReplace;
+
+  /// Thêm buổi tập: ghi thêm, buổi theo lịch vẫn chờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi thêm'**
+  String get workoutPlanExtra;
+
+  /// Sửa buổi tập: buổi ghi từ lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thuộc buổi {name} {time} theo lịch'**
+  String workoutFromPlan(String name, String time);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -73,6 +73,8 @@ void main() {
       await tester.tap(find.text('Hiển thị'));
       await tester.pumpAndSettle();
       expect(find.text('Đơn vị vitamin D'), findsOneWidget);
+      await tester.ensureVisible(find.text('µg'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('µg'));
       await tester.pumpAndSettle();
       expect(await state.journal.getUiState('unit_vitD'), 'ug');

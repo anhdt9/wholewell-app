@@ -150,7 +150,8 @@ abstract interface class JournalDayRepository {
   CacheHandle<List<WorkoutRecord>> watchActivityWeeks(DateTime day, int weeks, VoidCallback onChange);
 
   /// Ghi một buổi tập bắt đầu lúc [startAt].
-  Future<Result<void>> addWorkout(DateTime startAt, WorkoutEntry workout);
+  /// [plan]: buổi theo lịch mà buổi tập này thay cho (đặc tả planner, đợt 4).
+  Future<Result<void>> addWorkout(DateTime startAt, WorkoutEntry workout, {WorkoutPlanSession? plan});
 
   Future<Result<void>> updateWorkout(int id, DateTime startAt, WorkoutEntry workout);
 
@@ -299,8 +300,8 @@ class CachedJournalDayRepository implements JournalDayRepository {
       _activityWeeks.listen((mondayOf(day), weeks), onChange);
 
   @override
-  Future<Result<void>> addWorkout(DateTime startAt, WorkoutEntry workout) =>
-      writeJournal(_db, (j) => j.addWorkout(startAt, workout));
+  Future<Result<void>> addWorkout(DateTime startAt, WorkoutEntry workout, {WorkoutPlanSession? plan}) =>
+      writeJournal(_db, (j) => j.addWorkout(startAt, workout, plan: plan));
 
   @override
   Future<Result<void>> updateWorkout(int id, DateTime startAt, WorkoutEntry workout) =>

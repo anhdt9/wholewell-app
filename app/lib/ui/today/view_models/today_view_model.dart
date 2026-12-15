@@ -27,6 +27,7 @@ import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../data/repositories/viewed_day_repository.dart';
 import '../../../data/repositories/water_schedule_repository.dart';
+import '../../../data/repositories/workout_plan_repository.dart';
 import '../../../data/services/notification_service.dart';
 import '../../../domain/added_sugar.dart' show addedSugarId;
 import '../../../domain/nutrient_groups.dart';
@@ -37,6 +38,7 @@ import '../../../domain/use_cases/late_reminder_use_case.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
 import '../../../domain/water_quick_add.dart';
 import '../../../domain/water_schedule.dart';
+import '../../../domain/workout_plans.dart';
 import '../../schedule/view_models/scheduled_dose_actions.dart';
 
 export '../../../domain/activity_weeks.dart' show ActivityWeekView;
@@ -60,6 +62,7 @@ export '../../../domain/nutrient_groups.dart'
         SingleNutrientGroupView,
         SupplementNutrientSource;
 export '../../../domain/number_format.dart' show fmtGrouped;
+export '../../../domain/workout_plans.dart' show PlanSession, PlanSessionLog, planLogTime;
 
 class TodayViewModel extends ChangeNotifier {
   TodayViewModel({
@@ -74,8 +77,10 @@ class TodayViewModel extends ChangeNotifier {
     required this.pack,
     FoodDataCoverage foodDataCoverage = FoodDataCoverage.none,
     WaterScheduleRepository? waterSchedule,
+    WorkoutPlanRepository? workoutPlans,
   }) : _viewedDay = viewedDay,
        _waterScheduleRepo = waterSchedule,
+       _planRepo = workoutPlans,
        _coverage = foodDataCoverage,
        _journalDay = journalDay,
        _scheduleRepo = schedules,
@@ -98,6 +103,9 @@ class TodayViewModel extends ChangeNotifier {
       (interactive) => _backup.resolvePendingDriveDelete(interactiveSignIn: interactive),
     );
     confirmPendingDriveDelete = Command1((confirm) => _backup.confirmPendingDriveDelete(confirm: confirm));
+    takePlan = Command1((s) => _planRepo!.logSession(s.ref, items: s.plan.items, startAt: planLogTime(s, clock.now())));
+    logPlanDifferent = Command1((l) => _planRepo!.logSession(l.session.ref, items: l.items, startAt: l.at));
+    skipPlan = Command1((s) => _planRepo!.skip(s.ref));
   }
 
   final ReferencePack pack;
@@ -139,6 +147,51 @@ class TodayViewModel extends ChangeNotifier {
   CacheHandle<WaterScheduleDay>? _waterPlan;
   String? _waterPlanDay;
 
+  /// Lịch tập của hôm nay thật (thẻ "Buổi tập theo lịch"; thiết kế planner, đợt 4).
+  final WorkoutPlanRepository? _planRepo;
+  CacheHandle<WorkoutPlanData>? _plans;
+  String? _plansDay;
+
+  /// "Đã tập" trên thẻ: ghi đúng dự kiến; kết quả là mã các buổi tập để Hoàn tác (null khi đã tập).
+  late final Command1<List<int>?, PlanSession> takePlan;
+
+  /// "Ghi khác dự kiến…" trên thẻ.
+  late final Command1<List<int>?, PlanSessionLog> logPlanDifferent;
+  late final Command1<void, PlanSession> skipPlan;
+
+  /// Thẻ "Buổi tập theo lịch" đang bật (Tôi → Hiển thị); không có khóa là bật.
+  bool get showPlanCard => _s.uiState[UiStateKeys.todayPlanCard] != '0';
+
+  /// Nghe lịch tập của hôm nay thật; đã sang ngày mới thì nghe ngày mới.
+  void _watchPlans() {
+    final repo = _planRepo;
+    final today = dayKey(clock.now());
+    if (repo == null || _plansDay == today) return;
+    _plans?.cancel();
+    _plansDay = today;
+    _plans = repo.watch(today, notifyListeners);
+  }
+
+  /// Buổi chưa đánh dấu sớm nhất của hôm nay và số buổi chưa đánh dấu khác; null khi không còn buổi nào (không có thẻ).
+  ({PlanSession session, int others})? get planCard {
+    final h = _plans;
+    if (h == null || !h.loaded || h.error != null) return null;
+    final d = h.value;
+    final pending = [
+      for (final s in planSessionsOn(dayKey(clock.now()), plans: d.plans, skips: d.skips, logged: d.logged))
+        if (s.status == PlanSessionStatus.pending) s,
+    ];
+    if (pending.isEmpty) return null;
+    return (session: pending.first, others: pending.length - 1);
+  }
+
+  /// Tên hoạt động của lịch tập.
+  String planActivityLabel(String code) => planActivityName(pack, _plans?.value.custom ?? const [], code);
+
+  /// Hoàn tác "Đã tập" trên thẻ: xóa các buổi tập vừa ghi.
+  Future<Result<void>> undoPlan(List<int> workoutIds) =>
+      _planRepo?.undoLog(workoutIds) ?? Future.value(const Result.ok(null));
+
   /// Báo khi nước của ngày đang xem đổi (thẻ Nước nghe riêng).
   Listenable get waterChanges => _waterChanges;
 
@@ -154,6 +207,7 @@ class TodayViewModel extends ChangeNotifier {
     _water = _journalDay.watchWater(day, _onWater);
     _schedules = _scheduleRepo.watchDay(dayKey(day), notifyListeners);
     _watchWaterPlan();
+    _watchPlans();
     _reportFresh = false;
     _waterStatus = _waterStatusNow();
   }
@@ -220,6 +274,7 @@ class TodayViewModel extends ChangeNotifier {
   /// Thẻ Nước tới mốc đổi pha (đúng giờ, 2 giờ sau, nửa đêm): đọc lại ngày và dựng lại thẻ.
   void tickWater() {
     _watchWaterPlan();
+    _watchPlans();
     _waterChanges.notify();
   }
 
@@ -904,6 +959,7 @@ class TodayViewModel extends ChangeNotifier {
     _water?.cancel();
     _schedules?.cancel();
     _waterPlan?.cancel();
+    _plans?.cancel();
     _activity?.cancel();
     _waterChanges.dispose();
     _backup.removeListener(notifyListeners);
@@ -911,6 +967,9 @@ class TodayViewModel extends ChangeNotifier {
     actions.dispose();
     resolvePendingDriveDelete.dispose();
     confirmPendingDriveDelete.dispose();
+    takePlan.dispose();
+    logPlanDifferent.dispose();
+    skipPlan.dispose();
     super.dispose();
   }
 }

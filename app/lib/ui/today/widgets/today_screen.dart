@@ -25,6 +25,7 @@ import '../../core/date_time_format.dart';
 import '../../core/push_once.dart';
 import '../../core/system_bar_padding.dart';
 import 'next_dose_card.dart';
+import 'workout_plan_card.dart';
 import 'reminder_cards.dart';
 import 'water_card.dart';
 import 'activity_week_card.dart';
@@ -346,6 +347,10 @@ class _TodayScreenState extends State<TodayScreen> {
           ),
         // Thẻ tự thêm lề: khi ẩn (chưa tới giờ) thì không chừa chỗ.
         if (isToday && vm.todaySchedules.isNotEmpty) NextDoseCard(viewModel: vm),
+        // Buổi tập theo lịch (thiết kế planner, đợt 4): chỉ hôm nay, còn buổi chưa đánh dấu; tắt ở Tôi → Hiển thị.
+        if (isToday && vm.showPlanCard)
+          if (vm.planCard case final card?)
+            WorkoutPlanCard(key: ValueKey(card.session.ref), viewModel: vm, session: card.session, others: card.others),
         // CONTENT: nước uống, vitamin và khoáng chất, năng lượng, các lần ghi mới nhất. Thẻ Nước và thẻ Năng lượng tắt
         // được ở Tôi → Hiển thị (đặc tả today-compact, phần 4).
         if (vm.showWaterCard)

@@ -208,7 +208,8 @@ enum class PbNotificationActionKind(val raw: Int) {
   OPEN_UL_ALERTS(2),
   OPEN_SUPPLEMENTS(3),
   OPEN_WATER_SCHEDULE(4),
-  OPEN_STOCK(5);
+  OPEN_STOCK(5),
+  OPEN_WORKOUT_PLANS(6);
 
   companion object {
     private val pigeonValues = values()
@@ -511,6 +512,68 @@ data class PbWaterSlot (
 }
 
 /**
+ * Một lịch tập cần nhắc (đặc tả planner, đợt 4): mã lịch, phút trong ngày, hiệu lực `[validFrom, validTo)`, mặt nạ
+ * thứ (bit 0 là thứ hai) và dòng dưới của thông báo ("2 hoạt động · 60 phút"; không tên lịch, không tên hoạt động).
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class PbWorkoutPlan (
+  val planId: Long,
+  val timeOfDayMinutes: Long,
+  val validFrom: String,
+  val validTo: String? = null,
+  val weekdays: Long,
+  val text: String
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): PbWorkoutPlan {
+      val planId = pigeonVar_list[0] as Long
+      val timeOfDayMinutes = pigeonVar_list[1] as Long
+      val validFrom = pigeonVar_list[2] as String
+      val validTo = pigeonVar_list[3] as String?
+      val weekdays = pigeonVar_list[4] as Long
+      val text = pigeonVar_list[5] as String
+      return PbWorkoutPlan(planId, timeOfDayMinutes, validFrom, validTo, weekdays, text)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      planId,
+      timeOfDayMinutes,
+      validFrom,
+      validTo,
+      weekdays,
+      text,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as PbWorkoutPlan
+    return MessagesPigeonUtils.deepEquals(this.planId, other.planId) && MessagesPigeonUtils.deepEquals(this.timeOfDayMinutes, other.timeOfDayMinutes) && MessagesPigeonUtils.deepEquals(this.validFrom, other.validFrom) && MessagesPigeonUtils.deepEquals(this.validTo, other.validTo) && MessagesPigeonUtils.deepEquals(this.weekdays, other.weekdays) && MessagesPigeonUtils.deepEquals(this.text, other.text)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.planId)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.timeOfDayMinutes)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.validFrom)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.validTo)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.weekdays)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.text)
+    return result
+  }
+  override fun toString(): String {
+    return "PbWorkoutPlan(planId=$planId, timeOfDayMinutes=$timeOfDayMinutes, validFrom=$validFrom, validTo=$validTo, weekdays=$weekdays, text=$text)"
+  }
+}
+
+/**
  * Một sản phẩm sắp hết: mã sản phẩm và ngày bắt đầu sắp hết (`YYYY-MM-DD`; đã sắp hết thì hôm nay); [text] là dòng
  * "{tên}: còn {số} {đơn vị}" trên thông báo (chỉ khi người dùng bật hiện tên trên thông báo).
  *
@@ -703,15 +766,20 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
       }
       136.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          PbLowStockEntry.fromList(it)
+          PbWorkoutPlan.fromList(it)
         }
       }
       137.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          PbExpiryEntry.fromList(it)
+          PbLowStockEntry.fromList(it)
         }
       }
       138.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          PbExpiryEntry.fromList(it)
+        }
+      }
+      139.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           PbAppInfo.fromList(it)
         }
@@ -749,16 +817,20 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
         stream.write(135)
         writeValue(stream, value.toList())
       }
-      is PbLowStockEntry -> {
+      is PbWorkoutPlan -> {
         stream.write(136)
         writeValue(stream, value.toList())
       }
-      is PbExpiryEntry -> {
+      is PbLowStockEntry -> {
         stream.write(137)
         writeValue(stream, value.toList())
       }
-      is PbAppInfo -> {
+      is PbExpiryEntry -> {
         stream.write(138)
+        writeValue(stream, value.toList())
+      }
+      is PbAppInfo -> {
+        stream.write(139)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -800,6 +872,11 @@ interface ReminderHostApi {
    * [enabled] false: hủy chuông, thông báo, lần nhắc lại.
    */
   fun syncWater(enabled: Boolean, slots: List<PbWaterSlot>, day: String, handledSlotIds: List<Long>)
+  /**
+   * Nhắc tập (đặc tả planner, đợt 4): thay toàn bộ các lịch có nhắc, kèm các lịch đã đánh dấu (đã tập hay bỏ qua) trong
+   * ngày [day]. Kênh riêng, mỗi lúc một thông báo; chạm mở Lịch tập. [enabled] false: hủy chuông và thông báo.
+   */
+  fun syncWorkouts(enabled: Boolean, plans: List<PbWorkoutPlan>, day: String, handledPlanIds: List<Long>)
   /** Hủy thông báo đang hiện của khung giờ (đã xử lý). */
   fun cancelWindow(timeOfDayMinutes: Long)
   /**
@@ -980,6 +1057,27 @@ interface ReminderHostApi {
             val handledSlotIdsArg = args[3] as List<Long>
             val wrapped: List<Any?> = try {
               api.syncWater(enabledArg, slotsArg, dayArg, handledSlotIdsArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.wholewell.ReminderHostApi.syncWorkouts$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val enabledArg = args[0] as Boolean
+            val plansArg = args[1] as List<PbWorkoutPlan>
+            val dayArg = args[2] as String
+            val handledPlanIdsArg = args[3] as List<Long>
+            val wrapped: List<Any?> = try {
+              api.syncWorkouts(enabledArg, plansArg, dayArg, handledPlanIdsArg)
               listOf(null)
             } catch (exception: Throwable) {
               MessagesPigeonUtils.wrapError(exception)

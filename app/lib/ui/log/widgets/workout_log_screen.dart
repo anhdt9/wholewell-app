@@ -18,6 +18,7 @@ import '../../common/common_widgets.dart';
 import '../../common/delete_undo.dart';
 import '../../common/form_dialog.dart';
 import '../../core/activity_icon.dart';
+import '../../core/date_time_format.dart';
 import '../../core/system_bar_padding.dart';
 import '../../labels.dart';
 import '../view_models/workout_log_view_model.dart';
@@ -40,6 +41,9 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
 
   /// Lỗi chỉ hiện sau khi bấm Lưu; sửa ô thì hết.
   bool _minutesError = false;
+
+  /// Có buổi theo lịch cùng hoạt động: true là "Thay cho buổi theo lịch" (chọn sẵn), false là "Ghi thêm".
+  bool _replacePlan = true;
   bool _pickError = false;
 
   /// Giá trị lúc mở, để biết người dùng đã sửa chưa (hỏi "Bỏ thay đổi?").
@@ -111,10 +115,18 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     if (result != null) showDeleteResult(messenger, l10n, c.name, result);
   }
 
-  void _select(String code) => setState(() {
-    _code = code;
-    _pickError = false;
-  });
+  void _select(String code) {
+    // Màn Chọn hoạt động của lịch tập: chọn là xong.
+    if (_vm.pickOnly) {
+      Navigator.of(context).pop(code);
+      return;
+    }
+    setState(() {
+      _code = code;
+      _pickError = false;
+      _replacePlan = true;
+    });
+  }
 
   Future<void> _pickTime() async {
     final picked = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(_vm.at));
@@ -130,14 +142,15 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
       _pickError = selected == null;
     });
     // Lỗi giờ nằm dưới dòng Giờ: cuộn danh sách về đầu cho thấy, không lưu.
-    if (_vm.timeNotYet) {
+    if (_vm.timeNotYet && !_vm.plansOneOff) {
       if (!_vm.isEditing && _scroll.hasClients) {
         _scroll.animateTo(0, duration: Durations.medium2, curve: Easing.standard);
       }
       return;
     }
     if (selected == null || minutes == null) return;
-    await _vm.save.execute(selected.entry(minutes));
+    final match = _vm.matchingSession(selected.code);
+    await _vm.save.execute((entry: selected.entry(minutes), replace: _replacePlan ? match : null));
     if (!mounted || _vm.save.result == null) return;
     if (_vm.save.completed) {
       Navigator.of(context).pop();
@@ -164,9 +177,13 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _changes([_vm, _vm.save, _vm.delete]),
     builder: (context, _) => FormDialog(
-      title: _vm.isEditing
+      title: _vm.pickOnly
+          ? AppLocalizations.of(context).planPickActivityTitle
+          : _vm.isEditing
           ? AppLocalizations.of(context).workoutEditTitle
           : AppLocalizations.of(context).workoutAddTitle,
+      showConfirm: !_vm.pickOnly,
+      confirmLabel: _vm.plansOneOff ? AppLocalizations.of(context).workoutFutureSave : null,
       onConfirm: _save,
       busy: _vm.save.running || _vm.delete.running,
       hasChanges: () => _current != _initial,
@@ -193,8 +210,46 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     label: l10n.workoutTime,
     value: fmtTime24(_vm.at),
     onTap: _pickTime,
-    errorText: _vm.timeNotYet ? l10n.entryTimeNotYet : null,
+    errorText: _vm.timeNotYet && !_vm.plansOneOff ? l10n.entryTimeNotYet : null,
   );
+
+  /// Dưới dòng Giờ: giờ chưa tới thì báo sẽ đặt lịch một lần kèm công tắc nhắc; có buổi theo lịch cùng hoạt động thì
+  /// cho chọn thay cho buổi đó hay ghi thêm (thiết kế planner, đợt 4).
+  List<Widget> _planRows(AppLocalizations l10n) {
+    if (_vm.plansOneOff) {
+      return [
+        Gutter(top: AppSpacing.sm, bottom: AppSpacing.xs, child: Text(l10n.workoutFutureNote)),
+        SwitchRow(
+          leading: IconBadge(AppDuotone.reminder, tone: context.dsColors.series5),
+          title: l10n.workoutFutureRemind(fmtTime24(_vm.at)),
+          value: _vm.remindOneOff,
+          onChanged: _vm.setRemindOneOff,
+        ),
+      ];
+    }
+    final match = _vm.matchingSession(_selected?.code);
+    if (match == null) return const [];
+    final plan = match.plan;
+    return [
+      Gutter(
+        top: AppSpacing.sm,
+        bottom: AppSpacing.xs,
+        child: Text(l10n.workoutPlanMatch(plan.name ?? l10n.planDefaultName, formatMinutesHhMm(plan.timeOfDay))),
+      ),
+      RadioGroup<bool>(
+        groupValue: _replacePlan,
+        onChanged: (v) {
+          if (v != null) setState(() => _replacePlan = v);
+        },
+        child: Column(
+          children: [
+            RadioRow<bool>(value: true, title: l10n.workoutPlanReplace),
+            RadioRow<bool>(value: false, title: l10n.workoutPlanExtra),
+          ],
+        ),
+      ),
+    ];
+  }
 
   Widget _pickErrorLine(AppLocalizations l10n) =>
       Gutter(bottom: AppSpacing.sm, child: FieldErrorText(l10n.workoutPickRequired));
@@ -222,8 +277,8 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
               child: _PinnedHeader(
                 list: _scroll,
                 children: [
-                  if (!vm.viewingToday) LoggingDayNote(vm.viewedDay),
-                  _minutesField(l10n),
+                  if (!vm.viewingToday && !vm.pickOnly) LoggingDayNote(vm.viewedDay),
+                  if (!vm.pickOnly) _minutesField(l10n),
                   Gutter(
                     top: AppSpacing.md,
                     bottom: AppSpacing.sm,
@@ -237,7 +292,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                     ),
                   ),
                   // Hoạt động đang chọn: calo rồi MET (danh sách bên dưới chỉ có calo).
-                  if (summary != null)
+                  if (summary != null && !vm.pickOnly)
                     Gutter(
                       bottom: AppSpacing.sm,
                       child: Text(summary, style: tabularNumberStyle(theme.textTheme.bodyMedium)),
@@ -251,7 +306,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                 controller: _scroll,
                 padding: const EdgeInsets.only(bottom: AppSpacing.xl),
                 children: [
-                  Gutter(child: GroupCard(children: [_timeTile(l10n)])),
+                  if (!vm.pickOnly) Gutter(child: GroupCard(children: [_timeTile(l10n), ..._planRows(l10n)])),
                   // Chờ nhóm "Gần đây" rồi mới dựng danh sách, để không chèn dòng vào giữa lúc đang xem.
                   if (!vm.recentLoaded)
                     const DelayedProgress()
@@ -312,7 +367,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
       RadioRow<String>(
         value: a.code,
         title: activityLabel(a.name),
-        subtitle: _kcalLine(l10n, a),
+        subtitle: _vm.pickOnly ? null : _kcalLine(l10n, a),
         trailing: DuotoneIcon(activityIcon(a.code)),
       ),
   ]);
@@ -389,6 +444,14 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
           top: AppSpacing.md,
           child: GroupCard(children: [_timeTile(l10n)]),
         ),
+        if (_vm.editingPlan case final plan?)
+          Gutter(
+            top: AppSpacing.xs,
+            child: Text(
+              l10n.workoutFromPlan(plan.name ?? l10n.planDefaultName, formatMinutesHhMm(plan.timeOfDay)),
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
         if (energy != null)
           Gutter(
             top: AppSpacing.md,

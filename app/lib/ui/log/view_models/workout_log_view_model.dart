@@ -1,6 +1,8 @@
 /// ViewModel của màn Thêm buổi tập và Sửa buổi tập (PR 6.8a, đặc tả audit-ux-2026-12-04, mục 16): hoạt động trong gói
 /// dữ liệu (kèm nhóm ghi gần đây) và hoạt động tự thêm (đặc tả custom-activity), calo ước tính, giờ bắt đầu; ghi, sửa,
-/// xóa buổi tập; thêm, sửa, xóa hoạt động tự thêm.
+/// xóa buổi tập; thêm, sửa, xóa hoạt động tự thêm. Lịch tập (đặc tả planner, đợt 4): giờ chưa tới của hôm nay thì đặt
+/// lịch một lần; có buổi theo lịch cùng hoạt động thì chọn "Thay cho buổi theo lịch" hay "Ghi thêm"; buổi ghi từ lịch có
+/// chú thích khi sửa. `pickOnly`: chỉ chọn một hoạt động (màn Chọn hoạt động của lịch tập).
 ///
 /// Ghi qua `JournalDayRepository`, hoạt động tự thêm qua `ActivityRepository`, ngày đang xem từ `ViewedDayRepository`,
 /// hồ sơ và ẩn calo từ cache cài đặt.
@@ -17,9 +19,16 @@ import '../../../data/repositories/journal_day_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../data/repositories/viewed_day_repository.dart';
+import '../../../data/repositories/workout_plan_repository.dart';
 import '../../../domain/activity_choice.dart';
 import '../../../domain/entry_time.dart';
 import '../../../domain/fold_text.dart';
+import '../../../domain/workout_plans.dart';
+
+export '../../../domain/workout_plans.dart' show PlanSession;
+
+/// Lưu một buổi tập: `entry` và buổi theo lịch mà nó thay cho (`replace`, null khi "Ghi thêm" hay không có).
+typedef WorkoutSave = ({WorkoutEntry entry, PlanSession? replace});
 
 class WorkoutLogViewModel extends ChangeNotifier {
   WorkoutLogViewModel({
@@ -28,10 +37,13 @@ class WorkoutLogViewModel extends ChangeNotifier {
     required ViewedDayRepository viewedDay,
     required SettingsRepository settings,
     required this.pack,
+    WorkoutPlanRepository? plans,
     this.editing,
+    this.pickOnly = false,
   }) : _journalDay = journalDay,
        _activities = activities,
-       _viewedDay = viewedDay {
+       _viewedDay = viewedDay,
+       _planRepo = plans {
     _settings = settings.watch(notifyListeners);
     final day = viewedDay.day;
     final now = clock.now();
@@ -39,6 +51,7 @@ class WorkoutLogViewModel extends ChangeNotifier {
     _customHandle = activities.watchCustom(_onCustom);
     _recentHandle = journalDay.watchRecentActivities(_takeRecent);
     _takeRecent();
+    if (!pickOnly) _plans = plans?.watch(editing?.day ?? dayKey(day), notifyListeners);
     save = Command1(_save);
     delete = Command0(() => _journalDay.deleteEntry((kind: JournalEntryKind.workout, id: editing!.id)));
     saveActivity = Command1(_saveActivity);
@@ -48,7 +61,15 @@ class WorkoutLogViewModel extends ChangeNotifier {
   final JournalDayRepository _journalDay;
   final ActivityRepository _activities;
   final ViewedDayRepository _viewedDay;
+  final WorkoutPlanRepository? _planRepo;
+  CacheHandle<WorkoutPlanData>? _plans;
   final ReferencePack pack;
+
+  /// Chỉ chọn một hoạt động rồi trả mã (màn Chọn hoạt động của lịch tập): không thời lượng, giờ, calo.
+  final bool pickOnly;
+
+  /// Nhắc giờ cho lịch một lần (giờ chưa tới).
+  bool remindOneOff = true;
 
   /// Buổi tập đang sửa; null khi thêm mới.
   final WorkoutRecord? editing;
@@ -66,8 +87,9 @@ class WorkoutLogViewModel extends ChangeNotifier {
   List<String>? _recentCodes;
   late DateTime _at;
 
-  /// Thêm hoặc sửa buổi tập.
-  late final Command1<void, WorkoutEntry> save;
+  /// Thêm hoặc sửa buổi tập; giờ chưa tới của hôm nay thì đặt lịch một lần. `replace`: buổi theo lịch
+  /// mà buổi này thay cho.
+  late final Command1<void, WorkoutSave> save;
 
   /// Xóa buổi tập đang sửa (xóa ngay, kết quả là mục để Hoàn tác).
   late final Command0<UndoableDelete?> delete;
@@ -95,8 +117,36 @@ class WorkoutLogViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Giờ đang chọn chưa tới: không lưu được. Giữ nguyên giờ cũ thì không tính.
+  /// Giờ đang chọn chưa tới: không lưu được (trừ khi thành lịch một lần, [plansOneOff]). Giữ nguyên giờ cũ thì không
+  /// tính.
   bool get timeNotYet => isFutureEntryTime(_at, kept: editing?.startAt);
+
+  /// Giờ chưa tới khi thêm buổi cho hôm nay: lưu thành lịch một lần hôm nay, không ghi nhật ký.
+  bool get plansOneOff => !isEditing && !pickOnly && _planRepo != null && viewingToday && timeNotYet;
+
+  /// Buổi theo lịch chưa đánh dấu của ngày đang ghi có hoạt động [code], gần giờ chọn nhất; null khi không có hay
+  /// đang sửa, đang đặt lịch một lần.
+  PlanSession? matchingSession(String? code) {
+    final d = _plans?.value;
+    if (code == null || d == null || isEditing || plansOneOff) return null;
+    final sessions = planSessionsOn(dayKey(_at), plans: d.plans, skips: d.skips, logged: d.logged);
+    return matchingPlanSession(sessions, code, _at);
+  }
+
+  /// Buổi theo lịch mà buổi đang sửa thuộc về; null khi ghi tay hay không còn đọc được lịch.
+  WorkoutPlan? get editingPlan {
+    final ref = editing?.plan;
+    if (ref == null) return null;
+    for (final p in _plans?.value.plans ?? const <WorkoutPlan>[]) {
+      if (p.id == ref.planId) return p;
+    }
+    return null;
+  }
+
+  void setRemindOneOff(bool v) {
+    remindOneOff = v;
+    notifyListeners();
+  }
 
   /// Nhóm "Gần đây" và hoạt động tự thêm đã đọc xong (đọc lỗi thì coi như chưa có).
   bool get recentLoaded => _recentCodes != null && (_customHandle.loaded || _customHandle.error != null);
@@ -180,11 +230,29 @@ class WorkoutLogViewModel extends ChangeNotifier {
     };
   }
 
-  Future<Result<void>> _save(WorkoutEntry entry) {
-    if (timeNotYet) return Future.value(const Result.error(FormatException('timeNotYet')));
+  Future<Result<void>> _save(WorkoutSave input) async {
+    final entry = input.entry;
+    if (plansOneOff) {
+      final minutes = entry.minutes.round();
+      if (minutes < 1 || minutes > maxWorkoutPlanMinutes) return const Result.error(FormatException('minutes'));
+      final today = dayKey(_at);
+      return switch (await _planRepo!.add(
+        WorkoutPlanInput(
+          timeOfDay: _at.hour * 60 + _at.minute,
+          validFrom: today,
+          validTo: shiftDay(today, 1),
+          remind: remindOneOff,
+          items: [WorkoutPlanItem(entry.activityCode, minutes)],
+        ),
+      )) {
+        Ok() => const Result.ok(null),
+        Err(:final error) => Result.error(error),
+      };
+    }
+    if (timeNotYet) return const Result.error(FormatException('timeNotYet'));
     final e = editing;
     if (e != null) return _journalDay.updateWorkout(e.id, _at, entry);
-    return _journalDay.addWorkout(_at, entry);
+    return _journalDay.addWorkout(_at, entry, plan: input.replace?.ref);
   }
 
   @override
@@ -192,6 +260,7 @@ class WorkoutLogViewModel extends ChangeNotifier {
     _settings.cancel();
     _recentHandle?.cancel();
     _customHandle.cancel();
+    _plans?.cancel();
     save.dispose();
     delete.dispose();
     saveActivity.dispose();

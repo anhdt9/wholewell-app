@@ -19,7 +19,7 @@ import '../../common/ul_warning_sheet.dart';
 import '../../core/date_time_format.dart';
 import '../../labels.dart';
 import '../view_models/time_slot_view_model.dart';
-import 'repeat_section.dart';
+import '../../core/repeat_section.dart';
 
 class TimeSlotScreen extends StatefulWidget {
   const TimeSlotScreen({super.key, required this.viewModel});

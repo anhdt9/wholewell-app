@@ -35,6 +35,9 @@ abstract final class UiStateKeys {
   /// onboarding, người đã cài giữ tắt (đặc tả activity-weekly, câu hỏi 2).
   static const todayActivityCard = 'today_activity_card';
 
+  /// `0`: đã tắt thẻ "Buổi tập theo lịch" ở Tôi → Hiển thị; không có khóa là bật (thiết kế planner, đợt 4).
+  static const todayPlanCard = 'today_plan_card';
+
   /// `0`: đã tắt "Báo khi sản phẩm sắp hết" ở Tôi → Nhắc giờ; không có khóa là bật (đặc tả planner, đợt 2).
   static const lowStockNotice = 'low_stock_notice';
 

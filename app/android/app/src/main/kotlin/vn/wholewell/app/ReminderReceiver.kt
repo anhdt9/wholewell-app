@@ -31,6 +31,7 @@ class ReminderReceiver : BroadcastReceiver() {
             WaterReminderScheduler.ACTION_TRIGGER -> WaterReminderScheduler.onTrigger(context, intent)
             WaterReminderScheduler.ACTION_SNOOZE -> WaterReminderScheduler.onSnooze(context, intent)
             WaterReminderScheduler.ACTION_SNOOZE_TRIGGER -> WaterReminderScheduler.onSnoozeTrigger(context, intent)
+            WorkoutReminderScheduler.ACTION_TRIGGER -> WorkoutReminderScheduler.onTrigger(context, intent)
             WaterReminderScheduler.ACTION_LOG -> {
                 val pending = goAsync()
                 WaterReminderScheduler.onLog(context, intent) { pending.finish() }
@@ -52,6 +53,7 @@ class ReminderReceiver : BroadcastReceiver() {
                 ReminderScheduler.armLowStock(context)
                 ReminderScheduler.armExpiry(context)
                 WaterReminderScheduler.rearmAll(context)
+                WorkoutReminderScheduler.arm(context)
             }
         }
     }

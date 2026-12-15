@@ -97,7 +97,15 @@ int _deepHash(Object? value) {
 }
 
 /// Thao tác từ thông báo nhắc giờ.
-enum PbNotificationActionKind { markTaken, openTodayDoses, openUlAlerts, openSupplements, openWaterSchedule, openStock }
+enum PbNotificationActionKind {
+  markTaken,
+  openTodayDoses,
+  openUlAlerts,
+  openSupplements,
+  openWaterSchedule,
+  openStock,
+  openWorkoutPlans,
+}
 
 /// Kết quả ghi từ nút "Đã uống" trên thông báo (đặc tả notification-log-dose).
 enum PbReminderLogResult { logged, nothingToLog, needsExpiredChoice, failed }
@@ -397,6 +405,77 @@ class PbWaterSlot {
   }
 }
 
+/// Một lịch tập cần nhắc (đặc tả planner, đợt 4): mã lịch, phút trong ngày, hiệu lực `[validFrom, validTo)`, mặt nạ
+/// thứ (bit 0 là thứ hai) và dòng dưới của thông báo ("2 hoạt động · 60 phút"; không tên lịch, không tên hoạt động).
+class PbWorkoutPlan {
+  PbWorkoutPlan({
+    required this.planId,
+    required this.timeOfDayMinutes,
+    required this.validFrom,
+    this.validTo,
+    required this.weekdays,
+    required this.text,
+  });
+
+  int planId;
+
+  int timeOfDayMinutes;
+
+  String validFrom;
+
+  String? validTo;
+
+  int weekdays;
+
+  String text;
+
+  List<Object?> _toList() {
+    return <Object?>[planId, timeOfDayMinutes, validFrom, validTo, weekdays, text];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static PbWorkoutPlan decode(Object result) {
+    result as List<Object?>;
+    return PbWorkoutPlan(
+      planId: result[0]! as int,
+      timeOfDayMinutes: result[1]! as int,
+      validFrom: result[2]! as String,
+      validTo: result[3] as String?,
+      weekdays: result[4]! as int,
+      text: result[5]! as String,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! PbWorkoutPlan || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(planId, other.planId) &&
+        _deepEquals(timeOfDayMinutes, other.timeOfDayMinutes) &&
+        _deepEquals(validFrom, other.validFrom) &&
+        _deepEquals(validTo, other.validTo) &&
+        _deepEquals(weekdays, other.weekdays) &&
+        _deepEquals(text, other.text);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'PbWorkoutPlan(planId: $planId, timeOfDayMinutes: $timeOfDayMinutes, validFrom: $validFrom, validTo: $validTo, weekdays: $weekdays, text: $text)';
+  }
+}
+
 /// Một sản phẩm sắp hết: mã sản phẩm và ngày bắt đầu sắp hết (`YYYY-MM-DD`; đã sắp hết thì hôm nay); [text] là dòng
 /// "{tên}: còn {số} {đơn vị}" trên thông báo (chỉ khi người dùng bật hiện tên trên thông báo).
 class PbLowStockEntry {
@@ -573,14 +652,17 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is PbWaterSlot) {
       buffer.putUint8(135);
       writeValue(buffer, value.encode());
-    } else if (value is PbLowStockEntry) {
+    } else if (value is PbWorkoutPlan) {
       buffer.putUint8(136);
       writeValue(buffer, value.encode());
-    } else if (value is PbExpiryEntry) {
+    } else if (value is PbLowStockEntry) {
       buffer.putUint8(137);
       writeValue(buffer, value.encode());
-    } else if (value is PbAppInfo) {
+    } else if (value is PbExpiryEntry) {
       buffer.putUint8(138);
+      writeValue(buffer, value.encode());
+    } else if (value is PbAppInfo) {
+      buffer.putUint8(139);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -607,10 +689,12 @@ class _PigeonCodec extends StandardMessageCodec {
       case 135:
         return PbWaterSlot.decode(readValue(buffer)!);
       case 136:
-        return PbLowStockEntry.decode(readValue(buffer)!);
+        return PbWorkoutPlan.decode(readValue(buffer)!);
       case 137:
-        return PbExpiryEntry.decode(readValue(buffer)!);
+        return PbLowStockEntry.decode(readValue(buffer)!);
       case 138:
+        return PbExpiryEntry.decode(readValue(buffer)!);
+      case 139:
         return PbAppInfo.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -772,6 +856,21 @@ class ReminderHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[enabled, slots, day, handledSlotIds]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// Nhắc tập (đặc tả planner, đợt 4): thay toàn bộ các lịch có nhắc, kèm các lịch đã đánh dấu (đã tập hay bỏ qua) trong
+  /// ngày [day]. Kênh riêng, mỗi lúc một thông báo; chạm mở Lịch tập. [enabled] false: hủy chuông và thông báo.
+  Future<void> syncWorkouts(bool enabled, List<PbWorkoutPlan> plans, String day, List<int> handledPlanIds) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.wholewell.ReminderHostApi.syncWorkouts$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[enabled, plans, day, handledPlanIds]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }

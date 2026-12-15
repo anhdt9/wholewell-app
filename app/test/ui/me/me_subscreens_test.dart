@@ -343,7 +343,7 @@ void main() {
       );
       addTearDown(off.dispose);
       await pumpScreen(tester, NotificationSettingsScreen(viewModel: off));
-      expect(find.text('Nhận thông báo khi tới giờ uống bổ sung, uống nước.'), findsOneWidget);
+      expect(find.text('Nhận thông báo khi tới giờ uống bổ sung, uống nước, tập.'), findsOneWidget);
       expect(find.textContaining('Nhắc uống nước hiện giờ và lượng nước'), findsOneWidget);
       expect(
         find.textContaining('Thông báo nhắc uống bổ sung hiện tên sản phẩm, cả trên màn hình khóa'),
@@ -359,7 +359,7 @@ void main() {
       );
       addTearDown(on.dispose);
       await pumpScreen(tester, NotificationSettingsScreen(viewModel: on));
-      expect(find.text('Nhận thông báo khi tới giờ uống bổ sung, uống nước.'), findsNothing);
+      expect(find.text('Nhận thông báo khi tới giờ uống bổ sung, uống nước, tập.'), findsNothing);
       expect(find.textContaining('• '), findsNothing);
       expect(
         find.text('Thông báo hiện tên sản phẩm, cả trên màn hình khóa. Bấm "Đã uống" cần mở khóa máy trước khi ghi.'),

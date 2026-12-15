@@ -32,6 +32,7 @@ import '../data/repositories/supplement_dose_repository.dart';
 import '../data/repositories/supplement_repository.dart';
 import '../data/repositories/water_schedule_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
+import '../data/repositories/workout_plan_repository.dart';
 import '../data/services/app_info_service.dart';
 import '../data/services/backup_file_service.dart';
 import '../data/services/barcode_service.dart';
@@ -245,6 +246,7 @@ class AppBootstrap implements SessionLifecycle {
   late final ScheduleRepository scheduleRepository = CachedScheduleRepository(journalDb);
   late final ActivityRepository activityRepository = CachedActivityRepository(journalDb);
   late final WaterScheduleRepository waterScheduleRepository = CachedWaterScheduleRepository(journalDb);
+  late final WorkoutPlanRepository workoutPlanRepository = CachedWorkoutPlanRepository(journalDb);
   late final SupplementRepository supplementRepository = CachedSupplementRepository(journalDb);
   late final SettingsRepository settingsRepository = CachedSettingsRepository(journalDb);
   late final BackupRepository backupRepository = JournalBackupRepository(
@@ -390,6 +392,12 @@ class AppBootstrap implements SessionLifecycle {
     await notifications.syncLowStock(enabled: false, entries: const [], lowProductIds: const []);
     await notifications.syncExpiry(enabled: false, entries: const [], dueBoxIds: const []);
     await notifications.syncWater(enabled: false, slots: const [], day: dayKey(clock.now()), handledSlotIds: const []);
+    await notifications.syncWorkouts(
+      enabled: false,
+      plans: const [],
+      day: dayKey(clock.now()),
+      handledPlanIds: const [],
+    );
     // Tệp tạm ngoài CSDL mã hóa: ảnh nhãn, bản xuất JSON đọc được (rà soát chất lượng 08/12/2026, mục 3).
     await ocr.purgeTempImages();
     await _backupFiles.purgeTempFiles();
@@ -436,6 +444,7 @@ class AppBootstrap implements SessionLifecycle {
     unawaited(scheduleRepository.dispose());
     unawaited(activityRepository.dispose());
     unawaited(waterScheduleRepository.dispose());
+    unawaited(workoutPlanRepository.dispose());
     unawaited(supplementRepository.dispose());
     unawaited(settingsRepository.dispose());
     unawaited(journalDb.dispose());

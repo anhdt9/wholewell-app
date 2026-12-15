@@ -561,6 +561,7 @@ class ReminderScheduler(
         }
         // Nút trên thông báo không tự đóng thông báo như khi chạm thân.
         if (kind == "openWaterSchedule") WaterReminderScheduler.cancelNotice(context)
+        if (kind == "openWorkoutPlans") WorkoutReminderScheduler.cancelNotice(context)
 
         val payload = PbNotificationAction(
             kind = when (kind) {
@@ -569,6 +570,7 @@ class ReminderScheduler(
                 "openSupplements" -> PbNotificationActionKind.OPEN_SUPPLEMENTS
                 "openWaterSchedule" -> PbNotificationActionKind.OPEN_WATER_SCHEDULE
                 "openStock" -> PbNotificationActionKind.OPEN_STOCK
+                "openWorkoutPlans" -> PbNotificationActionKind.OPEN_WORKOUT_PLANS
                 else -> PbNotificationActionKind.OPEN_TODAY_DOSES
             },
             timeOfDayMinutes = timeOfDay?.toLong(),
@@ -726,6 +728,25 @@ class ReminderScheduler(
             slots.map { WaterSlotEntry(it.slotId.toInt(), it.timeOfDayMinutes.toInt(), it.amountText, it.startsOn) },
             day,
             handledSlotIds.map { it.toInt() }.toSet(),
+        )
+    }
+
+    override fun syncWorkouts(enabled: Boolean, plans: List<PbWorkoutPlan>, day: String, handledPlanIds: List<Long>) {
+        WorkoutReminderScheduler.sync(
+            context,
+            enabled,
+            plans.map {
+                WorkoutPlanEntry(
+                    it.planId.toInt(),
+                    it.timeOfDayMinutes.toInt(),
+                    it.validFrom,
+                    it.validTo,
+                    it.weekdays.toInt(),
+                    it.text,
+                )
+            },
+            day,
+            handledPlanIds.map { it.toInt() }.toSet(),
         )
     }
 

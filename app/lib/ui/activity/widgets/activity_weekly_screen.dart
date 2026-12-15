@@ -71,6 +71,20 @@ class ActivityWeeklyScreen extends StatelessWidget {
         SectionNote(
           l10n.activityGuideline(fmt(mod.min), fmt(mod.max), fmt(vig.min), fmt(vig.max), '${vm.strengthDaysTarget}'),
         ),
+        // Lịch tập (thiết kế planner, đợt 4): dòng dưới phần tuần này.
+        Gutter(
+          top: AppSpacing.md,
+          child: GroupCard(
+            children: [
+              ListRow(
+                leading: IconBadge(AppDuotone.calendar, tone: context.dsColors.series5),
+                title: l10n.planListTitle,
+                trailing: const Chevron(),
+                onTap: () => context.pushOnce<void>(AppRoutes.workoutPlans),
+              ),
+            ],
+          ),
+        ),
         if (week.workouts.isNotEmpty) ...[
           SectionHeader.aboveCard(l10n.activityWorkoutsThisWeek),
           Gutter(
