@@ -317,6 +317,38 @@ void main() {
       expect(_one('Vitamin C 1 g 1111%').rowUncertain, isFalse);
     });
 
+    test('chữ dính ngay trước lượng, số % có chữ xen giữa: hàng không chắc', () {
+      expect(_one('Thiamine Nitrate A4 mg 200%').rowUncertain, isTrue);
+      expect(_one('Vitamin B6 2mg 1s3%').rowUncertain, isTrue);
+      expect(_one('Vitamin B6 2 mg 118%').rowUncertain, isFalse);
+      expect(_one('Vitamin A 900 mcg RAE 100%').rowUncertain, isFalse);
+    });
+
+    test('"ng" là mg đọc sai: đơn vị đoán, hàng không chắc', () {
+      final p = _one('Vitamin C 35 ng 103%');
+      expect((p.nutrientId, p.amount, p.unit, p.rowUncertain), ('vitC', 35, LabelUnit.mg, true));
+    });
+
+    test('"Vitamin C" dính cả một từ khác không phải vitamin C; dấu chú thích đọc thành chữ vẫn là', () {
+      expect(_one('Vitamin CysteineCystine 434 mg').nutrientId, isNot('vitC'));
+      expect(_one('Vitamin CT 70 mg 78%').nutrientId, 'vitC');
+      expect(_one('Vitamin Dt 10 mcg 50%').nutrientId, 'vitD');
+    });
+
+    test('tên chất chỉ trong ngoặc nguồn, sau nhiều chữ khác hay là hỗn hợp: hàng không chắc', () {
+      expect(_one('Advanced Formula Chloride (as Potassium Chloride) 2mg').rowUncertain, isTrue);
+      expect(_one('AlphaSize alpha-glyceryl phosphoryl choline (A-GPC) 300mg').rowUncertain, isTrue);
+      expect(
+        _one('Do not purchase if seal is broken or Metafolin L-5-methyltetrahydrofolate 1020 mcg').rowUncertain,
+        isTrue,
+      );
+      expect(_one('EFA Fiber Blend 636 mg').rowUncertain, isTrue);
+      // Tên đứng đầu, tên đọc sai một chữ, một từ đứng trước: không đánh dấu.
+      expect(_one('Potassium (as Potassium Chloride) 80 mg').rowUncertain, isFalse);
+      expect(_one('Magnesiurm (from Magnesium Oxide) 125 mg').rowUncertain, isFalse);
+      expect(_one('Elemental Calcium 500 mg').rowUncertain, isFalse);
+    });
+
     test('µg DFE OCR cụt thành "mog DF"', () {
       final p = _one('Folate (as Calcium L-5-Methyltetrahydrofolate) 200 mog DF');
       expect((p.nutrientId, p.amount, p.unit), ('folate', 200, LabelUnit.ugDfe));

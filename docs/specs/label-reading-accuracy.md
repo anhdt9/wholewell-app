@@ -160,6 +160,7 @@ Dựa vào khuôn chung của bảng Supplement Facts: tiêu đề, khẩu phầ
   - tính lượng mà %DV ngụ ý;
   - nếu lệch với số đọc được từ khoảng 3 lần trở lên (vd. 65 mg so với 6,5 mg ngụ ý từ 500%) thì dòng là "cần kiểm", kèm câu gợi ý số ngụ ý;
   - **chọn cách đọc khớp với %** (chủ dự án duyệt 13/12/2026): khi số lệch như trên, bộ đọc thử các cách đọc khác của **cùng chữ số trên nhãn**: thêm dấu thập phân bị mất ("65" thành 6,5 hay 0,65), bỏ dấu chấm đầu số không có số 0 (".25" thành 25). Đúng **một** cách đọc khớp chặt với % (chỉ lệch do làm tròn số %) thì dòng lấy số đó, vẫn là "cần kiểm", kèm câu nói rõ số đã đọc theo % trên nhãn. Không cách nào khớp, hay khớp nhiều cách, thì giữ số đọc được và câu gợi ý như trên. App không tạo số ngoài các cách đọc của chữ số trên nhãn, không đổi đơn vị.
+  - số đọc được không lệch mà một cách đọc khác của cùng chữ số cũng khớp chặt với % (nhãn "Iron 1.4 mg 7%", OCR "Iron 14 ma 70": dấu % đọc thành 0, nên 14 mg gần 70% và 1,4 mg khớp 7%) thì không biết cách nào đúng: dòng "cần kiểm" với câu số có thể thiếu dấu thập phân, giữ số đọc được (15/12/2026).
   - người dùng sửa dòng thì bỏ cả hai câu: người dùng đã so với nhãn.
 - **Không có %DV:** giữ các kiểm tra hiện có (số khá lớn, số mơ hồ `1.000`).
 
