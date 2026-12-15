@@ -10,7 +10,7 @@ import 'package:sqlite3/sqlite3.dart' show Database;
 import 'models.dart' show defaultScheduleSetName;
 
 /// Phiên bản lược đồ bản app này biết.
-const currentSchemaVersion = 12;
+const currentSchemaVersion = 13;
 
 /// Các bước di chuyển lược đồ mặc định (từ phiên bản n lên n + 1).
 final Map<int, void Function(Database db)> defaultDbMigrations = {
@@ -69,7 +69,51 @@ final Map<int, void Function(Database db)> defaultDbMigrations = {
       db.execute(sql);
     }
   },
+  12: (db) {
+    for (final sql in workoutPlansSchema) {
+      db.execute(sql);
+    }
+  },
 };
+
+/// Lịch tập (v13; đặc tả planner, đợt 4). `workout_plans`: giờ, mặt nạ thứ (như `schedules.weekdays`), hiệu lực
+/// `[valid_from, valid_to)`, nhắc; sửa lịch đang chạy là đóng dòng cũ và mở dòng mới nên quá khứ giữ nguyên, không xóa
+/// dòng. `workout_plan_items`: các hoạt động và số phút, theo thứ tự. `workout_plan_skips`: buổi bỏ qua. Buổi tập ghi từ
+/// lịch có `plan_id`, `plan_day` (ngày của buổi theo lịch); buổi theo lịch "đã tập" khi còn ít nhất một buổi trỏ tới nó.
+/// `plan_id` là số nguyên thường, không `REFERENCES` (như `schedules.set_id`): dòng lịch không bao giờ bị xóa.
+const workoutPlansSchema = <String>[
+  '''
+CREATE TABLE workout_plans (
+  id INTEGER PRIMARY KEY,
+  name TEXT CHECK (name IS NULL OR length(name) BETWEEN 1 AND 40),
+  time_of_day INTEGER NOT NULL CHECK (time_of_day BETWEEN 0 AND 1439),
+  weekdays INTEGER NOT NULL DEFAULT 127 CHECK (weekdays BETWEEN 1 AND 127),
+  valid_from TEXT NOT NULL,
+  valid_to TEXT,
+  remind INTEGER NOT NULL DEFAULT 1 CHECK (remind IN (0, 1)),
+  created_at INTEGER NOT NULL,
+  CHECK (valid_to IS NULL OR valid_to >= valid_from)
+)''',
+  '''
+CREATE TABLE workout_plan_items (
+  plan_id INTEGER NOT NULL REFERENCES workout_plans (id) ON DELETE CASCADE,
+  position INTEGER NOT NULL,
+  activity_code TEXT NOT NULL,
+  minutes REAL NOT NULL CHECK (minutes > 0 AND minutes <= 600),
+  PRIMARY KEY (plan_id, position)
+)''',
+  '''
+CREATE TABLE workout_plan_skips (
+  plan_id INTEGER NOT NULL REFERENCES workout_plans (id) ON DELETE CASCADE,
+  day TEXT NOT NULL,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (plan_id, day)
+)''',
+  'ALTER TABLE workout_entries ADD COLUMN plan_id INTEGER',
+  'ALTER TABLE workout_entries ADD COLUMN plan_day TEXT',
+  'CREATE INDEX workout_entries_plan ON workout_entries (plan_id, plan_day) WHERE plan_id IS NOT NULL',
+  'CREATE INDEX workout_plans_valid ON workout_plans (valid_to, valid_from)',
+];
 
 /// Dạng trên nhãn (v12; đặc tả label-reading-accuracy, mục 3): chữ trên nhãn sau "as" hay trong ngoặc, vd. "thiamine
 /// HCl", giữ nguyên như in để người dùng so với lọ. Chỉ để xem, không đổi cách tính (cách tính vẫn theo `form`). Lần
@@ -203,7 +247,7 @@ const hotQueryIndexes = <String>[
   'CREATE INDEX IF NOT EXISTS schedules_valid ON schedules (valid_to, valid_from)',
 ];
 
-/// Các câu tạo lược đồ mới nhất (v9), chạy trong một giao dịch khi tạo CSDL mới.
+/// Các câu tạo lược đồ mới nhất, chạy trong một giao dịch khi tạo CSDL mới.
 List<String> get schemaCurrent => [
   ...schemaV1.map((s) {
     if (s.contains('CREATE TABLE products (')) {
@@ -249,6 +293,7 @@ CREATE TABLE settings (
   ...boxesFinishedAtSchema,
   ...homeRecipesSchema,
   ...labelFormColumns,
+  ...workoutPlansSchema,
 ];
 
 /// Các câu tạo lược đồ v1, chạy trong một giao dịch.

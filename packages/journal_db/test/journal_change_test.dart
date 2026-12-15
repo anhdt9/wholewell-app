@@ -341,6 +341,29 @@ Future<void> _scenario(_Recorder r) async {
   await r.step('undoDeleteWaterSchedule', () => repo.undoDeleteWaterSchedule(waterDeletion!));
   await r.step('replaceWaterSlots', () => repo.replaceWaterSlots(const [(timeOfDay: 480, ml: 300)], now: now));
 
+  // Lịch tập (đặc tả planner, đợt 4): thêm, bỏ qua rồi ghi buổi (bỏ dấu bỏ qua), ghi lần hai (không ghi), hủy bỏ qua,
+  // sửa (lịch bắt đầu từ trước: đóng dòng cũ, mở dòng mới), xóa, Hoàn tác; buổi tập thay cho buổi theo lịch.
+  const gym = WorkoutPlanInput(
+    name: 'Gym',
+    timeOfDay: 1080,
+    validFrom: '2026-01-01',
+    items: [WorkoutPlanItem('02010', 20), WorkoutPlanItem('02050', 40)],
+  );
+  final plan = await r.step('addWorkoutPlan', () => repo.addWorkoutPlan(gym));
+  final session = (planId: plan, day: today);
+  await r.step('skipWorkoutPlanSession', () => repo.skipWorkoutPlanSession(session));
+  await r.step('clearWorkoutPlanSkip', () => repo.clearWorkoutPlanSkip(session));
+  await r.step('skipWorkoutPlanSession', () => repo.skipWorkoutPlanSession(session));
+  await r.step('logWorkoutPlanSession', () => repo.logWorkoutPlanSession(session, items: gym.items, startAt: now));
+  await r.step(
+    'logWorkoutPlanSession:đã tập',
+    () => repo.logWorkoutPlanSession(session, items: gym.items, startAt: now),
+  );
+  final changed = await r.step('updateWorkoutPlan', () => repo.updateWorkoutPlan(plan, gym, today: today));
+  final ended = await r.step('endWorkoutPlan', () => repo.endWorkoutPlan(changed.planId, today: today));
+  await r.step('undoEndWorkoutPlan', () => repo.undoEndWorkoutPlan(ended));
+  await r.step('addWorkout:thay cho buổi theo lịch', () => repo.addWorkout(now, run, plan: session));
+
   // Ghi lỗi: không phát, không tăng seq.
   await r.failingStep('updateSchedule:không có lịch', () => repo.updateSchedule(9999, today: today));
   await r.failingStep(
@@ -372,8 +395,8 @@ void main() {
     // `deleteEntry(food)`, `deleteEntry(water)`… là một hàm ghi, báo bảng theo loại mục.
     expect(
       {for (final k in r.reportedByMethod.keys) k.split('(').first},
-      hasLength(70),
-      reason: 'đủ 68 hàm ghi của JournalRepository',
+      hasLength(77),
+      reason: 'đủ 77 hàm ghi của JournalRepository',
     );
   });
 
@@ -385,6 +408,6 @@ void main() {
     expect(repo.lastChangeSeq, 1);
     await pumpEventQueue();
     expect(events.single.seq, 1);
-    expect(JournalTables.all, hasLength(25));
+    expect(JournalTables.all, hasLength(28));
   });
 }

@@ -836,7 +836,7 @@ Cập nhật 06/12/2026 (chủ dự án): mục Lịch nằm trên Kho, và "Th�
 
 ## Đợt 4. Lịch tập
 
-Trạng thái đợt 4: Nháp (15/12/2026)
+Trạng thái đợt 4: Đã duyệt (chủ dự án 15/12/2026)
 
 Ví dụ trong tài liệu: hôm nay thứ hai 14/12, 17:30. Lịch "Gym" thứ 2, 4, 6 lúc 18:00 gồm "Đạp xe tại chỗ, vừa sức" 20 phút và "Tập tạ, vừa sức" 40 phút, có nhắc. Tên hoạt động chỉ để minh họa, lấy từ danh sách hoạt động hiện có.
 

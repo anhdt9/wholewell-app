@@ -2444,13 +2444,14 @@ class DriftJournalRepository implements JournalRepository {
   );
 
   @override
-  Future<int> addWorkout(DateTime startAt, WorkoutEntry w) {
+  Future<int> addWorkout(DateTime startAt, WorkoutEntry w, {WorkoutPlanSession? plan}) {
     final (ms, tz, day) = _when(startAt);
     return _guard(
       writes: JournalWrites.workout,
       () => _insert(
-        'INSERT INTO workout_entries (start_at, tz_offset, day, activity_code, minutes) VALUES (?, ?, ?, ?, ?)',
-        [ms, tz, day, w.activityCode, w.minutes],
+        'INSERT INTO workout_entries (start_at, tz_offset, day, activity_code, minutes, plan_id, plan_day) '
+        'VALUES (?, ?, ?, ?, ?, ?, ?)',
+        [ms, tz, day, w.activityCode, w.minutes, plan?.planId, plan?.day],
       ),
     );
   }
@@ -2460,9 +2461,12 @@ class DriftJournalRepository implements JournalRepository {
     final (ms, tz, day) = _when(startAt);
     return _guard(
       writes: JournalWrites.workout,
+      // Dời sang ngày khác ngày của buổi theo lịch thì bỏ liên kết (SQLite tính vế phải theo giá trị cũ của dòng).
       () => _update(
-        'UPDATE workout_entries SET start_at = ?, tz_offset = ?, day = ?, activity_code = ?, minutes = ? WHERE id = ?',
-        [ms, tz, day, w.activityCode, w.minutes, id],
+        'UPDATE workout_entries SET start_at = ?, tz_offset = ?, day = ?, activity_code = ?, minutes = ?, '
+        'plan_id = CASE WHEN plan_day = ? THEN plan_id END, plan_day = CASE WHEN plan_day = ? THEN plan_day END '
+        'WHERE id = ?',
+        [ms, tz, day, w.activityCode, w.minutes, day, day, id],
       ),
     );
   }
@@ -2502,6 +2506,7 @@ class DriftJournalRepository implements JournalRepository {
                   ),
           ),
           customName: r['c_name'] as String?,
+          plan: r['plan_id'] == null ? null : (planId: r['plan_id']! as int, day: r['plan_day']! as String),
         ),
     ],
   );
@@ -2571,6 +2576,211 @@ class DriftJournalRepository implements JournalRepository {
     ],
   );
 
+  // ---------------------------------------------------------------- lịch tập (đặc tả planner, đợt 4)
+
+  Future<List<WorkoutPlan>> _plansWhere(String where, List<Object?> args) async {
+    final rows = await _select('SELECT * FROM workout_plans WHERE $where ORDER BY time_of_day, id', args);
+    if (rows.isEmpty) return const [];
+    final ids = [for (final r in rows) r['id']! as int];
+    final items = <int, List<WorkoutPlanItem>>{};
+    for (final r in await _select(
+      'SELECT * FROM workout_plan_items WHERE plan_id IN (${List.filled(ids.length, '?').join(', ')}) '
+      'ORDER BY plan_id, position',
+      ids,
+    )) {
+      (items[r['plan_id']! as int] ??= []).add(
+        WorkoutPlanItem(r['activity_code']! as String, _d(r['minutes']).round()),
+      );
+    }
+    return [
+      for (final r in rows)
+        WorkoutPlan(
+          id: r['id']! as int,
+          name: r['name'] as String?,
+          timeOfDay: r['time_of_day']! as int,
+          weekdays: r['weekdays']! as int,
+          validFrom: r['valid_from']! as String,
+          validTo: r['valid_to'] as String?,
+          remind: r['remind'] == 1,
+          items: items[r['id']] ?? const [],
+        ),
+    ];
+  }
+
+  @override
+  Future<List<WorkoutPlan>> workoutPlansFrom(String day) =>
+      _guard(() => _plansWhere('valid_to IS NULL OR valid_to > ?', [day]));
+
+  @override
+  Future<List<WorkoutPlanSkip>> workoutPlanSkipsBetween(String fromDay, String toDay) => _guard(
+    () async => [
+      for (final r in await _select(
+        'SELECT plan_id, day FROM workout_plan_skips WHERE day >= ? AND day <= ? ORDER BY day, plan_id',
+        [fromDay, toDay],
+      ))
+        (planId: r['plan_id']! as int, day: r['day']! as String),
+    ],
+  );
+
+  static String? _planName(String? name) {
+    final t = name?.trim();
+    return t == null || t.isEmpty ? null : t;
+  }
+
+  Future<void> _insertPlanItems(int planId, List<WorkoutPlanItem> items) async {
+    for (var i = 0; i < items.length; i++) {
+      await _insert('INSERT INTO workout_plan_items (plan_id, position, activity_code, minutes) VALUES (?, ?, ?, ?)', [
+        planId,
+        i,
+        items[i].activityCode,
+        items[i].minutes,
+      ]);
+    }
+  }
+
+  Future<int> _insertPlan(WorkoutPlanInput input, {required String validFrom, String? validTo}) async {
+    final id = await _insert(
+      'INSERT INTO workout_plans (name, time_of_day, weekdays, valid_from, valid_to, remind, created_at) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [_planName(input.name), input.timeOfDay, input.weekdays, validFrom, validTo, input.remind ? 1 : 0, _nowMs],
+    );
+    await _insertPlanItems(id, input.items);
+    return id;
+  }
+
+  /// Buổi [session] đã đánh dấu: có buổi tập thuộc nó hoặc đã bỏ qua.
+  Future<bool> _sessionMarked(WorkoutPlanSession session) async => (await _select(
+    'SELECT 1 FROM workout_entries WHERE plan_id = ?1 AND plan_day = ?2 '
+    'UNION ALL SELECT 1 FROM workout_plan_skips WHERE plan_id = ?1 AND day = ?2 LIMIT 1',
+    [session.planId, session.day],
+  )).isNotEmpty;
+
+  Future<Map<String, Object?>> _planRow(int id) async {
+    final rows = await _select('SELECT * FROM workout_plans WHERE id = ?', [id]);
+    if (rows.isEmpty) throw StateError('Không còn lịch tập $id');
+    return rows.single;
+  }
+
+  @override
+  Future<int> addWorkoutPlan(WorkoutPlanInput input) async {
+    checkWorkoutPlanInput(input);
+    return _guard(
+      writes: JournalWrites.workoutPlan,
+      () => db.transaction(() => _insertPlan(input, validFrom: input.validFrom, validTo: input.validTo)),
+    );
+  }
+
+  @override
+  Future<WorkoutPlanChange> updateWorkoutPlan(int id, WorkoutPlanInput input, {required String today}) async {
+    checkWorkoutPlanInput(input);
+    return _guard(
+      writes: JournalWrites.workoutPlan,
+      () => db.transaction(() async {
+        final old = await _planRow(id);
+        final effective = await _sessionMarked((planId: id, day: today)) ? nextDay(today) : today;
+        final oldTo = old['valid_to'] as String?;
+        if (oldTo != null && oldTo.compareTo(effective) <= 0) throw StateError('Lịch tập $id đã hết');
+        final oldFrom = old['valid_from']! as String;
+        if (oldFrom.compareTo(effective) >= 0) {
+          // Lịch chưa chạy ngày nào trước ngày áp dụng: sửa tại chỗ, giữ ngày bắt đầu.
+          final to = input.validTo == null || input.validTo!.compareTo(oldFrom) >= 0 ? input.validTo : oldFrom;
+          await _update(
+            'UPDATE workout_plans SET name = ?, time_of_day = ?, weekdays = ?, valid_to = ?, remind = ? WHERE id = ?',
+            [_planName(input.name), input.timeOfDay, input.weekdays, to, input.remind ? 1 : 0, id],
+          );
+          await _update('DELETE FROM workout_plan_items WHERE plan_id = ?', [id]);
+          await _insertPlanItems(id, input.items);
+          return WorkoutPlanChange(id, oldFrom);
+        }
+        await _update('UPDATE workout_plans SET valid_to = ? WHERE id = ?', [effective, id]);
+        final to = input.validTo == null || input.validTo!.compareTo(effective) >= 0 ? input.validTo : effective;
+        final newId = await _insertPlan(input, validFrom: effective, validTo: to);
+        return WorkoutPlanChange(newId, effective);
+      }),
+    );
+  }
+
+  @override
+  Future<WorkoutPlanDeletion> endWorkoutPlan(int id, {required String today}) => _guard(
+    writes: JournalWrites.endWorkoutPlan,
+    () => db.transaction(() async {
+      final row = await _planRow(id);
+      final previous = row['valid_to'] as String?;
+      final end = await _sessionMarked((planId: id, day: today)) ? nextDay(today) : today;
+      if (previous == null || previous.compareTo(end) > 0) {
+        final from = row['valid_from']! as String;
+        await _update('UPDATE workout_plans SET valid_to = ? WHERE id = ?', [
+          if (from.compareTo(end) > 0) from else end,
+          id,
+        ]);
+      }
+      return WorkoutPlanDeletion(id, previous);
+    }),
+  );
+
+  @override
+  Future<void> undoEndWorkoutPlan(WorkoutPlanDeletion deletion) =>
+      _guard(writes: JournalWrites.endWorkoutPlan, () async {
+        final n = await _update('UPDATE workout_plans SET valid_to = ? WHERE id = ?', [
+          deletion.previousValidTo,
+          deletion.planId,
+        ]);
+        if (n == 0) throw StateError('Không còn lịch tập ${deletion.planId}');
+      });
+
+  @override
+  Future<List<int>?> logWorkoutPlanSession(
+    WorkoutPlanSession session, {
+    required List<WorkoutPlanItem> items,
+    required DateTime startAt,
+  }) async {
+    if (items.isEmpty) throw ArgumentError.value(items.length, 'items');
+    for (final i in items) {
+      if (i.minutes < 1 || i.minutes > maxWorkoutPlanMinutes) throw ArgumentError.value(i.minutes, 'minutes');
+    }
+    final (ms, tz, day) = _when(startAt);
+    return _guard(
+      writes: JournalWrites.logWorkoutPlanSession,
+      () => db.transaction(() async {
+        await _planRow(session.planId);
+        final done = await _select('SELECT 1 FROM workout_entries WHERE plan_id = ? AND plan_day = ? LIMIT 1', [
+          session.planId,
+          session.day,
+        ]);
+        if (done.isNotEmpty) return null;
+        await _update('DELETE FROM workout_plan_skips WHERE plan_id = ? AND day = ?', [session.planId, session.day]);
+        return [
+          for (final i in items)
+            await _insert(
+              'INSERT INTO workout_entries (start_at, tz_offset, day, activity_code, minutes, plan_id, plan_day) '
+              'VALUES (?, ?, ?, ?, ?, ?, ?)',
+              [ms, tz, day, i.activityCode, i.minutes, session.planId, session.day],
+            ),
+        ];
+      }),
+    );
+  }
+
+  @override
+  Future<void> skipWorkoutPlanSession(WorkoutPlanSession session) => _guard(
+    writes: JournalWrites.workoutPlanSkip,
+    () => db.transaction(() async {
+      await _planRow(session.planId);
+      // Đã tập thì giữ nguyên; đã bỏ qua rồi thì thôi.
+      await _update(
+        'INSERT OR IGNORE INTO workout_plan_skips (plan_id, day, updated_at) SELECT ?1, ?2, ?3 '
+        'WHERE NOT EXISTS (SELECT 1 FROM workout_entries WHERE plan_id = ?1 AND plan_day = ?2)',
+        [session.planId, session.day, _nowMs],
+      );
+    }),
+  );
+
+  @override
+  Future<void> clearWorkoutPlanSkip(WorkoutPlanSession session) => _guard(
+    writes: JournalWrites.workoutPlanSkip,
+    () => _update('DELETE FROM workout_plan_skips WHERE plan_id = ? AND day = ?', [session.planId, session.day]),
+  );
+
   /// Chờ ghi hiện tại xong, dồn WAL (`TRUNCATE`) và sao chép tệp CSDL sang [dest].
   Future<void> copyTruncatedDbTo(File dest) => _serializeWrite(() async {
     try {
@@ -2628,6 +2838,9 @@ class DriftJournalRepository implements JournalRepository {
     ('water_occurrences', 'slot_id, day'),
     ('workout_entries', null),
     ('custom_activities', null),
+    ('workout_plans', null),
+    ('workout_plan_items', 'plan_id, position'),
+    ('workout_plan_skips', 'plan_id, day'),
     ('ui_state', 'key'),
   ];
 

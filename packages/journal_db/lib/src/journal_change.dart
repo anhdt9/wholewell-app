@@ -30,6 +30,9 @@ abstract final class JournalTables {
   static const uiState = 'ui_state';
   static const homeRecipes = 'home_recipes';
   static const homeRecipeItems = 'home_recipe_items';
+  static const workoutPlans = 'workout_plans';
+  static const workoutPlanItems = 'workout_plan_items';
+  static const workoutPlanSkips = 'workout_plan_skips';
 
   /// Mọi bảng: dùng khi thay kết nối, khôi phục, xóa toàn bộ.
   static const all = {
@@ -58,6 +61,9 @@ abstract final class JournalTables {
     uiState,
     homeRecipes,
     homeRecipeItems,
+    workoutPlans,
+    workoutPlanItems,
+    workoutPlanSkips,
   };
 }
 
@@ -94,6 +100,18 @@ abstract final class JournalWrites {
   /// Sửa, xóa lần nước: lần đã ghi theo lịch mất dấu khi bị xóa hay dời sang ngày khác.
   static const waterEdit = {JournalTables.waterEntries, JournalTables.waterOccurrences};
   static const workout = {JournalTables.workoutEntries};
+
+  /// Thêm, sửa lịch tập (đặc tả planner, đợt 4): sửa lịch đang chạy đóng dòng cũ, mở dòng mới kèm hoạt động.
+  static const workoutPlan = {JournalTables.workoutPlans, JournalTables.workoutPlanItems};
+
+  /// Kết thúc (xóa) lịch tập và Hoàn tác: chỉ đổi ngày kết thúc.
+  static const endWorkoutPlan = {JournalTables.workoutPlans};
+
+  /// Ghi buổi theo lịch: các buổi tập trỏ tới buổi đó, bỏ dấu bỏ qua nếu có.
+  static const logWorkoutPlanSession = {JournalTables.workoutEntries, JournalTables.workoutPlanSkips};
+
+  /// Bỏ qua, hủy bỏ qua một buổi theo lịch.
+  static const workoutPlanSkip = {JournalTables.workoutPlanSkips};
 
   /// Thêm, sửa, xóa (ẩn) và Hoàn tác hoạt động tự thêm (đặc tả custom-activity). Buổi tập đọc ra kèm số của hoạt
   /// động, nên nơi đọc buổi tập nghe cả bảng này.
