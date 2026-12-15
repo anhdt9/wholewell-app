@@ -11,7 +11,7 @@ import 'ui_state_keys.dart';
 
 /// Thêm [ids] vào danh sách đã đọc của ngày [at]; bỏ qua khi [at] không phải hôm nay (chỉ thẻ, chuông của hôm nay
 /// dùng danh sách này) hoặc [ids] rỗng.
-Future<void> markUlSeenInJournal(JournalRepository j, DateTime at, Iterable<String> ids) async {
+Future<void> markUlSeenInJournal(SettingsJournal j, DateTime at, Iterable<String> ids) async {
   final day = dayKey(at);
   if (ids.isEmpty || day != dayKey(clock.now())) return;
   final current = seenUlIdsFor(await j.getUiState(UiStateKeys.seenUlNutrients), day);
@@ -21,7 +21,7 @@ Future<void> markUlSeenInJournal(JournalRepository j, DateTime at, Iterable<Stri
 }
 
 /// Bỏ [ids] khỏi danh sách đã đọc của ngày [at]; bỏ qua khi [at] không phải hôm nay hoặc không có chất nào trong đó.
-Future<void> unmarkUlSeenInJournal(JournalRepository j, DateTime at, Iterable<String> ids) async {
+Future<void> unmarkUlSeenInJournal(SettingsJournal j, DateTime at, Iterable<String> ids) async {
   final day = dayKey(at);
   if (ids.isEmpty || day != dayKey(clock.now())) return;
   final current = seenUlIdsFor(await j.getUiState(UiStateKeys.seenUlNutrients), day);
@@ -32,12 +32,12 @@ Future<void> unmarkUlSeenInJournal(JournalRepository j, DateTime at, Iterable<St
 
 /// Như [markUlSeenInJournal] cho các cờ trong ngày ([UlFlagKind.daily]) của [flags]; lỗi ghi thì bỏ qua (thẻ vẫn hiện,
 /// lần sau ghi lại).
-Future<void> markNewUlFlagsSeen(JournalRepository j, DateTime at, List<UlFlag> flags) =>
+Future<void> markNewUlFlagsSeen(SettingsJournal j, DateTime at, List<UlFlag> flags) =>
     _updateSeen(flags, (ids) => markUlSeenInJournal(j, at, ids));
 
 /// Chất mới vượt mà người dùng không được báo (ghi từ thông báo) là chưa đọc, kể cả khi hôm nay đã đọc một lần vượt
 /// trước rồi xóa hoặc hoàn tác lần ghi; lỗi ghi thì bỏ qua.
-Future<void> unmarkNewUlFlagsSeen(JournalRepository j, DateTime at, List<UlFlag> flags) =>
+Future<void> unmarkNewUlFlagsSeen(SettingsJournal j, DateTime at, List<UlFlag> flags) =>
     _updateSeen(flags, (ids) => unmarkUlSeenInJournal(j, at, ids));
 
 Future<void> _updateSeen(List<UlFlag> flags, Future<void> Function(List<String> ids) write) async {

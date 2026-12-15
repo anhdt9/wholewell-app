@@ -19,7 +19,7 @@ typedef SupplementCatalog = ({List<ProductSummary> products, Map<int, List<Produ
 const SupplementCatalog emptySupplementCatalog = (products: [], ingredients: {});
 
 /// [includeArchived]: gồm cả sản phẩm đã lưu trữ.
-Future<SupplementCatalog> loadSupplementCatalog(JournalRepository journal, bool includeArchived) async {
+Future<SupplementCatalog> loadSupplementCatalog(SupplementJournal journal, bool includeArchived) async {
   final (products, all) = await (
     journal.listProducts(includeArchived: includeArchived),
     journal.allProductIngredients(),
@@ -28,14 +28,14 @@ Future<SupplementCatalog> loadSupplementCatalog(JournalRepository journal, bool 
 }
 
 /// Sản phẩm đã lưu trữ, xếp theo tên (không phân biệt dấu, hoa thường).
-Future<List<ArchivedProduct>> loadArchivedProducts(JournalRepository journal, void _) async {
+Future<List<ArchivedProduct>> loadArchivedProducts(SupplementJournal journal, void _) async {
   final keyed = [for (final a in await journal.archivedProducts()) (key: foldVietnamese(a.product.name), product: a)];
   keyed.sort((a, b) => a.key.compareTo(b.key));
   return [for (final k in keyed) k.product];
 }
 
 /// Chi tiết sản phẩm [id] (thành phần, hộp); null khi không còn sản phẩm đó.
-Future<ProductDetail?> loadProductDetail(JournalRepository journal, int id) async {
+Future<ProductDetail?> loadProductDetail(SupplementJournal journal, int id) async {
   try {
     return await journal.productDetail(id);
   } on Object catch (e, st) {

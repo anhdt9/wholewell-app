@@ -50,7 +50,7 @@ class SettingsData {
   static const empty = SettingsData();
 }
 
-Future<SettingsData> loadSettings(JournalRepository journal, void _) async {
+Future<SettingsData> loadSettings(SettingsJournal journal, void _) async {
   const keys = [
     UiStateKeys.dismissedScheduleNoticeSig,
     UiStateKeys.hiddenTipDay,

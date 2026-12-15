@@ -8,9 +8,23 @@ import 'package:health_engine/health_engine.dart';
 import 'journal_change.dart';
 import 'models.dart';
 
-/// Phần lưu trữ mà trạng thái app dùng. Bản duy nhất là `DriftJournalRepository` (tệp mã hóa trên máy; test dùng
-/// `memoryJournalRepository`, cùng lược đồ trong bộ nhớ).
-abstract interface class JournalRepository {
+/// Phần lưu trữ mà trạng thái app dùng, gộp từ các nhóm bên dưới. Bản duy nhất là `DriftJournalRepository` (tệp mã
+/// hóa trên máy; test dùng `memoryJournalRepository`, cùng lược đồ trong bộ nhớ). Hàm chỉ dùng một nhóm thì nhận đúng
+/// interface của nhóm đó (vd. `WaterJournal`), để thấy ngay nó đọc ghi phần nào.
+abstract interface class JournalRepository
+    implements
+        JournalCore,
+        SettingsJournal,
+        WaterJournal,
+        EntryJournal,
+        FoodJournal,
+        SupplementJournal,
+        ScheduleJournal,
+        WorkoutJournal,
+        ExportJournal;
+
+/// Phần chung: báo thay đổi, giao dịch, đóng CSDL.
+abstract interface class JournalCore {
   /// Phát sau mỗi lần ghi xong (ADR 0015): `seq` và tập bảng có thể đã đổi. Ghi lỗi thì không phát.
   Stream<JournalChange> get changes;
 
@@ -21,6 +35,11 @@ abstract interface class JournalRepository {
   /// không lần ghi nào được giữ, và `changes` chỉ phát khi cả giao dịch xong. Gọi lồng thì chạy trong giao dịch ngoài.
   Future<T> transaction<T>(Future<T> Function() action);
 
+  Future<void> close();
+}
+
+/// Đồng ý, hồ sơ, cài đặt, bước làm quen và trạng thái giao diện.
+abstract interface class SettingsJournal {
   Future<HealthConsentStatus?> latestHealthConsent();
   Future<ConsentProfileState?> loadConsentProfile();
 
@@ -65,7 +84,10 @@ abstract interface class JournalRepository {
   Future<void> deleteUiState(String key);
   Future<int?> loadAgeBumpedNotice();
   Future<void> clearAgeBumpedNotice();
+}
 
+/// Lần uống nước và thời gian biểu uống nước.
+abstract interface class WaterJournal {
   Future<int> addWater(DateTime at, double ml);
 
   /// Sửa lần nước. Lần ghi theo thời gian biểu dời sang ngày khác (khác cả ngày cũ lẫn ngày của giờ hẹn) thì giờ đó trở
@@ -124,20 +146,26 @@ abstract interface class JournalRepository {
 
   /// Hủy bỏ qua giờ [slotId] của [day] (chỉ xóa dấu bỏ qua, không đụng lần đã uống).
   Future<void> clearWaterSkip(int slotId, String day);
+}
 
+/// Việc chung cho mọi loại mục nhật ký: đếm ngày có ghi, xóa và hoàn tác một mục.
+abstract interface class EntryJournal {
   /// Số ngày khác nhau có ít nhất một mục (món, lần uống, nước, buổi tập), đếm tối đa tới [atMost] (nhắc sao lưu chỉ
   /// cần biết đã đủ vài ngày chưa). [fromDay], [toDay] (YYYY-MM-DD, tính cả hai đầu): chỉ đếm trong khoảng này.
   Future<int> entryDayCount({int atMost = 1000, String? fromDay, String? toDay});
 
   /// Xóa ngay một mục nhật ký và trả bản để [restoreEntry] làm lại; null khi mục không còn. Lần uống: trả kho và bỏ
-  /// đánh dấu lần theo lịch như [deleteDose].
+  /// đánh dấu lần theo lịch như [SupplementJournal.deleteDose].
   Future<DeletedEntry?> deleteEntry(JournalEntryKind kind, int id);
 
   /// Hoàn tác [deleteEntry] trong một giao dịch, trả mã của mục (mã cũ khi còn trống). Lần uống: trừ lại đúng các
   /// hộp đã trừ (bỏ hộp đã xóa, không trừ quá số còn) và đánh dấu lại lần theo lịch, trừ khi lần đó đã có lần uống
   /// khác. `StateError` khi bản này đã khôi phục rồi; `ArgumentError` khi không phải bản của kho này.
   Future<int> restoreEntry(DeletedEntry deleted);
+}
 
+/// Nhật ký món, món tự lưu, món nhà nấu.
+abstract interface class FoodJournal {
   Future<int> addFood(FoodEntryInput e);
   Future<void> deleteFood(int id);
   Future<FoodEntry?> foodById(int id);
@@ -172,7 +200,10 @@ abstract interface class JournalRepository {
 
   /// Bỏ lưu món nhà nấu (ẩn khỏi danh sách, lần ghi cũ giữ nguyên).
   Future<void> archiveHomeRecipe(int id);
+}
 
+/// Sản phẩm bổ sung, hộp trong kho và lần uống.
+abstract interface class SupplementJournal {
   Future<int> addProduct(String name, CountUnit unit, double unitsPerServing, {String? barcode});
   Future<Product> productById(int id);
 
@@ -216,6 +247,23 @@ abstract interface class JournalRepository {
   /// khi không phải bản của kho này.
   Future<int> restoreBox(DeletedBox deleted);
 
+  Future<DoseResult> recordDose(DoseInput d);
+  Future<DoseResult> updateDose(UpdateDoseInput input);
+  Future<void> moveDose(int id, DateTime at);
+  Future<void> deleteDose(int id);
+
+  /// Bản chụp lần uống [id] trước khi sửa; null khi không còn.
+  Future<DoseSnapshot?> doseSnapshot(int id);
+
+  /// Trả lần uống về đúng [snapshot] trong một giao dịch: trả phần kho đang trừ rồi trừ lại đúng từng hộp như bản chụp,
+  /// thay giờ, tên, loại, khẩu phần, dòng chất, gắn lại lần theo lịch. Lỗi `StateError` khi lần uống không còn.
+  Future<void> restoreDose(DoseSnapshot snapshot);
+  Future<List<DoseEntry>> dosesOn(String day);
+  Future<List<DoseEntry>> dosesBetween(String fromDay, String toDay);
+}
+
+/// Lịch uống bổ sung, thời gian biểu và lần theo lịch.
+abstract interface class ScheduleJournal {
   /// [validTo]: ngày đầu tiên lịch hết hiệu lực (khoảng `[validFrom, validTo)`); null: không ngày kết thúc. Lịch một
   /// lần: `validFrom` hôm nay, `validTo` ngày mai.
   ///
@@ -294,21 +342,10 @@ abstract interface class JournalRepository {
   Future<void> skipOccurrence(OccurrenceRef o);
   Future<void> clearOccurrence(OccurrenceRef o);
   Future<void> relinkDoseOccurrence(int doseId, OccurrenceRef? newOccurrence);
+}
 
-  Future<DoseResult> recordDose(DoseInput d);
-  Future<DoseResult> updateDose(UpdateDoseInput input);
-  Future<void> moveDose(int id, DateTime at);
-  Future<void> deleteDose(int id);
-
-  /// Bản chụp lần uống [id] trước khi sửa; null khi không còn.
-  Future<DoseSnapshot?> doseSnapshot(int id);
-
-  /// Trả lần uống về đúng [snapshot] trong một giao dịch: trả phần kho đang trừ rồi trừ lại đúng từng hộp như bản chụp,
-  /// thay giờ, tên, loại, khẩu phần, dòng chất, gắn lại lần theo lịch. Lỗi `StateError` khi lần uống không còn.
-  Future<void> restoreDose(DoseSnapshot snapshot);
-  Future<List<DoseEntry>> dosesOn(String day);
-  Future<List<DoseEntry>> dosesBetween(String fromDay, String toDay);
-
+/// Buổi tập và hoạt động tự thêm.
+abstract interface class WorkoutJournal {
   Future<int> addWorkout(DateTime startAt, WorkoutEntry w);
   Future<void> updateWorkout(int id, DateTime startAt, WorkoutEntry w);
   Future<void> deleteWorkout(int id);
@@ -330,9 +367,10 @@ abstract interface class JournalRepository {
 
   /// Xóa (ẩn, [archived] true) hay Hoàn tác (false) hoạt động tự thêm [id]. Không còn thì `StateError`.
   Future<void> setCustomActivityArchived(int id, bool archived);
+}
 
-  Future<void> close();
-
+/// Xuất dữ liệu người dùng (Quyền riêng tư → Xuất dữ liệu).
+abstract interface class ExportJournal {
   /// Xuất toàn bộ dữ liệu người dùng dạng JSON đọc được (dùng cho Quyền riêng tư → Xuất dữ liệu).
   Future<Map<String, Object?>> exportReadableJson();
 
