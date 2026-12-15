@@ -16,7 +16,7 @@ typedef WaterScheduleDay = ({WaterSchedule? schedule, List<WaterOccurrence> occu
 
 const WaterScheduleDay emptyWaterScheduleDay = (schedule: null, occurrences: []);
 
-Future<WaterScheduleDay> loadWaterScheduleDay(JournalRepository journal, String day) async {
+Future<WaterScheduleDay> loadWaterScheduleDay(WaterJournal journal, String day) async {
   final (schedule, occurrences) = await (journal.waterSchedule(), journal.waterOccurrencesOn(day)).wait;
   return (schedule: schedule, occurrences: occurrences);
 }

@@ -66,7 +66,7 @@ typedef ScheduleSetsData = ({List<ScheduleSet> sets, List<Schedule> suspended});
 
 const ScheduleSetsData emptyScheduleSets = (sets: [], suspended: []);
 
-Future<ScheduleSetsData> loadScheduleSets(JournalRepository journal, void _) async {
+Future<ScheduleSetsData> loadScheduleSets(ScheduleJournal journal, void _) async {
   final (sets, suspended) = await (journal.scheduleSets(), journal.suspendedSchedules()).wait;
   return (sets: sets, suspended: suspended);
 }
@@ -76,7 +76,7 @@ typedef ScheduleDay = ({List<Schedule> schedules, List<Occurrence> occurrences})
 
 const ScheduleDay emptyScheduleDay = (schedules: [], occurrences: []);
 
-Future<ScheduleDay> loadScheduleDay(JournalRepository journal, String day) async {
+Future<ScheduleDay> loadScheduleDay(ScheduleJournal journal, String day) async {
   final (schedules, occurrences) = await (journal.schedulesOn(day), journal.occurrencesOn(day)).wait;
   return (schedules: schedules, occurrences: occurrences);
 }

@@ -1,5 +1,6 @@
-// Sửa lỗi kiểm toán 02/12/2026, phần C (docs/specs/audit-fixes-2026-12.md): an toàn tệp nhật ký và sao lưu. Bị ngắt
-// giả lập ở từng bước bằng cách dựng đúng tệp còn lại sau bước đó.
+// An toàn tệp nhật ký và sao lưu khi bị ngắt giữa chừng: nâng lược đồ, khôi phục, nhập tệp, giao dịch. Bị ngắt giả lập
+// ở từng bước bằng cách dựng đúng tệp còn lại sau bước đó. (Mục C của kiểm toán 02/12/2026,
+// docs/specs/audit-fixes-2026-12.md; đổi tên từ `audit_fixes_c_test.dart` 15/12/2026.)
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';

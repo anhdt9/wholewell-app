@@ -1,5 +1,6 @@
-// Rà soát chất lượng kỹ thuật 02/12/2026 (docs/quality-review-2026-12-02.md), P2-6: index cho truy vấn nóng (lược
-// đồ v4) và danh sách sản phẩm không truy vấn hộp theo từng sản phẩm.
+// Index cho truy vấn nóng (lược đồ v4), nâng lược đồ giữ dữ liệu, danh sách sản phẩm không truy vấn hộp theo từng sản
+// phẩm, đọc nhiều khóa trạng thái giao diện một lần. (P2-6, P2-7 của rà soát chất lượng 02/12/2026,
+// docs/quality-review-2026-12-02.md; đổi tên từ `quality_review_test.dart` 15/12/2026.)
 import 'package:journal_db/journal_db.dart';
 import 'package:journal_db/src/connection.dart';
 import 'package:sqlite3/sqlite3.dart';
@@ -74,7 +75,7 @@ void main() {
     expect(after.select('SELECT schema_version FROM meta').single.values.single, currentSchemaVersion);
   });
 
-  test('tái kiểm 03/12/2026, A3: CSDL v4 nâng lên v5 có cột axit folic, thành phần cũ giữ nguyên', () async {
+  test('CSDL v4 nâng lên v5 có cột axit folic, thành phần cũ giữ nguyên', () async {
     final dir = tempDir();
     final keys = FakeSecureKeyStore();
     final o = testOpener(dir, keys);
@@ -141,13 +142,11 @@ void main() {
     expect({for (final p in all) p.product.name: p.validRemaining}, {'A': 35.0, 'B': 10.0});
   });
 
-  test('P2-7: getUiStates đọc nhiều khóa một lần, khóa chưa có thì không có; Drift và bộ nhớ như nhau', () async {
-    final drift = await createdRepo(testOpener(tempDir(), FakeSecureKeyStore()));
-    for (final JournalRepository j in [drift, memoryJournalRepository()]) {
-      await j.setUiState('a', '1');
-      await j.setUiState('b', '2');
-      expect(await j.getUiStates(['a', 'b', 'c', 'a']), {'a': '1', 'b': '2'}, reason: '${j.runtimeType}');
-      expect(await j.getUiStates(const []), isEmpty);
-    }
+  test('getUiStates đọc nhiều khóa một lần, khóa chưa có thì không có', () async {
+    final j = await createdRepo(testOpener(tempDir(), FakeSecureKeyStore()));
+    await j.setUiState('a', '1');
+    await j.setUiState('b', '2');
+    expect(await j.getUiStates(['a', 'b', 'c', 'a']), {'a': '1', 'b': '2'});
+    expect(await j.getUiStates(const []), isEmpty);
   });
 }

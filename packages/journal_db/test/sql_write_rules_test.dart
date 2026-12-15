@@ -1,4 +1,5 @@
-// Test kiểm toán cho báo thay đổi theo bảng (ADR 0015, PR 5a-1).
+// Luật viết SQL để báo thay đổi theo bảng đúng (ADR 0015, PR 5a-1). (Đổi tên từ `write_rules_audit_test.dart`
+// 15/12/2026.)
 //
 // - Update hook của SQLite không thấy bảng `WITHOUT ROWID`, `DELETE FROM t` không có `WHERE` (xóa nhanh cả bảng) và
 //   dòng bị xóa do `REPLACE`; contract test (`journal_change_test.dart`) dựa vào hook nên cấm cả ba trong SQL.
@@ -77,7 +78,7 @@ void main() {
     expect(writesOutsideTransaction(File('lib/src/drift_repository.dart').readAsStringSync()), isEmpty);
   });
 
-  test('test kiểm toán bắt được vi phạm', () {
+  test('bộ kiểm luật bắt được vi phạm', () {
     expect(hookBlindSql("const s = 'CREATE TABLE t (k TEXT PRIMARY KEY) WITHOUT ROWID';"), hasLength(1));
     expect(hookBlindSql("db.x('INSERT OR REPLACE INTO t (a) VALUES (?)');"), hasLength(1));
     expect(hookBlindSql("db.x('REPLACE INTO t (a) VALUES (?)');"), hasLength(1));
