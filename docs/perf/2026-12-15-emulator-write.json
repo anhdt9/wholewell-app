@@ -1,0 +1,281 @@
+{
+  "date": "2026-12-15",
+  "branch": "chore/do-khung-hinh-arm64-dsld",
+  "commit": "6c71ced",
+  "device": {
+    "model": "sdk_gphone_x86_64",
+    "sdk": "30",
+    "emulator": true
+  },
+  "build": "profile x64, flavor dev",
+  "cold_start": {
+    "total_time_ms": {
+      "n": 10,
+      "min": 2067,
+      "median": 2295.5,
+      "p90": 2351,
+      "max": 2369
+    },
+    "to_today_ms": {
+      "n": 8,
+      "min": 2728,
+      "median": 2877.0,
+      "p90": 2933,
+      "max": 2939
+    },
+    "ui_lag_max_ms": {
+      "n": 10,
+      "min": 356,
+      "median": 421.0,
+      "p90": 445,
+      "max": 448
+    },
+    "ui_blocked_over_50ms_total_ms": {
+      "n": 10,
+      "min": 724,
+      "median": 749.5,
+      "p90": 800,
+      "max": 800
+    },
+    "steps_ms": {
+      "session_start": {
+        "n": 10,
+        "min": 420,
+        "median": 535.5,
+        "p90": 562,
+        "max": 564
+      },
+      "food_library": {
+        "n": 7,
+        "min": 449,
+        "median": 485,
+        "p90": 505,
+        "max": 514
+      },
+      "dsld_library": {
+        "n": 7,
+        "min": 450,
+        "median": 483,
+        "p90": 502,
+        "max": 509
+      }
+    },
+    "marks_ms": {
+      "main_start": {
+        "n": 10,
+        "min": 0,
+        "median": 0.0,
+        "p90": 0,
+        "max": 0
+      },
+      "run_app": {
+        "n": 10,
+        "min": 357,
+        "median": 463.5,
+        "p90": 534,
+        "max": 540
+      },
+      "db_open": {
+        "n": 10,
+        "min": 1053,
+        "median": 1164.5,
+        "p90": 1248,
+        "max": 1261
+      },
+      "today_ready": {
+        "n": 10,
+        "min": 1297,
+        "median": 1421.5,
+        "p90": 1486,
+        "max": 1511
+      }
+    },
+    "raw": {
+      "total_time_ms": [
+        2146,
+        2067,
+        2204,
+        2349,
+        2308,
+        2175,
+        2369,
+        2283,
+        2311,
+        2351
+      ],
+      "to_today_ms": [
+        2856,
+        2898,
+        2933,
+        2907,
+        2939,
+        2817,
+        2744,
+        2728
+      ],
+      "ui_lag_max_ms": [
+        356,
+        356,
+        445,
+        445,
+        448,
+        421,
+        421,
+        424,
+        388,
+        388
+      ]
+    }
+  },
+  "startup_5s_frames_us": {
+    "label": "to_background",
+    "n": 17,
+    "build_p50": 4161,
+    "build_p90": 18344,
+    "build_p99": 31562,
+    "raster_p50": 32320,
+    "raster_p90": 72876,
+    "raster_p99": 105477
+  },
+  "scroll_today_frames_us": {
+    "label": "to_background",
+    "n": 183,
+    "build_p50": 1884,
+    "build_p90": 3994,
+    "build_p99": 10736,
+    "raster_p50": 27007,
+    "raster_p90": 35026,
+    "raster_p99": 49269
+  },
+  "type_search_frames_us": {
+    "rounds": [
+      {
+        "label": "to_background",
+        "n": 184,
+        "build_p50": 3624,
+        "build_p90": 8231,
+        "build_p99": 15562,
+        "raster_p50": 11459,
+        "raster_p90": 38437,
+        "raster_p99": 118413
+      },
+      {
+        "label": "to_background",
+        "n": 178,
+        "build_p50": 3561,
+        "build_p90": 7568,
+        "build_p99": 25703,
+        "raster_p50": 10146,
+        "raster_p90": 38528,
+        "raster_p99": 108228
+      },
+      {
+        "label": "to_background",
+        "n": 173,
+        "build_p50": 3740,
+        "build_p90": 8502,
+        "build_p99": 15334,
+        "raster_p50": 9739,
+        "raster_p90": 35824,
+        "raster_p99": 107159
+      }
+    ],
+    "median": {
+      "n": 178,
+      "build_p50": 3624,
+      "build_p90": 8231,
+      "build_p99": 15562,
+      "raster_p50": 10146,
+      "raster_p90": 38437,
+      "raster_p99": 108228
+    }
+  },
+  "write_today_frames_us": {
+    "water_rounds": [
+      {
+        "label": "to_background",
+        "n": 47,
+        "build_p50": 2328,
+        "build_p90": 4235,
+        "build_p99": 9703,
+        "raster_p50": 26632,
+        "raster_p90": 41818,
+        "raster_p99": 163487
+      },
+      {
+        "label": "to_background",
+        "n": 52,
+        "build_p50": 1956,
+        "build_p90": 3188,
+        "build_p99": 4814,
+        "raster_p50": 27153,
+        "raster_p90": 37068,
+        "raster_p99": 123980
+      },
+      {
+        "label": "to_background",
+        "n": 74,
+        "build_p50": 1997,
+        "build_p90": 3890,
+        "build_p99": 13788,
+        "raster_p50": 25725,
+        "raster_p90": 36611,
+        "raster_p99": 70870
+      }
+    ],
+    "dose_rounds": [
+      {
+        "label": "to_background",
+        "n": 22,
+        "build_p50": 2934,
+        "build_p90": 6369,
+        "build_p99": 9671,
+        "raster_p50": 26558,
+        "raster_p90": 64676,
+        "raster_p99": 116546
+      },
+      {
+        "label": "to_background",
+        "n": 30,
+        "build_p50": 2168,
+        "build_p90": 5778,
+        "build_p99": 16960,
+        "raster_p50": 27483,
+        "raster_p90": 46977,
+        "raster_p99": 76428
+      },
+      {
+        "label": "to_background",
+        "n": 4,
+        "build_p50": 1107,
+        "build_p90": 9090,
+        "build_p99": 9090,
+        "raster_p50": 106985,
+        "raster_p90": 120510,
+        "raster_p99": 120510
+      }
+    ],
+    "water_median": {
+      "n": 52,
+      "build_p50": 1997,
+      "build_p90": 3890,
+      "build_p99": 9703,
+      "raster_p50": 26632,
+      "raster_p90": 37068,
+      "raster_p99": 123980
+    },
+    "dose_median": {
+      "n": 22,
+      "build_p50": 2168,
+      "build_p90": 6369,
+      "build_p99": 9671,
+      "raster_p50": 27483,
+      "raster_p90": 64676,
+      "raster_p99": 116546
+    }
+  },
+  "apk_bytes": {
+    "profile_x64": 129310356,
+    "release_arm64": 78125723
+  }
+}

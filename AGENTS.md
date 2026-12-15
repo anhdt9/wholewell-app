@@ -122,6 +122,8 @@ cd app && bash ../tools/device_flows.sh
 
 # Đo hiệu năng trên máy thật (chạy từ app/, chỉ cài đè bản dev)
 python ../tools/perf/run_perf.py --flavor dev --flutter <flutter> --adb <adb> --device <serial>
+# Thêm đo khi ghi nước, bấm "Đã uống" ở Hôm nay (ghi vào nhật ký: chỉ máy ảo bản dev; Windows: --flutter là tệp .bat/.exe)
+python ../tools/perf/run_perf.py --flavor dev --target-platform android-x64 --write-rounds 3 --flutter <flutter> --adb <adb> --device emulator-5554
 ```
 
 **Flavor và khóa ký (ADR 0012, 0014):** thử trên máy thì dùng dev, không đụng dữ liệu của bản thật. Không dùng `flutter run`/`flutter install`/`flutter drive` với bản prod trên máy có dữ liệu thật: khi cài đè lỗi, các lệnh này tự gỡ app (mất khóa Keystore và CSDL); cài bản prod bằng `adb install -r`. Máy có user phụ (Dual Messenger, Secure Folder) thì thêm `--user 0` để chỉ cài cho user chính. Bản release ký bằng khóa tải lên khi có biến môi trường `WW_KEYSTORE_PATH`, `WW_KEYSTORE_PASSWORD`, `WW_KEY_ALIAS`, `WW_KEY_PASSWORD` hoặc `app/android/key.properties` (không commit); thiếu thì ký bằng khóa debug, chỉ để thử. `release.yml` dừng nếu thiếu secrets, APK ký bằng khóa debug, hoặc APK prod arm64 vượt ngân sách kích thước (CI của PR không build APK nữa; bước Android/Kotlin và kiểm khuôn chỉ chạy khi tệp liên quan đổi).
