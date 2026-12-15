@@ -243,6 +243,8 @@ class SupplementLabelParser {
     ('tocopherol', 'vitE'),
     ('tocopheryl', 'vitE'),
     ('niacinamide', 'niacin'),
+    // "Niocin" (ảnh chụp 241646): sai một chữ.
+    ('niacin', 'niacin'),
     ('nicotinamide', 'niacin'),
     ('pantothenic', 'pantothenic'),
     ('biotin', 'biotin'),
@@ -517,6 +519,10 @@ class SupplementLabelParser {
   /// OCR đọc liền "VitaminC", "VitaminB12" (thiếu dấu cách): tách thành "vitamin c" để khớp tên chất, nếu không dòng
   /// thành tên tự do và không kiểm giới hạn (thử trên máy 11/12/2026). Không tách "Vitamina C", "Vitamine C" (tiếng
   /// Tây Ban Nha, Pháp): chữ cái ngay sau "vitamin" ở đó không phải tên chất.
+  /// OCR tách số hiệu vitamin B khỏi chữ B ("Vitamin B 12 0.3 mcg", ảnh chụp 241646): gộp lại khi sau số hiệu còn một
+  /// con số (lượng), để "B 12" không bị đọc thành lượng 12 của "vitamin B".
+  static final _spacedBVitaminRe = RegExp(r'(\bvit(?:amin)?\s*b)\s+(1|2|3|5|6|7|9|12)(?=\s+\d)', caseSensitive: false);
+
   static final _joinedVitaminRe = RegExp(r'\bvitamin([abcdek](?:-?\d{1,2})?)\b(?!\s+[a-k]\d{0,2}\b)');
 
   /// Dấu Latin mà OCR hay thêm vào chữ tiếng Anh ("Vitamín", "Caçper", "Mançanese"). Không bỏ dấu tiếng Việt (ắ, ẽ,
@@ -847,7 +853,8 @@ class SupplementLabelParser {
             .replaceAll(_letterOInNumberRe, '0')
             .replaceAll(_iuAsDigitRe, ' IU')
             .replaceAll(_iuOcrRe, ' IU')
-            .replaceAll(_letterOneBeforeUnitRe, '1'),
+            .replaceAll(_letterOneBeforeUnitRe, '1')
+            .replaceAllMapped(_spacedBVitaminRe, (m) => '${m[1]}${m[2]}'),
     ]);
     final lines = [for (final (seg, _) in indexed) seg];
     final ingredients = <ParsedIngredientLine>[];

@@ -1232,3 +1232,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Sửa lịch khi buổi hôm nay đã đánh dấu: bản cũ không còn hiện thừa ở "Các lịch" thành dòng "Chỉ hôm nay". Lược đồ v14 thêm `workout_plans.replaced_by`.
     - Chủ dự án quyết 16/12/2026: lịch kế hoạch chỉ còn lịch uống bổ sung và lịch tập, **bỏ lịch món ăn (đợt 5)**; sửa AGENTS.md và [đặc tả](specs/planner.md).
     - Đã thử trên S24: Lịch tập, Thêm lịch tập, Chọn hoạt động, mời bật nhắc giờ, "Đã tập", Bỏ qua và Đánh dấu lại, Ghi khác dự kiến, Sửa buổi tập ("Thuộc buổi … theo lịch", xóa thì buổi về chưa đánh dấu), Thêm buổi tập với giờ chưa tới thành lịch một lần, thẻ ở Hôm nay, sửa lịch áp dụng từ mai. Chưa thử nhắc giờ: Nhắc giờ chưa bật trên máy.
+
+255. **Đọc nhãn ảnh chụp: đo lại, sửa nhỏ, thử và bỏ luật %DV chặt** (chủ dự án chọn 16/12/2026; nhánh `fix/doc-nhan-anh-chup`; không đổi giao diện). Kết quả và lý do trong [đặc tả](specs/label-reading-accuracy.md), mục "Đo ảnh chụp (16/12/2026)".
+    - Bộ đọc: gộp "Vitamin B 12 0.3 mcg" bị tách chữ; nhận "niacin" đọc sai một chữ ("Niocin"). Bộ thử CI bản ảnh chụp: đúng 131 → 133, sót 118 → 116; bản phẳng giữ nguyên.
+    - Bản giống chụp (`photo+pcs`) vẫn chưa đạt: sai lọt 1,3%, bỏ sót 26,2%. Phần lớn dòng sót là do OCR không đọc ra số hay đơn vị, bộ đọc không sửa được. Luật đánh dấu dòng có % không khớp chặt đã thử và bỏ, vì bắt được rất ít mà thêm nhiều dòng đúng phải kiểm.
