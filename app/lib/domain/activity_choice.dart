@@ -19,8 +19,10 @@ class ActivityChoice {
   String get code => custom?.code ?? library!.code;
   String get name => custom?.name ?? library!.nameVi;
 
-  /// Buổi tập [minutes] phút của hoạt động này (kèm số của hoạt động tự thêm cho engine).
-  WorkoutEntry entry(double minutes) => WorkoutEntry(activityCode: code, minutes: minutes, custom: custom?.params);
+  /// Buổi tập [minutes] phút của hoạt động này (kèm số của hoạt động tự thêm cho engine); [weightKg]: cân nặng đã lưu
+  /// của buổi đang sửa (đặc tả workout-weight), null thì engine dùng hồ sơ.
+  WorkoutEntry entry(double minutes, {double? weightKg}) =>
+      WorkoutEntry(activityCode: code, minutes: minutes, custom: custom?.params, weightKg: weightKg);
 }
 
 /// Calo của [w]: hoạt động tự thêm theo số người dùng nhập (không cần hồ sơ), null khi để trống; hoạt động của thư viện

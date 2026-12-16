@@ -212,10 +212,10 @@ class WorkoutLogViewModel extends ChangeNotifier {
     return null;
   }
 
-  /// Calo của [minutes] phút [activity]: tự thêm theo số người dùng nhập, của thư viện theo hồ sơ; null khi chưa tính
-  /// được.
+  /// Calo của [minutes] phút [activity]: tự thêm theo số người dùng nhập, của thư viện theo hồ sơ (buổi đang sửa theo
+  /// cân nặng lúc ghi, đặc tả workout-weight); null khi chưa tính được.
   double? kcal(ActivityChoice activity, double minutes) =>
-      workoutKcalOrNull(pack, _settings.value.profile, activity.entry(minutes));
+      workoutKcalOrNull(pack, _settings.value.profile, activity.entry(minutes, weightKg: editing?.workout.weightKg));
 
   /// Tên [name] trùng tên hoạt động của thư viện hay hoạt động tự thêm khác (trừ [exceptId]).
   bool nameTaken(String name, {int? exceptId}) =>

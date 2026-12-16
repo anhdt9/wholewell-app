@@ -11,11 +11,15 @@ const testConsent = ConsentInput(contentVersion: 'test-1', ageYears: 35, caution
 
 const testPack = 'test-pack-1';
 
-/// Bỏ cột lịch đã bị thay (v14), để giả lập CSDL v13.
-const dropWorkoutPlansReplaced = ['ALTER TABLE workout_plans DROP COLUMN replaced_by'];
+/// Bỏ cột cân nặng lúc ghi buổi tập (v15), để giả lập CSDL v14.
+const dropWorkoutWeight = ['ALTER TABLE workout_entries DROP COLUMN weight_kg'];
 
-/// Bỏ phần lịch tập (v13, cả cột của v14), để giả lập CSDL cũ hơn v13.
+/// Bỏ cột lịch đã bị thay (v14) và cột của v15, để giả lập CSDL v13.
+const dropWorkoutPlansReplaced = [...dropWorkoutWeight, 'ALTER TABLE workout_plans DROP COLUMN replaced_by'];
+
+/// Bỏ phần lịch tập (v13, cả cột của v14, v15), để giả lập CSDL cũ hơn v13.
 const dropWorkoutPlansSchema = [
+  ...dropWorkoutWeight,
   'DROP INDEX workout_entries_plan',
   'ALTER TABLE workout_entries DROP COLUMN plan_day',
   'ALTER TABLE workout_entries DROP COLUMN plan_id',
