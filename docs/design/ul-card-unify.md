@@ -1,6 +1,6 @@
 # Thiết kế UX: Thống nhất cách hiện chất vượt giới hạn an toàn
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/ul-card-unify.md](../specs/ul-card-unify.md) (đã duyệt 16/12/2026)
 
 Không thêm màn, không đổi luồng. Bốn chỗ hiện chất vượt giới hạn an toàn (A–D trong đặc tả) dùng **một cách bày cho một chất** và **hai kiểu khung**. Lề, kiểu chữ, màu tông nguy hiểm giữ như hiện nay.
