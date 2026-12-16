@@ -467,7 +467,14 @@ void main() {
           );
           addTearDown(timetable.dispose);
           Future<TimeSlotViewModel> slot([int? time, int weekdays = allWeekdays]) async {
-            final vm = timetable.createSlot(time, null, weekdays);
+            final vm = TimeSlotViewModel(
+              schedules: app.scheduleRepository,
+              supplements: app.supplementRepository,
+              settings: app.settingsRepository,
+              pack: app.pack,
+              originalTime: time,
+              originalWeekdays: weekdays,
+            );
             addTearDown(vm.dispose);
             await pumpEventQueue();
             return vm;

@@ -27,6 +27,27 @@ List<String> _rows(List<OcrTextLine> lines) => LabelTableBuilder.buildLines(OcrP
 
 void main() {
   group('LabelTableBuilder', () {
+    test('ảnh chụp có phối cảnh (tọa độ OCR thật, nhãn DSLD 56187): lượng lệch sang hàng dưới thì phải đánh dấu', () {
+      // Tên nghiêng khoảng 6°, cột số khoảng 10°: gom theo đáy chữ thì mỗi tên nhận lượng của hàng ngay dưới. Kéo dài
+      // từng hàng tên theo độ nghiêng riêng thấy lượng gần hàng khác hơn: hàng đó phải "cần kiểm", không sai im lặng.
+      final rows = LabelTableBuilder.build(OcrPage(_perspective56187));
+      const truth = {
+        'Magnesium': '250 mg',
+        'Zinc': '15 mg',
+        'Selenium': '200 mcg',
+        'Copper': '2 mg',
+        'Manganese': '10 mg',
+        'Chromium': '200 mcg',
+      };
+      for (final MapEntry(key: name, value: amount) in truth.entries) {
+        final row = rows.firstWhere((r) => r.text.startsWith(name));
+        final right = row.text.contains(' $amount');
+        // Không nhận lượng nào là sót (người dùng tự nhập), không phải sai im lặng.
+        final none = !RegExp(r'\d+\s*(mg|mcg)').hasMatch(row.text);
+        expect(right || none || row.uncertain, isTrue, reason: row.text);
+      }
+    });
+
     test('ảnh nghiêng 4°: hai hàng sát nhau không dính (lỗi B12 nhận số của biotin)', () {
       // Bảng một cột: tên ở x=0, lượng ở x=600, mỗi hàng cách 26 px. Nghiêng 4° thì cuối hàng trên thấp ngang đầu
       // hàng dưới, gom theo tọa độ dọc của ảnh chưa xoay sẽ ghép sai.
@@ -275,3 +296,265 @@ void main() {
     });
   });
 }
+
+/// Vùng bảng của ảnh giống chụp (bản `pcs`) của nhãn DSLD 56187, chép từ kết quả ML Kit.
+final _perspective56187 = [
+  OcrTextLine(
+    text: 'Magnesium (as Magnesium Oxide)',
+    corners: [const OcrPoint(143, 792), const OcrPoint(560, 841), const OcrPoint(556, 874), const OcrPoint(139, 825)],
+    words: [
+      const OcrWord('Magnesium', OcrBox(139.0, 792.0, 280.0, 841.0)),
+      const OcrWord('(as', OcrBox(282.0, 809.0, 328.0, 847.0)),
+      const OcrWord('Magnesium', OcrBox(342.0, 816.0, 482.0, 865.0)),
+      const OcrWord('Oxide)', OcrBox(489.0, 833.0, 560.0, 873.0)),
+    ],
+  ),
+  OcrTextLine(
+    text: 'Zinc (as Zinc Ascorbate)',
+    corners: [const OcrPoint(136, 824), const OcrPoint(425, 857), const OcrPoint(421, 888), const OcrPoint(132, 855)],
+    words: [
+      const OcrWord('Zinc', OcrBox(132.0, 824.0, 185.0, 860.0)),
+      const OcrWord('(as', OcrBox(191.0, 831.0, 229.0, 866.0)),
+      const OcrWord('Zinc', OcrBox(234.0, 836.0, 293.0, 873.0)),
+      const OcrWord('Ascorbate)', OcrBox(294.0, 843.0, 425.0, 888.0)),
+    ],
+  ),
+  OcrTextLine(
+    text: 'Selenium (as Selenium Amino Acid Complex)tt',
+    corners: [const OcrPoint(146, 857), const OcrPoint(713, 926), const OcrPoint(708, 960), const OcrPoint(141, 891)],
+    words: [
+      const OcrWord('Selenium', OcrBox(141.0, 857.0, 246.0, 903.0)),
+      const OcrWord('(as', OcrBox(251.0, 871.0, 292.0, 908.0)),
+      const OcrWord('Selenium', OcrBox(304.0, 877.0, 417.0, 924.0)),
+      const OcrWord('Amino', OcrBox(424.0, 892.0, 506.0, 934.0)),
+      const OcrWord('Acid', OcrBox(503.0, 902.0, 561.0, 941.0)),
+      const OcrWord('Complex)tt', OcrBox(572.0, 910.0, 713.0, 960.0)),
+    ],
+  ),
+  OcrTextLine(
+    text: 'Copper (as Copper Amino Acid Chelate)tt',
+    corners: [const OcrPoint(125, 892), const OcrPoint(635, 948), const OcrPoint(631, 981), const OcrPoint(121, 925)],
+    words: [
+      const OcrWord('Copper', OcrBox(121.0, 892.0, 209.0, 934.0)),
+      const OcrWord('(as', OcrBox(213.0, 902.0, 252.0, 938.0)),
+      const OcrWord('Copper', OcrBox(259.0, 908.0, 348.0, 949.0)),
+      const OcrWord('Amino', OcrBox(351.0, 918.0, 432.0, 959.0)),
+      const OcrWord('Acid', OcrBox(437.0, 927.0, 493.0, 965.0)),
+      const OcrWord('Chelate)tt', OcrBox(502.0, 935.0, 636.0, 981.0)),
+    ],
+  ),
+  OcrTextLine(
+    text: 'Manganese (as Manganese Amino Acid Chelate) tt',
+    corners: [const OcrPoint(118, 925), const OcrPoint(736, 994), const OcrPoint(732, 1028), const OcrPoint(114, 959)],
+    words: [
+      const OcrWord('Manganese', OcrBox(114.0, 925.0, 254.0, 974.0)),
+      const OcrWord('(as', OcrBox(262.0, 942.0, 299.0, 979.0)),
+      const OcrWord('Manganese', OcrBox(307.0, 947.0, 450.0, 996.0)),
+      const OcrWord('Amino', OcrBox(454.0, 964.0, 535.0, 1005.0)),
+      const OcrWord('Acid', OcrBox(547.0, 974.0, 598.0, 1013.0)),
+      const OcrWord('Chelate)', OcrBox(612.0, 982.0, 701.0, 1024.0)),
+      const OcrWord('tt', OcrBox(705.0, 992.0, 735.0, 1028.0)),
+    ],
+  ),
+  OcrTextLine(
+    text: 'Chromium (as Chromium Amino Acid Chelate)tt',
+    corners: [const OcrPoint(113, 956), const OcrPoint(702, 1023), const OcrPoint(698, 1057), const OcrPoint(109, 990)],
+    words: [
+      const OcrWord('Chromium', OcrBox(109.0, 956.0, 234.0, 1002.0)),
+      const OcrWord('(as', OcrBox(241.0, 972.0, 279.0, 1007.0)),
+      const OcrWord('Chromium', OcrBox(287.0, 977.0, 416.0, 1024.0)),
+      const OcrWord('Amino', OcrBox(419.0, 992.0, 500.0, 1032.0)),
+      const OcrWord('Acid', OcrBox(505.0, 1002.0, 561.0, 1040.0)),
+      const OcrWord('Chelate)tt', OcrBox(568.0, 1009.0, 702.0, 1056.0)),
+    ],
+  ),
+  OcrTextLine(
+    text: 'Molybdenum (as Molybdenum Amino Acid Chelate)tt',
+    corners: [
+      const OcrPoint(122, 991),
+      const OcrPoint(763, 1063),
+      const OcrPoint(759, 1096),
+      const OcrPoint(118, 1024),
+    ],
+    words: [
+      const OcrWord('Molybdenum', OcrBox(118.0, 991.0, 267.0, 1040.0)),
+      const OcrWord('(as', OcrBox(266.0, 1008.0, 313.0, 1044.0)),
+      const OcrWord('Molybdenum', OcrBox(325.0, 1015.0, 481.0, 1064.0)),
+      const OcrWord('Amino', OcrBox(486.0, 1033.0, 562.0, 1073.0)),
+      const OcrWord('Acid', OcrBox(575.0, 1043.0, 618.0, 1080.0)),
+      const OcrWord('Chelate)tt', OcrBox(637.0, 1050.0, 764.0, 1096.0)),
+    ],
+  ),
+  OcrTextLine(
+    text: '500 mg',
+    corners: [const OcrPoint(899, 790), const OcrPoint(988, 807), const OcrPoint(982, 834), const OcrPoint(893, 817)],
+    words: [
+      const OcrWord('500', OcrBox(893.0, 791.0, 945.0, 826.0)),
+      const OcrWord('mg', OcrBox(949.0, 801.0, 988.0, 834.0)),
+    ],
+  ),
+  OcrTextLine(
+    text: '10 mg',
+    corners: [
+      const OcrPoint(870, 1016),
+      const OcrPoint(943, 1030),
+      const OcrPoint(937, 1059),
+      const OcrPoint(864, 1045),
+    ],
+    words: [
+      const OcrWord('10', OcrBox(864.0, 1017.0, 901.0, 1051.0)),
+      const OcrWord('mg', OcrBox(904.0, 1024.0, 943.0, 1059.0)),
+    ],
+  ),
+  OcrTextLine(
+    text: '150 mcg',
+    corners: [const OcrPoint(873, 851), const OcrPoint(976, 872), const OcrPoint(969, 901), const OcrPoint(866, 880)],
+    words: [
+      const OcrWord('150', OcrBox(866.0, 852.0, 921.0, 890.0)),
+      const OcrWord('mcg', OcrBox(922.0, 863.0, 976.0, 902.0)),
+    ],
+  ),
+  OcrTextLine(
+    text: '250 mg',
+    corners: [const OcrPoint(880, 885), const OcrPoint(971, 902), const OcrPoint(965, 930), const OcrPoint(874, 913)],
+    words: [
+      const OcrWord('250', OcrBox(874.0, 886.0, 926.0, 922.0)),
+      const OcrWord('mg', OcrBox(930.0, 896.0, 971.0, 930.0)),
+    ],
+  ),
+  OcrTextLine(
+    text: '2 mg',
+    corners: [const OcrPoint(893, 990), const OcrPoint(950, 999), const OcrPoint(945, 1026), const OcrPoint(888, 1017)],
+    words: [
+      const OcrWord('2', OcrBox(888.0, 991.0, 906.0, 1019.0)),
+      const OcrWord('mg', OcrBox(911.0, 994.0, 950.0, 1025.0)),
+    ],
+  ),
+  OcrTextLine(
+    text: '200 mcg',
+    corners: [
+      const OcrPoint(836, 1043),
+      const OcrPoint(938, 1063),
+      const OcrPoint(932, 1092),
+      const OcrPoint(830, 1072),
+    ],
+    words: [
+      const OcrWord('200', OcrBox(830.0, 1043.0, 881.0, 1080.0)),
+      const OcrWord('mcg', OcrBox(885.0, 1054.0, 938.0, 1092.0)),
+    ],
+  ),
+  OcrTextLine(
+    text: '18 mg',
+    corners: [const OcrPoint(919, 825), const OcrPoint(983, 839), const OcrPoint(976, 868), const OcrPoint(912, 854)],
+    words: [
+      const OcrWord('18', OcrBox(912.0, 825.0, 951.0, 861.0)),
+      const OcrWord('mg', OcrBox(943.0, 833.0, 983.0, 868.0)),
+    ],
+  ),
+  OcrTextLine(
+    text: '15 mg',
+    corners: [const OcrPoint(890, 918), const OcrPoint(962, 935), const OcrPoint(955, 964), const OcrPoint(883, 947)],
+    words: [
+      const OcrWord('15', OcrBox(883.0, 918.0, 920.0, 954.0)),
+      const OcrWord('mg', OcrBox(923.0, 928.0, 963.0, 963.0)),
+    ],
+  ),
+  OcrTextLine(
+    text: '200 mcg',
+    corners: [const OcrPoint(851, 946), const OcrPoint(958, 966), const OcrPoint(952, 995), const OcrPoint(845, 975)],
+    words: [
+      const OcrWord('200', OcrBox(845.0, 946.0, 900.0, 984.0)),
+      const OcrWord('mcg', OcrBox(896.0, 956.0, 957.0, 995.0)),
+    ],
+  ),
+  OcrTextLine(
+    text: '50%',
+    corners: [
+      const OcrPoint(1090, 818),
+      const OcrPoint(1145, 827),
+      const OcrPoint(1140, 854),
+      const OcrPoint(1085, 845),
+    ],
+    words: [const OcrWord('50%', OcrBox(1085.0, 818.0, 1145.0, 854.0))],
+  ),
+  OcrTextLine(
+    text: '100%',
+    corners: [
+      const OcrPoint(1074, 850),
+      const OcrPoint(1141, 861),
+      const OcrPoint(1136, 886),
+      const OcrPoint(1069, 875),
+    ],
+    words: [const OcrWord('100%', OcrBox(1069.0, 850.0, 1141.0, 886.0))],
+  ),
+  OcrTextLine(
+    text: '100%',
+    corners: [
+      const OcrPoint(1069, 880),
+      const OcrPoint(1134, 890),
+      const OcrPoint(1129, 916),
+      const OcrPoint(1064, 906),
+    ],
+    words: [const OcrWord('100%', OcrBox(1064.0, 880.0, 1134.0, 916.0))],
+  ),
+  OcrTextLine(
+    text: '63%',
+    corners: [
+      const OcrPoint(1076, 916),
+      const OcrPoint(1126, 924),
+      const OcrPoint(1121, 949),
+      const OcrPoint(1071, 941),
+    ],
+    words: [const OcrWord('63%', OcrBox(1071.0, 916.0, 1126.0, 949.0))],
+  ),
+  OcrTextLine(
+    text: '500%',
+    corners: [
+      const OcrPoint(1085, 784),
+      const OcrPoint(1154, 795),
+      const OcrPoint(1149, 823),
+      const OcrPoint(1080, 812),
+    ],
+    words: [const OcrWord('500%', OcrBox(1080.0, 784.0, 1154.0, 823.0))],
+  ),
+  OcrTextLine(
+    text: '100%',
+    corners: [
+      const OcrPoint(1055, 944),
+      const OcrPoint(1119, 955),
+      const OcrPoint(1114, 981),
+      const OcrPoint(1050, 970),
+    ],
+    words: [const OcrWord('100%', OcrBox(1050.0, 944.0, 1119.0, 981.0))],
+  ),
+  OcrTextLine(
+    text: '500%',
+    corners: [
+      const OcrPoint(1033, 1041),
+      const OcrPoint(1101, 1050),
+      const OcrPoint(1096, 1078),
+      const OcrPoint(1028, 1069),
+    ],
+    words: [const OcrWord('500%', OcrBox(1028.0, 1041.0, 1101.0, 1078.0))],
+  ),
+  OcrTextLine(
+    text: '286%',
+    corners: [
+      const OcrPoint(1045, 976),
+      const OcrPoint(1114, 986),
+      const OcrPoint(1110, 1011),
+      const OcrPoint(1041, 1001),
+    ],
+    words: [const OcrWord('286%', OcrBox(1041.0, 976.0, 1114.0, 1011.0))],
+  ),
+  OcrTextLine(
+    text: '100%',
+    corners: [
+      const OcrPoint(1042, 1011),
+      const OcrPoint(1107, 1021),
+      const OcrPoint(1102, 1046),
+      const OcrPoint(1037, 1036),
+    ],
+    words: [const OcrWord('100%', OcrBox(1037.0, 1011.0, 1107.0, 1046.0))],
+  ),
+];

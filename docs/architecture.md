@@ -70,8 +70,6 @@ test/                            # theo cấu trúc lib/
 - bước con của một biểu mẫu chưa lưu, trả kết quả về cho màn cha (sửa một dòng thành phần, chọn nguyên liệu, chọn hoạt động, các bước của Thêm sản phẩm và Ghi món);
 - màn sửa một mục mà màn cha đã tải sẵn (Sửa món, Sửa lịch, Sửa thông tin sản phẩm, Sửa hộp).
 
-Ngoại lệ còn lại: Thêm giờ / Sửa giờ của Thời gian biểu ([status.md](status.md), mục 261).
-
 Không truyền đối tượng qua `state.extra` cho màn mới; vài route sửa cũ còn dùng `extra` (Ghi nước, Ghi buổi tập, Ghi bổ sung, Sửa giờ uống nước, Sửa lịch tập). App không bật khôi phục trạng thái (`restorationScopeId`), nên khi hệ điều hành dừng app thì app mở lại từ màn gốc, `extra` không bị mất giữa chừng. Route con mới của `/` tự thuộc nhánh màn chính (`isHomeLocation` loại trừ các màn gốc khác, không liệt kê tay).
 
 **`AppCoordinator`** giữ việc mức app: vòng đời (quay lại tiền cảnh, qua 0 giờ, tự tăng tuổi, đọc lại khóa), mở màn từ thông báo, đồng bộ nhắc giờ qua `ReminderSyncUseCase`.

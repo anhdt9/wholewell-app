@@ -4,10 +4,14 @@
 // chỉ một thời gian biểu chạy. Dữ liệu thật ở packages/journal_db/test.
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:health_engine/health_engine.dart' show ActivityLevel, Profile, Sex;
+import 'package:health_engine/health_engine.dart' show ActivityLevel, Profile, ReferencePack, Sex;
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:wholewell/data/repositories/schedule_repository.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
+import 'package:wholewell/data/repositories/supplement_repository.dart';
+import 'package:wholewell/routing/app_router.dart';
 import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/schedule/view_models/edit_schedule_view_model.dart';
 import 'package:wholewell/ui/schedule/view_models/timetable_view_model.dart';
@@ -75,7 +79,21 @@ class _Fakes {
 
 Future<void> _open(WidgetTester tester, _Fakes f) async {
   usePhoneViewport(tester, size: const Size(400, 1800));
-  await pumpScreen(tester, TimetableScreen(viewModel: f.timetable()));
+  // Trong GoRouter kèm route Thêm giờ thật của app, đọc bản giả qua provider.
+  await pumpRoutedScreen(
+    tester,
+    path: AppRoutes.timetable,
+    home: TimetableScreen(viewModel: f.timetable()),
+    children: [timeSlotRoute()],
+    // Lưu giờ mà chưa bật nhắc giờ thì mời bật: chọn "Để sau".
+    otherRoutes: [autoCloseRoute(Uri.parse(AppRoutes.remindersFirstSetup).path, result: false)],
+    providers: [
+      Provider<ScheduleRepository>.value(value: f.schedules),
+      Provider<SupplementRepository>.value(value: f.supplements),
+      Provider<SettingsRepository>.value(value: f.settingsRepo),
+      Provider<ReferencePack>.value(value: testPack),
+    ],
+  );
 }
 
 void main() {
@@ -135,7 +153,14 @@ void main() {
 
     test('màn một giờ của một thời gian biểu: chỉ lịch của nó; lưu thì lịch mới vào đúng thời gian biểu', () async {
       final f = _Fakes(schedules: [_s(1, _a, 480), _s(2, _b, 480, setId: 2)], sets: const [_oldOff, _new]);
-      final vm = f.timetable().createSlot(480, 2);
+      final vm = TimeSlotViewModel(
+        schedules: f.schedules,
+        supplements: f.supplements,
+        settings: f.settingsRepo,
+        pack: testPack,
+        originalTime: 480,
+        setId: 2,
+      );
       addTearDown(vm.dispose);
       expect([for (final r in vm.rows) (r.product.id, r.existing?.id)], [(5, 2), (4, null)]);
       final row = vm.rows.indexWhere((r) => r.product.id == 4);

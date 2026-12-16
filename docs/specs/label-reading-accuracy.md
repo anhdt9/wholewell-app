@@ -202,6 +202,15 @@ Bản giống chụp đọc hai lần như app (`photo+pcs`, 69 nhãn, 298 dòng
 - **Đã thử và bỏ** (chủ dự án duyệt thử 16/12/2026): đánh dấu "cần kiểm" mọi dòng mà lượng không khớp chặt với số % trên nhãn. Trên ảnh chụp chỉ bắt thêm 1 dòng sai, trên bản phẳng thêm 71 dòng đúng phải kiểm; nới thành lệch từ 1,5 lần vẫn chỉ bắt 1 dòng, thêm 41 dòng đúng phải kiểm. Giữ luật lệch từ 3 lần ở mục 4. Hàng lệch có lượng khớp Daily Value cũ của chất khác cùng số (đồng và mangan đều 2 mg theo bảng cũ) thì không kiểm % nào bắt được.
 - Đã sửa trong bộ đọc: gộp "Vitamin B 12" bị tách chữ, nhận "niacin" đọc sai một chữ.
 
+## Đo lại và ảnh chụp có phối cảnh (16/12/2026, tối)
+
+- Đo đúng đường đọc của app (đọc hai lần, `flat+crop2`) trên 629 nhãn: đúng 2567 (78,6%), **sai lọt 14 (0,4%)**, cần kiểm 346, **bỏ sót theo mục 5: 309 (9,5%)**. Hai tiêu chí dưới đạt trên bộ ảnh phẳng. Số "chưa đạt" ghi trước đây là của một lần đọc (`flat`: sai lọt 1,1%).
+- Bộ giống chụp (`photo+pcs`, 69 nhãn): sai lọt 4 (1,3%), bỏ sót 26,2%, vẫn chưa đạt.
+- Lỗi tìm ra ở bộ giống chụp: tên nghiêng khác cột số (phối cảnh), gom hàng theo đáy chữ thì cả dãy tên nhận lượng của hàng ngay dưới, không bị đánh dấu (nhãn 56187).
+- Thử kéo dài từng hàng tên theo độ nghiêng riêng để ghép lại: bộ giống chụp tốt lên (sai lọt 4 → 2) nhưng bộ phẳng kém đi (14 → 18), vì trên nhãn cong ML Kit báo góc dòng tên lệch dù nhãn phẳng. Bỏ cách này.
+- Giữ cách ghép cũ, chỉ thêm đánh dấu "cần kiểm" khi kéo dài hàng tên (cụm tên dài, không có lượng) theo độ nghiêng riêng mà lượng gần hàng tên khác hơn. Sai lọt: `flat+crop2` 14 → 14, `photo+pcs` 4 → 3, `flat` 37 → 36, `photo` 7 → 6; số dòng đúng không đổi.
+- Còn lọt ở nhãn 56187: đồng nhận "10 mg 500%" của mangan, và % đó vẫn khớp vì đồng và mangan cùng mức 2 mg trong bảng Daily Value trước năm 2016, nên dòng được coi là đã đối chiếu. Không tách được bằng luật chung.
+
 ## Tiêu chí đạt
 
 - [ ] Nhãn B-complex (một cột): đủ 10 dòng, đúng chất và lượng (6,5 mg riboflavin, 8,5 mg B6, 12 µg B12, 300 µg biotin), có dạng của 9 dòng. Riêng 6,5 và 8,5: nếu OCR vẫn mất dấu chấm thì dòng là "cần kiểm" có số ngụ ý, không được hiện như đã đúng.

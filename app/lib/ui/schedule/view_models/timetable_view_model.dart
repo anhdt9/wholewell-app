@@ -17,7 +17,6 @@ import '../../../domain/use_cases/schedule_safety_use_case.dart';
 import '../../../domain/use_cases/supplement_overlap_use_case.dart';
 import '../../common/view_models/schedule_pause_view_model.dart';
 import 'edit_schedule_view_model.dart';
-import 'time_slot_view_model.dart';
 
 export '../../../domain/timetable.dart';
 export '../../common/view_models/schedule_pause_view_model.dart';
@@ -214,18 +213,6 @@ class TimetableViewModel extends ChangeNotifier {
     }
     return '';
   }
-
-  /// Màn Thêm giờ (hoặc Sửa giờ [timeOfDay] vào các thứ [weekdays]) của thời gian biểu [setId]. Bên gọi hủy ViewModel
-  /// khi màn đóng.
-  TimeSlotViewModel createSlot([int? timeOfDay, int? setId, int weekdays = allWeekdays]) => TimeSlotViewModel(
-    schedules: _schedulesRepo,
-    supplements: _supplementsRepo,
-    settings: _settingsRepo,
-    pack: pack,
-    originalTime: timeOfDay,
-    originalWeekdays: weekdays,
-    setId: setId,
-  );
 
   /// Bảng tạm dừng. Bên gọi hủy ViewModel khi bảng đóng.
   SchedulePauseViewModel createPause() => SchedulePauseViewModel(

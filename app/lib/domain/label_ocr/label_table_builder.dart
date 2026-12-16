@@ -36,12 +36,22 @@ class LabelTableRegion {
 }
 
 /// Cụm chữ liền nhau trên một dòng OCR, tọa độ đã xoay thẳng.
+///
+/// [slope]: độ dốc còn lại của dòng sau khi xoay thẳng theo góc chung (ảnh chụp có phối cảnh, mỗi vùng nghiêng một
+/// góc). Chỉ tính cho cụm tên dài không có lượng; cụm ngắn để 0 vì góc của chữ ngắn không đáng tin.
 class _Seg {
   final String text;
   final OcrBox box;
-  _Seg(this.text, this.box);
+  final double slope;
+
+  /// Đáy chữ thật ở giữa cụm (theo cạnh dưới của dòng), chỉ có khi [slope] khác 0.
+  final double? _midBase;
+  _Seg(this.text, this.box, [this.slope = 0, this._midBase]);
 
   double get h => box.height;
+
+  /// Đáy chữ của cụm kéo dài tới hoành độ [x] theo độ dốc riêng; cụm không có độ dốc thì đáy hộp như trước.
+  double bottomAt(double x) => slope == 0 ? box.bottom : _midBase! + (x - box.centerX) * slope;
 }
 
 abstract final class LabelTableBuilder {
@@ -167,7 +177,22 @@ abstract final class LabelTableBuilder {
     final text = line.text.trim();
     if (text.isEmpty) return const [];
     final lineBox = OcrBox.ofPoints([for (final p in line.corners) _rot(p, cos, sin)]);
-    if (line.words.length < 2) return [_Seg(text, lineBox)];
+    // Độ dốc còn lại theo cạnh dưới của dòng (đã xoay); chỉ dùng cho cụm dài, xem [_Seg.slope].
+    final bl = _rot(line.corners[3], cos, sin);
+    final br = _rot(line.corners[2], cos, sin);
+    final rest = br.x - bl.x == 0 ? 0.0 : (br.y - bl.y) / (br.x - bl.x);
+    _Seg seg(String t, OcrBox box) {
+      // Chỉ cụm tên không có lượng: cụm có lượng tự là chỗ của lượng, kéo dài sang cột tên dễ lệch (nhãn cong).
+      final ok =
+          box.width >= 4 * lineBox.height &&
+          rest.abs() < 0.2 &&
+          rest != 0 &&
+          !_hasAmountRe.hasMatch(t) &&
+          !_isAmountOnly(t);
+      return ok ? _Seg(t, box, rest, bl.y + (box.centerX - bl.x) * rest) : _Seg(t, box);
+    }
+
+    if (line.words.length < 2) return [seg(text, lineBox)];
     // Hộp từ của ML Kit là hộp thẳng của ảnh chưa xoay: chỉ dùng tọa độ ngang (đã xoay) để tìm khoảng trống.
     final words = [for (final w in line.words) (w.text, _rotBox(w.box, cos, sin))]
       ..sort((a, b) => a.$2.left.compareTo(b.$2.left));
@@ -180,7 +205,7 @@ abstract final class LabelTableBuilder {
       final part = words.sublist(start, i);
       final l = part.first.$2.left;
       final r = part.last.$2.right;
-      out.add(_Seg(part.map((w) => w.$1).join(' '), OcrBox(l, lineBox.top, r, lineBox.bottom)));
+      out.add(seg(part.map((w) => w.$1).join(' '), OcrBox(l, lineBox.top, r, lineBox.bottom)));
       start = i;
     }
     return out;
@@ -398,12 +423,14 @@ abstract final class LabelTableBuilder {
   /// Gom cụm thành hàng theo đường đáy (sai lệch ≤ 0,5 chiều cao chữ), nối trái sang phải.
   static List<LabelRow> _rowsOf(List<_Seg> segs) {
     if (segs.isEmpty) return const [];
+    double baseAt(List<_Seg> r, double x) => r.map((m) => m.bottomAt(x)).reduce((a, b) => a + b) / r.length;
+    double flatBase(List<_Seg> r) => r.map((m) => m.box.bottom).reduce((a, b) => a + b) / r.length;
     final sorted = [...segs]..sort((a, b) => a.box.bottom.compareTo(b.box.bottom));
     final rows = <List<_Seg>>[];
     for (final s in sorted) {
       List<_Seg>? target;
       for (final r in rows.reversed) {
-        final base = r.map((x) => x.box.bottom).reduce((a, b) => a + b) / r.length;
+        final base = flatBase(r);
         final hh = math.min(s.h, r.map((x) => x.h).reduce(math.min));
         if ((s.box.bottom - base).abs() <= 0.5 * hh && !_overlapsX(r, s)) {
           target = r;
@@ -417,24 +444,34 @@ abstract final class LabelTableBuilder {
         rows.add([s]);
       }
     }
-    // Đáy chữ của phần tên trong mỗi hàng (cụm có chữ, không phải chỉ có lượng).
-    double? nameBase(List<_Seg> r) {
+    // Đáy chữ của phần tên trong mỗi hàng (cụm có chữ, không phải chỉ có lượng), kéo dài tới hoành độ x.
+    List<_Seg>? namesOf(List<_Seg> r) {
       final names = r.where((x) => !_isAmountOnly(x.text) && _nameRe.hasMatch(x.text)).toList();
-      if (names.isEmpty) return null;
-      return names.map((x) => x.box.bottom).reduce((a, b) => a + b) / names.length;
+      return names.isEmpty ? null : names;
     }
 
-    final bases = [for (final r in rows) nameBase(r)];
+    final names = [for (final r in rows) namesOf(r)];
     bool uncertain(int i) {
-      final own = bases[i];
+      final own = names[i];
       if (own == null) return false;
       for (final s in rows[i].where((x) => _isAmountOnly(x.text))) {
-        final dOwn = (s.box.bottom - own).abs();
-        if (dOwn <= 0.2 * s.h) continue;
+        final dOwn = (s.box.bottom - flatBase(own)).abs();
+        if (dOwn > 0.2 * s.h) {
+          for (var j = 0; j < rows.length; j++) {
+            final other = names[j];
+            if (j == i || other == null) continue;
+            if ((s.box.bottom - flatBase(other)).abs() < 2 * dOwn) return true;
+          }
+        }
+        // Ảnh chụp có phối cảnh: kéo dài các hàng tên theo độ dốc riêng thì lượng gần hàng tên khác hơn hàng của nó
+        // (thử trên bộ ảnh chụp: tên nhận lượng của hàng dưới). Không đổi cách ghép, chỉ đánh dấu cần kiểm, vì độ dốc
+        // của dòng OCR trên nhãn cong không đáng tin.
+        final x = s.box.centerX;
+        final sOwn = (s.box.bottom - baseAt(own, x)).abs();
         for (var j = 0; j < rows.length; j++) {
-          final other = bases[j];
-          if (j == i || other == null) continue;
-          if ((s.box.bottom - other).abs() < 2 * dOwn) return true;
+          final other = names[j];
+          if (j == i || other == null || !other.any((m) => m.slope != 0)) continue;
+          if ((s.box.bottom - baseAt(other, x)).abs() < sOwn - 0.3 * s.h) return true;
         }
       }
       return false;

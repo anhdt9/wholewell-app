@@ -43,7 +43,13 @@ TimetableViewModel _timetable(AppBootstrap app) {
 }
 
 Future<TimeSlotViewModel> _slot(AppBootstrap app, [int? time]) async {
-  final vm = _timetable(app).createSlot(time);
+  final vm = TimeSlotViewModel(
+    schedules: app.scheduleRepository,
+    supplements: app.supplementRepository,
+    settings: app.settingsRepository,
+    pack: app.pack,
+    originalTime: time,
+  );
   addTearDown(vm.dispose);
   await pumpEventQueue();
   return vm;

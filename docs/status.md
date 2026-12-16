@@ -1304,3 +1304,11 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Quyền camera hỏi lại sau mỗi lần chọn ảnh:** khung camera bị bỏ khi màn khác che (chọn ảnh, tra mã) và dựng lại khi quay về; khung mới lại xin quyền. Màn Thêm sản phẩm nhớ đã bị từ chối, hiện "Chưa có quyền máy ảnh" thay khung camera; chỉ thử lại khi người dùng mở Cài đặt rồi quay về app.
     - Số "vượt 60,7 mg" của natri: cách làm tròn chung của app theo cỡ số (dưới 100 có một chữ số thập phân), không đổi.
     - Test: `test/ui/common/food_feedback_ul_test.dart`, thêm ca ở `label_scan_inventory_test.dart`, `scan_and_confirm_test.dart` (thất bại trên mã cũ), cập nhật `ul_alerts_test.dart` và 4 test tìm tiêu đề bảng.
+263. **Dọn tiếp sau khi thử S24: Thêm giờ thành route, đánh dấu lượng lệch ở ảnh chụp có phối cảnh** (chủ dự án giao 16/12/2026: "làm full cho tôi, bạn tự test s24"; nhánh `fix/don-tiep-1612`; không đổi giao diện).
+    - **Thêm giờ / Sửa giờ** của Thời gian biểu mở bằng route `/timetable/slot?time=&set=&weekdays=` (`timeSlotRoute()`), ViewModel tạo trong builder; bỏ `TimetableViewModel.createSlot`. Test màn Thời gian biểu dựng màn trong GoRouter kèm route thật (`pumpRoutedScreen`, route mời bật nhắc giờ giả tự đóng `autoCloseRoute`). Không còn ngoại lệ ở [architecture.md](architecture.md), mục 3.
+    - **Đọc nhãn:** đo lại đúng đường đọc của app, bộ ảnh phẳng đạt cả hai tiêu chí (sai lọt 0,4%, bỏ sót 9,5%); bộ giống chụp chưa đạt. Bộ dựng bảng đánh dấu "cần kiểm" hàng có lượng gần hàng tên khác hơn khi kéo dài tên theo độ nghiêng riêng (ảnh chụp có phối cảnh); không đổi cách ghép. Số đo và lý do trong [đặc tả](specs/label-reading-accuracy.md), mục "Đo lại và ảnh chụp có phối cảnh". Test bằng tọa độ OCR thật của nhãn 56187 (thất bại trên mã cũ).
+    - **Không làm, lý do:**
+        - Thử nhắc giờ trên S24: app chưa có quyền thông báo (`POST_NOTIFICATIONS` chưa cấp); bật nhắc giờ sẽ hiện hộp hỏi quyền của Android mà agent không tự cho phép. Chủ dự án bật ở Tôi → Nhắc giờ rồi agent thử.
+        - CSDL mã hóa trên máy thật (khởi động lại trước lần mở khóa đầu, đổi hay xóa khóa màn hình): phải khởi động lại máy và đổi cài đặt bảo mật của máy chủ dự án.
+        - Tỷ lệ quy đổi hợp chất bo, vanadi: cần nguồn hợp lệ (không dùng PubChem, như quyết định với magie).
+        - Đo hiệu năng trên máy tầm trung: không có máy.

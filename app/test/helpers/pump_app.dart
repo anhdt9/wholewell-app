@@ -20,6 +20,7 @@ import 'package:wholewell/data/services/barcode_service.dart';
 import 'package:wholewell/ui/core/floating_tab_bar.dart';
 import 'package:wholewell/domain/models/food_data_coverage.dart';
 import 'package:provider/provider.dart';
+import 'package:provider/single_child_widget.dart';
 import 'package:wholewell/config/app_coordinator.dart';
 import 'package:wholewell/config/app_locale.dart';
 import 'package:wholewell/config/dependencies.dart';
@@ -199,6 +200,61 @@ Future<void> pumpScreen(WidgetTester tester, Widget home, {bool settle = true}) 
   await tester.pumpAndSettle();
   await expectA11yGuidelines(tester);
 }
+
+/// Như [pumpScreen], nhưng [home] là màn ở [path] trong một GoRouter, kèm các route con thật của app ([children], vd.
+/// `timeSlotRoute()`) và [providers] cho builder của các route đó (thường là bản giả repository của test).
+Future<void> pumpRoutedScreen(
+  WidgetTester tester, {
+  required String path,
+  required Widget home,
+  required List<SingleChildWidget> providers,
+  List<RouteBase> children = const [],
+  List<RouteBase> otherRoutes = const [],
+  Brightness brightness = Brightness.light,
+  double textScale = 1.0,
+  bool settle = true,
+}) async {
+  final router = GoRouter(
+    initialLocation: path,
+    routes: [
+      GoRoute(path: path, builder: (_, _) => home, routes: children),
+      ...otherRoutes,
+    ],
+  );
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    MultiProvider(
+      providers: providers,
+      child: MaterialApp.router(
+        locale: appLocale,
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+        theme: buildWholeWellTheme(Brightness.light),
+        darkTheme: buildWholeWellTheme(Brightness.dark),
+        themeMode: brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
+        builder: (ctx, child) => MediaQuery(
+          data: MediaQuery.of(ctx).copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
+        routerConfig: router,
+      ),
+    ),
+  );
+  if (!settle) return;
+  await tester.pumpAndSettle();
+  await expectA11yGuidelines(tester);
+}
+
+/// Route giả ở [path] tự đóng ngay với kết quả [result] (vd. màn mời bật nhắc giờ, người dùng chọn "Để sau").
+GoRoute autoCloseRoute(String path, {Object? result}) => GoRoute(
+  path: path,
+  builder: (context, _) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (context.mounted) Navigator.of(context).pop(result);
+    });
+    return const SizedBox.shrink();
+  },
+);
 
 /// Dựng cả app như khi chạy thật (màn gốc do trạng thái phiên quyết định).
 Future<void> pumpWholeWellApp(WidgetTester tester, AppBootstrap state, {double? textScale}) => tester.pumpWidget(
