@@ -50,9 +50,6 @@ class _ThrowingOcrService implements OcrService {
   Future<OcrLabelResult> recognizeLabelFromImage(String imagePath) async => throw StateError('ocr error');
 
   @override
-  Future<OcrLabelResult> recognizeLabelFromImages(List<String> paths) async => throw StateError('ocr error');
-
-  @override
   Future<void> openAppSettings() async {}
 
   @override

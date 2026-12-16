@@ -2899,11 +2899,17 @@ abstract class AppLocalizations {
   /// **'Chưa chọn hoặc chụp được ảnh. Thử lại.'**
   String get scanPickFailed;
 
-  /// Thêm sản phẩm: đang đọc chữ.
+  /// Thêm sản phẩm: đang đọc chữ trên một ảnh (đặc tả label-read-progress).
   ///
   /// In vi, this message translates to:
-  /// **'Đang đọc chữ trên {count} ảnh...'**
-  String scanReading(int count);
+  /// **'Đang đọc chữ trên ảnh...'**
+  String get scanReadingOne;
+
+  /// Thêm sản phẩm: đang đọc ảnh thứ {index} trong {total} ảnh (từ hai ảnh; đặc tả label-read-progress).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang đọc ảnh {index}/{total}...'**
+  String scanReadingImage(int index, int total);
 
   /// Thêm sản phẩm: đọc chữ lỗi.
   ///

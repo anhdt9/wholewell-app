@@ -2291,11 +2291,18 @@
   "@scanPickFailed": {
     "description": "Thêm sản phẩm: chụp hoặc chọn ảnh lỗi."
   },
-  "scanReading": "Đang đọc chữ trên {count} ảnh...",
-  "@scanReading": {
-    "description": "Thêm sản phẩm: đang đọc chữ.",
+  "scanReadingOne": "Đang đọc chữ trên ảnh...",
+  "@scanReadingOne": {
+    "description": "Thêm sản phẩm: đang đọc chữ trên một ảnh (đặc tả label-read-progress)."
+  },
+  "scanReadingImage": "Đang đọc ảnh {index}/{total}...",
+  "@scanReadingImage": {
+    "description": "Thêm sản phẩm: đang đọc ảnh thứ {index} trong {total} ảnh (từ hai ảnh; đặc tả label-read-progress).",
     "placeholders": {
-      "count": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
         "type": "int"
       }
     }

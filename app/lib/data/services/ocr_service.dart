@@ -84,7 +84,6 @@ abstract interface class OcrService {
   Future<OcrImagePickResult> captureLabelImage();
   Future<OcrImagePickResult> pickLabelImageFromGallery();
   Future<OcrLabelResult> recognizeLabelFromImage(String imagePath);
-  Future<OcrLabelResult> recognizeLabelFromImages(List<String> imagePaths);
   Future<void> openAppSettings();
 
   /// Ảnh chụp bằng camera hệ thống còn lại sau khi Android đóng app lúc đang chụp (máy yếu); rỗng nếu không có.
@@ -328,10 +327,6 @@ class MlKitOcrService implements OcrService {
   }
 
   @override
-  Future<OcrLabelResult> recognizeLabelFromImages(List<String> imagePaths) async =>
-      OcrLabelResult.combine([for (final path in imagePaths) await recognizeLabelFromImage(path)]);
-
-  @override
   Future<void> openAppSettings() async {
     try {
       await SystemSettingsApi().openAppSettings();
@@ -415,12 +410,18 @@ class FakeOcrService implements OcrService {
   @override
   Future<OcrImagePickResult> pickLabelImageFromGallery() async => nextGalleryResult;
 
-  @override
-  Future<OcrLabelResult> recognizeLabelFromImage(String imagePath) async => resultsByPath[imagePath] ?? nextOcrResult;
+  /// Chờ trước khi trả kết quả của một ảnh (test tiến độ đọc nhiều ảnh); null: trả ngay.
+  Future<void> Function(String imagePath)? beforeRecognize;
+
+  /// Các ảnh đã đọc, theo thứ tự.
+  final List<String> recognized = [];
 
   @override
-  Future<OcrLabelResult> recognizeLabelFromImages(List<String> imagePaths) async =>
-      OcrLabelResult.combine([for (final p in imagePaths) await recognizeLabelFromImage(p)]);
+  Future<OcrLabelResult> recognizeLabelFromImage(String imagePath) async {
+    recognized.add(imagePath);
+    await beforeRecognize?.call(imagePath);
+    return resultsByPath[imagePath] ?? nextOcrResult;
+  }
 
   /// Số lần mở cài đặt của app.
   int openSettingsCalls = 0;
