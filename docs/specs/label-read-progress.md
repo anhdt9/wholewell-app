@@ -1,22 +1,22 @@
 # Đặc tả: Báo tiến độ khi đọc nhiều ảnh nhãn
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
-Thiết kế UX: [docs/design/label-read-progress.md](../design/label-read-progress.md) (viết sau khi đặc tả được duyệt)
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
+Thiết kế UX: [docs/design/label-read-progress.md](../design/label-read-progress.md)
 Thứ tự MVP: việc còn treo của [rà soát Flutter 08/12/2026](../audit-flutter-best-practices-2026-12-08.md), mục 9.3 ("báo tiến độ OCR nhiều ảnh (`1/n`)").
 
 ## Mục tiêu
 
-Khi người dùng bấm "Đọc thông tin" với nhiều ảnh nhãn, app chỉ hiện "Đang đọc chữ trên {n} ảnh..." và một thanh chạy không biết bao giờ xong. Mỗi ảnh đọc hai lần (cả ảnh, rồi vùng bảng phóng to), nên ba, bốn ảnh có thể mất vài giây trên máy tầm trung. Cần cho người dùng thấy app đang ở ảnh thứ mấy, để họ biết app không bị treo.
+Khi người dùng bấm nút đọc ảnh ("Đọc {n} ảnh") với nhiều ảnh nhãn, app chỉ hiện "Đang đọc chữ trên {n} ảnh..." và một thanh chạy không biết bao giờ xong. Mỗi ảnh đọc hai lần (cả ảnh, rồi vùng bảng phóng to), nên ba, bốn ảnh có thể mất vài giây trên máy tầm trung. Cần cho người dùng thấy app đang ở ảnh thứ mấy, để họ biết app không bị treo.
 
 ## Người dùng và tình huống
 
-- Chụp hai, ba mặt lọ (mặt trước, bảng thành phần, phần cảnh báo), bấm "Đọc thông tin", chờ trên màn Thêm sản phẩm.
+- Chụp hai, ba mặt lọ (mặt trước, bảng thành phần, phần cảnh báo), bấm "Đọc 3 ảnh", chờ trên màn Thêm sản phẩm.
 - Dùng trình đọc màn hình: cần nghe được tiến độ mà không bị đọc dồn dập.
 
 ## Hiện trạng
 
 - `ScanProductViewModel.analyzeImages` gọi `OcrService.recognizeLabelFromImages(paths)` một lần; dịch vụ đọc lần lượt từng ảnh (`recognizeLabelFromImage`), rồi nối kết quả (`OcrLabelResult.combine`).
-- Trong lúc đọc, thẻ kết quả ở màn Thêm sản phẩm hiện `scanReading` ("Đang đọc chữ trên {count} ảnh...") và `LinearProgressIndicator` không xác định. Nút "Đọc thông tin", nút bỏ ảnh, các cách thêm khác bị khóa (`busy`).
+- Trong lúc đọc, thẻ kết quả ở màn Thêm sản phẩm hiện `scanReading` ("Đang đọc chữ trên {count} ảnh...") và `LinearProgressIndicator` không xác định. Nút "Đọc {n} ảnh", nút bỏ ảnh, các cách thêm khác bị khóa (`busy`).
 - Không có giới hạn số ảnh.
 
 ## Ràng buộc
@@ -64,6 +64,6 @@ Không có số hay quy tắc chuẩn. Đây là quy tắc giao diện của app
 - Giới hạn số ảnh.
 - Tiến độ trong từng ảnh (lần đọc thứ hai).
 
-## Câu hỏi còn mở
+## Câu hỏi đã chốt
 
-1. **Thanh tiến độ: xác định hay không?** Đề xuất: **xác định**, nhảy theo số ảnh đã xong (0, 1/3, 2/3), vì cùng với chữ "ảnh 2/3" nó cho thấy còn bao nhiêu. Nhược điểm: lúc đọc ảnh đầu, thanh đứng ở 0. Cách khác: giữ thanh chạy không xác định, chỉ đổi chữ.
+Chủ dự án duyệt 16/12/2026 theo đề xuất: thanh tiến độ **xác định**, đầy theo số ảnh đã xong (0, 1/3, 2/3).
