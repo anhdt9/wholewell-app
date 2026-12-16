@@ -20,7 +20,7 @@ import 'package:wholewell/domain/use_cases/schedule_safety_use_case.dart';
 import 'package:wholewell/routing/app_router.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/nutrient/widgets/nutrient_detail_screen.dart';
-import 'package:wholewell/ui/today/widgets/warnings_box.dart';
+import 'package:wholewell/ui/common/ul_flag_views.dart';
 import 'package:wholewell/ui/core/floating_tab_bar.dart';
 
 import '../../helpers/pump_app.dart';
@@ -386,7 +386,7 @@ void main() {
 
   group('D. chất vượt đã đọc', () {
     // Chạm cả mục trong khung cảnh báo (đặc tả today-compact, phần 1; trước đây là nút "Xem chi tiết").
-    Finder seeDetail() => find.byType(UlWarningRow);
+    Finder seeDetail() => find.byType(UlFlagRow);
 
     test('đã đọc chỉ tính trong ngày đã ghi', () {
       final raw = encodeSeenUl('2026-12-01', ['zinc', 'iron', 'zinc']);

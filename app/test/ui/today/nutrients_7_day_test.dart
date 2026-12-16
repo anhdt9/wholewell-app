@@ -9,7 +9,7 @@ import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/domain/use_cases/daily_report_use_case.dart';
 import 'package:wholewell/ui/nutrient/widgets/nutrient_detail_screen.dart';
 import 'package:wholewell/ui/today/widgets/nutrient_section.dart';
-import 'package:wholewell/ui/today/widgets/warnings_box.dart';
+import 'package:wholewell/ui/common/warnings_box.dart';
 
 import '../../helpers/pump_app.dart';
 

@@ -8,7 +8,7 @@ import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
-import 'package:wholewell/ui/today/widgets/warnings_box.dart';
+import 'package:wholewell/ui/today/widgets/sugar_over_row.dart';
 
 import '../../helpers/pump_app.dart';
 

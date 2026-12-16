@@ -9,7 +9,8 @@ import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/nutrient/widgets/nutrient_detail_screen.dart';
 import 'package:wholewell/ui/today/view_models/today_view_model.dart';
-import 'package:wholewell/ui/today/widgets/warnings_box.dart';
+import 'package:wholewell/ui/common/ul_flag_views.dart';
+import 'package:wholewell/ui/today/widgets/sugar_over_row.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -192,7 +193,7 @@ void main() {
       await _food(state, 'Bánh theo nhãn', {'energyKcal': 200});
       await tester.pumpAndSettle();
       expect(find.text('Cảnh báo hôm nay (1)'), findsOneWidget);
-      final banner = find.byType(UlWarningRow).first;
+      final banner = find.byType(UlFlagRow).first;
       expect(find.descendant(of: banner, matching: find.text('Natri')), findsOneWidget);
 
       // Kẽm vượt sau, đường quá 10 g một bữa: thêm vào khung, chất vừa vượt trước; khung ở trên cùng.

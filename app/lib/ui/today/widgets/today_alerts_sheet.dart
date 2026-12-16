@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
+import '../../common/ul_flag_views.dart';
 import '../../core/nutrient_units.dart';
 import '../../core/text_measure.dart';
 import '../../labels.dart';
@@ -236,8 +237,8 @@ class _AlertsContent extends StatelessWidget {
   }
 }
 
-/// Một chất vượt: thẻ lưu ý mức nguy hiểm. Tên, lượng đã nạp và mũi tên › ở hàng đầu; dưới là phần vượt (đỏ), giới hạn,
-/// phạm vi nếu khác mọi nguồn, nguồn của lượng, câu về món ăn khi lượng vượt chỉ từ món ăn. Chạm mở Chi tiết chất.
+/// Một chất vượt: thẻ chi tiết dùng chung (đặc tả ul-card-unify), thêm nguồn của lượng và câu về món ăn khi lượng vượt
+/// chỉ từ món ăn. Chạm mở Chi tiết chất.
 class _UlCard extends StatelessWidget {
   final UlFlag flag;
   final UlSourceSplit? split;
@@ -247,41 +248,20 @@ class _UlCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final red = context.dsColors.danger.text;
+    final detail = tabularNumberStyle(Theme.of(context).textTheme.bodySmall);
     final l10n = AppLocalizations.of(context);
-    final f = flag;
-    final def = pack.nutrients[f.nutrientId]!;
     final nu = NutrientUnits.of(context);
-    final unit = nu.unit(def);
-    String n(double v) => nu.text(def.id, v);
-    final scope = switch (f.scope) {
-      UlScope.total => null,
-      UlScope.supplement => l10n.todayUlScopeSupplement,
-      UlScope.synthetic => l10n.todayUlScopeSynthetic,
-    };
-    final source = ulSourceLine(l10n, split, unit, format: n);
-    final detail = tabularNumberStyle(t.bodySmall);
-    return NoticeCard(
-      tone: NoticeTone.error,
-      icon: AppDuotone.warning,
-      title: def.nameVi,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(l10n.todayUlAmount(n(f.amount), unit), style: tabularNumberStyle(t.titleSmall?.copyWith(color: red))),
-          const SizedBox(width: AppSpacing.xs),
-          const Chevron(),
-        ],
-      ),
+    final source = ulSourceLine(
+      l10n,
+      split,
+      nu.unitOf(pack, flag.nutrientId),
+      format: (v) => nu.text(flag.nutrientId, v),
+    );
+    return UlFlagCard(
+      flag: flag,
+      pack: pack,
       onTap: onTap,
-      children: [
-        Text(
-          l10n.todayUlSheetExcess(n(f.excess), unit, f.percentOver.round()),
-          style: tabularNumberStyle(t.labelMedium?.copyWith(color: red)),
-        ),
-        Text(l10n.todayUlSheetLimit(n(f.ul), unit), style: detail),
-        if (scope != null && scope.isNotEmpty) Text(scope[0].toUpperCase() + scope.substring(1), style: detail),
+      after: [
         if (source != null) Text(source, style: detail),
         if (ulFromFoodOnly(split)) Text(l10n.todayUlFoodAdvice, style: detail),
       ],

@@ -99,7 +99,7 @@ Khung 360 dp, chữ 100%. Lề và kiểu chữ giữ như hiện nay.
   - Dòng 3 "Chưa tính…" chỉ khi có món như vậy.
   - Không chạm được, không có ›. Khoảng cách trong mục bằng mục một chất.
 - **Giữ như hiện nay:** tiêu đề và ✕, thứ tự mục (chất vừa vượt gần nhất trước, đường sau cùng), đường kẻ mảnh giữa các mục, câu khuyên cuối khung đổi theo nguồn, khung chỉ hiện khi xem hôm nay.
-- **Không còn trong khung:** dòng nguồn "Từ bổ sung … · từ món ăn …", "Tất cả từ món ăn", lượng vượt theo đơn vị ("vượt 1024 mg"), nút "Xem chi tiết". Dòng nguồn vẫn có ở bảng chuông; Chi tiết chất vẫn có phần thực phẩm và bổ sung.
+- **Không còn trong khung:** dòng nguồn "Từ bổ sung … · từ món ăn …", "Tất cả từ món ăn", lượng vượt theo đơn vị ("vượt 1024 mg"; có lại từ 16/12/2026 theo [ul-card-unify](ul-card-unify.md): "Giới hạn … /ngày · vượt … (…%)"), nút "Xem chi tiết". Dòng nguồn vẫn có ở bảng chuông; Chi tiết chất vẫn có phần thực phẩm và bổ sung.
 
 ### Phần 2. "Đã ghi hôm nay"
 

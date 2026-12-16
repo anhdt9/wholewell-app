@@ -1519,36 +1519,6 @@
   "@scheduleEditTitle": {
     "description": "Đặt lịch: tiêu đề khi sửa."
   },
-  "scheduleUlAmount": "{name} theo lịch: {amount}\u00a0{unit}/ngày",
-  "@scheduleUlAmount": {
-    "description": "Bảng cảnh báo lịch: lượng theo lịch.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      },
-      "unit": {
-        "type": "String"
-      }
-    }
-  },
-  "scheduleUlLimit": "Giới hạn: {ul}/ngày · Vượt: {excess} ({percent}%)",
-  "@scheduleUlLimit": {
-    "description": "Bảng cảnh báo lịch: giới hạn.",
-    "placeholders": {
-      "ul": {
-        "type": "String"
-      },
-      "excess": {
-        "type": "String"
-      },
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
   "scheduleUlFoodNote": "Chưa tính thức ăn; thức ăn sẽ cộng thêm khi bạn ghi nhật ký.",
   "@scheduleUlFoodNote": {
     "description": "Bảng cảnh báo lịch: lưu ý."
@@ -4981,9 +4951,22 @@
       }
     }
   },
-  "todayUlLimitPart": "Giới hạn {ul}\u00a0{unit} · ",
-  "@todayUlLimitPart": {
-    "description": "Khung cảnh báo hôm nay: phần giới hạn ở dòng thứ hai của một chất.",
+  "todayUlScopeAppend": " · {scope}",
+  "@todayUlScopeAppend": {
+    "description": "Khung cảnh báo hôm nay: nối phạm vi giới hạn (vd. chỉ tính từ thuốc, thực phẩm bổ sung) vào dòng thứ hai.",
+    "placeholders": {
+      "scope": {
+        "type": "String"
+      }
+    }
+  },
+  "todayUlSeeDetail": "Xem chi tiết",
+  "@todayUlSeeDetail": {
+    "description": "Thẻ vượt giới hạn: nút mở Chi tiết chất."
+  },
+  "ulLimitPart": "Giới hạn {ul}\u00a0{unit}/ngày · ",
+  "@ulLimitPart": {
+    "description": "Một chất vượt giới hạn an toàn (mọi chỗ): phần đầu dòng giới hạn, trước phần vượt.",
     "placeholders": {
       "ul": {
         "type": "String"
@@ -4993,9 +4976,9 @@
       }
     }
   },
-  "todayUlSheetExcess": "Vượt {excess}\u00a0{unit} ({pct}%)",
-  "@todayUlSheetExcess": {
-    "description": "Bảng cảnh báo: phần vượt giới hạn của một chất, dòng riêng (đỏ).",
+  "ulExcessPart": "vượt {excess}\u00a0{unit} ({pct}%)",
+  "@ulExcessPart": {
+    "description": "Một chất vượt giới hạn an toàn (mọi chỗ): phần vượt của dòng giới hạn (đỏ).",
     "placeholders": {
       "excess": {
         "type": "String"
@@ -5008,39 +4991,9 @@
       }
     }
   },
-  "todayUlSheetLimit": "Giới hạn {ul}\u00a0{unit}",
-  "@todayUlSheetLimit": {
-    "description": "Bảng cảnh báo: giới hạn an toàn của chất, dòng riêng.",
-    "placeholders": {
-      "ul": {
-        "type": "String"
-      },
-      "unit": {
-        "type": "String"
-      }
-    }
-  },
-  "todayUlExcessPct": "vượt {pct}%",
-  "@todayUlExcessPct": {
-    "description": "Khung cảnh báo hôm nay: phần trăm vượt giới hạn ở dòng thứ hai của một chất (đỏ; đặc tả today-compact, phần 1).",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      }
-    }
-  },
-  "todayUlScopeAppend": " · {scope}",
-  "@todayUlScopeAppend": {
-    "description": "Khung cảnh báo hôm nay: nối phạm vi giới hạn (vd. chỉ tính từ thuốc, thực phẩm bổ sung) vào dòng thứ hai.",
-    "placeholders": {
-      "scope": {
-        "type": "String"
-      }
-    }
-  },
-  "todayUlRowSemantics": "{name}, {amount}, giới hạn {limit}, vượt {pct}%",
-  "@todayUlRowSemantics": {
-    "description": "Khung cảnh báo hôm nay: câu trình đọc màn hình đọc cho một chất vượt giới hạn (lượng và giới hạn đã kèm đơn vị).",
+  "ulRowSemantics": "{name}, {amount}, giới hạn {limit} mỗi ngày, vượt {excess}, {pct}%",
+  "@ulRowSemantics": {
+    "description": "Nhãn trợ năng của một chất vượt giới hạn an toàn; lượng, giới hạn, mức vượt đã kèm đơn vị.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -5051,14 +5004,17 @@
       "limit": {
         "type": "String"
       },
+      "excess": {
+        "type": "String"
+      },
       "pct": {
         "type": "int"
       }
     }
   },
-  "todayUlSeeDetail": "Xem chi tiết",
-  "@todayUlSeeDetail": {
-    "description": "Thẻ vượt giới hạn: nút mở Chi tiết chất."
+  "ulOpenScheduleWarning": "Xem cảnh báo lịch",
+  "@ulOpenScheduleWarning": {
+    "description": "Khung vượt giới hạn ở Lần uống hôm nay: việc chạm một chất làm (cuối nhãn trợ năng)."
   },
   "todayNoFoodDay": "Chưa ghi bữa ăn nào.",
   "@todayNoFoodDay": {

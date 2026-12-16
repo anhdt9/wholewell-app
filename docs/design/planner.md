@@ -454,7 +454,7 @@ Không đổi lược đồ: "tạm dừng" là lịch cũ kết thúc và lịc
 | Thẻ ở tab Bổ sung, tiêu đề màn, nút ở Lần uống hôm nay | Thời gian biểu uống |
 | Dòng phụ của thẻ | {các giờ} · {n} sản phẩm đang tạm dừng · Tạm dừng, uống lại từ {ngày} · Chưa có lịch. Lập giờ uống cho cả ngày. |
 | Màn trống ở Lần uống hôm nay | Chưa có lịch uống. / Lập thời gian biểu · Lịch uống đang tạm dừng. Uống lại từ {ngày}. / Mở thời gian biểu |
-| Thẻ cảnh báo (chỉ ở đầu Lần uống hôm nay, 06/12/2026; Thời gian biểu không có thẻ này) | Lịch hôm nay vượt giới hạn an toàn; mỗi chất hai dòng: "{chất} theo lịch: {lượng}/ngày" và "Giới hạn: {ul} {đơn vị}/ngày · Vượt: {mức} {đơn vị} ({%}%)"; chạm mở bảng đầy đủ |
+| Thẻ cảnh báo (chỉ ở đầu Lần uống hôm nay, 06/12/2026; Thời gian biểu không có thẻ này) | Lịch hôm nay vượt giới hạn an toàn; cách bày theo [ul-card-unify](ul-card-unify.md) (16/12/2026): mỗi chất một dòng "{chất} · {lượng}" và "Giới hạn {ul} {đơn vị}/ngày · vượt {mức} {đơn vị} ({%}%)"; chạm một chất mở bảng đầy đủ |
 | Nhóm | Mỗi ngày · Đang tạm dừng |
 | Dòng sản phẩm | {tên} · {lượng} {đơn vị} · Còn đến hết hôm nay · Từ ngày mai · Uống lại từ {ngày} |
 | Nút | Thêm giờ · Tạm dừng… |

@@ -15,6 +15,7 @@ import 'package:wholewell/ui/schedule/view_models/reminder_confirm_view_model.da
 import 'package:wholewell/ui/schedule/view_models/today_doses_view_model.dart';
 import 'package:wholewell/ui/schedule/widgets/reminder_confirm_sheet.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
+import 'package:wholewell/ui/common/ul_flag_views.dart';
 import 'package:wholewell/ui/schedule/widgets/today_doses_screen.dart';
 
 import '../../../testing/fakes/fake_journal_day_repository.dart';
@@ -486,20 +487,37 @@ void main() {
       // Kẽm 60 mg một ngày, giới hạn 40 mg: thẻ có chất, lượng theo lịch, giới hạn và mức vượt, nằm trên giờ đầu tiên.
       await pumpScreen(tester, TodayDosesScreen(viewModel: vmWith(60)));
       expect(find.text('Lịch hôm nay vượt giới hạn an toàn'), findsOneWidget);
-      expect(find.textContaining('Kẽm theo lịch: 60'), findsOneWidget);
+      // Khung tóm tắt như Hôm nay (đặc tả ul-card-unify): tên, lượng theo lịch đỏ; giới hạn và mức vượt có đơn vị.
+      final row = find.byType(UlFlagRow);
+      expect(find.descendant(of: row, matching: find.text('Kẽm')), findsOneWidget);
+      expect(find.descendant(of: row, matching: find.text('60\u00a0mg')), findsOneWidget);
       expect(
-        find.text('Giới hạn: 40\u00a0mg/ngày · Vượt: 20\u00a0mg (50%)'),
+        find.descendant(of: row, matching: find.text('Giới hạn 40\u00a0mg/ngày · vượt 20\u00a0mg (50%)')),
         findsOneWidget,
         reason: 'có đơn vị, không số trần',
+      );
+      expect(find.textContaining('theo lịch'), findsNothing);
+      expect(
+        find.bySemanticsLabel('Kẽm, 60\u00a0mg, giới hạn 40\u00a0mg mỗi ngày, vượt 20\u00a0mg, 50%. Xem cảnh báo lịch'),
+        findsOneWidget,
       );
       expect(
         tester.getTopLeft(find.text('Lịch hôm nay vượt giới hạn an toàn')).dy,
         lessThan(tester.getTopLeft(find.text('08:00')).dy),
       );
-      // Chạm thẻ mở bảng đầy đủ, chỉ để xem.
+      // Chạm một chất mở bảng đầy đủ, chỉ để xem; chạm tiêu đề không mở.
       await tester.tap(find.text('Lịch hôm nay vượt giới hạn an toàn'));
       await tester.pumpAndSettle();
+      expect(find.text('Lịch này vượt giới hạn an toàn'), findsNothing);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
       expect(find.text('Lịch này vượt giới hạn an toàn'), findsOneWidget);
+      final sheet = find.byType(BottomSheet);
+      expect(
+        find.descendant(of: sheet, matching: find.text('Giới hạn 40\u00a0mg/ngày · vượt 20\u00a0mg (50%)')),
+        findsOneWidget,
+      );
+      expect(find.descendant(of: sheet, matching: find.byIcon(AppIcons.chevronRight)), findsNothing);
       await tester.tap(find.text('Đóng'));
       await tester.pumpAndSettle();
 

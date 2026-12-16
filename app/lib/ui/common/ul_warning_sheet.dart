@@ -7,9 +7,9 @@ import 'package:journal_db/models.dart' show allWeekdays;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
-import '../core/nutrient_units.dart';
 import '../labels.dart';
 import 'common_widgets.dart';
+import 'ul_flag_views.dart';
 
 /// Mở bảng; trả true khi người dùng chọn [confirmLabel] (vd. "Vẫn lưu"), nút chính [backLabel] trả false. Không có
 /// [confirmLabel] thì bảng chỉ để xem, một nút "Đóng".
@@ -54,34 +54,22 @@ class _UlWarningList extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
-    final units = NutrientUnits.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (caution) ...[SafetyNote(message: l10n.cautionBanner), const SizedBox(height: AppSpacing.md)],
         for (final (i, f) in flags.indexed) ...[
           if (i > 0) const SizedBox(height: AppSpacing.md),
-          NoticeCard(
-            tone: NoticeTone.error,
-            icon: AppDuotone.warning,
-            title: l10n.scheduleUlAmount(
-              pack.nutrients[f.nutrientId]?.nameVi ?? f.nutrientId,
-              units.text(f.nutrientId, f.amount),
-              units.unitOf(pack, f.nutrientId),
-            ),
-            children: [
+          UlFlagCard(
+            flag: f,
+            pack: pack,
+            before: [
               if (flagDays[f.nutrientId] case final mask? when mask != allWeekdays) ...[
                 Text(l10n.scheduleUlOnDays(weekdaysSummary(l10n, mask).toLowerCase())),
                 const SizedBox(height: AppSpacing.xs),
               ],
-              Text(
-                l10n.scheduleUlLimit(
-                  units.withUnit(pack, f.nutrientId, f.ul),
-                  units.withUnit(pack, f.nutrientId, f.excess),
-                  f.percentOver.round(),
-                ),
-                style: tabularNumberStyle(t.bodyMedium),
-              ),
+            ],
+            after: [
               if (f.scope == UlScope.total) ...[
                 const SizedBox(height: AppSpacing.xs),
                 Text(l10n.scheduleUlFoodNote, style: t.bodySmall),
