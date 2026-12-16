@@ -280,6 +280,35 @@ void main() {
     expect(s.ocr.openSettingsCalls, 1);
   });
 
+  testWidgets('đã từ chối quyền máy ảnh: màn khác che rồi đóng không dựng lại khung (không hỏi quyền lần nữa)', (
+    tester,
+  ) async {
+    final barcode = FakeBarcodeService(liveError: LivePreviewError.permissionDenied);
+    final s = _scan(barcode: barcode);
+    var builds = 0;
+    Widget counted({
+      required ValueChanged<String?> onCode,
+      required Widget Function(BuildContext context, LivePreviewError error) onError,
+      Widget Function(BuildContext context, LiveScannerTorch torch)? overlay,
+    }) {
+      builds++;
+      return barcode.buildLivePreview(onCode: onCode, onError: onError, overlay: overlay);
+    }
+
+    await pumpScreen(tester, ScanProductScreen(viewModel: s.vm, livePreview: counted));
+    expect(builds, 1);
+    expect(find.text('Chưa có quyền máy ảnh.'), findsOneWidget);
+
+    // Như khi chọn ảnh từ thư viện: màn khác che, khung quét bỏ đi; đóng màn đó thì quay lại.
+    final nav = tester.state<NavigatorState>(find.byType(Navigator));
+    nav.push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('che'))));
+    await tester.pumpAndSettle();
+    nav.pop();
+    await tester.pumpAndSettle();
+    expect(builds, 1, reason: 'khung mới lại xin quyền, hộp hỏi của hệ điều hành hiện lại');
+    expect(find.text('Chưa có quyền máy ảnh.'), findsOneWidget);
+  });
+
   testWidgets('khung quét mã vạch: máy ảnh không chạy thì gợi ý chọn ảnh hoặc nhập tay', (tester) async {
     final barcode = FakeBarcodeService(liveError: LivePreviewError.unsupported);
     final s = _scan(barcode: barcode);

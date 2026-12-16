@@ -164,6 +164,41 @@ Khung 360 dp, chữ 100%.
 
 - Trước: tiêu đề thẻ "Magie theo lịch: 500 mg/ngày", dòng "Giới hạn: 350 mg/ngày · Vượt: 150 mg (43%)" không tô đỏ.
 
+### E. Bảng sau khi ghi (bổ sung 16/12/2026)
+
+```
+┌──────────────────────────────────┐
+│ Vừa vượt giới hạn an toàn        │  ← tiêu đề bảng
+│ ┌──────────────────────────────┐ │
+│ │ ⚠ Magie              500 mg  │ │  ← UlFlagCard, không chạm
+│ │ Giới hạn 350 mg/ngày ·       │ │
+│ │ vượt 150 mg (43%)            │ │
+│ │ Chỉ tính từ thuốc, thực phẩm │ │
+│ │ bổ sung                      │ │
+│ │ Trung bình 3 ngày qua cũng   │ │  ← chỉ khi trung bình từ 2 ngày cũng vượt
+│ │ vượt: 420 mg                 │ │
+│ │ Hỏi bác sĩ hoặc dược sĩ nếu  │ │
+│ │ cần.                         │ │
+│ └──────────────────────────────┘ │
+│ ✓ Đã ghi lần uống 07:00 theo lịch│  ← không đổi
+│ [          Đã hiểu             ] │
+│          Hoàn tác lần ghi        │
+└──────────────────────────────────┘
+```
+
+### F. Thẻ xem trước trên nút Lưu (bổ sung 16/12/2026)
+
+```
+┌──────────────────────────────────┐
+│ ⚠ Sau lần này sẽ vượt giới hạn   │  ← tiêu đề giữ
+│   an toàn:                       │
+│   Magie               1000 mg    │
+│   Giới hạn 350 mg/ngày · vượt    │
+│   650 mg (186%) · chỉ tính từ    │
+│   thuốc, thực phẩm bổ sung       │
+└──────────────────────────────────┘
+```
+
 ### Chữ 200%, 360 dp
 
 ```

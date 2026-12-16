@@ -2845,11 +2845,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get todayUlScopeSynthetic => 'chỉ tính dạng tổng hợp (bổ sung, thực phẩm tăng cường)';
 
   @override
-  String todayUlAverage(int days) {
-    return ' (trung bình $days ngày)';
-  }
-
-  @override
   String get todayUlFooter => 'Xem lại liều bổ sung; hỏi bác sĩ hoặc dược sĩ nếu đang dùng theo đơn.';
 
   @override
@@ -2969,27 +2964,8 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get ulScopeTotal => 'Tính mọi nguồn';
-
-  @override
-  String get ulScopeSupplement => 'Chỉ tính bổ sung bạn ghi, không tính thức ăn';
-
-  @override
-  String get ulScopeSynthetic => 'Tính từ thực phẩm bổ sung và thực phẩm tăng cường';
-
-  @override
   String feedbackSugarOverMeal(String meal, String grams, String limit) {
     return 'Bữa $meal có $grams g đường bổ sung, quá giới hạn $limit g mỗi bữa.';
-  }
-
-  @override
-  String feedbackUlTitle(String name, String average) {
-    return '$name vượt giới hạn an toàn$average';
-  }
-
-  @override
-  String feedbackUlAmounts(String amount, String unit, String ul, String excess, int percent) {
-    return 'Đã ghi: $amount $unit · Giới hạn: $ul · Vượt: $excess ($percent%)';
   }
 
   @override
@@ -2997,6 +2973,19 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get feedbackUndoLog => 'Hoàn tác lần ghi';
+
+  @override
+  String get feedbackUlSheetTitle => 'Vừa vượt giới hạn an toàn';
+
+  @override
+  String feedbackUlAverageOnly(int days) {
+    return 'Tính theo trung bình $days ngày qua';
+  }
+
+  @override
+  String feedbackUlAverageAlso(int days, String amount) {
+    return 'Trung bình $days ngày qua cũng vượt: $amount';
+  }
 
   @override
   String get bodySexTitle => 'Giới tính sinh học';
@@ -3283,16 +3272,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get dosePreviewTitle => 'Sau lần này sẽ vượt giới hạn an toàn:';
-
-  @override
-  String dosePreviewAmount(String amount, String ul, String unit) {
-    return '$amount / $ul $unit';
-  }
-
-  @override
-  String dosePreviewOver(int pct) {
-    return ' (vượt $pct%)';
-  }
 
   @override
   String scheduleNoticeOccurrence(String products, String time) {

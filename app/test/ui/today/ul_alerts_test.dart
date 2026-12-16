@@ -244,12 +244,16 @@ void main() {
       await tester.pump(const Duration(milliseconds: 350));
       await tester.pumpAndSettle();
       expect(find.text('Sau lần này sẽ vượt giới hạn an toàn:'), findsOneWidget);
-      expect(find.text('Kẽm 80 / 40 mg (vượt 100%)', findRichText: true), findsOneWidget);
+      // Cùng cách bày với các chỗ khác (đặc tả ul-card-unify, mục E): tên, lượng, rồi giới hạn và phần vượt.
+      expect(find.text('Kẽm'), findsOneWidget);
+      expect(find.text('80\u00a0mg'), findsOneWidget);
+      expect(find.text('Giới hạn 40\u00a0mg/ngày · vượt 40\u00a0mg (100%)', findRichText: true), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), '0,5');
       await tester.pump(const Duration(milliseconds: 350));
       await tester.pumpAndSettle();
-      expect(find.text('Kẽm 55 / 40 mg (vượt 38%)', findRichText: true), findsOneWidget);
+      expect(find.text('55\u00a0mg'), findsOneWidget);
+      expect(find.text('Giới hạn 40\u00a0mg/ngày · vượt 15\u00a0mg (38%)', findRichText: true), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), '0,1');
       await tester.pump(const Duration(milliseconds: 350));

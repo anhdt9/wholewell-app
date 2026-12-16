@@ -308,6 +308,26 @@ class SupplementLabelParser {
     'thực phẩm bảo vệ sức khỏe',
     'natural health products',
     'natural healih products',
+    // Các mục khác trên nhãn, không phải tên sản phẩm: mặt sau đọc trước mặt trước thì dòng đầu hợp lệ có thể là các
+    // mục này (thử trên máy 16/12/2026: "Other ingredients: cellulose" thành tên).
+    'dietary supplement',
+    'other ingredients',
+    'ingredients:',
+    'contains',
+    'allergen',
+    'warning',
+    'caution',
+    'keep out of',
+    'store ',
+    'suggested use',
+    'manufactured',
+    'distributed',
+    'made in',
+    'cảnh báo',
+    'lưu ý',
+    'bảo quản',
+    'sản xuất',
+    'phân phối',
   ];
 
   static final _wordRe = RegExp(r'[a-zA-ZÀ-ỹ0-9]+');
@@ -906,6 +926,8 @@ class SupplementLabelParser {
           line.length <= 60 &&
           !_amountUnitRe.hasMatch(line) &&
           !_ignoredHeaderWords.any(lower.contains) &&
+          // Câu hay phần nối của câu dòng trên (vd. "stearic acid."), không phải tên.
+          !RegExp(r'[.,;]$').hasMatch(line.trimRight()) &&
           RegExp(r'[a-zA-ZÀ-ỹ]').hasMatch(line)) {
         suggestedName = line;
       }

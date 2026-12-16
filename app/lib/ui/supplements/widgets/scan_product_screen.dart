@@ -49,17 +49,36 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
   final _search = SearchController();
   late final DsldSearchViewModel _dsldSearch;
 
+  /// Khung camera đã báo bị từ chối quyền: không dựng lại khung (mỗi khung mới lại xin quyền, hộp hỏi hiện lại sau mỗi
+  /// lần chọn ảnh); chỉ thử lại khi người dùng mở Cài đặt rồi quay về app.
+  bool _cameraDenied = false;
+  bool _openedSettings = false;
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
     _dsldSearch = _vm.createDsldSearch();
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        if (!_openedSettings || !mounted) return;
+        _openedSettings = false;
+        setState(() => _cameraDenied = false);
+      },
+    );
   }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _search.dispose();
     _dsldSearch.dispose();
     super.dispose();
+  }
+
+  void _openSettings() {
+    _openedSettings = true;
+    unawaited(_vm.openAppSettings());
   }
 
   /// Chụp hoặc chọn ảnh; ảnh có mã vạch thì xử lý kết quả tra, xong mới bật lại khung quét (rà soát P1-3).
@@ -358,14 +377,19 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
         children: [
           SizedBox(
             height: _livePreviewHeight,
-            child: !vm.scannerPaused && onTop
+            child: _cameraDenied
+                ? _LivePreviewErrorView(error: LivePreviewError.permissionDenied, onOpenSettings: _openSettings)
+                : !vm.scannerPaused && onTop
                 ? livePreview(
                     onCode: (raw) {
                       final code = vm.takeLiveCode(raw, routeIsCurrent: ModalRoute.of(context)?.isCurrent ?? true);
                       if (code != null) unawaited(vm.lookupBarcode(code).then(_handleLookup));
                     },
-                    onError: (context, error) =>
-                        _LivePreviewErrorView(error: error, onOpenSettings: vm.openAppSettings),
+                    onError: (context, error) {
+                      // Ghi lại để lần dựng sau không tạo khung mới (không setState: đang trong lúc dựng).
+                      if (error == LivePreviewError.permissionDenied) _cameraDenied = true;
+                      return _LivePreviewErrorView(error: error, onOpenSettings: _openSettings);
+                    },
                     overlay: (context, torch) => _ScanOverlay(torch: torch),
                   )
                 : ColoredBox(
