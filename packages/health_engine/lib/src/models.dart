@@ -183,7 +183,11 @@ class WorkoutEntry {
   /// Hoạt động tự thêm: số của hoạt động thay cho MET của thư viện; null với hoạt động của thư viện.
   final CustomActivityParams? custom;
 
-  const WorkoutEntry({required this.activityCode, required this.minutes, this.day, this.custom});
+  /// Cân nặng (kg) lúc ghi buổi tập (đặc tả workout-weight), để calo buổi đã ghi không đổi khi sửa hồ sơ; null với buổi
+  /// chưa ghi (số xem trước) hay dòng không có cân nặng: dùng cân nặng của hồ sơ.
+  final double? weightKg;
+
+  const WorkoutEntry({required this.activityCode, required this.minutes, this.day, this.custom, this.weightKg});
 }
 
 /// Lý do engine không tính được một giá trị (để UI giải thích, không đoán).

@@ -368,8 +368,10 @@ def sugar(day, pack=PACK):
     return {"addedSugarG": s, "pct": pct, "mealsOverLimit": alerts, "unknownSugarFoods": unknown}
 
 
-def workout_kcal(p, code, minutes, pack=PACK, custom=None):
-    """Hoạt động tự thêm (đặc tả custom-activity): calo của 1 giờ người dùng nhập × số giờ, không theo cân nặng."""
+def workout_kcal(p, code, minutes, pack=PACK, custom=None, weight=None):
+    """Hoạt động tự thêm (đặc tả custom-activity): calo của 1 giờ người dùng nhập × số giờ, không theo cân nặng.
+
+    [weight]: cân nặng lúc ghi buổi tập (đặc tả workout-weight); None thì dùng cân nặng của hồ sơ."""
     if custom is not None:
         if custom.get("kcalPerHour") is None:
             raise ValueError("customActivityNoKcal")
@@ -377,7 +379,7 @@ def workout_kcal(p, code, minutes, pack=PACK, custom=None):
     acts = _act_map(pack)
     if code not in acts:
         raise ValueError("unknownActivity")
-    return acts[code]["met"] * p["weight"] * minutes / 60.0
+    return acts[code]["met"] * (p["weight"] if weight is None else weight) * minutes / 60.0
 
 
 def _workout_intensity(w, pack):
@@ -456,7 +458,7 @@ def daily_report(p, today, workouts=(), last7=(), workouts7=(), pack=PACK):
         "eerKcal": k,
         "eerNotComputed": why,
         "energyOutWorkoutKcal": sum(
-            workout_kcal(p, w["code"], w["minutes"], pack, w.get("custom")) for w in workouts
+            workout_kcal(p, w["code"], w["minutes"], pack, w.get("custom"), w.get("weight")) for w in workouts
             if w.get("custom") is None or w["custom"].get("kcalPerHour") is not None
         ),
         "macros": macros(p, [today], False, pack),
@@ -676,6 +678,8 @@ def self_check():
     # Hoạt động tự thêm: 400 kcal/giờ × 90 phút = 600, cân nặng nào cũng vậy.
     for kg in (50, 90):
         assert workout_kcal({"weight": kg}, "custom:1", 90, custom={"kcalPerHour": 400.0, "intensity": "moderate"}) == 600
+    # Cân nặng lúc ghi (đặc tả workout-weight) thay cân nặng của hồ sơ.
+    assert abs(workout_kcal({"weight": 90}, "12050", 30, weight=60) - 279) < 1e-9
     s = activity_summary(WORKOUT_SETS["custom"])
     assert (s["moderateMinutes"], s["vigorousMinutes"], s["strengthDays"]) == (90, 30 + 40, 1), s
     assert group_def({"age": 18, "sex": "female"})["id"] == "f14_18"
@@ -833,6 +837,11 @@ WORKOUT_SETS = {
         {"code": "custom:3", "minutes": 60, "day": "2026-11-20",
          "custom": {"kcalPerHour": 200.0, "intensity": "light", "muscleStrengthening": False}},
         {"code": "12050", "minutes": 40, "day": "2026-11-20"},
+    ],
+    # Cân nặng lúc ghi (đặc tả workout-weight): buổi có cân nặng tính theo số đó, buổi không có theo hồ sơ.
+    "recorded_weight": [
+        {"code": "12050", "minutes": 30, "day": "2026-11-23", "weight": 72.5},
+        {"code": "17200", "minutes": 45, "day": "2026-11-24"},
     ],
     "athlete": [
         {"code": "12090", "minutes": 60, "day": f"2026-11-{18 + i}"} for i in range(7)
@@ -1332,6 +1341,11 @@ def main():
             PROFILES[name], DAYS["balanced"], workouts=WORKOUT_SETS["custom"], last7=[DAYS["balanced"]],
             workouts7=WORKOUT_SETS["custom"],
         )
+    # Cân nặng lúc ghi: man30 nặng 65 kg, buổi 12050 ghi lúc 72,5 kg.
+    ex["dailyReport"]["man30|recorded_weight"] = daily_report(
+        PROFILES["man30"], DAYS["balanced"], workouts=WORKOUT_SETS["recorded_weight"], last7=[DAYS["balanced"]],
+        workouts7=WORKOUT_SETS["recorded_weight"],
+    )
     ex["averageReport"]["man30|sparse2of7"] = average_report(
         PROFILES["man30"], sparse_week, workouts7=WORKOUT_SETS["athlete"],
     )

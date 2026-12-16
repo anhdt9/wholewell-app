@@ -73,6 +73,7 @@ List<WorkoutEntry> workoutsOf(List<dynamic> j) => [
         ),
         _ => null,
       },
+      weightKg: (w['weight'] as num?)?.toDouble(),
     ),
 ];
 
@@ -600,6 +601,26 @@ void main() {
         () => workoutKcal(pack, profileOf(profiles['man30']!), customWs[1]),
         throwsA(isA<NotComputed>().having((e) => e.reason, 'reason', NotComputedReason.customActivityNoKcal)),
       );
+    });
+
+    test('cân nặng lúc ghi buổi tập (đặc tả workout-weight): buổi có cân nặng tính theo số đó, buổi không có theo hồ '
+        'sơ', () {
+      final ws = workoutsOf((cases['workoutSets'] as Map<String, dynamic>)['recorded_weight'] as List);
+      final p = profileOf(profiles['man30']!);
+      final r = dailyReport(
+        pack,
+        p,
+        dayOf(days['balanced']!),
+        workouts: ws,
+        last7Days: [dayOf(days['balanced']!)],
+        workouts7: ws,
+      );
+      final w = (expect_['dailyReport'] as Map<String, dynamic>)['man30|recorded_weight'] as Map<String, dynamic>;
+      expect(r.energyOutWorkoutKcal, closeTo((w['energyOutWorkoutKcal'] as num).toDouble(), 1e-9));
+      final met = pack.activities['12050']!.met;
+      expect(workoutKcal(pack, p, ws.first), closeTo(met * 72.5 * 0.5, 1e-9));
+      expect(workoutKcal(pack, p.copyWith(weightKg: 90), ws.first), closeTo(met * 72.5 * 0.5, 1e-9));
+      expect(workoutKcal(pack, p, ws.last), closeTo(pack.activities['17200']!.met * 65 * 0.75, 1e-9));
     });
 
     test('averageReport tính trung bình đúng số ngày có ghi và trường rỗng', () {

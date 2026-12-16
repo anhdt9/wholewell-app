@@ -62,7 +62,8 @@ int eerKcal(ReferencePack pack, Profile p) {
   return kcal.round();
 }
 
-/// kcal ≈ MET × cân nặng (kg) × số giờ. Hoạt động tự thêm: calo của 1 giờ người dùng nhập × số giờ, không theo cân nặng
+/// kcal ≈ MET × cân nặng (kg) × số giờ; cân nặng lúc ghi buổi tập nếu có, không thì của hồ sơ (đặc tả workout-weight).
+/// Hoạt động tự thêm: calo của 1 giờ người dùng nhập × số giờ, không theo cân nặng
 /// (đặc tả custom-activity); để trống thì `NotComputed`.
 double workoutKcal(ReferencePack pack, Profile p, WorkoutEntry w) {
   if (w.custom != null) {
@@ -70,7 +71,7 @@ double workoutKcal(ReferencePack pack, Profile p, WorkoutEntry w) {
   }
   final a = pack.activities[w.activityCode];
   if (a == null) throw const NotComputed(NotComputedReason.unknownActivity);
-  return a.met * p.weightKg * (w.minutes / 60);
+  return a.met * (w.weightKg ?? p.weightKg) * (w.minutes / 60);
 }
 
 /// Calo của buổi tập hoạt động tự thêm (đặc tả custom-activity): calo của 1 giờ người dùng nhập × số giờ, không cần hồ

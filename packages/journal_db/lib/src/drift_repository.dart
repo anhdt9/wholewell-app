@@ -2464,14 +2464,17 @@ class DriftJournalRepository implements JournalRepository {
     () => _update("DELETE FROM water_occurrences WHERE slot_id = ? AND day = ? AND status = 'skipped'", [slotId, day]),
   );
 
+  /// Cân nặng của hồ sơ lúc ghi buổi tập (đặc tả workout-weight), lấy trong cùng câu `INSERT`; sửa buổi tập giữ số này.
+  static const _profileWeight = '(SELECT weight_kg FROM profile WHERE id = 1)';
+
   @override
   Future<int> addWorkout(DateTime startAt, WorkoutEntry w, {WorkoutPlanSession? plan}) {
     final (ms, tz, day) = _when(startAt);
     return _guard(
       writes: JournalWrites.workout,
       () => _insert(
-        'INSERT INTO workout_entries (start_at, tz_offset, day, activity_code, minutes, plan_id, plan_day) '
-        'VALUES (?, ?, ?, ?, ?, ?, ?)',
+        'INSERT INTO workout_entries (start_at, tz_offset, day, activity_code, minutes, plan_id, plan_day, weight_kg) '
+        'VALUES (?, ?, ?, ?, ?, ?, ?, $_profileWeight)',
         [ms, tz, day, w.activityCode, w.minutes, plan?.planId, plan?.day],
       ),
     );
@@ -2525,6 +2528,7 @@ class DriftJournalRepository implements JournalRepository {
                     intensity: WorkoutIntensity.values.byName(r['c_intensity']! as String),
                     muscleStrengthening: r['c_strength'] == 1,
                   ),
+            weightKg: r['weight_kg'] == null ? null : _d(r['weight_kg']),
           ),
           customName: r['c_name'] as String?,
           plan: r['plan_id'] == null ? null : (planId: r['plan_id']! as int, day: r['plan_day']! as String),
@@ -2775,8 +2779,8 @@ class DriftJournalRepository implements JournalRepository {
         return [
           for (final i in items)
             await _insert(
-              'INSERT INTO workout_entries (start_at, tz_offset, day, activity_code, minutes, plan_id, plan_day) '
-              'VALUES (?, ?, ?, ?, ?, ?, ?)',
+              'INSERT INTO workout_entries (start_at, tz_offset, day, activity_code, minutes, plan_id, plan_day, '
+              'weight_kg) VALUES (?, ?, ?, ?, ?, ?, ?, $_profileWeight)',
               [ms, tz, day, i.activityCode, i.minutes, session.planId, session.day],
             ),
         ];

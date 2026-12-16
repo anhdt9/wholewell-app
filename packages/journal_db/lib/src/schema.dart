@@ -10,7 +10,7 @@ import 'package:sqlite3/sqlite3.dart' show Database;
 import 'models.dart' show defaultScheduleSetName;
 
 /// Phiên bản lược đồ bản app này biết.
-const currentSchemaVersion = 14;
+const currentSchemaVersion = 15;
 
 /// Các bước di chuyển lược đồ mặc định (từ phiên bản n lên n + 1).
 final Map<int, void Function(Database db)> defaultDbMigrations = {
@@ -75,7 +75,20 @@ final Map<int, void Function(Database db)> defaultDbMigrations = {
     }
   },
   13: (db) => db.execute(workoutPlansReplacedColumn),
+  14: (db) {
+    for (final sql in workoutWeightSchema) {
+      db.execute(sql);
+    }
+  },
 };
+
+/// Cân nặng lúc ghi buổi tập (v15; đặc tả workout-weight): cân nặng của hồ sơ lúc ghi, để calo buổi đã ghi không đổi khi
+/// sửa hồ sơ; sửa buổi tập giữ số này. Buổi đã có nhận cân nặng hiện tại của hồ sơ, nên số không đổi khi nâng cấp.
+/// `NULL`: hồ sơ chưa có cân nặng (engine dùng cân nặng của hồ sơ).
+const workoutWeightSchema = <String>[
+  'ALTER TABLE workout_entries ADD COLUMN weight_kg REAL CHECK (weight_kg IS NULL OR weight_kg > 0)',
+  'UPDATE workout_entries SET weight_kg = (SELECT weight_kg FROM profile WHERE id = 1)',
+];
 
 /// Lịch tập đã được thay bởi bản sửa (v14; thử trên máy 16/12/2026): mã dòng lịch mới. Dòng cũ còn hiệu lực tới ngày
 /// áp dụng (buổi các ngày trước, buổi hôm nay đã đánh dấu) nhưng không hiện ở "Các lịch". `NULL`: chưa bị thay.
@@ -300,6 +313,7 @@ CREATE TABLE settings (
   ...labelFormColumns,
   ...workoutPlansSchema,
   workoutPlansReplacedColumn,
+  ...workoutWeightSchema,
 ];
 
 /// Các câu tạo lược đồ v1, chạy trong một giao dịch.
