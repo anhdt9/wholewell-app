@@ -76,6 +76,9 @@ abstract interface class SupplementRepository {
   /// (`Product.archived`); null khi chưa có.
   Future<Result<Product?>> productByBarcode(String barcode);
 
+  /// Sản phẩm đã có hộp, lịch hoặc lần uống (đặc tả product-serving-edit).
+  Future<Result<bool>> productInUse(int productId);
+
   /// Thêm sản phẩm với thành phần và hộp đang mở (nếu có); trả mã sản phẩm.
   Future<Result<int>> addProduct({
     required String name,
@@ -156,6 +159,17 @@ class CachedSupplementRepository implements SupplementRepository {
     if (j == null) return const Result.ok(null);
     try {
       return Result.ok(await j.productByBarcode(barcode));
+    } on Exception catch (e) {
+      return Result.error(e);
+    }
+  }
+
+  @override
+  Future<Result<bool>> productInUse(int productId) async {
+    final j = _db.journal;
+    if (j == null) return const Result.ok(false);
+    try {
+      return Result.ok(await j.productInUse(productId));
     } on Exception catch (e) {
       return Result.error(e);
     }

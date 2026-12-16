@@ -1791,6 +1791,19 @@
   "@productUnitsPerServingLabel": {
     "description": "Thông tin sản phẩm: ô số đơn vị mỗi khẩu phần."
   },
+  "productServingChangeNote": "Lịch và các lần đã uống giữ nguyên số {countUnit}. Lần uống tới tính lượng chất theo {units} {countUnit} một khẩu phần. Lượng thành phần vẫn là lượng mỗi khẩu phần: kiểm lại nếu đã nhập cho một {countUnit}.",
+  "@productServingChangeNote": {
+    "description": "Sửa sản phẩm đang dùng: chữ phụ dưới ô số đơn vị mỗi khẩu phần khi đổi số (đặc tả product-serving-edit).",
+    "placeholders": {"units": {"type": "String"}, "countUnit": {"type": "String"}}
+  },
+  "productCountUnitChangeNote": "Số còn lại trong hộp và số mỗi lần giữ nguyên, chỉ đổi tên đơn vị.",
+  "@productCountUnitChangeNote": {
+    "description": "Sửa sản phẩm đang dùng: chữ phụ dưới ô đơn vị đếm khi đổi đơn vị cùng nhóm."
+  },
+  "productCountUnitKindChangeNote": "Số còn lại trong hộp và số mỗi lần giữ nguyên, chỉ đổi tên đơn vị. Kiểm lại số còn lại trong hộp.",
+  "@productCountUnitKindChangeNote": {
+    "description": "Sửa sản phẩm đang dùng: chữ phụ dưới ô đơn vị đếm khi đổi giữa đơn vị đếm (viên, gói, giọt) và đơn vị đo (ml, g)."
+  },
   "productOpenBoxTitle": "Hộp đang mở (tùy chọn)",
   "@productOpenBoxTitle": {
     "description": "Thông tin sản phẩm: nhóm hộp đang mở."

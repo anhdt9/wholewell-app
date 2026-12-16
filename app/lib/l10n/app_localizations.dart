@@ -2317,6 +2317,24 @@ abstract class AppLocalizations {
   /// **'Số đơn vị mỗi khẩu phần'**
   String get productUnitsPerServingLabel;
 
+  /// Sửa sản phẩm đang dùng: chữ phụ dưới ô số đơn vị mỗi khẩu phần khi đổi số (đặc tả product-serving-edit).
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch và các lần đã uống giữ nguyên số {countUnit}. Lần uống tới tính lượng chất theo {units} {countUnit} một khẩu phần. Lượng thành phần vẫn là lượng mỗi khẩu phần: kiểm lại nếu đã nhập cho một {countUnit}.'**
+  String productServingChangeNote(String units, String countUnit);
+
+  /// Sửa sản phẩm đang dùng: chữ phụ dưới ô đơn vị đếm khi đổi đơn vị cùng nhóm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số còn lại trong hộp và số mỗi lần giữ nguyên, chỉ đổi tên đơn vị.'**
+  String get productCountUnitChangeNote;
+
+  /// Sửa sản phẩm đang dùng: chữ phụ dưới ô đơn vị đếm khi đổi giữa đơn vị đếm (viên, gói, giọt) và đơn vị đo (ml, g).
+  ///
+  /// In vi, this message translates to:
+  /// **'Số còn lại trong hộp và số mỗi lần giữ nguyên, chỉ đổi tên đơn vị. Kiểm lại số còn lại trong hộp.'**
+  String get productCountUnitKindChangeNote;
+
   /// Thông tin sản phẩm: nhóm hộp đang mở.
   ///
   /// In vi, this message translates to:

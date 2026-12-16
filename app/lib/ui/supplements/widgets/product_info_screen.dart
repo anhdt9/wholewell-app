@@ -60,6 +60,12 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
     final box = _vm.initialBoxRemaining;
     if (p == null && box != null) _boxRemaining.text = fmt(box);
     _initialForm = _formSnapshot();
+    // Biết sản phẩm đang dùng sau khi đọc xong: dựng lại để hiện chữ phụ giải thích (đặc tả product-serving-edit).
+    _vm.addListener(_onViewModel);
+  }
+
+  void _onViewModel() {
+    if (mounted) setState(() {});
   }
 
   /// Giá trị form lúc mở, để hỏi "Bỏ thay đổi?" khi đã sửa (đặc tả audit-ux-2026-12, mục B).
@@ -79,12 +85,21 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
 
   @override
   void dispose() {
+    _vm.removeListener(_onViewModel);
     _name.dispose();
     _barcode.dispose();
     _unitsPerServing.dispose();
     _boxRemaining.dispose();
     _boxExpiry.dispose();
     super.dispose();
+  }
+
+  /// Chữ phụ dưới ô số đơn vị mỗi khẩu phần: giải thích khi đổi số của sản phẩm đang dùng, gợi ý thìa khi nhãn không
+  /// ghi số gam.
+  String? _servingHelper(AppLocalizations l10n) {
+    final changed = _vm.servingChange(_unitsPerServing.text);
+    if (changed != null) return l10n.productServingChangeNote(fmt(changed), l10n.countUnit(_countUnit));
+    return _vm.servingNeedsInput ? l10n.productServingSpoonHint : null;
   }
 
   void _clearError(ProductInfoError e) {
@@ -188,6 +203,11 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
                 value: _countUnit,
                 entries: [for (final u in CountUnit.values) (value: u, label: l10n.countUnit(u))],
                 onSelected: (v) => setState(() => _countUnit = v),
+                helperText: switch (_vm.countUnitChange(_countUnit)) {
+                  CountUnitChange.sameKind => l10n.productCountUnitChangeNote,
+                  CountUnitChange.otherKind => l10n.productCountUnitKindChangeNote,
+                  null => null,
+                },
               ),
             ),
             Gutter(
@@ -196,11 +216,17 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
               child: TextField(
                 controller: _unitsPerServing,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                onChanged: (_) => _clearError(ProductInfoError.servingsInvalid),
+                onChanged: (_) {
+                  _clearError(ProductInfoError.servingsInvalid);
+                  // Chữ phụ giải thích theo số đang gõ.
+                  if (_vm.isEdit) setState(() {});
+                },
                 decoration: InputDecoration(
                   // Nhãn dài xuống dòng thay vì bị cắt ở chữ lớn (kiểm giao diện 03/12/2026).
                   label: Text(l10n.productUnitsPerServingLabel, maxLines: 3),
-                  helperText: _vm.servingNeedsInput ? l10n.productServingSpoonHint : null,
+                  helperText: _servingHelper(l10n),
+                  // Chữ giải thích khi đổi khẩu phần dài hơn mức chung của theme ở chữ 200%.
+                  helperMaxLines: 20,
                   errorText: _errorFor(l10n, ProductInfoError.servingsInvalid),
                 ),
               ),

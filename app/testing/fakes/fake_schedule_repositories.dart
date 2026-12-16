@@ -400,6 +400,12 @@ class FakeSupplementRepository implements SupplementRepository {
   @override
   Future<Result<Product?>> productByBarcode(String barcode) async => Result.ok(byBarcode[barcode]);
 
+  /// Mã sản phẩm đã có hộp, lịch hoặc lần uống.
+  final Set<int> inUse = {};
+
+  @override
+  Future<Result<bool>> productInUse(int productId) async => Result.ok(inUse.contains(productId));
+
   Result<T> _write<T>(String call, T value) {
     final e = nextWriteError;
     if (e != null) {
