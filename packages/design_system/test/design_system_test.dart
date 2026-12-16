@@ -128,6 +128,15 @@ void _phone(WidgetTester tester, [Size size = const Size(360, 800)]) {
 
 void main() {
   group('theme', () {
+    test('emphasisStyle: độ đậm 600, giữ cỡ chữ và màu của kiểu gốc', () {
+      const base = TextStyle(fontSize: 16, color: Color(0xFF112233));
+      final e = emphasisStyle(base);
+      expect(e.fontWeight, FontWeight.w600);
+      expect(e.fontSize, 16);
+      expect(e.color, const Color(0xFF112233));
+      expect(emphasisStyle(null).fontSize, isNull);
+    });
+
     test('ColorScheme dựng từ DsColors của từng chế độ, không phủ màu theo độ nổi', () {
       for (final b in Brightness.values) {
         final t = _theme(b);

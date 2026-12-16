@@ -1,6 +1,6 @@
 /// Điều hướng gốc bằng `go_router` (ADR 0004, refactor-plan 3.2, PR 5c): màn gốc do trạng thái phiên quyết định
-/// (redirect theo `SessionRepository`). Màn con chưa chuyển sang MVVM vẫn mở bằng `Navigator.push` tới GĐ6; màn đã
-/// chuyển là route con, builder của route tạo ViewModel (Lần uống hôm nay từ PR 5d, Sao lưu từ PR 6.2).
+/// (redirect theo `SessionRepository`). Màn là route con, builder của route tạo ViewModel; chỉ bước con của biểu mẫu
+/// chưa lưu và màn sửa mục màn cha đã tải mới mở bằng `Navigator.push` (docs/architecture.md, mục 3).
 library;
 
 import 'package:go_router/go_router.dart';
@@ -61,12 +61,14 @@ import '../ui/me/view_models/notification_settings_view_model.dart';
 import '../ui/me/view_models/privacy_view_model.dart';
 import '../ui/me/view_models/profile_view_model.dart';
 import '../ui/me/widgets/day_times_screen.dart';
+import '../ui/me/widgets/display_settings_screen.dart';
 import '../ui/me/widgets/notification_settings_screen.dart';
 import '../ui/me/widgets/privacy_screen.dart';
 import '../ui/report_export/view_models/report_export_view_model.dart';
 import '../ui/report_export/widgets/report_export_screen.dart';
 import '../ui/me/widgets/profile_screen.dart';
 import '../ui/me/widgets/sources_screen.dart';
+import '../ui/privacy_policy_screen.dart';
 import '../ui/schedule/view_models/reminder_confirm_view_model.dart';
 import '../ui/schedule/widgets/reminder_confirm_sheet.dart';
 import '../ui/nutrient/view_models/nutrient_detail_view_model.dart';
@@ -222,6 +224,15 @@ abstract final class AppRoutes {
   /// Xuất báo cáo CSV (mở từ Quyền riêng tư).
   static const reportExport = '$privacy/report';
 
+  /// Toàn văn Chính sách quyền riêng tư, mở từ Quyền riêng tư (tab Tôi).
+  static const privacyPolicy = '$privacy/policy';
+
+  /// Toàn văn Chính sách quyền riêng tư, mở từ bước Đồng ý của màn chào mừng.
+  static const welcomePrivacyPolicy = '$welcome/privacy-policy';
+
+  /// Hiển thị (tab Tôi).
+  static const displaySettings = '$me/display';
+
   /// Nguồn số liệu; [highlightRuleId] tô nổi một quy tắc lịch.
   static String sources({String? highlightRuleId}) =>
       highlightRuleId == null ? '$me/sources' : '$me/sources?rule=${Uri.encodeQueryComponent(highlightRuleId)}';
@@ -254,32 +265,13 @@ String rootLocationFor(DataStatus status, SessionStage stage) => switch (status)
   final s => AppRoutes.status(s),
 };
 
-/// [path] nằm trong nhánh của màn chính (`/` và route con của nó).
+/// Màn gốc ngoài màn chính (route cấp cao nhất khác `/`); màn trạng thái là `/status/<tên>`.
+const _otherRoots = [AppRoutes.welcome, AppRoutes.upgradeConsent, AppRoutes.bodyProfile, '/status'];
+
+/// [path] nằm trong nhánh của màn chính (`/` và route con của nó): mọi đường dẫn không thuộc màn gốc khác. Route con
+/// mới của `/` tự thuộc nhánh, không phải ghi thêm ở đây (rà soát Flutter 08/12/2026, mục 3.5).
 bool isHomeLocation(String path) =>
-    path == AppRoutes.home ||
-    path == AppRoutes.diary ||
-    path == AppRoutes.todayDoses ||
-    path == AppRoutes.timetable ||
-    path == AppRoutes.doseAdherence ||
-    path == AppRoutes.supplementOverlap ||
-    path == AppRoutes.waterSchedule ||
-    path.startsWith('${AppRoutes.waterSchedule}/') ||
-    path == AppRoutes.unmarkedDoses ||
-    path == AppRoutes.addFood ||
-    path == AppRoutes.backup ||
-    path.startsWith('${AppRoutes.backup}/') ||
-    path == AppRoutes.addProduct ||
-    path == AppRoutes.archivedProducts ||
-    path == AppRoutes.stock ||
-    path == AppRoutes.activity ||
-    path == AppRoutes.logSupplement ||
-    path == AppRoutes.logWater ||
-    path == AppRoutes.logWorkout ||
-    path == AppRoutes.workoutPlans ||
-    path.startsWith('${AppRoutes.workoutPlans}/') ||
-    path.startsWith('${AppRoutes.me}/') ||
-    path.startsWith('/product/') ||
-    path.startsWith('/nutrient/');
+    path.startsWith('/') && !_otherRoots.any((r) => path == r || path.startsWith('$r/'));
 
 /// [loc] là màn gốc [root] hoặc route con của nó.
 bool _inBranch(String loc, String root) =>
@@ -771,6 +763,18 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
             ),
           ),
           GoRoute(
+            path: AppRoutes.displaySettings.substring(1),
+            builder: (_, _) => ChangeNotifierProvider(
+              create: (context) => MeViewModel(
+                settings: context.read<SettingsRepository>(),
+                schedules: context.read<ScheduleRepository>(),
+                notifications: context.read<NotificationService>(),
+                journalDay: context.read<JournalDayRepository>(),
+              ),
+              builder: (context, _) => DisplaySettingsScreen(viewModel: context.read<MeViewModel>()),
+            ),
+          ),
+          GoRoute(
             path: AppRoutes.dayTimes.substring(1),
             builder: (_, state) => ChangeNotifierProvider(
               create: (context) => DayTimesViewModel(settings: context.read<SettingsRepository>()),
@@ -816,6 +820,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                   builder: (context, _) => ReportExportScreen(viewModel: context.read<ReportExportViewModel>()),
                 ),
               ),
+              GoRoute(path: 'policy', builder: (_, _) => const PrivacyPolicyScreen()),
             ],
           ),
           GoRoute(
@@ -852,7 +857,10 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
       GoRoute(
         path: AppRoutes.welcome,
         builder: (_, _) => _onboarding((vm) => OnboardingFlow(viewModel: vm)),
-        routes: _restoreRoutes(hasExistingData: false),
+        routes: [
+          ..._restoreRoutes(hasExistingData: false),
+          GoRoute(path: 'privacy-policy', builder: (_, _) => const PrivacyPolicyScreen()),
+        ],
       ),
       GoRoute(
         path: AppRoutes.upgradeConsent,

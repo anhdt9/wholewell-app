@@ -1583,7 +1583,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String scanImagesAdded(int added, int total) {
-    return 'Đã thêm $added ảnh (tổng $total). Có thể chụp thêm mặt khác rồi bấm Đọc thông tin.';
+    return 'Đã thêm $added ảnh (tổng $total). Có thể chụp thêm mặt khác rồi bấm Đọc $total ảnh.';
   }
 
   @override

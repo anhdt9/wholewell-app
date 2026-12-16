@@ -12,7 +12,6 @@ import '../../core/date_time_format.dart';
 import '../../core/push_once.dart';
 import '../../core/system_bar_padding.dart';
 import '../view_models/me_view_model.dart';
-import 'display_settings_screen.dart';
 
 /// Tab Tôi: bốn nhóm dòng (Hồ sơ và lịch sinh hoạt, Nhắc giờ và hiển thị, Sao lưu, Thông tin).
 class MeScreen extends StatefulWidget {
@@ -76,7 +75,6 @@ class _MeScreenState extends State<MeScreen> {
     final l10n = AppLocalizations.of(context);
 
     void push(String location) => context.pushOnce<void>(location);
-    void pushScreen(Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
 
     return ListenableBuilder(
       listenable: vm,
@@ -120,7 +118,7 @@ class _MeScreenState extends State<MeScreen> {
                 icon: AppDuotone.display,
                 title: l10n.meDisplay,
                 subtitle: vm.hideCalories ? l10n.meCaloriesHidden : l10n.meCaloriesShown,
-                onTap: () => pushScreen(DisplaySettingsScreen(viewModel: vm)),
+                onTap: () => push(AppRoutes.displaySettings),
               ),
               // Giao diện ra ngoài, một chạm: theo máy, sáng hay tối (chủ dự án yêu cầu 06/12/2026).
               _ThemeRow(mode: vm.themeMode, onChanged: vm.setThemeMode.execute),

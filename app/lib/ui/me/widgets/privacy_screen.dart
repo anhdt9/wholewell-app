@@ -9,7 +9,6 @@ import '../../common/common_widgets.dart';
 import '../../core/date_time_format.dart';
 import '../../core/push_once.dart';
 import '../../../routing/app_router.dart';
-import '../../privacy_policy_screen.dart';
 import '../view_models/privacy_view_model.dart';
 import 'wipe_data_dialog.dart';
 import '../../core/system_bar_padding.dart';
@@ -150,8 +149,7 @@ class PrivacyScreen extends StatelessWidget {
                   leading: IconBadge(AppDuotone.document, tone: ds.brand),
                   title: l10n.onbPrivacyPolicy,
                   trailing: const Chevron(),
-                  onTap: () =>
-                      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PrivacyPolicyScreen())),
+                  onTap: () => context.pushOnce<void>(AppRoutes.privacyPolicy),
                 ),
               ],
             ),

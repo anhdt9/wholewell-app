@@ -231,7 +231,11 @@ class MacroShareBar extends StatelessWidget {
             height: height,
             width: double.infinity,
             child: CustomPaint(
-              painter: _ShareBarPainter(segments: segments, trackColor: ww.scheme.surfaceContainerHighest),
+              painter: _ShareBarPainter(
+                segments: segments,
+                trackColor: ww.scheme.surfaceContainerHighest,
+                inkColor: _patternInk(ww.scheme),
+              ),
             ),
           ),
         ),
@@ -258,17 +262,22 @@ class ShareSwatch extends StatelessWidget {
         painter: _ShareBarPainter(
           segments: [ShareSegment(fraction: 1, color: color, pattern: pattern)],
           trackColor: color,
+          inkColor: _patternInk(Theme.of(context).colorScheme),
         ),
       ),
     ),
   );
 }
 
+/// Màu nét họa tiết (sọc, chấm) trên đoạn màu: màu bóng của bảng màu, độ mờ 35% (như số cũ `0x59000000`).
+Color _patternInk(ColorScheme scheme) => scheme.shadow.withValues(alpha: 0x59 / 0xFF);
+
 class _ShareBarPainter extends CustomPainter {
-  const _ShareBarPainter({required this.segments, required this.trackColor});
+  const _ShareBarPainter({required this.segments, required this.trackColor, required this.inkColor});
 
   final List<ShareSegment> segments;
   final Color trackColor;
+  final Color inkColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -282,7 +291,7 @@ class _ShareBarPainter extends CustomPainter {
       final rect = Rect.fromLTWH(x, 0, w, size.height);
       canvas.drawRect(rect, Paint()..color = seg.color);
       final ink = Paint()
-        ..color = const Color(0x59000000)
+        ..color = inkColor
         ..strokeWidth = 1.5;
       canvas
         ..save()
@@ -308,5 +317,5 @@ class _ShareBarPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ShareBarPainter old) =>
-      !listEquals(old.segments, segments) || old.trackColor != trackColor;
+      !listEquals(old.segments, segments) || old.trackColor != trackColor || old.inkColor != inkColor;
 }

@@ -120,3 +120,7 @@ abstract final class AppCameraColors {
 TextStyle tabularNumberStyle(TextStyle? base) {
   return (base ?? const TextStyle()).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 }
+
+/// Chữ nhấn mạnh trong đoạn văn (phần in đậm của văn bản dài): độ đậm 600 như kiểu tiêu đề nhỏ, giữ cỡ chữ và màu của
+/// [base] (null thì kế thừa kiểu chữ của đoạn chứa nó).
+TextStyle emphasisStyle(TextStyle? base) => (base ?? const TextStyle()).copyWith(fontWeight: FontWeight.w600);

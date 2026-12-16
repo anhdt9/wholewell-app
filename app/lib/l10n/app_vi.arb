@@ -2275,7 +2275,7 @@
   "@scanCameraDenied": {
     "description": "Thêm sản phẩm: chưa có quyền máy ảnh."
   },
-  "scanImagesAdded": "Đã thêm {added} ảnh (tổng {total}). Có thể chụp thêm mặt khác rồi bấm Đọc thông tin.",
+  "scanImagesAdded": "Đã thêm {added} ảnh (tổng {total}). Có thể chụp thêm mặt khác rồi bấm Đọc {total} ảnh.",
   "@scanImagesAdded": {
     "description": "Thêm sản phẩm: vừa thêm ảnh.",
     "placeholders": {
