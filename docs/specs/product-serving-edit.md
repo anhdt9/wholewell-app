@@ -10,9 +10,12 @@ Màn Thông tin sản phẩm cho sửa tự do "Đơn vị đếm" và "Số đ�
 
 ## Người dùng và tình huống
 
-- Lúc thêm sản phẩm, người dùng để "Số đơn vị mỗi khẩu phần" là 1, sau mới thấy nhãn ghi "Serving size: 2 viên". Lịch đang là "2 viên lúc 08:00". Sửa thành 2 thì hôm nay lịch hiện thành "4 viên", app trừ kho 4 viên mỗi lần, lượng chất mỗi lần tính gấp đôi. Nhật ký các ngày trước cũng hiện "4 viên" cho lần đã uống 2 viên.
+Hai ô này là thông số của sản phẩm in trên nhãn, app điền sẵn khi thêm sản phẩm: thư viện DSLD lấy từ khẩu phần và dạng bào chế (viên, viên nang, bột, dung dịch…), đọc ảnh lấy từ dòng "Serving size". Nên sửa sau khi đã dùng chỉ là **sửa chỗ điền sai**:
+
+- Đọc ảnh nhầm khẩu phần, hoặc người dùng nhập tay sai: app ghi 1 viên mỗi khẩu phần, nhãn ghi "Serving size: 2 viên". Lượng thành phần đọc từ nhãn đã là lượng mỗi khẩu phần 2 viên, lịch đang là "2 viên lúc 08:00" đúng số viên người dùng uống. Sửa thành 2 thì hôm nay lịch hiện thành "4 viên", app trừ kho 4 viên mỗi lần, lượng chất mỗi lần tính gấp đôi. Nhật ký các ngày trước cũng hiện "4 viên" cho lần đã uống 2 viên.
+- Nhãn ghi khẩu phần theo thìa, không ghi số gam (ô khẩu phần để trống khi thêm): người dùng đoán số gam, sau cân lại thì sửa.
 - Chọn nhầm "Viên nén" thay cho "Viên nang mềm": chỉ đổi tên đơn vị, không đổi số.
-- Chọn nhầm "Viên" cho loại bột, muốn đổi sang "g": số còn lại trong hộp và số mỗi lần giữ nguyên con số (60 viên thành 60 g). Người dùng phải biết để sửa hộp.
+- Nhập tay chọn nhầm "Viên" cho loại bột, muốn đổi sang "g" (hiếm): số còn lại trong hộp và số mỗi lần giữ nguyên con số (60 viên thành 60 g). Người dùng phải biết để sửa hộp.
 
 ## Hiện trạng (đã đọc mã 16/12/2026)
 
@@ -85,6 +88,6 @@ Chỉ khi sửa sản phẩm **có lịch, hộp hoặc lần uống**:
 
 ## Câu hỏi còn mở
 
-1. **Giữ số viên hay giữ số khẩu phần?** Em đề xuất giữ số viên (mục 1), vì người dùng đặt lịch và ghi lần uống theo viên. Cách còn lại là giữ khẩu phần như hiện nay và chỉ thêm dòng báo trước: lịch "2 viên" thành "4 viên".
+1. **Giữ số viên hay giữ số khẩu phần?** Em đề xuất giữ số viên (mục 1): người dùng đặt lịch và ghi lần uống theo viên, và việc sửa là sửa khẩu phần điền sai, còn số viên thực uống không đổi. Cách còn lại là giữ khẩu phần như hiện nay và chỉ thêm dòng báo trước: lịch "2 viên" thành "4 viên".
 2. **Quy đổi cả lần uống đã ghi?** Em đề xuất có, để nhật ký hiện đúng số viên đã uống; lượng chất đã ghi không đổi. Không quy đổi thì nhật ký các ngày trước hiện số viên theo khẩu phần mới.
 3. **Khóa "Đơn vị đếm" khi đã có hộp?** Rà soát gợi ý khóa. Em đề xuất không khóa, chỉ hiện dòng giải thích (mục 2): chọn nhầm tên đơn vị là lỗi hay gặp, khóa thì phải xóa sản phẩm làm lại.
