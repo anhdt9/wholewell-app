@@ -1251,6 +1251,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get productUnitsPerServingLabel => 'Số đơn vị mỗi khẩu phần';
 
   @override
+  String productServingChangeNote(String units, String countUnit) {
+    return 'Lịch và các lần đã uống giữ nguyên số $countUnit. Lần uống tới tính lượng chất theo $units $countUnit một khẩu phần. Lượng thành phần vẫn là lượng mỗi khẩu phần: kiểm lại nếu đã nhập cho một $countUnit.';
+  }
+
+  @override
+  String get productCountUnitChangeNote => 'Số còn lại trong hộp và số mỗi lần giữ nguyên, chỉ đổi tên đơn vị.';
+
+  @override
+  String get productCountUnitKindChangeNote =>
+      'Số còn lại trong hộp và số mỗi lần giữ nguyên, chỉ đổi tên đơn vị. Kiểm lại số còn lại trong hộp.';
+
+  @override
   String get productOpenBoxTitle => 'Hộp đang mở (tùy chọn)';
 
   @override

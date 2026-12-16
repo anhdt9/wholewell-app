@@ -1074,6 +1074,17 @@ class DriftJournalRepository implements JournalRepository {
   Future<Product> productById(int id) => _guard(() => _product(id));
 
   @override
+  Future<bool> productInUse(int productId) => _guard(() async {
+    final rows = await _select(
+      'SELECT EXISTS (SELECT 1 FROM boxes WHERE product_id = ?1) '
+      'OR EXISTS (SELECT 1 FROM schedules WHERE product_id = ?1) '
+      'OR EXISTS (SELECT 1 FROM dose_entries WHERE product_id = ?1) AS used',
+      [productId],
+    );
+    return rows.first['used'] == 1;
+  });
+
+  @override
   Future<Product?> productByBarcode(String barcode) => _guard(() async {
     final rows = await _select('SELECT * FROM products WHERE barcode = ? ORDER BY archived, id DESC LIMIT 1', [
       barcode,
@@ -1211,14 +1222,24 @@ class DriftJournalRepository implements JournalRepository {
     required double unitsPerServing,
     String? barcode,
   }) => _guard(
-    writes: JournalWrites.product,
-    () => _update('UPDATE products SET name = ?, count_unit = ?, units_per_serving = ?, barcode = ? WHERE id = ?', [
-      name,
-      countUnit.name,
-      unitsPerServing,
-      barcode,
-      id,
-    ]),
+    writes: JournalWrites.updateProduct,
+    () => db.transaction(() async {
+      final before = await _product(id);
+      await _update('UPDATE products SET name = ?, count_unit = ?, units_per_serving = ?, barcode = ? WHERE id = ?', [
+        name,
+        countUnit.name,
+        unitsPerServing,
+        barcode,
+        id,
+      ]);
+      // Lịch và lần uống lưu theo khẩu phần, người dùng đặt và xem theo đơn vị: đổi số đơn vị mỗi khẩu phần thì quy
+      // đổi để số đơn vị giữ nguyên. Lượng chất đã ghi, dòng trừ kho, hộp không đổi (đặc tả product-serving-edit).
+      if (before.unitsPerServing != unitsPerServing) {
+        final args = [before.unitsPerServing, unitsPerServing, id];
+        await _update('UPDATE schedules SET servings = servings * ? / ? WHERE product_id = ?', args);
+        await _update('UPDATE dose_entries SET servings = servings * ? / ? WHERE product_id = ?', args);
+      }
+    }),
   );
 
   @override

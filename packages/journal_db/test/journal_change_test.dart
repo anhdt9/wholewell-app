@@ -254,6 +254,11 @@ Future<void> _scenario(_Recorder r) async {
   final restored = await r.step('restoreEntry(dose)', () => repo.restoreEntry(goneExtra!));
   await r.step('deleteDose', () => repo.deleteDose(restored));
   final kept = await r.step('recordDose', () => repo.recordDose(_dose(product, now)));
+  // Đổi số đơn vị mỗi khẩu phần: quy đổi lịch và lần uống (đặc tả product-serving-edit).
+  await r.step(
+    'updateProduct:đổi khẩu phần',
+    () => repo.updateProduct(product, name: 'Vitamin D3', countUnit: CountUnit.tablet, unitsPerServing: 2),
+  );
   await r.step('deleteBox', () => repo.deleteBox(box));
   await r.step('deleteDose', () => repo.deleteDose((kept as DoseRecorded).id));
 

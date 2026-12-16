@@ -16,6 +16,10 @@ import '../../../domain/expiry_month.dart';
 
 enum ProductInfoError { nameRequired, servingsInvalid, boxRemainingNegative, expiryInvalid, boxRemainingMissing }
 
+/// Đổi đơn vị đếm của sản phẩm đang dùng: cùng nhóm (chỉ đổi tên), hay giữa nhóm đếm (viên, gói, giọt) và nhóm đo
+/// (ml, g).
+enum CountUnitChange { sameKind, otherKind }
+
 /// Chữ trong các ô của màn.
 typedef ProductInfoInput = ({
   String name,
@@ -61,6 +65,7 @@ class ProductInfoViewModel extends ChangeNotifier {
   }) : _supplements = supplements,
        _dsld = dsld {
     save = Command1(_save);
+    if (editing case final p?) unawaited(_loadInUse(p.id));
   }
 
   final SupplementRepository _supplements;
@@ -86,6 +91,36 @@ class ProductInfoViewModel extends ChangeNotifier {
   late final Command1<int?, ProductInfoInput> save;
 
   bool get isEdit => editing != null;
+
+  /// Sản phẩm đang sửa đã có hộp, lịch hoặc lần uống; đọc khi mở màn (đặc tả product-serving-edit).
+  bool get inUse => _inUse;
+  bool _inUse = false;
+
+  Future<void> _loadInUse(int id) async {
+    final r = await _supplements.productInUse(id);
+    if (_disposed || r is! Ok<bool> || !r.value) return;
+    _inUse = true;
+    notifyListeners();
+  }
+
+  /// Số đơn vị mỗi khẩu phần mới khi cần chữ phụ giải thích dưới ô: sửa sản phẩm đang dùng, số hợp lệ và khác số cũ;
+  /// null khi không hiện.
+  double? servingChange(String unitsPerServing) {
+    final ex = editing;
+    if (ex == null || !_inUse) return null;
+    final v = _parse(unitsPerServing);
+    if (v == null || v <= 0 || v == ex.unitsPerServing) return null;
+    return v;
+  }
+
+  /// Đổi đơn vị đếm của sản phẩm đang dùng sang [unit]; null khi không hiện chữ phụ.
+  CountUnitChange? countUnitChange(CountUnit unit) {
+    final ex = editing;
+    if (ex == null || !_inUse || unit == ex.countUnit) return null;
+    return _measured(unit) == _measured(ex.countUnit) ? CountUnitChange.sameKind : CountUnitChange.otherKind;
+  }
+
+  static bool _measured(CountUnit u) => u == CountUnit.ml || u == CountUnit.g;
 
   static double? _parse(String raw) {
     final v = parseNumberInput(raw);
