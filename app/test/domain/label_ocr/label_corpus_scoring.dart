@@ -77,16 +77,6 @@ class TruthRow {
   final String name;
   final List<String> forms;
   const TruthRow(this.nutrientId, this.amount, this.unit, this.name, this.forms);
-
-  Map<String, Object?> toJson() => {'id': nutrientId, 'q': amount, 'u': unit?.name, 'n': name, 'f': forms};
-
-  factory TruthRow.fromJson(Map<String, Object?> j) => TruthRow(
-    j['id']! as String,
-    (j['q']! as num).toDouble(),
-    j['u'] == null ? null : LabelUnit.values.byName(j['u']! as String),
-    j['n']! as String,
-    (j['f'] as List? ?? const []).cast<String>(),
-  );
 }
 
 /// Dòng đáp án của các chất app theo dõi, từ `truth.json` (bản rút gọn bản ghi nhãn DSLD).
@@ -160,7 +150,6 @@ OcrPage pageFromProbe(Map<String, Object?> probe) => OcrPage([
             OcrPoint((c[0]! as num).toDouble(), (c[1]! as num).toDouble()),
         ],
         angle: (l['angle'] as num?)?.toDouble() ?? 0,
-        confidence: (l['conf'] as num?)?.toDouble(),
         words: [
           for (final e in (l['elements'] as List? ?? const []).cast<Map<String, Object?>>())
             OcrWord(e['text']! as String, _box(e['box']! as Map<String, Object?>)),

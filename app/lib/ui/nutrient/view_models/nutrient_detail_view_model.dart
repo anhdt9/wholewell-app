@@ -28,8 +28,7 @@ import '../../../domain/use_cases/daily_report_use_case.dart';
 import '../../../domain/use_cases/nutrient_history_use_case.dart';
 import '../../../domain/home_recipe_food.dart' show isEstimateFoodRef;
 
-export '../../../domain/use_cases/nutrient_history_use_case.dart'
-    show NutrientHistory, NutrientHistoryDay, nutrientHistoryDays;
+export '../../../domain/use_cases/nutrient_history_use_case.dart' show NutrientHistoryDay, nutrientHistoryDays;
 
 /// Một mục trong ngày góp vào chất đang xem.
 sealed class NutrientContribution {
@@ -235,9 +234,6 @@ class NutrientDetailViewModel extends ChangeNotifier {
   bool _historyRereadPending = false;
   List<DayIntake>? _window;
   Object? _historyError;
-
-  /// Đang đọc lần đầu (chưa có dữ liệu 30 ngày).
-  bool get historyLoading => _historyWanted && _window == null && _historyError == null;
 
   /// Lần đọc gần nhất lỗi và chưa có dữ liệu cũ để hiện.
   bool get historyFailed => _historyError != null && _window == null;

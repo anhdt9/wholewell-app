@@ -12,7 +12,7 @@ import 'package:health_engine/health_engine.dart';
 import '../../../data/repositories/report_export_repository.dart';
 import '../../../domain/report_builder.dart';
 
-export '../../../domain/report_builder.dart' show ReportLabels, reportMaxDays;
+export '../../../domain/report_builder.dart' show ReportLabels;
 
 /// Khoảng ngày chọn sẵn.
 enum ReportRange { days7, days14, days30, custom }

@@ -13,8 +13,7 @@ import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../domain/use_cases/supplement_overlap_use_case.dart';
 
-export '../../../domain/use_cases/supplement_overlap_use_case.dart'
-    show NutrientOverlap, OverlapProduct, OverlapUlScope;
+export '../../../domain/use_cases/supplement_overlap_use_case.dart' show NutrientOverlap, OverlapUlScope;
 
 class SupplementOverlapViewModel extends ChangeNotifier {
   SupplementOverlapViewModel({

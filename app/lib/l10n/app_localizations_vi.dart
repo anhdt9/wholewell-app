@@ -4326,11 +4326,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String waterTakeSemantics(String ml, String time) {
-    return 'Đã uống $ml mililit nước lúc $time';
-  }
-
-  @override
   String get waterScheduleTitle => 'Thời gian biểu uống nước';
 
   @override
@@ -5170,11 +5165,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get homeRecipeMissingItem => 'Không còn trong thư viện';
-
-  @override
-  String homeRecipeServingNote(String grams) {
-    return '1 phần = $grams g nguyên liệu sống';
-  }
 
   @override
   String activityCardTitle(String range) {

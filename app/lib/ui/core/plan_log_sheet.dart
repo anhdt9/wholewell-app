@@ -28,15 +28,14 @@ Future<PlanLogChoice?> showPlanLogSheet(
   return showDsBottomSheet<PlanLogChoice>(
     context: context,
     header: (_) => SheetTitle(l10n.planLogSheetTitle(title, formatMinutesHhMm(plan.timeOfDay))),
-    builder: (_) => _PlanLogForm(plan: plan, day: day, initialAt: initialAt, activityName: activityName),
+    builder: (_) => _PlanLogForm(plan: plan, initialAt: initialAt, activityName: activityName),
   );
 }
 
 class _PlanLogForm extends StatefulWidget {
-  const _PlanLogForm({required this.plan, required this.day, required this.initialAt, required this.activityName});
+  const _PlanLogForm({required this.plan, required this.initialAt, required this.activityName});
 
   final WorkoutPlan plan;
-  final String day;
   final DateTime initialAt;
   final String Function(String code) activityName;
 

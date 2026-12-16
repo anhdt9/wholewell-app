@@ -28,7 +28,7 @@ import 'product_info_view_model.dart';
 export '../../../data/repositories/dsld_repository.dart' show DsldProductDetail;
 export '../../../domain/omega3_purity.dart'
     show Omega3Purity, Omega3PurityIssue, Omega3PurityResult, Omega3PurityUnavailable;
-export '../../../domain/use_cases/supplement_overlap_use_case.dart' show OverlapOther, ProductOverlap;
+export '../../../domain/use_cases/supplement_overlap_use_case.dart' show ProductOverlap;
 export '../../../domain/timetable.dart' show PausedGroup, ScheduleRowState, TimetableRow, canEditSchedule;
 export '../../common/view_models/schedule_pause_view_model.dart';
 

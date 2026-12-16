@@ -17,8 +17,7 @@ import '../../../domain/label_food_builder.dart';
 import '../../../domain/portion_steps.dart';
 
 export '../../../data/repositories/food_repository.dart' show FoodDetail, FoodSummary, HomeIngredient;
-export '../../../domain/home_recipe_food.dart'
-    show homeRecipeMaxGrams, homeRecipeMaxItems, homeRecipeMaxServings, homeRecipeMinServings;
+export '../../../domain/home_recipe_food.dart' show homeRecipeMaxGrams;
 
 /// Một nguyên liệu trên màn; [food] null khi thư viện không còn món đó (chỉ còn tên lúc thêm).
 class HomeRecipeRow {

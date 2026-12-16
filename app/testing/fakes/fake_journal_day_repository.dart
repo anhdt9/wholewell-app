@@ -353,23 +353,13 @@ class FakeJournalDayRepository implements JournalDayRepository {
   Object? weekWorkoutsError;
   bool weekWorkoutsLoading = false;
 
-  /// (ngày, số tuần) được hỏi ở [watchActivityWeeks], theo thứ tự; handle đang nghe.
+  /// (ngày, số tuần) được hỏi ở [watchActivityWeeks], theo thứ tự.
   final activityWeeksCalls = <(DateTime, int)>[];
-  final activityWeeksHandles = <_WeeksHandle>[];
 
   @override
   CacheHandle<List<WorkoutRecord>> watchActivityWeeks(DateTime day, int weeks, VoidCallback onChange) {
     activityWeeksCalls.add((_dateOnly(day), weeks));
-    final h = _WeeksHandle(this, onChange);
-    activityWeeksHandles.add(h);
-    return h;
-  }
-
-  /// Báo buổi tập đổi (như ghi, sửa, xóa buổi tập) cho mọi handle đang nghe.
-  void notifyWeekWorkouts() {
-    for (final h in [...activityWeeksHandles]) {
-      h.onChange();
-    }
+    return _WeeksHandle(this);
   }
 
   /// Mã hoạt động ghi gần nhất trả cho [watchRecentActivities].
@@ -466,10 +456,9 @@ class _FakeHandle<V> implements CacheHandle<V> {
 }
 
 class _WeeksHandle implements CacheHandle<List<WorkoutRecord>> {
-  _WeeksHandle(this._repo, this.onChange);
+  _WeeksHandle(this._repo);
 
   final FakeJournalDayRepository _repo;
-  final VoidCallback onChange;
 
   @override
   List<WorkoutRecord> get value => loaded && error == null ? _repo.weekWorkouts : const [];
@@ -484,7 +473,7 @@ class _WeeksHandle implements CacheHandle<List<WorkoutRecord>> {
   Future<List<WorkoutRecord>> refresh() async => value;
 
   @override
-  void cancel() => _repo.activityWeeksHandles.remove(this);
+  void cancel() {}
 }
 
 class _FakeUndo implements UndoableDelete {

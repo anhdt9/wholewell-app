@@ -331,9 +331,6 @@ sealed class NutrientGroupView {
   const NutrientGroupView(this.def);
 
   final NutrientGroupDef def;
-
-  /// Có chất vượt giới hạn an toàn.
-  bool get overLimit;
 }
 
 /// Nhóm một chất: dòng chất như trước, mở ra các nguồn khi có từ hai nguồn trở lên.
@@ -345,9 +342,6 @@ final class SingleNutrientGroupView extends NutrientGroupView {
 
   /// Chỉ một nguồn thì không có tầng con: chạm dòng mở Chi tiết chất như trước.
   bool get expandable => sources.length >= 2;
-
-  @override
-  bool get overLimit => entry.overLimit;
 }
 
 /// Nhóm nhiều dòng: mở ra từng chất và các dòng tên tự do.
@@ -368,7 +362,7 @@ final class MultiNutrientGroupView extends NutrientGroupView {
   int get under => members.where((m) => m.under).length;
   int get over => members.where((m) => m.overLimit).length;
 
-  @override
+  /// Có chất vượt giới hạn an toàn.
   bool get overLimit => over > 0;
 }
 

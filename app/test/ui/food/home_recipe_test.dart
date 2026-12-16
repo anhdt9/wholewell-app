@@ -114,7 +114,7 @@ void main() {
       final food = FakeFoodRepository()
         ..homes = [h]
         ..homeFoods = {
-          5: HomeRecipeFood(recipe: h, food: null, missing: const ['Gạo']),
+          5: const HomeRecipeFood(food: null, missing: ['Gạo']),
         };
       await pumpScreen(tester, AddFoodScreen(viewModel: _vm(food)));
       await tester.tap(find.text('Canh chua'));
