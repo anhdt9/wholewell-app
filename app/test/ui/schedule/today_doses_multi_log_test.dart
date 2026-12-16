@@ -114,7 +114,7 @@ void main() {
 
         await tester.tap(find.text('Đã uống cả 2'));
         await tester.pumpAndSettle();
-        expect(find.textContaining('Magie vượt giới hạn an toàn'), findsAtLeastNWidgets(1));
+        expect(find.text('Vừa vượt giới hạn an toàn'), findsOneWidget);
         expect(find.byType(SnackBar), findsNothing);
         expect((await state.dayData()).doses, hasLength(2));
 

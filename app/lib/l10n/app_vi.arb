@@ -4324,15 +4324,6 @@
   "@todayUlScopeSynthetic": {
     "description": "Hôm nay: phạm vi giới hạn dạng tổng hợp."
   },
-  "todayUlAverage": " (trung bình {days} ngày)",
-  "@todayUlAverage": {
-    "description": "Hôm nay: cờ tính theo trung bình nhiều ngày (có dấu cách đầu).",
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "todayUlFooter": "Xem lại liều bổ sung; hỏi bác sĩ hoặc dược sĩ nếu đang dùng theo đơn.",
   "@todayUlFooter": {
     "description": "Hôm nay: dưới thẻ vượt giới hạn."
@@ -4531,18 +4522,6 @@
       }
     }
   },
-  "ulScopeTotal": "Tính mọi nguồn",
-  "@ulScopeTotal": {
-    "description": "Phạm vi giới hạn an toàn: mọi nguồn."
-  },
-  "ulScopeSupplement": "Chỉ tính bổ sung bạn ghi, không tính thức ăn",
-  "@ulScopeSupplement": {
-    "description": "Phạm vi giới hạn an toàn: chỉ bổ sung."
-  },
-  "ulScopeSynthetic": "Tính từ thực phẩm bổ sung và thực phẩm tăng cường",
-  "@ulScopeSynthetic": {
-    "description": "Phạm vi giới hạn an toàn: bổ sung và thực phẩm tăng cường."
-  },
   "feedbackSugarOverMeal": "Bữa {meal} có {grams} g đường bổ sung, quá giới hạn {limit} g mỗi bữa.",
   "@feedbackSugarOverMeal": {
     "description": "Phản hồi ghi món: đường bổ sung quá giới hạn mỗi bữa.",
@@ -4558,39 +4537,6 @@
       }
     }
   },
-  "feedbackUlTitle": "{name} vượt giới hạn an toàn{average}",
-  "@feedbackUlTitle": {
-    "description": "Bảng cảnh báo sau khi ghi: tiêu đề (average là todayUlAverage hoặc rỗng).",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "average": {
-        "type": "String"
-      }
-    }
-  },
-  "feedbackUlAmounts": "Đã ghi: {amount}\u00a0{unit} · Giới hạn: {ul} · Vượt: {excess} ({percent}%)",
-  "@feedbackUlAmounts": {
-    "description": "Bảng cảnh báo sau khi ghi: số liệu.",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "unit": {
-        "type": "String"
-      },
-      "ul": {
-        "type": "String"
-      },
-      "excess": {
-        "type": "String"
-      },
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
   "feedbackStockOut": "Kho đã hết",
   "@feedbackStockOut": {
     "description": "Bảng cảnh báo sau khi ghi: kho đã hết."
@@ -4598,6 +4544,31 @@
   "feedbackUndoLog": "Hoàn tác lần ghi",
   "@feedbackUndoLog": {
     "description": "Bảng cảnh báo sau khi ghi: hoàn tác."
+  },
+  "feedbackUlSheetTitle": "Vừa vượt giới hạn an toàn",
+  "@feedbackUlSheetTitle": {
+    "description": "Bảng sau khi ghi: tiêu đề khi có chất mới vượt giới hạn an toàn."
+  },
+  "feedbackUlAverageOnly": "Tính theo trung bình {days} ngày qua",
+  "@feedbackUlAverageOnly": {
+    "description": "Bảng sau khi ghi: thẻ của cờ trung bình nhiều ngày (không có cờ trong ngày cùng chất).",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "feedbackUlAverageAlso": "Trung bình {days} ngày qua cũng vượt: {amount}",
+  "@feedbackUlAverageAlso": {
+    "description": "Bảng sau khi ghi: dòng thêm khi trung bình nhiều ngày (từ 2 ngày) cũng vượt.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
   },
   "bodySexTitle": "Giới tính sinh học",
   "@bodySexTitle": {
@@ -5089,30 +5060,6 @@
   "dosePreviewTitle": "Sau lần này sẽ vượt giới hạn an toàn:",
   "@dosePreviewTitle": {
     "description": "Ghi bổ sung: khung báo trước trên nút Lưu (đặc tả alerts-improve-1, mục B)."
-  },
-  "dosePreviewAmount": "{amount} / {ul} {unit}",
-  "@dosePreviewAmount": {
-    "description": "Ghi bổ sung, khung báo trước: lượng sau lần uống / giới hạn (đỏ).",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "ul": {
-        "type": "String"
-      },
-      "unit": {
-        "type": "String"
-      }
-    }
-  },
-  "dosePreviewOver": " (vượt {pct}%)",
-  "@dosePreviewOver": {
-    "description": "Ghi bổ sung, khung báo trước: phần trăm vượt (đỏ).",
-    "placeholders": {
-      "pct": {
-        "type": "int"
-      }
-    }
   },
   "scheduleNoticeOccurrence": "{products} lúc {time}",
   "@scheduleNoticeOccurrence": {

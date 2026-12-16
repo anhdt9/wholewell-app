@@ -316,7 +316,9 @@ void main() {
         expect(screen.viewModel.ulPreview.map((f) => (f.nutrientId, f.amount)), [
           for (final f in expected!) (f.nutrientId, f.amount),
         ]);
-        expect(find.textContaining(RegExp(r'6\.?100 / 3\.?000 '), findRichText: true), findsOneWidget);
+        // Cách bày chung (đặc tả ul-card-unify, mục F): lượng ở đuôi, dưới là "Giới hạn …/ngày · vượt …".
+        expect(find.textContaining(RegExp(r'^6\.?100\u00a0'), findRichText: true), findsOneWidget);
+        expect(find.textContaining(RegExp(r'^Giới hạn 3\.?000\u00a0'), findRichText: true), findsOneWidget);
         await expectA11yGuidelines(tester);
       });
     });

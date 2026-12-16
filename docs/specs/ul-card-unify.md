@@ -90,3 +90,20 @@ Chủ dự án duyệt 16/12/2026, hai câu theo đề xuất:
 
 1. Khung tóm tắt ở Hôm nay **thêm mức vượt** (số và đơn vị) cạnh phần trăm, để bốn chỗ cùng một câu. Việc này đảo một điểm của [thiết kế today-compact](../design/today-compact.md) (khung chỉ ghi phần trăm).
 2. Thẻ ở Lần uống hôm nay **đổi sang khung tóm tắt** như Hôm nay; chạm từng dòng mở bảng cảnh báo lịch.
+
+## Bổ sung 16/12/2026: bảng sau khi ghi (E) và thẻ xem trước (F)
+
+Chủ dự án giao sửa sau khi thử trên S24 16/12/2026 ("làm hết trong 1 PR, sửa lỗi nữa"). Hai chỗ còn kiểu cũ:
+
+- **E. Bảng sau khi ghi** (món, lần uống): "Đã ghi: 500 mg · Giới hạn: 350 · Vượt: 150 (43%)" thiếu đơn vị ở giới hạn và phần vượt, không có "/ngày"; tiêu đề thẻ "Magie vượt giới hạn an toàn". Mới có một ngày dữ liệu thì hiện thêm thẻ "(trung bình 1 ngày)" trùng số.
+- **F. Thẻ xem trước** trên nút Lưu (Ghi lần uống, Khẩu phần món): "Magie 1000 / 350 mg (vượt 186%)".
+
+Sửa:
+- E dùng `UlFlagCard` (mỗi chất một thẻ) dưới tiêu đề bảng "Vừa vượt giới hạn an toàn"; dòng cuối "Hỏi bác sĩ hoặc dược sĩ nếu cần." giữ. Câu phạm vi theo mục 1 (tính mọi nguồn thì không ghi).
+- Mỗi chất một thẻ: có cờ trong ngày thì thẻ theo ngày; cờ trung bình cùng chất tính trên 1 ngày thì bỏ (trùng số), từ 2 ngày thì thêm dòng "Trung bình {n} ngày qua cũng vượt: {lượng}". Chỉ có cờ trung bình thì thẻ theo cờ đó, dòng đầu "Tính theo trung bình {n} ngày qua".
+- F giữ thẻ chung và tiêu đề ("Sau lần này…", "Sau món này…"); mỗi chất bày như mục 1 (`UlFlagLines`: tên, lượng đỏ, dòng giới hạn kèm phạm vi), không chạm.
+- Không đổi khi nào bảng hay thẻ hiện, không đổi số.
+
+Tiêu chí đạt thêm:
+- [x] Bảng sau khi ghi: giới hạn và phần vượt có đơn vị, "/ngày"; không có thẻ trung bình trùng số khi mới có một ngày.
+- [x] Thẻ xem trước: "Giới hạn 40 mg/ngày · vượt 40 mg (100%)".

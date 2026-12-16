@@ -69,6 +69,26 @@ void main() {
       expect(pkg.ingredients[1].compoundKind, CompoundKind.elemental);
     });
 
+    test('parsePackage: mặt sau đọc trước mặt trước thì tên lấy từ mặt trước, không lấy "Other ingredients…"', () {
+      // Thử trên S24 16/12/2026: hai ảnh, bảng thành phần trước, mặt trước sau.
+      final pkg = SupplementLabelParser.parsePackage(const [
+        'Supplement Facts',
+        'Serving Size 1 Tablet',
+        'Servings Per Container 120',
+        'Amount Per Serving % Daily Value',
+        'Magnesium (as magnesium oxide) 500 mg 119%',
+        'Vitamin C (as ascorbic acid) 60 mg 67%',
+        'Other ingredients: cellulose',
+        'stearic acid.',
+        'Warning: keep out of reach of children.',
+        'TEST MAGNESIUM 500',
+        'Dietary Supplement',
+        '120 Tablets',
+      ]);
+      expect(pkg.suggestedProductName, 'TEST MAGNESIUM 500');
+      expect(pkg.ingredients, hasLength(2));
+    });
+
     test('parsePackage xử lý đúng text OCR thật từ nhãn SCanPrev Zinc Bis Glycinate 25', () {
       final pkg = SupplementLabelParser.parsePackage(const [
         'SCanPrev',
@@ -353,7 +373,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Chỉ 1 phản hồi chính: Bảng cảnh báo vượt UL kèm dòng "Kho đã hết" và nút "Thêm hộp" bên trong.
-      expect(find.textContaining('Magie vượt giới hạn an toàn'), findsAtLeastNWidgets(1));
+      expect(find.text('Vừa vượt giới hạn an toàn'), findsOneWidget);
       expect(find.textContaining('⚠'), findsNothing, reason: 'thẻ cảnh báo đã có biểu tượng');
       expect(find.text('Kho đã hết'), findsOneWidget);
       expect(find.text('Thêm hộp'), findsOneWidget, reason: 'chỉ nút, chữ không lặp lại hành động');

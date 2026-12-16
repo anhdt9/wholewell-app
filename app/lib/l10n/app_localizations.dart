@@ -4975,12 +4975,6 @@ abstract class AppLocalizations {
   /// **'chỉ tính dạng tổng hợp (bổ sung, thực phẩm tăng cường)'**
   String get todayUlScopeSynthetic;
 
-  /// Hôm nay: cờ tính theo trung bình nhiều ngày (có dấu cách đầu).
-  ///
-  /// In vi, this message translates to:
-  /// **' (trung bình {days} ngày)'**
-  String todayUlAverage(int days);
-
   /// Hôm nay: dưới thẻ vượt giới hạn.
   ///
   /// In vi, this message translates to:
@@ -5179,41 +5173,11 @@ abstract class AppLocalizations {
   /// **'Năng lượng {consumed} kilocalo'**
   String energyGaugeLabelNoTarget(int consumed);
 
-  /// Phạm vi giới hạn an toàn: mọi nguồn.
-  ///
-  /// In vi, this message translates to:
-  /// **'Tính mọi nguồn'**
-  String get ulScopeTotal;
-
-  /// Phạm vi giới hạn an toàn: chỉ bổ sung.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chỉ tính bổ sung bạn ghi, không tính thức ăn'**
-  String get ulScopeSupplement;
-
-  /// Phạm vi giới hạn an toàn: bổ sung và thực phẩm tăng cường.
-  ///
-  /// In vi, this message translates to:
-  /// **'Tính từ thực phẩm bổ sung và thực phẩm tăng cường'**
-  String get ulScopeSynthetic;
-
   /// Phản hồi ghi món: đường bổ sung quá giới hạn mỗi bữa.
   ///
   /// In vi, this message translates to:
   /// **'Bữa {meal} có {grams} g đường bổ sung, quá giới hạn {limit} g mỗi bữa.'**
   String feedbackSugarOverMeal(String meal, String grams, String limit);
-
-  /// Bảng cảnh báo sau khi ghi: tiêu đề (average là todayUlAverage hoặc rỗng).
-  ///
-  /// In vi, this message translates to:
-  /// **'{name} vượt giới hạn an toàn{average}'**
-  String feedbackUlTitle(String name, String average);
-
-  /// Bảng cảnh báo sau khi ghi: số liệu.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đã ghi: {amount} {unit} · Giới hạn: {ul} · Vượt: {excess} ({percent}%)'**
-  String feedbackUlAmounts(String amount, String unit, String ul, String excess, int percent);
 
   /// Bảng cảnh báo sau khi ghi: kho đã hết.
   ///
@@ -5226,6 +5190,24 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Hoàn tác lần ghi'**
   String get feedbackUndoLog;
+
+  /// Bảng sau khi ghi: tiêu đề khi có chất mới vượt giới hạn an toàn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vừa vượt giới hạn an toàn'**
+  String get feedbackUlSheetTitle;
+
+  /// Bảng sau khi ghi: thẻ của cờ trung bình nhiều ngày (không có cờ trong ngày cùng chất).
+  ///
+  /// In vi, this message translates to:
+  /// **'Tính theo trung bình {days} ngày qua'**
+  String feedbackUlAverageOnly(int days);
+
+  /// Bảng sau khi ghi: dòng thêm khi trung bình nhiều ngày (từ 2 ngày) cũng vượt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Trung bình {days} ngày qua cũng vượt: {amount}'**
+  String feedbackUlAverageAlso(int days, String amount);
 
   /// Hồ sơ cơ thể: nhóm giới tính.
   ///
@@ -5712,18 +5694,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Sau lần này sẽ vượt giới hạn an toàn:'**
   String get dosePreviewTitle;
-
-  /// Ghi bổ sung, khung báo trước: lượng sau lần uống / giới hạn (đỏ).
-  ///
-  /// In vi, this message translates to:
-  /// **'{amount} / {ul} {unit}'**
-  String dosePreviewAmount(String amount, String ul, String unit);
-
-  /// Ghi bổ sung, khung báo trước: phần trăm vượt (đỏ).
-  ///
-  /// In vi, this message translates to:
-  /// **' (vượt {pct}%)'**
-  String dosePreviewOver(int pct);
 
   /// Lưu ý lịch: sản phẩm (nối bằng ' + ') và giờ của một lần liên quan; các lần nối bằng '; ' (mục C).
   ///

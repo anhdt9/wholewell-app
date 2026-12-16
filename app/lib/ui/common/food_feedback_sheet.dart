@@ -11,12 +11,32 @@ import '../core/nutrient_units.dart';
 import '../labels.dart';
 import 'common_widgets.dart';
 import 'form_dialog.dart';
+import 'ul_flag_views.dart';
 
-String _ulScopeText(AppLocalizations l10n, UlScope s) => switch (s) {
-  UlScope.total => l10n.ulScopeTotal,
-  UlScope.supplement => l10n.ulScopeSupplement,
-  UlScope.synthetic => l10n.ulScopeSynthetic,
-};
+/// Thẻ của bảng sau khi ghi: mỗi chất một thẻ. Có cờ trong ngày thì thẻ theo ngày, kèm cờ trung bình cùng chất khi
+/// trung bình tính trên từ 2 ngày (1 ngày thì trùng số, bỏ). Chỉ có cờ trung bình thì thẻ theo cờ đó.
+List<({UlFlag flag, UlFlag? average})> feedbackUlCards(List<UlFlag> flags) {
+  final daily = {
+    for (final f in flags)
+      if (!f.isSevenDayAverage) f.nutrientId: f,
+  };
+  final average = {
+    for (final f in flags)
+      if (f.isSevenDayAverage) f.nutrientId: f,
+  };
+  UlFlag? alsoOver(String id) {
+    final a = average[id];
+    return a != null && (a.dayCount ?? 0) > 1 ? a : null;
+  }
+
+  return [
+    for (final f in flags)
+      if (!f.isSevenDayAverage)
+        (flag: f, average: alsoOver(f.nutrientId))
+      else if (!daily.containsKey(f.nutrientId))
+        (flag: f, average: null),
+  ];
+}
 
 String _sugarOverMeal(AppLocalizations l10n, ReferencePack pack, MealSugarAlert s) =>
     l10n.feedbackSugarOverMeal(l10n.mealInSentence(s.meal), fmt(s.grams), fmt(pack.addedSugarMaxGramsPerMeal));
@@ -88,6 +108,7 @@ Future<void> presentFoodFeedback(
     messenger?.clearSnackBars();
     await showDsBottomSheet<void>(
       context: context,
+      header: (ctx) => SheetTitle(AppLocalizations.of(ctx).feedbackUlSheetTitle),
       builder: (ctx) => _WarningContent(feedback: feedback, pack: pack, onEdit: onEdit, onAddBox: onAddBox),
       actions: (ctx) => SheetActions(
         primary: FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.gotItAction)),
@@ -147,27 +168,20 @@ class _WarningContent extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final f in feedback.newUlFlags) ...[
-          NoticeCard(
-            tone: NoticeTone.error,
-            icon: AppDuotone.warning,
-            title: l10n.feedbackUlTitle(
-              pack.nutrients[f.nutrientId]?.nameVi ?? f.nutrientId,
-              f.isSevenDayAverage ? l10n.todayUlAverage(f.dayCount ?? 0) : '',
-            ),
-            children: [
-              Text(
-                l10n.feedbackUlAmounts(
-                  units.text(f.nutrientId, f.amount),
-                  units.unitOf(pack, f.nutrientId),
-                  units.text(f.nutrientId, f.ul),
-                  units.text(f.nutrientId, f.excess),
-                  f.percentOver.round(),
+        for (final c in feedbackUlCards(feedback.newUlFlags)) ...[
+          UlFlagCard(
+            flag: c.flag,
+            pack: pack,
+            before: [if (c.flag.isSevenDayAverage) Text(l10n.feedbackUlAverageOnly(c.flag.dayCount ?? 0))],
+            after: [
+              if (c.average case final a?)
+                Text(
+                  l10n.feedbackUlAverageAlso(
+                    a.dayCount ?? 0,
+                    l10n.todayUlAmount(units.text(a.nutrientId, a.amount), units.unitOf(pack, a.nutrientId)),
+                  ),
+                  style: tabularNumberStyle(t.bodySmall),
                 ),
-                style: tabularNumberStyle(t.bodyMedium),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(_ulScopeText(l10n, f.scope), style: t.bodySmall),
               const SizedBox(height: AppSpacing.xs),
               Text(l10n.scheduleAskDoctor, style: t.bodySmall),
             ],

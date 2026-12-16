@@ -1,6 +1,7 @@
 /// Một chất vượt giới hạn an toàn, bày một cách ở mọi chỗ (đặc tả ul-card-unify, mục 1): tên và lượng đỏ; "Giới hạn …
 /// /ngày · vượt … (…%)" với phần vượt đỏ; các dòng thêm tùy chỗ. Hai kiểu: [UlFlagRow] trong khung tóm tắt
-/// ([WarningsBox]: Hôm nay, Lần uống hôm nay) và [UlFlagCard] mỗi chất một thẻ (bảng chuông, bảng cảnh báo lịch).
+/// ([WarningsBox]: Hôm nay, Lần uống hôm nay), [UlFlagCard] mỗi chất một thẻ (bảng chuông, bảng cảnh báo lịch, bảng
+/// sau khi ghi) và [UlFlagLines] trong một thẻ chung (xem trước khi ghi món, lần uống).
 library;
 
 import 'package:health_engine/health_engine.dart';
@@ -149,6 +150,38 @@ class UlFlagCard extends StatelessWidget {
           Text(scope[0].toUpperCase() + scope.substring(1), style: tabularNumberStyle(t.bodySmall)),
         ...after,
       ],
+    );
+  }
+}
+
+/// Một chất trong thẻ xem trước chung (không chạm): tên và lượng đỏ, dưới là dòng giới hạn kèm phạm vi.
+class UlFlagLines extends StatelessWidget {
+  const UlFlagLines({super.key, required this.flag, required this.pack});
+
+  final UlFlag flag;
+  final ReferencePack pack;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final u = _UlText(context, flag, pack);
+    return Semantics(
+      container: true,
+      label: u.semantics,
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ResponsiveStatRow(
+            leading: Text(u.name, style: ListRow.titleStyle(context)),
+            trailing: Text(
+              u.amount,
+              style: tabularNumberStyle(t.titleSmall?.copyWith(color: context.dsColors.danger.text)),
+            ),
+          ),
+          u.limitLine(context, appendScope: true),
+        ],
+      ),
     );
   }
 }

@@ -288,7 +288,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Ghi thành công, vượt UL -> hiện Bảng cảnh báo + gọi showUlAlertNotice + cancelWindow.
-    expect(find.textContaining('Magie vượt giới hạn an toàn'), findsAtLeastNWidgets(1));
+    expect(find.text('Vừa vượt giới hạn an toàn'), findsOneWidget);
     expect(scheduler.ulAlertCount, 1);
     // Ghi trong app: thông báo chung không có dòng "Đã ghi lần uống.".
     expect(scheduler.ulAlertSaysLogged, isFalse);
