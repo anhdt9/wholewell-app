@@ -341,7 +341,7 @@ void main() {
         if (n > 0) found[path] = n;
       }
       // Còn lại: ô mẫu màu và họa tiết tự vẽ của thanh tỷ lệ; vạch ngăn hai phần của bảng Tạm dừng. Không thêm.
-      expect(found, const {'lib/ui/common/data_viz.dart': 2, 'lib/ui/common/schedule_pause_sheets.dart': 1});
+      expect(found, const {'lib/ui/common/data_viz.dart': 1, 'lib/ui/common/schedule_pause_sheets.dart': 1});
     });
 
     test('đếm chỗ tự dựng thành phần nhận đúng lời gọi', () {

@@ -27,4 +27,33 @@ void main() {
     expect(isHomeLocation(AppRoutes.welcome), isFalse);
     expect(isHomeLocation(AppRoutes.status(DataStatus.loading)), isFalse);
   });
+
+  test('route con mới của `/` tự thuộc nhánh màn chính; màn gốc khác và route con của chúng thì không', () {
+    for (final p in [
+      AppRoutes.diary,
+      AppRoutes.stock,
+      AppRoutes.activity,
+      AppRoutes.waterSlot,
+      AppRoutes.workoutPlanAdd,
+      AppRoutes.backupCreate,
+      AppRoutes.restoreFile(AppRoutes.backup),
+      AppRoutes.nutrient('mg'),
+      AppRoutes.profile,
+      AppRoutes.privacyPolicy,
+      AppRoutes.displaySettings,
+      '/route-moi-chua-co',
+    ]) {
+      expect(isHomeLocation(p), isTrue, reason: p);
+    }
+    for (final p in [
+      AppRoutes.welcome,
+      AppRoutes.restoreFile(AppRoutes.welcome),
+      AppRoutes.welcomePrivacyPolicy,
+      AppRoutes.upgradeConsent,
+      AppRoutes.bodyProfile,
+      AppRoutes.restoreDrive(AppRoutes.status(DataStatus.cannotOpen)),
+    ]) {
+      expect(isHomeLocation(p), isFalse, reason: p);
+    }
+  });
 }

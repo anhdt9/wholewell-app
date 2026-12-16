@@ -2890,7 +2890,7 @@ abstract class AppLocalizations {
   /// Thêm sản phẩm: vừa thêm ảnh.
   ///
   /// In vi, this message translates to:
-  /// **'Đã thêm {added} ảnh (tổng {total}). Có thể chụp thêm mặt khác rồi bấm Đọc thông tin.'**
+  /// **'Đã thêm {added} ảnh (tổng {total}). Có thể chụp thêm mặt khác rồi bấm Đọc {total} ảnh.'**
   String scanImagesAdded(int added, int total);
 
   /// Thêm sản phẩm: chụp hoặc chọn ảnh lỗi.

@@ -11,7 +11,7 @@ Bảng duy nhất cho biết lỗi nào còn mở từ các báo cáo rà soát 
 | Báo cáo | Mục | Trạng thái |
 |---|---|---|
 | [Kiểm toán 02/12/2026](audit-2026-12-02.md) | C2: ngắt giữa lúc đang mã hóa tại chỗ khi khôi phục | Giới hạn đã biết: bỏ bản tạm (mục 87, sửa sau tái kiểm 03/12) |
-| [Rà soát Flutter best practices 08/12/2026](audit-flutter-best-practices-2026-12-08.md) | 6–8 (hiệu năng, giao diện, trải nghiệm); 9.2 đo trên máy tầm trung; 9.3 và 10 (giao diện, trải nghiệm, máy tính bảng, Predictive Back, tổng quan 7 ngày) | Lỗi thật đã sửa (mục 156, 158, 160); phần còn lại là việc mới hoặc đổi thiết kế, cần đặc tả hoặc chủ dự án quyết (lý do từng mục ở mục 158, 160). Mục 9.1 xong (mục 256, 257); màu dòng vượt ở 9.3 chốt giữ (mục 257); thống nhất thẻ vượt giới hạn ở 9.3 xong (mục 258); tiến độ đọc nhiều ảnh nhãn xong (mục 259). Tổng quan 7 ngày, ghi nhiều món, chép bữa trước: đặc tả và thiết kế đã duyệt, đang code (mục 161) |
+| [Rà soát Flutter best practices 08/12/2026](audit-flutter-best-practices-2026-12-08.md) | 6–8 (hiệu năng, giao diện, trải nghiệm); 9.2 đo trên máy tầm trung; 9.3 và 10 (giao diện, trải nghiệm, máy tính bảng, Predictive Back, tổng quan 7 ngày) | Lỗi thật đã sửa (mục 156, 158, 160); phần còn lại là việc mới hoặc đổi thiết kế, cần đặc tả hoặc chủ dự án quyết (lý do từng mục ở mục 158, 160). Mục 9.1 xong (mục 256, 257); điều hướng ở 3.5, Predictive Back ở 4.3, màu cứng và bản chính sách ở 9.3 xong (mục 261); màu dòng vượt ở 9.3 chốt giữ (mục 257); thống nhất thẻ vượt giới hạn ở 9.3 xong (mục 258); tiến độ đọc nhiều ảnh nhãn xong (mục 259). Tổng quan 7 ngày, ghi nhiều món, chép bữa trước: đặc tả và thiết kế đã duyệt, đang code (mục 161) |
 
 [Rà soát logic 03/12/2026](audit-logic-quality-2026-12-03.md) mục 1–10: đã sửa hết (mục 94, 96, 97, 98). Kiểm toán 02/12/2026 A–E: đã sửa (mục 87), trừ dòng C2 ở trên.
 
@@ -1258,7 +1258,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - `ScanProductViewModel.analyzeImages` tự đọc lần lượt từng ảnh (`recognizeLabelFromImage`) rồi nối bằng `OcrLabelResult.combine` như trước; getter mới `readingImage`, `readingTotal`. Màn đóng giữa chừng thì không đọc ảnh kế tiếp. Bỏ `OcrService.recognizeLabelFromImages` (không còn nơi gọi).
     - Thẻ kết quả ở Thêm sản phẩm: từ hai ảnh "Đang đọc ảnh {i}/{n}...", thanh xác định đầy tới số ảnh đã xong; một ảnh "Đang đọc chữ trên ảnh...", thanh chạy liên tục. Dòng tiến độ là vùng tự đọc cho trình đọc màn hình. Chuỗi `scanReading` thay bằng `scanReadingOne`, `scanReadingImage`.
     - Test: `app/test/ui/supplements/label_read_progress_test.dart` (5: thứ tự và nối kết quả, đóng màn giữa chừng, màn ở chữ 100% và 200%, một ảnh). `FakeOcrService` thêm `beforeRecognize`, `recognized` để giữ từng ảnh trong test.
-    - Chưa sửa: câu báo sau khi thêm ảnh ("…rồi bấm Đọc thông tin") lệch tên nút "Đọc {n} ảnh" (lỗi cũ, ngoài phạm vi).
+    - Câu báo sau khi thêm ảnh ("…rồi bấm Đọc thông tin") lệch tên nút "Đọc {n} ảnh": sửa ở mục 261.
 260. **Dọn mã không dùng lần hai** (chủ dự án yêu cầu 16/12/2026: đọc cả app, xóa mọi tệp, hàm, biến không dùng; nhánh `fix/don-dep-1612`; không đổi giao diện). Quét bằng analyzer 14.7 theo phần tử (mọi khai báo trong `lib/`, `testing/`, tệp hỗ trợ test, đối chiếu với mọi tham chiếu trong app, các package, test, `tools/`), cộng chuỗi ARB, tệp không ai import, phụ thuộc trong pubspec, asset, font, lớp Kotlin, script trong `tools/`, tên xuất lại.
     - **Xóa:**
         - `FoodLogFollowUp.createEditFood` (màn Ghi món mở màn sửa qua `AddFoodViewModel.createEditFood`) cùng hai trường chỉ hàm đó dùng.
@@ -1278,4 +1278,23 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
         - Trường ánh xạ dữ liệu của gói, CSDL thư viện, CSDL nhật ký và kết quả engine khớp `reference_engine.py`; lớp lỗi theo ADR 0006 (`AppException.cause`).
         - Getter `items` của `FakeActivityRepository`: lint bắt buộc có getter khi có setter.
     - Không có tệp Dart nào không được import; mọi phụ thuộc, asset, font (đậm 600, 700 đang dùng), lớp Kotlin và script trong `tools/` đều có nơi dùng.
-
+261. **Dọn nợ điều hướng và giao diện còn treo của rà soát Flutter 08/12/2026** (chủ dự án giao 16/12/2026: "làm tất trong 1 PR"; nhánh `fix/don-no-dieu-huong`; sửa lỗi và hạ tầng, không thêm màn).
+    - **Điều hướng (mục 3.5):**
+        - 3 chỗ `Navigator.push` thành route, ViewModel tạo trong builder: Chính sách quyền riêng tư (`/me/privacy/policy`, và `/welcome/privacy-policy` từ bước Đồng ý), Hiển thị (`/me/display`).
+        - `isHomeLocation` không còn liệt kê tay 24 đường dẫn: mọi đường dẫn không thuộc màn gốc khác (chào mừng, đồng ý lại, hồ sơ cơ thể, trạng thái) là nhánh màn chính, nên route con mới của `/` không bị đẩy về `/`.
+        - **Giữ `Navigator.push`, lý do** (ghi thành quy tắc ở [architecture.md](architecture.md), mục 3):
+            - Bước con của biểu mẫu chưa lưu, trả kết quả về màn cha: sửa dòng thành phần, chọn nguyên liệu, chọn hoạt động, các bước Thêm sản phẩm, Ghi món theo khẩu phần, theo nhãn, món nhà làm.
+            - Màn sửa mục màn cha đã tải sẵn: Sửa món, Sửa lịch, Sửa thông tin sản phẩm, Sửa thành phần, Sửa hộp.
+            - Thêm giờ / Sửa giờ của Thời gian biểu: dựng được từ tham số, nhưng chuyển thì phải viết lại khoảng 10 test màn (đang dựng màn với bản giả qua màn cha) mà người dùng không thấy gì khác; giữ.
+            - Hai loại trên mà chuyển thành route thì phải truyền đối tượng qua `state.extra` (đúng điều báo cáo chê) hoặc tải lại theo mã kèm trạng thái đang tải.
+        - `state.extra` ở các route sửa cũ: app không bật khôi phục trạng thái (`restorationScopeId`), hệ điều hành dừng app thì mở lại từ màn gốc, nên không có trường hợp màn sửa mất `extra` rồi thành màn thêm.
+    - **Predictive Back (mục 4.3):** bật `android:enableOnBackInvokedCallback` trong `AndroidManifest.xml`. Kiểu chuyển màn mặc định của `material_ui` trên Android đã là `PredictiveBackPageTransitionsBuilder`. Màn chính và các bước chào mừng đã đặt `canPop` theo trạng thái. Biểu mẫu (`UnsavedChangesScope`) giữ `canPop: false`: nhiều biểu mẫu không dựng lại khi gõ chữ, đặt `canPop` theo `hasChanges` lúc dựng thì có thể đóng mà không hỏi "Bỏ thay đổi?".
+    - **Giao diện (mục 9.3):**
+        - Nét sọc, chấm của thanh tỷ lệ lấy màu bóng của bảng màu (độ mờ 35%), thay số viết cứng `0x59000000`; hình không đổi.
+        - Bản Chính sách quyền riêng tư hiện chữ đậm (`**…**`, kiểu chữ mới `emphasisStyle` của design_system, độ đậm 600, có test), dòng "- " có dấu chấm và thụt dòng treo, liên kết thành "chữ (địa chỉ)"; trước đây bỏ dấu `**` và để nguyên "- ", "[…](…)".
+        - Thêm sản phẩm: câu báo sau khi thêm ảnh gọi đúng tên nút ("…rồi bấm Đọc {n} ảnh").
+    - **Chưa làm, lý do:**
+        - Máy tính bảng (giới hạn bề ngang, hai cột, `NavigationRail`), iOS, minh họa trạng thái trống, skeleton, đồng nhất thẻ và danh sách, chạm cột biểu đồ 7 ngày: đổi thiết kế, cần đặc tả và thiết kế UX.
+        - Thống nhất kiểu kiểm lỗi biểu mẫu (`Form`/`TextFormField`): đổi mọi biểu mẫu, cần kế hoạch riêng.
+        - Mục 6 và 9.2 (đo hiệu năng): cần máy thật.
+    - Test: `test/ui/nav_cleanup_test.dart`, thêm ca trong `test/routing/app_router_test.dart`, `test/android_config_test.dart`, `design_system_test.dart`. Kiểm toán giao diện: `data_viz.dart` giảm từ 2 xuống 1 chỗ.

@@ -24,6 +24,14 @@ void main() {
     expect(m, contains('android:dataExtractionRules="@xml/data_extraction_rules"'));
   });
 
+  test(
+    'AndroidManifest bật cử chỉ quay lại kiểu mới (Predictive Back, Android 14+; rà soát Flutter 08/12, mục 4.3)',
+    () {
+      final m = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+      expect(m, contains('android:enableOnBackInvokedCallback="true"'));
+    },
+  );
+
   test('data_extraction_rules loại mọi miền cho cả sao lưu đám mây và chuyển máy', () {
     final x = File('android/app/src/main/res/xml/data_extraction_rules.xml').readAsStringSync();
     for (final section in ['cloud-backup', 'device-transfer']) {

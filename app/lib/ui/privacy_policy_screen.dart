@@ -35,14 +35,40 @@ class PrivacyPolicyScreen extends StatelessWidget {
                 child: Text(raw.substring(3), style: t.titleMedium),
               );
             }
-            final clean = raw.replaceAll('**', '').replaceAll('`', '');
+            final bullet = raw.startsWith('- ');
+            final text = Text.rich(policyInline(bullet ? raw.substring(2) : raw), style: t.bodyLarge);
             return Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-              child: Text(clean, style: t.bodyLarge),
+              child: bullet
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ExcludeSemantics(child: Text('•', style: t.bodyLarge)),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(child: text),
+                      ],
+                    )
+                  : text,
             );
           },
         ),
       ),
     );
   }
+}
+
+/// Một dòng của bản chính sách thành các đoạn chữ: `**…**` in đậm (`emphasisStyle` của design_system), bỏ
+/// dấu `` ` ``, liên kết `[chữ](địa chỉ)` thành "chữ (địa chỉ)" (địa chỉ không bấm được, chọn để chép như mọi chữ khác).
+TextSpan policyInline(String line) {
+  final plain = line
+      .replaceAll('`', '')
+      .replaceAllMapped(RegExp(r'\[([^\]]+)\]\(([^)\s]+)\)'), (m) => '${m[1]} (${m[2]})');
+  final parts = plain.split('**');
+  final bold = emphasisStyle(null);
+  return TextSpan(
+    children: [
+      for (var i = 0; i < parts.length; i++)
+        if (parts[i].isNotEmpty) TextSpan(text: parts[i], style: i.isOdd ? bold : null),
+    ],
+  );
 }

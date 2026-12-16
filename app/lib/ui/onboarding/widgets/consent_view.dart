@@ -4,7 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
-import '../../privacy_policy_screen.dart';
+import '../../../routing/app_router.dart';
+import '../../core/push_once.dart';
 
 /// Bước Đồng ý xử lý dữ liệu sức khỏe.
 class ConsentView extends StatelessWidget {
@@ -97,8 +98,7 @@ class ConsentView extends StatelessWidget {
                   title: l10n.onbPrivacyPolicy,
                   trailing: chevron,
                   enabled: !busy,
-                  onTap: () =>
-                      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const PrivacyPolicyScreen())),
+                  onTap: () => context.pushOnce<void>(AppRoutes.welcomePrivacyPolicy),
                 ),
               ],
             ),
