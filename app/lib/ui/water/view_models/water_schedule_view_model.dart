@@ -18,7 +18,7 @@ import '../../../data/services/notification_service.dart';
 import '../../../domain/schedule_phase.dart';
 import '../../../domain/water_schedule.dart';
 
-export '../../../domain/schedule_phase.dart' show DoseSlotStatus, ScheduleWindowPhase, nextSchedulePhaseChange;
+export '../../../domain/schedule_phase.dart' show DoseSlotStatus, ScheduleWindowPhase;
 export '../../../domain/water_schedule.dart' show WaterSlotState;
 
 class WaterScheduleViewModel extends ChangeNotifier {
@@ -88,9 +88,6 @@ class WaterScheduleViewModel extends ChangeNotifier {
     if (r is Err<void> || _day?.value.schedule?.enabled == enabled) _pendingEnabled = null;
     return r;
   }
-
-  /// Lúc đang xem; [tick] cập nhật khi pha của một giờ đổi hoặc sang ngày mới.
-  DateTime get now => _now;
 
   /// Ngày đang xem (`YYYY-MM-DD`): luôn là hôm nay.
   String get day => dayKey(_now);

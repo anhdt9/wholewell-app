@@ -1259,3 +1259,23 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Thẻ kết quả ở Thêm sản phẩm: từ hai ảnh "Đang đọc ảnh {i}/{n}...", thanh xác định đầy tới số ảnh đã xong; một ảnh "Đang đọc chữ trên ảnh...", thanh chạy liên tục. Dòng tiến độ là vùng tự đọc cho trình đọc màn hình. Chuỗi `scanReading` thay bằng `scanReadingOne`, `scanReadingImage`.
     - Test: `app/test/ui/supplements/label_read_progress_test.dart` (5: thứ tự và nối kết quả, đóng màn giữa chừng, màn ở chữ 100% và 200%, một ảnh). `FakeOcrService` thêm `beforeRecognize`, `recognized` để giữ từng ảnh trong test.
     - Chưa sửa: câu báo sau khi thêm ảnh ("…rồi bấm Đọc thông tin") lệch tên nút "Đọc {n} ảnh" (lỗi cũ, ngoài phạm vi).
+260. **Dọn mã không dùng lần hai** (chủ dự án yêu cầu 16/12/2026: đọc cả app, xóa mọi tệp, hàm, biến không dùng; nhánh `fix/don-dep-1612`; không đổi giao diện). Quét bằng analyzer 14.7 theo phần tử (mọi khai báo trong `lib/`, `testing/`, tệp hỗ trợ test, đối chiếu với mọi tham chiếu trong app, các package, test, `tools/`), cộng chuỗi ARB, tệp không ai import, phụ thuộc trong pubspec, asset, font, lớp Kotlin, script trong `tools/`, tên xuất lại.
+    - **Xóa:**
+        - `AddFoodViewModel`: hàm `createEditFood` thứ hai của `FoodLogFollowUp` cùng hai trường chỉ hàm đó dùng.
+        - `GoogleAuthFailed.reason` (không nơi nào đọc), `FakeGoogleAuth.failReason`.
+        - `HomeRecipeFood.recipe`, `SavedFakeFile.returnedName`, trường `day` của biểu mẫu Ghi buổi theo lịch.
+        - `OcrTextLine.confidence` và getter `box` (bước dựng bảng không dùng độ tin cậy).
+        - `NutrientDetailViewModel.historyLoading`, `WaterSlotViewModel.loaded`, `WaterScheduleViewModel.now`, màu `onInRange`.
+        - Getter trừu tượng `NutrientGroupView.overLimit` và bản của nhóm một chất (chỉ nhóm nhiều dòng dùng).
+        - Engine: `Range.contains`, `IngredientSanityResult.ulValue`, `ulLimit` (không có trong `reference_engine.py`).
+        - Bản giả: `notifyWeekWorkouts` và danh sách handle chỉ nó dùng; `TruthRow.toJson`, `fromJson` của bộ chấm nhãn.
+        - 2 chuỗi ARB (`waterTakeSemantics`, `homeRecipeServingNote`).
+        - 13 tên xuất lại không tệp nào dùng (ở 9 ViewModel và `journal_db.dart`: `dbCipher`, `ExecutorFactory`, `backgroundExecutor`).
+    - **Giữ, lý do (như mục 159):**
+        - Tệp đầu vào Pigeon (`app/pigeons/`, `platform_bridge/pigeon/`): khai báo để sinh mã cho Dart và Kotlin.
+        - Hàm dựng riêng `_()` chặn tạo đối tượng; extension (dùng ngầm qua thành viên).
+        - Phương thức của interface `SessionRepository`: app gọi qua lớp cài đặt.
+        - Trường ánh xạ dữ liệu của gói, CSDL thư viện, CSDL nhật ký và kết quả engine khớp `reference_engine.py`; lớp lỗi theo ADR 0006 (`AppException.cause`).
+        - Getter `items` của `FakeActivityRepository`: lint bắt buộc có getter khi có setter.
+    - Không có tệp Dart nào không được import; mọi phụ thuộc, asset, font (đậm 600, 700 đang dùng), lớp Kotlin và script trong `tools/` đều có nơi dùng.
+

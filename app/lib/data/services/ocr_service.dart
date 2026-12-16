@@ -98,7 +98,7 @@ abstract interface class OcrService {
   Future<void> dispose();
 }
 
-/// Chữ ML Kit sang [OcrPage] (dòng, bốn góc, góc nghiêng, độ tin cậy, các từ).
+/// Chữ ML Kit sang [OcrPage] (dòng, bốn góc, góc nghiêng, các từ).
 OcrPage pageFromRecognizedText(RecognizedText recognized) => OcrPage([
   for (final block in recognized.blocks)
     for (final line in block.lines)
@@ -108,7 +108,6 @@ OcrPage pageFromRecognizedText(RecognizedText recognized) => OcrPage([
                 text: line.text,
                 corners: [for (final p in line.cornerPoints) OcrPoint(p.x.toDouble(), p.y.toDouble())],
                 angle: line.angle ?? 0,
-                confidence: line.confidence,
                 words: [for (final e in line.elements) OcrWord(e.text, _box(e.boundingBox))],
               )
             : OcrTextLine.box(

@@ -6529,18 +6529,6 @@
       }
     }
   },
-  "waterTakeSemantics": "Đã uống {ml} mililit nước lúc {time}",
-  "@waterTakeSemantics": {
-    "description": "Trình đọc màn hình: nút Đã uống của thẻ Nước.",
-    "placeholders": {
-      "ml": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "waterScheduleTitle": "Thời gian biểu uống nước",
   "@waterScheduleTitle": {
     "description": "Tiêu đề màn thời gian biểu uống nước; tên dòng ở Tôi → Nhắc giờ."
@@ -7950,15 +7938,6 @@
   "homeRecipeMissingItem": "Không còn trong thư viện",
   "@homeRecipeMissingItem": {
     "description": "Món nhà nấu (đặc tả home-recipes): dòng phụ của nguyên liệu bị bỏ khỏi thư viện"
-  },
-  "homeRecipeServingNote": "1 phần = {grams} g nguyên liệu sống",
-  "@homeRecipeServingNote": {
-    "description": "Món nhà nấu (đặc tả home-recipes): chữ phụ khi ghi món nhà nấu",
-    "placeholders": {
-      "grams": {
-        "type": "String"
-      }
-    }
   },
   "activityCardTitle": "Vận động tuần này · {range}",
   "@activityCardTitle": {

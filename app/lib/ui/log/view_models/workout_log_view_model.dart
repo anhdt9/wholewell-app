@@ -25,8 +25,6 @@ import '../../../domain/entry_time.dart';
 import '../../../domain/fold_text.dart';
 import '../../../domain/workout_plans.dart';
 
-export '../../../domain/workout_plans.dart' show PlanSession;
-
 /// Lưu một buổi tập: `entry` và buổi theo lịch mà nó thay cho (`replace`, null khi "Ghi thêm" hay không có).
 typedef WorkoutSave = ({WorkoutEntry entry, PlanSession? replace});
 

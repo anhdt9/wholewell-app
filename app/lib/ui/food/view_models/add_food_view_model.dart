@@ -217,7 +217,7 @@ class AddFoodViewModel extends ChangeNotifier {
   /// Ghi lại cả bữa thì Hoàn tác gỡ cả bữa (đặc tả food-repeat-meal). Null khi lần ghi không lưu món nào.
   FoodLogFollowUp? followUpOf(FoodLogFeedback fb) {
     final ids = fb.savedFoodIds.isNotEmpty ? fb.savedFoodIds : [?fb.savedFoodId];
-    return ids.isEmpty ? null : FoodLogFollowUp._(_food, _settingsRepo, _journalDay, ids);
+    return ids.isEmpty ? null : FoodLogFollowUp._(_food, ids);
   }
 
   /// ViewModel màn Sửa món cho một món đã ghi (dòng "Vừa ghi"); bên gọi hủy khi màn đóng.
@@ -465,11 +465,9 @@ class AddFoodViewModel extends ChangeNotifier {
 
 /// Hoàn tác, sửa lần ghi sau khi màn Ghi món đã đóng (xem [AddFoodViewModel.followUpOf]).
 class FoodLogFollowUp {
-  FoodLogFollowUp._(this._food, this._settings, this._journalDay, this.foodIds);
+  FoodLogFollowUp._(this._food, this.foodIds);
 
   final FoodRepository _food;
-  final SettingsRepository _settings;
-  final JournalDayRepository _journalDay;
 
   /// Các món của lần ghi: một món, hoặc cả bữa vừa ghi lại theo thứ tự bữa nguồn.
   final List<int> foodIds;
@@ -496,8 +494,4 @@ class FoodLogFollowUp {
     }
     return null;
   }
-
-  /// ViewModel màn sửa món; bên gọi hủy khi màn đóng.
-  EditFoodViewModel createEditFood(FoodEntry entry) =>
-      EditFoodViewModel(food: _food, settings: _settings, journalDay: _journalDay, entry: entry);
 }

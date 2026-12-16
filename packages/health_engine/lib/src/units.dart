@@ -324,27 +324,15 @@ class UnitConverter {
       }
     }
 
-    return IngredientSanityResult(
-      suspectedUnitMistake: suspectedUnit,
-      exceedsSingleServingUl: exceedsUl,
-      ulValue: ulVal,
-      ulLimit: ulLimit,
-    );
+    return IngredientSanityResult(suspectedUnitMistake: suspectedUnit, exceedsSingleServingUl: exceedsUl);
   }
 }
 
 class IngredientSanityResult {
   final bool suspectedUnitMistake;
   final bool exceedsSingleServingUl;
-  final double? ulValue;
-  final double? ulLimit;
 
-  const IngredientSanityResult({
-    required this.suspectedUnitMistake,
-    required this.exceedsSingleServingUl,
-    this.ulValue,
-    this.ulLimit,
-  });
+  const IngredientSanityResult({required this.suspectedUnitMistake, required this.exceedsSingleServingUl});
 
   bool get hasWarning => suspectedUnitMistake || exceedsSingleServingUl;
 }

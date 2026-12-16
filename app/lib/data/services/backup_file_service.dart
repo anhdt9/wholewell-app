@@ -115,9 +115,8 @@ class SavedFakeFile {
   final String suggestedName;
   final String mimeType;
   final Uint8List bytes;
-  final String returnedName;
 
-  SavedFakeFile({required this.suggestedName, required this.mimeType, required this.bytes, required this.returnedName});
+  SavedFakeFile({required this.suggestedName, required this.mimeType, required this.bytes});
 }
 
 /// Bản giả cho test `BackupFileService`.
@@ -140,14 +139,7 @@ class FakeBackupFileService implements BackupFileService {
     if (saveError != null) Error.throwWithStackTrace(saveError!, StackTrace.current);
     if (cancelSave) return null;
     final name = nextSaveName ?? suggestedName;
-    savedFiles.add(
-      SavedFakeFile(
-        suggestedName: suggestedName,
-        mimeType: mimeType,
-        bytes: Uint8List.fromList(bytes),
-        returnedName: name,
-      ),
-    );
+    savedFiles.add(SavedFakeFile(suggestedName: suggestedName, mimeType: mimeType, bytes: Uint8List.fromList(bytes)));
     return name;
   }
 

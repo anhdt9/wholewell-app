@@ -126,7 +126,7 @@ class FakeFoodRepository extends ChangeNotifier implements FoodRepository {
 
   @override
   Future<Result<HomeRecipeFood>> homeRecipeFood(HomeRecipe recipe) async =>
-      Result.ok(homeFoods[recipe.id] ?? HomeRecipeFood(recipe: recipe, food: null, missing: const []));
+      Result.ok(homeFoods[recipe.id] ?? const HomeRecipeFood(food: null, missing: []));
 
   @override
   Future<Result<int>> saveHomeRecipe(HomeRecipeInput input, {int? id}) async {

@@ -7327,12 +7327,6 @@ abstract class AppLocalizations {
   /// **'Đến giờ uống nước {time}, {ml} mililit'**
   String waterDueSemantics(String time, String ml);
 
-  /// Trình đọc màn hình: nút Đã uống của thẻ Nước.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đã uống {ml} mililit nước lúc {time}'**
-  String waterTakeSemantics(String ml, String time);
-
   /// Tiêu đề màn thời gian biểu uống nước; tên dòng ở Tôi → Nhắc giờ.
   ///
   /// In vi, this message translates to:
@@ -8712,12 +8706,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không còn trong thư viện'**
   String get homeRecipeMissingItem;
-
-  /// Món nhà nấu (đặc tả home-recipes): chữ phụ khi ghi món nhà nấu
-  ///
-  /// In vi, this message translates to:
-  /// **'1 phần = {grams} g nguyên liệu sống'**
-  String homeRecipeServingNote(String grams);
 
   /// Thẻ Vận động ở Hôm nay khi đang xem tuần này (activity-weekly); range là "08/12–14/12".
   ///

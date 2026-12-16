@@ -187,9 +187,8 @@ class WholeWellColors {
   DsTone get energy => ds.series3;
   DsTone get exercise => ds.series5;
 
-  /// Trong khoảng: biểu tượng, chữ; chữ trên nền màu đó.
+  /// Trong khoảng: biểu tượng, chữ.
   Color get inRange => ds.positive.text;
-  Color get onInRange => ds.positive.onColor;
 
   /// Chú ý (hổ phách): biểu tượng, mũi tên, vạch, thanh "sắp hết", chữ; chữ trên nền màu đó.
   Color get warning => ds.warning.text;

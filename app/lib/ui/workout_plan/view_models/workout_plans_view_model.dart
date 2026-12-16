@@ -13,8 +13,7 @@ import '../../../data/repositories/table_cache.dart';
 import '../../../data/repositories/workout_plan_repository.dart';
 import '../../../domain/workout_plans.dart';
 
-export '../../../domain/workout_plans.dart'
-    show PlanSession, PlanSessionLog, PlanSessionStatus, planActivityName, planLogTime, shiftDay;
+export '../../../domain/workout_plans.dart' show PlanSession, PlanSessionLog, PlanSessionStatus, planLogTime, shiftDay;
 
 class WorkoutPlansViewModel extends ChangeNotifier {
   WorkoutPlansViewModel({

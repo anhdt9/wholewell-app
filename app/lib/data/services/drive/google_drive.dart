@@ -53,11 +53,11 @@ class GoogleSignInAuth implements GoogleAuth {
       }
       final desc = (e.description ?? '').toLowerCase();
       final isNet = desc.contains('network') || desc.contains('socket') || desc.contains('timeout');
-      return GoogleAuthFailed(e.description ?? e.code.name, isNetworkError: isNet);
-    } on SocketException catch (e) {
-      return GoogleAuthFailed(e.message, isNetworkError: true);
-    } on Object catch (e) {
-      return GoogleAuthFailed(e.toString());
+      return GoogleAuthFailed(isNetworkError: isNet);
+    } on SocketException {
+      return const GoogleAuthFailed(isNetworkError: true);
+    } on Object {
+      return const GoogleAuthFailed();
     }
   }
 

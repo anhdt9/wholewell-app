@@ -123,7 +123,6 @@ class Range {
   final double min;
   final double max;
   const Range(this.min, this.max);
-  bool contains(double v) => v >= min && v <= max;
 }
 
 class VitaminEEsterDef {

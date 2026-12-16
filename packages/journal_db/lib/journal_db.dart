@@ -2,12 +2,12 @@
 library;
 
 export 'src/backup_codec.dart';
-export 'src/connection.dart' show DbOpenException, DbOpenStage, dbCipher, dbLogStatements, looksLikePlainSqlite;
+export 'src/connection.dart' show DbOpenException, DbOpenStage, dbLogStatements, looksLikePlainSqlite;
 export 'src/db_files.dart';
 export 'src/drift_repository.dart';
 export 'src/intake.dart';
 export 'src/journal_change.dart' show JournalChange, JournalTables;
-export 'src/journal_database.dart' show ExecutorFactory, backgroundExecutor, sameIsolateExecutor;
+export 'src/journal_database.dart' show sameIsolateExecutor;
 export 'src/key_store.dart';
 export 'src/memory_journal.dart';
 export 'src/models.dart';

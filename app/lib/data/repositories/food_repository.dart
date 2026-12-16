@@ -210,7 +210,6 @@ class JournalFoodRepository implements FoodRepository {
       }
     }
     return HomeRecipeFood(
-      recipe: recipe,
       missing: missing,
       food: missing.isNotEmpty || found.isEmpty
           ? null

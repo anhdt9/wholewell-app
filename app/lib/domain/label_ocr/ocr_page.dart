@@ -56,15 +56,14 @@ class OcrWord {
   const OcrWord(this.text, this.box);
 }
 
-/// Một dòng chữ ML Kit: chữ, bốn góc (trên trái, trên phải, dưới phải, dưới trái), góc nghiêng (độ), độ tin cậy, các từ.
+/// Một dòng chữ ML Kit: chữ, bốn góc (trên trái, trên phải, dưới phải, dưới trái), góc nghiêng (độ), các từ.
 class OcrTextLine {
   final String text;
   final List<OcrPoint> corners;
   final double angle;
-  final double? confidence;
   final List<OcrWord> words;
 
-  OcrTextLine({required this.text, required this.corners, this.angle = 0, this.confidence, this.words = const []})
+  OcrTextLine({required this.text, required this.corners, this.angle = 0, this.words = const []})
     : assert(corners.length == 4, 'cần đủ 4 góc');
 
   /// Dòng thẳng từ hộp chữ nhật (test, ảnh không có góc).
@@ -78,8 +77,6 @@ class OcrTextLine {
     ],
     words: words,
   );
-
-  OcrBox get box => OcrBox.ofPoints(corners);
 }
 
 /// Chữ OCR của một ảnh.

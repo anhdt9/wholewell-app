@@ -48,7 +48,6 @@ class WaterSlotViewModel extends ChangeNotifier {
   late final Command0<WaterSlotRemoval> remove;
 
   bool get isEdit => editing != null;
-  bool get loaded => _day.loaded;
 
   List<WaterSlot> get _slots => _day.value.schedule?.slots ?? const [];
 

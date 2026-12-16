@@ -26,9 +26,8 @@ final class GoogleAuthCancelled extends GoogleAuthOutcome {
 }
 
 final class GoogleAuthFailed extends GoogleAuthOutcome {
-  final String reason;
   final bool isNetworkError;
-  const GoogleAuthFailed(this.reason, {this.isNetworkError = false});
+  const GoogleAuthFailed({this.isNetworkError = false});
 }
 
 /// Interface đăng nhập Google cho Google Drive `appDataFolder`.
@@ -51,7 +50,6 @@ abstract interface class GoogleAuth {
 class FakeGoogleAuth implements GoogleAuth {
   GoogleAuthAccount? _user;
   bool cancelled = false;
-  String? failReason;
   bool failNetworkOnSignIn = false;
   bool failNetworkOnSilent = false;
   bool silentRevoked = false;
@@ -75,9 +73,8 @@ class FakeGoogleAuth implements GoogleAuth {
     signInCalls++;
     if (cancelled) return const GoogleAuthCancelled();
     if (failNetworkOnSignIn) {
-      return const GoogleAuthFailed('network', isNetworkError: true);
+      return const GoogleAuthFailed(isNetworkError: true);
     }
-    if (failReason != null) return GoogleAuthFailed(failReason!);
     final next = nextSignInAccount;
     if (next != null) {
       _user = next;

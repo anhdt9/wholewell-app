@@ -8,7 +8,6 @@ library;
 
 import 'package:food_library/food_library.dart';
 import 'package:health_engine/health_engine.dart' show IntakeSource;
-import 'package:journal_db/models.dart';
 
 /// Mã và nhãn khẩu phần "phần" của món nhà nấu (nồi chia mấy phần).
 const homeServingId = 'serving';
@@ -79,9 +78,8 @@ FoodDetail buildHomeRecipeFood({
 /// Món nhà nấu đã đọc nguyên liệu: [food] để ghi (null khi có nguyên liệu không còn trong thư viện), [missing] là tên
 /// các nguyên liệu không còn (tên lúc thêm).
 class HomeRecipeFood {
-  const HomeRecipeFood({required this.recipe, required this.food, required this.missing});
+  const HomeRecipeFood({required this.food, required this.missing});
 
-  final HomeRecipe recipe;
   final FoodDetail? food;
   final List<String> missing;
 }
