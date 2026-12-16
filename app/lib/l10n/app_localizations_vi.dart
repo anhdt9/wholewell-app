@@ -1590,8 +1590,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get scanPickFailed => 'Chưa chọn hoặc chụp được ảnh. Thử lại.';
 
   @override
-  String scanReading(int count) {
-    return 'Đang đọc chữ trên $count ảnh...';
+  String get scanReadingOne => 'Đang đọc chữ trên ảnh...';
+
+  @override
+  String scanReadingImage(int index, int total) {
+    return 'Đang đọc ảnh $index/$total...';
   }
 
   @override

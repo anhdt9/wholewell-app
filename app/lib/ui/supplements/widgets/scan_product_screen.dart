@@ -209,7 +209,9 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
     ScanStatus.cameraDenied => l10n.scanCameraDenied,
     ScanStatus.imagesAdded => l10n.scanImagesAdded(_vm.addedCount, _vm.imagePaths.length),
     ScanStatus.pickFailed => l10n.scanPickFailed,
-    ScanStatus.reading => l10n.scanReading(_vm.imagePaths.length),
+    // Từ hai ảnh: ảnh đang đọc trên tổng số (đặc tả label-read-progress).
+    ScanStatus.reading =>
+      _vm.readingTotal > 1 ? l10n.scanReadingImage(_vm.readingImage, _vm.readingTotal) : l10n.scanReadingOne,
     ScanStatus.ocrError => _vm.ocrError,
     ScanStatus.readFailed => l10n.scanReadFailed,
   };
@@ -241,9 +243,13 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
     Widget action(String label, VoidCallback? onPressed) => _statusIsError
         ? OutlinedButton(onPressed: onPressed, child: Text(label))
         : TextButton(onPressed: onPressed, child: Text(label));
+    // Đọc nhiều ảnh: thanh đầy theo số ảnh đã xong; một ảnh hay đang tra mã: thanh chạy liên tục.
+    final reading = vm.status == ScanStatus.reading && vm.readingTotal > 1;
+    final progress = reading ? (vm.readingImage - 1) / vm.readingTotal : null;
     return NoticeCard(
       tone: _statusIsError ? NoticeTone.error : NoticeTone.info,
-      message: lines.firstOrNull,
+      // Dòng tiến độ tự đọc khi đổi ảnh (trình đọc màn hình đọc một lần mỗi ảnh).
+      message: null,
       actions: [
         if (vm.cameraDenied) action(l10n.openSettingsAction, vm.openAppSettings),
         // Mã không có trong dữ liệu: quét lại ngay mã khác (đặc tả ui-batch-3, mục A).
@@ -259,15 +265,17 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
           ),
       ],
       children: [
+        if (lines.firstOrNull case final first?)
+          Semantics(liveRegion: vm.status == ScanStatus.reading, child: Text(first)),
         for (final line in lines.skip(1))
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.xs),
             child: Text(line),
           ),
         if (busy)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            child: LinearProgressIndicator(),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            child: LinearProgressIndicator(value: progress),
           ),
       ],
     );

@@ -309,16 +309,34 @@ class ScanProductViewModel extends ChangeNotifier {
   /// Ảnh nhãn (bytes) của lần đọc ảnh gần nhất. Chỉ trong bộ nhớ, bỏ khi đóng luồng thêm sản phẩm.
   List<Uint8List> get labelImages => _labelImages;
 
-  /// Đọc chữ trên mọi ảnh và tách thành phần; null khi không đọc được (xem [status]).
+  int _readingImage = 0;
+  int _readingTotal = 0;
+
+  /// Ảnh đang đọc, đếm từ 1 (đặc tả label-read-progress); 0 khi không đọc.
+  int get readingImage => _readingImage;
+
+  /// Số ảnh của lần đọc đang chạy; 0 khi không đọc.
+  int get readingTotal => _readingTotal;
+
+  /// Đọc chữ trên mọi ảnh (lần lượt, báo ảnh đang đọc) và tách thành phần; null khi không đọc được (xem [status]).
   Future<ParsedLabelPackage?> analyzeImages() async {
     if (_busy || _imagePaths.isEmpty) return null;
+    final paths = List.of(_imagePaths);
     _set(() {
       _busy = true;
       _status = ScanStatus.reading;
+      _readingTotal = paths.length;
     });
     try {
-      final ocr = await _ocr.recognizeLabelFromImages(_imagePaths);
+      final results = <OcrLabelResult>[];
+      for (final (i, path) in paths.indexed) {
+        // Màn đã đóng: không đọc ảnh kế tiếp.
+        if (_disposed) return null;
+        _set(() => _readingImage = i + 1);
+        results.add(await _ocr.recognizeLabelFromImage(path));
+      }
       if (_disposed) return null;
+      final ocr = OcrLabelResult.combine(results);
       if (ocr.errorMessage != null && ocr.lines.isEmpty) {
         _set(() {
           _ocrError = ocr.errorMessage;
@@ -334,7 +352,11 @@ class ScanProductViewModel extends ChangeNotifier {
       _set(() => _status = ScanStatus.readFailed);
       return null;
     } finally {
-      _set(() => _busy = false);
+      _set(() {
+        _busy = false;
+        _readingImage = 0;
+        _readingTotal = 0;
+      });
     }
   }
 
