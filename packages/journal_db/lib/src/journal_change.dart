@@ -150,6 +150,10 @@ abstract final class JournalWrites {
 
   static const product = {JournalTables.products};
 
+  /// Sửa sản phẩm: đổi số đơn vị mỗi khẩu phần thì quy đổi khẩu phần của lịch và lần uống để giữ số đơn vị (đặc tả
+  /// product-serving-edit).
+  static const updateProduct = {JournalTables.products, JournalTables.schedules, JournalTables.doseEntries};
+
   /// Lưu trữ sản phẩm kết thúc các lịch của nó.
   static const archiveProduct = {JournalTables.products, JournalTables.schedules};
   static const ingredients = {JournalTables.ingredients};

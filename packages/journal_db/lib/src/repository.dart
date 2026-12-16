@@ -217,6 +217,12 @@ abstract interface class SupplementJournal {
   Future<List<ArchivedProduct>> archivedProducts();
   Future<Map<int, List<ProductIngredient>>> allProductIngredients();
   Future<ProductDetail> productDetail(int productId);
+
+  /// Sản phẩm đã có ít nhất một hộp, một lịch hoặc một lần uống (đặc tả product-serving-edit).
+  Future<bool> productInUse(int productId);
+
+  /// Sửa sản phẩm. Đổi [unitsPerServing] thì khẩu phần của mọi lịch và lần uống của sản phẩm được quy đổi để số đơn
+  /// vị giữ nguyên; lượng chất đã ghi, dòng trừ kho, hộp không đổi. Một giao dịch.
   Future<void> updateProduct(
     int id, {
     required String name,

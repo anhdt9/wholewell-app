@@ -1,6 +1,6 @@
 # Thiết kế UX: Sửa đơn vị đếm và khẩu phần của sản phẩm đang dùng
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/product-serving-edit.md](../specs/product-serving-edit.md)
 
 Không thêm màn, không thêm hộp thoại. Chỉ thêm dòng giải thích dưới hai ô có sẵn ở màn **Sửa sản phẩm**, và việc quy đổi khi lưu (đặc tả, mục 1).
@@ -52,7 +52,7 @@ Sản phẩm có lịch "2 viên lúc 08:00", trước là 1 viên mỗi khẩu 
 └──────────────────────────────────┘
 ```
 
-- Dòng giải thích là chữ phụ của ô (`helperText`, tối đa 6 dòng, chữ 200% không bị cắt), hiện khi:
+- Dòng giải thích là chữ phụ của ô (`helperText`, xuống dòng theo theme chung, chữ 200% không bị cắt), hiện khi:
   - đang sửa (không phải thêm mới), và
   - sản phẩm có ít nhất một lịch, một hộp hoặc một lần uống, và
   - ô là số hợp lệ (> 0) khác số lúc mở màn.
