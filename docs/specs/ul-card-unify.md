@@ -1,7 +1,7 @@
 # Đặc tả: Thống nhất cách hiện chất vượt giới hạn an toàn
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
-Thiết kế UX: [docs/design/ul-card-unify.md](../design/ul-card-unify.md) (viết sau khi đặc tả được duyệt)
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
+Thiết kế UX: [docs/design/ul-card-unify.md](../design/ul-card-unify.md)
 Thứ tự MVP: việc còn treo của [rà soát Flutter 08/12/2026](../audit-flutter-best-practices-2026-12-08.md), mục 9.3 ("thống nhất 3 kiểu thẻ cảnh báo UL giữa `UlBanner` / `_UlCard` / `ScheduleUlCard`") và mục 10.2.2.
 
 ## Mục tiêu
@@ -84,7 +84,9 @@ Thứ tự mọi chỗ:
 - Nhãn ở Chi tiết chất, dòng đường bổ sung, thẻ năng lượng.
 - Đổi màu nguy hiểm, biểu tượng.
 
-## Câu hỏi còn mở
+## Câu hỏi đã chốt
 
-1. **Khung tóm tắt ở Hôm nay có thêm mức vượt (số mg) không?** Hiện chỉ có phần trăm ("vượt 20%") để khung gọn. Đề xuất: thêm, để bốn chỗ cùng một câu; câu dài hơn khoảng 10 ký tự, ở chữ to thì xuống dòng.
-2. **Thẻ ở Lần uống hôm nay đổi sang khung tóm tắt (giống Hôm nay) hay giữ thẻ lưu ý một khối?** Đề xuất: đổi, vì cùng vai trò "tóm tắt ở đầu màn"; chạm từng dòng thay vì cả thẻ.
+Chủ dự án duyệt 16/12/2026, hai câu theo đề xuất:
+
+1. Khung tóm tắt ở Hôm nay **thêm mức vượt** (số và đơn vị) cạnh phần trăm, để bốn chỗ cùng một câu. Việc này đảo một điểm của [thiết kế today-compact](../design/today-compact.md) (khung chỉ ghi phần trăm).
+2. Thẻ ở Lần uống hôm nay **đổi sang khung tóm tắt** như Hôm nay; chạm từng dòng mở bảng cảnh báo lịch.
