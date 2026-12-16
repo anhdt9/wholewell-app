@@ -1261,7 +1261,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Chưa sửa: câu báo sau khi thêm ảnh ("…rồi bấm Đọc thông tin") lệch tên nút "Đọc {n} ảnh" (lỗi cũ, ngoài phạm vi).
 260. **Dọn mã không dùng lần hai** (chủ dự án yêu cầu 16/12/2026: đọc cả app, xóa mọi tệp, hàm, biến không dùng; nhánh `fix/don-dep-1612`; không đổi giao diện). Quét bằng analyzer 14.7 theo phần tử (mọi khai báo trong `lib/`, `testing/`, tệp hỗ trợ test, đối chiếu với mọi tham chiếu trong app, các package, test, `tools/`), cộng chuỗi ARB, tệp không ai import, phụ thuộc trong pubspec, asset, font, lớp Kotlin, script trong `tools/`, tên xuất lại.
     - **Xóa:**
-        - `AddFoodViewModel`: hàm `createEditFood` thứ hai của `FoodLogFollowUp` cùng hai trường chỉ hàm đó dùng.
+        - `FoodLogFollowUp.createEditFood` (màn Ghi món mở màn sửa qua `AddFoodViewModel.createEditFood`) cùng hai trường chỉ hàm đó dùng.
         - `GoogleAuthFailed.reason` (không nơi nào đọc), `FakeGoogleAuth.failReason`.
         - `HomeRecipeFood.recipe`, `SavedFakeFile.returnedName`, trường `day` của biểu mẫu Ghi buổi theo lịch.
         - `OcrTextLine.confidence` và getter `box` (bước dựng bảng không dùng độ tin cậy).
