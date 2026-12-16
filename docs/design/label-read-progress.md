@@ -1,6 +1,6 @@
 # Thiết kế UX: Báo tiến độ khi đọc nhiều ảnh nhãn
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/label-read-progress.md](../specs/label-read-progress.md) (đã duyệt 16/12/2026)
 
 Không thêm màn, không đổi luồng. Chỉ đổi chữ và thanh trong **thẻ kết quả** của màn Thêm sản phẩm lúc đang đọc ảnh ([scan-screen-layout](scan-screen-layout.md)). Mọi thứ khác (khóa nút trong lúc đọc, mở màn xác nhận khi xong, báo lỗi) giữ như hiện nay.
