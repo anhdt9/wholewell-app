@@ -2029,18 +2029,6 @@ abstract class AppLocalizations {
   /// **'Sửa lịch'**
   String get scheduleEditTitle;
 
-  /// Bảng cảnh báo lịch: lượng theo lịch.
-  ///
-  /// In vi, this message translates to:
-  /// **'{name} theo lịch: {amount} {unit}/ngày'**
-  String scheduleUlAmount(String name, String amount, String unit);
-
-  /// Bảng cảnh báo lịch: giới hạn.
-  ///
-  /// In vi, this message translates to:
-  /// **'Giới hạn: {ul}/ngày · Vượt: {excess} ({percent}%)'**
-  String scheduleUlLimit(String ul, String excess, int percent);
-
   /// Bảng cảnh báo lịch: lưu ý.
   ///
   /// In vi, this message translates to:
@@ -5623,47 +5611,41 @@ abstract class AppLocalizations {
   /// **'{amount} {unit}'**
   String todayUlAmount(String amount, String unit);
 
-  /// Khung cảnh báo hôm nay: phần giới hạn ở dòng thứ hai của một chất.
-  ///
-  /// In vi, this message translates to:
-  /// **'Giới hạn {ul} {unit} · '**
-  String todayUlLimitPart(String ul, String unit);
-
-  /// Bảng cảnh báo: phần vượt giới hạn của một chất, dòng riêng (đỏ).
-  ///
-  /// In vi, this message translates to:
-  /// **'Vượt {excess} {unit} ({pct}%)'**
-  String todayUlSheetExcess(String excess, String unit, int pct);
-
-  /// Bảng cảnh báo: giới hạn an toàn của chất, dòng riêng.
-  ///
-  /// In vi, this message translates to:
-  /// **'Giới hạn {ul} {unit}'**
-  String todayUlSheetLimit(String ul, String unit);
-
-  /// Khung cảnh báo hôm nay: phần trăm vượt giới hạn ở dòng thứ hai của một chất (đỏ; đặc tả today-compact, phần 1).
-  ///
-  /// In vi, this message translates to:
-  /// **'vượt {pct}%'**
-  String todayUlExcessPct(int pct);
-
   /// Khung cảnh báo hôm nay: nối phạm vi giới hạn (vd. chỉ tính từ thuốc, thực phẩm bổ sung) vào dòng thứ hai.
   ///
   /// In vi, this message translates to:
   /// **' · {scope}'**
   String todayUlScopeAppend(String scope);
 
-  /// Khung cảnh báo hôm nay: câu trình đọc màn hình đọc cho một chất vượt giới hạn (lượng và giới hạn đã kèm đơn vị).
-  ///
-  /// In vi, this message translates to:
-  /// **'{name}, {amount}, giới hạn {limit}, vượt {pct}%'**
-  String todayUlRowSemantics(String name, String amount, String limit, int pct);
-
   /// Thẻ vượt giới hạn: nút mở Chi tiết chất.
   ///
   /// In vi, this message translates to:
   /// **'Xem chi tiết'**
   String get todayUlSeeDetail;
+
+  /// Một chất vượt giới hạn an toàn (mọi chỗ): phần đầu dòng giới hạn, trước phần vượt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giới hạn {ul} {unit}/ngày · '**
+  String ulLimitPart(String ul, String unit);
+
+  /// Một chất vượt giới hạn an toàn (mọi chỗ): phần vượt của dòng giới hạn (đỏ).
+  ///
+  /// In vi, this message translates to:
+  /// **'vượt {excess} {unit} ({pct}%)'**
+  String ulExcessPart(String excess, String unit, int pct);
+
+  /// Nhãn trợ năng của một chất vượt giới hạn an toàn; lượng, giới hạn, mức vượt đã kèm đơn vị.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name}, {amount}, giới hạn {limit} mỗi ngày, vượt {excess}, {pct}%'**
+  String ulRowSemantics(String name, String amount, String limit, String excess, int pct);
+
+  /// Khung vượt giới hạn ở Lần uống hôm nay: việc chạm một chất làm (cuối nhãn trợ năng).
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem cảnh báo lịch'**
+  String get ulOpenScheduleWarning;
 
   /// Hôm nay: tỷ lệ năng lượng khi xem ngày khác, chưa ghi món.
   ///

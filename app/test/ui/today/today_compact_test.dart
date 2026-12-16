@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/today/widgets/macro_table.dart';
-import 'package:wholewell/ui/today/widgets/warnings_box.dart';
+import 'package:wholewell/ui/common/ul_flag_views.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -161,7 +161,7 @@ void main() {
       );
       expect(inBox(find.text('Vượt 10 g mỗi bữa: bữa trưa 18 g')), findsOneWidget);
       expect(inBox(find.byIcon(AppIcons.chevronRight)), findsNothing, reason: 'mục đường không mở được');
-      expect(find.byType(UlWarningRow), findsNothing);
+      expect(find.byType(UlFlagRow), findsNothing);
       expect(tester.takeException(), isNull);
     });
 
@@ -182,8 +182,8 @@ void main() {
       await pumpApp(tester, state, testTodayScreen(state), textScale: 2);
 
       expect(find.textContaining('Cảnh báo hôm nay (3)'), findsOneWidget);
-      expect(find.byType(UlWarningRow), findsNWidgets(2));
-      for (final row in tester.widgetList<UlWarningRow>(find.byType(UlWarningRow))) {
+      expect(find.byType(UlFlagRow), findsNWidgets(2));
+      for (final row in tester.widgetList<UlFlagRow>(find.byType(UlFlagRow))) {
         final f = find.byWidget(row);
         expect(tester.getSize(f).height, greaterThanOrEqualTo(48), reason: row.flag.nutrientId);
       }

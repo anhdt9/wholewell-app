@@ -8,7 +8,7 @@ import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
-import 'package:wholewell/ui/today/widgets/warnings_box.dart';
+import 'package:wholewell/ui/common/ul_flag_views.dart';
 
 import 'helpers/a11y_exceptions.dart';
 import 'helpers/pump_app.dart';
@@ -96,7 +96,7 @@ void main() {
     await pumpWholeWellApp(tester, state);
     await tester.pumpAndSettle();
     expect((tester.widget<Badge>(_badge).label! as Text).data, '4');
-    expect(find.byType(UlWarningRow), findsNWidgets(2), reason: 'khung cảnh báo có cả kẽm và sắt');
+    expect(find.byType(UlFlagRow), findsNWidgets(2), reason: 'khung cảnh báo có cả kẽm và sắt');
     // Khung cảnh báo cao hơn trước (đủ mọi chất vượt): thẻ Lưu ý lịch nằm dưới, cuộn tới.
     await tester.scrollUntilVisible(find.text('Lưu ý lịch'), 200, scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
@@ -139,7 +139,7 @@ void main() {
       findsOneWidget,
       reason: 'đọc hết vẫn nói đúng số chất đang vượt',
     );
-    expect(find.byType(UlWarningRow), findsNothing, reason: 'không còn thẻ vượt giới hạn');
+    expect(find.byType(UlFlagRow), findsNothing, reason: 'không còn thẻ vượt giới hạn');
     expect(find.text('Lưu ý lịch'), findsNothing, reason: 'không còn thẻ Lưu ý lịch');
 
     await _openBell(tester);
@@ -150,7 +150,7 @@ void main() {
     await _dose(state, 'selenium', 500);
     await tester.pumpAndSettle();
     expect((tester.widget<Badge>(_badge).label! as Text).data, '1');
-    expect(find.byType(UlWarningRow), findsOneWidget);
+    expect(find.byType(UlFlagRow), findsOneWidget);
     expect(find.text('Selen'), findsWidgets);
     expect(tester.takeException(), isNull);
   });

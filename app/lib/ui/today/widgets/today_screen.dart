@@ -30,7 +30,9 @@ import 'reminder_cards.dart';
 import 'water_card.dart';
 import 'activity_week_card.dart';
 import 'energy_macro_card.dart';
-import 'warnings_box.dart';
+import '../../common/ul_flag_views.dart';
+import '../../common/warnings_box.dart';
+import 'sugar_over_row.dart';
 
 /// Tổng kết ngày đang xem.
 class TodayScreen extends StatefulWidget {
@@ -273,7 +275,7 @@ class _TodayScreenState extends State<TodayScreen> {
         if (isToday && vm.hasTodayWarnings)
           gutter(
             WarningsBox(
-              count: vm.warningUlFlags.length + (vm.sugarAlertUnseen ? 1 : 0),
+              title: l10n.todayWarningsTitle(vm.warningUlFlags.length + (vm.sugarAlertUnseen ? 1 : 0)),
               danger: vm.warningUlFlags.isNotEmpty,
               onClose: () => unawaited(_hideWarnings()),
               // Câu khuyên ghi một lần cho cả khung (rà M3 08/12/2026): có chất có phần từ bổ sung thì khuyên xem lại
@@ -285,13 +287,14 @@ class _TodayScreenState extends State<TodayScreen> {
                   : l10n.todayUlFoodAdvice,
               children: [
                 for (final f in vm.warningUlFlags)
-                  UlWarningRow(
+                  UlFlagRow(
                     key: ValueKey('ul-warning-${f.nutrientId}'),
                     flag: f,
                     pack: pack,
+                    tapHint: l10n.todayUlSeeDetail,
                     // Chạm cả mục (đặc tả today-compact, phần 1): ghi đã đọc, quay lại thì mục ẩn; xem lại qua chuông
                     // (alerts-improve-1, mục D).
-                    onOpen: () {
+                    onTap: () {
                       unawaited(vm.markUlSeen(f.nutrientId));
                       unawaited(context.pushOnce<void>(AppRoutes.nutrient(f.nutrientId)));
                     },

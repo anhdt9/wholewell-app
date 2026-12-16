@@ -17,7 +17,9 @@ import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
 import '../../common/schedule_pause_sheets.dart' show resumeDayText;
-import '../../common/schedule_ul_card.dart';
+import '../../common/ul_flag_views.dart';
+import '../../common/ul_warning_sheet.dart';
+import '../../common/warnings_box.dart';
 import '../../core/date_time_format.dart';
 import '../../labels.dart';
 import '../view_models/today_doses_view_model.dart';
@@ -145,7 +147,23 @@ class _TodayDosesScreenState extends State<TodayDosesScreen> {
                 if (vm.ulFlags.isNotEmpty)
                   Gutter(
                     bottom: AppSpacing.md,
-                    child: ScheduleUlCard(flags: vm.ulFlags, pack: vm.pack, caution: vm.caution),
+                    // Khung tóm tắt như Hôm nay (đặc tả ul-card-unify, mục 2): chạm một chất mở bảng cảnh báo lịch.
+                    child: WarningsBox(
+                      title: l10n.scheduleUlTodayTitle,
+                      danger: true,
+                      children: [
+                        for (final f in vm.ulFlags)
+                          UlFlagRow(
+                            key: ValueKey('schedule-ul-${f.nutrientId}'),
+                            flag: f,
+                            pack: vm.pack,
+                            tapHint: l10n.ulOpenScheduleWarning,
+                            onTap: () => unawaited(
+                              showUlWarningSheet(context, flags: vm.ulFlags, pack: vm.pack, caution: vm.caution),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 if (vm.anytimeSchedules.isNotEmpty) ...[
                   SectionHeader.aboveCard(l10n.timetableAnytimeCard, top: 0),

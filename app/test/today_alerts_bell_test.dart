@@ -224,8 +224,8 @@ void main() {
         }
         final advice = find.descendant(of: sheet, matching: find.textContaining('Lượng này đến từ món ăn'));
         expect(tester.getTopLeft(advice).dx, tester.getTopLeft(inSheet('Canxi')).dx);
-        expect(inSheet('Vượt 400\u00a0mg (16%)'), findsOneWidget);
-        expect(inSheet('Giới hạn 2500\u00a0mg'), findsOneWidget);
+        // Một dòng giới hạn như mọi chỗ (đặc tả ul-card-unify).
+        expect(inSheet('Giới hạn 2500\u00a0mg/ngày · vượt 400\u00a0mg (16%)'), findsOneWidget);
 
         // Tiêu đề mục thẳng lề chữ trong thẻ như ở các màn. Chữ 100%: tên và lượng cùng hàng, tiêu đề bảng không bị nút
         // "Đánh dấu đã đọc" ép thành hai dòng.

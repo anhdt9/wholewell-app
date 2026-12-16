@@ -1080,16 +1080,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get scheduleEditTitle => 'Sửa lịch';
 
   @override
-  String scheduleUlAmount(String name, String amount, String unit) {
-    return '$name theo lịch: $amount $unit/ngày';
-  }
-
-  @override
-  String scheduleUlLimit(String ul, String excess, int percent) {
-    return 'Giới hạn: $ul/ngày · Vượt: $excess ($percent%)';
-  }
-
-  @override
   String get scheduleUlFoodNote => 'Chưa tính thức ăn; thức ăn sẽ cộng thêm khi bạn ghi nhật ký.';
 
   @override
@@ -3229,37 +3219,30 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String todayUlLimitPart(String ul, String unit) {
-    return 'Giới hạn $ul $unit · ';
-  }
-
-  @override
-  String todayUlSheetExcess(String excess, String unit, int pct) {
-    return 'Vượt $excess $unit ($pct%)';
-  }
-
-  @override
-  String todayUlSheetLimit(String ul, String unit) {
-    return 'Giới hạn $ul $unit';
-  }
-
-  @override
-  String todayUlExcessPct(int pct) {
-    return 'vượt $pct%';
-  }
-
-  @override
   String todayUlScopeAppend(String scope) {
     return ' · $scope';
   }
 
   @override
-  String todayUlRowSemantics(String name, String amount, String limit, int pct) {
-    return '$name, $amount, giới hạn $limit, vượt $pct%';
+  String get todayUlSeeDetail => 'Xem chi tiết';
+
+  @override
+  String ulLimitPart(String ul, String unit) {
+    return 'Giới hạn $ul $unit/ngày · ';
   }
 
   @override
-  String get todayUlSeeDetail => 'Xem chi tiết';
+  String ulExcessPart(String excess, String unit, int pct) {
+    return 'vượt $excess $unit ($pct%)';
+  }
+
+  @override
+  String ulRowSemantics(String name, String amount, String limit, String excess, int pct) {
+    return '$name, $amount, giới hạn $limit mỗi ngày, vượt $excess, $pct%';
+  }
+
+  @override
+  String get ulOpenScheduleWarning => 'Xem cảnh báo lịch';
 
   @override
   String get todayNoFoodDay => 'Chưa ghi bữa ăn nào.';
