@@ -1,7 +1,7 @@
 # Đặc tả: Sửa đơn vị đếm và khẩu phần của sản phẩm đang dùng
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
-Thiết kế UX: [docs/design/product-serving-edit.md](../design/product-serving-edit.md) (làm sau khi đặc tả được duyệt)
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
+Thiết kế UX: [docs/design/product-serving-edit.md](../design/product-serving-edit.md)
 Thứ tự MVP: việc còn treo của [rà soát Flutter 08/12/2026](../audit-flutter-best-practices-2026-12-08.md), mục 9.1 ("Sửa đơn vị đếm, khẩu phần của sản phẩm đã có hộp, lịch"; [status.md](../status.md), mục 158).
 
 ## Mục tiêu
