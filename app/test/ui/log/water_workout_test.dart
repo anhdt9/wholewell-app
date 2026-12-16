@@ -112,6 +112,26 @@ void main() {
     });
   });
 
+  test('Sửa buổi tập: calo xem trước theo cân nặng lúc ghi, không theo hồ sơ (đặc tả workout-weight)', () {
+    const profile = Profile(ageYears: 30, sex: Sex.male, heightCm: 170, weightKg: 66);
+    const settings = SettingsData(profile: profile);
+    final repo = FakeJournalDayRepository();
+    final walk = _workout(repo).activities('').first;
+    final met = testPack.activities[walk.code]!.met;
+    final edit = _workout(
+      repo,
+      settings: settings,
+      editing: WorkoutRecord(
+        3,
+        DateTime(2026, 11, 20, 18, 5),
+        '2026-11-20',
+        WorkoutEntry(activityCode: walk.code, minutes: 30, weightKg: 70),
+      ),
+    );
+    expect(edit.kcal(walk, 60), closeTo(met * 70, 1e-9));
+    expect(_workout(repo, settings: settings).kcal(walk, 60), closeTo(met * 66, 1e-9), reason: 'buổi mới theo hồ sơ');
+  });
+
   testWidgets('màn Ghi nước: lượng sai báo lỗi; lưu lỗi hiện hộp thoại và giữ biểu mẫu', (tester) async {
     final repo = FakeJournalDayRepository();
     await pumpScreen(tester, WaterLogScreen(viewModel: _water(repo)));
