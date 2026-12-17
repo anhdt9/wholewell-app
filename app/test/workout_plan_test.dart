@@ -376,6 +376,26 @@ void main() {
     expect((form.items.single.minutes, form.canSave), (30, true));
   });
 
+  // Thấy khi thử trên S24 lúc 23:18 ngày 17/12/2026.
+  testWidgets('Thêm lịch tập lúc 23 giờ: điền sẵn 00:00 ngày mai, không phải 00:00 hôm nay đã qua', (tester) async {
+    final state = await _ready();
+    for (final (now, start, time) in [
+      (DateTime(2026, 12, 17, 22, 59), '2026-12-17', 23 * 60),
+      (DateTime(2026, 12, 17, 23), '2026-12-18', 0),
+      (DateTime(2026, 12, 31, 23, 30), '2027-01-01', 0),
+    ]) {
+      withClock(Clock.fixed(now), () {
+        final form = WorkoutPlanFormViewModel(
+          plans: state.workoutPlanRepository,
+          settings: state.settingsRepository,
+          pack: state.pack,
+        );
+        addTearDown(form.dispose);
+        expect((form.startDay, form.timeOfDay), (start, time));
+      });
+    }
+  });
+
   // Rà soát luồng màn hình 17/12/2026, mục 2.3.
   testWidgets('Thêm lịch tập: dời Bắt đầu quá Kết thúc rồi mở lại Kết thúc không lỗi; bỏ được ngày kết thúc', (
     tester,

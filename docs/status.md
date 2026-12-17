@@ -1341,9 +1341,14 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Chạy đúng:** thêm sản phẩm từ thư viện nhãn và đóng Thông tin sản phẩm không mất thành phần; đặt lịch, báo trùng giờ, đặt rồi bỏ ngày kết thúc, cảnh báo vượt giới hạn (magie 360/350 mg); đánh dấu, sửa, xóa và hoàn tác trong Nhật ký; ghi món đổi bữa; nước ngoài lịch; buổi tập, lịch tập; màn tạo sao lưu chặn chụp; mở lại app còn đủ dữ liệu.
     - **Đã sửa:** dải mờ trên nút ghim đáy phủ lên mép dưới thông báo nhỏ (`BottomFade` bọc thân màn, `BottomActions` chỉ còn nút); tab Bổ sung và Ghi lần uống ghi "Chưa có hộp" khi chưa thêm hộp nào; hàng chọn bữa ở Chọn khẩu phần có tiêu đề "Bữa" và nằm dưới số lượng; chọn hoạt động cho lịch tập không còn hiện calo khi tìm.
     - **Thử thêm cuối ngày 17/12/2026:** S24 đọc đúng 6/6 dòng từ một ảnh nhãn giả (chọn từ thư viện ảnh). Máy ảo Android 11 (bản dev): sao lưu bằng mật khẩu có khoảng trắng hai đầu rồi khôi phục đủ dữ liệu, sai mật khẩu bị từ chối; Xem lại lịch uống chạm ô nào mở đúng ngày đó.
-    - **Chưa thử trên máy thật:** chuông nhắc (chờ chủ dự án bật nhắc giờ), chụp nhãn thật, Drive với tài khoản thật.
 269. **Mời bật nhắc giờ một lần** (chủ dự án duyệt 17/12/2026 sau khi thử S24; nhánh `feat/moi-nhac-gio-mot-lan`; bổ sung vào [đặc tả](specs/flow-ux-2026-12-17.md) và [thiết kế](design/flow-ux-2026-12-17.md) luồng màn hình). Trước đây mỗi lần tạo lịch uống, nước hay tập mà nhắc giờ đang tắt thì app lại mở màn mời. Nay chỉ một lần; các lần sau, đặt lịch uống thì thông báo nhỏ nói nhắc giờ đang tắt.
 270. **Lịch uống chưa tới ngày bắt đầu không còn bị ghi là tạm dừng** (thấy khi thử S24, chủ dự án yêu cầu làm hết 17/12/2026; nhánh `fix/lich-chua-bat-dau`; [đặc tả](specs/schedule-start-later.md), [thiết kế](design/schedule-start-later.md) cùng PR, duyệt khi gộp).
     - Lịch mới đặt cho ngày sau ghi "Bắt đầu từ {ngày}", nằm trong giờ của nó và sửa được. "Tạm dừng" chỉ còn cho lịch từng chạy rồi nghỉ (`Schedule.afterBreak`, tính lúc đọc, không đổi lược đồ).
     - Tạm dừng sản phẩm không còn kéo lịch tương lai chạy sớm hơn; lịch có ngày kết thúc chưa bắt đầu không còn ghi "Từ ngày mai"; chép thời gian biểu sau khi đã đánh dấu hôm nay không bị ghi tạm dừng.
     - Khôi phục sao lưu sai mật khẩu: câu báo nhắc cả mật khẩu, không chỉ mã khôi phục.
+271. **Thử nhắc giờ trên S24** (17/12/2026, bản prod sau #300, dữ liệu giả; nhánh `fix/lich-tap-23-gio`).
+    - **Đúng giờ khi app đã đóng:** uống bổ sung, uống nước, tập đều hiện trong vòng 0,2 giây sau phút hẹn, cả khi màn hình tắt (đã cho phép nhắc đúng giờ). Thông báo chỉ có tên sản phẩm, lượng nước, số hoạt động.
+    - **Nút trên thông báo:** "Đã uống" (bổ sung, nước) ghi được mà không mở app; "Nhắc sau 30 phút" đặt đúng giờ và tự hủy khi lịch dời sang giờ khác. Chạm thông báo mở đúng Lần uống hôm nay, Lịch tập.
+    - Khôi phục từ tệp trên app mới cài chạy đúng. Kết nối Drive và liệt kê bản sao lưu chạy; chưa xác nhận khôi phục từ Drive.
+    - **Đã sửa:** thêm lịch tập từ 23 giờ điền sẵn 00:00 hôm nay (đã qua); nay bắt đầu từ ngày mai.
+    - **Chưa thử trên máy thật:** bấm "Đã uống" ngay trên màn hình khóa, chụp nhãn thật, khôi phục từ Drive.
