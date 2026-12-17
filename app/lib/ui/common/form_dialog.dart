@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../core/unsaved_changes.dart';
-import '../design_system/tokens.dart';
+import 'common_widgets.dart';
 
 /// Biểu mẫu toàn màn hình: ✕ và nút chữ xác nhận (mặc định "Lưu"; [showConfirm] false thì ẩn, [confirmEnabled] false
 /// thì tắt) trên thanh. ✕ hay Quay lại khi đã sửa ([hasChanges]) thì hỏi "Bỏ thay đổi?". Đang xử lý ([busy]) thì ✕ tắt,
@@ -101,6 +101,45 @@ bool validateAndReveal(GlobalKey<FormState> form) {
   return false;
 }
 
+/// Thân biểu mẫu cuộn được, dựng đủ mọi ô (khác `ListView` dựng dần) để [revealFirstError] tìm được ô lỗi ngoài màn.
+class FormScrollBody extends StatelessWidget {
+  const FormScrollBody({
+    super.key,
+    this.padding = const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
+    required this.children,
+  });
+
+  final EdgeInsetsGeometry padding;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    padding: padding,
+    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+  );
+}
+
+/// Cuộn tới chỗ lỗi đầu tiên bên dưới [context] sau lần dựng kế tiếp: ô nhập hay dòng giá trị có lỗi, hoặc câu
+/// [FieldErrorText]. Gọi ngay sau `setState` bật lỗi khi bấm nút xác nhận.
+void revealFirstError(BuildContext context) => WidgetsBinding.instance.addPostFrameCallback((_) {
+  if (!context.mounted) return;
+  Element? found;
+  void visit(Element e) {
+    if (found != null) return;
+    final error = switch (e.widget) {
+      InputDecorator(:final decoration) => decoration.errorText != null,
+      ValueTile(:final errorText) => errorText != null,
+      FieldErrorText() => true,
+      _ => false,
+    };
+    error ? found = e : e.visitChildren(visit);
+  }
+
+  context.visitChildElements(visit);
+  final target = found;
+  if (target != null) Scrollable.ensureVisible(target, alignment: 0.1, duration: Durations.medium2);
+});
+
 /// Lưu hỏng ở hộp thoại toàn màn hình: giữ nguyên biểu mẫu, báo bằng hộp thoại một nút "Đóng".
 Future<void> showSaveFailedDialog(BuildContext context, {String? title, String? message}) => showDsDialog<void>(
   context: context,
@@ -129,7 +168,7 @@ Future<DateTime?> pickDate(
     lastDate: last,
     strings: DatePickerStrings(
       title: l10n.datePickerTitle,
-      confirm: l10n.saveAction,
+      confirm: l10n.datePickerConfirm,
       inputModeTooltip: l10n.datePickerInputMode,
       calendarModeTooltip: l10n.datePickerCalendarMode,
     ),

@@ -413,7 +413,7 @@
   "@backupRestoreDrive": {
     "description": "Màn Sao lưu: nút."
   },
-  "backupSecretNotice": "Khóa bản sao lưu chỉ bạn giữ. Quên mã hoặc mật khẩu sẽ không mở lại được tệp.",
+  "backupSecretNotice": "Khóa bản sao lưu chỉ bạn giữ. Quên mã hoặc mật khẩu sẽ không mở lại được tệp. Mã hiện ở đây chỉ dùng cho bản sao lưu lần này. Màn này không chụp được ảnh màn hình để giữ kín mã.",
   "@backupSecretNotice": {
     "description": "Phần chọn khóa: lưu ý."
   },
@@ -2326,6 +2326,113 @@
   "@scanCameraDenied": {
     "description": "Thêm sản phẩm: chưa có quyền máy ảnh."
   },
+  "scanPhotosDenied": "Chưa có quyền xem ảnh. Bạn có thể mở cài đặt, chụp ảnh nhãn hoặc nhập tay.",
+  "@scanPhotosDenied": {
+    "description": "Thêm sản phẩm: người dùng từ chối quyền thư viện ảnh."
+  },
+  "datePickerConfirm": "Chọn",
+  "@datePickerConfirm": {
+    "description": "Nút xác nhận của bộ chọn ngày toàn màn hình (chọn ngày, chưa lưu)."
+  },
+  "homeRecipeSearchIntro": "Gõ tên nguyên liệu, có dấu hay không dấu đều được.",
+  "@homeRecipeSearchIntro": {
+    "description": "Thêm nguyên liệu: khi chưa gõ gì."
+  },
+  "homeRecipeRemoveMissing": "Có nguyên liệu không còn trong thư viện. Xóa nguyên liệu đó rồi lưu.",
+  "@homeRecipeRemoveMissing": {
+    "description": "Món nhà nấu: bấm Lưu khi còn nguyên liệu không tìm thấy."
+  },
+  "workoutLoggedSnack": "Đã ghi {name}",
+  "@workoutLoggedSnack": {
+    "description": "Sau khi ghi buổi tập.",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "workoutUpdatedSnack": "Đã lưu {name}",
+  "@workoutUpdatedSnack": {
+    "description": "Sau khi sửa buổi tập.",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "workoutPlannedSnack": "Đã đặt lịch tập {time} hôm nay",
+  "@workoutPlannedSnack": {
+    "description": "Thêm buổi tập với giờ chưa tới: đã đặt lịch một lần.",
+    "placeholders": {"time": {"type": "String"}}
+  },
+  "workoutPlanReplaceMany": "Cả buổi {count} hoạt động được đánh dấu đã tập",
+  "@workoutPlanReplaceMany": {
+    "description": "Thay cho buổi theo lịch khi buổi có nhiều hoạt động.",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "privacyExportSubtitle": "Tệp JSON để xem hoặc chuyển đi. Không dùng để khôi phục.",
+  "@privacyExportSubtitle": {
+    "description": "Quyền riêng tư: phân biệt Xuất dữ liệu với sao lưu và báo cáo."
+  },
+  "savedNameSnack": "Đã lưu {name}",
+  "@savedNameSnack": {
+    "description": "Sau khi sửa một lần uống.",
+    "placeholders": {"name": {"type": "String"}}
+  },
+  "changesSavedSnack": "Đã lưu thay đổi.",
+  "@changesSavedSnack": {
+    "description": "Sau khi sửa thông tin sản phẩm, sửa hộp."
+  },
+  "boxAddedSnack": "Đã thêm hộp.",
+  "@boxAddedSnack": {
+    "description": "Sau khi thêm hộp vào kho."
+  },
+  "productArchivedSnack": "Đã lưu trữ sản phẩm.",
+  "@productArchivedSnack": {
+    "description": "Sau khi lưu trữ sản phẩm."
+  },
+  "finishedBoxesEmpty": "Chưa có hộp nào dùng hết.",
+  "@finishedBoxesEmpty": {
+    "description": "Màn Hộp đã dùng hết khi trống."
+  },
+  "nutrientPreviousDay": "Ngày trước",
+  "@nutrientPreviousDay": {
+    "description": "Chi tiết chất, 30 ngày: xem ngày trước của biểu đồ."
+  },
+  "nutrientNextDay": "Ngày sau",
+  "@nutrientNextDay": {
+    "description": "Chi tiết chất, 30 ngày: xem ngày sau của biểu đồ."
+  },
+  "nutrientHistoryTapHint": "Chạm một cột để xem ngày đó.",
+  "@nutrientHistoryTapHint": {
+    "description": "Chi tiết chất, 30 ngày: dưới biểu đồ khi chưa chọn ngày."
+  },
+  "waterDrunkToday": "Đã uống hôm nay: {ml} ml",
+  "@waterDrunkToday": {
+    "description": "Thời gian biểu uống nước, mục Hôm nay: tổng đã ghi, gồm cả ngoài thời gian biểu.",
+    "placeholders": {"ml": {"type": "String"}}
+  },
+  "waterUnscheduledHeader": "Ngoài thời gian biểu",
+  "@waterUnscheduledHeader": {
+    "description": "Thời gian biểu uống nước: các lần ghi nhanh, Ghi nước hôm nay."
+  },
+  "diaryFilterEmpty": "Chưa có mục nào thuộc loại này trong ngày.",
+  "@diaryFilterEmpty": {
+    "description": "Nhật ký, xếp theo giờ: lọc một loại mà ngày không có mục loại đó."
+  },
+  "dayTimesConfirmIntro": "Hỏi một lần trước khi đặt lịch, để app điền sẵn giờ. Để nguyên rồi bấm Tiếp tục cũng được, sửa lại ở Tôi → Giờ trong ngày.",
+  "@dayTimesConfirmIntro": {
+    "description": "Giờ trong ngày khi mở từ nút Đặt lịch lần đầu: vì sao hỏi."
+  },
+  "scheduleSaved": "Đã lưu lịch.",
+  "@scheduleSaved": {
+    "description": "Đặt lịch, Sửa lịch của một sản phẩm: lưu xong, áp dụng từ hôm nay."
+  },
+  "slotEndDatedNote": "Lịch có ngày kết thúc ở giờ này sửa ở Chi tiết sản phẩm: {names}.",
+  "@slotEndDatedNote": {
+    "description": "Sửa giờ: sản phẩm có lịch kèm ngày kết thúc không nằm trong danh sách.",
+    "placeholders": {"names": {"type": "String"}}
+  },
+  "slotPickProductHint": "Chọn ít nhất một sản phẩm để lưu.",
+  "@slotPickProductHint": {
+    "description": "Thêm giờ: vì sao nút Lưu đang khóa."
+  },
+  "endDateClear": "Bỏ ngày kết thúc",
+  "@endDateClear": {
+    "description": "Đặt lịch uống, lịch tập: bỏ ngày kết thúc đã chọn."
+  },
   "scanImagesAdded": "Đã thêm {added} ảnh (tổng {total}). Có thể chụp thêm mặt khác rồi bấm Đọc {total} ảnh.",
   "@scanImagesAdded": {
     "description": "Thêm sản phẩm: vừa thêm ảnh.",
@@ -3247,7 +3354,7 @@
   "@remindersSwitchHint": {
     "description": "Nhắc giờ: dòng phụ dưới công tắc nhắc giờ."
   },
-  "remindersGroupReminder": "Nhắc uống",
+  "remindersGroupReminder": "Nhắc giờ",
   "@remindersGroupReminder": {
     "description": "Nhắc giờ: tiêu đề nhóm công tắc nhắc uống."
   },
@@ -8132,7 +8239,7 @@
   "@activityPastWeekNone": {
     "description": "Tuần trước không có buổi tập."
   },
-  "activityScreenEmpty": "Chưa có buổi tập nào. Ghi buổi tập bằng nút Ghi.",
+  "activityScreenEmpty": "Chưa có buổi tập nào. Ghi buổi tập bằng nút Ghi ở Hôm nay.",
   "@activityScreenEmpty": {
     "description": "Màn Vận động khi 5 tuần chưa có buổi tập."
   },

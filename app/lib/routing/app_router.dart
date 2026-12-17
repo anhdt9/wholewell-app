@@ -171,7 +171,8 @@ abstract final class AppRoutes {
   static const unmarkedDoses = '/unmarked-doses';
 
   /// Chỉ các lần của sản phẩm [productId].
-  static String unmarkedDosesFor(int productId) => '$unmarkedDoses?product=$productId';
+  static String unmarkedDosesFor(int productId, {String? day}) =>
+      '$unmarkedDoses?product=$productId${day == null ? '' : '&day=$day'}';
 
   /// Thêm sản phẩm bổ sung: quét mã vạch, chụp nhãn, tìm DSLD, nhập tay (route con của [home]).
   static const addProduct = '/add-product';
@@ -244,6 +245,9 @@ abstract final class AppRoutes {
 
   /// Toàn văn Chính sách quyền riêng tư, mở từ bước Đồng ý của màn chào mừng.
   static const welcomePrivacyPolicy = '$welcome/privacy-policy';
+
+  /// Như trên, mở từ bước Đồng ý khi nâng cấp: phiên cần nâng cấp chỉ mở được route trong nhánh [upgradeConsent].
+  static const upgradePrivacyPolicy = '$upgradeConsent/privacy-policy';
 
   /// Hiển thị (tab Tôi).
   static const displaySettings = '$me/display';
@@ -354,11 +358,15 @@ Widget _onboarding(Widget Function(OnboardingViewModel vm) screen, {bool upgrade
 List<RouteBase> _restoreRoutes({required bool hasExistingData}) => [
   GoRoute(
     path: 'restore',
-    builder: (_, _) => _backup((vm) => RestoreBackupScreen(viewModel: vm, hasExistingData: hasExistingData)),
+    builder: (context, _) => _backup(
+      (vm) => RestoreBackupScreen(viewModel: vm, hasExistingData: hasExistingData, guard: _secretGuard(context)),
+    ),
   ),
   GoRoute(
     path: 'restore-drive',
-    builder: (_, _) => _backup((vm) => RestoreDriveBackupScreen(viewModel: vm, hasExistingData: hasExistingData)),
+    builder: (context, _) => _backup(
+      (vm) => RestoreDriveBackupScreen(viewModel: vm, hasExistingData: hasExistingData, guard: _secretGuard(context)),
+    ),
   ),
 ];
 
@@ -564,8 +572,9 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
             path: AppRoutes.unmarkedDoses.substring(1),
             builder: (_, state) {
               final productId = int.tryParse(state.uri.queryParameters['product'] ?? '');
+              final day = state.uri.queryParameters['day'];
               return ChangeNotifierProvider(
-                key: ValueKey(productId),
+                key: ValueKey((productId, day)),
                 create: (context) => UnmarkedDosesViewModel(
                   schedules: context.read<ScheduleRepository>(),
                   supplements: context.read<SupplementRepository>(),
@@ -573,6 +582,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                   doses: context.read<SupplementDoseRepository>(),
                   pack: context.read<ReferencePack>(),
                   productId: productId,
+                  day: day,
                 ),
                 builder: (context, _) => UnmarkedDosesScreen(viewModel: context.read<UnmarkedDosesViewModel>()),
               );
@@ -902,6 +912,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
       GoRoute(
         path: AppRoutes.upgradeConsent,
         builder: (_, _) => _onboarding((vm) => UpgradeConsentFlow(viewModel: vm), upgrade: true),
+        routes: [GoRoute(path: 'privacy-policy', builder: (_, _) => const PrivacyPolicyScreen())],
       ),
       GoRoute(
         path: AppRoutes.bodyProfile,
@@ -943,7 +954,6 @@ Future<bool> presentReminderConfirm(
     supplements: ctx.read<SupplementRepository>(),
     journalDay: ctx.read<JournalDayRepository>(),
     doses: ctx.read<SupplementDoseRepository>(),
-    notifications: ctx.read<NotificationService>(),
     pack: ctx.read<ReferencePack>(),
     timeOfDay: timeOfDay,
     scheduleIds: scheduleIds,

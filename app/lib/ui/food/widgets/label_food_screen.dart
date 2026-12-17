@@ -69,6 +69,18 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
   String _basisUnit = 'g';
   bool _usedManuallyEdited = false;
   Set<String> _flaggedNutrients = const {};
+  bool _tried = false;
+
+  /// Người dùng sửa số, đổi đơn vị hay dạng của dòng [nutrientId]: bỏ dấu "kiểm lại mg hay µg" của dòng đó.
+  void _clearFlag(String nutrientId) {
+    if (_flaggedNutrients.isEmpty) return;
+    setState(
+      () => _flaggedNutrients = {
+        for (final f in _flaggedNutrients)
+          if (f != nutrientId && !(nutrientId == 'folate' && f == 'folicAcid')) f,
+      },
+    );
+  }
 
   final _energy = TextEditingController();
   final _protein = TextEditingController();
@@ -94,6 +106,8 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
     _basisQty.text,
     _usedQty.text,
     _basisUnit,
+    _vm.meal,
+    _vm.saveForReuse,
     for (final c in [_energy, _protein, _fat, _carb, _fiber, _totalSugar, _addedSugar, _sodium]) c.text,
     for (final m in _micros) ...[m.nutrientId, m.amount.text, m.secondaryFolicAcid.text, m.unit, m.form, m.folateMode],
   ];
@@ -146,6 +160,8 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
   Future<void> _submit() async {
     final vm = _vm;
     if (vm.save.running) return;
+    // Từ lần bấm Lưu đầu tiên, sửa ô nào thì kiểm lại ô đó ngay.
+    setState(() => _tried = true);
     if (!validateAndReveal(_formKey)) return;
 
     final draft = LabelFoodDraft(
@@ -239,6 +255,7 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
       hasChanges: () => _hasUnsavedChanges,
       body: Form(
         key: _formKey,
+        autovalidateMode: _tried ? AutovalidateMode.onUserInteraction : AutovalidateMode.disabled,
         child: SingleChildScrollView(
           padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.xl),
           child: Column(
@@ -412,6 +429,9 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
     final def = _vm.pack.nutrients[row.nutrientId]!;
     final isMineral = def.group == 'mineral';
     final theme = Theme.of(context);
+    final flagged = _flaggedNutrients.contains(row.nutrientId);
+    final hasFolicPart = row.nutrientId == 'folate' && row.folateMode == LabelFolateMode.folateWithFolicAcid;
+    final folicPartFlagged = hasFolicPart && _flaggedNutrients.contains('folicAcid');
 
     return AppCard(
       title: isMineral ? l10n.labelMineralName(def.nameVi) : def.nameVi,
@@ -444,18 +464,28 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
                 labelText: l10n.labelAmount,
-                errorText: _flaggedNutrients.contains(row.nutrientId) ? l10n.labelCheckMgUg : null,
+                errorText: flagged && !folicPartFlagged ? l10n.labelCheckMgUg : null,
               ),
-              validator: _validateNonNeg,
+              onChanged: (_) => _clearFlag(row.nutrientId),
+              validator: (s) =>
+                  _validateNonNeg(s) ??
+                  // Chỉ gõ phần axit folic mà trống tổng folate: dòng này sẽ bị bỏ khi lưu nên phải báo.
+                  (hasFolicPart && (_parseOpt(row.secondaryFolicAcid) ?? 0) > 0 && (_parseOpt(row.amount) ?? 0) <= 0
+                      ? l10n.labelInvalidPos
+                      : null),
             ),
             _unitSelector(l10n, row),
           ),
-          if (row.nutrientId == 'folate' && row.folateMode == LabelFolateMode.folateWithFolicAcid) ...[
+          if (hasFolicPart) ...[
             const SizedBox(height: AppSpacing.md),
             TextFormField(
               controller: row.secondaryFolicAcid,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(labelText: l10n.labelFolicPart),
+              decoration: InputDecoration(
+                labelText: l10n.labelFolicPart,
+                errorText: folicPartFlagged ? l10n.labelCheckMgUg : null,
+              ),
+              onChanged: (_) => _clearFlag(row.nutrientId),
               validator: _validateNonNeg,
             ),
           ],
@@ -499,6 +529,7 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
       value: units.contains(row.unit) ? row.unit : units.first,
       entries: [for (final u in units) (value: u, label: label(u))],
       onSelected: (u) => setState(() {
+        _clearFlag(row.nutrientId);
         row.unit = u;
         if (row.nutrientId == 'vitE' && u == LabelUnit.iu && row.form == NutrientForm.syntheticMass) {
           row.form = NutrientForm.synthetic2r;
@@ -538,7 +569,10 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
       label: l10n.labelForm,
       value: entries.any((e) => e.value == row.form) ? row.form : entries.first.value,
       entries: entries,
-      onSelected: (v) => setState(() => row.form = v),
+      onSelected: (v) => setState(() {
+        _clearFlag(row.nutrientId);
+        row.form = v;
+      }),
     );
   }
 }

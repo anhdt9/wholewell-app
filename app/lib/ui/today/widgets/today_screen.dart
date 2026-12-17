@@ -5,7 +5,6 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
-import 'package:go_router/go_router.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart' show WaterRecord, WaterSlot;
 import 'package:material_ui/material_ui.dart';
@@ -240,7 +239,11 @@ class _TodayScreenState extends State<TodayScreen> {
   Widget? _lastBody;
 
   Widget _build(BuildContext context) {
-    if (!_vm.loaded) return _lastBody ?? const SizedBox.shrink();
+    if (_vm.loadFailed && _lastBody == null) {
+      final l10n = AppLocalizations.of(context);
+      return ErrorState(message: l10n.loadFailed, actionLabel: l10n.retryAction, onAction: _vm.retryRead);
+    }
+    if (!_vm.loaded) return _lastBody ?? const DelayedProgress();
     return _lastBody = _buildLoaded(context);
   }
 
@@ -264,8 +267,8 @@ class _TodayScreenState extends State<TodayScreen> {
     Widget gutter(Widget child) => Gutter(bottom: AppSpacing.md, child: child);
     return ListView(
       // Danh sách vi chất trải hết bề ngang; thẻ có lề 16. Đầu danh sách 8 như tab Bổ sung (rà mật độ 09/12/2026, D1).
-      // Đáy chừa nút tròn và thanh tab nổi của màn chính (thanh tính trong MediaQuery, thiết kế floating-nav).
-      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.fabClearance).withSystemBottom(context),
+      // Đáy chừa thanh tab nổi của màn chính (tính trong MediaQuery, thiết kế floating-nav); nút tròn cùng hàng với thanh.
+      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg).withSystemBottom(context),
       children: [
         // Ba phần (chủ dự án chọn 08/12/2026). TOP: cảnh báo, nhắc, lần uống kế tiếp. Ngày chưa ghi gì không có thẻ gợi
         // ý riêng, ghi bằng nút Ghi (chủ dự án bỏ thẻ "Chưa có mục nào hôm nay" 09/12/2026).
@@ -334,9 +337,8 @@ class _TodayScreenState extends State<TodayScreen> {
             AgeBumpedBanner(
               age: bumpedAge,
               onEdit: () async {
-                final router = GoRouter.of(context);
                 await vm.dismissAgeBumpedNotice();
-                if (context.mounted) await router.push<void>(AppRoutes.profile);
+                if (context.mounted) await context.pushOnce<void>(AppRoutes.profile);
               },
               onDismiss: vm.dismissAgeBumpedNotice,
             ),

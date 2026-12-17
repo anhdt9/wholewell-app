@@ -18,7 +18,9 @@ import '../view_models/scan_product_view_model.dart';
 import 'confirm_ingredients_screen.dart';
 import 'dsld_search_results.dart';
 import 'product_info_screen.dart';
+import '../../core/push_once.dart';
 import '../../core/system_bar_padding.dart';
+import '../../core/unsaved_changes.dart';
 
 /// Khung camera quét trực tiếp; route lấy từ `BarcodeService` (widget không gọi service).
 typedef LivePreviewBuilder = Widget Function({
@@ -64,6 +66,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
         if (!_openedSettings || !mounted) return;
         _openedSettings = false;
         setState(() => _cameraDenied = false);
+        _vm.clearPermissionDenied();
       },
     );
   }
@@ -128,7 +131,8 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
     ),
   );
 
-  /// Mở Xác nhận thành phần, xác nhận xong thì thay bằng Thông tin sản phẩm (sản phẩm mới).
+  /// Mở Xác nhận thành phần, xác nhận xong thì mở Thông tin sản phẩm (sản phẩm mới) ở trên: đóng màn đó thì về lại danh
+  /// sách đã xác nhận để sửa (rà soát luồng màn hình 17/12/2026, mục 2.2); lưu xong thì đóng cả luồng.
   Future<void> _openConfirm(
     ConfirmIngredientsViewModel confirmVm, {
     String? barcode,
@@ -139,28 +143,25 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
     bool servingNeedsInput = false,
   }) async {
     try {
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => ConfirmIngredientsScreen(
-            viewModel: confirmVm,
-            onConfirmed: (ctx, drafts) async {
-              final infoVm = _vm.createProductInfo(
-                drafts,
-                barcode: barcode,
-                name: name,
-                boxRemaining: boxRemaining,
-                unitsPerServing: unitsPerServing,
-                countUnit: countUnit,
-                servingNeedsInput: servingNeedsInput,
-              );
-              try {
-                await Navigator.of(ctx)
-                    .pushReplacement(MaterialPageRoute<void>(builder: (_) => ProductInfoScreen(viewModel: infoVm)));
-              } finally {
-                infoVm.dispose();
-              }
-            },
-          ),
+      await context.pushScreenOnce<void>(
+        (_) => ConfirmIngredientsScreen(
+          viewModel: confirmVm,
+          onConfirmed: (ctx, drafts) async {
+            final infoVm = _vm.createProductInfo(
+              drafts,
+              barcode: barcode,
+              name: name,
+              boxRemaining: boxRemaining,
+              unitsPerServing: unitsPerServing,
+              countUnit: countUnit,
+              servingNeedsInput: servingNeedsInput,
+            );
+            try {
+              await ctx.pushScreenOnce<bool>((_) => ProductInfoScreen(viewModel: infoVm));
+            } finally {
+              infoVm.dispose();
+            }
+          },
         ),
       );
     } finally {
@@ -189,7 +190,11 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
       Ok<DsldProductDetail?>(:final value) => value,
       _ => null,
     };
-    if (detail == null) return;
+    if (detail == null) {
+      // Đọc chi tiết lỗi hay sản phẩm không còn trong thư viện: báo, màn tìm vẫn mở.
+      AppFeedback.showSnack(context, AppLocalizations.of(context).readFailedSnack);
+      return;
+    }
     _search.closeView(null);
     await _openDsldProduct(detail);
   }
@@ -226,6 +231,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
     ScanStatus.notInLibrary => l10n.scanNotInLibrary,
     ScanStatus.lookupFailed => l10n.scanLookupFailed,
     ScanStatus.cameraDenied => l10n.scanCameraDenied,
+    ScanStatus.photosDenied => l10n.scanPhotosDenied,
     ScanStatus.imagesAdded => l10n.scanImagesAdded(_vm.addedCount, _vm.imagePaths.length),
     ScanStatus.pickFailed => l10n.scanPickFailed,
     // Từ hai ảnh: ảnh đang đọc trên tổng số (đặc tả label-read-progress).
@@ -236,12 +242,17 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
   };
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(listenable: _vm, builder: (context, _) => _build(context));
+  Widget build(BuildContext context) => UnsavedChangesScope(
+    // Ảnh nhãn xóa khi rời màn: lỡ Quay lại thì hỏi trước.
+    hasChanges: () => _vm.imagePaths.isNotEmpty,
+    child: ListenableBuilder(listenable: _vm, builder: (context, _) => _build(context)),
+  );
 
   /// Trạng thái là lỗi (thẻ kết quả màu lỗi).
   bool get _statusIsError => switch (_vm.status) {
     ScanStatus.lookupFailed ||
     ScanStatus.cameraDenied ||
+    ScanStatus.photosDenied ||
     ScanStatus.pickFailed ||
     ScanStatus.ocrError ||
     ScanStatus.readFailed => true,
@@ -270,7 +281,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
       // Dòng tiến độ tự đọc khi đổi ảnh (trình đọc màn hình đọc một lần mỗi ảnh).
       message: null,
       actions: [
-        if (vm.cameraDenied) action(l10n.openSettingsAction, vm.openAppSettings),
+        if (vm.permissionDenied) action(l10n.openSettingsAction, _openSettings),
         // Mã không có trong dữ liệu: quét lại ngay mã khác (đặc tả ui-batch-3, mục A).
         if (code != null && vm.imagePaths.isEmpty)
           action(
@@ -377,7 +388,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
         children: [
           SizedBox(
             height: _livePreviewHeight,
-            child: _cameraDenied
+            child: _cameraDenied || vm.cameraDenied
                 ? _LivePreviewErrorView(error: LivePreviewError.permissionDenied, onOpenSettings: _openSettings)
                 : !vm.scannerPaused && onTop
                 ? livePreview(

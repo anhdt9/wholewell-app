@@ -9,18 +9,34 @@ import 'package:journal_db/models.dart';
 import '../../../data/repositories/schedule_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../domain/use_cases/dose_adherence_use_case.dart';
+import '../../core/midnight_timer.dart';
 
 export '../../../domain/use_cases/dose_adherence_use_case.dart' show AdherenceRow, AdherenceStatus, DoseAdherence;
 
 class DoseAdherenceViewModel extends ChangeNotifier {
-  DoseAdherenceViewModel({required ScheduleRepository schedules}) : today = dayKey(clock.now()) {
+  DoseAdherenceViewModel({required ScheduleRepository schedules})
+    : _schedules = schedules,
+      today = dayKey(clock.now()) {
     _data = schedules.watchAdherence(today, notifyListeners);
+    _midnight = MidnightTimer(_rollDay);
   }
 
-  /// Ngày mở màn (`YYYY-MM-DD`); khoảng kết thúc ở ngày trước đó.
-  final String today;
+  final ScheduleRepository _schedules;
+  late final MidnightTimer _midnight;
 
-  late final CacheHandle<AdherenceData> _data;
+  /// Qua 0 giờ: khoảng kết thúc ở hôm qua mới.
+  void _rollDay() {
+    today = dayKey(clock.now());
+    final old = _data;
+    _data = _schedules.watchAdherence(today, notifyListeners);
+    old.cancel();
+    notifyListeners();
+  }
+
+  /// Hôm nay (`YYYY-MM-DD`); khoảng kết thúc ở ngày trước đó.
+  String today;
+
+  late CacheHandle<AdherenceData> _data;
   bool _disposed = false;
 
   /// Khoảng đã chọn, nhớ khi app còn mở (thiết kế: mặc định 7 ngày).
@@ -74,6 +90,7 @@ class DoseAdherenceViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _midnight.cancel();
     _data.cancel();
     super.dispose();
   }

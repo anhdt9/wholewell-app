@@ -14,6 +14,7 @@ import '../../common/form_dialog.dart';
 import '../view_models/home_recipe_view_model.dart';
 import 'home_ingredient_picker.dart';
 import 'quantity_stepper.dart';
+import '../../core/push_once.dart';
 
 class HomeRecipeScreen extends StatefulWidget {
   const HomeRecipeScreen({super.key, required this.viewModel});
@@ -45,6 +46,7 @@ class _HomeRecipeScreenState extends State<HomeRecipeScreen> {
     if (vm.save.running) return;
     if (!vm.canSave) {
       setState(() => _tried = true);
+      revealFirstError(context);
       return;
     }
     await vm.save.execute();
@@ -65,8 +67,7 @@ class _HomeRecipeScreenState extends State<HomeRecipeScreen> {
       AppFeedback.showSnack(context, l10n.homeRecipeTooMany);
       return;
     }
-    final picked = await Navigator.of(context)
-        .push<HomeIngredient>(MaterialPageRoute(builder: (_) => HomeIngredientPickerScreen(viewModel: _vm)));
+    final picked = await context.pushScreenOnce<HomeIngredient>((_) => HomeIngredientPickerScreen(viewModel: _vm));
     if (picked != null) _vm.addIngredient(picked.food, picked.grams);
   }
 
@@ -101,7 +102,7 @@ class _HomeRecipeScreenState extends State<HomeRecipeScreen> {
       hasChanges: () => vm.hasChanges,
       body: !vm.loaded
           ? const DelayedProgress()
-          : ListView(
+          : FormScrollBody(
               padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg),
               children: [
                 Gutter(
@@ -150,16 +151,21 @@ class _HomeRecipeScreenState extends State<HomeRecipeScreen> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                SectionNote(
-                  rows.isEmpty ? l10n.homeRecipeNeedIngredient : l10n.homeRecipeTotalGrams(fmt(vm.totalGrams)),
-                ),
+                if (_tried && (rows.isEmpty || vm.hasMissing))
+                  Gutter(
+                    child: FieldErrorText(rows.isEmpty ? l10n.homeRecipeNeedIngredient : l10n.homeRecipeRemoveMissing),
+                  )
+                else
+                  SectionNote(
+                    rows.isEmpty ? l10n.homeRecipeNeedIngredient : l10n.homeRecipeTotalGrams(fmt(vm.totalGrams)),
+                  ),
                 if (vm.loadFailed) ...[const SizedBox(height: AppSpacing.sm), SectionNote(l10n.addFoodReadFailed)],
                 SectionHeader.aboveCard(l10n.homeRecipeServings),
                 QuantityStepper(
                   controller: _servingsCtrl,
                   onChanged: vm.setServingsText,
                   onStep: _stepServings,
-                  error: vm.servingsValid ? null : l10n.homeRecipeServingsInvalid,
+                  error: !_tried || vm.servingsValid ? null : l10n.homeRecipeServingsInvalid,
                 ),
                 if (portion != null && perServing != null) ...[
                   SectionHeader.aboveCard(

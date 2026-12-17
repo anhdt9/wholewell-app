@@ -13,6 +13,7 @@ import '../view_models/confirm_ingredients_view_model.dart';
 import 'edit_ingredient_screen.dart';
 import 'label_row_image.dart';
 import '../../core/unsaved_changes.dart';
+import '../../core/push_once.dart';
 
 /// [onConfirmed] nhận thành phần đã xác nhận; màn mở nó quyết định lưu hay đi tiếp.
 class ConfirmIngredientsScreen extends StatefulWidget {
@@ -50,25 +51,20 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
 
   Future<void> _editOrAddLine([int? index]) async {
     final initial = index == null ? EditableIngredient() : _vm.lines[index];
-    final edited = await Navigator.of(context).push<EditableIngredient>(
-      MaterialPageRoute<EditableIngredient>(
-        builder: (_) =>
-            EditIngredientScreen(viewModel: _vm, initial: initial, isNew: index == null, labelImages: _images),
-      ),
+    final edited = await context.pushScreenOnce<EditableIngredient>(
+      (_) => EditIngredientScreen(viewModel: _vm, initial: initial, isNew: index == null, labelImages: _images),
     );
     if (edited != null) _vm.saveLine(index, edited);
   }
 
   /// "Thêm" ở mục "Chưa nhận ra": bảng Thêm dòng điền sẵn từ hàng; xác nhận thì dòng vào danh sách, hủy thì hàng giữ.
   Future<void> _addUnrecognized(UnrecognizedRow row) async {
-    final edited = await Navigator.of(context).push<EditableIngredient>(
-      MaterialPageRoute<EditableIngredient>(
-        builder: (_) => EditIngredientScreen(
-          viewModel: _vm,
-          initial: _vm.lineFromUnrecognized(row),
-          isNew: true,
-          labelImages: _images,
-        ),
+    final edited = await context.pushScreenOnce<EditableIngredient>(
+      (_) => EditIngredientScreen(
+        viewModel: _vm,
+        initial: _vm.lineFromUnrecognized(row),
+        isNew: true,
+        labelImages: _images,
       ),
     );
     if (edited != null) _vm.addFromUnrecognized(row, edited);
@@ -316,7 +312,7 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
 
     final checkbox = Checkbox(
       value: reason == null && l.confirmed,
-      onChanged: reason == null ? (v) => _vm.setConfirmed(index, v ?? false) : null,
+      onChanged: reason == null && !_saving ? (v) => _vm.setConfirmed(index, v ?? false) : null,
     );
     final heading = Padding(
       padding: const EdgeInsets.only(top: AppSpacing.sm),
@@ -330,11 +326,15 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
       ),
     );
     final actions = [
-      IconButton(tooltip: l10n.editAction, icon: const Icon(AppIcons.edit), onPressed: () => _editOrAddLine(index)),
+      IconButton(
+        tooltip: l10n.editAction,
+        icon: const Icon(AppIcons.edit),
+        onPressed: _saving ? null : () => _editOrAddLine(index),
+      ),
       IconButton(
         tooltip: l10n.removeLineTooltip,
         icon: const Icon(AppIcons.delete),
-        onPressed: () => _vm.removeLine(index),
+        onPressed: _saving ? null : () => _vm.removeLine(index),
       ),
     ];
     final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
@@ -362,7 +362,15 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
                         ),
                       ),
                       const SizedBox(width: AppSize.rowGap),
-                      Expanded(child: heading),
+                      // Chạm tên cũng tích, không phải nhắm vào ô nhỏ.
+                      Expanded(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          excludeFromSemantics: true,
+                          onTap: reason == null && !_saving ? () => _vm.setConfirmed(index, !l.confirmed) : null,
+                          child: heading,
+                        ),
+                      ),
                     ],
                   ),
                 ),

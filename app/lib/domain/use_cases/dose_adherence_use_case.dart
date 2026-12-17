@@ -164,7 +164,7 @@ class DoseAdherenceUseCase {
 
   /// Lịch của nhóm chạy lại sau hôm nay (đang tạm dừng): có lịch bắt đầu sau hôm nay và hôm nay không có lịch chạy.
   static bool _pausedNow(List<Schedule> schedules, String today) =>
-      schedules.any((s) => s.validFrom.compareTo(today) > 0) &&
+      schedules.any((s) => s.validFrom.compareTo(today) > 0 && scheduleNotEnded(s, today)) &&
       !schedules.any((s) => s.validFrom.compareTo(today) <= 0 && scheduleNotEnded(s, today));
 
   /// Khoảng trống giữa hai lịch liên tiếp của nhóm (lịch cũ kết thúc, lịch mới bắt đầu sau đó) giao với [window]:

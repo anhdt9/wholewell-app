@@ -1,6 +1,7 @@
 /// Bảng đáy Đến giờ uống khi chạm nút "Đã uống" trên thông báo nhắc giờ (một hoặc nhiều sản phẩm cùng giờ).
 library;
 
+import 'package:journal_db/models.dart' show doseUnits;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -39,7 +40,7 @@ Future<void> showReminderConfirmSheet(BuildContext context, ReminderConfirmViewM
               onChanged: (v) => vm.setSelected(it.schedule, v),
               title: it.product?.name ?? l10n.doseProductFallback('${it.schedule.productId}'),
               subtitle:
-                  '${fmt(it.schedule.servings * (it.product?.unitsPerServing ?? 1))} '
+                  '${fmt(doseUnits(it.schedule.servings, it.product?.unitsPerServing ?? 1))} '
                   '${it.product == null ? l10n.reminderUnitFallback : l10n.countUnit(it.product!.countUnit)}',
             ),
           ValueTile(
@@ -47,6 +48,7 @@ Future<void> showReminderConfirmSheet(BuildContext context, ReminderConfirmViewM
             tone: context.dsColors.series2,
             label: l10n.reminderTimeLabel,
             value: formatMinutesHhMm(vm.pickedMinutes),
+            errorText: vm.timeNotYet ? l10n.entryTimeNotYet : null,
             onTap: () async {
               final m = vm.pickedMinutes;
               final t = await showTimePicker(
@@ -64,7 +66,7 @@ Future<void> showReminderConfirmSheet(BuildContext context, ReminderConfirmViewM
       final count = vm.selectedCount;
       return SheetActions(
         primary: FilledButton(
-          onPressed: count > 0 ? () => Navigator.pop(context, true) : null,
+          onPressed: count > 0 && !vm.timeNotYet ? () => Navigator.pop(context, true) : null,
           child: Text(l10n.reminderLogSelected(count)),
         ),
         secondary: TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.reminderLater)),
@@ -72,14 +74,14 @@ Future<void> showReminderConfirmSheet(BuildContext context, ReminderConfirmViewM
     }),
   );
 
-  if (confirmed != true || !context.mounted) return;
+  final at = vm.logAt;
+  if (confirmed != true || at == null || !context.mounted) return;
   // Các lần đã chọn ghi trong một giao dịch, một phản hồi chung (đặc tả audit-ux-2026-12, mục A).
   await logScheduledDoses(
     context,
     actions: vm.actions,
     pack: vm.pack,
     items: [for (final it in vm.selectedItems) (schedule: it.schedule, day: it.day, product: it.product)],
-    at: vm.logAt,
-    onNewUlFlags: vm.showUlAlertNotice,
+    at: at,
   );
 }

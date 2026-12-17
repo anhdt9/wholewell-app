@@ -65,7 +65,7 @@ void main() {
       expect(find.bySemanticsLabel('Thêm Coenzyme Q10 100 mg'), findsOneWidget);
     });
 
-    testWidgets('Thêm: bảng Thêm dòng điền sẵn tên, lượng, đơn vị; xác nhận thì dòng vào danh sách chưa đánh dấu', (
+    testWidgets('Thêm: bảng Thêm dòng điền sẵn tên, lượng, đơn vị; xác nhận thì dòng vào danh sách, đã đánh dấu', (
       tester,
     ) async {
       final vm = await open(tester, const [named, bare]);
@@ -81,7 +81,7 @@ void main() {
       final added = vm.lines.last;
       expect(
         (added.freeName, added.labelAmount, added.labelUnit, added.confirmed),
-        ('Coenzyme Q10', 100.0, LabelUnit.mg, false),
+        ('Coenzyme Q10', 100.0, LabelUnit.mg, true),
       );
       expect(vm.unrecognized, [bare]);
     });

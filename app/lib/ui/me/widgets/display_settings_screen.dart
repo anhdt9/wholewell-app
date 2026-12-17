@@ -27,6 +27,7 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
     widget.viewModel.setShowWaterCard.addListener(_onWaterCardResult);
     widget.viewModel.setShowEnergyCard.addListener(_onEnergyCardResult);
     widget.viewModel.setShowActivityCard.addListener(_onActivityCardResult);
+    widget.viewModel.setShowPlanCard.addListener(_onPlanCardResult);
     widget.viewModel.setVitaminDIu.addListener(_onVitaminDResult);
     widget.viewModel.setFabLeft.addListener(_onFabLeftResult);
   }
@@ -37,6 +38,7 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
   void _onWaterCardResult() => _showErrorOnce(widget.viewModel.setShowWaterCard);
   void _onEnergyCardResult() => _showErrorOnce(widget.viewModel.setShowEnergyCard);
   void _onActivityCardResult() => _showErrorOnce(widget.viewModel.setShowActivityCard);
+  void _onPlanCardResult() => _showErrorOnce(widget.viewModel.setShowPlanCard);
   void _onVitaminDResult() => _showErrorOnce(widget.viewModel.setVitaminDIu);
   void _onFabLeftResult() => _showErrorOnce(widget.viewModel.setFabLeft);
 
@@ -55,6 +57,7 @@ class _DisplaySettingsScreenState extends State<DisplaySettingsScreen> {
     widget.viewModel.setShowWaterCard.removeListener(_onWaterCardResult);
     widget.viewModel.setShowEnergyCard.removeListener(_onEnergyCardResult);
     widget.viewModel.setShowActivityCard.removeListener(_onActivityCardResult);
+    widget.viewModel.setShowPlanCard.removeListener(_onPlanCardResult);
     widget.viewModel.setVitaminDIu.removeListener(_onVitaminDResult);
     widget.viewModel.setFabLeft.removeListener(_onFabLeftResult);
     super.dispose();

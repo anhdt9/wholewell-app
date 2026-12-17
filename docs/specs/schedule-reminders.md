@@ -72,7 +72,7 @@ Tất cả 5 quy tắc lịch lấy từ fact sheet Health Professional của **
   - `Future<bool> requestPermission()` (kiểm/xin `POST_NOTIFICATIONS` trên Android 13+).
   - `Future<void> syncSchedules(List<ScheduledReminderSlot> slots)` (nhóm theo `timeOfDay`, chỉ truyền `timeOfDay`, `itemCount`, danh sách `scheduleIds`).
   - `Future<void> cancelWindow(int timeOfDayMinutes)` (hủy thông báo đang hiện khi đã ghi/bỏ qua hết khung đó).
-  - `Future<void> showUlAlertNotice()` (thông báo chung `"Có thông tin mới cần xem trong WholeWell"` khi lần ghi từ nhắc giờ vượt giới hạn).
+  - `Future<void> showUlAlertNotice()` (thông báo chung `"Có thông tin mới cần xem trong WholeWell"` khi lần ghi từ nhắc giờ vượt giới hạn; từ 17/12/2026 chỉ khi ghi lúc app đóng, ghi trong app thì chỉ có bảng cảnh báo).
   - `Stream<NotificationAction> get onNotificationAction` **và** `Future<NotificationAction?> takePendingNotificationAction()` để xử lý **cold start** (app đang tắt hẳn được mở từ nút `"Đã uống"` trên thông báo: giữ payload chờ đến khi CSDL mở khóa xong).
 - **Xử lý Android cụ thể:**
   - Dùng `NotificationCompat.Builder.setTimeoutAfter(120 * 60 * 1000L)` (tương thích `minSdk = 28`) để tự gỡ thông báo đúng sau 2 giờ mà không cần alarm hủy riêng.

@@ -252,7 +252,7 @@ class AppCoordinator {
             await presentReminderConfirm(_router, timeOfDay: tod, scheduleIds: action.scheduleIds, day: action.day);
         if (!shown) unawaited(_router.push<void>(_todayDosesAt(tod)));
       case NotificationActionKind.openTodayDoses:
-        unawaited(_router.push<void>(_todayDosesAt(action.timeOfDayMinutes)));
+        await _openFromNotification(AppRoutes.todayDoses, _todayDosesAt(action.timeOfDayMinutes));
       case NotificationActionKind.openUlAlerts:
         // Đặc tả schedule-reminders: chạm thì mở Chi tiết cảnh báo (rà soát UX 04/12/2026, mục 9).
         if (await _popToRoot() && !_disposed) _ulAlerts.value++;
@@ -266,15 +266,21 @@ class AppCoordinator {
           unawaited(_router.push<void>(AppRoutes.stock));
         }
       case NotificationActionKind.openWorkoutPlans:
-        // Thiết kế planner, đợt 4: chạm thông báo "Đến giờ tập" mở Lịch tập; đang ở màn đó rồi thì không mở thêm.
-        final top = _router.routerDelegate.currentConfiguration.lastOrNull?.matchedLocation;
-        if (top != AppRoutes.workoutPlans) unawaited(_router.push<void>(AppRoutes.workoutPlans));
+        // Thiết kế planner, đợt 4: chạm thông báo "Đến giờ tập" mở Lịch tập.
+        await _openFromNotification(AppRoutes.workoutPlans, AppRoutes.workoutPlans);
       case NotificationActionKind.openWaterSchedule:
-        // Đặc tả water-schedule: chạm thông báo "Đến giờ uống nước" mở thời gian biểu, mục Hôm nay. Đang ở màn đó rồi thì
-        // không mở thêm màn trùng.
-        final top = _router.routerDelegate.currentConfiguration.lastOrNull?.matchedLocation;
-        if (top != AppRoutes.waterSchedule) unawaited(_router.push<void>(AppRoutes.waterSchedule));
+        // Đặc tả water-schedule: chạm thông báo "Đến giờ uống nước" mở thời gian biểu, mục Hôm nay.
+        await _openFromNotification(AppRoutes.waterSchedule, AppRoutes.waterSchedule);
     }
+  }
+
+  /// Mở màn [location] từ thông báo trên màn gốc: đang ở đúng màn đó ([path]) thì thôi; còn màn khác thì đóng trước, biểu
+  /// mẫu đang nhập dở hỏi "Bỏ thay đổi?" và người dùng ở lại thì không mở (như thông báo cảnh báo; rà soát luồng màn hình
+  /// 17/12/2026, mục 2.7). Riêng bảng "Đến giờ uống" (markTaken) là bảng ghi nhanh nên vẫn hiện trên màn đang mở.
+  Future<void> _openFromNotification(String path, String location) async {
+    final top = _router.routerDelegate.currentConfiguration.lastOrNull?.matchedLocation;
+    if (top == path) return;
+    if (await _popToRoot() && !_disposed) unawaited(_router.push<void>(location));
   }
 
   /// Đóng các màn, bảng, hộp thoại đang mở để về màn gốc. Màn chặn đóng (biểu mẫu đã sửa hỏi "Bỏ thay đổi?") thì dừng

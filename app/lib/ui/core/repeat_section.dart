@@ -32,7 +32,6 @@ class RepeatSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -67,10 +66,7 @@ class RepeatSection extends StatelessWidget {
                 if (weekdaysMissing)
                   Padding(
                     padding: const EdgeInsets.only(top: AppSpacing.xs),
-                    child: Text(
-                      l10n.scheduleWeekdaysNone,
-                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
-                    ),
+                    child: FieldErrorText(l10n.scheduleWeekdaysNone),
                   ),
               ],
             ),
@@ -78,4 +74,21 @@ class RepeatSection extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Dòng "Bỏ ngày kết thúc" dưới dòng Kết thúc khi đã chọn ngày: lịch trở lại không có ngày kết thúc (đặt lịch uống, lịch
+/// tập).
+class ClearEndDateRow extends StatelessWidget {
+  const ClearEndDateRow({super.key, required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsetsDirectional.only(start: GroupCard.iconRowTextInset - AppSpacing.md),
+    child: Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton(onPressed: onPressed, child: Text(AppLocalizations.of(context).endDateClear)),
+    ),
+  );
 }

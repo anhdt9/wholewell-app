@@ -96,11 +96,12 @@ class _WaterCreateScreenState extends State<WaterCreateScreen> {
       _customFilled = true;
       if (vm.customMl case final ml?) _customCtl.text = _plainNumber(ml);
     }
-    return FullScreenDialogScaffold(
+    return FormDialog(
       title: vm.replace ? l10n.waterRecreateTitle : l10n.waterCreateTitle,
       confirmLabel: vm.replace ? l10n.waterRecreateAction : l10n.waterCreateAction,
       confirmEnabled: vm.canSave,
       busy: vm.save.running,
+      hasChanges: () => vm.touched,
       onConfirm: () => unawaited(_save()),
       body: !vm.loaded ? const DelayedProgress() : _form(context, l10n),
     );
@@ -136,11 +137,7 @@ class _WaterCreateScreenState extends State<WaterCreateScreen> {
             ],
           ),
         ),
-        if (vm.toBeforeFrom)
-          Gutter(
-            top: AppSpacing.xs,
-            child: Text(l10n.waterCreateToBeforeFrom, style: t.bodySmall?.copyWith(color: ds.danger.text)),
-          ),
+        if (vm.toBeforeFrom) Gutter(top: AppSpacing.xs, child: FieldErrorText(l10n.waterCreateToBeforeFrom)),
         SectionHeader(l10n.waterCreateInterval),
         Gutter(
           child: Wrap(

@@ -19,6 +19,7 @@ import '../../../data/repositories/supplement_dose_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import 'scheduled_dose_actions.dart';
+import '../../core/midnight_timer.dart';
 
 export '../../../data/repositories/supplement_dose_repository.dart' show DosePrefill;
 export 'scheduled_dose_actions.dart';
@@ -37,10 +38,12 @@ class UnmarkedDosesViewModel extends ChangeNotifier {
     required SupplementDoseRepository doses,
     required this.pack,
     this.productId,
+    this.day,
   }) : _schedules = schedules,
        actions = ScheduledDoseActions(doses: doses, journalDay: journalDay),
        skip = Command1(schedules.skipOccurrence) {
     _unmarked = schedules.watchUnmarked(dayKey(clock.now()), notifyListeners);
+    _midnight = MidnightTimer(_rollDay);
     _catalog = supplements.watchCatalog(notifyListeners);
     actions.take.addListener(notifyListeners);
     skip.addListener(notifyListeners);
@@ -52,12 +55,25 @@ class UnmarkedDosesViewModel extends ChangeNotifier {
   /// Chỉ các lần của sản phẩm này; null là mọi sản phẩm.
   final int? productId;
 
+  /// Chỉ các lần của ngày này (`YYYY-MM-DD`); null là cả 7 ngày.
+  final String? day;
+
   final ScheduledDoseActions actions;
 
   /// Bỏ qua một lần (không trừ kho).
   final Command1<void, OccurrenceRef> skip;
 
-  late final CacheHandle<List<UnmarkedDose>> _unmarked;
+  late CacheHandle<List<UnmarkedDose>> _unmarked;
+  late final MidnightTimer _midnight;
+
+  /// Qua 0 giờ: 7 ngày trước hôm nay mới.
+  void _rollDay() {
+    final old = _unmarked;
+    _unmarked = _schedules.watchUnmarked(dayKey(clock.now()), notifyListeners);
+    old.cancel();
+    notifyListeners();
+  }
+
   late final CacheHandle<SupplementCatalog> _catalog;
   UnmarkedDose? _writing;
 
@@ -83,6 +99,7 @@ class UnmarkedDosesViewModel extends ChangeNotifier {
     for (final d in _unmarked.value) {
       final product = products[d.schedule.productId];
       if (product == null || (productId != null && product.id != productId)) continue;
+      if (day != null && d.day != day) continue;
       if (out.isEmpty || out.last.day != d.day) out.add((day: d.day, rows: []));
       out.last.rows.add((dose: d, product: product));
     }
@@ -92,7 +109,15 @@ class UnmarkedDosesViewModel extends ChangeNotifier {
   /// Dòng đang ghi hoặc bỏ qua (vòng quay, nút của dòng tắt); null khi không.
   UnmarkedDose? get writing => actions.take.running || skip.running ? _writing : null;
 
-  void startWriting(UnmarkedDose dose) => _writing = dose;
+  /// Đang bỏ qua (vòng quay nằm ở nút Bỏ qua, không phải "Đã uống").
+  bool get skipping => skip.running;
+
+  /// Bắt đầu ghi [dose]; false khi một dòng khác đang ghi (bỏ qua lần chạm).
+  bool startWriting(UnmarkedDose dose) {
+    if (writing != null) return false;
+    _writing = dose;
+    return true;
+  }
 
   /// Đúng ngày và giờ của lần theo lịch.
   static DateTime atOf(UnmarkedDose d) {
@@ -112,6 +137,7 @@ class UnmarkedDosesViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _midnight.cancel();
     _unmarked.cancel();
     _catalog.cancel();
     actions.take.removeListener(notifyListeners);

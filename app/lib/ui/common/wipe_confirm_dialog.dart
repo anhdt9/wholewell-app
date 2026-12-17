@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../domain/fold_text.dart';
 import '../../l10n/app_localizations.dart';
 import '../design_system/tokens.dart';
 
@@ -92,7 +93,9 @@ class _WipeConfirmDialogState extends State<_WipeConfirmDialog> {
         DsDialogAction(
           widget.confirmLabel ?? l10n.wipeConfirmAction,
           destructive: true,
-          onPressed: _text.text.trim() == l10n.wipeConfirmWord ? () => Navigator.of(context).pop(true) : null,
+          onPressed: foldVietnamese(_text.text.trim()) == foldVietnamese(l10n.wipeConfirmWord)
+              ? () => Navigator.of(context).pop(true)
+              : null,
         ),
       ],
     );

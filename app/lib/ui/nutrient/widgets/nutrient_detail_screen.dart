@@ -552,6 +552,10 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                 totalChart,
                 const SizedBox(height: AppSpacing.md),
                 legend,
+                if (selected == null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(l10n.nutrientHistoryTapHint, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                ],
                 if (ulChart != null && ul != null) ...[
                   const CardDivider(),
                   Text(l10n.nutrientHistoryUlTitle, style: t.titleSmall),
@@ -599,7 +603,25 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
       if (selectedDay != null) ...[
         KeyedSubtree(
           key: _selectedDayKey,
-          child: SectionHeader.aboveCard(l10n.nutrientContribHeaderDay(dm(selectedDay.day))),
+          // Cột của 30 ngày hẹp hơn đầu ngón tay: bước từng ngày bằng hai nút.
+          child: SectionHeader.aboveCard(
+            l10n.nutrientContribHeaderDay(dm(selectedDay.day)),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: l10n.nutrientPreviousDay,
+                  icon: const Icon(AppIcons.chevronLeft),
+                  onPressed: selected! > 0 ? () => vm.selectHistoryDay(selected - 1) : null,
+                ),
+                IconButton(
+                  tooltip: l10n.nutrientNextDay,
+                  icon: const Icon(AppIcons.chevronRight),
+                  onPressed: selected < h.days.length - 1 ? () => vm.selectHistoryDay(selected + 1) : null,
+                ),
+              ],
+            ),
+          ),
         ),
         if (groups.isEmpty)
           SectionNote(l10n.nutrientContribEmpty(def.nameVi))
@@ -649,12 +671,19 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
         c.fortified ? l10n.nutrientSourceFortified : l10n.nutrientSourceFood,
       ),
     };
+    // Chữ từ 130%: lượng xuống dòng phụ để tên không bị ép.
+    final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
+    final amount = '${_amt(c.amount)} $u';
     return ListRow(
       title: title,
       tags: [if (c is FoodContribution && c.estimate) const EstimateChip()],
-      subtitle: [detail, if (scopedUl) c.countsTowardUl ? l10n.nutrientCountsUl : l10n.nutrientNotCountsUl].join(' · '),
+      subtitle: [
+        if (large) amount,
+        detail,
+        if (scopedUl) c.countsTowardUl ? l10n.nutrientCountsUl : l10n.nutrientNotCountsUl,
+      ].join(' · '),
       subtitleMaxLines: null,
-      trailing: Text('${_amt(c.amount)} $u', style: tabularNumberStyle(t.titleSmall)),
+      trailing: large ? null : Text(amount, style: tabularNumberStyle(t.titleSmall)),
     );
   }
 
@@ -695,14 +724,20 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
     }
     final expandable = g.count > 1;
     final expanded = expandable && _expanded.contains(g.key);
+    final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
+    final amount = '${_amt(g.amount)} $u';
     final header = ListRow(
       title: g.name ?? l10n.nutrientDoseDefaultName,
-      subtitle: [detail, if (scopedUl) g.countsTowardUl ? l10n.nutrientCountsUl : l10n.nutrientNotCountsUl].join(' · '),
+      subtitle: [
+        if (large) amount,
+        detail,
+        if (scopedUl) g.countsTowardUl ? l10n.nutrientCountsUl : l10n.nutrientNotCountsUl,
+      ].join(' · '),
       subtitleMaxLines: null,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('${_amt(g.amount)} $u', style: tabularNumberStyle(t.titleSmall)),
+          if (!large) Text(amount, style: tabularNumberStyle(t.titleSmall)),
           if (expandable) ...[const SizedBox(width: AppSpacing.xs), Chevron.expand(expanded: expanded)],
         ],
       ),

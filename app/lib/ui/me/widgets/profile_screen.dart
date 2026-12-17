@@ -37,10 +37,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   /// Giá trị sau khi điền sẵn, để hỏi "Bỏ thay đổi?" khi đã sửa.
   String _initial = '';
 
-  /// Ô của từng lỗi, để cuộn tới ô lỗi khi bấm Lưu.
-  final _ageKey = GlobalKey();
-  final _bodyKey = GlobalKey();
-
   ProfileViewModel get _vm => widget.viewModel;
 
   /// Gộp theo nguồn: không tạo lại mỗi lần dựng, đổi ViewModel thì gộp lại (rà soát 09/12/2026, mục 9.1).
@@ -101,7 +97,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _weightCheck = wc;
     });
     if (ageIssue != null || !hc.isValid || !wc.isValid) {
-      _reveal(ageIssue != null ? _ageKey : _bodyKey);
+      revealFirstError(context);
       return;
     }
 
@@ -124,11 +120,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     AppFeedback.showSnack(context, saved);
     Navigator.of(context).pop();
   }
-
-  void _reveal(GlobalKey key) => WidgetsBinding.instance.addPostFrameCallback((_) {
-    final field = key.currentContext;
-    if (field != null) Scrollable.ensureVisible(field, alignment: 0.1, duration: Durations.medium2);
-  });
 
   String? _ageText(AppLocalizations l10n) => switch (_ageIssue) {
     null => null,
@@ -157,7 +148,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Gutter(
-                    key: _ageKey,
                     child: TextField(
                       controller: _ageCtl,
                       keyboardType: TextInputType.number,
@@ -166,7 +156,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
                   Padding(
-                    key: _bodyKey,
                     padding: const EdgeInsets.only(top: AppSpacing.md),
                     child: BodyMetricsFields(
                       sex: _sex,
@@ -190,6 +179,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       onChanged: (v) => setState(() => _caution = v),
                     ),
                   ),
+                  // Chọn Có thì nói rõ app vẫn dùng được, như bước Điều kiện khi mở app lần đầu.
+                  if (_caution) Gutter(top: AppSpacing.sm, child: Text(l10n.onbCautionYesNote)),
                   // Chỉ khi giới tính đang chọn là nữ: với nam, dòng này vô nghĩa.
                   if (_sex == Sex.female)
                     Gutter(

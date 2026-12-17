@@ -181,9 +181,20 @@ class ProductDetailViewModel extends ChangeNotifier {
   /// Lần đọc đầu lỗi: màn hiện lỗi kèm "Thử lại" thay vì vòng tải mãi (rà soát sâu 09/12/2026, P1-1).
   bool get loadFailed => _frozen == null && anyFirstLoadFailed(_loadHandles);
 
+  /// Đọc xong mà không còn sản phẩm: màn báo lỗi thay vì vòng tải mãi.
+  bool get missing => _frozen == null && _detail.loaded && _detail.value == null;
+
   /// Đọc lại sau khi lỗi.
   Future<void> retryLoad() async {
-    await retryFailedLoads(_loadHandles);
+    if (missing) {
+      try {
+        await _detail.refresh();
+      } on Exception {
+        // Giữ lỗi trong handle.
+      }
+    } else {
+      await retryFailedLoads(_loadHandles);
+    }
     if (_disposed) return;
     notifyListeners();
   }

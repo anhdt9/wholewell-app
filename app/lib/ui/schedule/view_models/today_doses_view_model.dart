@@ -117,9 +117,9 @@ class TodayDosesViewModel extends ChangeNotifier {
   late CacheHandle<DayJournalData> _journal;
 
   DateTime get now => _now();
-  bool get loaded => _schedules.loaded;
+  bool get loaded => _schedules.loaded && _catalog.loaded && _settings.loaded;
 
-  List<CacheHandle<Object?>?> get _loadHandles => [_schedules];
+  List<CacheHandle<Object?>?> get _loadHandles => [_schedules, _catalog, _settings];
 
   /// Lần đọc đầu lỗi: màn hiện lỗi kèm "Thử lại" thay vì vòng tải mãi (rà soát sâu 09/12/2026, P1-1).
   bool get loadFailed => anyFirstLoadFailed(_loadHandles);

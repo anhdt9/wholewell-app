@@ -242,6 +242,7 @@ class _ConsentFlowState extends State<_ConsentFlow> {
           errorText: _submitFailed ? l10n.saveFailedSnack : null,
           onAccept: _agreed ? _confirm : null,
           onDecline: _decline,
+          privacyPolicyRoute: upgrade ? AppRoutes.upgradePrivacyPolicy : AppRoutes.welcomePrivacyPolicy,
         );
     }
   }

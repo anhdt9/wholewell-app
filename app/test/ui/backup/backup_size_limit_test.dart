@@ -80,6 +80,15 @@ void main() {
       );
       expect(await ok.createFileBackup('secret-1234'), isA<Ok<String?>>());
       expect(files.savedFiles, hasLength(1));
+
+      // Mật khẩu đặt có khoảng trắng cuối: khôi phục được khi gõ đúng như vậy, và gõ thừa khoảng trắng vẫn mở được bản
+      // có mật khẩu không khoảng trắng (rà soát luồng màn hình 17/12/2026, mục 2.1).
+      await ok.createFileBackup('mat khau ');
+      Future<RestoreResult> restore(int i, String secret) async =>
+          (await ok.restoreFromFile(files.savedFiles[i].bytes, secret) as Ok<RestoreResult>).value;
+      expect(await restore(1, 'mat khau'), RestoreResult.wrongSecretOrCorrupted);
+      expect(await restore(1, 'mat khau '), RestoreResult.succeeded);
+      expect(await restore(0, ' secret-1234 '), RestoreResult.succeeded);
     });
 
     testWidgets('màn Tạo tệp sao lưu: quá lớn thì hiện hộp thoại "Chưa lưu được" có nút Đóng', (tester) async {

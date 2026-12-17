@@ -334,7 +334,7 @@ void main() {
   });
 
   testWidgets(
-    'màn Nhắc giờ: chưa bật giữ lời giới thiệu và lưu ý; đã bật chia hai nhóm, cảnh báo nằm trong nhóm Nhắc uống',
+    'màn Nhắc giờ: chưa bật giữ lời giới thiệu và lưu ý; đã bật chia hai nhóm, cảnh báo nằm trong nhóm Nhắc giờ',
     (tester) async {
       // Chưa bật: lời người dùng đọc trước khi đồng ý.
       final off = NotificationSettingsViewModel(
@@ -350,7 +350,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('Thông báo sắp hết hiện tên sản phẩm và số còn lại'), findsOneWidget);
-      expect(find.text('Nhắc uống'), findsNothing);
+      expect(find.text('Khác'), findsNothing);
 
       // Đã bật: không còn đoạn giới thiệu và gạch đầu dòng ở đầu màn; ý của chúng nằm ở dòng phụ từng công tắc.
       final on = NotificationSettingsViewModel(
@@ -368,7 +368,12 @@ void main() {
       expect(find.text('Hiện tên sản phẩm trên thông báo'), findsNothing, reason: 'chủ dự án bỏ công tắc 11/12/2026');
 
       double top(String text) => tester.getTopLeft(find.textContaining(text)).dy;
-      final order = [top('Nhắc uống'), top('Thông báo nhắc giờ'), top('Khác'), top('Báo khi sản phẩm sắp hết')];
+      final order = [
+        tester.getTopLeft(find.text('Nhắc giờ').last).dy,
+        top('Thông báo nhắc giờ'),
+        top('Khác'),
+        top('Báo khi sản phẩm sắp hết'),
+      ];
       expect(order, [...order]..sort(), reason: 'thứ tự: nhóm, công tắc, nhóm Khác, sắp hết');
       expect(find.textContaining('Tên sản phẩm bổ sung sẽ hiển thị'), findsNothing, reason: 'không có thẻ cảnh báo');
     },
@@ -386,6 +391,23 @@ void main() {
     expect(find.byType(NotificationSettingsScreen), findsOneWidget, reason: 'quay lại mà chưa cấp');
 
     scheduler.exactAlarmsGranted = true;
+    await _leaveAndReturn(tester);
+    expect(find.byType(NotificationSettingsScreen), findsNothing);
+    expect(result(), isTrue);
+  });
+
+  testWidgets('bật nhắc giờ lần đầu mà từ chối quyền thông báo: vẫn có "Để sau" và "Mở cài đặt"; cấp xong thì đóng', (
+    tester,
+  ) async {
+    final scheduler = FakeNotificationService(granted: false);
+    final result = await _enableForFirstTime(tester, scheduler);
+    expect(find.widgetWithText(TextButton, 'Để sau'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Mở cài đặt'));
+    await tester.pumpAndSettle();
+    expect(scheduler.openedSettingsCount, 1);
+    await _leaveAndReturn(tester);
+    expect(find.byType(NotificationSettingsScreen), findsOneWidget, reason: 'quay lại mà chưa cấp');
+    scheduler.granted = true;
     await _leaveAndReturn(tester);
     expect(find.byType(NotificationSettingsScreen), findsNothing);
     expect(result(), isTrue);
@@ -576,7 +598,7 @@ void main() {
   testWidgets('màn Nguồn số liệu: phiên bản gói, quy tắc lịch, tô nổi quy tắc được chọn', (tester) async {
     final rule = testPack.scheduleRules.first;
     await pumpScreen(tester, SourcesScreen(pack: testPack, highlightRuleId: rule.id));
-    expect(find.text('Phiên bản gói dữ liệu: ${testPack.version}'), findsOneWidget);
+    // Cuộn sẵn tới quy tắc được tô nổi.
     expect(find.text(rule.messageVi), findsOneWidget);
     // Ngày tra ghi kiểu dd/MM/yyyy, không để nguyên "YYYY-MM-DD" của gói (thử trên máy 11/12/2026).
     final p = rule.accessedDate.split('-');

@@ -80,8 +80,8 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
     _countUnit,
   ];
 
-  /// Sản phẩm mới: đóng là bỏ cả thành phần vừa xác nhận, nên luôn hỏi (đặc tả ui-dong-bo).
-  bool get _hasUnsavedChanges => !_vm.isEdit || !listEquals(_formSnapshot(), _initialForm);
+  /// Đóng khi thêm mới thì về lại Xác nhận thành phần (thành phần còn nguyên), nên chỉ hỏi khi đã sửa ở màn này.
+  bool get _hasUnsavedChanges => !listEquals(_formSnapshot(), _initialForm);
 
   @override
   void dispose() {
@@ -154,6 +154,7 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
     final newId = result.value;
     final nav = Navigator.of(context);
     if (newId == null) {
+      AppFeedback.showSnack(context, AppLocalizations.of(context).changesSavedSnack);
       nav.pop(true);
       return;
     }

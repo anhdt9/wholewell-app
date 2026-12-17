@@ -128,12 +128,12 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
     labelRowText: row.text,
   );
 
-  /// Thêm dòng người dùng vừa xác nhận ở bảng Thêm dòng từ hàng [row]: dòng vào danh sách, chưa đánh dấu xác nhận
-  /// (thiết kế label-reading-accuracy); hàng rời mục "Chưa nhận ra".
+  /// Thêm dòng người dùng vừa bấm "Xác nhận" ở bảng Thêm dòng từ hàng [row]: dòng vào danh sách và đã đánh dấu (không
+  /// bắt tích lại; sửa 17/12/2026); hàng rời mục "Chưa nhận ra".
   void addFromUnrecognized(UnrecognizedRow row, EditableIngredient line) {
     if (!_unrecognized.remove(row)) return;
     _edited = true;
-    _lines.add(line..confirmed = false);
+    _lines.add(line);
     notifyListeners();
   }
 
@@ -186,11 +186,11 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
 
   /// Danh sách có dòng khác (không phải [l]) cùng chất và cùng dạng với [l]. Khác dạng (vd. vitamin A có sẵn và
   /// beta-caroten) là hai dòng hợp lệ, không tính.
-  bool hasDuplicate(EditableIngredient l) {
-    final id = l.nutrientId;
-    if (id == null) return false;
-    return _lines.any((o) => !identical(o, l) && o.nutrientId == id && o.form == l.form);
-  }
+  bool hasDuplicate(EditableIngredient l) => hasDuplicateOf(l.nutrientId, l.form, except: l);
+
+  /// Như [hasDuplicate] cho chất [nutrientId], dạng [form] đang chọn ở màn sửa, không tính dòng [except].
+  bool hasDuplicateOf(String? nutrientId, String form, {EditableIngredient? except}) =>
+      nutrientId != null && _lines.any((o) => !identical(o, except) && o.nutrientId == nutrientId && o.form == form);
 
   int get reviewCount => _lines.where((l) => reviewReason(l) != null).length;
   int get confirmedCount => _lines.where((l) => l.confirmed && reviewReason(l) == null).length;
@@ -252,7 +252,7 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
     };
   }
 
-  /// Chọn hoặc bỏ chọn mọi dòng; dòng còn cần kiểm thì không chọn được.
+  /// Chọn hoặc bỏ chọn mọi dòng; dòng còn cần kiểm hay có số khá lớn thì không chọn theo loạt.
   bool _edited = false;
 
   /// Người dùng đã sửa, thêm, xóa hay xác nhận dòng nào (hỏi "Bỏ thay đổi?" khi Quay lại, đặc tả audit-ux-2026-12,
@@ -264,7 +264,8 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
     for (final l in _lines) {
       if (!value) {
         l.confirmed = false;
-      } else if (reviewReason(l) == null) {
+      } else if (reviewReason(l) == null && (l.confirmed || !largeAmountWarning(l))) {
+        // Số khá lớn so với mức thường gặp: người dùng tự tích từng dòng, không duyệt theo loạt.
         l.confirmed = true;
       }
     }

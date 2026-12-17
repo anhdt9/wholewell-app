@@ -84,7 +84,6 @@ class _PendingDriveDeleteCardState extends State<PendingDriveDeleteCard> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final cs = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
     // Chưa bấm thử lần nào: dùng trạng thái của lần thử lại im lặng.
     final wrongAccount = _wrongAccount || (_error == null && widget.wrongAccount);
@@ -103,7 +102,7 @@ class _PendingDriveDeleteCardState extends State<PendingDriveDeleteCard> {
       ],
       children: [
         Text(l10n.pendingDeleteHint, style: t.bodySmall),
-        if (error != null) ...[const SizedBox(height: AppSpacing.xs), Text(error, style: TextStyle(color: cs.error))],
+        if (error != null) ...[const SizedBox(height: AppSpacing.xs), FieldErrorText(error)],
       ],
     );
   }

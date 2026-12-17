@@ -15,7 +15,6 @@ import '../../../data/repositories/journal_day_repository.dart';
 import '../../../data/repositories/schedule_repository.dart';
 import '../../../data/repositories/supplement_dose_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
-import '../../../data/services/notification_service.dart';
 import '../../../domain/use_cases/log_reminder_doses_use_case.dart';
 import 'scheduled_dose_actions.dart';
 
@@ -30,7 +29,6 @@ class ReminderConfirmViewModel extends ChangeNotifier {
     required SupplementRepository supplements,
     required JournalDayRepository journalDay,
     required SupplementDoseRepository doses,
-    required NotificationService notifications,
     required this.pack,
     required this.timeOfDay,
     this.scheduleIds = const [],
@@ -39,7 +37,6 @@ class ReminderConfirmViewModel extends ChangeNotifier {
   }) : _day = day,
        _schedules = schedules,
        _supplements = supplements,
-       _notifications = notifications,
        actions = ScheduledDoseActions(doses: doses, journalDay: journalDay) {
     _now = now ?? (() => clock.now());
     _openedAt = _now();
@@ -49,7 +46,6 @@ class ReminderConfirmViewModel extends ChangeNotifier {
 
   final ScheduleRepository _schedules;
   final SupplementRepository _supplements;
-  final NotificationService _notifications;
   final ReferencePack pack;
 
   /// Giờ của thông báo (phút từ 0 giờ).
@@ -70,6 +66,7 @@ class ReminderConfirmViewModel extends ChangeNotifier {
   late final DateTime Function() _now;
   late final DateTime _openedAt;
   late int _pickedMinutes;
+  bool _timePicked = false;
   List<ReminderItem> _items = const [];
   final _selected = <int>{};
 
@@ -82,14 +79,29 @@ class ReminderConfirmViewModel extends ChangeNotifier {
       if (_selected.contains(it.schedule.id)) it,
   ];
 
-  /// Giờ ghi: ngày mở sheet, giờ đang chọn. Giờ chọn nằm sau lúc hiện tại (vd. 00:30 xác nhận lần 23:00 của hôm qua)
-  /// thì lùi về ngày trước, không ghi vào giờ tương lai (rà soát 03/12, L6).
-  DateTime get logAt {
-    final at = DateTime(_openedAt.year, _openedAt.month, _openedAt.day, _pickedMinutes ~/ 60, _pickedMinutes % 60);
+  /// Giờ ghi. Chưa đổi giờ thì là lúc mở sheet. Đã chọn giờ thì lấy ngày của lần nhắc hoặc ngày sau đó, ngày nào làm giờ
+  /// chọn gần giờ lịch hơn mà chưa ở tương lai (00:30 xác nhận lần 23:00 hôm qua: chọn 23:00 là hôm qua, 00:20 là hôm
+  /// nay). Null khi giờ chọn chưa tới: không tự lùi sang hôm trước (rà soát 03/12, L6; 17/12/2026, mục 2.5).
+  DateTime? get logAt {
+    if (!_timePicked) {
+      return DateTime(_openedAt.year, _openedAt.month, _openedAt.day, _pickedMinutes ~/ 60, _pickedMinutes % 60);
+    }
     final now = _now();
-    final latest = DateTime(now.year, now.month, now.day, now.hour, now.minute);
-    return at.isAfter(latest) ? DateTime(at.year, at.month, at.day - 1, at.hour, at.minute) : at;
+    final day = DateTime.parse(_reminderDay);
+    final scheduled = DateTime(day.year, day.month, day.day, timeOfDay ~/ 60, timeOfDay % 60);
+    DateTime? best;
+    for (final offset in const [0, 1]) {
+      final at = DateTime(day.year, day.month, day.day + offset, _pickedMinutes ~/ 60, _pickedMinutes % 60);
+      if (at.isAfter(now)) continue;
+      if (best == null || at.difference(scheduled).abs() < best.difference(scheduled).abs()) best = at;
+    }
+    return best;
   }
+
+  /// Giờ đang chọn chưa tới: chưa ghi được.
+  bool get timeNotYet => logAt == null;
+
+  String get _reminderDay => _day ?? reminderDayFor(_openedAt, timeOfDay);
 
   void setSelected(Schedule s, bool selected) {
     selected ? _selected.add(s.id) : _selected.remove(s.id);
@@ -98,15 +110,13 @@ class ReminderConfirmViewModel extends ChangeNotifier {
 
   void setPickedMinutes(int minutes) {
     _pickedMinutes = minutes;
+    _timePicked = true;
     notifyListeners();
   }
 
-  /// Báo trên thông báo khi lần ghi từ thông báo làm vượt giới hạn an toàn.
-  Future<void> showUlAlertNotice() => _notifications.showUlAlertNotice();
-
   Future<Result<void>> _load() async {
     try {
-      final day = _day ?? reminderDayFor(_openedAt, timeOfDay);
+      final day = _reminderDay;
       final (data, catalog) = await (_schedules.readDay(day), _supplements.readCatalog()).wait;
       final products = {for (final p in catalog.products) p.product.id: p.product};
       _items = [

@@ -1333,3 +1333,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Kho:** chỉ đổi giờ, tên lần uống thì không tính lại kho (sửa đặc tả [label-scan-inventory](specs/label-scan-inventory.md)).
     - **Khác:** phần trăm omega-3 không cộng hai lần dòng tổng; mọi nút Hoàn tác báo khi lỗi; màn mở qua nửa đêm lưu theo ngày mới; engine và `reference_engine.py`: sắt và kẽm cùng một viên không nhắc, nêu đủ mọi cặp sản phẩm (3 ca mới).
     - **Máy ảo Android 11 (bản dev):** nhắc bù sau khi khởi động lại chỉ hiện giờ còn trong khung và chưa đánh dấu; hai thông báo nước và hết hạn cùng hiện, đóng một cái thì cái kia còn. Chưa thử trên S24.
+267. **Cải thiện luồng màn hình theo rà soát** ([audit-flow-ux-2026-12-17.md](audit-flow-ux-2026-12-17.md), chủ dự án yêu cầu làm các phần là cải thiện 17/12/2026; nhánh `fix/audit-flow-ux-1712`; [đặc tả](specs/flow-ux-2026-12-17.md), [thiết kế](design/flow-ux-2026-12-17.md) cùng PR, duyệt khi gộp). Bảng Kết quả của tài liệu ghi từng mục đã làm và không làm kèm lý do.
+    - **Mức cao:** mật khẩu sao lưu có khoảng trắng khôi phục được; đóng Thông tin sản phẩm không mất thành phần đã xác nhận; bộ chọn ngày kết thúc không lỗi; giờ chưa tới trên bảng nhắc không tự lùi ngày; màn đọc lỗi có "Thử lại".
+    - **Dùng chung mới:** `FormScrollBody`, `revealFirstError` (`form_dialog.dart`), `pushScreenOnce` (`push_once.dart`), `MidnightTimer`, `ClearEndDateRow`.
+    - **Máy ảo Android 11 (bản dev):** tạo lịch nước, nước ngoài lịch, đổi bữa khi ghi món, đặt lịch và bỏ ngày kết thúc chạy đúng. Chưa thử trên S24.

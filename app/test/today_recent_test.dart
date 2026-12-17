@@ -187,7 +187,7 @@ void main() {
     await tester.pumpAndSettle();
     final field = find.byType(TextField);
     await tester.enterText(field, MaterialLocalizations.of(tester.element(field)).formatCompactDate(yesterday));
-    await tester.tap(find.text('Lưu'));
+    await tester.tap(find.text('Chọn'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Về hôm nay'), findsNothing);
     expect(find.text('Nhật ký, hôm qua ${yesterday.day}/${yesterday.month}'), findsOneWidget);

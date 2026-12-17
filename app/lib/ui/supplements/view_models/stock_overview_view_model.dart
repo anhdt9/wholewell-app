@@ -8,13 +8,16 @@ import 'package:journal_db/models.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../domain/use_cases/stock_overview_use_case.dart';
+import '../../core/midnight_timer.dart';
 
 class StockOverviewViewModel extends ChangeNotifier {
   StockOverviewViewModel({required SupplementRepository supplements}) {
     _catalog = supplements.watchCatalog(_changed);
+    _midnight = MidnightTimer(_changed);
   }
 
   late final CacheHandle<SupplementCatalog> _catalog;
+  late final MidnightTimer _midnight;
   StockOverview? _overview;
   String? _overviewMonth;
 
@@ -51,6 +54,7 @@ class StockOverviewViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _midnight.cancel();
     _catalog.cancel();
     super.dispose();
   }

@@ -132,7 +132,8 @@ void main() {
     await tester.pump();
     await tester.tap(find.widgetWithText(TextButton, 'Khôi phục'));
     await tester.pumpAndSettle();
-    expect(backup.calls.last, 'restoreFromFile:4:sai');
+    // Gửi đúng chữ đã gõ; repository tự thử lại bản cắt khoảng trắng.
+    expect(backup.calls.last, 'restoreFromFile:4: sai ');
     expect(find.text('Mã khôi phục không đúng hoặc tệp đã bị hỏng.'), findsOneWidget);
 
     backup.pickResult = const Result.error(StorageException('không đọc được'));

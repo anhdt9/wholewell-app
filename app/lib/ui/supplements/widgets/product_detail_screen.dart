@@ -34,7 +34,7 @@ class ProductDetailScreen extends StatelessWidget {
   Future<void> _editInfo(BuildContext context) async {
     final vm = viewModel.createEditInfo();
     try {
-      await Navigator.of(context).push<bool>(MaterialPageRoute<bool>(builder: (_) => ProductInfoScreen(viewModel: vm)));
+      await context.pushScreenOnce<bool>((_) => ProductInfoScreen(viewModel: vm));
     } finally {
       vm.dispose();
     }
@@ -52,6 +52,7 @@ class ProductDetailScreen extends StatelessWidget {
     await viewModel.archive.execute();
     if (!context.mounted) return;
     if (viewModel.archive.completed) {
+      AppFeedback.showSnack(context, l10n.productArchivedSnack);
       Navigator.of(context).pop();
     } else {
       AppFeedback.showSnack(context, l10n.saveFailedSnack);
@@ -116,20 +117,18 @@ class ProductDetailScreen extends StatelessWidget {
     final failed = AppLocalizations.of(context).saveFailedSnack;
     final vm = viewModel.createEditIngredients();
     try {
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => ConfirmIngredientsScreen(
-            viewModel: vm,
-            onConfirmed: (ctx, drafts) async {
-              await viewModel.saveIngredients.execute(drafts);
-              if (!ctx.mounted) return;
-              if (viewModel.saveIngredients.completed) {
-                Navigator.pop(ctx);
-              } else {
-                AppFeedback.showSnack(ctx, failed);
-              }
-            },
-          ),
+      await context.pushScreenOnce<void>(
+        (_) => ConfirmIngredientsScreen(
+          viewModel: vm,
+          onConfirmed: (ctx, drafts) async {
+            await viewModel.saveIngredients.execute(drafts);
+            if (!ctx.mounted) return;
+            if (viewModel.saveIngredients.completed) {
+              Navigator.pop(ctx);
+            } else {
+              AppFeedback.showSnack(ctx, failed);
+            }
+          },
         ),
       );
     } finally {
@@ -139,7 +138,8 @@ class ProductDetailScreen extends StatelessWidget {
 
   Future<void> _openSchedule(BuildContext context, [Schedule? existing]) async {
     final nav = Navigator.of(context);
-    if (!viewModel.dayTimesConfirmed) {
+    // Sửa lịch đã có thì không cần xác nhận Giờ trong ngày (chỉ để điền giờ mặc định của lịch mới).
+    if (existing == null && !viewModel.dayTimesConfirmed) {
       final confirmed = await context.pushOnce<bool>(AppRoutes.dayTimesConfirm);
       if (confirmed != true || !context.mounted) return;
     }
@@ -334,14 +334,19 @@ class ProductDetailScreen extends StatelessWidget {
     if (!vm.loaded || detail == null || summary == null) {
       return Scaffold(
         appBar: DsAppBar(title: Text(l10n.productDetailTitle)),
-        body: vm.loadFailed
+        body: vm.loadFailed || vm.missing
             ? ErrorState(message: l10n.loadFailed, actionLabel: l10n.retryAction, onAction: vm.retryLoad)
             : const DelayedProgress(),
       );
     }
     final p = detail.product;
     final unit = l10n.countUnit(p.countUnit);
-    final stock = summary.validRemaining > 0 ? l10n.stockRemaining(fmt(summary.validRemaining), unit) : l10n.stockEmpty;
+    final noBoxes = detail.boxes.isEmpty;
+    final stock = summary.validRemaining > 0
+        ? l10n.stockRemaining(fmt(summary.validRemaining), unit)
+        : noBoxes
+        ? l10n.stockNoBoxes
+        : l10n.stockEmpty;
     final expiry = summary.nearestExpiryMonth;
     final label = vm.label;
     final schedules = vm.schedules;
@@ -352,7 +357,10 @@ class ProductDetailScreen extends StatelessWidget {
     const chevron = Chevron();
     final supplement = context.dsColors.series2;
     // Kho sắp hết hay đã hết: ô màu chú ý.
-    final stockTone = summary.isLowStock || summary.validRemaining <= 0 ? context.dsColors.warning : supplement;
+    // Chưa thêm hộp nào thì chưa phải là hết.
+    final stockTone = !noBoxes && (summary.isLowStock || summary.validRemaining <= 0)
+        ? context.dsColors.warning
+        : supplement;
 
     return Scaffold(
       appBar: DsAppBar(title: Text(l10n.productDetailTitle)),

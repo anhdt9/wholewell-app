@@ -40,6 +40,7 @@ import '../../../domain/water_quick_add.dart';
 import '../../../domain/water_schedule.dart';
 import '../../../domain/workout_plans.dart';
 import '../../schedule/view_models/scheduled_dose_actions.dart';
+import '../../core/midnight_timer.dart';
 
 export '../../../domain/activity_weeks.dart' show ActivityWeekView;
 export '../../../domain/schedule_phase.dart';
@@ -99,6 +100,12 @@ class TodayViewModel extends ChangeNotifier {
     _watchDay();
     _syncActivity();
     unawaited(_loadJournalDays());
+    // Qua 0 giờ: ngày đang xem giữ nguyên (chỉ quay lại app mới về hôm nay) nhưng nhãn ngày, các thẻ chỉ dành cho hôm
+    // nay và lịch tập theo ngày mới.
+    _midnight = MidnightTimer(() {
+      _watchPlans();
+      notifyListeners();
+    });
     resolvePendingDriveDelete = Command1(
       (interactive) => _backup.resolvePendingDriveDelete(interactiveSignIn: interactive),
     );
@@ -133,6 +140,7 @@ class TodayViewModel extends ChangeNotifier {
   /// Trả lời hộp xác nhận xóa bản trên Drive (sau `needsConfirm`).
   late final Command1<PendingDeleteOutcome, bool> confirmPendingDriveDelete;
 
+  late final MidnightTimer _midnight;
   late final CacheHandle<SettingsData> _settings;
   late final CacheHandle<SupplementCatalog> _catalog;
   late final CacheHandle<List<String>> _recentActivities;
@@ -410,6 +418,9 @@ class TodayViewModel extends ChangeNotifier {
   /// Lần đọc nhật ký, cài đặt hoặc lịch gần nhất lỗi (số cũ giữ nguyên trên màn).
   bool get readFailed =>
       _journal?.error != null || _water?.error != null || _settings.error != null || _schedules?.error != null;
+
+  /// Lần đọc đầu của thứ màn cần để dựng ([loaded]) lỗi: màn hiện lỗi kèm "Thử lại" thay vì để trống.
+  bool get loadFailed => anyFirstLoadFailed([_journal, _water, _settings]);
 
   /// Đọc lại nhật ký, cài đặt và lịch sau lỗi đọc ("Thử lại").
   Future<void> retryRead() async {
@@ -952,6 +963,7 @@ class TodayViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _midnight.cancel();
     _settings.cancel();
     _catalog.cancel();
     _recentActivities.cancel();

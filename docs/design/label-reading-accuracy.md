@@ -120,7 +120,7 @@ Số lần chạm của luồng chính không đổi. Dạng trên nhãn đượ
 - Chạm "Thêm": mở bảng Sửa dòng tiêu đề "Thêm dòng", điền sẵn:
   - chất: nếu chữ của hàng khớp một chất app theo dõi thì chọn sẵn chất đó, không thì chọn "Chất khác" với tên lấy từ chữ của hàng;
   - lượng, đơn vị, dạng trên nhãn: từ hàng.
-- Xác nhận bảng: dòng mới vào danh sách (chưa đánh dấu xác nhận), hàng biến khỏi mục "Chưa nhận ra". Hủy thì hàng giữ nguyên.
+- Xác nhận bảng: dòng mới vào danh sách và đã đánh dấu xác nhận (sửa 17/12/2026, [flow-ux](flow-ux-2026-12-17.md): vừa bấm "Xác nhận" thì không bắt tích lại), hàng biến khỏi mục "Chưa nhận ra". Hủy thì hàng giữ nguyên.
 - Không có nút "Bỏ qua" từng hàng: để nguyên tức là không thêm. Mục không tính vào số "Đã xác nhận", không chặn nút Lưu.
 
 ### Bảng Sửa dòng

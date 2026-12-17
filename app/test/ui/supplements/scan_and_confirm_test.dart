@@ -14,6 +14,7 @@ import 'package:wholewell/ui/supplements/view_models/scan_product_view_model.dar
 import 'package:wholewell/ui/supplements/widgets/confirm_ingredients_screen.dart';
 import 'package:wholewell/config/app_locale.dart';
 import 'package:wholewell/ui/design_system/tokens.dart' show AppCard, AppDuotone, AppIcons, buildWholeWellTheme;
+import 'package:wholewell/ui/supplements/widgets/product_info_screen.dart';
 import 'package:wholewell/ui/supplements/widgets/scan_product_screen.dart';
 
 import '../../../testing/fakes/fake_dsld_repository.dart';
@@ -421,6 +422,83 @@ void main() {
     expect(find.widgetWithText(OutlinedButton, 'Mở cài đặt'), findsOneWidget);
     expect(find.widgetWithText(OutlinedButton, 'Quét mã khác'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  test('Chọn tất cả không tự tích dòng có số khá lớn; người dùng tích riêng dòng đó (mục 3.3)', () {
+    final vm = _confirm([
+      EditableIngredient(nutrientId: 'zinc', labelAmount: 15, labelUnit: LabelUnit.mg),
+      EditableIngredient(
+        nutrientId: 'zinc',
+        labelAmount: 500,
+        labelUnit: LabelUnit.mg,
+        form: 'x',
+        duplicateReviewed: true,
+      ),
+    ]);
+    expect(vm.largeAmountWarning(vm.lines[1]), isTrue);
+    vm.setAllConfirmed(true);
+    expect([for (final l in vm.lines) l.confirmed], [true, false]);
+    vm.setConfirmed(1, true);
+    expect(vm.allConfirmed, isTrue);
+  });
+
+  // Rà soát luồng màn hình 17/12/2026, mục 2.2.
+  test('từ chối quyền xem ảnh: câu riêng, không tính là từ chối máy ảnh; quay lại từ cài đặt thì hết', () async {
+    final s = _scan();
+    s.ocr.nextGalleryResult = const OcrImagePickResult(permissionDenied: true);
+    await s.vm.addImage(fromCamera: false);
+    expect((s.vm.status, s.vm.cameraDenied, s.vm.permissionDenied), (ScanStatus.photosDenied, false, true));
+    s.vm.clearPermissionDenied();
+    expect((s.vm.status, s.vm.permissionDenied), (null, false));
+  });
+
+  testWidgets('bỏ hết ảnh thì hết câu "Đã thêm ảnh"; còn ảnh mà Quay lại thì hỏi trước', (tester) async {
+    final s = _scan();
+    await pumpScreen(tester, const Scaffold(body: Text('Màn trước')));
+    Navigator.of(tester.element(find.text('Màn trước')))
+        .push(MaterialPageRoute<void>(builder: (_) => ScanProductScreen(viewModel: s.vm)))
+        .ignore();
+    await tester.pumpAndSettle();
+    s.vm.addImage(fromCamera: true).ignore();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.textContaining('Đã thêm 1 ảnh'), findsOneWidget);
+    await pageBack(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Bỏ thay đổi?'), findsOneWidget);
+    await tester.tap(find.text('Ở lại'));
+    await tester.pumpAndSettle();
+
+    s.vm.removeImage(0);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Đã thêm'), findsNothing);
+    await pageBack(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Màn trước'), findsOneWidget);
+  });
+
+  testWidgets('Thông tin sản phẩm đóng thì về lại Xác nhận thành phần, các dòng đã xác nhận còn nguyên', (
+    tester,
+  ) async {
+    final s = _scan();
+    await pumpScreen(tester, ScanProductScreen(viewModel: s.vm));
+    final manual = find.text('Nhập tay từng dòng');
+    await tester.ensureVisible(manual);
+    await tester.tap(manual);
+    await tester.pumpAndSettle();
+    final confirm = tester.widget<ConfirmIngredientsScreen>(find.byType(ConfirmIngredientsScreen));
+    confirm.viewModel.saveLine(
+      null,
+      EditableIngredient(nutrientId: 'zinc', labelAmount: 15, labelUnit: LabelUnit.mg, confirmed: true),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Tiếp tục'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProductInfoScreen), findsOneWidget);
+    await tester.tap(find.byTooltip('Đóng'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ConfirmIngredientsScreen), findsOneWidget);
+    expect(find.textContaining('15 mg'), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Tiếp tục')).onPressed, isNotNull);
   });
 
   testWidgets('ô tìm thư viện nhãn: gõ, chọn sản phẩm thì mở Xác nhận thành phần', (tester) async {

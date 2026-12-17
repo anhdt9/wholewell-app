@@ -52,7 +52,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
       final l10n = AppLocalizations.of(context);
       return ErrorState(message: l10n.loadFailed, actionLabel: l10n.retryAction, onAction: _vm.retryLoad);
     }
-    if (!_vm.loaded) return _lastBody ?? const SizedBox.shrink();
+    if (!_vm.loaded) return _lastBody ?? const DelayedProgress();
     return _lastBody = _buildLoaded(context);
   }
 
@@ -150,7 +150,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
       final items = vm.timeline(food: showFood, supplement: showSupplement, water: showWater, workout: showWorkout);
       sections = [
         const SizedBox(height: AppSpacing.md),
-        if (items.isEmpty) SectionNote(l10n.diaryTimelineEmpty),
+        if (items.isEmpty) SectionNote(_filter == _DiaryFilter.all ? l10n.diaryTimelineEmpty : l10n.diaryFilterEmpty),
         ...GroupCardSlice.of([for (final it in items) tile(it)]),
       ];
     } else {

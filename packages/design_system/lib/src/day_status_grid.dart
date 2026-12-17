@@ -30,9 +30,12 @@ class DayStatusCell {
 
 /// Hình của một trạng thái ngày (cũng dùng ở chú giải [DayStatusLegend]).
 class DayStatusMark extends StatelessWidget {
-  const DayStatusMark(this.kind, {super.key});
+  const DayStatusMark(this.kind, {super.key, this.tappable = false});
 
   final DayStatusKind kind;
+
+  /// Ô chưa đánh dấu chạm được: viền màu chính, phân biệt với ô chỉ để xem.
+  final bool tappable;
 
   /// Cỡ hình tròn đã làm, chưa đánh dấu.
   static const double size = 12;
@@ -56,7 +59,7 @@ class DayStatusMark extends StatelessWidget {
             height: size,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: muted, width: 1.5),
+              border: Border.all(color: tappable ? ds.brand.color : muted, width: tappable ? 2 : 1.5),
             ),
           ),
           DayStatusKind.notDue => Container(
@@ -116,7 +119,9 @@ class DayStatusGrid extends StatelessWidget {
     if (cell == null) return const SizedBox(height: cellHeight);
     final mark = SizedBox(
       height: cellHeight,
-      child: Center(child: ExcludeSemantics(child: DayStatusMark(cell.kind))),
+      child: Center(
+        child: ExcludeSemantics(child: DayStatusMark(cell.kind, tappable: cell.onTap != null)),
+      ),
     );
     final tap = cell.onTap;
     return Semantics(

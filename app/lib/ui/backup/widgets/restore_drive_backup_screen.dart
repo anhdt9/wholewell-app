@@ -8,16 +8,20 @@ import '../../common/common_widgets.dart';
 import '../../common/form_dialog.dart';
 import '../../core/date_time_format.dart';
 import '../view_models/backup_view_model.dart';
+import 'backup_secret_dialog.dart';
 import 'backup_texts.dart';
 import 'restore_backup_screen.dart';
 
 /// Khôi phục từ Google Drive (không hỏi màn đồng ý bật Drive), hộp thoại toàn màn hình: route con `restore-drive` của
 /// Chào mừng, màn lỗi khóa và `/backup`.
 class RestoreDriveBackupScreen extends StatefulWidget {
-  const RestoreDriveBackupScreen({super.key, required this.viewModel, required this.hasExistingData});
+  const RestoreDriveBackupScreen({super.key, required this.viewModel, required this.hasExistingData, this.guard});
 
   final BackupViewModel viewModel;
   final bool hasExistingData;
+
+  /// Chặn chụp màn hình khi mã hay mật khẩu đang hiện rõ.
+  final SecretScreenGuard? guard;
 
   @override
   State<RestoreDriveBackupScreen> createState() => _RestoreDriveBackupScreenState();
@@ -102,9 +106,13 @@ class _RestoreDriveBackupScreenState extends State<RestoreDriveBackupScreen> {
     }
     final id = _selectedId;
     if (id == null) return;
-    final secret = _secretCtl.text.trim();
-    setState(() => _secretError = secret.isEmpty ? l10n.restoreSecretRequired : null);
-    if (secret.isEmpty) return;
+    final secret = _secretCtl.text;
+    final secretMissing = secret.trim().isEmpty;
+    setState(() => _secretError = secretMissing ? l10n.restoreSecretRequired : null);
+    if (secretMissing) {
+      revealFirstError(context);
+      return;
+    }
     if (widget.hasExistingData && !await confirmReplaceData(context)) return;
     if (!mounted) return;
 
@@ -137,6 +145,8 @@ class _RestoreDriveBackupScreenState extends State<RestoreDriveBackupScreen> {
         title: l10n.restoreAction,
         confirmLabel: l10n.restoreAction,
         onConfirm: _restore,
+        // Đã đăng nhập mà chưa có bản nào để chọn: khóa nút thay vì bấm không có gì xảy ra.
+        confirmEnabled: _vm.driveAccount == null || _selectedId != null,
         busy: _busy,
         busyMessage: l10n.driveDownloading,
         hasChanges: () => _secretCtl.text.isNotEmpty,
@@ -206,6 +216,7 @@ class _RestoreDriveBackupScreenState extends State<RestoreDriveBackupScreen> {
           top: AppSpacing.md,
           child: RestoreSecretField(
             controller: _secretCtl,
+            guard: widget.guard,
             errorText: _secretError,
             onChanged: () => setState(() => _secretError = null),
           ),

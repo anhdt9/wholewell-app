@@ -227,6 +227,25 @@ class SupplementDoseViewModel extends ChangeNotifier {
 
   /// Đã đọc xong danh sách và sản phẩm đang chọn (nếu có).
   bool get loaded => _catalog.loaded && (_product?.loaded ?? true);
+
+  /// Không đọc được sản phẩm đang chọn (đọc lỗi, hoặc không còn): màn báo lỗi, không rơi sang biểu mẫu "Ghi một lần".
+  bool get productMissing {
+    final h = _product;
+    return anyFirstLoadFailed([_catalog, h]) || (h != null && h.loaded && h.value == null);
+  }
+
+  /// Đọc lại sau khi lỗi.
+  Future<void> retryLoad() async {
+    for (final h in <CacheHandle<Object?>?>[_catalog, _product]) {
+      try {
+        await h?.refresh();
+      } on Exception {
+        // Giữ lỗi trong handle, màn vẫn hiện "Thử lại".
+      }
+    }
+    if (!_disposed) notifyListeners();
+  }
+
   List<ProductSummary> get products => _catalog.value.products;
   ProductDetail? get product => _product?.value;
   int get minutes => _minutes;

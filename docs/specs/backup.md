@@ -71,6 +71,11 @@ Cho phép người dùng tự sao lưu toàn bộ dữ liệu nhật ký ra **t�
 - **Máy tắt đột ngột giữa chừng khi đang khôi phục:** Tệp chính chỉ được thay thế sau bước giải mã + `rekey` + `integrity_check` hoàn tất trên tệp tạm; nếu lỗi trước đó thì CSDL cũ vẫn còn nguyên vẹn.
 - **Rút đồng ý / Xóa toàn bộ khi đã từng bật Drive (Phần 7b):** Nếu mất mạng hoặc hết phiên đăng nhập lúc xóa bản trên Drive → luôn xóa ngay dữ liệu trên máy, ghi `drive_pending_delete` (ngoài CSDL) để thử lại ở các lần mở app sau (`docs/design/mvp-overview.md` dòng 716).
 
+### Bổ sung 17/12/2026
+
+- Mật khẩu dùng đúng như đã gõ ở cả lúc tạo và lúc khôi phục. Không mở được mà đầu hay cuối có khoảng trắng thì repository thử lại bản đã cắt.
+- Màn Khôi phục chặn chụp màn hình khi mã hay mật khẩu đang hiện rõ.
+
 ## Tiêu chí đạt
 - [ ] `packages/journal_db`: `BackupCodec` chạy Argon2id + ChaCha20-Poly1305 trong `Isolate.run`, test mã đúng/sai/sửa 1 byte; test sao lưu & khôi phục qua `SQLite3MultipleCiphers` cho cả 2 nhánh (máy đang mở khóa dùng lại khóa hiện tại; máy mất/hỏng khóa xóa khóa sót và tạo khóa mới), dọn sạch `backupTmp`/`restoreTmp` sau crash mô phỏng.
 - [ ] `packages/journal_db`: `exportReadableJson()` trên cả `Drift` và `InMemory`; khôi phục bản lược đồ cũ tự di chuyển lên mới nhất; từ chối an toàn bản `schemaVersion` mới hơn.

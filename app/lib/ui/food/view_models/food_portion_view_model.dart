@@ -20,6 +20,7 @@ import '../../../data/repositories/table_cache.dart';
 import '../../../domain/label_food_builder.dart';
 import '../../../domain/portion_steps.dart';
 import '../../../domain/ul_preview.dart';
+import '../../../domain/meal_times.dart';
 
 export '../../../data/repositories/food_repository.dart'
     show FoodDetail, FoodLogFeedback, FoodPortionPreview, TextSummary;
@@ -31,9 +32,11 @@ class FoodPortionViewModel extends ChangeNotifier {
     required SettingsRepository settings,
     required this.pack,
     required FoodDetail detail,
-    required this.meal,
-    required this.at,
+    required Meal meal,
+    required DateTime at,
   }) : _food = food,
+       _meal = meal,
+       _at = at,
        libraryFood = detail,
        customFood = null {
     final def = detail.defaultPortion;
@@ -48,9 +51,11 @@ class FoodPortionViewModel extends ChangeNotifier {
     required SettingsRepository settings,
     required this.pack,
     required CustomFood custom,
-    required this.meal,
-    required this.at,
+    required Meal meal,
+    required DateTime at,
   }) : _food = food,
+       _meal = meal,
+       _at = at,
        customFood = custom,
        libraryFood = null {
     _unitId = custom.labelBasisUnit;
@@ -64,8 +69,22 @@ class FoodPortionViewModel extends ChangeNotifier {
   final ReferencePack pack;
   final FoodDetail? libraryFood;
   final CustomFood? customFood;
-  final Meal meal;
-  final DateTime at;
+  Meal _meal;
+  DateTime _at;
+
+  /// Bữa và giờ sẽ ghi; đổi bữa thì giờ theo giờ của bữa đó trong cùng ngày.
+  Meal get meal => _meal;
+  DateTime get at => _at;
+  DayTimesSettings get dayTimes => _settings.value.dayTimes;
+
+  void setMeal(Meal meal) {
+    if (meal == _meal) return;
+    _meal = meal;
+    _at = defaultAtFor(_at, meal, settings: dayTimes);
+    _schedulePreview();
+    notifyListeners();
+  }
+
   late final CacheHandle<SettingsData> _settings;
 
   /// Ghi món với khẩu phần đang chọn.

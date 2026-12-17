@@ -367,6 +367,39 @@ void main() {
       },
     );
 
+    // Rà soát luồng màn hình 17/12/2026, mục 2.7.
+    testWidgets(
+      'thông báo nhắc mở màn khi biểu mẫu đang nhập dở: hỏi trước, không chồng lên; từ màn gốc thì mở, không mở trùng',
+      (tester) async {
+        final scheduler = FakeNotificationService();
+        final state = await _readyState(scheduler);
+        await pumpWholeWellApp(tester, state);
+        await tester.pumpAndSettle();
+        unawaited(GoRouter.of(tester.element(find.byType(HomeScreen))).push<void>(AppRoutes.logWater));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), '333');
+        await tester.pump();
+
+        scheduler.emitAction(const NotificationAction(kind: NotificationActionKind.openTodayDoses));
+        await tester.pumpAndSettle();
+        expect(find.text('Bỏ thay đổi?'), findsOneWidget);
+        expect(find.byType(TodayDosesScreen), findsNothing);
+        await tester.tap(find.text('Bỏ thay đổi'));
+        await tester.pumpAndSettle();
+        expect(find.byType(TextField), findsNothing);
+        scheduler.emitAction(const NotificationAction(kind: NotificationActionKind.openTodayDoses));
+        await tester.pumpAndSettle();
+        expect(find.byType(TodayDosesScreen), findsOneWidget);
+        // Đang ở đúng màn đó thì không mở thêm màn trùng.
+        scheduler.emitAction(const NotificationAction(kind: NotificationActionKind.openTodayDoses));
+        await tester.pumpAndSettle();
+        await pageBack(tester);
+        await tester.pumpAndSettle();
+        expect(find.byType(TodayDosesScreen), findsNothing);
+        expect(find.byType(TextField), findsNothing);
+      },
+    );
+
     testWidgets('quay lại sau nền > 5 phút: chỉ đưa ngày về hôm nay khi đang ở màn gốc của router', (tester) async {
       final noon = DateTime(2026, 11, 29, 12);
       var now = noon;

@@ -287,11 +287,9 @@ void main() {
     await tester.tap(find.text('Không trừ'));
     await tester.pumpAndSettle();
 
-    // Ghi thành công, vượt UL -> hiện Bảng cảnh báo + gọi showUlAlertNotice + cancelWindow.
+    // Ghi trong app, vượt giới hạn: hiện Bảng cảnh báo, không bắn thêm thông báo hệ thống; gỡ thông báo của giờ đó.
     expect(find.text('Vừa vượt giới hạn an toàn'), findsOneWidget);
-    expect(scheduler.ulAlertCount, 1);
-    // Ghi trong app: thông báo chung không có dòng "Đã ghi lần uống.".
-    expect(scheduler.ulAlertSaysLogged, isFalse);
+    expect(scheduler.ulAlertCount, 0);
     expect(scheduler.canceledWindows, [480]);
   });
 

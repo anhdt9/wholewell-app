@@ -270,11 +270,7 @@ void main() {
     await expectA11yGuidelines(tester);
     expect(find.text('Sửa buổi tập'), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.text('Xóa khỏi nhật ký'),
-      300,
-      scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first,
-    );
+    await tester.ensureVisible(find.text('Xóa khỏi nhật ký'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Xóa khỏi nhật ký'));
     await tester.pumpAndSettle();

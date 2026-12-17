@@ -46,7 +46,17 @@ final class BarcodeNotFound extends BarcodeLookup {
 }
 
 /// Dòng trạng thái dưới các nút.
-enum ScanStatus { notInLibrary, lookupFailed, cameraDenied, imagesAdded, pickFailed, reading, ocrError, readFailed }
+enum ScanStatus {
+  notInLibrary,
+  lookupFailed,
+  cameraDenied,
+  photosDenied,
+  imagesAdded,
+  pickFailed,
+  reading,
+  ocrError,
+  readFailed,
+}
 
 class ScanProductViewModel extends ChangeNotifier {
   ScanProductViewModel({
@@ -112,6 +122,9 @@ class ScanProductViewModel extends ChangeNotifier {
   bool get busy => _busy;
   bool get cameraDenied => _cameraDenied;
 
+  /// Vừa bị từ chối quyền máy ảnh hay quyền xem ảnh: có nút Mở cài đặt.
+  bool get permissionDenied => _cameraDenied || _status == ScanStatus.photosDenied;
+
   /// Khung camera tạm tắt để nhả camera cho màn chụp nhãn.
   bool get scannerPaused => _scannerPaused;
   bool get hasScanButton => _barcode.hasScanButton;
@@ -174,7 +187,11 @@ class ScanProductViewModel extends ChangeNotifier {
   Future<BarcodeLookup?> lookupBarcode(String code) async {
     final trimmed = code.trim();
     if (trimmed.isEmpty || _busy) return null;
-    _set(() => _busy = true);
+    // Câu báo của lần trước (mã không có, tra lỗi) không còn đúng trong lúc tra mã mới.
+    _set(() {
+      _busy = true;
+      _status = null;
+    });
     try {
       final saved = await _supplements.productByBarcode(trimmed);
       if (saved is Err<Product?>) return _lookupFailed();
@@ -248,7 +265,7 @@ class ScanProductViewModel extends ChangeNotifier {
       if (picked.permissionDenied) {
         _set(() {
           _cameraDenied = fromCamera;
-          _status = ScanStatus.cameraDenied;
+          _status = fromCamera ? ScanStatus.cameraDenied : ScanStatus.photosDenied;
         });
         return null;
       }
@@ -293,10 +310,23 @@ class ScanProductViewModel extends ChangeNotifier {
     if (_scannerPaused && !_busy) _set(() => _scannerPaused = false);
   }
 
+  /// Vừa quay lại từ cài đặt của máy: bỏ trạng thái bị từ chối quyền để thử lại.
+  void clearPermissionDenied() {
+    if (!permissionDenied) return;
+    _set(() {
+      _cameraDenied = false;
+      if (_status == ScanStatus.cameraDenied || _status == ScanStatus.photosDenied) _status = null;
+    });
+  }
+
   /// Bỏ một ảnh và xóa tệp ảnh (ảnh nhãn không mã hóa, không giữ lại; rà soát Flutter 08/12/2026, mục 2).
   void removeImage(int index) {
     final path = _imagePaths[index];
-    _set(() => _imagePaths.removeAt(index));
+    _set(() {
+      _imagePaths.removeAt(index);
+      // Câu "Đã thêm n ảnh (tổng m)" không còn đúng số.
+      if (_status == ScanStatus.imagesAdded) _status = null;
+    });
     unawaited(_ocr.deleteImages([path]));
   }
 
