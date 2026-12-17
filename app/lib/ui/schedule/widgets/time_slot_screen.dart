@@ -146,11 +146,19 @@ class _TimeSlotScreenState extends State<TimeSlotScreen> {
         await showSaveFailedDialog(context);
         return;
       }
-      if (inviteReminders && !_vm.isEdit && !_vm.notificationsEnabled) {
+      final wantsReminder = inviteReminders && !_vm.isEdit;
+      if (wantsReminder && _vm.inviteReminders) {
         await GoRouter.maybeOf(context)?.push<bool>(AppRoutes.remindersFirstSetup);
       }
       if (!mounted) return;
-      AppFeedback.showSnack(context, result.value > 0 ? l10n.slotSavedLater(result.value) : done);
+      AppFeedback.showSnack(
+        context,
+        result.value > 0
+            ? l10n.slotSavedLater(result.value)
+            : wantsReminder && !_vm.notificationsEnabled
+            ? l10n.slotSavedRemindersOff(formatMinutesHhMm(_vm.timeOfDay))
+            : done,
+      );
       Navigator.of(context).pop(true);
     } finally {
       if (mounted && _saving) setState(() => _saving = false);

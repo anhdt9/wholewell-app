@@ -86,6 +86,9 @@ class NotificationSettingsViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Màn đang mở như lời mời sau khi đặt lịch: ghi lại để lần đặt lịch sau không mời nữa.
+  Future<void> markInvited() async => _settingsRepo.markRemindersInvited();
+
   /// Mở cài đặt thông báo của hệ điều hành, quay lại thì đọc lại quyền.
   Future<void> openSystemSettings() async {
     await _notifications.openNotificationSettings();

@@ -241,6 +241,23 @@ void main() {
     });
   });
 
+  test('Settings: mời bật nhắc giờ một lần, còn nhớ sau khi đọc lại; đã bật thì không mời', () async {
+    final (journal, db) = _db();
+    final repo = CachedSettingsRepository(db);
+    addTearDown(repo.dispose);
+    expect((await repo.read()).inviteReminders, isTrue);
+    expect(await repo.markRemindersInvited(), isA<Ok<void>>());
+    expect((await repo.read()).inviteReminders, isFalse);
+
+    final again = CachedSettingsRepository(db);
+    addTearDown(again.dispose);
+    expect((await again.read()).inviteReminders, isFalse);
+
+    await journal.deleteUiState(UiStateKeys.remindersInvited);
+    await repo.grantNotificationConsent('v');
+    expect((await repo.read()).inviteReminders, isFalse);
+  });
+
   test('Settings: tắt thẻ lần uống sắp tới và ẩn thẻ của một lần; bật lại hay bỏ ẩn thì xóa khóa', () async {
     final (_, db) = _db();
     final repo = CachedSettingsRepository(db);
