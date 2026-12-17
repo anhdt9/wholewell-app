@@ -35,16 +35,18 @@ class WorkoutPlanFormViewModel extends ChangeNotifier {
     this.editing,
   }) : _repo = plans {
     _settings = settings.watch(notifyListeners);
-    final today = dayKey(clock.now());
+    final now = clock.now();
+    final today = dayKey(now);
     _data = plans.watch(today, notifyListeners);
     final e = editing;
     _name = e?.name ?? '';
     _items = [for (final i in e?.items ?? const <WorkoutPlanItem>[]) PlanItemDraft(i.activityCode, '${i.minutes}')];
     _weekdays = e?.weekdays ?? allWeekdays;
     _weekly = e != null && !e.daily;
-    _start = e?.validFrom ?? today;
+    // Từ 23 giờ, giờ tròn kế tiếp là 00:00 ngày mai: bắt đầu từ ngày mai, không phải một buổi đã qua của hôm nay.
+    _start = e?.validFrom ?? (now.hour == 23 ? shiftDay(today, 1) : today);
     _endDay = e?.validTo == null ? null : shiftDay(e!.validTo!, -1);
-    _timeOfDay = e?.timeOfDay ?? _defaultTime(clock.now());
+    _timeOfDay = e?.timeOfDay ?? _defaultTime(now);
     _remind = e?.remind ?? true;
     save = Command0(_save);
     delete = Command0(() => _repo.end(editing!.id, today: dayKey(clock.now())));
