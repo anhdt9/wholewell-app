@@ -182,6 +182,25 @@ object ReminderLogic {
         if (at <= end) it.copy(atMillis = at) else null
     }
 
+    /**
+     * Các giờ nhắc đã lỡ lúc máy tắt, kèm ngày của lần nhắc: giờ lịch đã qua không quá 2 giờ (tính cả giờ của hôm trước khi
+     * mới qua nửa đêm), còn lịch chưa đánh dấu và không có lần "Nhắc sau 30 phút" đang chờ ([snoozes]).
+     */
+    fun missedSlots(
+        slots: List<ReminderSlot>,
+        handled: HandledDay?,
+        snoozes: List<PendingSnooze>,
+        nowMillis: Long,
+        timeZone: TimeZone = TimeZone.getDefault(),
+    ): List<Pair<ReminderSlot, String>> = slots.mapNotNull { slot ->
+        val tod = slot.timeOfDayMinutes
+        val day = reminderDay(tod, nowMillis, timeZone)
+        val missed = nowMillis <= snoozeWindowEndMillis(tod, day, timeZone) &&
+            snoozes.none { it.timeOfDayMinutes == tod && it.day == day } &&
+            dueEntries(slot, day, handled).isNotEmpty()
+        if (missed) slot to day else null
+    }
+
     /** Sản phẩm đã đến ngày sắp hết và chưa được báo. */
     fun lowStockDue(entries: List<LowStockEntry>, fired: Set<Int>, today: String): List<LowStockEntry> =
         entries.filter { it.day <= today && it.productId !in fired }

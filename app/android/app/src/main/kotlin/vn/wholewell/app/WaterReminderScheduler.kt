@@ -17,7 +17,7 @@ import android.widget.Toast
  */
 object WaterReminderScheduler {
     const val CHANNEL_ID = "wholewell_water"
-    const val NOTIF_ID = 9003
+    const val NOTIF_ID = NotificationIds.WATER
 
     const val ACTION_TRIGGER = "vn.wholewell.app.ACTION_WATER_TRIGGER"
     const val ACTION_LOG = "vn.wholewell.app.ACTION_WATER_LOG"
@@ -34,7 +34,7 @@ object WaterReminderScheduler {
     private const val KEY_SHOWN = "water_shown"
 
     /** Mã yêu cầu riêng, tách khỏi nhắc uống bổ sung và "sắp hết". */
-    private const val REQUEST_BASE = 410_000
+    private const val REQUEST_BASE = NotificationIds.WATER_REQUEST
     private const val SILENT_GROUP = "wholewell_silent"
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(ReminderScheduler.PREFS_NAME, Context.MODE_PRIVATE)
