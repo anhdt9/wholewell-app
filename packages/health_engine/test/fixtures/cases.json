@@ -13298,6 +13298,83 @@
      ],
      "uncertain": false
     }
+   ],
+   "multi_with_iron_and_zinc_no_self_threshold": [],
+   "multi_with_iron_and_zinc_plus_iron_product": [
+    {
+     "ruleId": "iron_zinc_co_timing",
+     "severity": "notice",
+     "timeOfDay": 480,
+     "productIds": [
+      42,
+      43
+     ],
+     "uncertain": false
+    }
+   ],
+   "two_calcium_two_iron_two_zinc_same_time": [
+    {
+     "ruleId": "ca_iron_co_timing",
+     "severity": "notice",
+     "timeOfDay": 420,
+     "productIds": [
+      50,
+      52
+     ],
+     "uncertain": true
+    },
+    {
+     "ruleId": "ca_iron_co_timing",
+     "severity": "notice",
+     "timeOfDay": 420,
+     "productIds": [
+      50,
+      53
+     ],
+     "uncertain": true
+    },
+    {
+     "ruleId": "ca_iron_co_timing",
+     "severity": "notice",
+     "timeOfDay": 420,
+     "productIds": [
+      51,
+      52
+     ],
+     "uncertain": true
+    },
+    {
+     "ruleId": "ca_iron_co_timing",
+     "severity": "notice",
+     "timeOfDay": 420,
+     "productIds": [
+      51,
+      53
+     ],
+     "uncertain": true
+    },
+    {
+     "ruleId": "iron_zinc_co_timing",
+     "severity": "notice",
+     "timeOfDay": 420,
+     "productIds": [
+      52,
+      53,
+      54
+     ],
+     "uncertain": false
+    },
+    {
+     "ruleId": "iron_zinc_co_timing",
+     "severity": "notice",
+     "timeOfDay": 420,
+     "productIds": [
+      52,
+      53,
+      55
+     ],
+     "uncertain": false
+    }
    ]
   },
   "windowMatch": {
@@ -13664,6 +13741,154 @@
        "nutrientId": "iron",
        "form": "ferrous_fumarate",
        "amount": 18.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "multi_with_iron_and_zinc_no_self_threshold",
+   "mealTimes": {
+    "breakfast": 420,
+    "lunch": 720,
+    "dinner": 1140
+   },
+   "doses": [
+    {
+     "scheduleId": 11,
+     "productId": 41,
+     "timeOfDay": 480,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "ferrous_fumarate",
+       "amount": 25.0
+      },
+      {
+       "nutrientId": "zinc",
+       "form": "unknown",
+       "amount": 11.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "multi_with_iron_and_zinc_plus_iron_product",
+   "mealTimes": {
+    "breakfast": 420,
+    "lunch": 720,
+    "dinner": 1140
+   },
+   "doses": [
+    {
+     "scheduleId": 12,
+     "productId": 42,
+     "timeOfDay": 480,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "ferrous_fumarate",
+       "amount": 18.0
+      },
+      {
+       "nutrientId": "zinc",
+       "form": "unknown",
+       "amount": 11.0
+      }
+     ]
+    },
+    {
+     "scheduleId": 13,
+     "productId": 43,
+     "timeOfDay": 480,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "ferrous_sulfate",
+       "amount": 10.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "two_calcium_two_iron_two_zinc_same_time",
+   "mealTimes": {
+    "breakfast": 420,
+    "lunch": 720,
+    "dinner": 1140
+   },
+   "doses": [
+    {
+     "scheduleId": 20,
+     "productId": 50,
+     "timeOfDay": 420,
+     "nutrients": [
+      {
+       "nutrientId": "calcium",
+       "form": "calcium_citrate",
+       "amount": 200.0
+      }
+     ]
+    },
+    {
+     "scheduleId": 21,
+     "productId": 51,
+     "timeOfDay": 420,
+     "nutrients": [
+      {
+       "nutrientId": "calcium",
+       "form": "calcium_citrate",
+       "amount": 300.0
+      }
+     ]
+    },
+    {
+     "scheduleId": 22,
+     "productId": 52,
+     "timeOfDay": 420,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "ferrous_sulfate",
+       "amount": 20.0
+      }
+     ]
+    },
+    {
+     "scheduleId": 23,
+     "productId": 53,
+     "timeOfDay": 420,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "ferrous_fumarate",
+       "amount": 10.0
+      }
+     ]
+    },
+    {
+     "scheduleId": 24,
+     "productId": 54,
+     "timeOfDay": 420,
+     "nutrients": [
+      {
+       "nutrientId": "zinc",
+       "form": "unknown",
+       "amount": 10.0
+      }
+     ]
+    },
+    {
+     "scheduleId": 25,
+     "productId": 55,
+     "timeOfDay": 420,
+     "nutrients": [
+      {
+       "nutrientId": "zinc",
+       "form": "unknown",
+       "amount": 15.0
       }
      ]
     }

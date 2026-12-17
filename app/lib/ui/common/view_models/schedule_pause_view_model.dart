@@ -29,9 +29,9 @@ class SchedulePauseViewModel extends ChangeNotifier {
     required this.pack,
   }) : _schedules = schedules,
        _safety = ScheduleSafetyUseCase(pack),
-       today = dayKey(clock.now()) {
-    _upcoming = schedules.watchFrom(today, notifyListeners);
-    _day = schedules.watchDay(today, notifyListeners);
+       _openedDay = dayKey(clock.now()) {
+    _upcoming = schedules.watchFrom(_openedDay, notifyListeners);
+    _day = schedules.watchDay(_openedDay, notifyListeners);
     _catalog = supplements.watchCatalog(notifyListeners);
     _settings = settings.watch(notifyListeners);
     _resumeDate = _daysAhead(defaultPauseDays);
@@ -45,8 +45,12 @@ class SchedulePauseViewModel extends ChangeNotifier {
   final ScheduleSafetyUseCase _safety;
   final ReferencePack pack;
 
-  /// Hôm nay lúc mở bảng (`YYYY-MM-DD`).
-  final String today;
+  /// Ngày lúc mở bảng: lịch, dấu đã đọc là của ngày này (lịch đọc từ ngày này nên gồm cả lịch của ngày sau).
+  final String _openedDay;
+
+  /// Hôm nay lúc dùng (`YYYY-MM-DD`): bảng mở qua 0 giờ thì tạm dừng, uống lại theo ngày mới (rà soát logic các luồng
+  /// 17/12/2026, mục 9).
+  String get today => dayKey(clock.now());
 
   late final CacheHandle<List<Schedule>> _upcoming;
   late final CacheHandle<ScheduleDay> _day;
@@ -126,12 +130,12 @@ class SchedulePauseViewModel extends ChangeNotifier {
   }
 
   /// Ngày uống lại đang chọn; sớm nhất là ngày mai, muộn nhất sau một năm.
-  DateTime get resumeDate => _resumeDate;
+  DateTime get resumeDate => _resumeDate.isBefore(firstResumeDate) ? firstResumeDate : _resumeDate;
   DateTime get firstResumeDate => _daysAhead(1);
   DateTime get lastResumeDate => _daysAhead(365);
 
   /// Ngày uống lại sẽ ghi: [indefiniteResumeDay] khi tích "Chưa biết ngày uống lại" (đặc tả pause-no-date).
-  String get resumeDay => _resumeUnknown ? indefiniteResumeDay : dayKey(_resumeDate);
+  String get resumeDay => _resumeUnknown ? indefiniteResumeDay : dayKey(resumeDate);
 
   /// Đang tích "Chưa biết ngày uống lại": tạm dừng không hẹn ngày.
   bool get resumeUnknown => _resumeUnknown;
@@ -154,7 +158,7 @@ class SchedulePauseViewModel extends ChangeNotifier {
     days: previewEdits(
       _upcoming.value,
       resumeEdits(group.schedules, _upcoming.value, today),
-      markedToday: {for (final o in _day.value.occurrences) o.scheduleId},
+      markedToday: today == _openedDay ? {for (final o in _day.value.occurrences) o.scheduleId} : const {},
       today: today,
     ).values,
     products: _catalog.value.products,

@@ -49,6 +49,22 @@ class WorkoutReminderLogicTest {
     }
 
     @Test
+    fun lichBatDauSauNhieuNgay_vanCoChuong() {
+        val daily = walk.copy(validTo = null)
+        val in9 = daily.copy(planId = 3, validFrom = "2026-12-23")
+        assertEquals(WorkoutAlarm(listOf(in9), "2026-12-23", at(23, 18)), next(at(14, 9), plans = listOf(in9)))
+        // Sau 30 ngày, chỉ thứ 2, 4, 6: 13/01/2027 là thứ tư.
+        val in30 = gym.copy(planId = 4, validFrom = "2027-01-12")
+        assertEquals("2027-01-13", next(at(14, 9), plans = listOf(in30))!!.day)
+        // Có lịch khác sắp hết hạn: buổi cuối của nó trước, sau đó tới lịch bắt đầu muộn.
+        val ending = daily.copy(planId = 5, validTo = "2026-12-15")
+        assertEquals("2026-12-14", next(at(14, 9), plans = listOf(ending, in30))!!.day)
+        assertEquals("2027-01-13", next(at(14, 19), plans = listOf(ending, in30))!!.day)
+        // Lịch đã kết thúc thì không còn chuông.
+        assertNull(next(at(16, 9), plans = listOf(ending)))
+    }
+
+    @Test
     fun hienThongBao_tuDungGioToi2GioSau_chuaDanhDau() {
         val plans = listOf(gym)
         assertFalse(WorkoutReminderLogic.shouldShow(plans, "2026-12-14", 18 * 60, null, at(14, 17, 59), tz))

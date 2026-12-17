@@ -60,6 +60,7 @@ Các bảng trong `schemaV1` (`products`, `ingredients`, `boxes`, `dose_entries`
 - **Ghi & sửa lần uống (`dose_entries` + `dose_box_deductions` + `intake_lines`):**
   - `recordDose(DoseInput)` xử lý trừ kho trong một giao dịch (trừ hộp còn hạn hết hạn sớm nhất -> nếu chỉ còn hộp hết hạn trả `NeedsExpiredChoice` -> nếu đủ hoặc thiếu vẫn ghi `dose_entry` + `intake_lines` và trả `DoseRecorded` kèm `shortfall`).
   - Bổ sung `Future<DoseResult> updateDose(int doseId, {required double servings, required DateTime at, ExpiredBoxChoice? expiredBoxChoice})`: trong cùng một giao dịch, nếu chỉ còn hộp hết hạn và chưa có `expiredBoxChoice`, trả về **`NeedsExpiredChoice`** mà **chưa sửa lần uống hay hoàn/trừ kho cũ**; khi đủ điều kiện hoặc đã có lựa chọn, hoàn trả toàn bộ `dose_box_deductions` cũ về `boxes.remaining`, trừ lại theo `servings` mới (`shortfall` nếu thiếu) và tính lại `intake_lines` theo thành phần hiện tại của sản phẩm (nếu gắn `productId`).
+  - **Sửa 17/12/2026 (chủ dự án chốt):** chỉ hoàn rồi trừ lại khi **số lượng** đổi. Chỉ đổi giờ, ngày, tên hay dòng chất thì kho và `dose_box_deductions` giữ nguyên, không hỏi hộp hết hạn. Lý do: hộp thêm sau lần uống mang số người dùng vừa đếm, một lần sửa giờ không được trừ thêm vào đó.
 
 ### 3. Interface nền tảng & Thử OCR trên máy thật (`app/lib/platform/`)
 - `OcrEngine`: tách rõ 2 đường lấy ảnh + bước nhận dạng chữ để khi người dùng từ chối quyền Camera vẫn chọn ảnh từ thư viện hoặc nhập tay được:

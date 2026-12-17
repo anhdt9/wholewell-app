@@ -693,6 +693,38 @@ void main() {
   });
 
   group('việc 5: sản phẩm, thành phần, hộp, updateDose và archiveProduct', () {
+    test('sửa giờ, tên, dòng chất mà giữ số lượng thì không đụng kho; đổi số lượng thì tính lại', () async {
+      final repo = memoryJournalRepository();
+      final pid = await repo.addProduct('Kẽm', CountUnit.tablet, 1);
+      final at = DateTime(2026, 12, 17, 8);
+      // Ghi 2 viên khi chưa có hộp, rồi thêm hộp 40 viên (số người dùng vừa đếm).
+      final rec = await repo.recordDose(
+        DoseInput(at: at, productId: pid, kind: DoseKind.extra, servings: 2, packVersion: 'v', lines: const []),
+      );
+      final id = (rec as DoseRecorded).id;
+      expect(rec.shortfall, 2);
+      final box = await repo.addBox(pid, 40);
+      Future<DoseRecorded> edit(double servings, DateTime when) async => await repo.updateDose(
+        UpdateDoseInput(doseId: id, name: 'Kẽm', servings: servings, at: when, packVersion: 'v', lines: const []),
+      ) as DoseRecorded;
+      Future<double> left() async => (await repo.boxesOf(pid)).firstWhere((b) => b.id == box).remaining;
+
+      expect((await edit(2, DateTime(2026, 12, 17, 9))).shortfall, 0);
+      expect(await left(), 40);
+      final moved = (await repo.dosesOn('2026-12-17')).single;
+      expect((moved.at, moved.deductions.length), (DateTime(2026, 12, 17, 9), 0));
+
+      await edit(3, at);
+      expect(await left(), 37);
+      // Đã trừ 3 viên: đổi ngày giữ đúng phần đã trừ, kể cả khi hộp đó hết hạn.
+      await repo.updateBox(box, remaining: 37, expiryMonth: '2026-11');
+      await edit(3, DateTime(2026, 12, 16, 8));
+      expect(await left(), 37);
+      expect((await repo.dosesOn('2026-12-16')).single.deductions.single.amount, 3);
+      await repo.deleteDose(id);
+      expect(await left(), 40);
+    });
+
     test('CRUD sản phẩm, barcode, thành phần không hồi tố lịch sử, hộp và listProducts', () async {
       final now = DateTime(2026, 11, 25, 10, 0);
       final driftRepo = await createdRepo(testOpener(tempDir(), FakeSecureKeyStore(), now: () => now));

@@ -151,7 +151,7 @@ void main() {
         vm.setMinutes(_lateEvening);
         final id = await _remind(vm);
         await _settle();
-        vm.undoReminder(id)();
+        await vm.undoReminder(id)();
         await _settle();
         expect(await app.journal.schedulesOn(_today), isEmpty);
       });

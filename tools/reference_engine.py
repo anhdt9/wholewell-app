@@ -1058,11 +1058,16 @@ def evaluate_schedule_rules(meal_times, scheduled_doses, pack=PACK):
                     if da["productId"] == db["productId"]:
                         continue
                     if _clock_diff_minutes(da["timeOfDay"], db["timeOfDay"]) <= window:
-                        t_key = (min(da["timeOfDay"], db["timeOfDay"]), max(da["timeOfDay"], db["timeOfDay"]))
+                        # Mỗi cặp sản phẩm ở cùng cặp giờ một lưu ý (rà soát logic các luồng 17/12/2026, mục 9).
+                        pids = sorted({da["productId"], db["productId"]})
+                        t_key = (
+                            min(da["timeOfDay"], db["timeOfDay"]),
+                            max(da["timeOfDay"], db["timeOfDay"]),
+                            tuple(pids),
+                        )
                         if t_key in seen_clusters:
                             continue
                         seen_clusters.add(t_key)
-                        pids = sorted({da["productId"], db["productId"]})
                         out.append({
                             "ruleId": r["id"],
                             "severity": r["severity"],
@@ -1082,7 +1087,7 @@ def evaluate_schedule_rules(meal_times, scheduled_doses, pack=PACK):
                 d for d in scheduled_doses
                 if any(it["nutrientId"] == n_trigger and it["amount"] > 0 for it in d["nutrients"])
             ]
-            seen_times = set()
+            seen = set()
             for da in list_aff:
                 trig_sum = 0.0
                 pids = {da["productId"]}
@@ -1094,8 +1099,10 @@ def evaluate_schedule_rules(meal_times, scheduled_doses, pack=PACK):
                         if trig_amt > 0:
                             trig_sum += trig_amt
                             pids.add(dt["productId"])
-                if trig_sum >= threshold and da["timeOfDay"] not in seen_times:
-                    seen_times.add(da["timeOfDay"])
+                # Cả hai chất chỉ nằm trong một sản phẩm thì không tách giờ được: bỏ qua, như canxi và sắt.
+                key = (da["timeOfDay"], tuple(sorted(pids)))
+                if trig_sum >= threshold and len(pids) > 1 and key not in seen:
+                    seen.add(key)
                     out.append({
                         "ruleId": r["id"],
                         "severity": r["severity"],
@@ -1223,6 +1230,59 @@ SCHEDULE_RULE_CASES = [
                     {"nutrientId": "iron", "form": "ferrous_fumarate", "amount": 18.0},
                 ],
             },
+        ],
+    ),
+    (
+        # Viên tổng hợp có 25 mg sắt và kẽm: cùng một viên, không nhắc tách giờ.
+        "multi_with_iron_and_zinc_no_self_threshold",
+        {"breakfast": 420, "lunch": 720, "dinner": 1140},
+        [
+            {
+                "scheduleId": 11, "productId": 41, "timeOfDay": 480,
+                "nutrients": [
+                    {"nutrientId": "iron", "form": "ferrous_fumarate", "amount": 25.0},
+                    {"nutrientId": "zinc", "form": "unknown", "amount": 11.0},
+                ],
+            },
+        ],
+    ),
+    (
+        # Viên có 18 mg sắt và kẽm, thêm viên sắt 10 mg cùng giờ: tổng 28 mg, tách được viên sắt nên vẫn nhắc.
+        "multi_with_iron_and_zinc_plus_iron_product",
+        {"breakfast": 420, "lunch": 720, "dinner": 1140},
+        [
+            {
+                "scheduleId": 12, "productId": 42, "timeOfDay": 480,
+                "nutrients": [
+                    {"nutrientId": "iron", "form": "ferrous_fumarate", "amount": 18.0},
+                    {"nutrientId": "zinc", "form": "unknown", "amount": 11.0},
+                ],
+            },
+            {
+                "scheduleId": 13, "productId": 43, "timeOfDay": 480,
+                "nutrients": [
+                    {"nutrientId": "iron", "form": "ferrous_sulfate", "amount": 10.0},
+                ],
+            },
+        ],
+    ),
+    (
+        # Hai viên canxi, hai viên sắt, hai viên kẽm cùng giờ: nêu đủ mọi cặp sản phẩm, không lặp.
+        "two_calcium_two_iron_two_zinc_same_time",
+        {"breakfast": 420, "lunch": 720, "dinner": 1140},
+        [
+            {
+                "scheduleId": 20 + i, "productId": 50 + i, "timeOfDay": 420,
+                "nutrients": [{"nutrientId": nid, "form": form, "amount": amount}],
+            }
+            for i, (nid, form, amount) in enumerate([
+                ("calcium", "calcium_citrate", 200.0),
+                ("calcium", "calcium_citrate", 300.0),
+                ("iron", "ferrous_sulfate", 20.0),
+                ("iron", "ferrous_fumarate", 10.0),
+                ("zinc", "unknown", 10.0),
+                ("zinc", "unknown", 15.0),
+            ])
         ],
     ),
 ]

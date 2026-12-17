@@ -269,7 +269,12 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
       link: link,
       summary: (outOfStock, near, occurrence) => near == null
           ? LoggedSummary(summaryLabel, outOfStock: outOfStock)
-          : LinkedLoggedSummary(summaryLabel, occurrence == null ? null : near.timeOfDay, outOfStock: outOfStock),
+          : LinkedLoggedSummary(
+              summaryLabel,
+              occurrence == null ? null : near.timeOfDay,
+              anytime: near.anytime,
+              outOfStock: outOfStock,
+            ),
     ),
   );
 
@@ -499,23 +504,33 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
     DoseSnapshot? editing,
     DoseSlot? target,
   }) async {
-    DoseLinkCandidate of(Schedule s, String day, {bool linked = false}) =>
-        (scheduleId: s.id, day: day, timeOfDay: s.timeOfDay, servings: s.servings, linked: linked);
+    DoseLinkCandidate of(Schedule s, String day, {bool linked = false}) => (
+      scheduleId: s.id,
+      day: day,
+      timeOfDay: s.timeOfDay,
+      servings: s.servings,
+      linked: linked,
+      anytime: s.anytime,
+      reminds: s.remind,
+    );
+    final day = dayKey(at);
     ScheduleMatch? match(List<(Schedule, String)> items) => matchDoseToScheduleWindow(at, productId, [
       for (final (s, day) in items)
         ScheduleCandidate(scheduleId: s.id, productId: s.productId, day: day, timeOfDay: s.timeOfDay),
     ]);
+    // Lịch không giờ cố định: giờ nào trong ngày cũng được, `timeOfDay` chỉ là giờ nhắc (rà soát logic các luồng
+    // 17/12/2026, mục 3).
+    bool fits(Schedule s, String scheduleDay) => s.anytime ? scheduleDay == day : match([(s, scheduleDay)]) != null;
 
     final saved = editing?.occurrence;
     if (saved != null) {
       final s = (await j.schedulesOn(saved.day))
           .where((s) => s.id == saved.scheduleId && s.productId == productId)
           .firstOrNull;
-      if (s != null && (_sameMinute(editing!.entry.at, at) || match([(s, saved.day)]) != null)) {
+      if (s != null && (_sameMinute(editing!.entry.at, at) || fits(s, saved.day))) {
         return of(s, saved.day, linked: true);
       }
     }
-    final day = dayKey(at);
     final prev = dayKey(DateTime(at.year, at.month, at.day - 1, 12));
     final (sToday, sPrev, oToday, oPrev) = await (
       j.schedulesOn(day),
@@ -540,10 +555,20 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
         for (final (s, d) in unmarked)
           if (s.id == target.scheduleId && d == target.day) (s, d),
       ];
-      if (match(wanted) != null) return of(wanted.single.$1, wanted.single.$2);
+      if (wanted.length == 1 && fits(wanted.single.$1, wanted.single.$2)) return of(wanted.single.$1, wanted.single.$2);
     }
-    final best = match(unmarked);
-    if (best == null) return null;
+    // Lịch có giờ trong khung ±2 giờ trước, rồi mới tới lịch không giờ của cùng ngày.
+    final best = match([
+      for (final u in unmarked)
+        if (!u.$1.anytime) u,
+    ]);
+    if (best == null) {
+      final untimed = [
+        for (final (s, d) in unmarked)
+          if (s.anytime && d == day) s,
+      ]..sort((a, b) => a.timeOfDay != b.timeOfDay ? a.timeOfDay.compareTo(b.timeOfDay) : a.id.compareTo(b.id));
+      return untimed.isEmpty ? null : of(untimed.first, day);
+    }
     final (s, d) = unmarked.firstWhere((u) => u.$1.id == best.scheduleId && u.$2 == best.day);
     return of(s, d);
   }

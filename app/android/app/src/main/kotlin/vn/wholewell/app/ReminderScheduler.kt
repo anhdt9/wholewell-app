@@ -39,13 +39,10 @@ class ReminderScheduler(
         const val KEY_LOW_ON = "low_stock_on"
         const val KEY_LOW_ENTRIES = "low_stock_entries"
         const val KEY_LOW_FIRED = "low_stock_fired"
-        const val LOW_STOCK_NOTIF_ID = 9002
         const val KEY_EXPIRY_ON = "expiry_on"
         const val KEY_EXPIRY_ENTRIES = "expiry_entries"
         const val KEY_EXPIRY_FIRED = "expiry_fired"
-        const val EXPIRY_NOTIF_ID = 9003
         const val REQUEST_CODE_PERMISSION = 4201
-        const val UL_ALERT_NOTIF_ID = 9001
         /** Nhóm không có bản tóm tắt, chỉ để thông báo không kêu. */
         private const val SILENT_GROUP = "wholewell_silent"
 
@@ -60,10 +57,10 @@ class ReminderScheduler(
         /** Mã yêu cầu của nút "Nhắc sau 30 phút" và của chuông nhắc lại (cộng với giờ nhắc, tách khỏi chuông chính). */
         private const val SNOOZE_ACTION_BASE = 200_000
         private const val SNOOZE_TRIGGER_BASE = 300_000
-        private const val LOW_STOCK_REQUEST = 400_000
-        private const val EXPIRY_REQUEST = 410_000
+        private const val LOW_STOCK_REQUEST = NotificationIds.LOW_STOCK_REQUEST
+        private const val EXPIRY_REQUEST = NotificationIds.EXPIRY_REQUEST
 
-        fun notificationIdForTime(minutesOfDay: Int): Int = 1000 + (minutesOfDay and 0x7FFF)
+        fun notificationIdForTime(minutesOfDay: Int): Int = NotificationIds.forDoseTime(minutesOfDay)
 
         fun ensureChannels(ctx: Context) {
             val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -262,7 +259,7 @@ class ReminderScheduler(
                 // Đặc tả stock-overview-expiry: chạm mở màn Kho.
                 .setContentIntent(activityIntent(ctx, "openStock", LOW_STOCK_REQUEST + 1, 0, emptyList(), ""))
                 .build()
-            notificationManager(ctx).notify(LOW_STOCK_NOTIF_ID, notif)
+            notificationManager(ctx).notify(NotificationIds.LOW_STOCK, notif)
         }
 
         private fun expiryPendingIntent(ctx: Context, flags: Int): PendingIntent? {
@@ -319,7 +316,7 @@ class ReminderScheduler(
                 .setAutoCancel(true)
                 .setContentIntent(activityIntent(ctx, "openStock", EXPIRY_REQUEST + 1, 0, emptyList(), ""))
                 .build()
-            notificationManager(ctx).notify(EXPIRY_NOTIF_ID, notif)
+            notificationManager(ctx).notify(NotificationIds.EXPIRY, notif)
         }
 
         /** Máy khởi động lại hay đổi giờ: đặt lại các lần nhắc lại còn trong khung 2 giờ. */
@@ -330,6 +327,19 @@ class ReminderScheduler(
             for (s in keep) {
                 val pi = snoozePendingIntent(ctx, s.timeOfDayMinutes, PendingIntent.FLAG_UPDATE_CURRENT, s.day, s.atMillis)
                 if (pi != null) arm(am, s.atMillis, pi)
+            }
+        }
+
+        /**
+         * Máy vừa bật lại: nhắc bù các giờ đã lỡ trong lúc tắt máy, còn trong khung 2 giờ và chưa đánh dấu (đặc tả
+         * schedule-reminders, bổ sung 17/12/2026). Gọi sau [rearmSnoozes]: giờ đang hoãn thì để lần nhắc lại lo.
+         */
+        fun remindMissed(ctx: Context) {
+            val shown = notificationManager(ctx).activeNotifications.map { it.id }.toSet()
+            val handled = loadHandled(ctx)
+            for ((slot, day) in ReminderLogic.missedSlots(loadSlots(ctx), handled, loadSnoozes(ctx), System.currentTimeMillis())) {
+                if (notificationIdForTime(slot.timeOfDayMinutes) in shown) continue
+                showDoseNotification(ctx, slot, ReminderLogic.dueEntries(slot, day, handled), day, repeat = true)
             }
         }
 
@@ -697,7 +707,7 @@ class ReminderScheduler(
             .putString(KEY_LOW_ENTRIES, ReminderLogic.encodeLowStock(if (enabled) entries.map { LowStockEntry(it.productId.toInt(), it.day, it.text) } else emptyList()))
             .putString(KEY_LOW_FIRED, ReminderLogic.encodeIds(fired))
             .apply()
-        if (!enabled) notificationManager(context).cancel(LOW_STOCK_NOTIF_ID)
+        if (!enabled) notificationManager(context).cancel(NotificationIds.LOW_STOCK)
         armLowStock(context)
     }
 
@@ -717,7 +727,7 @@ class ReminderScheduler(
             .putString(KEY_EXPIRY_ENTRIES, ReminderLogic.encodeLowStock(if (enabled) entries.map { LowStockEntry(it.boxId.toInt(), it.day, it.text) } else emptyList()))
             .putString(KEY_EXPIRY_FIRED, ReminderLogic.encodeIds(fired))
             .apply()
-        if (!enabled) notificationManager(context).cancel(EXPIRY_NOTIF_ID)
+        if (!enabled) notificationManager(context).cancel(NotificationIds.EXPIRY)
         armExpiry(context)
     }
 
@@ -770,7 +780,7 @@ class ReminderScheduler(
         }
         val pi = PendingIntent.getActivity(
             context,
-            UL_ALERT_NOTIF_ID,
+            NotificationIds.UL_ALERT,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
@@ -782,7 +792,7 @@ class ReminderScheduler(
             .setAutoCancel(true)
             .setContentIntent(pi)
             .build()
-        notificationManager(context).notify(UL_ALERT_NOTIF_ID, notif)
+        notificationManager(context).notify(NotificationIds.UL_ALERT, notif)
     }
 
     override fun takePendingAction(): PbNotificationAction? {

@@ -2,10 +2,7 @@
 /// uống trên màn Hôm nay. ViewModel giữ nó hủy nó.
 library;
 
-import 'dart:async';
-
 import 'package:app_core/app_core.dart';
-import 'package:flutter/foundation.dart' show VoidCallback;
 import 'package:journal_db/models.dart';
 
 import '../../../data/repositories/journal_day_repository.dart';
@@ -49,15 +46,15 @@ class ScheduledDoseActions {
   /// Hoàn tác lần uống [doseId] vừa ghi. Gọi thẳng repository, không qua [Command], nên dùng được cả khi chủ của đối
   /// tượng này đã hủy (vd. bảng xác nhận từ thông báo đóng trước khi thông báo nhỏ có Hoàn tác hết hạn; rà soát chất
   /// lượng 02/12/2026, P1-2).
-  VoidCallback undoFor(int doseId) {
+  UndoAction undoFor(int doseId) {
     final journalDay = _journalDay;
-    return () => unawaited(journalDay.deleteDose(doseId));
+    return () => journalDay.deleteDose(doseId);
   }
 
   /// Hoàn tác cả nhóm vừa ghi (một giao dịch); dùng được sau khi chủ đã hủy như [undoFor].
-  VoidCallback undoGroup(List<int> doseIds) {
+  UndoAction undoGroup(List<int> doseIds) {
     final journalDay = _journalDay;
-    return () => unawaited(journalDay.deleteDoses(doseIds));
+    return () => journalDay.deleteDoses(doseIds);
   }
 
   void dispose() {

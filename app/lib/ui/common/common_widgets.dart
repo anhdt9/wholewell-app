@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../core/date_time_format.dart';
 import '../design_system/tokens.dart';
-import '../labels.dart';
 
 export '../design_system/tokens.dart';
 export 'data_viz.dart';
@@ -717,16 +716,6 @@ class StepScaffold extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Thông báo sau khi ghi nước, kèm nút Hoàn tác.
-void showUndoWaterSnack(BuildContext context, {required double ml, required Future<void> Function() onUndo}) {
-  final l10n = AppLocalizations.of(context);
-  AppFeedback.showSnack(
-    context,
-    l10n.waterLoggedSnack(fmtWaterMl(ml)),
-    action: SnackBarAction(label: l10n.undoAction, onPressed: onUndo),
-  );
 }
 
 /// Format giờ phút theo 24 giờ (`07:30`).

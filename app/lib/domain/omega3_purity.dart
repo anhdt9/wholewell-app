@@ -92,14 +92,38 @@ double? _mg(ProductIngredient line) {
   return fromLabel ? massInMg(line.labelAmount, line.labelUnit) : massInMg(line.amountPerServing, line.unit);
 }
 
+/// Lượng (mg) của các dòng cùng loại.
+class _MassSum {
+  double sum = 0;
+  double largest = 0;
+  int count = 0;
+
+  /// Có dòng không đổi được về mg.
+  bool unknown = false;
+
+  bool get known => count > 0 && !unknown;
+
+  void add(double? mg) {
+    count++;
+    if (mg == null) {
+      unknown = true;
+      return;
+    }
+    sum += mg;
+    if (mg > largest) largest = mg;
+  }
+}
+
 /// Độ tinh khiết của sản phẩm có các dòng thành phần [lines]; null khi không có dòng EPA hay DHA nào (không hiện thẻ).
 Omega3PurityResult? omega3Purity(List<ProductIngredient> lines) {
   var hasEpa = false;
   var hasDha = false;
-  var epaDha = 0.0;
+  // Dòng chỉ ghi EPA, chỉ ghi DHA và dòng có cả hai tên ("Total EPA + DHA") tính riêng để không cộng hai lần.
+  final epa = _MassSum();
+  final dha = _MassSum();
+  final both = _MassSum();
   double? fishOil;
   double? totalFat;
-  var unknownUnit = false;
   for (final line in lines) {
     final name = line.freeName;
     if (name == null || line.nutrientId != null) continue;
@@ -109,12 +133,7 @@ Omega3PurityResult? omega3Purity(List<ProductIngredient> lines) {
     if (isEpa || isDha) {
       hasEpa |= isEpa;
       hasDha |= isDha;
-      final mg = _mg(line);
-      if (mg == null) {
-        unknownUnit = true;
-      } else {
-        epaDha += mg;
-      }
+      (isEpa && isDha ? both : (isEpa ? epa : dha)).add(_mg(line));
       continue;
     }
     final isFishOil = _fishOil.hasMatch(folded);
@@ -129,7 +148,17 @@ Omega3PurityResult? omega3Purity(List<ProductIngredient> lines) {
     }
   }
   if (!hasEpa && !hasDha) return null;
-  if (unknownUnit) return Omega3PurityUnavailable(Omega3PurityIssue.unknownUnit, hasEpa: hasEpa, hasDha: hasDha);
+  // Đủ dòng EPA và dòng DHA riêng thì cộng hai dòng đó; thiếu một trong hai thì dùng dòng có cả hai tên, không có dòng đó
+  // thì tính phần có (đặc tả omega3-purity, sửa 17/12/2026).
+  final double? epaDha;
+  if (epa.known && dha.known) {
+    epaDha = epa.sum + dha.sum;
+  } else if (both.known) {
+    epaDha = both.largest;
+  } else {
+    epaDha = epa.unknown || dha.unknown || both.unknown ? null : epa.sum + dha.sum;
+  }
+  if (epaDha == null) return Omega3PurityUnavailable(Omega3PurityIssue.unknownUnit, hasEpa: hasEpa, hasDha: hasDha);
   // Mẫu số: số lớn hơn giữa dầu cá và tổng chất béo (bằng nhau thì ghi là dầu cá).
   final (oil, source) = switch ((fishOil, totalFat)) {
     (final double f, final double t) when t > f => (t, Omega3OilSource.totalFat),

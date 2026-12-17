@@ -49,6 +49,9 @@ class OneOffLine {
   OneOffVitEForm eForm = OneOffVitEForm.unknown;
   bool vitAPreformed = true;
 
+  /// Đơn vị của lượng khi không ghi theo IU: đơn vị trên nhãn của dòng đã lưu; null là đơn vị chuẩn của chất.
+  LabelUnit? unit;
+
   // Dòng đã lưu khi mở để sửa, và các ô như lúc mở (rà soát logic 03/12/2026, mục 1): ô hiện số đã làm tròn, nên
   // dòng chưa đổi thì ghi lại đúng dòng cũ thay vì đọc ngược số trên ô.
   IntakeLine? _original;
@@ -57,12 +60,13 @@ class OneOffLine {
   OneOffVitEForm _originalEForm = OneOffVitEForm.unknown;
   bool _originalVitAPreformed = true;
 
-  bool get _unchanged =>
-      _original != null &&
-      amountText == _originalText &&
-      iu == _originalIu &&
-      eForm == _originalEForm &&
-      vitAPreformed == _originalVitAPreformed;
+  bool get _unchanged => amountText == _originalText && _sameKind;
+
+  /// Dòng đã lưu còn nguyên đơn vị và dạng (có thể đã đổi lượng).
+  bool get _sameKind =>
+      _original != null && iu == _originalIu && eForm == _originalEForm && vitAPreformed == _originalVitAPreformed;
+
+  bool get _sameForm => _original != null && eForm == _originalEForm && vitAPreformed == _originalVitAPreformed;
 }
 
 /// Lỗi ô nhập của Ghi lần uống: lượng của sản phẩm sai; ghi một lần mà một dòng chất có lượng trống hay sai; ghi một
@@ -321,7 +325,7 @@ class SupplementDoseViewModel extends ChangeNotifier {
     final c = _candidate;
     if (c == null) return false;
     final now = clock.now();
-    return c.day == dayKey(now) && c.timeOfDay > now.hour * 60 + now.minute;
+    return c.reminds && c.day == dayKey(now) && c.timeOfDay > now.hour * 60 + now.minute;
   }
 
   void chooseLink({required bool scheduled}) {
@@ -467,10 +471,10 @@ class SupplementDoseViewModel extends ChangeNotifier {
 
   /// Hoàn tác "Đặt nhắc": bỏ lịch [scheduleId] vừa tạo (chưa đánh dấu thì không còn ngày nào hiệu lực). Dùng được sau
   /// khi màn đóng (không giữ ViewModel).
-  VoidCallback undoReminder(int scheduleId) {
+  UndoAction undoReminder(int scheduleId) {
     final schedules = _schedules;
     final today = dayKey(clock.now());
-    return () => unawaited(schedules.endSchedule(scheduleId, today: today));
+    return () => schedules.endSchedule(scheduleId, today: today);
   }
 
   /// Dòng chất của lần uống theo ô nhập hiện tại; null khi chưa đủ thông tin (chưa chọn sản phẩm, lượng sai).
@@ -539,11 +543,12 @@ class SupplementDoseViewModel extends ChangeNotifier {
         _keptLines.add(line);
         continue;
       }
-      final amount = line.labelAmount ?? line.amounts[id];
+      final (amount, unit) = _shownAmount(line, id);
       out.add(
         OneOffLine(id)
           ..amountText = amount == null ? '' : fmt(amount)
-          ..iu = line.labelUnit == LabelUnit.iu.name
+          ..iu = unit == LabelUnit.iu
+          ..unit = unit == LabelUnit.iu ? null : unit
           ..eForm = switch (line.form) {
             NutrientForm.synthetic2r ||
             NutrientForm.syntheticMass ||
@@ -566,39 +571,82 @@ class SupplementDoseViewModel extends ChangeNotifier {
     return out;
   }
 
-  List<IntakeLine> _oneOffIntakeLines() {
-    final out = <IntakeLine>[];
-    for (final l in _lines) {
-      if (l._unchanged) {
-        out.add(l._original!);
-        continue;
+  /// Lượng và đơn vị hiện ở ô nhập của dòng đã lưu [line]: số và đơn vị trên nhãn; thiếu thì lượng đã đổi theo đơn vị
+  /// chuẩn (đơn vị null).
+  static (double?, LabelUnit?) _shownAmount(IntakeLine line, String nutrientId) {
+    final unit = LabelUnit.values.where((u) => u.name == line.labelUnit).firstOrNull;
+    final label = line.labelAmount;
+    return label != null && unit != null ? (label, unit) : (line.amounts[nutrientId], null);
+  }
+
+  /// Dòng [l] như sẽ lưu; null khi lượng trống hay sai, hoặc chất không có đơn vị tương ứng.
+  IntakeLine? _intakeLineOf(OneOffLine l) {
+    final original = l._original;
+    if (l._unchanged) return original;
+    final amount = _parse(l.amountText);
+    if (amount == null) return null;
+    // Chỉ đổi lượng của dòng đã lưu: nhân theo tỷ lệ số mới trên số cũ, giữ đơn vị, dạng, phần đổi từ hợp chất và lượng
+    // tính giới hạn (rà soát logic các luồng 17/12/2026, mục 2). Đổi lại từ đầu thì mất các thứ đó.
+    if (original != null && l._sameKind) {
+      final (shown, unit) = _shownAmount(original, l.nutrientId);
+      if (shown != null && shown > 0) {
+        final ratio = amount / shown;
+        final scaled = original.scaled(ratio);
+        return IntakeLine(
+          nutrientId: scaled.nutrientId,
+          freeName: scaled.freeName,
+          source: scaled.source,
+          form: scaled.form,
+          uncertain: scaled.uncertain,
+          labelAmount: unit == null ? original.labelAmount : amount,
+          labelUnit: original.labelUnit,
+          amounts: scaled.amounts,
+          ulAmounts: scaled.ulAmounts,
+          labelForm: original.labelForm,
+        );
       }
-      final amount = _parse(l.amountText);
-      if (amount == null) continue;
-      final unit = l.iu
-          ? LabelUnit.iu
-          : SupplementIngredientHelper.labelUnitForPackUnit(pack.nutrients[l.nutrientId]!.unit);
-      // Danh sách chọn đã bỏ chất không có đơn vị tương ứng; không đoán đơn vị.
-      if (unit == null) continue;
-      final form = switch (l.nutrientId) {
-        'vitE' => switch (l.eForm) {
-          OneOffVitEForm.natural => NutrientForm.natural2r,
-          OneOffVitEForm.synthetic => NutrientForm.synthetic2r,
-          OneOffVitEForm.unknown => NutrientForm.unknown,
-        },
-        'vitA' => l.vitAPreformed ? NutrientForm.retinol : NutrientForm.betaCarotene,
-        'folicAcid' => NutrientForm.folicAcid,
-        _ => NutrientForm.unknown,
-      };
-      final line = SupplementIngredientHelper.toOneOffIntakeLine(
-        pack,
-        nutrientId: l.nutrientId,
-        form: form,
-        amount: amount,
-        unit: unit,
-      );
-      if (line != null) out.add(line);
     }
+    final unit = l.iu
+        ? LabelUnit.iu
+        : l.unit ?? SupplementIngredientHelper.labelUnitForPackUnit(pack.nutrients[l.nutrientId]!.unit);
+    // Danh sách chọn đã bỏ chất không có đơn vị tương ứng; không đoán đơn vị.
+    if (unit == null) return null;
+    final form = switch (l.nutrientId) {
+      // Chỉ đổi đơn vị: giữ dạng đã lưu.
+      _ when l._sameForm && original?.form != null => original!.form!,
+      'vitE' => switch (l.eForm) {
+        OneOffVitEForm.natural => NutrientForm.natural2r,
+        OneOffVitEForm.synthetic => NutrientForm.synthetic2r,
+        OneOffVitEForm.unknown => NutrientForm.unknown,
+      },
+      'vitA' => l.vitAPreformed ? NutrientForm.retinol : NutrientForm.betaCarotene,
+      'folicAcid' => NutrientForm.folicAcid,
+      _ => NutrientForm.unknown,
+    };
+    return SupplementIngredientHelper.toOneOffIntakeLine(
+      pack,
+      nutrientId: l.nutrientId,
+      form: form,
+      amount: amount,
+      unit: unit,
+    );
+  }
+
+  /// Lượng app tính (đơn vị chuẩn của chất) của dòng đã lưu đang sửa, khi khác số đang hiện theo nhãn (đổi đơn vị, đổi
+  /// từ hợp chất); null khi trùng, khi ghi mới hay lượng sai.
+  double? countedAmount(OneOffLine line) {
+    if (line._original == null) return null;
+    final built = _intakeLineOf(line);
+    final counted = built?.amounts[line.nutrientId];
+    if (built == null || counted == null) return null;
+    final packUnit = SupplementIngredientHelper.labelUnitForPackUnit(pack.nutrients[line.nutrientId]!.unit);
+    final sameUnit = !line.iu && (line.unit == null || line.unit == packUnit);
+    final typed = _parse(line.amountText);
+    return sameUnit && typed != null && fmt(typed) == fmt(counted) ? null : counted;
+  }
+
+  List<IntakeLine> _oneOffIntakeLines() {
+    final out = [for (final l in _lines) ?_intakeLineOf(l)];
     if (out.isNotEmpty) out.addAll(_keptLines);
     return out;
   }
@@ -665,18 +713,18 @@ class SupplementDoseViewModel extends ChangeNotifier {
   }
 
   /// Hoàn tác lần vừa ghi; dùng được cả sau khi màn đóng (không giữ ViewModel).
-  VoidCallback undoFor(int doseId) {
+  UndoAction undoFor(int doseId) {
     final journalDay = _journalDay;
     return () => journalDay.deleteDose(doseId);
   }
 
   /// Hoàn tác lần sửa vừa lưu: trả lần uống về đúng như trước khi sửa (giờ, dòng chất, lần theo lịch, phần trừ từng
   /// hộp), không xóa (rà soát logic 03/12/2026, mục 2). null khi chưa chụp được: không có Hoàn tác.
-  VoidCallback? undoEdit() {
+  UndoAction? undoEdit() {
     final snapshot = _editSnapshot;
     if (snapshot == null) return null;
     final journalDay = _journalDay;
-    return () => unawaited(journalDay.restoreDose(snapshot));
+    return () => journalDay.restoreDose(snapshot);
   }
 
   @override

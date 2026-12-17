@@ -2045,10 +2045,13 @@ class DriftJournalRepository implements JournalRepository {
           input.doseId,
         ]);
 
+        // Chỉ đổi số lượng thì mới tính lại kho; đổi giờ, tên hay dòng chất giữ nguyên phần đã trừ (chủ dự án chốt
+        // 17/12/2026): hộp thêm sau lần uống là số người dùng vừa đếm, không trừ thêm vì một lần sửa giờ.
+        final stockUnchanged = (_d(old['servings']) - input.servings).abs() < 1e-9;
         // Kế hoạch trừ trên kho đã trả lại phần của lần cũ; cần hỏi thì dừng trước mọi thay đổi.
         var newDeductions = const <BoxDeduction>[];
         var shortfall = 0.0;
-        if (productId != null) {
+        if (productId != null && !stockUnchanged) {
           final product = await _product(productId);
           final restored = [for (final r in oldDeductions) BoxDeduction(r['box_id']! as int, -_d(r['amount']))];
           final plan = planStockDeduction(
@@ -2066,18 +2069,20 @@ class DriftJournalRepository implements JournalRepository {
           }
         }
 
-        final atMs = input.at.toUtc().millisecondsSinceEpoch;
-        for (final r in oldDeductions) {
-          await _adjustBox(r['box_id'], _d(r['amount']), atMs);
-        }
-        await _update('DELETE FROM dose_box_deductions WHERE dose_entry_id = ?', [input.doseId]);
-        for (final x in newDeductions) {
-          await _adjustBox(x.boxId, -x.amount, atMs);
-          await _insert('INSERT INTO dose_box_deductions (dose_entry_id, box_id, amount) VALUES (?, ?, ?)', [
-            input.doseId,
-            x.boxId,
-            x.amount,
-          ]);
+        if (!stockUnchanged) {
+          final atMs = input.at.toUtc().millisecondsSinceEpoch;
+          for (final r in oldDeductions) {
+            await _adjustBox(r['box_id'], _d(r['amount']), atMs);
+          }
+          await _update('DELETE FROM dose_box_deductions WHERE dose_entry_id = ?', [input.doseId]);
+          for (final x in newDeductions) {
+            await _adjustBox(x.boxId, -x.amount, atMs);
+            await _insert('INSERT INTO dose_box_deductions (dose_entry_id, box_id, amount) VALUES (?, ?, ?)', [
+              input.doseId,
+              x.boxId,
+              x.amount,
+            ]);
+          }
         }
 
         final (ms, tz, day) = _when(input.at);

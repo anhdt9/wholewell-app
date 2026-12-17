@@ -15,7 +15,7 @@ import android.content.Intent
  */
 object WorkoutReminderScheduler {
     const val CHANNEL_ID = "wholewell_workout"
-    const val NOTIF_ID = 9004
+    const val NOTIF_ID = NotificationIds.WORKOUT
 
     const val ACTION_TRIGGER = "vn.wholewell.app.ACTION_WORKOUT_TRIGGER"
 
@@ -29,7 +29,7 @@ object WorkoutReminderScheduler {
     private const val KEY_SHOWN = "workout_shown"
 
     /** Mã yêu cầu riêng, tách khỏi nhắc uống bổ sung, "sắp hết" và nhắc uống nước. */
-    private const val REQUEST_BASE = 420_000
+    private const val REQUEST_BASE = NotificationIds.WORKOUT_REQUEST
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(ReminderScheduler.PREFS_NAME, Context.MODE_PRIVATE)
 

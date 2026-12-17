@@ -1,6 +1,6 @@
 # Thiết kế UX: Màn rộng
 
-Trạng thái: Nháp (làm cùng code theo yêu cầu "làm full tất cả" 17/12/2026; duyệt khi gộp PR)  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án gộp PR #294, 17/12/2026)  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/wide-screen.md](../specs/wide-screen.md)
 
 ## Luồng người dùng

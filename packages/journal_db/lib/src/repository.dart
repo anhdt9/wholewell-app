@@ -260,6 +260,9 @@ abstract interface class SupplementJournal {
   Future<int> restoreBox(DeletedBox deleted);
 
   Future<DoseResult> recordDose(DoseInput d);
+
+  /// Sửa lần uống. Số lượng đổi thì hoàn phần đã trừ rồi trừ lại theo số mới; số lượng giữ nguyên (chỉ đổi giờ, tên, dòng
+  /// chất) thì kho giữ nguyên.
   Future<DoseResult> updateDose(UpdateDoseInput input);
   Future<void> moveDose(int id, DateTime at);
   Future<void> deleteDose(int id);

@@ -50,6 +50,8 @@ class ReminderReceiver : BroadcastReceiver() {
                 }
                 // Báo thức bị xóa khi tắt máy: đặt lại các lần "Nhắc sau 30 phút" còn trong khung 2 giờ.
                 ReminderScheduler.rearmSnoozes(context)
+                // Chỉ khi máy bật lại: đổi giờ máy hay múi giờ thì các giờ đã qua không phải là giờ bị lỡ.
+                if (intent.action == Intent.ACTION_BOOT_COMPLETED) ReminderScheduler.remindMissed(context)
                 ReminderScheduler.armLowStock(context)
                 ReminderScheduler.armExpiry(context)
                 WaterReminderScheduler.rearmAll(context)

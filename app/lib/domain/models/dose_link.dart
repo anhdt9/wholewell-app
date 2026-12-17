@@ -6,9 +6,18 @@ import 'package:journal_db/models.dart';
 /// Một lần theo lịch cụ thể: lịch `scheduleId` của ngày `day` (`YYYY-MM-DD`).
 typedef DoseSlot = ({int scheduleId, String day});
 
-/// Lần theo lịch mà một lần uống tay có thể tính cho: chưa đánh dấu và cách giờ ghi không quá 2 giờ, hoặc là lần mà
-/// lần uống đang sửa đang được tính cho (`linked`).
-typedef DoseLinkCandidate = ({int scheduleId, String day, int timeOfDay, double servings, bool linked});
+/// Lần theo lịch mà một lần uống tay có thể tính cho: chưa đánh dấu và cách giờ ghi không quá 2 giờ (lịch không giờ cố
+/// định, `anytime`: cùng ngày là được), hoặc là lần mà lần uống đang sửa đang được tính cho (`linked`). `reminds`: lịch
+/// có nhắc ở `timeOfDay`.
+typedef DoseLinkCandidate = ({
+  int scheduleId,
+  String day,
+  int timeOfDay,
+  double servings,
+  bool linked,
+  bool anytime,
+  bool reminds,
+});
 
 /// Một lần theo lịch trong các ngày trước chưa đánh dấu.
 typedef UnmarkedDose = ({Schedule schedule, String day});

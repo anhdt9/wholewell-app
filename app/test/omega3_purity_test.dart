@@ -65,6 +65,38 @@ void main() {
     expect((p.hasEpa, p.hasDha), (true, true));
   });
 
+  group('dòng ghi cả EPA và DHA không cộng hai lần (rà soát logic các luồng 17/12/2026, mục 8)', () {
+    final oil = _line('Fish Oil', 2000, 'mg');
+
+    test('dòng tổng kèm hai dòng riêng: 600 trong 2.000 là 30%', () {
+      final p = _ok([_line('Total EPA + DHA', 600, 'mg'), _line('EPA', 360, 'mg'), _line('DHA', 240, 'mg'), oil]);
+      expect((p.epaDhaMg, p.percent), (600.0, 30));
+    });
+
+    test('chỉ có dòng tổng, hoặc dòng tổng và một dòng riêng: dùng dòng tổng', () {
+      expect(_ok([_line('EPA + DHA', 600, 'mg'), oil]).epaDhaMg, 600);
+      expect(_ok([_line('EPA + DHA', 600, 'mg'), _line('EPA', 360, 'mg'), oil]).epaDhaMg, 600);
+    });
+
+    test('dòng "omega-3 khác (không gồm EPA, DHA)" không lẫn vào khi có đủ hai dòng riêng', () {
+      final p = _ok([
+        _line('EPA', 360, 'mg'),
+        _line('DHA', 240, 'mg'),
+        _line('Other Omega-3 (excluding EPA and DHA)', 100, 'mg'),
+        oil,
+      ]);
+      expect(p.epaDhaMg, 600);
+    });
+
+    test('dòng riêng sai đơn vị mà có dòng tổng: dùng dòng tổng; không có thì không tính được', () {
+      expect(
+        _ok([_line('Total EPA + DHA', 600, 'mg'), _line('EPA', 360, 'IU'), _line('DHA', 240, 'mg'), oil]).epaDhaMg,
+        600,
+      );
+      expect(omega3Purity([_line('EPA', 360, 'IU'), _line('DHA', 240, 'mg'), oil]), isA<Omega3PurityUnavailable>());
+    });
+  });
+
   test('đơn vị g, mg, µg lẫn lộn vẫn đổi đúng về mg', () {
     final p = _ok([
       _line('EPA (Eicosapentaenoic Acid)', 0.36, 'g'),

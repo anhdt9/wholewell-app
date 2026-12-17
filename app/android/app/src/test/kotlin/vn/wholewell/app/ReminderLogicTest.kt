@@ -249,6 +249,29 @@ class ReminderLogicTest {
     }
 
     @Test
+    fun mayBatLai_nhacBuGioDaLoConTrongKhung() {
+        val morning = ReminderSlot(8 * 60, listOf(ReminderEntry(1, "2026-12-01"), ReminderEntry(2, "2026-12-01")))
+        val late = ReminderSlot(23 * 60 + 30, listOf(ReminderEntry(3, "2026-12-01")))
+        val slots = listOf(morning, late)
+        fun missed(now: Long, handled: HandledDay? = null, snoozes: List<PendingSnooze> = emptyList()) =
+            ReminderLogic.missedSlots(slots, handled, snoozes, now, vn).map { (s, day) -> s.timeOfDayMinutes to day }
+
+        // Máy tắt lúc 8:00, bật lại 8:10: nhắc bù; hết khung (10:01) thì thôi; chưa tới giờ thì không.
+        assertEquals(listOf(8 * 60 to "2026-12-05"), missed(at(5, 8, 10)))
+        assertTrue(missed(at(5, 10, 1)).isEmpty())
+        assertTrue(missed(at(5, 7, 59)).isEmpty())
+        // Đã đánh dấu một lịch thì vẫn còn lịch kia; đánh dấu hết thì thôi.
+        assertEquals(1, missed(at(5, 8, 10), HandledDay("2026-12-05", setOf(1))).size)
+        assertTrue(missed(at(5, 8, 10), HandledDay("2026-12-05", setOf(1, 2))).isEmpty())
+        // Đang hoãn 30 phút: để lần nhắc lại lo.
+        assertTrue(missed(at(5, 8, 10), snoozes = listOf(PendingSnooze(8 * 60, "2026-12-05", at(5, 8, 35)))).isEmpty())
+        // Qua nửa đêm: giờ 23:30 tính cho hôm trước; lịch chỉ bắt đầu hôm nay thì hôm trước không có gì.
+        assertEquals(listOf(23 * 60 + 30 to "2026-12-05"), missed(at(6, 0, 20)))
+        val fromToday = listOf(ReminderSlot(23 * 60 + 30, listOf(ReminderEntry(3, "2026-12-06"))))
+        assertTrue(ReminderLogic.missedSlots(fromToday, null, emptyList(), at(6, 0, 20), vn).isEmpty())
+    }
+
+    @Test
     fun encodeDecodeNhacLai() {
         val list = listOf(PendingSnooze(1290, "2026-12-05", 1_000L), PendingSnooze(480, "2026-12-06", 2_000L))
         assertEquals(list, ReminderLogic.decodeSnoozes(ReminderLogic.encodeSnoozes(list)))

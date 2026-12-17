@@ -70,6 +70,8 @@ Cho phép người dùng tùy chọn sao lưu và khôi phục bản `.wwbackup`
 - **Đổi tài khoản Google khác / sai mã khôi phục:** Giữ nguyên dữ liệu đang có trên máy (`RestoreWrongSecret`), cho phép nhập lại mã hoặc đổi tài khoản.
 - **Thiếu cấu hình OAuth SHA-1 / Web Client ID trên thiết bị thử:** Xử lý `PlatformException` từ `google_sign_in` thành `GoogleAuthFailed`, không crash app.
 
+- **Tạo bản sao lưu khi còn cờ chờ xóa** (bổ sung 17/12/2026): `DriveService.upload` xử lý cờ trước khi tải lên. Cùng tài khoản đã yêu cầu xóa: xóa các bản cũ, bỏ cờ, rồi tải bản mới; chưa xóa được thì báo lỗi, không tải, giữ cờ. Tài khoản khác, hoặc cờ chưa ghi tài khoản: tải bình thường, giữ cờ, không xóa gì. Xóa và tải lên chạy lần lượt, không xen nhau khi app quay lại.
+
 ## Tiêu chí đạt
 - [ ] `packages/journal_db`: có `latestDriveConsent`, `grantDriveConsent`, `withdrawDriveConsent` trên `JournalRepository` (`Drift` + `InMemory`) kèm unit test.
 - [ ] `app/`: mở rộng `GoogleAuth` (`signInSilently`, `disconnect`, `authHeaders`) & `BackupProvider` (`listBackups`), cập nhật `FakeGoogleAuth` & `FakeBackupProvider`; cài đặt `GoogleSignInAuth` & `GoogleDriveBackupProvider` với scope `drive.appdata`, giữ tối đa 3 bản khi upload, không dùng quyền bộ nhớ ngoài.

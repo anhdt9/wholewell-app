@@ -49,10 +49,7 @@ class ProductDetailViewModel extends ChangeNotifier {
     _detail = supplements.watchProduct(productId, _onDetail);
     _catalog = supplements.watchCatalog(notifyListeners, includeArchived: true);
     _archived = supplements.watchArchived(notifyListeners);
-    final today = dayKey(clock.now());
-    _today = schedules.watchDay(today, notifyListeners);
-    _upcoming = schedules.watchFrom(today, notifyListeners);
-    _unmarked = schedules.watchUnmarked(today, notifyListeners);
+    _bindDay(clock.now());
     _settings = settings.watch(notifyListeners);
     archive = Command0(() => supplements.archiveProduct(productId));
     unarchive = Command0(() => supplements.unarchiveProduct(productId));
@@ -73,10 +70,34 @@ class ProductDetailViewModel extends ChangeNotifier {
   late final CacheHandle<ProductDetail?> _detail;
   late final CacheHandle<SupplementCatalog> _catalog;
   late final CacheHandle<List<ArchivedProduct>> _archived;
-  late final CacheHandle<ScheduleDay> _today;
-  late final CacheHandle<List<Schedule>> _upcoming;
-  late final CacheHandle<List<UnmarkedDose>> _unmarked;
+  late CacheHandle<ScheduleDay> _today;
+  late CacheHandle<List<Schedule>> _upcoming;
+  late CacheHandle<List<UnmarkedDose>> _unmarked;
+  late String _day;
+  Timer? _midnight;
   late final CacheHandle<SettingsData> _settings;
+
+  /// Nghe lịch và lần chưa đánh dấu của ngày chứa [now], hẹn chuyển ngày lúc 0 giờ tới.
+  void _bindDay(DateTime now) {
+    _day = dayKey(now);
+    _today = _schedulesRepo.watchDay(_day, notifyListeners);
+    _upcoming = _schedulesRepo.watchFrom(_day, notifyListeners);
+    _unmarked = _schedulesRepo.watchUnmarked(_day, notifyListeners);
+    _midnight?.cancel();
+    _midnight = Timer(DateTime(now.year, now.month, now.day + 1).difference(now), _rollDay);
+  }
+
+  /// Màn mở qua 0 giờ: lịch, lưu ý và số lần chưa đánh dấu chuyển sang ngày mới (rà soát logic các luồng 17/12/2026,
+  /// mục 9).
+  void _rollDay() {
+    if (_disposed) return;
+    final old = <CacheHandle<Object?>>[_today, _upcoming, _unmarked];
+    _bindDay(clock.now());
+    for (final h in old) {
+      h.cancel();
+    }
+    notifyListeners();
+  }
 
   /// Ẩn sản phẩm khỏi danh sách.
   late final Command0<void> archive;
@@ -288,6 +309,7 @@ class ProductDetailViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _midnight?.cancel();
     _detail.cancel();
     _catalog.cancel();
     _archived.cancel();

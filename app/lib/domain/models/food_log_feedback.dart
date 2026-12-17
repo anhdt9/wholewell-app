@@ -26,12 +26,13 @@ class ScheduledLoggedSummary extends FeedbackSummary {
 }
 
 /// Ghi nhanh gần giờ lịch: "Đã ghi {name}, tính cho lần {HH:mm}"; [timeOfDay] null: "Đã ghi {name}, uống thêm".
-/// [outOfStock]: thêm "· Kho đã hết".
+/// [anytime]: lịch không giờ cố định, ghi "trong ngày" thay cho giờ. [outOfStock]: thêm "· Kho đã hết".
 class LinkedLoggedSummary extends FeedbackSummary {
   final String name;
   final int? timeOfDay;
+  final bool anytime;
   final bool outOfStock;
-  const LinkedLoggedSummary(this.name, this.timeOfDay, {this.outOfStock = false});
+  const LinkedLoggedSummary(this.name, this.timeOfDay, {this.anytime = false, this.outOfStock = false});
 }
 
 /// Ghi cả khung giờ: "Đã ghi {count} lần uống"; [outOfStock]: thêm "· Kho đã hết" (đặc tả audit-ux-2026-12, mục A).

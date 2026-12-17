@@ -600,7 +600,10 @@ class AppCoordinator {
         '${low.lowProductIds.join(',')}';
     if (lowKey != _syncedLowKey) {
       _syncedLowKey = lowKey;
-      await _notifications.syncLowStock(enabled: lowOn, entries: lowEntries, lowProductIds: low.lowProductIds);
+      await _send(
+        () => _notifications.syncLowStock(enabled: lowOn, entries: lowEntries, lowProductIds: low.lowProductIds),
+        forget: () => _syncedLowKey = null,
+      );
     }
     // Thông báo "Có hộp tới tháng hết hạn" (đặc tả stock-overview-expiry): khi nhắc giờ đang bật và đã đặt được.
     final expiryOn = _syncedEnabled ?? false;
@@ -620,7 +623,10 @@ class AppCoordinator {
         '${expiry.dueBoxIds.join(',')}';
     if (expiryKey != _syncedExpiryKey) {
       _syncedExpiryKey = expiryKey;
-      await _notifications.syncExpiry(enabled: expiryOn, entries: expiryEntries, dueBoxIds: expiry.dueBoxIds);
+      await _send(
+        () => _notifications.syncExpiry(enabled: expiryOn, entries: expiryEntries, dueBoxIds: expiry.dueBoxIds),
+        forget: () => _syncedExpiryKey = null,
+      );
     }
     // Báo phần native các lịch đã đánh dấu hôm nay để chuông bỏ qua (chỉ khi nhắc giờ đang bật và đã đặt được).
     if (_syncedEnabled ?? false) {
@@ -628,7 +634,7 @@ class AppCoordinator {
       final key = '$reminderDay|${ids.join(',')}';
       if (key != _sentHandled) {
         _sentHandled = key;
-        await _notifications.markHandled(reminderDay, ids);
+        await _send(() => _notifications.markHandled(reminderDay, ids), forget: () => _sentHandled = null);
       }
     } else {
       _sentHandled = null;
@@ -642,7 +648,21 @@ class AppCoordinator {
     _handledWindows = handled;
     if (before == null) return;
     for (final t in handled.difference(before)) {
-      await _notifications.cancelWindow(t);
+      await _send(
+        () => _notifications.cancelWindow(t),
+        forget: () => _handledWindows = {...?_handledWindows}..remove(t),
+      );
+    }
+  }
+
+  /// Gửi một lệnh xuống phần native. Lỗi thì [forget] (bỏ ghi nhớ "đã gửi") để lần đồng bộ sau gửi lại, và không chặn
+  /// các lệnh còn lại (rà soát logic các luồng 17/12/2026, mục 5).
+  static Future<void> _send(Future<void> Function() call, {required VoidCallback forget}) async {
+    try {
+      await call();
+    } on Object catch (e, st) {
+      forget();
+      ErrorReporter.report(e, st, source: 'app_coordinator');
     }
   }
 

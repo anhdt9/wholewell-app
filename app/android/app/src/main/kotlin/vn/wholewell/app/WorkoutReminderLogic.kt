@@ -41,9 +41,23 @@ object WorkoutReminderLogic {
     fun due(plans: List<WorkoutPlanEntry>, day: String, minutesOfDay: Int, handled: HandledDay?): List<WorkoutPlanEntry> =
         plans.filter { it.timeOfDayMinutes == minutesOfDay && it.runsOn(day) && !isHandled(it.planId, day, handled) }
 
+    /** Buổi kế tiếp của riêng [plan] sau [nowMillis]; null khi lịch không còn buổi nào. */
+    private fun nextOf(plan: WorkoutPlanEntry, handled: HandledDay?, nowMillis: Long, timeZone: TimeZone): Pair<String, Long>? {
+        // Tìm từ ngày bắt đầu khi lịch chưa bắt đầu; 8 ngày từ đó đủ một vòng thứ và bỏ được buổi hôm nay đã qua.
+        var day = maxOf(ReminderLogic.dayKey(nowMillis, timeZone), plan.validFrom)
+        repeat(8) {
+            if (plan.runsOn(day) && !isHandled(plan.planId, day, handled)) {
+                val at = dayTimeMillis(day, plan.timeOfDayMinutes, timeZone)
+                if (at > nowMillis) return day to at
+            }
+            day = ReminderLogic.nextDay(day)
+        }
+        return null
+    }
+
     /**
-     * Chuông kế tiếp sau [nowMillis]: giờ sớm nhất còn lại của hôm nay (lịch chạy ngày đó, chưa đánh dấu), không có thì
-     * của những ngày sau, tối đa 8 ngày (đủ một vòng thứ). Null khi không có lịch nào.
+     * Chuông kế tiếp sau [nowMillis]: buổi sớm nhất chưa đánh dấu trong mọi lịch, kể cả lịch bắt đầu sau nhiều ngày (rà
+     * soát logic các luồng 17/12/2026, mục 6). Null khi không còn buổi nào.
      */
     fun nextAlarm(
         plans: List<WorkoutPlanEntry>,
@@ -51,20 +65,11 @@ object WorkoutReminderLogic {
         nowMillis: Long,
         timeZone: TimeZone = TimeZone.getDefault(),
     ): WorkoutAlarm? {
-        if (plans.isEmpty()) return null
-        var day = ReminderLogic.dayKey(nowMillis, timeZone)
-        repeat(8) {
-            val next = plans
-                .filter { it.runsOn(day) && !isHandled(it.planId, day, handled) }
-                .map { it.timeOfDayMinutes }
-                .distinct()
-                .map { it to dayTimeMillis(day, it, timeZone) }
-                .filter { it.second > nowMillis }
-                .minByOrNull { it.second }
-            if (next != null) return WorkoutAlarm(due(plans, day, next.first, handled), day, next.second)
-            day = ReminderLogic.nextDay(day)
-        }
-        return null
+        val (plan, next) = plans
+            .mapNotNull { p -> nextOf(p, handled, nowMillis, timeZone)?.let { p to it } }
+            .minByOrNull { it.second.second } ?: return null
+        val (day, at) = next
+        return WorkoutAlarm(due(plans, day, plan.timeOfDayMinutes, handled), day, at)
     }
 
     /**

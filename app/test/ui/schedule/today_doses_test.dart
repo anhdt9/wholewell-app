@@ -93,7 +93,7 @@ void main() {
     final actions = ScheduledDoseActions(doses: FakeSupplementDoseRepository(), journalDay: journalDay);
     final undo = actions.undoFor(7);
     actions.dispose(); // như ReminderConfirmViewModel bị hủy khi thông báo nhỏ còn hiện
-    undo();
+    await undo();
     await pumpEventQueue();
     expect(journalDay.deleted, ['dose:7']);
   });

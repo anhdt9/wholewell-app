@@ -4,6 +4,7 @@
 /// tài khoản hoặc cờ chờ xóa đổi.
 library;
 
+import 'dart:async';
 import 'dart:io' show SocketException;
 
 import 'package:app_core/app_core.dart';
@@ -37,6 +38,24 @@ class DriveService extends ChangeNotifier {
   bool _wrongAccount = false;
   bool _checking = false;
 
+  /// Việc đang xóa hay tải lên Drive; null khi không có. Các việc này làm lần lượt: yêu cầu xóa cũ không được chạy xen
+  /// vào lúc đang tải bản mới lên.
+  Future<void>? _driveJob;
+
+  Future<T> _exclusive<T>(Future<T> Function() action) async {
+    while (_driveJob != null) {
+      await _driveJob;
+    }
+    final done = Completer<void>();
+    _driveJob = done.future;
+    try {
+      return await action();
+    } finally {
+      _driveJob = null;
+      done.complete();
+    }
+  }
+
   /// Tài khoản Google đang đăng nhập (null: chưa đăng nhập).
   GoogleAuthAccount? get account => _account;
 
@@ -61,7 +80,13 @@ class DriveService extends ChangeNotifier {
       final pending = await _pending.hasPendingDelete();
       _pendingDelete = pending;
       if (pending) {
-        if (!(fromResume && _needsReauth)) await _attemptSilentPendingDelete();
+        if (!(fromResume && _needsReauth)) {
+          await _exclusive(() async {
+            // Lượt tải lên vừa xong có thể đã xử lý cờ trong lúc chờ.
+            _pendingDelete = await _pending.hasPendingDelete();
+            if (_pendingDelete) await _attemptSilentPendingDelete();
+          });
+        }
         return;
       }
       _needsReauth = false;
@@ -108,7 +133,9 @@ class DriveService extends ChangeNotifier {
 
   /// Xóa mọi bản trên Drive (khi xóa toàn bộ dữ liệu hoặc ngắt Drive kèm xóa); chưa xóa được thì ghi cờ chờ xóa và
   /// trả `false`.
-  Future<bool> deleteAllRemote() async {
+  Future<bool> deleteAllRemote() => _exclusive(_deleteAllRemote);
+
+  Future<bool> _deleteAllRemote() async {
     GoogleAuthAccount? acc;
     try {
       acc = _account ?? await _auth.currentUser();
@@ -171,7 +198,29 @@ class DriveService extends ChangeNotifier {
   /// Còn phiên đăng nhập dùng được (không cần hỏi người dùng).
   Future<bool> hasSession() async => await _auth.authHeaders() != null;
 
-  Future<CloudBackupInfo> upload(Uint8List bytes) => _backups.upload(bytes);
+  /// Tải bản sao lưu mới lên. Còn yêu cầu xóa của đúng tài khoản này thì xóa các bản cũ và bỏ cờ trước: để cờ lại thì
+  /// lần mở app sau xóa luôn bản vừa tải (rà soát logic các luồng 17/12/2026, mục 1). Chưa xóa được thì lỗi, không tải.
+  Future<CloudBackupInfo> upload(Uint8List bytes) => _exclusive(() async {
+    await _finishPendingDelete();
+    return _backups.upload(bytes);
+  });
+
+  Future<void> _finishPendingDelete() async {
+    if (!await _pending.hasPendingDelete()) return;
+    final target = await _pending.pendingAccountId();
+    // Cờ chưa ghi tài khoản không bao giờ xóa im lặng (chỉ xóa sau khi người dùng xác nhận đúng email): giữ cờ.
+    if (target == null) return;
+    final acc = await _auth.currentUser() ?? await _auth.signInSilently();
+    if (acc == null) throw StateError('Drive account unknown while a delete request is pending');
+    // Cờ của tài khoản khác: không đụng tới bản trên tài khoản đang dùng.
+    if (acc.id != target) return;
+    await _backups.deleteAll();
+    await _pending.clearPendingDelete();
+    _pendingDelete = false;
+    _wrongAccount = false;
+    _needsReauth = false;
+    notifyListeners();
+  }
 
   Future<List<CloudBackupInfo>> list() => _backups.listBackups();
 
@@ -220,7 +269,7 @@ class DriveService extends ChangeNotifier {
       notifyListeners();
       return PendingDeleteOutcome.wrongAccount;
     }
-    return _deleteWith(acc);
+    return _exclusive(() => _deleteWith(acc));
   }
 
   /// Người dùng trả lời hộp xác nhận của [PendingDeleteStatus.needsConfirm]: [confirm] thì xóa trên tài khoản vừa đăng
@@ -234,7 +283,7 @@ class DriveService extends ChangeNotifier {
       notifyListeners();
       return PendingDeleteOutcome.cancelled;
     }
-    return _deleteWith(acc);
+    return _exclusive(() => _deleteWith(acc));
   }
 
   /// Xóa trên [acc]. Lớp Drive lấy quyền từ phiên hiện hành, nên kiểm phiên đúng là [acc] ngay trước khi xóa; phiên đã

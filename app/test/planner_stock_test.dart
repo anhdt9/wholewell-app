@@ -116,7 +116,7 @@ SupplementDoseViewModel _doseVm(
 
 /// Lần ứng viên: lịch [id] lúc 20:00 hôm nay, 4 viên.
 DoseLinkCandidate _evening4({int id = 1, String day = _today, bool linked = false}) =>
-    (scheduleId: id, day: day, timeOfDay: _evening, servings: 4, linked: linked);
+    (scheduleId: id, day: day, timeOfDay: _evening, servings: 4, linked: linked, anytime: false, reminds: true);
 
 Future<void> _saveDose(SupplementDoseViewModel vm) async {
   await vm.save.execute((amountText: vm.amountText, name: '', expired: ExpiredBoxChoice.ask));
@@ -195,6 +195,68 @@ void main() {
         await update(extra.savedDoseId!, 4, DateTime(2026, 12, 5, 19, 40));
         expect(await app.journal.occurrencesOn(_today), isEmpty);
       });
+    });
+  });
+
+  // Rà soát logic các luồng 17/12/2026, mục 3.
+  group('lịch không giờ cố định nhận lần ghi tay ở mọi giờ trong ngày', () {
+    Future<({AppBootstrap app, int product, int schedule})> anytime({bool remind = true, double servings = 1}) async {
+      final app = testApp();
+      final pid = await app.journal.addProduct('Sản phẩm B', CountUnit.tablet, 1);
+      await app.journal.addBox(pid, 40);
+      final sid = await app.journal.addSchedule(
+        pid,
+        _evening,
+        servings,
+        validFrom: '2026-12-01',
+        anytime: true,
+        remind: remind,
+      );
+      return (app: app, product: pid, schedule: sid);
+    }
+
+    for (final remind in [true, false]) {
+      test('nhắc 20:00 (${remind ? 'bật' : 'tắt'} nhắc), ghi 1 viên lúc 14:00: tính cho lịch', () async {
+        final (:app, :product, :schedule) = await anytime(remind: remind);
+        final fb = await _record(app, product, 1, at: DateTime(2026, 12, 5, 14));
+        final occ = (await app.journal.occurrencesOn(_today)).single;
+        expect((occ.scheduleId, occ.status, occ.doseEntryId), (schedule, OccurrenceStatus.taken, fb.savedDoseId));
+        expect((await app.journal.dosesOn(_today)).single.kind, DoseKind.scheduled);
+        expect(fb.summary, isA<LinkedLoggedSummary>().having((s) => s.anytime, 'trong ngày', isTrue));
+        // Đã đánh dấu thì lần sau là uống thêm.
+        await _record(app, product, 1, at: DateTime(2026, 12, 5, 16));
+        expect(await app.journal.occurrencesOn(_today), hasLength(1));
+      });
+    }
+
+    test('khác lượng lịch: vẫn là uống thêm, người dùng chọn được; sửa giờ trong ngày thì giữ lịch', () async {
+      final (:app, :product, :schedule) = await anytime(servings: 2);
+      await _record(app, product, 1, at: DateTime(2026, 12, 5, 14));
+      expect(await app.journal.occurrencesOn(_today), isEmpty);
+      final id = (await _record(app, product, 2, at: DateTime(2026, 12, 5, 7))).savedDoseId!;
+      final c = await _candidate(app, product, DateTime(2026, 12, 5, 13), editing: id);
+      expect((c!.scheduleId, c.linked, c.anytime), (schedule, true, true));
+    });
+
+    test('có cả lịch có giờ: trong ±2 giờ thì ưu tiên lịch có giờ, ngoài khung thì lịch không giờ', () async {
+      final (:app, :product, :schedule) = await anytime();
+      final timed = await app.journal.addSchedule(product, 8 * 60, 1, validFrom: '2026-12-01');
+      expect((await _candidate(app, product, DateTime(2026, 12, 5, 9, 30)))!.scheduleId, timed);
+      expect((await _candidate(app, product, DateTime(2026, 12, 5, 14)))!.scheduleId, schedule);
+      // Sát giờ nhắc của lịch không giờ vẫn là lịch không giờ (lịch 8:00 ngoài khung).
+      expect((await _candidate(app, product, DateTime(2026, 12, 5, 20)))!.scheduleId, schedule);
+    });
+
+    test('sát nửa đêm: chỉ tính cho lịch của đúng ngày ghi', () async {
+      final (:app, :product, :schedule) = await anytime();
+      for (final (at, day) in [
+        (DateTime(2026, 12, 5, 23, 59), _today),
+        (DateTime(2026, 12, 5, 0, 1), _today),
+        (DateTime(2026, 12, 6, 0, 1), '2026-12-06'),
+      ]) {
+        final c = await _candidate(app, product, at);
+        expect((c!.scheduleId, c.day), (schedule, day));
+      }
     });
   });
 
