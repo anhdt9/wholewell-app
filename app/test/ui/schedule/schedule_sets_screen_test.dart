@@ -225,7 +225,7 @@ void main() {
     ) async {
       final resume = dayKey(DateTime.parse(_today).add(const Duration(days: 7)));
       final f = _Fakes(
-        schedules: [_s(1, _a, 480), Schedule(2, _b.id, 720, 1, resume, null)],
+        schedules: [_s(1, _a, 480), Schedule(2, _b.id, 720, 1, resume, null, afterBreak: true)],
         sets: const [_old, _newOff],
       );
       await _open(tester, f);

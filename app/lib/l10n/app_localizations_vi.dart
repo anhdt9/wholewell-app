@@ -4036,6 +4036,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get scheduleStartToday => 'Hôm nay';
 
   @override
+  String scheduleStartsFrom(String date) {
+    return 'Bắt đầu từ $date';
+  }
+
+  @override
   String scheduleUntil(String date) {
     return 'Đến hết $date';
   }

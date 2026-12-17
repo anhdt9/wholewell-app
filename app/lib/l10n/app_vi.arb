@@ -6037,6 +6037,11 @@
   "@scheduleStartToday": {
     "description": "Đặt lịch: ngày bắt đầu là hôm nay."
   },
+  "scheduleStartsFrom": "Bắt đầu từ {date}",
+  "@scheduleStartsFrom": {
+    "description": "Lịch mới chưa tới ngày bắt đầu (sau ngày mai).",
+    "placeholders": {"date": {"type": "String"}}
+  },
   "scheduleUntil": "Đến hết {date}",
   "@scheduleUntil": {
     "description": "Lịch có ngày kết thúc: đến hết ngày.",

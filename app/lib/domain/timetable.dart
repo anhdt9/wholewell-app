@@ -1,8 +1,9 @@
 /// Thời gian biểu uống hằng ngày (đặc tả planner, đợt 1): nhóm lịch theo giờ, nhận ra lịch đang tạm dừng, tính thay đổi
 /// khi lưu một giờ, tạm dừng, cho uống lại. Thuần Dart, không đọc ghi gì.
 ///
-/// Tạm dừng không có trường riêng: lịch cũ kết thúc, lịch mới bắt đầu sau quãng nghỉ. Lịch bắt đầu sau hôm nay mà
-/// không nối tiếp lịch nào (không lịch nào của sản phẩm kết thúc đúng ngày nó bắt đầu) là đang tạm dừng.
+/// Tạm dừng không có trường riêng: lịch cũ kết thúc, lịch mới bắt đầu sau quãng nghỉ. Lịch bắt đầu sau hôm nay là đang
+/// tạm dừng khi ngày uống lại chưa rõ, hoặc chính lịch đó từng chạy rồi nghỉ ([Schedule.afterBreak]) và không nối tiếp
+/// lịch nào (không lịch nào của sản phẩm kết thúc đúng ngày nó bắt đầu). Còn lại là lịch mới chưa tới ngày bắt đầu.
 library;
 
 import 'package:journal_db/models.dart';
@@ -12,8 +13,8 @@ import 'models/schedule_edit.dart';
 export 'models/schedule_edit.dart';
 
 /// Đang áp dụng, đã kết thúc nhưng còn đến hết hôm nay, chỉ có hôm nay (lịch một lần: bắt đầu hôm nay, hết hôm nay),
-/// nối tiếp từ ngày mai, hoặc đang tạm dừng.
-enum ScheduleRowState { current, untilToday, onlyToday, fromTomorrow, paused }
+/// bắt đầu từ ngày mai, bắt đầu từ một ngày xa hơn, hoặc đang tạm dừng.
+enum ScheduleRowState { current, untilToday, onlyToday, fromTomorrow, notStarted, paused }
 
 typedef TimetableRow = ({Schedule schedule, ScheduleRowState state});
 
@@ -169,7 +170,7 @@ Timetable buildTimetable(Iterable<Schedule> schedules, String today) {
   final following = <int>{};
   for (final sameTime in const [true, false]) {
     for (final next in live) {
-      if (!startsLater(next) || next.validTo != null || following.contains(next.id)) continue;
+      if (!startsLater(next) || following.contains(next.id)) continue;
       final i = ending.indexWhere(
         (e) =>
             e.productId == next.productId &&
@@ -181,17 +182,17 @@ Timetable buildTimetable(Iterable<Schedule> schedules, String today) {
       following.add(next.id);
     }
   }
-  return Timetable._([
-    for (final s in live)
-      (
-        schedule: s,
-        state: !startsLater(s)
-            ? (s.validTo == null || s.validTo!.compareTo(nextDay(today)) > 0
-                  ? ScheduleRowState.current
-                  : (isOnlyToday(s, today) ? ScheduleRowState.onlyToday : ScheduleRowState.untilToday))
-            : (s.validTo != null || following.contains(s.id) ? ScheduleRowState.fromTomorrow : ScheduleRowState.paused),
-      ),
-  ], today);
+  ScheduleRowState stateOf(Schedule s) {
+    if (startsLater(s)) {
+      final resumes = s.afterBreak && !following.contains(s.id);
+      if (resumes || isIndefiniteResume(s.validFrom)) return ScheduleRowState.paused;
+      return s.validFrom == nextDay(today) ? ScheduleRowState.fromTomorrow : ScheduleRowState.notStarted;
+    }
+    if (s.validTo == null || s.validTo!.compareTo(nextDay(today)) > 0) return ScheduleRowState.current;
+    return isOnlyToday(s, today) ? ScheduleRowState.onlyToday : ScheduleRowState.untilToday;
+  }
+
+  return Timetable._([for (final s in live) (schedule: s, state: stateOf(s))], today);
 }
 
 /// Một thời gian biểu trên màn Thời gian biểu uống (đặc tả timetables): bản dựng giờ của nó (rỗng khi đang tắt), số giờ
@@ -329,11 +330,12 @@ List<ScheduleEdit> slotEdits(
 ];
 
 /// Thay đổi để [schedules] nghỉ tới [resumeDay] (sau [today]). Lịch đã có ngày kết thúc giữ nguyên; lịch đang tạm dừng
-/// đổi sang ngày uống lại mới.
+/// đổi sang ngày uống lại mới; lịch mới bắt đầu sau [resumeDay] giữ nguyên, không bị kéo về sớm hơn.
 List<ScheduleEdit> pauseEdits(Iterable<Schedule> schedules, {required String resumeDay, required String today}) => [
   for (final s in schedules)
     if ((s.validTo == null || s.validTo!.compareTo(resumeDay) > 0) &&
-        !(s.validFrom == resumeDay && s.validFrom.compareTo(today) > 0)) ...[
+        !(s.validFrom == resumeDay && s.validFrom.compareTo(today) > 0) &&
+        !(s.validFrom.compareTo(resumeDay) > 0 && !s.afterBreak && !isIndefiniteResume(s.validFrom))) ...[
       StopSchedule(s),
       StartSchedule.like(s, validFrom: resumeDay),
     ],

@@ -1552,13 +1552,23 @@ class DriftJournalRepository implements JournalRepository {
 
   @override
   Future<List<Schedule>> schedulesFrom(String day) =>
-      _guard(() async => _schedulesWhere('valid_to IS NULL OR valid_to > ?', [day]));
+      _guard(() async => _schedulesWhere('valid_to IS NULL OR valid_to > ?', [day], withBreak: true));
 
   @override
   Future<List<Schedule>> suspendedSchedules() => _guard(() async => _schedulesWhere('suspended = 1', []));
 
-  Future<List<Schedule>> _schedulesWhere(String where, List<Object?> args) async => [
-    for (final r in await _select('SELECT * FROM schedules WHERE $where ORDER BY time_of_day, id', args))
+  /// Có lịch giống hệt (sản phẩm, giờ, lượng, các thứ) đã kết thúc trước ngày nó bắt đầu. Tạm dừng ghi đúng như vậy:
+  /// lịch cũ kết thúc, bản sao bắt đầu sau quãng nghỉ. Lịch kết thúc vì tắt cả thời gian biểu thì không phải tạm dừng.
+  static const _afterBreak =
+      'EXISTS (SELECT 1 FROM schedules e WHERE e.product_id = s.product_id AND e.time_of_day = s.time_of_day '
+      'AND e.servings = s.servings AND e.weekdays = s.weekdays AND e.anytime = s.anytime AND e.suspended = 0 AND e.valid_to < s.valid_from)';
+
+  Future<List<Schedule>> _schedulesWhere(String where, List<Object?> args, {bool withBreak = false}) async => [
+    for (final r in await _select(
+      'SELECT s.*, ${withBreak ? _afterBreak : '0'} AS after_break FROM schedules s WHERE $where '
+      'ORDER BY time_of_day, id',
+      args,
+    ))
       Schedule(
         r['id']! as int,
         r['product_id']! as int,
@@ -1571,6 +1581,7 @@ class DriftJournalRepository implements JournalRepository {
         remind: r['remind'] == 1,
         setId: r['set_id']! as int,
         suspended: r['suspended'] == 1,
+        afterBreak: r['after_break'] == 1,
       ),
   ];
 

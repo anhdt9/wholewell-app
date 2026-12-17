@@ -274,6 +274,57 @@ void main() {
       await mem.close();
     });
 
+    test('schedulesFrom đánh dấu lịch uống lại sau quãng nghỉ; lịch mới ở ngày sau thì không', () async {
+      Future<Map<int, bool>> flags() async => {
+        for (final s in await repo.schedulesFrom('2026-11-24')) s.id: s.afterBreak,
+      };
+      // Tạm dừng: lịch đang chạy kết thúc, bản sao bắt đầu sau quãng nghỉ.
+      final old = await repo.addSchedule(pid, 8 * 60, 1, validFrom: '2026-11-01');
+      await repo.endSchedule(old, today: '2026-11-24');
+      final resumed = await repo.addSchedule(pid, 8 * 60, 1, validFrom: '2026-12-01');
+      // Tạm dừng ngay trong ngày vừa đặt lịch.
+      final sameDay = await repo.addSchedule(pid, 9 * 60, 1, validFrom: '2026-11-24');
+      await repo.endSchedule(sameDay, today: '2026-11-24');
+      final resumedSameDay = await repo.addSchedule(pid, 9 * 60, 1, validFrom: '2026-12-01');
+      // Lịch mới ở ngày sau: khác giờ, khác lượng, hay của sản phẩm khác.
+      final otherTime = await repo.addSchedule(pid, 10 * 60, 1, validFrom: '2026-12-01');
+      final otherAmount = await repo.addSchedule(pid, 8 * 60, 2, validFrom: '2026-12-01');
+      final otherProduct = await repo.addSchedule(
+        await repo.addProduct('Sắt', CountUnit.tablet, 1),
+        8 * 60,
+        1,
+        validFrom: '2026-12-01',
+      );
+      expect(await flags(), {
+        resumed: true,
+        resumedSameDay: true,
+        otherTime: false,
+        otherAmount: false,
+        otherProduct: false,
+      });
+      // Sửa lịch chưa bắt đầu: vẫn là lịch mới.
+      final edited = await repo.updateSchedule(otherTime, servings: 3, today: '2026-11-24');
+      expect((await flags())[edited.newScheduleId], isFalse);
+    });
+
+    test('chép thời gian biểu khi hôm nay đã đánh dấu: lịch chép từ ngày mai không phải uống lại sau quãng nghỉ; lịch '
+        'đang tạm dừng chép sang vẫn là tạm dừng', () async {
+      const today = '2026-11-24';
+      final id = await repo.addSchedule(pid, 8 * 60, 1, validFrom: '2026-11-01');
+      await repo.skipOccurrence(OccurrenceRef(id, today));
+      final old = await repo.addSchedule(pid, 9 * 60, 1, validFrom: '2026-11-01');
+      await repo.endSchedule(old, today: today);
+      await repo.addSchedule(pid, 9 * 60, 1, validFrom: '2026-12-01');
+      final copy = await repo.createScheduleSet('Bản chép', copyFrom: defaultScheduleSetId, today: today);
+      expect(
+        [
+          for (final s in await repo.schedulesFrom(today))
+            if (s.setId == copy) (s.timeOfDay, s.validFrom, s.afterBreak),
+        ],
+        [(8 * 60, '2026-11-25', false), (9 * 60, '2026-12-01', true)],
+      );
+    });
+
     test(
       'lịch tạm dừng chưa rõ ngày uống lại (ngày năm 2999) không có lần uống nào, vẫn nằm trong lịch sắp tới',
       () async {

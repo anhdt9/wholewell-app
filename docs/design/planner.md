@@ -424,7 +424,7 @@ flowchart LR
 ```
 
 - "Tạm dừng sản phẩm này" chỉ hiện khi sản phẩm có lịch đang chạy.
-- Lịch đổi áp dụng từ ngày mai vẫn ghi "Từ ngày mai" như hiện nay; chỉ lịch có quãng nghỉ mới ghi "Tạm dừng".
+- Lịch đổi áp dụng từ ngày mai vẫn ghi "Từ ngày mai" như hiện nay; chỉ lịch có quãng nghỉ mới ghi "Tạm dừng". Lịch mới đặt cho ngày sau ghi "Bắt đầu từ {ngày}" ([schedule-start-later](schedule-start-later.md), 17/12/2026).
 
 ### Thêm so với đặc tả (duyệt thiết kế là duyệt cả)
 

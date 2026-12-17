@@ -227,7 +227,11 @@ class ProductDetailScreen extends StatelessWidget {
         ? l10n.productScheduleLine(amount, unit, time)
         : l10n.productScheduleKindLine(days, amount, unit, time);
     final notes = [
-      if (s.validTo != null && state == ScheduleRowState.current)
+      if (state == ScheduleRowState.notStarted) startsFromText(l10n, s.validFrom),
+      if (s.validTo != null &&
+          (state == ScheduleRowState.current ||
+              state == ScheduleRowState.fromTomorrow ||
+              state == ScheduleRowState.notStarted))
         l10n.scheduleUntil(fmtDayMonth(_lastDay(s.validTo!), clock.now())),
       if (s.anytime && s.remind) l10n.timetableRemindAt(time),
       switch (state) {

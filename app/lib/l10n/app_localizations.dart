@@ -6901,6 +6901,12 @@ abstract class AppLocalizations {
   /// **'Hôm nay'**
   String get scheduleStartToday;
 
+  /// Lịch mới chưa tới ngày bắt đầu (sau ngày mai).
+  ///
+  /// In vi, this message translates to:
+  /// **'Bắt đầu từ {date}'**
+  String scheduleStartsFrom(String date);
+
   /// Lịch có ngày kết thúc: đến hết ngày.
   ///
   /// In vi, this message translates to:

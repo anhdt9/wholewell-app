@@ -73,8 +73,16 @@ String _daysAhead(int days) {
   return dayKey(DateTime(t.year, t.month, t.day + days));
 }
 
-Schedule _s(int id, Product p, int time, {double servings = 1, String from = '2026-11-01', String? to}) =>
-    Schedule(id, p.id, time, servings, from, to);
+/// [resumes]: lịch từng chạy rồi nghỉ (tạm dừng), như `schedulesFrom` của CSDL đánh dấu.
+Schedule _s(
+  int id,
+  Product p,
+  int time, {
+  double servings = 1,
+  String from = '2026-11-01',
+  String? to,
+  bool resumes = false,
+}) => Schedule(id, p.id, time, servings, from, to, afterBreak: resumes);
 
 class _Fakes {
   _Fakes({
@@ -234,7 +242,7 @@ void main() {
         schedules: [
           _s(1, _a, 420),
           _s(2, _a, 480),
-          _s(3, _b, 480, from: _daysAhead(7)),
+          _s(3, _b, 480, from: _daysAhead(7), resumes: true),
         ],
       ).slot(420);
       expect(vm.mergesIntoSlot, isFalse);
@@ -253,7 +261,7 @@ void main() {
 
     test('giới hạn an toàn: chỉ chất của sản phẩm đang tích; xét cả ngày sản phẩm tạm dừng uống lại', () {
       final f = _Fakes(
-        schedules: [_s(1, _b, 480, from: _daysAhead(7))],
+        schedules: [_s(1, _b, 480, from: _daysAhead(7), resumes: true)],
         ingredients: {
           _a.id: [_vitD(_a, 60)],
           _b.id: [_vitD(_b, 60)],
@@ -387,7 +395,7 @@ void main() {
             _s(1, _a, 420),
             _s(2, _c, 1320, to: tomorrow),
             _s(3, _c, 1380, from: tomorrow),
-            _s(4, _b, 1380, from: _daysAhead(7)),
+            _s(4, _b, 1380, from: _daysAhead(7), resumes: true),
           ],
         ),
       );
@@ -407,6 +415,25 @@ void main() {
       await tester.tap(find.text('22:00'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Sửa giờ'), findsNothing);
+    });
+
+    testWidgets('lịch mới chưa tới ngày bắt đầu: ghi "Bắt đầu từ…", không phải tạm dừng, chạm mở Sửa giờ', (
+      tester,
+    ) async {
+      final f = _Fakes(
+        schedules: [
+          _s(1, _a, 420, from: _daysAhead(7)),
+          _s(2, _b, 480, from: _daysAhead(7), to: _daysAhead(10)),
+        ],
+      );
+      await _openTimetable(tester, f);
+      expect(find.textContaining('Bắt đầu từ '), findsNWidgets(2));
+      expect(find.textContaining('Đến hết '), findsOneWidget);
+      expect(find.text('Đang tạm dừng'), findsNothing);
+      expect(find.text('Từ ngày mai'), findsNothing);
+      await tester.tap(find.text('07:00'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sửa giờ 07:00'), findsOneWidget);
     });
 
     testWidgets('kho trống mời thêm sản phẩm', (tester) async {
@@ -530,7 +557,7 @@ void main() {
     });
 
     testWidgets('sản phẩm đang tạm dừng: uống lại từ hôm nay; xóa lịch hỏi lại', (tester) async {
-      final f = _Fakes(schedules: [_s(1, _a, 420, from: _daysAhead(7))]);
+      final f = _Fakes(schedules: [_s(1, _a, 420, from: _daysAhead(7), resumes: true)]);
       await _openTimetable(tester, f);
       await tester.tap(find.widgetWithText(ListTile, 'Sản phẩm A'));
       await tester.pumpAndSettle();
@@ -650,7 +677,7 @@ void main() {
 
     testWidgets('uống lại mà vượt giới hạn thì cảnh báo trước, nút Vẫn uống lại', (tester) async {
       final f = _Fakes(
-        schedules: [_s(1, _a, 420, servings: 2, from: _daysAhead(7))],
+        schedules: [_s(1, _a, 420, servings: 2, from: _daysAhead(7), resumes: true)],
         ingredients: {
           _a.id: [_vitD(_a, 75)],
         },
@@ -673,7 +700,7 @@ void main() {
       schedules: [
         _s(1, _a, 420, servings: 2),
         _s(2, _b, 420),
-        _s(3, _c, 1380, from: _daysAhead(7)),
+        _s(3, _c, 1380, from: _daysAhead(7), resumes: true),
       ],
       ingredients: {
         _a.id: [_vitD(_a, 75)],
@@ -750,12 +777,21 @@ void main() {
   });
 
   group('Chi tiết sản phẩm và tab Bổ sung', () {
+    testWidgets('lịch mới chưa tới ngày bắt đầu: ghi "Bắt đầu từ…", chạm mở Sửa lịch, không có mục tạm dừng', (
+      tester,
+    ) async {
+      final f = _Fakes(schedules: [_s(1, _a, 420, from: _daysAhead(7))]);
+      await pumpScreen(tester, ProductDetailScreen(viewModel: f.detail(_a)));
+      expect(find.textContaining('Bắt đầu từ '), findsOneWidget);
+      expect(find.textContaining('Tạm dừng'), findsNothing);
+    });
+
     testWidgets('mục Lịch: lịch tạm dừng mở bảng của nó; lịch đang chạy thì có Tạm dừng sản phẩm này', (tester) async {
       usePhoneViewport(tester, size: const Size(400, 1600));
       final f = _Fakes(
         schedules: [
           _s(1, _a, 420),
-          _s(2, _a, 1380, from: _daysAhead(7)),
+          _s(2, _a, 1380, from: _daysAhead(7), resumes: true),
           _s(3, _b, 480),
         ],
       );
@@ -791,7 +827,7 @@ void main() {
 
     testWidgets('chỉ còn lịch tạm dừng thì không có Tạm dừng sản phẩm này', (tester) async {
       usePhoneViewport(tester, size: const Size(400, 1600));
-      final f = _Fakes(schedules: [_s(1, _a, 420, from: _daysAhead(7))]);
+      final f = _Fakes(schedules: [_s(1, _a, 420, from: _daysAhead(7), resumes: true)]);
       await pumpScreen(tester, ProductDetailScreen(viewModel: f.detail(_a)));
       expect(find.text('Tạm dừng sản phẩm này'), findsNothing);
     });
@@ -810,7 +846,7 @@ void main() {
             schedules: [
               _s(1, _a, 420),
               _s(2, _b, 1380),
-              _s(3, _c, 480, from: _daysAhead(7)),
+              _s(3, _c, 480, from: _daysAhead(7), resumes: true),
             ],
           ),
         );
@@ -827,7 +863,7 @@ void main() {
     );
 
     testWidgets('thẻ Thời gian biểu: cả lịch tạm dừng hay chưa có lịch nào vẫn chỉ ghi tên', (tester) async {
-      await openTab(tester, _Fakes(schedules: [_s(1, _a, 420, from: _daysAhead(7))]));
+      await openTab(tester, _Fakes(schedules: [_s(1, _a, 420, from: _daysAhead(7), resumes: true)]));
       final card = find.widgetWithText(ListTile, 'Thời gian biểu của tôi');
       expect(card, findsOneWidget);
       expect(find.descendant(of: card, matching: find.textContaining('Tạm dừng')), findsNothing);
