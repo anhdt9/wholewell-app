@@ -3055,6 +3055,12 @@ abstract class AppLocalizations {
   /// **'Hỏi một lần trước khi đặt lịch, để app điền sẵn giờ. Để nguyên rồi bấm Tiếp tục cũng được, sửa lại ở Tôi → Giờ trong ngày.'**
   String get dayTimesConfirmIntro;
 
+  /// Thông báo nhỏ sau khi đặt lịch uống lúc Nhắc giờ đang tắt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu lịch. Nhắc giờ đang tắt nên sẽ không có thông báo.'**
+  String get scheduleSavedRemindersOff;
+
   /// Đặt lịch, Sửa lịch của một sản phẩm: lưu xong, áp dụng từ hôm nay.
   ///
   /// In vi, this message translates to:
@@ -6582,6 +6588,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đang tạm dừng, uống lại từ {date}. Lịch thêm ở đây uống từ hôm nay.'**
   String slotPausedProduct(String date);
+
+  /// Thông báo nhỏ sau khi thêm giờ uống lúc Nhắc giờ đang tắt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu giờ {time}. Nhắc giờ đang tắt nên sẽ không có thông báo.'**
+  String slotSavedRemindersOff(String time);
 
   /// Thông báo sau khi lưu một giờ.
   ///

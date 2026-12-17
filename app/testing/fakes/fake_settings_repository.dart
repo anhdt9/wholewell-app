@@ -135,6 +135,12 @@ class FakeSettingsRepository implements SettingsRepository {
   });
 
   @override
+  Future<Result<void>> markRemindersInvited() async => _write(() {
+    writes.add('remindersInvited');
+    data = _copy(uiState: {..._data.uiState, UiStateKeys.remindersInvited: '1'});
+  });
+
+  @override
   Future<Result<void>> dismissScheduleNotices(String signature) async => _write(() {
     writes.add('noticeSig:$signature');
     data = _copy(uiState: {..._data.uiState, UiStateKeys.dismissedScheduleNoticeSig: signature});

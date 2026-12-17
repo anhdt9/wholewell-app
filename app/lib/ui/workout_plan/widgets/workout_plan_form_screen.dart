@@ -141,7 +141,7 @@ class _WorkoutPlanFormScreenState extends State<WorkoutPlanFormScreen> {
         await showSaveFailedDialog(context);
         return;
       }
-      if (_vm.remind && !_vm.notificationsEnabled) {
+      if (_vm.remind && _vm.inviteReminders) {
         await GoRouter.maybeOf(context)?.push<bool>(AppRoutes.remindersFirstSetup);
       }
       if (!mounted) return;

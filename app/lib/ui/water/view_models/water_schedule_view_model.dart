@@ -150,6 +150,9 @@ class WaterScheduleViewModel extends ChangeNotifier {
   /// Nhắc giờ ở tab Tôi đã bật (đã đồng ý nhận thông báo).
   bool get remindersOn => _settings.value.notificationConsent != null;
 
+  /// Mời bật nhắc giờ sau khi lưu: chỉ một lần.
+  bool get inviteReminders => _settings.value.inviteReminders;
+
   bool _hasPermission = true;
   bool _exactAlarmsOk = true;
 

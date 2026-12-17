@@ -281,6 +281,17 @@ void main() {
     expect(scheduler.openedSettingsCount, 1);
   });
 
+  testWidgets('mở Nhắc giờ từ tab Tôi không tính là đã mời; lời mời sau khi đặt lịch thì tính', (tester) async {
+    for (final first in [false, true]) {
+      final settings = FakeSettingsRepository();
+      final vm = NotificationSettingsViewModel(settings: settings, notifications: FakeNotificationService());
+      addTearDown(vm.dispose);
+      await pumpScreen(tester, NotificationSettingsScreen(key: ValueKey(first), viewModel: vm, firstSetupFlow: first));
+      await tester.pumpAndSettle();
+      expect(settings.data.inviteReminders, !first);
+    }
+  });
+
   testWidgets('màn Nhắc giờ: cấp quyền trong cài đặt máy rồi quay lại thì cảnh báo hết (rà soát UX 04/12, mục 8)', (
     tester,
   ) async {
