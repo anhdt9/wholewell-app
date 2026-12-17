@@ -1170,6 +1170,15 @@
   "@portionGram": {
     "description": "Khẩu phần: chọn theo gram."
   },
+  "portionGramsEstimate": "= {grams} g (khối lượng ước tính)",
+  "@portionGramsEstimate": {
+    "description": "Chọn khẩu phần của món Việt dựng theo công thức: cỡ bát, tô do app đặt, không có nguồn chính thức (chủ dự án duyệt 17/12/2026, docs/cho-quyet-2026-12-17.md mục 5).",
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
   "portionGrams": "= {grams} g",
   "@portionGrams": {
     "description": "Khẩu phần: quy ra gram.",
@@ -2691,6 +2700,18 @@
   "vitESynthetic": "Tổng hợp (dl-alpha)",
   "@vitESynthetic": {
     "description": "Sửa dòng: vitamin E tổng hợp."
+  },
+  "folateFormLabel": "Folate tính theo",
+  "@folateFormLabel": {
+    "description": "Sửa dòng thành phần: ô chọn dạng folate (chủ dự án duyệt 17/12/2026, docs/cho-quyet-2026-12-17.md mục 6)."
+  },
+  "folateFolicAcid": "Axit folic (tính giới hạn)",
+  "@folateFolicAcid": {
+    "description": "Sửa dòng thành phần: dạng folate là axit folic, tính vào giới hạn an toàn."
+  },
+  "folateNatural": "Folate tự nhiên, methylfolate (không tính giới hạn)",
+  "@folateNatural": {
+    "description": "Sửa dòng thành phần: dạng folate tự nhiên (kể cả methylfolate), không tính vào giới hạn an toàn (giới hạn của NASEM chỉ cho axit folic)."
   },
   "vitAFormLabel": "Vitamin A tính theo",
   "@vitAFormLabel": {
@@ -8068,6 +8089,10 @@
   "activityIntensityVigorous": "mạnh",
   "@activityIntensityVigorous": {
     "description": "Mức gắng sức mạnh."
+  },
+  "activityStrengthOnlyTag": "tăng cơ · không tính vào phút",
+  "@activityStrengthOnlyTag": {
+    "description": "Màn Vận động: buổi chỉ tập tăng cơ (tạ, chống đẩy) tính ngày tập tăng cơ, không tính vào phút vừa, mạnh (Physical Activity Guidelines; chủ dự án duyệt 17/12/2026)."
   },
   "activityStrengthTag": "tăng cơ",
   "@activityStrengthTag": {

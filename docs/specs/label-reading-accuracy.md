@@ -143,7 +143,7 @@ Dựa vào khuôn chung của bảng Supplement Facts: tiêu đề, khẩu phầ
   - lần uống mới lưu dạng trên nhãn kèm các số của lần đó; lần uống đã ghi không đổi.
 - **Hiện ở:**
   - Xác nhận thành phần: dòng phụ ghi "6 mg · thiamine HCl";
-  - bảng Sửa dòng: ô chữ "Dạng trên nhãn". Ba ô chọn cách tính hiện có đổi tên để khỏi trùng: "Số trên nhãn tính theo", "Vitamin E tính theo", "Vitamin A tính theo";
+  - bảng Sửa dòng: ô chữ "Dạng trên nhãn". Ba ô chọn cách tính hiện có đổi tên để khỏi trùng: "Số trên nhãn tính theo", "Vitamin E tính theo", "Vitamin A tính theo". Thêm 17/12/2026 (chủ dự án duyệt, [cho-quyet-2026-12-17](../cho-quyet-2026-12-17.md) mục 6): ô "Folate tính theo" cho dòng folate: "Axit folic (tính giới hạn)", "Folate tự nhiên, methylfolate (không tính giới hạn)", "Chưa rõ dạng (tính thận trọng)"; dùng đúng ba dạng engine đã có (`folic_acid`, `natural_folate`, `unknown`). Chọn dạng khác dạng ban đầu thì bỏ lượng axit folic đọc từ nhãn;
   - Chi tiết sản phẩm: danh sách thành phần;
   - Chi tiết chất: phần "đóng góp theo nguồn", lấy dạng từ lần uống.
 - **Ảnh hàng trên nhãn:** dưới mỗi dòng đọc từ ảnh (màn Xác nhận, bảng Sửa dòng, mục "Chưa nhận ra") có dải ảnh cắt đúng vùng của hàng sau khi xoay thẳng, lấy từ bước dựng bảng (mục 1). Ảnh chỉ trong bộ nhớ tới khi rời màn, không lưu.

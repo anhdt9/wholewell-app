@@ -1591,6 +1591,12 @@ abstract class AppLocalizations {
   /// **'Gram'**
   String get portionGram;
 
+  /// Chọn khẩu phần của món Việt dựng theo công thức: cỡ bát, tô do app đặt, không có nguồn chính thức (chủ dự án duyệt 17/12/2026, docs/cho-quyet-2026-12-17.md mục 5).
+  ///
+  /// In vi, this message translates to:
+  /// **'= {grams} g (khối lượng ước tính)'**
+  String portionGramsEstimate(String grams);
+
   /// Khẩu phần: quy ra gram.
   ///
   /// In vi, this message translates to:
@@ -3306,6 +3312,24 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Tổng hợp (dl-alpha)'**
   String get vitESynthetic;
+
+  /// Sửa dòng thành phần: ô chọn dạng folate (chủ dự án duyệt 17/12/2026, docs/cho-quyet-2026-12-17.md mục 6).
+  ///
+  /// In vi, this message translates to:
+  /// **'Folate tính theo'**
+  String get folateFormLabel;
+
+  /// Sửa dòng thành phần: dạng folate là axit folic, tính vào giới hạn an toàn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Axit folic (tính giới hạn)'**
+  String get folateFolicAcid;
+
+  /// Sửa dòng thành phần: dạng folate tự nhiên (kể cả methylfolate), không tính vào giới hạn an toàn (giới hạn của NASEM chỉ cho axit folic).
+  ///
+  /// In vi, this message translates to:
+  /// **'Folate tự nhiên, methylfolate (không tính giới hạn)'**
+  String get folateNatural;
 
   /// Sửa dòng: dạng vitamin A.
   ///
@@ -8814,6 +8838,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'mạnh'**
   String get activityIntensityVigorous;
+
+  /// Màn Vận động: buổi chỉ tập tăng cơ (tạ, chống đẩy) tính ngày tập tăng cơ, không tính vào phút vừa, mạnh (Physical Activity Guidelines; chủ dự án duyệt 17/12/2026).
+  ///
+  /// In vi, this message translates to:
+  /// **'tăng cơ · không tính vào phút'**
+  String get activityStrengthOnlyTag;
 
   /// Buổi tập tăng cơ.
   ///

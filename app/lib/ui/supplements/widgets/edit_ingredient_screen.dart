@@ -298,6 +298,24 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
                   onSelected: (v) => setState(() => _form = v),
                 ),
               ),
+            // Dạng folate (chủ dự án duyệt 17/12/2026): giới hạn an toàn chỉ áp cho axit folic; chưa rõ thì tính thận
+            // trọng như toàn bộ là axit folic.
+            if (!_isFree && _nutrientId == 'folate')
+              Gutter(
+                top: AppSpacing.md,
+                child: DsDropdown<String>(
+                  label: l10n.folateFormLabel,
+                  value: _form == NutrientForm.folicAcid || _form == NutrientForm.naturalFolate
+                      ? _form
+                      : NutrientForm.unknown,
+                  entries: [
+                    (value: NutrientForm.folicAcid, label: l10n.folateFolicAcid),
+                    (value: NutrientForm.naturalFolate, label: l10n.folateNatural),
+                    (value: NutrientForm.unknown, label: l10n.unknownFormCautious),
+                  ],
+                  onSelected: (v) => setState(() => _form = v),
+                ),
+              ),
             if (!_isFree && _nutrientId == 'vitA')
               Gutter(
                 top: AppSpacing.md,
@@ -361,13 +379,15 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
         labelRowText: widget.initial.labelRowText,
         // Người dùng đã xem câu cảnh báo dòng trùng trong màn này và xác nhận riêng dòng.
         duplicateReviewed: true,
-        // Lượng axit folic kèm dòng folate chỉ còn đúng khi chất, đơn vị và lượng không đổi.
+        // Lượng axit folic kèm dòng folate chỉ còn đúng khi chất, đơn vị, lượng và dạng không đổi (chọn dạng khác thì
+        // dạng người dùng chọn quyết định).
         labelForm: _labelForm.text.trim().isEmpty ? null : _labelForm.text.trim(),
         folicAcidUg:
             !_isFree &&
                 _nutrientId == widget.initial.nutrientId &&
                 unit == widget.initial.labelUnit &&
-                amt == widget.initial.labelAmount
+                amt == widget.initial.labelAmount &&
+                _form == widget.initial.form
             ? widget.initial.folicAcidUg
             : null,
       ),

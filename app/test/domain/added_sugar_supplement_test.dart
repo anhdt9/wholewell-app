@@ -38,21 +38,29 @@ void main() {
     expect(lines.singleWhere((l) => l.nutrientId == 'vitC').amounts['vitC'], 120);
   });
 
-  test('engine cộng đường bổ sung của lần uống vào tổng ngày, không vào giới hạn mỗi bữa', () {
-    final dose = itemFromLines(
+  test('engine cộng đường bổ sung của lần uống vào tổng ngày và vào bữa có món cách dưới 30 phút (chủ dự án duyệt '
+      '17/12/2026)', () {
+    IntakeItem dose(DateTime at) => itemFromLines(
       label: 'Kẹo dẻo vitamin',
       source: IntakeSource.supplement,
-      lines: doseLinesFromIngredients(pack, [_ing(1, addedSugarId, 6, 'g')], 2),
+      at: at,
+      lines: doseLinesFromIngredients(pack, [_ing(1, addedSugarId, 2, 'g')], 2),
     );
-    const food = IntakeItem(
+    final food = IntakeItem(
       label: 'Trà sữa',
       source: IntakeSource.food,
       meal: MealSlot.lunch,
-      nutrients: {'energyKcal': 400, 'addedSugar': 8},
+      at: DateTime(2026, 12, 17, 12),
+      nutrients: const {'energyKcal': 400, 'addedSugar': 8},
     );
-    final check = sugarCheck(pack, [food, dose]);
-    expect(check.addedSugarG, 20);
-    expect(check.mealsOverLimit, isEmpty, reason: 'bữa trưa chỉ có 8 g từ món ăn');
+    final near = sugarCheck(pack, [food, dose(DateTime(2026, 12, 17, 12, 20))]);
+    expect(near.addedSugarG, 12);
+    final alert = near.mealsOverLimit.single;
+    expect((alert.meal, alert.grams), (MealSlot.lunch, 12.0));
+    expect(alert.labels, ['Trà sữa', 'Kẹo dẻo vitamin']);
+    final far = sugarCheck(pack, [food, dose(DateTime(2026, 12, 17, 15))]);
+    expect(far.addedSugarG, 12);
+    expect(far.mealsOverLimit, isEmpty, reason: 'uống lúc 15:00 là bữa phụ 4 g, bữa trưa 8 g');
   });
 
   test('đọc nhãn: nhận "Added Sugars", không nhận "Sugars" hay "Total Sugars"', () {

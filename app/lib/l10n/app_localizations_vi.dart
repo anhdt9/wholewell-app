@@ -843,6 +843,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get portionGram => 'Gram';
 
   @override
+  String portionGramsEstimate(String grams) {
+    return '= $grams g (khối lượng ước tính)';
+  }
+
+  @override
   String portionGrams(String grams) {
     return '= $grams g';
   }
@@ -1836,6 +1841,15 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get vitESynthetic => 'Tổng hợp (dl-alpha)';
+
+  @override
+  String get folateFormLabel => 'Folate tính theo';
+
+  @override
+  String get folateFolicAcid => 'Axit folic (tính giới hạn)';
+
+  @override
+  String get folateNatural => 'Folate tự nhiên, methylfolate (không tính giới hạn)';
 
   @override
   String get vitAFormLabel => 'Vitamin A tính theo';
@@ -5242,6 +5256,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get activityIntensityVigorous => 'mạnh';
+
+  @override
+  String get activityStrengthOnlyTag => 'tăng cơ · không tính vào phút';
 
   @override
   String get activityStrengthTag => 'tăng cơ';

@@ -157,6 +157,39 @@ void main() {
       expect((d.labelForm, d.form, d.isCompound), ('Calcium Citrate Malate', 'calcium_citrate', true));
     });
 
+    testWidgets(
+      'dạng folate chọn được (chủ dự án duyệt 17/12/2026): chọn folate tự nhiên thì gửi dạng đó, bỏ lượng axit '
+      'folic của nhãn',
+      (tester) async {
+        usePhoneViewport(tester, size: const Size(400, 1600));
+        final state = testApp();
+        addTearDown(state.dispose);
+        await state.start();
+        List<IngredientDraft>? sent;
+        await pumpApp(
+          tester,
+          state,
+          testConfirmIngredientsScreen(state, [
+            EditableIngredient(nutrientId: 'folate', labelAmount: 400, labelUnit: LabelUnit.ugDfe, folicAcidUg: 240),
+          ], onConfirmed: (_, d) async => sent = d),
+        );
+        await tester.tap(find.byTooltip('Sửa'));
+        await tester.pumpAndSettle();
+        expect(find.text('Folate tính theo'), findsOneWidget);
+        await tester.tap(find.text('Chưa rõ dạng (tính thận trọng)').last);
+        await tester.pumpAndSettle();
+        expect(find.text('Axit folic (tính giới hạn)'), findsWidgets);
+        await tester.tap(find.text('Folate tự nhiên, methylfolate (không tính giới hạn)').last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Xác nhận'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Tiếp tục'));
+        await tester.pumpAndSettle();
+        final d = sent!.single;
+        expect((d.nutrientId, d.form, d.folicAcidUg), ('folate', NutrientForm.naturalFolate, null));
+      },
+    );
+
     testWidgets('xóa hết chữ dạng thì gửi null', (tester) async {
       usePhoneViewport(tester, size: const Size(400, 1600));
       final state = testApp();

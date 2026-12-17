@@ -231,6 +231,7 @@ Số lần chạm của luồng chính không đổi. Dạng trên nhãn đượ
 | Ô chọn hợp chất (đổi tên) | Số trên nhãn tính theo |
 | Ô chọn vitamin E (đổi tên) | Vitamin E tính theo |
 | Ô chọn vitamin A (đổi tên) | Vitamin A tính theo |
+| Ô chọn folate (thêm 17/12/2026) | Folate tính theo: Axit folic (tính giới hạn) / Folate tự nhiên, methylfolate (không tính giới hạn) / Chưa rõ dạng (tính thận trọng) |
 | Chi tiết chất | dạng {dạng trên nhãn} (dùng chuỗi `nutrientForm` hiện có) |
 
 "% in trên nhãn" là cột %DV của nhãn. Không ghi "%DV" hay "Daily Value" trên giao diện.
