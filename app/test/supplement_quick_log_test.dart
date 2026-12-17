@@ -155,7 +155,7 @@ void main() {
     await tester.tap(find.text('Ghi').last);
     await tester.pumpAndSettle();
     expect(find.text('Trừ vào hộp đã hết hạn?'), findsOneWidget);
-    await tester.tapAt(const Offset(5, 5)); // chạm ngoài hộp thoại
+    await tester.tapAt(tester.getTopLeft(find.byType(Scaffold).first) + const Offset(5, 5)); // chạm ngoài hộp thoại
     await tester.pumpAndSettle();
     expect(find.text('Trừ vào hộp đã hết hạn?'), findsNothing);
     expect(find.text('Chọn sản phẩm'), findsOneWidget, reason: 'ở lại màn chọn');

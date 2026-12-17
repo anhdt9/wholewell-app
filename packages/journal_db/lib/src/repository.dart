@@ -237,6 +237,11 @@ abstract interface class SupplementJournal {
   /// "Dùng lại": đưa sản phẩm đã lưu trữ về danh sách. Lịch đã kết thúc lúc lưu trữ không chạy lại. `StateError` khi
   /// không còn sản phẩm này.
   Future<void> unarchiveProduct(int id);
+
+  /// Xóa hẳn sản phẩm đã lưu trữ (đặc tả product-delete), một giao dịch: thành phần, hộp, lịch và trạng thái các lần
+  /// theo lịch của nó. Lần uống đã ghi ở lại nhật ký thành lần ghi một lần mang tên sản phẩm (bỏ mã sản phẩm, bỏ dòng
+  /// trừ kho), lượng chất đã ghi giữ nguyên. Không hoàn tác. `StateError` khi không có sản phẩm hoặc chưa lưu trữ.
+  Future<void> deleteProduct(int id);
   Future<void> saveProductIngredients(int productId, List<IngredientDraft> items);
 
   Future<int> addBox(int productId, double remaining, {String? expiryMonth});

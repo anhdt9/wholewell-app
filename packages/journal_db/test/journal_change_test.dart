@@ -287,6 +287,20 @@ Future<void> _scenario(_Recorder r) async {
   await r.step('archiveProduct', () => repo.archiveProduct(product));
   await r.step('unarchiveProduct', () => repo.unarchiveProduct(product));
 
+  // Xóa hẳn sản phẩm đã lưu trữ (đặc tả product-delete): có thành phần, hộp, lịch, lần uống theo lịch đã trừ kho.
+  final gone = await r.step('addProduct', () => repo.addProduct('Sắt', CountUnit.tablet, 1));
+  await r.step(
+    'saveProductIngredients',
+    () => repo.saveProductIngredients(gone, const [IngredientDraft(nutrientId: 'iron', amountPerServing: 18)]),
+  );
+  await r.step('addBox', () => repo.addBox(gone, 30));
+  final goneMorning = await r.step('addSchedule', () => repo.addSchedule(gone, 480, 1, validFrom: today));
+  await r.step('recordDose', () => repo.recordDose(_dose(gone, now, occurrence: OccurrenceRef(goneMorning, today))));
+  await r.failingStep('deleteProduct:chưa lưu trữ', () => repo.deleteProduct(gone));
+  await r.step('archiveProduct', () => repo.archiveProduct(gone));
+  await r.step('deleteProduct', () => repo.deleteProduct(gone));
+  await r.failingStep('deleteProduct:không còn', () => repo.deleteProduct(gone));
+
   // Hoạt động tự thêm (đặc tả custom-activity): thêm, sửa, ẩn, Hoàn tác.
   final activity = await r.step(
     'addCustomActivity',
@@ -400,8 +414,8 @@ void main() {
     // `deleteEntry(food)`, `deleteEntry(water)`… là một hàm ghi, báo bảng theo loại mục.
     expect(
       {for (final k in r.reportedByMethod.keys) k.split('(').first},
-      hasLength(77),
-      reason: 'đủ 77 hàm ghi của JournalRepository',
+      hasLength(78),
+      reason: 'đủ 78 hàm ghi của JournalRepository',
     );
   });
 

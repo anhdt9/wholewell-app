@@ -68,7 +68,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(_bell, findsNothing);
     // Ô cuối 36 dp luôn chừa (chủ dự án 10/12/2026: cụm ngày sát ô cuối), cách mép phải 9 để biểu tượng 22 thẳng lề 16.
-    final groupEnd = tester.getSize(find.byType(Scaffold).first).width - 9 - 36;
+    final groupEnd = tester.getRect(find.byType(Scaffold).first).right - 9 - 36;
     expect(tester.getRect(find.byTooltip('Ngày sau')).right, closeTo(groupEnd, 1));
     expect(tester.takeException(), isNull);
   });

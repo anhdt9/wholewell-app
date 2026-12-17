@@ -88,7 +88,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Trừ vào hộp đã hết hạn?'), findsOneWidget);
         expect((await state.dayData()).doses, isEmpty, reason: 'chưa ghi lần nào trước khi trả lời');
-        await tester.tapAt(const Offset(5, 5));
+        await tester.tapAt(tester.getTopLeft(find.byType(Scaffold).first) + const Offset(5, 5));
         await tester.pumpAndSettle();
         expect((await state.dayData()).doses, isEmpty);
 

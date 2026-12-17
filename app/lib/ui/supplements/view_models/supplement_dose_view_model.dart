@@ -65,7 +65,9 @@ class OneOffLine {
       vitAPreformed == _originalVitAPreformed;
 }
 
-enum DoseInputError { amountInvalid, noLines }
+/// Lỗi ô nhập của Ghi lần uống: lượng của sản phẩm sai; ghi một lần mà một dòng chất có lượng trống hay sai; ghi một
+/// lần mà chưa có dòng chất nào.
+enum DoseInputError { amountInvalid, lineAmountInvalid, noLines }
 
 /// Ngày của lần theo lịch ứng viên so với ngày của lần uống: cùng ngày, hôm qua (tính theo hôm nay), hay hôm trước đó.
 enum CandidateDay { same, yesterday, dayBefore }
@@ -601,9 +603,15 @@ class SupplementDoseViewModel extends ChangeNotifier {
     return out;
   }
 
+  /// Ghi một lần: dòng chất có gõ lượng mà lượng sai ("0", "abc"); trước đây dòng này bị bỏ khi lưu mà không báo. Ô
+  /// trống là bỏ chất đó (màn không có nút bỏ dòng; dòng gợi ý nói rõ), dòng giữ nguyên như lúc mở thì không xét.
+  bool lineAmountInvalid(OneOffLine line) =>
+      !line._unchanged && line.amountText.trim().isNotEmpty && _parse(line.amountText) == null;
+
   /// Lỗi ô nhập; null khi lưu được.
   DoseInputError? validate(String amountText) {
     if (product != null) return _parse(amountText) == null ? DoseInputError.amountInvalid : null;
+    if (_lines.any(lineAmountInvalid)) return DoseInputError.lineAmountInvalid;
     return _oneOffIntakeLines().isEmpty ? DoseInputError.noLines : null;
   }
 

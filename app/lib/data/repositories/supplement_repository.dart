@@ -107,6 +107,10 @@ abstract interface class SupplementRepository {
   /// "Dùng lại": đưa sản phẩm đã lưu trữ về danh sách; lịch đã kết thúc lúc lưu trữ không chạy lại.
   Future<Result<void>> unarchiveProduct(int id);
 
+  /// Xóa hẳn sản phẩm đã lưu trữ (đặc tả product-delete): thành phần, hộp, lịch; lần uống đã ghi ở lại nhật ký mang
+  /// tên sản phẩm. Không hoàn tác.
+  Future<Result<void>> deleteProduct(int id);
+
   /// [expiryMonth]: `YYYY-MM`.
   Future<Result<void>> addBox(int productId, {required double remaining, String? expiryMonth});
 
@@ -217,6 +221,9 @@ class CachedSupplementRepository implements SupplementRepository {
 
   @override
   Future<Result<void>> unarchiveProduct(int id) => writeJournal(_db, (j) => j.unarchiveProduct(id));
+
+  @override
+  Future<Result<void>> deleteProduct(int id) => writeJournal(_db, (j) => j.deleteProduct(id));
 
   @override
   Future<Result<void>> addBox(int productId, {required double remaining, String? expiryMonth}) =>

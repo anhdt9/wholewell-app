@@ -907,6 +907,61 @@ void main() {
       });
     });
 
+    test('xóa hẳn sản phẩm đã lưu trữ (đặc tả product-delete): lần uống ở lại thành lần ghi một lần mang tên, lượng '
+        'chất giữ nguyên; thành phần, hộp, lịch, lần theo lịch bị xóa; chưa lưu trữ thì không xóa', () async {
+      final now = DateTime(2026, 11, 25, 10, 0);
+      final repos = <JournalRepository>[
+        memoryJournalRepository(),
+        await createdRepo(testOpener(tempDir(), FakeSecureKeyStore(), now: () => now)),
+      ];
+      await withClock(Clock.fixed(now), () async {
+        for (final repo in repos) {
+          final iron = await repo.addProduct('Sắt 18', CountUnit.tablet, 1);
+          final other = await repo.addProduct('Kẽm', CountUnit.tablet, 1);
+          await repo.saveProductIngredients(iron, const [IngredientDraft(nutrientId: 'iron', amountPerServing: 18)]);
+          await repo.addBox(iron, 30);
+          await repo.addBox(other, 10);
+          final sched = await repo.addSchedule(iron, 480, 1, validFrom: '2026-11-20');
+          final taken = await repo.recordDose(
+            DoseInput(
+              at: DateTime(2026, 11, 25, 8),
+              productId: iron,
+              kind: DoseKind.scheduled,
+              servings: 2,
+              packVersion: testPack,
+              lines: [line('iron', 36, source: IntakeSource.supplement)],
+              occurrence: OccurrenceRef(sched, '2026-11-25'),
+            ),
+          );
+          final takenId = (taken as DoseRecorded).id;
+          await repo.skipOccurrence(OccurrenceRef(sched, '2026-11-24'));
+
+          await expectLater(repo.deleteProduct(iron), throwsStateError, reason: 'chưa lưu trữ');
+          expect((await repo.productById(iron)).name, 'Sắt 18');
+
+          await repo.archiveProduct(iron);
+          await repo.deleteProduct(iron);
+
+          await expectLater(repo.productById(iron), throwsStateError);
+          expect(await repo.archivedProducts(), isEmpty);
+          expect(await repo.boxesOf(iron), isEmpty);
+          expect(await repo.schedulesFrom('2026-11-01'), isEmpty);
+          expect(await repo.occurrencesOn('2026-11-25'), isEmpty);
+          expect(await repo.occurrencesOn('2026-11-24'), isEmpty);
+          final dose = (await repo.dosesOn('2026-11-25')).single;
+          expect(
+            (dose.id, dose.productId, dose.name, dose.kind, dose.servings, dose.deductions.length),
+            (takenId, null, 'Sắt 18', DoseKind.oneOff, 2.0, 0),
+          );
+          expect([for (final l in dose.lines) (l.nutrientId, l.amounts['iron'])], [('iron', 36.0)]);
+          expect((await repo.boxesOf(other)).single.remaining, 10, reason: 'sản phẩm khác không đổi');
+          await expectLater(repo.deleteProduct(iron), throwsStateError, reason: 'không còn');
+          await expectLater(repo.deleteProduct(9999), throwsStateError);
+          await repo.close();
+        }
+      });
+    });
+
     test('archiveProduct trên Drift đóng lịch đang mở bằng valid_to = today', () async {
       final now = DateTime(2026, 11, 25, 10, 0);
       final repo = await createdRepo(testOpener(tempDir(), FakeSecureKeyStore(), now: () => now));

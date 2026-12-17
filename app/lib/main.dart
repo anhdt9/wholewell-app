@@ -131,6 +131,8 @@ class _WholeWellAppState extends State<WholeWellApp> {
       supportedLocales: appSupportedLocales,
       localizationsDelegates: appLocalizationsDelegates,
       routerConfig: _router,
+      // Màn rộng (máy tính bảng, xoay ngang): app nằm giữa, rộng tối đa 600 dp (đặc tả wide-screen).
+      builder: (context, child) => ContentWidthLimit(child: child ?? const SizedBox.shrink()),
     ),
   );
 }

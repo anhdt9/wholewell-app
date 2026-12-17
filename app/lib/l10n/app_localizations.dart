@@ -2443,6 +2443,42 @@ abstract class AppLocalizations {
   /// **'Lưu trữ'**
   String get productArchiveAction;
 
+  /// Chi tiết sản phẩm đã lưu trữ: dòng xóa hẳn trong nhóm Quản lý (đặc tả product-delete).
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa hẳn sản phẩm'**
+  String get productDelete;
+
+  /// Chi tiết sản phẩm đã lưu trữ: tiêu đề hộp thoại xóa hẳn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa hẳn sản phẩm?'**
+  String get productDeleteTitle;
+
+  /// Chi tiết sản phẩm đã lưu trữ: nội dung hộp thoại xóa hẳn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa {name} cùng thành phần, các hộp trong kho và lịch uống. Không hoàn tác được.'**
+  String productDeleteBody(String name);
+
+  /// Chi tiết sản phẩm đã lưu trữ: câu thêm của hộp thoại xóa hẳn khi đã có lần uống.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} lần uống đã ghi vẫn ở lại nhật ký với tên {name}, lượng chất không đổi.'**
+  String productDeleteKeepsDoses(int count, String name);
+
+  /// Chi tiết sản phẩm đã lưu trữ: nút xác nhận xóa hẳn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa hẳn'**
+  String get productDeleteAction;
+
+  /// Thông báo nhỏ sau khi xóa hẳn sản phẩm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xóa hẳn {name}'**
+  String productDeleted(String name);
+
   /// Chi tiết sản phẩm đã lưu trữ: nhãn cạnh tên (đặc tả archived-products).
   ///
   /// In vi, this message translates to:
@@ -3382,7 +3418,7 @@ abstract class AppLocalizations {
   /// Ghi một lần: hướng dẫn.
   ///
   /// In vi, this message translates to:
-  /// **'Nhập đúng lượng trong một lần dùng, theo nhãn.'**
+  /// **'Nhập đúng lượng trong một lần dùng, theo nhãn. Để trống ô lượng thì bỏ chất đó.'**
   String get doseOneOffHint;
 
   /// Ghi một lần: ô lượng.

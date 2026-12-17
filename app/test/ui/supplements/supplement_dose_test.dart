@@ -129,10 +129,20 @@ void main() {
       vm.startOneOff();
       expect(vm.choosing, isFalse);
       expect(vm.validate(''), DoseInputError.noLines);
-      vm
-        ..addLine('vitC')
-        ..updateLine(vm.lines.single, (l) => l.amountText = '500');
+      vm.addLine('vitC');
+      expect(vm.validate(''), DoseInputError.noLines, reason: 'ô trống là bỏ chất đó');
+      vm.updateLine(vm.lines.single, (l) => l.amountText = '500');
       expect(vm.validate(''), isNull);
+      // Dòng thứ hai gõ lượng sai: báo lỗi dòng đó thay vì lặng lẽ chỉ lưu dòng đầu.
+      vm.addLine('zinc');
+      for (final bad in ['0', '-1', 'abc']) {
+        vm.updateLine(vm.lines.last, (l) => l.amountText = bad);
+        expect(vm.validate(''), DoseInputError.lineAmountInvalid, reason: bad);
+        expect([for (final l in vm.lines) vm.lineAmountInvalid(l)], [false, true], reason: bad);
+      }
+      vm.updateLine(vm.lines.last, (l) => l.amountText = ' ');
+      expect(vm.validate(''), isNull, reason: 'xóa trắng ô thì bỏ dòng đó, lưu dòng còn lại');
+      vm.updateLine(vm.lines.last, (l) => l.amountText = '');
 
       await vm.save.execute((amountText: '', name: ' ', expired: ExpiredBoxChoice.ask));
       final call = doses.manual.single;
@@ -184,6 +194,36 @@ void main() {
     await tester.pumpAndSettle();
     expect(picked.doses.manual.map((c) => c.expiredBoxes), [ExpiredBoxChoice.ask, ExpiredBoxChoice.skip]);
     expect(doses.manual, isEmpty);
+  });
+
+  testWidgets('màn ghi một lần: dòng chất gõ lượng sai thì báo dưới ô đó, không lưu; sửa đúng thì lỗi hết và lưu đủ '
+      'hai chất', (tester) async {
+    final (:vm, :doses, journal: _) = _make();
+    await pumpScreen(tester, SupplementDoseScreen(viewModel: vm));
+    await tester.tap(find.text('Ghi một lần (không lưu vào Kho)'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Nhập đúng lượng trong một lần dùng, theo nhãn. Để trống ô lượng thì bỏ chất đó.'),
+      findsOneWidget,
+    );
+    vm
+      ..addLine('vitC')
+      ..addLine('zinc');
+    await tester.pumpAndSettle();
+    final fields = find.widgetWithText(TextFormField, 'Lượng');
+    await tester.enterText(fields.first, '500');
+    await tester.enterText(fields.last, '0');
+    await tester.tap(find.text('Lưu').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Nhập lượng lớn hơn 0.'), findsOneWidget);
+    expect(doses.manual, isEmpty, reason: 'không lặng lẽ lưu mỗi vitamin C');
+
+    await tester.enterText(fields.last, '15');
+    await tester.pumpAndSettle();
+    expect(find.text('Nhập lượng lớn hơn 0.'), findsNothing);
+    await tester.tap(find.text('Lưu').last);
+    await tester.pumpAndSettle();
+    expect([for (final l in doses.manual.single.lines) l.nutrientId], ['vitC', 'zinc']);
   });
 
   testWidgets('màn: ghi cho ngày khác hôm nay thì cả bước chọn và biểu mẫu ghi rõ ngày; hôm nay và sửa thì không', (

@@ -1322,6 +1322,30 @@ class AppLocalizationsVi extends AppLocalizations {
   String get productArchiveAction => 'Lưu trữ';
 
   @override
+  String get productDelete => 'Xóa hẳn sản phẩm';
+
+  @override
+  String get productDeleteTitle => 'Xóa hẳn sản phẩm?';
+
+  @override
+  String productDeleteBody(String name) {
+    return 'Xóa $name cùng thành phần, các hộp trong kho và lịch uống. Không hoàn tác được.';
+  }
+
+  @override
+  String productDeleteKeepsDoses(int count, String name) {
+    return '$count lần uống đã ghi vẫn ở lại nhật ký với tên $name, lượng chất không đổi.';
+  }
+
+  @override
+  String get productDeleteAction => 'Xóa hẳn';
+
+  @override
+  String productDeleted(String name) {
+    return 'Đã xóa hẳn $name';
+  }
+
+  @override
   String get productArchivedTag => 'Đã lưu trữ';
 
   @override
@@ -1870,7 +1894,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get doseNameField => 'Tên sản phẩm (tùy chọn)';
 
   @override
-  String get doseOneOffHint => 'Nhập đúng lượng trong một lần dùng, theo nhãn.';
+  String get doseOneOffHint => 'Nhập đúng lượng trong một lần dùng, theo nhãn. Để trống ô lượng thì bỏ chất đó.';
 
   @override
   String get doseAmountField => 'Lượng';

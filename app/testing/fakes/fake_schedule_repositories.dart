@@ -451,6 +451,9 @@ class FakeSupplementRepository implements SupplementRepository {
   Future<Result<void>> unarchiveProduct(int id) async => _write('unarchive:$id', null);
 
   @override
+  Future<Result<void>> deleteProduct(int id) async => _write('deleteProduct:$id', null);
+
+  @override
   Future<Result<void>> addBox(int productId, {required double remaining, String? expiryMonth}) async =>
       _write('addBox:$productId:$remaining:$expiryMonth', null);
 
