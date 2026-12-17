@@ -1,6 +1,6 @@
 # Thiết kế UX: Xóa hẳn sản phẩm
 
-Trạng thái: Nháp (làm cùng code theo yêu cầu "làm full tất cả" 17/12/2026; duyệt khi gộp PR)  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án gộp PR #294, 17/12/2026)  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/product-delete.md](../specs/product-delete.md)
 
 ## Luồng người dùng
@@ -62,6 +62,8 @@ flowchart LR
 - Chưa uống lần nào thì không có đoạn thứ hai.
 - Xóa hẳn xong: màn chi tiết đóng, về danh sách Đã lưu trữ (hết sản phẩm thì hiện màn trống có sẵn "Không còn sản phẩm nào đã lưu trữ."), thông báo nhỏ "Đã xóa hẳn Vitamin D3", không có nút Hoàn tác.
 
+- Sửa lần uống còn lại (màn Sửa lần uống, bổ sung 17/12/2026): ô lượng của mỗi chất ghi đúng số và đơn vị trên nhãn ("2 mg"). Khi lượng app tính khác số đó (khác đơn vị, hoặc đổi từ hợp chất) thì dưới ô có dòng nhỏ "Tính vào ngày: 400 mg", đổi theo số đang gõ.
+
 ## Trạng thái
 
 | Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
@@ -79,6 +81,7 @@ flowchart LR
 | Đoạn thêm khi đã uống | {n} lần uống đã ghi vẫn ở lại nhật ký với tên {tên}, lượng chất không đổi. |
 | Nút xác nhận | Xóa hẳn |
 | Thông báo nhỏ | Đã xóa hẳn {tên} |
+| Sửa lần uống, dưới ô lượng | Tính vào ngày: {lượng} {đơn vị} |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
 

@@ -87,6 +87,10 @@ Tất cả 5 quy tắc lịch lấy từ fact sheet Health Professional của **
 - **Khung qua nửa đêm (22:00–23:59 hoặc 00:00–01:59):** lần uống lúc 00:30 ngày `D` khớp được với lịch 23:00 ngày `D - 1` nếu chưa `taken`/`skipped`, nhưng lượng nạp vẫn tính vào ngày `D` (ngày uống thực tế).
 - **Thẻ `"Bạn có biết"` trên Hôm nay:** mỗi ngày 1 câu luân phiên từ các quy tắc lịch có chất đang có trong kho; chữ đứng yên; ẩn ngay khi đang có bất kỳ cảnh báo vượt giới hạn nào hoặc khi người dùng tắt `show_tip_card`.
 
+- **Máy bật lại sau khi tắt qua giờ nhắc** (bổ sung 17/12/2026, chủ dự án duyệt): khi nhận `BOOT_COMPLETED`, mỗi giờ nhắc uống bổ sung đã qua **không quá 2 giờ** (kể cả giờ của hôm trước khi mới qua nửa đêm) mà còn lịch chưa đánh dấu thì hiện lại thông báo của giờ đó, thông báo tự mất khi hết khung. Giờ đang "Nhắc sau 30 phút" thì để lần nhắc lại lo. Đổi giờ máy, đổi múi giờ thì không nhắc bù. Thông báo người dùng đã gạt đi trước khi tắt máy cũng hiện lại nếu lần đó chưa đánh dấu. Nhắc uống nước, nhắc tập không nhắc bù.
+- **Mã thông báo** khai ở `NotificationIds.kt`, mỗi loại một mã riêng (test JVM kiểm không trùng).
+- **Lưu ý kẽm và sắt** không nhắc khi cả hai chất chỉ nằm trong một sản phẩm (không tách giờ được), như canxi và sắt. Nhiều cặp sản phẩm cùng gặp một quy tắc ở cùng giờ thì nêu đủ mọi cặp (bổ sung 17/12/2026).
+
 ## Tiêu chí đạt
 - [ ] `tools/build_pack.py` + `verify_pack.py` + `reference_engine.py` có đủ 5 `scheduleRules` (kèm `messageVi`, `tipVi`, nguồn trong `SOURCES`) và fixtures đối chiếu.
 - [ ] `packages/health_engine` đọc `scheduleRules` (dữ liệu thuần), cài `evaluateScheduleRules` + `matchDoseToScheduleWindow` (kèm ca 23:00 → 00:30, nhiều khung chồng nhau, chỉ xét `unmarked`), và `dart analyze && dart test` pass.

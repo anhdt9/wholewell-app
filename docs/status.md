@@ -1327,3 +1327,9 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Khối lượng món Việt:** Chọn khẩu phần của 34 món theo công thức ghi "= {g} g (khối lượng ước tính)".
     - **Giữ như hiện tại:** niacin món thư viện, mẫu số tỷ lệ đạm béo bột đường, MET ngoài 19–59 tuổi (sau MVP), PR 8 (khung giữ trong repo).
     - **Este vitamin E:** không đổi code; bộ đọc không sinh dạng este, mg trên nhãn hiểu là mg alpha-tocopherol. Đối chiếu 21 CFR 101.9(c)(8)(iv), chú thích 4 ("1 mg α-tocopherol (label claim) = … = 2 mg all rac-α-tocopherol"), đọc qua API của eCFR 17/12/2026 (trang web chặn trình duyệt tự động); engine khớp.
+266. **Sửa theo rà soát logic các luồng** ([audit-logic-luong-2026-12-17.md](audit-logic-luong-2026-12-17.md), chủ dự án duyệt sửa hết 17/12/2026; nhánh `fix/audit-logic-luong-1712`; từng mục ở bảng Kết quả của tài liệu).
+    - **Bốn lỗi mức cao:** bản sao lưu Drive mới không còn bị xóa theo cờ chờ xóa cũ; sửa lần uống của sản phẩm đã xóa hẳn giữ đúng đơn vị, dạng, lượng tính giới hạn; lịch không giờ cố định nhận lần ghi tay ở mọi giờ trong ngày; nhắc uống nước và nhắc hết hạn không đè nhau.
+    - **Nhắc giờ:** lệnh gửi phần Android lỗi thì gửi lại; lịch tập bắt đầu sau nhiều ngày có chuông; máy bật lại trong vòng 2 giờ thì nhắc bù giờ uống bổ sung (bổ sung đặc tả [schedule-reminders](specs/schedule-reminders.md)).
+    - **Kho:** chỉ đổi giờ, tên lần uống thì không tính lại kho (sửa đặc tả [label-scan-inventory](specs/label-scan-inventory.md)).
+    - **Khác:** phần trăm omega-3 không cộng hai lần dòng tổng; mọi nút Hoàn tác báo khi lỗi; màn mở qua nửa đêm lưu theo ngày mới; engine và `reference_engine.py`: sắt và kẽm cùng một viên không nhắc, nêu đủ mọi cặp sản phẩm (3 ca mới).
+    - **Máy ảo Android 11 (bản dev):** nhắc bù sau khi khởi động lại chỉ hiện giờ còn trong khung và chưa đánh dấu; hai thông báo nước và hết hạn cùng hiện, đóng một cái thì cái kia còn. Chưa thử trên S24.

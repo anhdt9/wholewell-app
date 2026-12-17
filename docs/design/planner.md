@@ -116,6 +116,7 @@ flowchart LR
 
 - Ô "Lượng uống" nhập theo đơn vị của sản phẩm, mặc định bằng một khẩu phần. Dòng dưới ô đổi theo số đang gõ.
 - Nhóm "Tính lần này là" chỉ hiện khi giờ chọn cách một lần theo lịch chưa đánh dấu của sản phẩm không quá 2 giờ (có nhiều lần thì lấy lần gần nhất). Lịch của hôm trước ghi "Lần 23:00 hôm qua theo lịch".
+- Lịch không giờ cố định (bổ sung 17/12/2026): nhóm này hiện ở mọi giờ trong ngày, chữ "trong ngày" thế chỗ giờ: "Lần trong ngày theo lịch", "Lịch trong ngày vẫn chưa đánh dấu", ghi nhanh báo "Đã ghi {tên}, tính cho lần trong ngày".
 - Chọn sẵn theo lượng: bằng lượng lịch thì "theo lịch", khác thì "uống thêm". Người dùng đã tự chọn thì giữ nguyên khi gõ lại lượng; đổi giờ sang lần theo lịch khác thì chọn sẵn lại.
 - Sửa lần uống: chọn sẵn đúng cách đang lưu. Đổi giờ ra ngoài khung thì nhóm này ẩn, lưu là "uống thêm" và lịch trở lại chưa đánh dấu.
 - Giữ nguyên thẻ báo trước vượt giới hạn, lỗi "Giờ này chưa tới.", hỏi hộp hết hạn.

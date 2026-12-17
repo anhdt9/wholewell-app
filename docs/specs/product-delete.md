@@ -1,6 +1,6 @@
 # Đặc tả: Xóa hẳn sản phẩm
 
-Trạng thái: Nháp (chủ dự án yêu cầu "làm full tất cả" 17/12/2026: đặc tả, thiết kế và code cùng một PR; duyệt khi gộp)  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án gộp PR #294, 17/12/2026)  <!-- Nháp | Đã duyệt -->
 Thiết kế UX: [docs/design/product-delete.md](../design/product-delete.md)
 Thứ tự MVP: việc thêm, [status.md](../status.md) mục 264
 
@@ -30,7 +30,7 @@ Không có số hay quy tắc chuyên môn mới.
   1. Đọc sản phẩm; không có hoặc chưa lưu trữ thì `StateError`, không ghi gì.
   2. Xóa trạng thái các lần theo lịch của sản phẩm (`dose_occurrences` của các lịch của nó).
   3. Xóa dòng trừ kho trỏ tới các hộp của sản phẩm (`dose_box_deductions`).
-  4. Lần uống của sản phẩm (`dose_entries`) ở lại: bỏ mã sản phẩm, loại thành `one_off`, tên là tên đã lưu lúc uống hoặc tên sản phẩm. Lần uống này giống lần "Ghi một lần" không lưu vào Kho: nhật ký hiện tên, sửa được lượng từng chất. Dòng chất (`intake_lines`), số khẩu phần, giờ giữ nguyên.
+  4. Lần uống của sản phẩm (`dose_entries`) ở lại: bỏ mã sản phẩm, loại thành `one_off`, tên là tên đã lưu lúc uống hoặc tên sản phẩm. Lần uống này giống lần "Ghi một lần" không lưu vào Kho: nhật ký hiện tên, sửa được lượng từng chất. Dòng chất (`intake_lines`), số khẩu phần, giờ giữ nguyên. Khi sửa (bổ sung 17/12/2026): ô lượng hiện số và **đơn vị trên nhãn** của dòng đã lưu; đổi số thì nhân lượng tính mức khuyến nghị và lượng tính giới hạn theo tỷ lệ số mới trên số cũ, giữ dạng, phần quy đổi từ hợp chất và dấu "chưa chắc chắn". Đổi đơn vị (IU) hay đổi dạng thì tính lại từ đầu.
   5. Xóa lịch, hộp, thành phần, rồi sản phẩm.
 - **Báo thay đổi:** `JournalWrites.deleteProduct` gồm `products`, `ingredients`, `boxes`, `schedules`, `dose_entries`, `dose_occurrences`, `dose_box_deductions` (contract test kiểm đúng bảng đổi). Nhắc giờ đặt lại theo bảng lịch như mọi lần sửa lịch.
 - **App:** `SupplementRepository.deleteProduct`; `ProductDetailViewModel.delete` (`Command0`). Lúc xóa, ViewModel giữ bản sản phẩm cuối để màn đang đóng không chớp vòng tải hay lỗi khi đọc lại không còn sản phẩm.

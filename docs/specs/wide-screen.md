@@ -1,6 +1,6 @@
 # Đặc tả: Màn rộng (máy tính bảng, xoay ngang, màn gập)
 
-Trạng thái: Nháp (chủ dự án yêu cầu "làm full tất cả" 17/12/2026: đặc tả, thiết kế và code cùng một PR; duyệt khi gộp)  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án gộp PR #294, 17/12/2026)  <!-- Nháp | Đã duyệt -->
 Thiết kế UX: [docs/design/wide-screen.md](../design/wide-screen.md)
 Thứ tự MVP: việc thêm, [status.md](../status.md) mục 264; rà soát Flutter 08/12/2026, mục 7.2 và 9.3
 
