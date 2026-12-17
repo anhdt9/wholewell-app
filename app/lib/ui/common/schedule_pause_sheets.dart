@@ -23,6 +23,10 @@ String resumeDayText(AppLocalizations l10n, String day) =>
 String pausedUntilText(AppLocalizations l10n, String day) =>
     isIndefiniteResume(day) ? l10n.pausedUnknown : l10n.pausedUntil(resumeDayText(l10n, day));
 
+/// Lịch mới chưa tới ngày bắt đầu: "Bắt đầu từ thứ ba 22/12".
+String startsFromText(AppLocalizations l10n, String day) =>
+    l10n.scheduleStartsFrom(dayWithWeekdayInline(l10n, day, clock.now()));
+
 /// "Uống lại từ {ngày}" hay "Chưa rõ ngày uống lại".
 String resumeFromText(AppLocalizations l10n, String day) =>
     isIndefiniteResume(day) ? l10n.timetableResumeUnknown : l10n.timetableResumeFrom(resumeDayText(l10n, day));

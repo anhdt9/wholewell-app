@@ -10,8 +10,16 @@ const _tomorrow = '2026-12-06';
 const _nextWeek = '2026-12-12';
 const _past = '2026-11-01';
 
-Schedule _s(int id, int product, int time, {double servings = 1, String from = _past, String? to}) =>
-    Schedule(id, product, time, servings, from, to);
+/// [resumes]: lịch từng chạy rồi nghỉ (tạm dừng), như `schedulesFrom` của CSDL đánh dấu.
+Schedule _s(
+  int id,
+  int product,
+  int time, {
+  double servings = 1,
+  String from = _past,
+  String? to,
+  bool resumes = false,
+}) => Schedule(id, product, time, servings, from, to, afterBreak: resumes);
 
 List<String> _text(Iterable<ScheduleEdit> edits) => [for (final e in edits) '$e'];
 
@@ -22,7 +30,7 @@ void main() {
         _s(1, 1, 420),
         _s(2, 2, 1320, to: _tomorrow),
         _s(3, 2, 1380, from: _tomorrow),
-        _s(4, 3, 1380, from: _nextWeek),
+        _s(4, 3, 1380, from: _nextWeek, resumes: true),
         _s(5, 3, 600, to: _today),
         _s(6, 3, 700, from: _nextWeek, to: _nextWeek),
       ], _today);
@@ -51,7 +59,7 @@ void main() {
       final t = buildTimetable([
         // Sản phẩm 4 tạm dừng tới ngày mai: 08:00 hôm nay đã đánh dấu, 20:00 chưa (lịch cũ kết thúc hôm nay).
         _s(7, 4, 480, to: _tomorrow),
-        _s(8, 4, 1200, from: _tomorrow),
+        _s(8, 4, 1200, from: _tomorrow, resumes: true),
         _s(9, 4, 480, from: _tomorrow),
         // Sản phẩm 5: 20:00 đổi sang 21:00, 08:00 đổi lượng.
         _s(10, 5, 480, to: _tomorrow),
@@ -68,9 +76,9 @@ void main() {
 
     test('một sản phẩm tạm dừng nhiều giờ thành một nhóm theo ngày uống lại, uống lại sớm đứng trước', () {
       final t = buildTimetable([
-        _s(1, 1, 1380, from: '2026-12-20'),
-        _s(2, 2, 480, from: _nextWeek),
-        _s(3, 2, 1200, from: _nextWeek),
+        _s(1, 1, 1380, from: '2026-12-20', resumes: true),
+        _s(2, 2, 480, from: _nextWeek, resumes: true),
+        _s(3, 2, 1200, from: _nextWeek, resumes: true),
       ], _today);
       expect(t.slots, isEmpty);
       expect(
@@ -79,6 +87,48 @@ void main() {
         ],
         [(2, _nextWeek, '2,3'), (1, '2026-12-20', '1')],
       );
+    });
+  });
+
+  group('lịch mới chưa tới ngày bắt đầu (đặc tả schedule-start-later)', () {
+    test('không phải tạm dừng: nằm trong giờ của nó, sửa được; có ngày kết thúc cũng vậy', () {
+      final t = buildTimetable([
+        _s(1, 1, 420, from: _nextWeek),
+        _s(2, 2, 480, from: _nextWeek, to: '2026-12-20'),
+        _s(3, 3, 540, from: _tomorrow),
+      ], _today);
+      expect(
+        [for (final r in t.rows) r.state],
+        [ScheduleRowState.notStarted, ScheduleRowState.notStarted, ScheduleRowState.fromTomorrow],
+      );
+      expect(t.paused, isEmpty);
+      expect([for (final s in t.slots) s.timeOfDay], [420, 480, 540]);
+      expect(t.rows.every((r) => canEditSchedule(r, _today)), isTrue);
+      expect(t.runningProducts, {3}, reason: 'chưa chạy thì chưa tạm dừng được');
+    });
+
+    test('chưa rõ ngày uống lại luôn là tạm dừng; lịch nối tiếp lịch vừa đổi thì không, dù từng có quãng nghỉ', () {
+      final t = buildTimetable([
+        _s(1, 1, 420, from: indefiniteResumeDay),
+        _s(2, 2, 480, servings: 2, to: _tomorrow),
+        _s(3, 2, 480, from: _tomorrow, resumes: true),
+        _s(4, 3, 600, from: _nextWeek, to: '2026-12-20', resumes: true),
+      ], _today);
+      expect(t.stateOf(1), ScheduleRowState.paused);
+      expect(t.stateOf(3), ScheduleRowState.fromTomorrow);
+      expect(t.stateOf(4), ScheduleRowState.paused, reason: 'lịch tạm dừng có ngày kết thúc');
+    });
+
+    test('tạm dừng sản phẩm không kéo lịch tương lai về sớm hơn; lịch bắt đầu trong quãng nghỉ thì lùi lại', () {
+      final later = _s(1, 1, 420, from: '2026-12-20');
+      final inside = _s(2, 1, 480, from: '2026-12-08');
+      final running = _s(3, 1, 540);
+      expect(_text(pauseEdits([later, inside, running], resumeDay: _nextWeek, today: _today)), [
+        'stop:2',
+        'start:1:480:1.0:$_nextWeek',
+        'stop:3',
+        'start:1:540:1.0:$_nextWeek',
+      ]);
     });
   });
 
@@ -215,7 +265,7 @@ void main() {
         [
           _s(1, 1, 480),
           _s(2, 1, 720, from: _nextWeek),
-          _s(3, 1, 900, from: '2026-12-20'),
+          _s(3, 1, 900, from: '2026-12-20', resumes: true),
           _s(4, 1, 1000, to: _tomorrow),
         ],
         resumeDay: _nextWeek,
@@ -244,8 +294,8 @@ void main() {
 
       final table = buildTimetable([
         _s(2, 1, 480, from: indefiniteResumeDay),
-        _s(3, 2, 480, from: _nextWeek),
-        _s(4, 3, 480, from: _nextWeek),
+        _s(3, 2, 480, from: _nextWeek, resumes: true),
+        _s(4, 3, 480, from: _nextWeek, resumes: true),
       ], _today);
       expect([for (final g in table.paused) g.productId], [2, 3, 1]);
       expect(isIndefiniteResume(table.paused.last.resumeDay), isTrue);

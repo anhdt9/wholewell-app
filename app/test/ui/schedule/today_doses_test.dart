@@ -343,7 +343,7 @@ void main() {
     final f = _Fakes();
     final today = DateTime.parse(_today);
     final resume = dayKey(DateTime(today.year, today.month, today.day + 7));
-    f.schedules.setFrom(_today, [Schedule(6, 4, 8 * 60, 1, resume, null)]);
+    f.schedules.setFrom(_today, [Schedule(6, 4, 8 * 60, 1, resume, null, afterBreak: true)]);
     await pumpScreen(tester, TodayDosesScreen(viewModel: f.todayDoses()));
     expect(find.textContaining('Lịch uống đang tạm dừng. Uống lại từ'), findsOneWidget);
     expect(find.text('Mở thời gian biểu'), findsOneWidget);

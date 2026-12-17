@@ -65,7 +65,7 @@ Cho phép người dùng tự sao lưu toàn bộ dữ liệu nhật ký ra **t�
   - Hoàn thiện `Tôi → Sao lưu và khôi phục` (tạo tệp `.wwbackup`, khôi phục từ tệp, trạng thái chờ của Google Drive) và `Tôi → Quyền riêng tư` (rút đồng ý, xuất dữ liệu kèm cảnh báo `"Tệp này không được mã hóa. Ai có tệp đều đọc được."`, và chuyển/đồng bộ hộp thoại `XÓA` theo `mvp-overview.md` dòng 806: `"Mọi dữ liệu trên máy này sẽ bị xóa và không lấy lại được, trừ khi bạn có bản sao lưu. Gõ XÓA để xác nhận."`).
 
 ### 4. Lỗi và biên
-- **Nhập sai mã khôi phục / mật khẩu:** Không chạm tới CSDL đang có; báo `"Mã khôi phục không đúng hoặc tệp đã bị hỏng."` và cho nhập lại.
+- **Nhập sai mã khôi phục / mật khẩu:** Không chạm tới CSDL đang có; báo `"Mã khôi phục hoặc mật khẩu không đúng, hoặc tệp đã bị hỏng."` và cho nhập lại.
 - **Tệp sao lưu từ phiên bản app mới hơn (`schemaVersion > currentSchemaVersion`):** Từ chối khôi phục an toàn, báo `"Tệp sao lưu được tạo bởi phiên bản WholeWell mới hơn. Hãy cập nhật app trước khi khôi phục."`
 - **Tệp sao lưu chứa đồng ý phiên bản cũ (vd. `khung-tam-0`):** Khôi phục xong dữ liệu, nhưng thay vì vào thẳng `Hôm nay`, app chuyển sang luồng nâng cấp điều kiện & đồng ý (`mvpConsentVersion`) giống `DbSessionController` đang làm!
 - **Máy tắt đột ngột giữa chừng khi đang khôi phục:** Tệp chính chỉ được thay thế sau bước giải mã + `rekey` + `integrity_check` hoàn tất trên tệp tạm; nếu lỗi trước đó thì CSDL cũ vẫn còn nguyên vẹn.

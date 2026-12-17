@@ -392,13 +392,20 @@ class _TimetableScreenState extends State<TimetableScreen> {
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     return [
-      if (s.validTo != null && row.state == ScheduleRowState.current)
+      if (row.state == ScheduleRowState.notStarted) Text(startsFromText(l10n, s.validFrom), style: muted),
+      if (s.validTo != null && _endIsAhead(row.state))
         Text(l10n.scheduleUntil(fmtDayMonth(_previousDay(s.validTo!), clock.now())), style: muted),
       if (remind && s.anytime && s.remind) Text(l10n.timetableRemindAt(formatMinutesHhMm(s.timeOfDay)), style: muted),
       if (row.state == ScheduleRowState.untilToday) Text(l10n.productScheduleUntilToday, style: muted),
       if (row.state == ScheduleRowState.fromTomorrow) Text(l10n.productScheduleFromTomorrow, style: muted),
     ];
   }
+
+  /// Lịch còn chạy tới ngày kết thúc xa: ghi thêm "Đến hết".
+  static bool _endIsAhead(ScheduleRowState state) =>
+      state == ScheduleRowState.current ||
+      state == ScheduleRowState.fromTomorrow ||
+      state == ScheduleRowState.notStarted;
 
   static String _previousDay(String day) {
     final p = day.split('-').map(int.parse).toList();

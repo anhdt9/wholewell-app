@@ -133,7 +133,7 @@ flowchart LR
 |---|---|---|---|---|
 | **Sao lưu & khôi phục (Drive)** | Chưa nối: nút `[ Kết nối Google Drive ]` | `"Đang kết nối Google..."` | Hủy đăng nhập: giữ nguyên trạng thái; lỗi cấu hình/mạng: `"Chưa kết nối được Google Drive. Kiểm tra mạng và thử lại."` | Hỏi xóa bản Drive khi ngắt kết nối |
 | **Sao lưu lên Drive** | Chưa xác nhận đã lưu mã: nút tải lên tắt | `"Đang mã hóa và tải lên Drive..."` | Mất mạng / tải lên lỗi: `"Chưa tải được bản sao lưu lên Google Drive. Kiểm tra mạng và thử lại."` | Quên mã khôi phục không mở lại được |
-| **Khôi phục từ Drive** | Tài khoản chưa có bản nào: `"Chưa có bản sao lưu nào trên tài khoản Google này."` | `"Đang tải và giải mã..."` | Sai mã/hỏng: `"Mã khôi phục không đúng hoặc tệp đã bị hỏng."` · Bản app mới hơn: thông báo cập nhật | Hỏi xác nhận thay dữ liệu cũ nếu máy đang mở DB |
+| **Khôi phục từ Drive** | Tài khoản chưa có bản nào: `"Chưa có bản sao lưu nào trên tài khoản Google này."` | `"Đang tải và giải mã..."` | Sai mã/hỏng: `"Mã khôi phục hoặc mật khẩu không đúng, hoặc tệp đã bị hỏng."` · Bản app mới hơn: thông báo cập nhật | Hỏi xác nhận thay dữ liệu cũ nếu máy đang mở DB |
 | **Quyền riêng tư (Drive)** | `Google Drive: Đang bật (<email>)` hoặc `Chưa bật` | `"Đang xóa dữ liệu..."` | Mất mạng khi xóa Drive: xóa máy ngay + `"Chưa xóa được bản trên Google Drive. App sẽ thử lại khi có mạng."` | Ô `"Xóa cả bản sao lưu trên Google Drive"` + lưu ý tệp ngoài app không xóa được |
 
 ## Nội dung chữ

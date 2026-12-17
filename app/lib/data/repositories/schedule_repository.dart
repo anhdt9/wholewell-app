@@ -339,7 +339,8 @@ class CachedScheduleRepository implements ScheduleRepository {
               weekdays: weekdays,
               today: today,
             );
-            if (after(change.effectiveFrom)) later++;
+            // Lịch chưa tới ngày bắt đầu thì giữ ngày đó, không phải "từ ngày mai".
+            if (change.effectiveFrom == nextDay(today)) later++;
           case StartSchedule(
             :final productId,
             :final timeOfDay,

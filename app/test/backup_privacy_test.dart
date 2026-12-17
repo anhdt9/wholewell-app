@@ -226,9 +226,12 @@ void main() {
       await tester.enterText(find.byType(TextField), 'sai-mat-khau');
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(TextButton, 'Khôi phục'));
-      await _drainUntil(tester, () => find.text('Mã khôi phục không đúng hoặc tệp đã bị hỏng.').evaluate().isNotEmpty);
+      await _drainUntil(
+        tester,
+        () => find.text('Mã khôi phục hoặc mật khẩu không đúng, hoặc tệp đã bị hỏng.').evaluate().isNotEmpty,
+      );
 
-      expect(find.text('Mã khôi phục không đúng hoặc tệp đã bị hỏng.'), findsOneWidget);
+      expect(find.text('Mã khôi phục hoặc mật khẩu không đúng, hoặc tệp đã bị hỏng.'), findsOneWidget);
       expect(dstState.status, DataStatus.welcome);
 
       // Nhập mật khẩu đúng -> vào thẳng Hôm nay & đồng bộ lại lịch nhắc.

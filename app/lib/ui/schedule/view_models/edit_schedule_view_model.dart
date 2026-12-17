@@ -413,7 +413,7 @@ class EditScheduleViewModel extends ChangeNotifier {
       end: ScheduleEnd(validTo),
       today: today,
     );
-    if (result case Ok(:final value)) _appliesFromTomorrow = value.effectiveFrom.compareTo(today) > 0;
+    if (result case Ok(:final value)) _appliesFromTomorrow = value.effectiveFrom == nextDay(today);
     return result;
   }
 

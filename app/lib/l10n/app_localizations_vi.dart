@@ -372,7 +372,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get restoreSucceeded => 'Đã khôi phục dữ liệu.';
 
   @override
-  String get restoreWrongSecret => 'Mã khôi phục không đúng hoặc tệp đã bị hỏng.';
+  String get restoreWrongSecret => 'Mã khôi phục hoặc mật khẩu không đúng, hoặc tệp đã bị hỏng.';
 
   @override
   String get restoreNeedsUpdate =>
@@ -4042,6 +4042,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get scheduleStartToday => 'Hôm nay';
+
+  @override
+  String scheduleStartsFrom(String date) {
+    return 'Bắt đầu từ $date';
+  }
 
   @override
   String scheduleUntil(String date) {

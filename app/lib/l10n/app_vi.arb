@@ -489,7 +489,7 @@
   "@restoreSucceeded": {
     "description": "Khôi phục xong."
   },
-  "restoreWrongSecret": "Mã khôi phục không đúng hoặc tệp đã bị hỏng.",
+  "restoreWrongSecret": "Mã khôi phục hoặc mật khẩu không đúng, hoặc tệp đã bị hỏng.",
   "@restoreWrongSecret": {
     "description": "Khôi phục: sai mã hoặc tệp hỏng."
   },
@@ -6043,6 +6043,11 @@
   "scheduleStartToday": "Hôm nay",
   "@scheduleStartToday": {
     "description": "Đặt lịch: ngày bắt đầu là hôm nay."
+  },
+  "scheduleStartsFrom": "Bắt đầu từ {date}",
+  "@scheduleStartsFrom": {
+    "description": "Lịch mới chưa tới ngày bắt đầu (sau ngày mai).",
+    "placeholders": {"date": {"type": "String"}}
   },
   "scheduleUntil": "Đến hết {date}",
   "@scheduleUntil": {

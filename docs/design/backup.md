@@ -118,7 +118,7 @@ flowchart LR
 | Màn | Trống / Ban đầu | Đang xử lý | Lỗi | Cảnh báo / Xác nhận |
 |---|---|---|---|---|
 | **Sao lưu và khôi phục** | Chưa từng sao lưu: `"Chưa sao lưu qua tệp"` | Vòng xoay `"Đang mã hóa bản sao lưu..."` | Không ghi được tệp / hủy chọn SAF: `"Chưa lưu được tệp sao lưu."` | Lưu ý quên mã khôi phục không mở lại được tệp |
-| **Khôi phục từ tệp** | Chưa chọn tệp: nút `[ Khôi phục ]` tắt | `"Đang giải mã và kiểm tra..."` | Sai mã/hỏng: `"Mã khôi phục không đúng hoặc tệp đã bị hỏng."` · Bản app cũ: `"Tệp sao lưu được tạo bởi phiên bản WholeWell mới hơn. Hãy cập nhật app trước khi khôi phục."` | Hỏi xác nhận thay dữ liệu cũ nếu máy đang có CSDL mở |
+| **Khôi phục từ tệp** | Chưa chọn tệp: nút `[ Khôi phục ]` tắt | `"Đang giải mã và kiểm tra..."` | Sai mã/hỏng: `"Mã khôi phục hoặc mật khẩu không đúng, hoặc tệp đã bị hỏng."` · Bản app cũ: `"Tệp sao lưu được tạo bởi phiên bản WholeWell mới hơn. Hãy cập nhật app trước khi khôi phục."` | Hỏi xác nhận thay dữ liệu cũ nếu máy đang có CSDL mở |
 | **Quyền riêng tư** | Chưa bật Drive: `"Google Drive: chưa bật"` | Đang tạo JSON / đang xóa | Không xuất được tệp: `"Chưa xuất được dữ liệu."` | Cảnh báo JSON không mã hóa; gõ `XÓA` khi rút đồng ý hoặc xóa toàn bộ |
 
 ## Nội dung chữ
@@ -126,7 +126,7 @@ flowchart LR
 | Vị trí | Chữ hiển thị |
 |---|---|
 | Tạo tệp sao lưu | `Khóa bản sao lưu chỉ bạn giữ. Quên mã hoặc mật khẩu sẽ không mở lại được tệp.` · `Mã khôi phục 24 ký tự` · `Tự đặt mật khẩu` · `Tôi đã lưu mã này ở nơi an toàn.` · `Chọn nơi lưu tệp` · `Đã lưu bản sao lưu mã hóa.` |
-| Khôi phục từ tệp | `Khôi phục từ bản sao lưu` · `Chọn tệp sao lưu` · `Mã khôi phục / mật khẩu` · `Khôi phục` · `Mã khôi phục không đúng hoặc tệp đã bị hỏng.` · `Tệp sao lưu được tạo bởi phiên bản WholeWell mới hơn. Hãy cập nhật app trước khi khôi phục.` |
+| Khôi phục từ tệp | `Khôi phục từ bản sao lưu` · `Chọn tệp sao lưu` · `Mã khôi phục / mật khẩu` · `Khôi phục` · `Mã khôi phục hoặc mật khẩu không đúng, hoặc tệp đã bị hỏng.` · `Tệp sao lưu được tạo bởi phiên bản WholeWell mới hơn. Hãy cập nhật app trước khi khôi phục.` |
 | Quyền riêng tư | `Đồng ý đã cho` · `Xử lý dữ liệu sức khỏe` · `Rút đồng ý sẽ xóa mọi dữ liệu trên máy này. Nếu có bản sao lưu, bạn có thể khôi phục sau.` · `Xuất dữ liệu` · `Tệp này không được mã hóa. Ai có tệp đều đọc được.` · `Mọi dữ liệu trên máy này sẽ bị xóa và không lấy lại được, trừ khi bạn có bản sao lưu. Gõ XÓA để xác nhận.` |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
