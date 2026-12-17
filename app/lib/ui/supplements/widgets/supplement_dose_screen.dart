@@ -54,6 +54,9 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
   bool _amountError = false;
   bool _linesError = false;
 
+  /// Đã bấm Lưu khi có dòng chất lượng trống hay sai: hiện lỗi dưới từng ô đó (tự hết khi sửa đúng).
+  bool _lineAmountErrors = false;
+
   SupplementDoseViewModel get _vm => widget.viewModel;
 
   /// Gộp theo nguồn: không tạo lại mỗi lần dựng, đổi ViewModel thì gộp lại (rà soát 09/12/2026, mục 9.1).
@@ -105,6 +108,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
     setState(() {
       _amountError = false;
       _linesError = false;
+      _lineAmountErrors = false;
     });
     _vm.backToChoosing();
   }
@@ -125,6 +129,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
     setState(() {
       _amountError = error == DoseInputError.amountInvalid;
       _linesError = error == DoseInputError.noLines;
+      _lineAmountErrors = error == DoseInputError.lineAmountInvalid;
     });
     if (error != null) return;
     // Giờ chưa tới, ghi mới cho hôm nay một sản phẩm trong kho: đặt nhắc một lần, không ghi nhật ký.
@@ -427,7 +432,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
                       Gutter(
                         key: ObjectKey(line),
                         top: AppSpacing.md,
-                        child: _OneOffLineFields(viewModel: vm, line: line),
+                        child: _OneOffLineFields(viewModel: vm, line: line, showErrors: _lineAmountErrors),
                       ),
                     Gutter(
                       top: AppSpacing.md,
@@ -566,10 +571,13 @@ class _LinkChoice extends StatelessWidget {
 
 /// Thẻ của một chất khi ghi một lần: lượng, đơn vị (µg/mg hay IU), dạng vitamin E, dạng vitamin A.
 class _OneOffLineFields extends StatelessWidget {
-  const _OneOffLineFields({required this.viewModel, required this.line});
+  const _OneOffLineFields({required this.viewModel, required this.line, required this.showErrors});
 
   final SupplementDoseViewModel viewModel;
   final OneOffLine line;
+
+  /// Đã bấm Lưu khi còn dòng lượng sai: hiện lỗi dưới ô lượng của dòng này nếu còn sai.
+  final bool showErrors;
 
   @override
   Widget build(BuildContext context) {
@@ -586,7 +594,11 @@ class _OneOffLineFields extends StatelessWidget {
           TextFormField(
             initialValue: l.amountText,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(labelText: l10n.doseAmountField, suffixText: l.iu ? 'IU' : unitLabel(def.unit)),
+            decoration: InputDecoration(
+              labelText: l10n.doseAmountField,
+              suffixText: l.iu ? 'IU' : unitLabel(def.unit),
+              errorText: showErrors && vm.lineAmountInvalid(l) ? l10n.doseAmountInvalid : null,
+            ),
             onChanged: (v) => vm.updateLine(l, (x) => x.amountText = v),
           ),
           if (iuCapable) ...[
