@@ -1688,6 +1688,9 @@ class AppLocalizationsVi extends AppLocalizations {
       'Hỏi một lần trước khi đặt lịch, để app điền sẵn giờ. Để nguyên rồi bấm Tiếp tục cũng được, sửa lại ở Tôi → Giờ trong ngày.';
 
   @override
+  String get scheduleSavedRemindersOff => 'Đã lưu lịch. Nhắc giờ đang tắt nên sẽ không có thông báo.';
+
+  @override
   String get scheduleSaved => 'Đã lưu lịch.';
 
   @override
@@ -3850,6 +3853,11 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String slotPausedProduct(String date) {
     return 'Đang tạm dừng, uống lại từ $date. Lịch thêm ở đây uống từ hôm nay.';
+  }
+
+  @override
+  String slotSavedRemindersOff(String time) {
+    return 'Đã lưu giờ $time. Nhắc giờ đang tắt nên sẽ không có thông báo.';
   }
 
   @override

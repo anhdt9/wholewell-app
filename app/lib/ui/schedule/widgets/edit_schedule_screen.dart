@@ -133,13 +133,21 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
         return;
       }
 
-      // Chỉ mời bật nhắc giờ khi đặt lịch mới có nhắc.
-      if (!_vm.notificationsEnabled && !_vm.isEdit && (!_vm.anytime || _vm.remind)) {
+      // Chỉ mời bật nhắc giờ khi đặt lịch mới có nhắc, và chỉ một lần.
+      final wantsReminder = !_vm.isEdit && (!_vm.anytime || _vm.remind);
+      if (wantsReminder && _vm.inviteReminders) {
         await GoRouter.maybeOf(context)?.push<bool>(AppRoutes.remindersFirstSetup);
       }
       if (!mounted) return;
       final l10n = AppLocalizations.of(context);
-      AppFeedback.showSnack(context, _vm.appliesFromTomorrow ? l10n.scheduleSavedFromTomorrow : l10n.scheduleSaved);
+      AppFeedback.showSnack(
+        context,
+        _vm.appliesFromTomorrow
+            ? l10n.scheduleSavedFromTomorrow
+            : wantsReminder && !_vm.notificationsEnabled
+            ? l10n.scheduleSavedRemindersOff
+            : l10n.scheduleSaved,
+      );
       Navigator.of(context).pop(true);
     } finally {
       _submitting = false;

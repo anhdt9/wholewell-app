@@ -192,7 +192,7 @@ class _WaterScheduleScreenState extends State<WaterScheduleScreen> {
   }
 
   Future<void> _inviteReminders() async {
-    if (_vm.remindersOn || !mounted) return;
+    if (!_vm.inviteReminders || !mounted) return;
     await GoRouter.maybeOf(context)?.push<bool>(AppRoutes.remindersFirstSetup);
   }
 

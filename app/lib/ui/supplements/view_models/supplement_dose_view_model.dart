@@ -479,6 +479,9 @@ class SupplementDoseViewModel extends ChangeNotifier {
   /// Đã đồng ý nhắc giờ (có thông báo cho lịch vừa đặt).
   bool get notificationsEnabled => _settings.loaded && _settings.value.notificationConsent != null;
 
+  /// Mời bật nhắc giờ sau khi lưu: chỉ một lần.
+  bool get inviteReminders => _settings.value.inviteReminders;
+
   Future<Result<int>> _remind(String amountText) async {
     final p = product;
     if (!remindsInstead || p == null) return const Result.error(FormatException('Không đặt nhắc được'));

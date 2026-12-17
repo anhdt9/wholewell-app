@@ -96,6 +96,9 @@ class WorkoutPlanFormViewModel extends ChangeNotifier {
   /// Nhắc giờ của app đã bật.
   bool get notificationsEnabled => _settings.value.notificationConsent != null;
 
+  /// Mời bật nhắc giờ sau khi lưu: chỉ một lần.
+  bool get inviteReminders => _settings.value.inviteReminders;
+
   bool get weekdaysMissing => _weekly && _weekdays == 0;
   bool get noItems => _items.isEmpty;
   bool get canAddItem => _items.length < maxWorkoutPlanItems;

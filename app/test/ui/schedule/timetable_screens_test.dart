@@ -28,6 +28,10 @@ import '../../../testing/fakes/fake_schedule_repositories.dart';
 import '../../../testing/fakes/fake_settings_repository.dart';
 import '../../helpers/pump_app.dart';
 
+import 'package:go_router/go_router.dart';
+import 'package:wholewell/ui/me/view_models/notification_settings_view_model.dart';
+import 'package:wholewell/ui/me/widgets/notification_settings_screen.dart';
+
 const _a = Product(4, 'Sản phẩm A', CountUnit.tablet, 1);
 const _b = Product(5, 'Sản phẩm B', CountUnit.tablet, 1);
 const _c = Product(6, 'Sản phẩm C', CountUnit.sachet, 1);
@@ -174,13 +178,14 @@ Future<void> _pumpTimetable(
   _Fakes f, {
   Brightness brightness = Brightness.light,
   double textScale = 1.0,
+  GoRoute? reminders,
 }) => pumpRoutedScreen(
   tester,
   path: AppRoutes.timetable,
   home: TimetableScreen(viewModel: f.timetable()),
   children: [timeSlotRoute()],
   // Lưu giờ mà chưa bật nhắc giờ thì mời bật: chọn "Để sau".
-  otherRoutes: [autoCloseRoute(Uri.parse(AppRoutes.remindersFirstSetup).path, result: false)],
+  otherRoutes: [reminders ?? autoCloseRoute(Uri.parse(AppRoutes.remindersFirstSetup).path, result: false)],
   providers: [
     Provider<ScheduleRepository>.value(value: f.schedules),
     Provider<SupplementRepository>.value(value: f.supplements),
@@ -461,7 +466,52 @@ void main() {
       await tester.tap(find.text('Lưu'));
       await tester.pumpAndSettle();
       expect(f.schedules.calls, ['apply:start:4:420:1.0:$_today|start:6:420:1.0:$_today']);
-      expect(find.text('Đã lưu giờ 07:00'), findsOneWidget);
+      expect(find.textContaining('Đã lưu giờ 07:00'), findsOneWidget);
+    });
+
+    testWidgets('mời bật nhắc giờ một lần: "Để sau" rồi thì lần sau không mời, thông báo nhỏ nói nhắc giờ đang tắt', (
+      tester,
+    ) async {
+      usePhoneViewport(tester, size: const Size(400, 1400));
+      final f = _Fakes();
+      expect(f.settingsRepo.data.inviteReminders, isTrue);
+      await _pumpTimetable(
+        tester,
+        f,
+        reminders: GoRoute(
+          path: Uri.parse(AppRoutes.remindersFirstSetup).path,
+          builder: (_, state) => ChangeNotifierProvider(
+            create: (_) =>
+                NotificationSettingsViewModel(settings: f.settingsRepo, notifications: FakeNotificationService()),
+            builder: (context, _) => NotificationSettingsScreen(
+              viewModel: context.read<NotificationSettingsViewModel>(),
+              firstSetupFlow: state.uri.queryParameters['first'] == '1',
+            ),
+          ),
+        ),
+      );
+      Future<void> addSlot() async {
+        await tester.tap(find.text('Thêm giờ'));
+        await tester.pumpAndSettle();
+        await tester.tap(_tile('Sản phẩm A'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Lưu'));
+        await tester.pumpAndSettle();
+      }
+
+      await addSlot();
+      expect(find.byType(NotificationSettingsScreen), findsOneWidget);
+      await tester.tap(find.text('Để sau'));
+      await tester.pumpAndSettle();
+      const off = 'Đã lưu giờ 07:00. Nhắc giờ đang tắt nên sẽ không có thông báo.';
+      expect(find.text(off), findsOneWidget);
+      expect(f.settingsRepo.data.inviteReminders, isFalse);
+
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      await addSlot();
+      expect(find.byType(NotificationSettingsScreen), findsNothing);
+      expect(find.text(off), findsOneWidget);
     });
 
     testWidgets('sửa giờ: lượng sai báo dưới ô; Bỏ cả giờ này hỏi lại rồi kết thúc mọi lịch của giờ', (tester) async {

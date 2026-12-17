@@ -42,6 +42,12 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: () => unawaited(_onResume()));
+    // Ghi sau khung hình đầu: màn phía sau đang nghe cài đặt, không báo đổi trong lúc dựng.
+    if (widget.firstSetupFlow) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_vm.markInvited());
+      });
+    }
   }
 
   @override

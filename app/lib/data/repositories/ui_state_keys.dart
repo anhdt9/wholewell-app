@@ -21,6 +21,9 @@ abstract final class UiStateKeys {
   /// exact-reminder-notice).
   static const lateReminderNoticeHidden = 'late_reminder_notice_hidden';
 
+  /// Đã mở lời mời bật nhắc giờ sau khi đặt lịch: chỉ mời một lần (chủ dự án duyệt 17/12/2026, đặc tả flow-ux).
+  static const remindersInvited = 'reminders_invited';
+
   /// `0`: đã tắt "Lần uống sắp tới" ở Tôi → Hiển thị, thẻ chỉ hiện từ đúng giờ uống; không có khóa là bật (đặc tả
   /// next-dose-card).
   static const upcomingDoseCard = 'upcoming_dose_card';

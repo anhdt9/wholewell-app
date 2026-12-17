@@ -2416,6 +2416,8 @@
   "@dayTimesConfirmIntro": {
     "description": "Giờ trong ngày khi mở từ nút Đặt lịch lần đầu: vì sao hỏi."
   },
+  "scheduleSavedRemindersOff": "Đã lưu lịch. Nhắc giờ đang tắt nên sẽ không có thông báo.",
+  "@scheduleSavedRemindersOff": {"description": "Thông báo nhỏ sau khi đặt lịch uống lúc Nhắc giờ đang tắt."},
   "scheduleSaved": "Đã lưu lịch.",
   "@scheduleSaved": {
     "description": "Đặt lịch, Sửa lịch của một sản phẩm: lưu xong, áp dụng từ hôm nay."
@@ -5812,6 +5814,11 @@
   "@slotPausedProduct": {
     "description": "Tích sản phẩm đang tạm dừng.",
     "placeholders": {"date": {"type": "String"}}
+  },
+  "slotSavedRemindersOff": "Đã lưu giờ {time}. Nhắc giờ đang tắt nên sẽ không có thông báo.",
+  "@slotSavedRemindersOff": {
+    "description": "Thông báo nhỏ sau khi thêm giờ uống lúc Nhắc giờ đang tắt.",
+    "placeholders": {"time": {"type": "String"}}
   },
   "slotSaved": "Đã lưu giờ {time}",
   "@slotSaved": {

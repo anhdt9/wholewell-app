@@ -248,6 +248,9 @@ class EditScheduleViewModel extends ChangeNotifier {
   bool get caution => _settings.value.caution;
   bool get notificationsEnabled => _settings.value.notificationConsent != null;
 
+  /// Mời bật nhắc giờ sau khi lưu: chỉ một lần.
+  bool get inviteReminders => _settings.value.inviteReminders;
+
   /// Giờ mặc định: bữa chính đang bật đầu tiên chưa có lịch ([taken]) của sản phẩm, bữa nào cũng có thì bữa đầu; tắt
   /// cả ba thì giờ hiện tại (rà soát UX 04/12/2026, mục 26).
   static int defaultTimeOfDay(DayTimesSettings s, {Set<int> taken = const {}}) {

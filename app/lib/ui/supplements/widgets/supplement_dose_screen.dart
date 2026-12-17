@@ -202,7 +202,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
     unawaited(HapticFeedback.lightImpact());
     final undo = vm.undoReminder(result.value);
     var enabled = vm.notificationsEnabled;
-    if (!enabled) {
+    if (vm.inviteReminders) {
       final invited = await GoRouter.maybeOf(context)?.push<bool>(AppRoutes.remindersFirstSetup);
       // Quay lại bằng nút Back thì không có câu trả lời: xem nhắc giờ đã bật chưa.
       enabled = invited ?? vm.notificationsEnabled;

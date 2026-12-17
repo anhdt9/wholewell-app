@@ -120,6 +120,9 @@ class TimeSlotViewModel extends ChangeNotifier {
   bool get caution => _settings.value.caution;
   bool get notificationsEnabled => _settings.value.notificationConsent != null;
 
+  /// Mời bật nhắc giờ sau khi lưu: chỉ một lần.
+  bool get inviteReminders => _settings.value.inviteReminders;
+
   void _onData() {
     _read();
     notifyListeners();

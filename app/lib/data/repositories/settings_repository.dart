@@ -47,6 +47,9 @@ class SettingsData {
 
   bool get caution => consentProfile?.caution ?? false;
 
+  /// Đặt lịch xong thì mời bật nhắc giờ: đang tắt và chưa mời lần nào.
+  bool get inviteReminders => notificationConsent == null && !uiState.containsKey(UiStateKeys.remindersInvited);
+
   static const empty = SettingsData();
 }
 
@@ -61,6 +64,7 @@ Future<SettingsData> loadSettings(SettingsJournal journal, void _) async {
     UiStateKeys.lastDriveBackupAt,
     UiStateKeys.backupReminderSnoozedUntil,
     UiStateKeys.lateReminderNoticeHidden,
+    UiStateKeys.remindersInvited,
     UiStateKeys.upcomingDoseCard,
     UiStateKeys.todayWaterCard,
     UiStateKeys.todayEnergyCard,
@@ -123,6 +127,9 @@ abstract interface class SettingsRepository {
 
   /// Hiện hay ẩn thẻ "Buổi tập theo lịch" trên Hôm nay (thiết kế planner, đợt 4).
   Future<Result<void>> setShowPlanCard(bool show);
+
+  /// Ghi là đã mời bật nhắc giờ, để lần đặt lịch sau không mời lại.
+  Future<Result<void>> markRemindersInvited();
 
   /// Bật hay tắt thông báo chung "Có sản phẩm sắp hết" (đặc tả planner, đợt 2).
   Future<Result<void>> setLowStockNotice(bool on);
@@ -266,6 +273,10 @@ class CachedSettingsRepository implements SettingsRepository {
 
   @override
   Future<Result<void>> withdrawNotificationConsent() => writeJournal(_db, (j) => j.withdrawNotificationConsent());
+
+  @override
+  Future<Result<void>> markRemindersInvited() =>
+      writeJournal(_db, (j) => j.setUiState(UiStateKeys.remindersInvited, '1'));
 
   @override
   Future<Result<void>> dismissScheduleNotices(String signature) =>
