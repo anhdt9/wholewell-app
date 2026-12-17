@@ -40,16 +40,11 @@ class SupplementOverlapViewModel extends ChangeNotifier {
   bool _disposed = false;
 
   bool get loaded => _upcoming.loaded && _catalog.loaded && _settings.loaded;
-  bool get failed => _upcoming.error != null || _catalog.error != null;
+  bool get failed => _upcoming.error != null || _catalog.error != null || _settings.error != null;
 
   /// Đọc lại sau khi lỗi.
   Future<void> retry() async {
-    try {
-      await _catalog.refresh();
-      await _upcoming.refresh();
-    } on Exception {
-      // Lỗi giữ trong handle, màn vẫn hiện "Thử lại".
-    }
+    await retryFailedLoads([_upcoming, _catalog, _settings]);
     if (!_disposed) notifyListeners();
   }
 

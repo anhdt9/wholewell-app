@@ -278,7 +278,6 @@ void main() {
             supplements: FakeSupplementRepository((products: const [], ingredients: const {})),
             journalDay: FakeJournalDayRepository(),
             doses: FakeSupplementDoseRepository(),
-            notifications: FakeNotificationService(),
             pack: testPack,
             timeOfDay: 23 * 60,
             scheduleIds: const [1],

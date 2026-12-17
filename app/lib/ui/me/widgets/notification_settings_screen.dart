@@ -51,10 +51,10 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
   }
 
   Future<void> _onResume() async {
-    final waitingForExact = widget.firstSetupFlow && _vm.needsExactAlarms;
+    final waiting = widget.firstSetupFlow && _vm.enabled && (!_vm.hasPermission || _vm.needsExactAlarms);
     await _vm.refreshPermissions();
-    // Lần đầu bật: vừa cho phép nhắc đúng giờ xong thì đóng màn như khi bật xong.
-    if (waitingForExact && mounted && _vm.exactAlarmsOk) Navigator.of(context).pop(true);
+    // Lần đầu bật: vừa cho phép thông báo, nhắc đúng giờ xong thì đóng màn như khi bật xong.
+    if (waiting && mounted && _vm.hasPermission && _vm.exactAlarmsOk) Navigator.of(context).pop(true);
   }
 
   Future<void> _enableFirstTime() async {
@@ -185,7 +185,11 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
               child: NoticeCard(
                 tone: NoticeTone.warning,
                 message: l10n.remindersNoPermission,
-                actions: [OutlinedButton(onPressed: vm.openSystemSettings, child: Text(l10n.openSettingsAction))],
+                // Lần đầu bật thì nút nằm ở đáy.
+                actions: [
+                  if (!widget.firstSetupFlow)
+                    OutlinedButton(onPressed: vm.openSystemSettings, child: Text(l10n.openSettingsAction)),
+                ],
               ),
             ),
           if (vm.needsExactAlarms)
@@ -224,7 +228,17 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
         ],
       );
     }
-    if (!widget.firstSetupFlow || !vm.needsExactAlarms) return null;
+    if (!widget.firstSetupFlow) return null;
+    // Vừa bật mà người dùng từ chối quyền thông báo: vẫn phải có lối đi tiếp.
+    if (!vm.hasPermission) {
+      return BottomActions(
+        children: [
+          FilledButton(onPressed: vm.openSystemSettings, child: Text(l10n.openSettingsAction)),
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.reminderLater)),
+        ],
+      );
+    }
+    if (!vm.needsExactAlarms) return null;
     return BottomActions(
       children: [
         FilledButton(onPressed: vm.openExactAlarmSettings, child: Text(l10n.remindersAllowExact)),

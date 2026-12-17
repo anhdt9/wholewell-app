@@ -23,6 +23,7 @@ import '../../core/system_bar_padding.dart';
 import '../../labels.dart';
 import '../view_models/workout_log_view_model.dart';
 import 'custom_activity_form_screen.dart';
+import '../../core/push_once.dart';
 
 class WorkoutLogScreen extends StatefulWidget {
   const WorkoutLogScreen({super.key, required this.viewModel});
@@ -96,10 +97,8 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
 
   /// Mở biểu mẫu thêm ([editing] null, tên điền sẵn [name]) hay sửa hoạt động tự thêm; thêm xong thì chọn hoạt động mới.
   Future<void> _openActivityForm({CustomActivity? editing, String name = ''}) async {
-    final id = await Navigator.of(context).push<int>(
-      MaterialPageRoute(
-        builder: (_) => CustomActivityFormScreen(viewModel: _vm, editing: editing, initialName: name),
-      ),
+    final id = await context.pushScreenOnce<int>(
+      (_) => CustomActivityFormScreen(viewModel: _vm, editing: editing, initialName: name),
     );
     if (id != null && editing == null && mounted) _select(customActivityCode(id));
   }

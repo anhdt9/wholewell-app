@@ -19,6 +19,7 @@ import '../../core/date_time_format.dart';
 import '../../core/listenable_memo.dart';
 import '../../core/repeat_section.dart';
 import '../view_models/workout_plan_form_view_model.dart';
+import '../../core/push_once.dart';
 
 class WorkoutPlanFormScreen extends StatefulWidget {
   const WorkoutPlanFormScreen({super.key, required this.viewModel});
@@ -64,7 +65,7 @@ class _WorkoutPlanFormScreenState extends State<WorkoutPlanFormScreen> {
 
   Future<void> _pickActivity() async {
     if (!_vm.canAddItem) return;
-    final code = await GoRouter.maybeOf(context)?.push<String>(AppRoutes.workoutPlanPickActivity);
+    final code = await context.pushOnce<String>(AppRoutes.workoutPlanPickActivity);
     if (code == null || !mounted) return;
     _vm.addItem(code);
     final focus = FocusNode();
@@ -106,11 +107,14 @@ class _WorkoutPlanFormScreenState extends State<WorkoutPlanFormScreen> {
 
   Future<void> _pickEnd() async {
     final today = DateTime.parse(dayKey(clock.now()));
-    final from = DateTime.parse(_vm.isEdit ? dayKey(clock.now()) : _vm.startDay);
+    final from = DateTime.parse(_vm.firstEndDay);
+    final first = from.isBefore(today) ? today : from;
+    // Ngày đang chọn có thể sớm hơn ngày bắt đầu vừa đổi: bộ chọn ngày không nhận ngày mở ngoài khoảng.
+    final current = _vm.endDay == null ? first : DateTime.parse(_vm.endDay!);
     final picked = await pickDate(
       context,
-      initial: _vm.endDay == null ? from : DateTime.parse(_vm.endDay!),
-      first: from.isBefore(today) ? today : from,
+      initial: current.isBefore(first) ? first : current,
+      first: first,
       last: DateTime(today.year + 3, today.month, today.day),
     );
     if (picked != null && mounted) _vm.setEndDay(dayKey(picked));
@@ -266,6 +270,7 @@ class _WorkoutPlanFormScreenState extends State<WorkoutPlanFormScreen> {
                 onTap: () => unawaited(_pickEnd()),
                 errorText: vm.endBeforeStart ? l10n.scheduleEndBeforeStart : null,
               ),
+              if (vm.endDay != null) ClearEndDateRow(onPressed: () => vm.setEndDay(null)),
               ValueTile(
                 icon: AppDuotone.time,
                 tone: tone,

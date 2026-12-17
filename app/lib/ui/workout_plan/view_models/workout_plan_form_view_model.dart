@@ -100,8 +100,14 @@ class WorkoutPlanFormViewModel extends ChangeNotifier {
   bool get noItems => _items.isEmpty;
   bool get canAddItem => _items.length < maxWorkoutPlanItems;
 
-  /// Ngày kết thúc trước ngày bắt đầu (sửa: trước hôm nay).
-  bool get endBeforeStart => _endDay != null && _endDay!.compareTo(isEdit ? dayKey(clock.now()) : _start) < 0;
+  /// Ngày kết thúc sớm nhất chọn được: ngày bắt đầu; sửa lịch đã chạy thì hôm nay.
+  String get firstEndDay {
+    final today = dayKey(clock.now());
+    return _start.compareTo(today) > 0 ? _start : today;
+  }
+
+  /// Ngày kết thúc trước [firstEndDay].
+  bool get endBeforeStart => _endDay != null && _endDay!.compareTo(firstEndDay) < 0;
 
   /// Dòng có số phút sai.
   bool minutesInvalid(int index) => _items[index].minutes == null;

@@ -14,6 +14,7 @@ import '../../common/form_dialog.dart';
 import '../view_models/home_recipe_view_model.dart';
 import 'home_ingredient_picker.dart';
 import 'quantity_stepper.dart';
+import '../../core/push_once.dart';
 
 class HomeRecipeScreen extends StatefulWidget {
   const HomeRecipeScreen({super.key, required this.viewModel});
@@ -65,8 +66,7 @@ class _HomeRecipeScreenState extends State<HomeRecipeScreen> {
       AppFeedback.showSnack(context, l10n.homeRecipeTooMany);
       return;
     }
-    final picked = await Navigator.of(context)
-        .push<HomeIngredient>(MaterialPageRoute(builder: (_) => HomeIngredientPickerScreen(viewModel: _vm)));
+    final picked = await context.pushScreenOnce<HomeIngredient>((_) => HomeIngredientPickerScreen(viewModel: _vm));
     if (picked != null) _vm.addIngredient(picked.food, picked.grams);
   }
 

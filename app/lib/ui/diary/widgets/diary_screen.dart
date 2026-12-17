@@ -52,7 +52,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
       final l10n = AppLocalizations.of(context);
       return ErrorState(message: l10n.loadFailed, actionLabel: l10n.retryAction, onAction: _vm.retryLoad);
     }
-    if (!_vm.loaded) return _lastBody ?? const SizedBox.shrink();
+    if (!_vm.loaded) return _lastBody ?? const DelayedProgress();
     return _lastBody = _buildLoaded(context);
   }
 

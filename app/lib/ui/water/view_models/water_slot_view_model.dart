@@ -104,6 +104,10 @@ class WaterSlotViewModel extends ChangeNotifier {
     return slot == null || _time != slot.timeOfDay || ml != slot.ml;
   }
 
+  /// Đã chọn hay sửa gì đó (để hỏi "Bỏ thay đổi?").
+  bool get hasUnsavedChanges =>
+      editing == null ? _time != null || _presetMl != null || _customMl != null || _customInvalid : _changed;
+
   bool get canSave => _time != null && ml != null && !duplicate && _changed && !save.running && !remove.running;
 
   /// Giờ cuối cùng của thời gian biểu: bỏ thì xóa cả thời gian biểu.

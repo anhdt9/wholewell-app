@@ -178,10 +178,12 @@ class _TimeSlotScreenState extends State<TimeSlotScreen> {
           ? l10n.slotEditTitle(formatMinutesHhMm(original))
           : l10n.slotEditTitleWeekly(formatMinutesHhMm(original), weekdaysSummary(l10n, vm.originalWeekdays)),
       onConfirm: _save,
-      confirmEnabled: vm.canSave,
+      confirmEnabled: vm.loaded && vm.canSave,
       busy: _saving,
-      hasChanges: () => vm.hasChanges,
-      body: !vm.loaded
+      hasChanges: () => vm.loaded && vm.hasChanges,
+      body: vm.loadFailed
+          ? ErrorState(message: l10n.loadFailed, actionLabel: l10n.retryAction, onAction: vm.retryLoad)
+          : !vm.loaded
           ? const DelayedProgress()
           // Dựng đủ mọi dòng để cuộn tới được ô lỗi ngoài màn.
           : SingleChildScrollView(
@@ -252,6 +254,11 @@ class _TimeSlotScreenState extends State<TimeSlotScreen> {
                     ),
                   SectionHeader.aboveCard(l10n.slotProducts),
                   Gutter(child: GroupCard(children: [for (var i = 0; i < vm.rows.length; i++) _row(l10n, i)])),
+                  if (vm.endDatedProducts case final names when names.isNotEmpty)
+                    Gutter(top: AppSpacing.sm, child: _Note(l10n.slotEndDatedNote(names.join(', ')))),
+                  // Nút Lưu đang khóa: nói vì sao.
+                  if (!vm.isEdit && !vm.weekdaysMissing && !vm.canSave)
+                    Gutter(top: AppSpacing.sm, child: _Note(l10n.slotPickProductHint)),
                   for (final (:notice, :suggestion) in vm.notices())
                     Gutter(
                       top: AppSpacing.md,

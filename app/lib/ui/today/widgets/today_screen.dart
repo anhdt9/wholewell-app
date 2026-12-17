@@ -5,7 +5,6 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
-import 'package:go_router/go_router.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart' show WaterRecord, WaterSlot;
 import 'package:material_ui/material_ui.dart';
@@ -240,7 +239,11 @@ class _TodayScreenState extends State<TodayScreen> {
   Widget? _lastBody;
 
   Widget _build(BuildContext context) {
-    if (!_vm.loaded) return _lastBody ?? const SizedBox.shrink();
+    if (_vm.loadFailed && _lastBody == null) {
+      final l10n = AppLocalizations.of(context);
+      return ErrorState(message: l10n.loadFailed, actionLabel: l10n.retryAction, onAction: _vm.retryRead);
+    }
+    if (!_vm.loaded) return _lastBody ?? const DelayedProgress();
     return _lastBody = _buildLoaded(context);
   }
 
@@ -334,9 +337,8 @@ class _TodayScreenState extends State<TodayScreen> {
             AgeBumpedBanner(
               age: bumpedAge,
               onEdit: () async {
-                final router = GoRouter.of(context);
                 await vm.dismissAgeBumpedNotice();
-                if (context.mounted) await router.push<void>(AppRoutes.profile);
+                if (context.mounted) await context.pushOnce<void>(AppRoutes.profile);
               },
               onDismiss: vm.dismissAgeBumpedNotice,
             ),

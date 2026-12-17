@@ -204,7 +204,8 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
     var enabled = vm.notificationsEnabled;
     if (!enabled) {
       final invited = await GoRouter.maybeOf(context)?.push<bool>(AppRoutes.remindersFirstSetup);
-      enabled = invited ?? false;
+      // Quay lại bằng nút Back thì không có câu trả lời: xem nhắc giờ đã bật chưa.
+      enabled = invited ?? vm.notificationsEnabled;
       if (!mounted) return;
     }
     final messenger = ScaffoldMessenger.of(context);
@@ -298,7 +299,9 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
     final products = vm.products;
     return Scaffold(
       appBar: DsAppBar(title: Text(l10n.doseLogTitle)),
-      body: !vm.loaded
+      body: vm.productMissing
+          ? ErrorState(message: l10n.loadFailed, actionLabel: l10n.retryAction, onAction: vm.retryLoad)
+          : !vm.loaded
           ? const DelayedProgress()
           : ListView(
               padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg).withSystemBottom(context),
@@ -363,7 +366,10 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
       busy: vm.save.running || vm.delete.running || vm.remind.running,
       hasChanges: () => _snapshot() != _initial,
       onClose: _fromChooser ? _backToChooser : null,
-      body: !vm.loaded
+      confirmEnabled: !vm.productMissing,
+      body: vm.productMissing
+          ? ErrorState(message: l10n.loadFailed, actionLabel: l10n.retryAction, onAction: vm.retryLoad)
+          : !vm.loaded
           ? const DelayedProgress()
           : SingleChildScrollView(
               padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),

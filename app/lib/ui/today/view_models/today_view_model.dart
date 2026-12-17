@@ -411,6 +411,9 @@ class TodayViewModel extends ChangeNotifier {
   bool get readFailed =>
       _journal?.error != null || _water?.error != null || _settings.error != null || _schedules?.error != null;
 
+  /// Lần đọc đầu của thứ màn cần để dựng ([loaded]) lỗi: màn hiện lỗi kèm "Thử lại" thay vì để trống.
+  bool get loadFailed => anyFirstLoadFailed([_journal, _water, _settings]);
+
   /// Đọc lại nhật ký, cài đặt và lịch sau lỗi đọc ("Thử lại").
   Future<void> retryRead() async {
     for (final h in <CacheHandle<Object?>?>[_journal, _water, _settings, _schedules]) {

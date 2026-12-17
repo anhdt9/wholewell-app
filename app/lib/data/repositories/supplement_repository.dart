@@ -38,8 +38,8 @@ Future<List<ArchivedProduct>> loadArchivedProducts(SupplementJournal journal, vo
 Future<ProductDetail?> loadProductDetail(SupplementJournal journal, int id) async {
   try {
     return await journal.productDetail(id);
-  } on Object catch (e, st) {
-    ErrorReporter.report(e, st, source: 'supplement_repository');
+  } on StateError {
+    // Không có sản phẩm này (đã xóa hẳn). Lỗi đọc khác ném tiếp để màn hiện lỗi kèm "Thử lại".
     return null;
   }
 }

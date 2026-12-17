@@ -1611,6 +1611,23 @@ class AppLocalizationsVi extends AppLocalizations {
   String get scanCameraDenied => 'Chưa có quyền máy ảnh. Bạn có thể mở cài đặt, chọn ảnh từ thư viện hoặc nhập tay.';
 
   @override
+  String get scanPhotosDenied => 'Chưa có quyền xem ảnh. Bạn có thể mở cài đặt, chụp ảnh nhãn hoặc nhập tay.';
+
+  @override
+  String get scheduleSaved => 'Đã lưu lịch.';
+
+  @override
+  String slotEndDatedNote(String names) {
+    return 'Lịch có ngày kết thúc ở giờ này sửa ở Chi tiết sản phẩm: $names.';
+  }
+
+  @override
+  String get slotPickProductHint => 'Chọn ít nhất một sản phẩm để lưu.';
+
+  @override
+  String get endDateClear => 'Bỏ ngày kết thúc';
+
+  @override
   String scanImagesAdded(int added, int total) {
     return 'Đã thêm $added ảnh (tổng $total). Có thể chụp thêm mặt khác rồi bấm Đọc $total ảnh.';
   }

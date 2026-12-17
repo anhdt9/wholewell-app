@@ -16,6 +16,7 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
+import '../../../domain/timetable.dart';
 
 export '../../../domain/use_cases/schedule_safety_use_case.dart' show GroupedScheduleNotice, ScheduleNoticePart;
 
@@ -107,6 +108,41 @@ class EditScheduleViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  List<CacheHandle<Object?>?> get _loadHandles => [_today, _upcoming, _catalog, _settings, _sets];
+
+  /// Lần đọc đầu lỗi: màn hiện lỗi kèm "Thử lại", không cho lưu khi thiếu dữ liệu để xét.
+  bool get loadFailed => anyFirstLoadFailed(_loadHandles);
+
+  /// Đọc lại sau khi lỗi.
+  Future<void> retryLoad() => retryFailedLoads(_loadHandles);
+
+  /// Lịch khác của sản phẩm đúng giờ đang chọn và có thứ trùng: lưu thì uống hai lần (như màn Thêm giờ).
+  Schedule? get duplicate {
+    if (_anytime) return null;
+    final today = dayKey(clock.now());
+    for (final t in buildTimetable(_upcoming.value, today).rows) {
+      final s = t.schedule;
+      if (s.productId == product.id &&
+          s.id != existing?.id &&
+          s.timeOfDay == _timeOfDay &&
+          !s.anytime &&
+          canEditSchedule(t, today) &&
+          s.weekdays & effectiveWeekdays != 0) {
+        return s;
+      }
+    }
+    return null;
+  }
+
+  /// Đặt lịch mới cho sản phẩm đang tạm dừng: ngày uống lại; null khi không tạm dừng.
+  String? get pausedResumeDay {
+    if (isEdit) return null;
+    for (final group in buildTimetable(_upcoming.value, dayKey(clock.now())).paused) {
+      if (group.productId == product.id) return group.resumeDay;
+    }
+    return null;
+  }
+
   /// Thêm hoặc sửa lịch với số khẩu phần mỗi lần.
   late final Command1<void, double> save;
 
@@ -154,9 +190,11 @@ class EditScheduleViewModel extends ChangeNotifier {
   String get startDay => _start;
   String? get endDay => _endDay;
 
+  /// Ngày kết thúc sớm nhất chọn được: ngày bắt đầu; sửa thì ngày thay đổi áp dụng.
+  String get firstEndDay => isEdit ? _effectiveDay(dayKey(clock.now())) : _start;
+
   /// Ngày kết thúc trước ngày áp dụng: chưa lưu được.
-  bool get endBeforeStart =>
-      _endDay != null && _endDay!.compareTo(isEdit ? _effectiveDay(dayKey(clock.now())) : _start) < 0;
+  bool get endBeforeStart => _endDay != null && _endDay!.compareTo(firstEndDay) < 0;
 
   /// Người dùng đã đổi kiểu lặp, ngày hay giờ (để hỏi "Bỏ thay đổi?" khi đóng).
   bool get touched => _touched;
@@ -348,7 +386,10 @@ class EditScheduleViewModel extends ChangeNotifier {
         product.id,
         _timeOfDay,
         servings,
-        validFrom: _start,
+        // Lần hôm nay ở đúng giờ này đã đánh dấu rồi bỏ lịch: bắt đầu từ ngày mai để hôm nay không có hai lần.
+        validFrom: !_anytime && _start == today
+            ? newScheduleStart(_upcoming.value, product.id, _timeOfDay, today)
+            : _start,
         validTo: validTo,
         weekdays: effectiveWeekdays,
         anytime: _anytime,

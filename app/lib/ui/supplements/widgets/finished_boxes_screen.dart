@@ -28,7 +28,7 @@ class FinishedBoxesScreen extends StatelessWidget {
         listenable: viewModel,
         builder: (context, _) {
           final vm = viewModel;
-          if (vm.failed) {
+          if (vm.failed || vm.missing) {
             return ErrorState(message: l10n.finishedBoxesLoadFailed, actionLabel: l10n.retryAction, onAction: vm.retry);
           }
           final product = vm.product;

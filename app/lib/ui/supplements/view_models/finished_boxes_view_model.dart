@@ -21,6 +21,9 @@ class FinishedBoxesViewModel extends ChangeNotifier {
   /// Đọc danh sách hộp lỗi.
   bool get failed => _detail.error != null;
 
+  /// Đọc xong mà không còn sản phẩm: màn báo lỗi thay vì vòng tải mãi.
+  bool get missing => _detail.loaded && _detail.value == null;
+
   /// Đọc lại sau khi lỗi.
   Future<void> retry() async {
     try {

@@ -18,7 +18,6 @@ import '../../core/expired_box_dialog.dart';
 import '../../../routing/app_router.dart';
 import '../view_models/scheduled_dose_actions.dart';
 
-/// [onNewUlFlags]: gọi trước khi hiện phản hồi khi lần ghi làm vượt giới hạn an toàn (lần ghi từ thông báo).
 Future<void> logScheduledDose(
   BuildContext context, {
   required ScheduledDoseActions actions,
@@ -28,7 +27,6 @@ Future<void> logScheduledDose(
   required DateTime at,
   required Product? product,
   bool asExtra = false,
-  Future<void> Function()? onNewUlFlags,
 }) async {
   var expired = ExpiredBoxChoice.ask;
   while (true) {
@@ -54,7 +52,6 @@ Future<void> logScheduledDose(
         expired = choice;
       case DoseLogged(:final feedback):
         unawaited(HapticFeedback.lightImpact());
-        if (onNewUlFlags != null && feedback.newUlFlags.isNotEmpty) await onNewUlFlags();
         if (!context.mounted) return;
         final doseId = feedback.savedDoseId;
         final router = GoRouter.maybeOf(context);
@@ -80,7 +77,6 @@ Future<void> logScheduledDoses(
   required ReferencePack pack,
   required List<({Schedule schedule, String day, Product? product})> items,
   required DateTime at,
-  Future<void> Function()? onNewUlFlags,
 }) async {
   if (items.isEmpty) return;
   if (items.length == 1) {
@@ -93,7 +89,6 @@ Future<void> logScheduledDoses(
       scheduleDay: it.day,
       at: at,
       product: it.product,
-      onNewUlFlags: onNewUlFlags,
     );
   }
   final group = [for (final it in items) (schedule: it.schedule, day: it.day)];
@@ -121,7 +116,6 @@ Future<void> logScheduledDoses(
         expired = choice;
       case DoseLogged(:final feedback):
         if (!feedback.failed) unawaited(HapticFeedback.lightImpact());
-        if (onNewUlFlags != null && feedback.newUlFlags.isNotEmpty) await onNewUlFlags();
         if (!context.mounted) return;
         final ids = feedback.savedDoseIds;
         final shortProduct = feedback.shortfallProductId;

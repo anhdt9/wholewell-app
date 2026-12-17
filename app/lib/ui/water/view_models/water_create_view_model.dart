@@ -44,6 +44,15 @@ class WaterCreateViewModel extends ChangeNotifier {
   double? _presetMl;
   double? _customMl;
   bool _customInvalid = false;
+  bool _touched = false;
+
+  /// Người dùng đã đổi gì đó (để hỏi "Bỏ thay đổi?").
+  bool get touched => _touched;
+
+  void _changed() {
+    _touched = true;
+    notifyListeners();
+  }
 
   /// Lưu; kết quả là giờ đầu tiên còn nhắc hôm nay (null: hôm nay hết giờ), để báo "Hôm nay nhắc từ …".
   late final Command0<int?> save;
@@ -104,24 +113,24 @@ class WaterCreateViewModel extends ChangeNotifier {
 
   void setFrom(int minutes) {
     _from = minutes;
-    notifyListeners();
+    _changed();
   }
 
   void setTo(int minutes) {
     _to = minutes;
-    notifyListeners();
+    _changed();
   }
 
   void setInterval(int minutes) {
     _interval = minutes;
-    notifyListeners();
+    _changed();
   }
 
   void selectPreset(double ml) {
     _presetMl = ml;
     _customMl = null;
     _customInvalid = false;
-    notifyListeners();
+    _changed();
   }
 
   /// Gõ số khác: bỏ chọn mức chọn nhanh; chữ trống là chưa chọn.
@@ -130,7 +139,7 @@ class WaterCreateViewModel extends ChangeNotifier {
     _presetMl = null;
     _customMl = parseNumberInput(raw);
     _customInvalid = raw.isNotEmpty && !validWaterMl(_customMl);
-    notifyListeners();
+    _changed();
   }
 
   /// "Đến" sớm hơn "Từ": lỗi dưới dòng Đến.

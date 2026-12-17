@@ -146,13 +146,14 @@ class _WaterSlotScreenState extends State<WaterSlotScreen> {
     final ds = context.dsColors;
     final time = vm.time;
     final editing = vm.editing;
-    return FullScreenDialogScaffold(
+    return FormDialog(
       title: editing == null
           ? l10n.waterScheduleAddSlot
           : l10n.waterSlotEditTitle(formatMinutesHhMm(editing.timeOfDay)),
       confirmLabel: editing == null ? l10n.waterSlotAddAction : l10n.saveAction,
       confirmEnabled: vm.canSave,
       busy: vm.save.running || vm.remove.running,
+      hasChanges: () => vm.hasUnsavedChanges,
       onConfirm: () => unawaited(_save()),
       body: ListView(
         padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),

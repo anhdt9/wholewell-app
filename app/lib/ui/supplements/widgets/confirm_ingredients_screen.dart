@@ -13,6 +13,7 @@ import '../view_models/confirm_ingredients_view_model.dart';
 import 'edit_ingredient_screen.dart';
 import 'label_row_image.dart';
 import '../../core/unsaved_changes.dart';
+import '../../core/push_once.dart';
 
 /// [onConfirmed] nhận thành phần đã xác nhận; màn mở nó quyết định lưu hay đi tiếp.
 class ConfirmIngredientsScreen extends StatefulWidget {
@@ -50,25 +51,20 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
 
   Future<void> _editOrAddLine([int? index]) async {
     final initial = index == null ? EditableIngredient() : _vm.lines[index];
-    final edited = await Navigator.of(context).push<EditableIngredient>(
-      MaterialPageRoute<EditableIngredient>(
-        builder: (_) =>
-            EditIngredientScreen(viewModel: _vm, initial: initial, isNew: index == null, labelImages: _images),
-      ),
+    final edited = await context.pushScreenOnce<EditableIngredient>(
+      (_) => EditIngredientScreen(viewModel: _vm, initial: initial, isNew: index == null, labelImages: _images),
     );
     if (edited != null) _vm.saveLine(index, edited);
   }
 
   /// "Thêm" ở mục "Chưa nhận ra": bảng Thêm dòng điền sẵn từ hàng; xác nhận thì dòng vào danh sách, hủy thì hàng giữ.
   Future<void> _addUnrecognized(UnrecognizedRow row) async {
-    final edited = await Navigator.of(context).push<EditableIngredient>(
-      MaterialPageRoute<EditableIngredient>(
-        builder: (_) => EditIngredientScreen(
-          viewModel: _vm,
-          initial: _vm.lineFromUnrecognized(row),
-          isNew: true,
-          labelImages: _images,
-        ),
+    final edited = await context.pushScreenOnce<EditableIngredient>(
+      (_) => EditIngredientScreen(
+        viewModel: _vm,
+        initial: _vm.lineFromUnrecognized(row),
+        isNew: true,
+        labelImages: _images,
       ),
     );
     if (edited != null) _vm.addFromUnrecognized(row, edited);

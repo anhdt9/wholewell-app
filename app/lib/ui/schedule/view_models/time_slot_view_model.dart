@@ -104,6 +104,14 @@ class TimeSlotViewModel extends ChangeNotifier {
   bool get isEdit => originalTime != null;
   bool get loaded => _rows != null;
 
+  List<CacheHandle<Object?>?> get _loadHandles => [_upcoming, _day, _catalog, _settings];
+
+  /// Lần đọc đầu lỗi: màn hiện lỗi kèm "Thử lại" thay vì vòng tải mãi.
+  bool get loadFailed => !loaded && anyFirstLoadFailed(_loadHandles);
+
+  /// Đọc lại sau khi lỗi.
+  Future<void> retryLoad() => retryFailedLoads(_loadHandles);
+
   /// Sản phẩm trong kho, sản phẩm đang uống ở giờ này đứng trước; thứ tự cố định từ lúc mở.
   List<SlotRow> get rows => _rows ?? const [];
 
@@ -259,7 +267,9 @@ class TimeSlotViewModel extends ChangeNotifier {
       final s = t.schedule;
       if (s.productId == rows[row].product.id &&
           s.timeOfDay == _timeOfDay &&
-          isEditableRow(t) &&
+          // Cả lịch có ngày kết thúc còn xa, dù không sửa được ở màn này.
+          canEditSchedule(t, today) &&
+          !s.anytime &&
           s.weekdays & effectiveWeekdays != 0 &&
           !own.contains(s.id)) {
         return s;
@@ -276,6 +286,19 @@ class TimeSlotViewModel extends ChangeNotifier {
     }
     return null;
   }
+
+  /// Tên sản phẩm có lịch kèm ngày kết thúc ở đúng giờ đang sửa: không nằm trong danh sách, sửa ở Chi tiết sản phẩm.
+  List<String> get endDatedProducts => [
+    if (originalTime case final time?)
+      for (final t in _timetable.rows)
+        if (t.schedule case final s
+            when s.timeOfDay == time &&
+                s.weekdays == originalWeekdays &&
+                s.validTo != null &&
+                !s.anytime &&
+                canEditSchedule(t, today))
+          ?_productOf(s.productId)?.name,
+  ];
 
   Set<int> get _tickedProducts => {for (final i in _ticked) rows[i].product.id};
 

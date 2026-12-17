@@ -5,7 +5,7 @@ import '../../../domain/number_input.dart';
 
 import 'package:clock/clock.dart';
 import 'package:go_router/go_router.dart';
-import 'package:journal_db/models.dart' show dayKey, doseUnits;
+import 'package:journal_db/models.dart' show dayKey, doseUnits, isIndefiniteResume;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -18,6 +18,7 @@ import '../../core/date_time_format.dart';
 import '../../labels.dart';
 import '../view_models/edit_schedule_view_model.dart';
 import '../../core/repeat_section.dart';
+import '../../common/schedule_pause_sheets.dart';
 
 class EditScheduleScreen extends StatefulWidget {
   const EditScheduleScreen({super.key, required this.viewModel});
@@ -86,18 +87,21 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
 
   Future<void> _pickEnd() async {
     final today = DateTime.parse(dayKey(clock.now()));
-    final from = DateTime.parse(_vm.isEdit ? dayKey(clock.now()) : _vm.startDay);
+    final from = DateTime.parse(_vm.firstEndDay);
+    final first = from.isBefore(today) ? today : from;
+    // Ngày đang chọn có thể sớm hơn ngày bắt đầu vừa đổi: bộ chọn ngày không nhận ngày mở ngoài khoảng.
+    final current = _vm.endDay == null ? first : DateTime.parse(_vm.endDay!);
     final picked = await pickDate(
       context,
-      initial: _vm.endDay == null ? from : DateTime.parse(_vm.endDay!),
-      first: from.isBefore(today) ? today : from,
+      initial: current.isBefore(first) ? first : current,
+      first: first,
       last: DateTime(today.year + 3, today.month, today.day),
     );
     if (picked != null && mounted) _vm.setEndDay(dayKey(picked));
   }
 
   Future<void> _save() async {
-    if (_submitting || !_vm.canSave) return;
+    if (_submitting || !_vm.canSave || _vm.loadFailed) return;
     final servings = _parsedServings;
     if (servings == null) {
       setState(() => _amountInvalid = true);
@@ -133,9 +137,8 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
         await GoRouter.maybeOf(context)?.push<bool>(AppRoutes.remindersFirstSetup);
       }
       if (!mounted) return;
-      if (_vm.appliesFromTomorrow) {
-        AppFeedback.showSnack(context, AppLocalizations.of(context).scheduleSavedFromTomorrow);
-      }
+      final l10n = AppLocalizations.of(context);
+      AppFeedback.showSnack(context, _vm.appliesFromTomorrow ? l10n.scheduleSavedFromTomorrow : l10n.scheduleSaved);
       Navigator.of(context).pop(true);
     } finally {
       _submitting = false;
@@ -189,7 +192,11 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
     final l10n = AppLocalizations.of(context);
     final vm = _vm;
     final settings = vm.dayTimes;
-    final notices = vm.notices(_parsedServings ?? 1.0);
+    // Ô lượng đang trống hay sai: chưa có lượng để xét, không tính thay bằng 1.
+    final servings = _parsedServings;
+    final notices = servings == null
+        ? const <({GroupedScheduleNotice notice, bool suggestion})>[]
+        : vm.notices(servings);
     final mealTimes = [
       if (settings.hasBreakfast) (settings.breakfast, l10n.meMealBreakfast(formatMinutesHhMm(settings.breakfast))),
       if (settings.hasLunch) (settings.lunch, l10n.meMealLunch(formatMinutesHhMm(settings.lunch))),
@@ -200,146 +207,169 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
     return FormDialog(
       title: vm.isEdit ? l10n.scheduleEditTitle : l10n.scheduleAddTitle,
       onConfirm: _save,
-      confirmEnabled: vm.canSave,
+      confirmEnabled: vm.canSave && !vm.loadFailed,
       busy: _saving,
       hasChanges: () => vm.timeChosen || vm.touched || _amountCtrl.text != _initialAmount,
-      body: ListView(
-        padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
-        children: [
-          ObjectHeader(vm.product.name),
-          const SizedBox(height: AppSpacing.xs),
-          // Lịch mới luôn đính vào một thời gian biểu và hiện rõ ở ô này (chủ dự án 07/12/2026): mặc định cái đang chạy; chọn
-          // cái khác hay "Thời gian biểu mới" thì cái đó chạy và cái đang chạy tắt (đặc tả timetables, quyết định 8).
-          if (vm.showsSetChoice) ...[
-            Gutter(
-              top: AppSpacing.md,
-              child: DsDropdown<int?>(
-                key: ValueKey('set-${vm.selectedSetId}'),
-                label: l10n.setPickLabel,
-                value: vm.selectedSetId,
-                onSelected: vm.chooseSet,
-                entries: [
-                  (value: null, label: l10n.setPickNew),
-                  for (final s in vm.choiceSets) (value: s.id, label: s.name),
+      body: vm.loadFailed
+          ? ErrorState(message: l10n.loadFailed, actionLabel: l10n.retryAction, onAction: vm.retryLoad)
+          : ListView(
+              padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
+              children: [
+                ObjectHeader(vm.product.name),
+                const SizedBox(height: AppSpacing.xs),
+                // Lịch mới luôn đính vào một thời gian biểu và hiện rõ ở ô này (chủ dự án 07/12/2026): mặc định cái đang chạy; chọn
+                // cái khác hay "Thời gian biểu mới" thì cái đó chạy và cái đang chạy tắt (đặc tả timetables, quyết định 8).
+                if (vm.showsSetChoice) ...[
+                  Gutter(
+                    top: AppSpacing.md,
+                    child: DsDropdown<int?>(
+                      key: ValueKey('set-${vm.selectedSetId}'),
+                      label: l10n.setPickLabel,
+                      value: vm.selectedSetId,
+                      onSelected: vm.chooseSet,
+                      entries: [
+                        (value: null, label: l10n.setPickNew),
+                        for (final s in vm.choiceSets) (value: s.id, label: s.name),
+                      ],
+                    ),
+                  ),
+                  if (_setHint(l10n, vm) case final hint?)
+                    Gutter(
+                      top: AppSpacing.xs,
+                      child: Text(hint, style: Theme.of(context).textTheme.bodySmall),
+                    ),
                 ],
-              ),
-            ),
-            if (_setHint(l10n, vm) case final hint?)
-              Gutter(
-                top: AppSpacing.xs,
-                child: Text(hint, style: Theme.of(context).textTheme.bodySmall),
-              ),
-          ],
-          Gutter(
-            top: AppSpacing.md,
-            child: GroupCard(
-              children: [
-                RepeatSection(
-                  weekly: vm.weekly,
-                  weekdays: vm.weekdays,
-                  weekdaysMissing: vm.weekdaysMissing,
-                  onWeekly: vm.setWeekly,
-                  onToggleWeekday: vm.toggleWeekday,
-                ),
-                if (!vm.isEdit)
-                  ValueTile(
-                    icon: AppDuotone.calendar,
-                    tone: tone,
-                    label: l10n.scheduleStart,
-                    value: vm.startDay == dayKey(clock.now())
-                        ? l10n.scheduleStartToday
-                        : dayWithWeekdayInline(l10n, vm.startDay, clock.now()),
-                    onTap: _pickStart,
-                  ),
-                ValueTile(
-                  icon: AppDuotone.endDate,
-                  tone: tone,
-                  label: l10n.scheduleEnd,
-                  value: vm.endDay == null ? l10n.scheduleEndNone : dayWithWeekdayInline(l10n, vm.endDay!, clock.now()),
-                  onTap: _pickEnd,
-                  errorText: vm.endBeforeStart ? l10n.scheduleEndBeforeStart : null,
-                ),
-              ],
-            ),
-          ),
-          Gutter(
-            top: AppSpacing.md,
-            child: GroupCard(
-              children: [
-                CheckboxRow(title: l10n.scheduleAnytime, value: vm.anytime, onChanged: vm.setAnytime),
-                if (vm.anytime)
-                  SwitchRow(
-                    leading: IconBadge(AppDuotone.reminder, tone: tone),
-                    title: l10n.scheduleRemind,
-                    value: vm.remind,
-                    onChanged: vm.setRemind,
-                  ),
-                if (!vm.anytime || vm.remind)
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                Gutter(
+                  top: AppSpacing.md,
+                  child: GroupCard(
                     children: [
-                      ValueTile(
-                        icon: AppDuotone.time,
-                        tone: tone,
-                        label: vm.anytime ? l10n.scheduleRemindTime : l10n.scheduleTime,
-                        value: formatMinutesHhMm(vm.timeOfDay),
-                        onTap: _pickTime,
+                      RepeatSection(
+                        weekly: vm.weekly,
+                        weekdays: vm.weekdays,
+                        weekdaysMissing: vm.weekdaysMissing,
+                        onWeekly: vm.setWeekly,
+                        onToggleWeekday: vm.toggleWeekday,
                       ),
-                      // Giờ các bữa: chọn nhanh, thẳng đầu chữ của dòng giờ.
-                      if (mealTimes.isNotEmpty && !vm.anytime)
-                        Padding(
-                          padding: const EdgeInsetsDirectional.fromSTEB(
-                            GroupCard.iconRowTextInset,
-                            0,
-                            AppSpacing.md,
-                            AppSpacing.md,
-                          ),
-                          child: Wrap(
-                            spacing: AppSpacing.sm,
-                            runSpacing: AppSpacing.sm,
-                            children: [
-                              for (final (minutes, label) in mealTimes)
-                                PillChip(
-                                  label: label,
-                                  selected: vm.timeOfDay == minutes,
-                                  onSelected: (selected) {
-                                    if (selected) vm.setTimeOfDay(minutes);
-                                  },
+                      if (!vm.isEdit)
+                        ValueTile(
+                          icon: AppDuotone.calendar,
+                          tone: tone,
+                          label: l10n.scheduleStart,
+                          value: vm.startDay == dayKey(clock.now())
+                              ? l10n.scheduleStartToday
+                              : dayWithWeekdayInline(l10n, vm.startDay, clock.now()),
+                          onTap: _pickStart,
+                        ),
+                      ValueTile(
+                        icon: AppDuotone.endDate,
+                        tone: tone,
+                        label: l10n.scheduleEnd,
+                        value: vm.endDay == null
+                            ? l10n.scheduleEndNone
+                            : dayWithWeekdayInline(l10n, vm.endDay!, clock.now()),
+                        onTap: _pickEnd,
+                        errorText: vm.endBeforeStart ? l10n.scheduleEndBeforeStart : null,
+                      ),
+                      if (vm.endDay != null) ClearEndDateRow(onPressed: () => vm.setEndDay(null)),
+                    ],
+                  ),
+                ),
+                Gutter(
+                  top: AppSpacing.md,
+                  child: GroupCard(
+                    children: [
+                      CheckboxRow(title: l10n.scheduleAnytime, value: vm.anytime, onChanged: vm.setAnytime),
+                      if (vm.anytime)
+                        SwitchRow(
+                          leading: IconBadge(AppDuotone.reminder, tone: tone),
+                          title: l10n.scheduleRemind,
+                          value: vm.remind,
+                          onChanged: vm.setRemind,
+                        ),
+                      if (!vm.anytime || vm.remind)
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            ValueTile(
+                              icon: AppDuotone.time,
+                              tone: tone,
+                              label: vm.anytime ? l10n.scheduleRemindTime : l10n.scheduleTime,
+                              value: formatMinutesHhMm(vm.timeOfDay),
+                              onTap: _pickTime,
+                            ),
+                            // Giờ các bữa: chọn nhanh, thẳng đầu chữ của dòng giờ.
+                            if (mealTimes.isNotEmpty && !vm.anytime)
+                              Padding(
+                                padding: const EdgeInsetsDirectional.fromSTEB(
+                                  GroupCard.iconRowTextInset,
+                                  0,
+                                  AppSpacing.md,
+                                  AppSpacing.md,
                                 ),
-                            ],
-                          ),
+                                child: Wrap(
+                                  spacing: AppSpacing.sm,
+                                  runSpacing: AppSpacing.sm,
+                                  children: [
+                                    for (final (minutes, label) in mealTimes)
+                                      PillChip(
+                                        label: label,
+                                        selected: vm.timeOfDay == minutes,
+                                        onSelected: (selected) {
+                                          if (selected) vm.setTimeOfDay(minutes);
+                                        },
+                                      ),
+                                  ],
+                                ),
+                              ),
+                          ],
                         ),
                     ],
                   ),
+                ),
+                Gutter(
+                  top: AppSpacing.lg,
+                  child: TextField(
+                    controller: _amountCtrl,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    onChanged: (_) => setState(() => _amountInvalid = false),
+                    decoration: amountDecoration(
+                      l10n,
+                      label: l10n.scheduleAmountLabel,
+                      product: vm.product,
+                      servings: _parsedServings,
+                      errorText: _amountInvalid ? l10n.scheduleAmountError : null,
+                    ),
+                  ),
+                ),
+                for (final note in [
+                  if (vm.duplicate case final d?)
+                    l10n.slotDuplicate(
+                      fmt(doseUnits(d.servings, vm.product.unitsPerServing)),
+                      l10n.countUnit(vm.product.countUnit),
+                      formatMinutesHhMm(d.timeOfDay),
+                    ),
+                  if (vm.pausedResumeDay case final day?)
+                    isIndefiniteResume(day) ? l10n.slotPausedUnknown : l10n.slotPausedProduct(resumeDayText(l10n, day)),
+                ])
+                  Gutter(
+                    top: AppSpacing.sm,
+                    child: Text(
+                      note,
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    ),
+                  ),
+                for (final (:notice, :suggestion) in notices)
+                  Gutter(
+                    top: AppSpacing.md,
+                    child: ScheduleRuleNote(
+                      message: suggestion ? l10n.scheduleSuggestion(notice.messageVi) : notice.messageVi,
+                      detail: scheduleNoticeDetailText(l10n, vm.noticeDetail(notice), notice.timesOfDay),
+                    ),
+                  ),
+                if (vm.isEdit) DestructiveCard(label: l10n.scheduleDelete, onPressed: _delete),
               ],
             ),
-          ),
-          Gutter(
-            top: AppSpacing.lg,
-            child: TextField(
-              controller: _amountCtrl,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              onChanged: (_) => setState(() => _amountInvalid = false),
-              decoration: amountDecoration(
-                l10n,
-                label: l10n.scheduleAmountLabel,
-                product: vm.product,
-                servings: _parsedServings,
-                errorText: _amountInvalid ? l10n.scheduleAmountError : null,
-              ),
-            ),
-          ),
-          for (final (:notice, :suggestion) in notices)
-            Gutter(
-              top: AppSpacing.md,
-              child: ScheduleRuleNote(
-                message: suggestion ? l10n.scheduleSuggestion(notice.messageVi) : notice.messageVi,
-                detail: scheduleNoticeDetailText(l10n, vm.noticeDetail(notice), notice.timesOfDay),
-              ),
-            ),
-          if (vm.isEdit) DestructiveCard(label: l10n.scheduleDelete, onPressed: _delete),
-        ],
-      ),
     );
   }
 }

@@ -76,7 +76,6 @@ class _Fakes {
       supplements: supplements,
       journalDay: journalDay,
       doses: doses,
-      notifications: notifications,
       pack: testPack,
       timeOfDay: minutes,
       scheduleIds: ids,
@@ -620,7 +619,6 @@ void main() {
     await tester.tap(find.text('Ghi đã chọn (1)'));
     await tester.pumpAndSettle();
     expect(f.doses.calls, ['take:1:$_today:08:30:ask']);
-    expect(f.notifications.ulAlertCount, 1);
   });
 
   testWidgets('màn: mở với giờ uống thì khung giờ đó ở đầu vùng nhìn (rà soát UX 09/12/2026, U2)', (tester) async {

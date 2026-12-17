@@ -219,7 +219,6 @@ void main() {
         supplements: FakeSupplementRepository((products: [_summary(_zinc)], ingredients: const {})),
         journalDay: FakeJournalDayRepository(),
         doses: FakeSupplementDoseRepository(),
-        notifications: FakeNotificationService(),
         pack: testPack,
         timeOfDay: 23 * 60,
         now: () => now,
@@ -235,7 +234,6 @@ void main() {
         supplements: FakeSupplementRepository((products: [_summary(_zinc)], ingredients: const {})),
         journalDay: FakeJournalDayRepository(),
         doses: FakeSupplementDoseRepository(),
-        notifications: FakeNotificationService(),
         pack: testPack,
         timeOfDay: 8 * 60,
         now: () => now,
@@ -245,6 +243,41 @@ void main() {
       later.setPickedMinutes(8 * 60 + 33);
       expect(later.logAt, DateTime(2026, 11, 30, 8, 33));
     });
+
+    // Rà soát luồng màn hình 17/12/2026, mục 2.5.
+    test(
+      'sheet nhắc giờ: giờ chưa tới thì chưa ghi được, không tự lùi sang hôm qua; nhắc của hôm qua theo giờ lịch',
+      () {
+        ReminderConfirmViewModel sheet(DateTime now, int timeOfDay, String day) {
+          final vm = ReminderConfirmViewModel(
+            schedules: FakeScheduleRepository(),
+            supplements: FakeSupplementRepository((products: [_summary(_zinc)], ingredients: const {})),
+            journalDay: FakeJournalDayRepository(),
+            doses: FakeSupplementDoseRepository(),
+            pack: testPack,
+            timeOfDay: timeOfDay,
+            day: day,
+            now: () => now,
+          );
+          addTearDown(vm.dispose);
+          return vm;
+        }
+
+        final today = sheet(DateTime(2026, 11, 30, 14), 14 * 60, '2026-11-30')..setPickedMinutes(15 * 60);
+        expect((today.logAt, today.timeNotYet), (null, true));
+        today.setPickedMinutes(13 * 60);
+        expect((today.logAt, today.timeNotYet), (DateTime(2026, 11, 30, 13), false));
+
+        // 09:00 mở lại nhắc 08:00 của hôm qua: chọn 08:00 là hôm qua; chưa chọn thì là lúc này.
+        final late = sheet(DateTime(2026, 11, 30, 9), 8 * 60, '2026-11-29');
+        expect(late.logAt, DateTime(2026, 11, 30, 9));
+        late.setPickedMinutes(8 * 60);
+        expect(late.logAt, DateTime(2026, 11, 29, 8));
+        // 00:30 xác nhận nhắc 23:00 hôm qua, chọn 00:20: là hôm nay.
+        final midnight = sheet(DateTime(2026, 11, 30, 0, 30), 23 * 60, '2026-11-29')..setPickedMinutes(20);
+        expect(midnight.logAt, DateTime(2026, 11, 30, 0, 20));
+      },
+    );
 
     test('chữ phản hồi lấy từ app_vi.arb theo kiểu tóm tắt', () {
       final l10n = lookupAppLocalizations(appLocale);

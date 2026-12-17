@@ -19,6 +19,9 @@ class ConsentView extends StatelessWidget {
   final VoidCallback? onAccept;
   final VoidCallback onDecline;
 
+  /// Route Chính sách quyền riêng tư trong nhánh đang mở.
+  final String privacyPolicyRoute;
+
   const ConsentView({
     super.key,
     required this.stepLabel,
@@ -30,6 +33,7 @@ class ConsentView extends StatelessWidget {
     required this.errorText,
     required this.onAccept,
     required this.onDecline,
+    this.privacyPolicyRoute = AppRoutes.welcomePrivacyPolicy,
   });
 
   void _showFullDetails(BuildContext context) {
@@ -98,7 +102,7 @@ class ConsentView extends StatelessWidget {
                   title: l10n.onbPrivacyPolicy,
                   trailing: chevron,
                   enabled: !busy,
-                  onTap: () => context.pushOnce<void>(AppRoutes.welcomePrivacyPolicy),
+                  onTap: () => context.pushOnce<void>(privacyPolicyRoute),
                 ),
               ],
             ),

@@ -110,8 +110,9 @@ class NotificationSettingsViewModel extends ChangeNotifier {
   }
 
   Future<Result<void>> _disable() async {
-    await _notifications.syncSchedules(const []);
+    // Ghi trước rồi mới hủy chuông: ghi lỗi thì nhắc giờ vẫn bật và chuông còn nguyên.
     final res = await _settingsRepo.withdrawNotificationConsent();
+    if (res is Ok) await _notifications.syncSchedules(const []);
     await refreshPermissions();
     return res;
   }

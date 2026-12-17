@@ -27,6 +27,7 @@ import 'food_portion_screen.dart';
 import 'home_recipe_screen.dart';
 import 'label_food_screen.dart';
 import '../../core/system_bar_padding.dart';
+import '../../core/push_once.dart';
 
 class AddFoodScreen extends StatefulWidget {
   const AddFoodScreen({super.key, required this.viewModel});
@@ -123,8 +124,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     final editVm = _vm.createEditFood(entry);
     final FoodLogFeedback? fb;
     try {
-      fb = await Navigator.of(context)
-          .push<FoodLogFeedback>(MaterialPageRoute(builder: (_) => EditFoodScreen(viewModel: editVm)));
+      fb = await context.pushScreenOnce<FoodLogFeedback>((_) => EditFoodScreen(viewModel: editVm));
     } finally {
       editVm.dispose();
     }
@@ -251,10 +251,8 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   Future<void> _openPortion(FoodPortionViewModel portionVm, {VoidCallback? onCustomizeRecipe}) async {
     final FoodLogFeedback? fb;
     try {
-      fb = await Navigator.of(context).push<FoodLogFeedback>(
-        MaterialPageRoute(
-          builder: (_) => FoodPortionScreen(viewModel: portionVm, onCustomizeRecipe: onCustomizeRecipe),
-        ),
+      fb = await context.pushScreenOnce<FoodLogFeedback>(
+        (_) => FoodPortionScreen(viewModel: portionVm, onCustomizeRecipe: onCustomizeRecipe),
       );
     } finally {
       portionVm.dispose();
@@ -268,8 +266,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     final labelVm = _vm.createLabelFood(q.isEmpty ? null : q);
     final FoodLogFeedback? fb;
     try {
-      fb = await Navigator.of(context)
-          .push<FoodLogFeedback>(MaterialPageRoute(builder: (_) => LabelFoodScreen(viewModel: labelVm)));
+      fb = await context.pushScreenOnce<FoodLogFeedback>((_) => LabelFoodScreen(viewModel: labelVm));
     } finally {
       labelVm.dispose();
     }
@@ -316,8 +313,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     final editor = prefilled ?? _vm.createHomeRecipe();
     final int? id;
     try {
-      id = await Navigator.of(context)
-          .push<int>(MaterialPageRoute(builder: (_) => HomeRecipeScreen(viewModel: editor)));
+      id = await context.pushScreenOnce<int>((_) => HomeRecipeScreen(viewModel: editor));
     } finally {
       editor.dispose();
     }
@@ -330,8 +326,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     final editor = _vm.editHomeRecipe(h);
     final int? id;
     try {
-      id = await Navigator.of(context)
-          .push<int>(MaterialPageRoute(builder: (_) => HomeRecipeScreen(viewModel: editor)));
+      id = await context.pushScreenOnce<int>((_) => HomeRecipeScreen(viewModel: editor));
     } finally {
       editor.dispose();
     }

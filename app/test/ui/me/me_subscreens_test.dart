@@ -391,6 +391,23 @@ void main() {
     expect(result(), isTrue);
   });
 
+  testWidgets('bật nhắc giờ lần đầu mà từ chối quyền thông báo: vẫn có "Để sau" và "Mở cài đặt"; cấp xong thì đóng', (
+    tester,
+  ) async {
+    final scheduler = FakeNotificationService(granted: false);
+    final result = await _enableForFirstTime(tester, scheduler);
+    expect(find.widgetWithText(TextButton, 'Để sau'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Mở cài đặt'));
+    await tester.pumpAndSettle();
+    expect(scheduler.openedSettingsCount, 1);
+    await _leaveAndReturn(tester);
+    expect(find.byType(NotificationSettingsScreen), findsOneWidget, reason: 'quay lại mà chưa cấp');
+    scheduler.granted = true;
+    await _leaveAndReturn(tester);
+    expect(find.byType(NotificationSettingsScreen), findsNothing);
+    expect(result(), isTrue);
+  });
+
   testWidgets('bật nhắc giờ lần đầu: "Để sau" ở bước xin nhắc đúng giờ vẫn giữ nhắc giờ đã bật', (tester) async {
     final scheduler = FakeNotificationService(exactAlarmsGranted: false);
     final result = await _enableForFirstTime(tester, scheduler);

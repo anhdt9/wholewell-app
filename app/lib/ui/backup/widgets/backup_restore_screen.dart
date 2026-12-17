@@ -56,11 +56,13 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
       final command = widget.viewModel.disconnectDrive;
       await command.execute(deleteRemote);
       if (!mounted) return;
-      final cleared = okValue(command) ?? false;
-      AppFeedback.showSnack(
-        context,
-        !deleteRemote || cleared ? l10n.backupDisconnected : l10n.backupDrivePendingDelete,
-      );
+      final cleared = okValue(command);
+      command.clearResult();
+      AppFeedback.showSnack(context, switch (cleared) {
+        null => l10n.saveFailedSnack,
+        true => l10n.backupDisconnected,
+        false => l10n.backupDrivePendingDelete,
+      });
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -166,7 +168,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
                       TextButton(
                         style: DsButtonStyles.destructive(context),
                         onPressed: _busy ? null : _disconnectDrive,
-                        child: Text(l10n.backupDisconnectAction),
+                        child: BusyLabel(l10n.backupDisconnectAction, busy: _busy),
                       ),
                     ],
                   ],

@@ -307,6 +307,35 @@ void main() {
     });
   });
 
+  testWidgets('Tạo nhanh, Thêm giờ: chưa đổi gì thì đóng ngay, đã đổi thì hỏi "Bỏ thay đổi?"', (tester) async {
+    await withClock(Clock.fixed(_noon), () async {
+      final env = _Env();
+      final create = WaterCreateViewModel(waterSchedule: env.water, settings: env.settings);
+      final add = WaterSlotViewModel(waterSchedule: env.water);
+      addTearDown(create.dispose);
+      addTearDown(add.dispose);
+      for (final (screen, change) in <(Widget, VoidCallback)>[
+        (WaterCreateScreen(viewModel: create), () => create.setInterval(180)),
+        (WaterSlotScreen(viewModel: add), () => add.setTime(600)),
+      ]) {
+        await _push(tester, screen);
+        await tester.tap(find.byTooltip('Đóng'));
+        await tester.pumpAndSettle();
+        expect(find.byType(screen.runtimeType), findsNothing);
+
+        await _push(tester, screen);
+        change();
+        await tester.pump();
+        await tester.tap(find.byTooltip('Đóng'));
+        await tester.pumpAndSettle();
+        expect(find.text('Bỏ thay đổi?'), findsOneWidget);
+        await tester.tap(find.text('Ở lại'));
+        await tester.pumpAndSettle();
+        expect(find.byType(screen.runtimeType), findsOneWidget);
+      }
+    });
+  });
+
   test('ViewModel: giờ đầu còn nhắc hôm nay; công tắc gạt ngay trong lúc lưu', () async {
     await withClock(Clock.fixed(_noon), () async {
       final env = _Env();

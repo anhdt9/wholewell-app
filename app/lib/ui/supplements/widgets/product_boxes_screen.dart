@@ -15,6 +15,7 @@ import '../../common/form_dialog.dart';
 import '../../labels.dart';
 import '../view_models/product_boxes_view_model.dart';
 import '../../core/system_bar_padding.dart';
+import '../../core/push_once.dart';
 
 class ProductBoxesScreen extends StatefulWidget {
   const ProductBoxesScreen({super.key, required this.viewModel});
@@ -36,11 +37,8 @@ class _ProductBoxesScreenState extends State<ProductBoxesScreen> {
     super.dispose();
   }
 
-  Future<void> _openBox(Product product, [StockBox? box]) => Navigator.of(context).push<void>(
-    MaterialPageRoute<void>(
-      builder: (_) => _BoxForm(viewModel: _vm, product: product, box: box),
-    ),
-  );
+  Future<void> _openBox(Product product, [StockBox? box]) =>
+      context.pushScreenOnce<void>((_) => _BoxForm(viewModel: _vm, product: product, box: box));
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(listenable: _vm, builder: (context, _) => _build(context));
@@ -54,7 +52,7 @@ class _ProductBoxesScreenState extends State<ProductBoxesScreen> {
     return Scaffold(
       appBar: DsAppBar(title: Text(l10n.boxesTitle)),
       body: !ready
-          ? vm.failed
+          ? vm.failed || vm.missing
                 ? ErrorState(message: l10n.boxesLoadFailed, actionLabel: l10n.retryAction, onAction: vm.retry)
                 : const DelayedProgress()
           : vm.boxes.isEmpty

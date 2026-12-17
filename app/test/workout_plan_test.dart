@@ -12,6 +12,7 @@ import 'package:wholewell/domain/workout_plans.dart';
 import 'package:wholewell/ui/log/view_models/workout_log_view_model.dart';
 import 'package:wholewell/ui/workout_plan/view_models/workout_plan_form_view_model.dart';
 import 'package:wholewell/ui/workout_plan/view_models/workout_plans_view_model.dart';
+import 'package:wholewell/ui/workout_plan/widgets/workout_plan_form_screen.dart';
 import 'package:wholewell/ui/workout_plan/widgets/workout_plans_screen.dart';
 
 import 'helpers/pump_app.dart';
@@ -350,6 +351,40 @@ void main() {
       });
     },
   );
+
+  // Rà soát luồng màn hình 17/12/2026, mục 2.3.
+  testWidgets('Thêm lịch tập: dời Bắt đầu quá Kết thúc rồi mở lại Kết thúc không lỗi; bỏ được ngày kết thúc', (
+    tester,
+  ) async {
+    await withClock(Clock.fixed(_now), () async {
+      final state = await _ready();
+      final vm = WorkoutPlanFormViewModel(
+        plans: state.workoutPlanRepository,
+        settings: state.settingsRepository,
+        pack: state.pack,
+      );
+      addTearDown(vm.dispose);
+      await pumpApp(tester, state, WorkoutPlanFormScreen(viewModel: vm));
+      await tester.pumpAndSettle();
+      vm
+        ..setEndDay('2026-12-16')
+        ..setStartDay('2026-12-20');
+      await tester.pumpAndSettle();
+      expect(find.text('Ngày kết thúc phải sau ngày bắt đầu.'), findsOneWidget);
+      await tester.ensureVisible(find.text('Kết thúc'));
+      await tester.tap(find.text('Kết thúc'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.byTooltip('Đóng').last);
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Bỏ ngày kết thúc'));
+      await tester.tap(find.text('Bỏ ngày kết thúc'));
+      await tester.pumpAndSettle();
+      expect(vm.endDay, isNull);
+      expect(find.text('Bỏ ngày kết thúc'), findsNothing);
+    });
+  });
 
   testWidgets('nhắc giờ: app gửi lịch có nhắc và buổi đã đánh dấu hôm nay; chưa đồng ý thì không nhắc', (tester) async {
     await withClock(Clock.fixed(_now), () async {

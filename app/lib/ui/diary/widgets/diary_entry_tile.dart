@@ -46,8 +46,7 @@ class DiaryEntryTile extends StatelessWidget {
     final editVm = viewModel.createEditFood(f);
     final FoodLogFeedback? fb;
     try {
-      fb = await Navigator.of(context)
-          .push<FoodLogFeedback>(MaterialPageRoute(builder: (_) => EditFoodScreen(viewModel: editVm)));
+      fb = await context.pushScreenOnce<FoodLogFeedback>((_) => EditFoodScreen(viewModel: editVm));
     } finally {
       editVm.dispose();
     }

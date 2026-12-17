@@ -210,7 +210,14 @@ class JournalBackupRepository implements BackupRepository {
   Future<Result<RestoreResult>> restoreFromFile(Uint8List bytes, String secret) =>
       _guard(() async => _restoreResult(await _restore(bytes, secret)));
 
-  Future<RestoreOutcome> _restore(Uint8List bytes, String secret) => _lifecycle.restore(bytes, secret);
+  /// Mật khẩu dùng đúng như đã gõ, vì lúc tạo bản sao lưu cũng không cắt khoảng trắng. Không mở được mà đầu hay cuối có
+  /// khoảng trắng (bàn phím tự thêm, dán kèm) thì thử lại bản đã cắt (rà soát luồng màn hình 17/12/2026, mục 2.1).
+  Future<RestoreOutcome> _restore(Uint8List bytes, String secret) async {
+    final outcome = await _lifecycle.restore(bytes, secret);
+    final trimmed = secret.trim();
+    if (outcome is! RestoreWrongSecret || trimmed == secret || trimmed.isEmpty) return outcome;
+    return _lifecycle.restore(bytes, trimmed);
+  }
 
   @override
   Future<Result<DriveSignInResult>> signInDrive({bool switchAccount = false}) => _guard(() async {

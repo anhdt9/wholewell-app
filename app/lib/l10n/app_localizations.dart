@@ -2929,6 +2929,36 @@ abstract class AppLocalizations {
   /// **'Chưa có quyền máy ảnh. Bạn có thể mở cài đặt, chọn ảnh từ thư viện hoặc nhập tay.'**
   String get scanCameraDenied;
 
+  /// Thêm sản phẩm: người dùng từ chối quyền thư viện ảnh.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có quyền xem ảnh. Bạn có thể mở cài đặt, chụp ảnh nhãn hoặc nhập tay.'**
+  String get scanPhotosDenied;
+
+  /// Đặt lịch, Sửa lịch của một sản phẩm: lưu xong, áp dụng từ hôm nay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu lịch.'**
+  String get scheduleSaved;
+
+  /// Sửa giờ: sản phẩm có lịch kèm ngày kết thúc không nằm trong danh sách.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch có ngày kết thúc ở giờ này sửa ở Chi tiết sản phẩm: {names}.'**
+  String slotEndDatedNote(String names);
+
+  /// Thêm giờ: vì sao nút Lưu đang khóa.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn ít nhất một sản phẩm để lưu.'**
+  String get slotPickProductHint;
+
+  /// Đặt lịch uống, lịch tập: bỏ ngày kết thúc đã chọn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bỏ ngày kết thúc'**
+  String get endDateClear;
+
   /// Thêm sản phẩm: vừa thêm ảnh.
   ///
   /// In vi, this message translates to:

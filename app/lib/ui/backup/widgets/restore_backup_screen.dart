@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +9,7 @@ import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
 import '../../common/form_dialog.dart';
 import '../view_models/backup_view_model.dart';
+import 'backup_secret_dialog.dart';
 import 'backup_texts.dart';
 
 /// Hỏi trước khi thay dữ liệu hiện có bằng bản sao lưu.
@@ -31,13 +34,22 @@ void finishRestore(BuildContext context) {
 Future<void> showRestoreFailedDialog(BuildContext context, String message) =>
     showSaveFailedDialog(context, title: AppLocalizations.of(context).restoreFailedTitle, message: message);
 
-/// Ô mã khôi phục hoặc mật khẩu, có nút hiện/ẩn.
+/// Ô mã khôi phục hoặc mật khẩu, có nút hiện/ẩn; đang hiện rõ thì chặn chụp màn hình như lúc tạo.
 class RestoreSecretField extends StatefulWidget {
-  const RestoreSecretField({super.key, required this.controller, required this.errorText, required this.onChanged});
+  const RestoreSecretField({
+    super.key,
+    required this.controller,
+    required this.errorText,
+    required this.onChanged,
+    this.guard,
+  });
 
   final TextEditingController controller;
   final String? errorText;
   final VoidCallback onChanged;
+
+  /// null (test, nền tảng chưa hỗ trợ): không chặn chụp màn hình.
+  final SecretScreenGuard? guard;
 
   @override
   State<RestoreSecretField> createState() => _RestoreSecretFieldState();
@@ -45,6 +57,17 @@ class RestoreSecretField extends StatefulWidget {
 
 class _RestoreSecretFieldState extends State<RestoreSecretField> {
   bool _obscure = true;
+
+  void _toggle() {
+    setState(() => _obscure = !_obscure);
+    unawaited(widget.guard?.setSecure(!_obscure));
+  }
+
+  @override
+  void dispose() {
+    if (!_obscure) unawaited(widget.guard?.setSecure(false));
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +81,7 @@ class _RestoreSecretFieldState extends State<RestoreSecretField> {
         errorMaxLines: 3,
         suffixIcon: IconButton(
           tooltip: _obscure ? l10n.showAction : l10n.hideAction,
-          onPressed: () => setState(() => _obscure = !_obscure),
+          onPressed: _toggle,
           icon: Icon(_obscure ? AppIcons.show : AppIcons.hide),
         ),
       ),
@@ -70,12 +93,15 @@ class _RestoreSecretFieldState extends State<RestoreSecretField> {
 /// Khôi phục từ tệp (`.wwbackup`), hộp thoại toàn màn hình: route con `restore` của Chào mừng, màn lỗi khóa và
 /// `/backup`.
 class RestoreBackupScreen extends StatefulWidget {
-  const RestoreBackupScreen({super.key, required this.viewModel, required this.hasExistingData});
+  const RestoreBackupScreen({super.key, required this.viewModel, required this.hasExistingData, this.guard});
 
   final BackupViewModel viewModel;
 
   /// Mở từ tab Tôi (đã có dữ liệu): hỏi trước khi thay.
   final bool hasExistingData;
+
+  /// Chặn chụp màn hình khi mã hay mật khẩu đang hiện rõ.
+  final SecretScreenGuard? guard;
 
   @override
   State<RestoreBackupScreen> createState() => _RestoreBackupScreenState();
@@ -114,12 +140,13 @@ class _RestoreBackupScreenState extends State<RestoreBackupScreen> {
     if (_busy) return;
     final l10n = AppLocalizations.of(context);
     final file = _picked;
-    final secret = _secretCtl.text.trim();
+    final secret = _secretCtl.text;
+    final secretMissing = secret.trim().isEmpty;
     setState(() {
       if (file == null) _fileError ??= l10n.restorePickFileRequired;
-      _secretError = secret.isEmpty ? l10n.restoreSecretRequired : null;
+      _secretError = secretMissing ? l10n.restoreSecretRequired : null;
     });
-    if (file == null || secret.isEmpty) return;
+    if (file == null || secretMissing) return;
     if (widget.hasExistingData && !await confirmReplaceData(context)) return;
     if (!mounted) return;
 
@@ -176,6 +203,7 @@ class _RestoreBackupScreenState extends State<RestoreBackupScreen> {
               top: AppSpacing.lg,
               child: RestoreSecretField(
                 controller: _secretCtl,
+                guard: widget.guard,
                 errorText: _secretError,
                 onChanged: () => setState(() => _secretError = null),
               ),

@@ -418,7 +418,7 @@ class _DoseTileState extends State<_DoseTile> {
     final name = product?.name ?? l10n.doseProductFallback('${schedule.productId}');
     final doseLabel = product == null
         ? l10n.doseServings(fmt(schedule.servings))
-        : '${fmt(schedule.servings * product.unitsPerServing)} ${l10n.countUnit(product.countUnit)}';
+        : '${fmt(doseUnits(schedule.servings, product.unitsPerServing))} ${l10n.countUnit(product.countUnit)}';
     final title = '$name · $doseLabel';
     // Lịch một lần (đặt nhắc ở Ghi lần uống): ghi rõ để biết hôm sau không còn. Lịch không giờ có nhắc: nói giờ nhắc.
     final note = isOnlyToday(schedule, dayKey(_vm.now))

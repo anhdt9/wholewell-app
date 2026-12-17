@@ -2326,6 +2326,27 @@
   "@scanCameraDenied": {
     "description": "Thêm sản phẩm: chưa có quyền máy ảnh."
   },
+  "scanPhotosDenied": "Chưa có quyền xem ảnh. Bạn có thể mở cài đặt, chụp ảnh nhãn hoặc nhập tay.",
+  "@scanPhotosDenied": {
+    "description": "Thêm sản phẩm: người dùng từ chối quyền thư viện ảnh."
+  },
+  "scheduleSaved": "Đã lưu lịch.",
+  "@scheduleSaved": {
+    "description": "Đặt lịch, Sửa lịch của một sản phẩm: lưu xong, áp dụng từ hôm nay."
+  },
+  "slotEndDatedNote": "Lịch có ngày kết thúc ở giờ này sửa ở Chi tiết sản phẩm: {names}.",
+  "@slotEndDatedNote": {
+    "description": "Sửa giờ: sản phẩm có lịch kèm ngày kết thúc không nằm trong danh sách.",
+    "placeholders": {"names": {"type": "String"}}
+  },
+  "slotPickProductHint": "Chọn ít nhất một sản phẩm để lưu.",
+  "@slotPickProductHint": {
+    "description": "Thêm giờ: vì sao nút Lưu đang khóa."
+  },
+  "endDateClear": "Bỏ ngày kết thúc",
+  "@endDateClear": {
+    "description": "Đặt lịch uống, lịch tập: bỏ ngày kết thúc đã chọn."
+  },
   "scanImagesAdded": "Đã thêm {added} ảnh (tổng {total}). Có thể chụp thêm mặt khác rồi bấm Đọc {total} ảnh.",
   "@scanImagesAdded": {
     "description": "Thêm sản phẩm: vừa thêm ảnh.",

@@ -16,10 +16,22 @@ extension PushOnce on BuildContext {
   Future<T?> pushOnce<T extends Object?>(String location, {Object? extra}) {
     final route = ModalRoute.of(this);
     if (_pushPending || (route != null && route.isActive && !route.isCurrent)) return Future<T?>.value();
+    _markPending();
+    return push<T>(location, extra: extra);
+  }
+
+  /// Mở màn dựng tại chỗ (không phải route của GoRouter), bỏ qua lần chạm thứ hai trong cùng khung hình. Không xét màn
+  /// chứa nút có đang ở trên cùng không: có màn mở từ kết quả của ô tìm đang phủ lên nó.
+  Future<T?> pushScreenOnce<T extends Object?>(WidgetBuilder builder) {
+    if (_pushPending) return Future<T?>.value();
+    _markPending();
+    return Navigator.of(this).push<T>(MaterialPageRoute<T>(builder: builder));
+  }
+
+  void _markPending() {
     _pushPending = true;
     SchedulerBinding.instance
       ..addPostFrameCallback((_) => _pushPending = false)
       ..scheduleFrame();
-    return push<T>(location, extra: extra);
   }
 }

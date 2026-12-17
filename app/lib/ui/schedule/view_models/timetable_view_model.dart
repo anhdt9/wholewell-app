@@ -99,16 +99,14 @@ class TimetableViewModel extends ChangeNotifier {
   }
 
   bool get loaded => _upcoming.loaded && _catalog.loaded && _settings.loaded && _sets.loaded;
-  bool get failed => _upcoming.error != null || _catalog.error != null || _sets.error != null;
+  List<CacheHandle<Object?>?> get _loadHandles => [_upcoming, _catalog, _settings, _sets, _day];
+
+  bool get failed =>
+      _upcoming.error != null || _catalog.error != null || _sets.error != null || _settings.error != null;
 
   /// Đọc lại sau khi lỗi.
   Future<void> retry() async {
-    try {
-      await _catalog.refresh();
-      await _upcoming.refresh();
-    } on Exception {
-      // Lỗi giữ trong handle, màn vẫn hiện "Thử lại".
-    }
+    await retryFailedLoads(_loadHandles);
     if (!_disposed) notifyListeners();
   }
 

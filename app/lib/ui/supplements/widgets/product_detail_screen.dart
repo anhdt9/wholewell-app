@@ -34,7 +34,7 @@ class ProductDetailScreen extends StatelessWidget {
   Future<void> _editInfo(BuildContext context) async {
     final vm = viewModel.createEditInfo();
     try {
-      await Navigator.of(context).push<bool>(MaterialPageRoute<bool>(builder: (_) => ProductInfoScreen(viewModel: vm)));
+      await context.pushScreenOnce<bool>((_) => ProductInfoScreen(viewModel: vm));
     } finally {
       vm.dispose();
     }
@@ -116,20 +116,18 @@ class ProductDetailScreen extends StatelessWidget {
     final failed = AppLocalizations.of(context).saveFailedSnack;
     final vm = viewModel.createEditIngredients();
     try {
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => ConfirmIngredientsScreen(
-            viewModel: vm,
-            onConfirmed: (ctx, drafts) async {
-              await viewModel.saveIngredients.execute(drafts);
-              if (!ctx.mounted) return;
-              if (viewModel.saveIngredients.completed) {
-                Navigator.pop(ctx);
-              } else {
-                AppFeedback.showSnack(ctx, failed);
-              }
-            },
-          ),
+      await context.pushScreenOnce<void>(
+        (_) => ConfirmIngredientsScreen(
+          viewModel: vm,
+          onConfirmed: (ctx, drafts) async {
+            await viewModel.saveIngredients.execute(drafts);
+            if (!ctx.mounted) return;
+            if (viewModel.saveIngredients.completed) {
+              Navigator.pop(ctx);
+            } else {
+              AppFeedback.showSnack(ctx, failed);
+            }
+          },
         ),
       );
     } finally {
@@ -334,7 +332,7 @@ class ProductDetailScreen extends StatelessWidget {
     if (!vm.loaded || detail == null || summary == null) {
       return Scaffold(
         appBar: DsAppBar(title: Text(l10n.productDetailTitle)),
-        body: vm.loadFailed
+        body: vm.loadFailed || vm.missing
             ? ErrorState(message: l10n.loadFailed, actionLabel: l10n.retryAction, onAction: vm.retryLoad)
             : const DelayedProgress(),
       );
