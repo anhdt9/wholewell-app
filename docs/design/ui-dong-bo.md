@@ -822,7 +822,7 @@ Khung tạm dừng: nền `surfaceContainerHighest` với biểu tượng mã v�
 └────────────────────────────────────┘
 ```
 
-Sản phẩm mới: màn này đến sau Xác nhận thành phần; ✕ hỏi "Bỏ thay đổi?" rồi về Thêm sản phẩm. Mở từ Sản phẩm thì tiêu đề là "Sửa sản phẩm".
+Sản phẩm mới: màn này đến sau Xác nhận thành phần; ✕ về lại Xác nhận thành phần, các dòng còn nguyên; đã sửa ở màn này thì hỏi "Bỏ thay đổi?" trước (sửa 17/12/2026). Mở từ Sản phẩm thì tiêu đề là "Sửa sản phẩm".
 
 ### Xác nhận thành phần, Sửa dòng
 
