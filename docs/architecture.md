@@ -72,6 +72,14 @@ test/                            # theo cấu trúc lib/
 
 Không truyền đối tượng qua `state.extra` cho màn mới; vài route sửa cũ còn dùng `extra` (Ghi nước, Ghi buổi tập, Ghi bổ sung, Sửa giờ uống nước, Sửa lịch tập). App không bật khôi phục trạng thái (`restorationScopeId`), nên khi hệ điều hành dừng app thì app mở lại từ màn gốc, `extra` không bị mất giữa chừng. Route con mới của `/` tự thuộc nhánh màn chính (`isHomeLocation` loại trừ các màn gốc khác, không liệt kê tay).
 
+**Kiểm lỗi biểu mẫu** (17/12/2026, theo rà soát Flutter 08/12/2026, mục 7.2 và 9.1): một kiểu cho mọi biểu mẫu.
+- ViewModel (hoặc hàm thuần của màn) quyết ô nào sai; ô nhận `InputDecoration.errorText`, chữ lỗi lấy từ ARB. Không dùng `validator` của `TextFormField`.
+- Lỗi thiếu hay sai giá trị hiện sau lần bấm Lưu đầu tiên (cờ "đã bấm Lưu" trong `State` của màn), rồi tự hết khi người dùng sửa đúng. Lỗi định dạng thấy ngay khi gõ (lượng nước, giờ chưa tới) được hiện ngay.
+- Không bỏ im lặng một ô người dùng đã gõ: ô có chữ mà sai thì báo, không lưu phần còn lại. Ô để trống chỉ được hiểu là "bỏ" khi màn nói rõ (dòng gợi ý của Ghi một lần).
+- Ngoại lệ còn lại: màn Nhập theo nhãn dùng `Form` và `validateAndReveal` vì biểu mẫu dài, ô lỗi có thể ngoài màn; giữ cho tới khi làm lại màn này.
+
+**Màn rộng** (đặc tả [wide-screen](specs/wide-screen.md)): các màn thiết kế cho bề ngang dưới 600 dp. `ContentWidthLimit` (`design_system`) ở `MaterialApp.builder` giữ cả app rộng tối đa 600 dp, nằm giữa; màn không tự đặt `maxWidth`, không đọc bề ngang màn hình để đổi bố cục.
+
 **`AppCoordinator`** giữ việc mức app: vòng đời (quay lại tiền cảnh, qua 0 giờ, tự tăng tuổi, đọc lại khóa), mở màn từ thông báo, đồng bộ nhắc giờ qua `ReminderSyncUseCase`.
 
 ## 4. Luật phụ thuộc

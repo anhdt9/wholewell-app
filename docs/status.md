@@ -1,6 +1,6 @@
 # Trạng thái dự án
 
-Cập nhật 16/12/2026. Agent cập nhật tệp này khi xong một việc.
+Cập nhật 17/12/2026. Agent cập nhật tệp này khi xong một việc.
 
 Người mới nhận dự án: đọc [handoff.md](handoff.md) trước.
 
@@ -11,7 +11,7 @@ Bảng duy nhất cho biết lỗi nào còn mở từ các báo cáo rà soát 
 | Báo cáo | Mục | Trạng thái |
 |---|---|---|
 | [Kiểm toán 02/12/2026](audit-2026-12-02.md) | C2: ngắt giữa lúc đang mã hóa tại chỗ khi khôi phục | Giới hạn đã biết: bỏ bản tạm (mục 87, sửa sau tái kiểm 03/12) |
-| [Rà soát Flutter best practices 08/12/2026](audit-flutter-best-practices-2026-12-08.md) | 6–8 (hiệu năng, giao diện, trải nghiệm); 9.2 đo trên máy tầm trung; 9.3 và 10 (giao diện, trải nghiệm, máy tính bảng, Predictive Back, tổng quan 7 ngày) | Lỗi thật đã sửa (mục 156, 158, 160); phần còn lại là việc mới hoặc đổi thiết kế, cần đặc tả hoặc chủ dự án quyết (lý do từng mục ở mục 158, 160). Mục 9.1 xong (mục 256, 257); điều hướng ở 3.5, Predictive Back ở 4.3, màu cứng và bản chính sách ở 9.3 xong (mục 261); màu dòng vượt ở 9.3 chốt giữ (mục 257); thống nhất thẻ vượt giới hạn ở 9.3 xong (mục 258); tiến độ đọc nhiều ảnh nhãn xong (mục 259). Tổng quan 7 ngày, ghi nhiều món, chép bữa trước: đặc tả và thiết kế đã duyệt, đang code (mục 161) |
+| [Rà soát Flutter best practices 08/12/2026](audit-flutter-best-practices-2026-12-08.md) | 6–8 (hiệu năng, giao diện, trải nghiệm); 9.2 đo trên máy tầm trung; 9.3 và 10 (giao diện, trải nghiệm, máy tính bảng, Predictive Back, tổng quan 7 ngày) | Lỗi thật đã sửa (mục 156, 158, 160); phần còn lại là việc mới hoặc đổi thiết kế, cần đặc tả hoặc chủ dự án quyết (lý do từng mục ở mục 158, 160). Mục 9.1 xong (mục 256, 257); điều hướng ở 3.5, Predictive Back ở 4.3, màu cứng và bản chính sách ở 9.3 xong (mục 261); màu dòng vượt ở 9.3 chốt giữ (mục 257); thống nhất thẻ vượt giới hạn ở 9.3 xong (mục 258); tiến độ đọc nhiều ảnh nhãn xong (mục 259); màn rộng, kiểu kiểm lỗi biểu mẫu, đóng khung danh sách ở 7.2 và 9.3 xong (mục 264). Việc còn chờ chủ dự án quyết gom ở [cho-quyet-2026-12-17.md](cho-quyet-2026-12-17.md). Tổng quan 7 ngày, ghi nhiều món, chép bữa trước: đặc tả và thiết kế đã duyệt, đang code (mục 161) |
 
 [Rà soát logic 03/12/2026](audit-logic-quality-2026-12-03.md) mục 1–10: đã sửa hết (mục 94, 96, 97, 98). Kiểm toán 02/12/2026 A–E: đã sửa (mục 87), trừ dòng C2 ở trên.
 
@@ -1312,3 +1312,11 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
         - CSDL mã hóa trên máy thật (khởi động lại trước lần mở khóa đầu, đổi hay xóa khóa màn hình): phải khởi động lại máy và đổi cài đặt bảo mật của máy chủ dự án.
         - Tỷ lệ quy đổi hợp chất bo, vanadi: cần nguồn hợp lệ (không dùng PubChem, như quyết định với magie).
         - Đo hiệu năng trên máy tầm trung: không có máy.
+264. **Làm hết việc còn lại không cần thiết bị** (chủ dự án giao 17/12/2026: "làm full tất cả"; nhánh `feat/don-tron-1712`; đặc tả, thiết kế và code cùng PR theo cách đã làm trước).
+    - **Xóa hẳn sản phẩm** ([đặc tả](specs/product-delete.md), [thiết kế](design/product-delete.md)): Chi tiết sản phẩm đã lưu trữ có dòng "Xóa hẳn sản phẩm" cuối nhóm Quản lý; hộp thoại nói không hoàn tác được và số lần uống ở lại. `JournalRepository.deleteProduct` (một giao dịch, chỉ sản phẩm đã lưu trữ): xóa thành phần, hộp, lịch, trạng thái lần theo lịch, dòng trừ kho; lần uống ở lại thành lần ghi một lần mang tên sản phẩm, lượng chất không đổi. Contract test: 78 hàm ghi. Hai sản phẩm thử còn trên S24 xóa được bằng dòng này.
+    - **Màn rộng** ([đặc tả](specs/wide-screen.md), [thiết kế](design/wide-screen.md)): `ContentWidthLimit` (`design_system`, kèm test) ở `MaterialApp.builder`: rộng hơn 600 dp thì cả app nằm giữa, rộng 600 dp, `MediaQuery` báo đúng bề ngang, lề tai thỏ chỉ giữ phần đè vùng giữa. Test cả app ở 1.280 × 800, 800 × 1.280, 800 × 360, 412 × 900. Bề ngang đo bằng `LayoutBuilder` (chỗ thật đang có), không theo `MediaQuery`. Khung mặc định của flutter_test rộng 800 dp nên nay thành 600: 7 test tính theo tọa độ tuyệt đối hay chạm (5, 5) để đóng hộp thoại đổi sang tọa độ của màn; 1 test cuộn tới dòng nằm dưới màn.
+    - **Sửa lỗi lộ ra khi test ở 600 dp:** khung cảnh báo (`WarningsBox`) ở chữ 200%, tiêu đề xuống hai dòng thì biểu tượng nằm giữa hai dòng; nay ngang dòng đầu (`macro_rows_test`).
+    - **Kiểm lỗi biểu mẫu:** ghi quy ước một kiểu vào [architecture.md](architecture.md), mục 3 (`errorText` từ ViewModel hay `State`, hiện sau lần bấm Lưu đầu, không bỏ im lặng ô đã gõ; ngoại lệ: Nhập theo nhãn). **Sửa lỗi:** Ghi một lần nhiều chất mà một ô lượng gõ sai ("0", "abc") thì trước đây dòng đó bị bỏ khi lưu mà không báo; nay báo dưới ô đó, không lưu. Ô trống vẫn là bỏ chất đó (màn không có nút bỏ dòng), dòng gợi ý nói rõ: "Nhập đúng lượng trong một lần dùng, theo nhãn. Để trống ô lượng thì bỏ chất đó."
+    - **Đóng khung danh sách** (rà soát 08/12/2026, mục 7.2.4 và 9.3): đã thống nhất từ đợt đại tu giao diện (mọi màn dùng `GroupCard`, `AppCard`, `ListRow` của `design_system`; không còn `Card`, `ListTile` thô). Kiểm lại 17/12/2026, không phải sửa.
+    - **Chờ chủ dự án quyết:** 8 mục dinh dưỡng và vận động còn mở từ mục 201, PR 8 của refactor-plan; hiện trạng đối chiếu code và đề xuất ở [cho-quyet-2026-12-17.md](cho-quyet-2026-12-17.md).
+    - **Không làm (cần thiết bị hay chủ dự án):** thử nhắc giờ, cài bản mới trên S24 (chủ dự án không cầm máy); đo nhãn bằng ảnh chụp thật; ca CSDL mã hóa cần khởi động lại máy; đo hiệu năng máy tầm trung; tỷ lệ hợp chất bo, vanadi.
