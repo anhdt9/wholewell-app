@@ -4,6 +4,8 @@
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:health_engine/health_engine.dart' show Profile, Sex;
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
@@ -11,6 +13,7 @@ import 'package:wholewell/data/repositories/schedule_repository.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/repositories/supplement_dose_repository.dart';
 import 'package:wholewell/data/repositories/viewed_day_repository.dart';
+import 'package:wholewell/routing/app_router.dart';
 import 'package:wholewell/ui/schedule/view_models/unmarked_doses_view_model.dart';
 import 'package:wholewell/ui/schedule/widgets/unmarked_doses_screen.dart';
 import 'package:wholewell/ui/supplements/view_models/product_detail_view_model.dart';
@@ -299,6 +302,32 @@ void main() {
         final (:app, product: _, schedule: _) = await _journal();
         expect(await loadUnmarkedDoses(app.journal, _today), isEmpty);
       });
+    });
+  });
+
+  // Rà soát luồng màn hình 17/12/2026, mục 4.1.
+  testWidgets('Xem lại lịch uống chạm một ô: Lần chưa đánh dấu chỉ có đúng ngày đó', (tester) async {
+    await withClock(Clock.fixed(_now), () async {
+      final app = testApp();
+      addTearDown(app.dispose);
+      await app.start();
+      await app.completeFirstConsent(ageYears: 30, caution: false);
+      await app.saveOnboardingBodyProfile(const Profile(ageYears: 30, sex: Sex.male, heightCm: 170, weightKg: 65));
+      final pid = await app.journal.addProduct('Sản phẩm B', CountUnit.tablet, 1);
+      await app.journal.addSchedule(pid, 480, 1, validFrom: '2026-12-01');
+      await pumpWholeWellApp(tester, app);
+      await tester.pumpAndSettle();
+      final router = GoRouter.of(tester.element(find.byType(Scaffold).first));
+      router.push<void>(AppRoutes.unmarkedDosesFor(pid, day: '2026-12-03')).ignore();
+      await tester.pumpAndSettle();
+      expect(find.byType(UnmarkedDosesScreen), findsOneWidget);
+      expect(find.text('Đã uống'), findsOneWidget);
+      router.pop();
+      await tester.pumpAndSettle();
+      router.push<void>(AppRoutes.unmarkedDosesFor(pid)).ignore();
+      await tester.pumpAndSettle();
+      expect(find.text('Đã uống'), findsWidgets);
+      expect(tester.widgetList(find.text('Đã uống')).length, greaterThan(1));
     });
   });
 

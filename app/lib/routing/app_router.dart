@@ -582,6 +582,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                   doses: context.read<SupplementDoseRepository>(),
                   pack: context.read<ReferencePack>(),
                   productId: productId,
+                  day: day,
                 ),
                 builder: (context, _) => UnmarkedDosesScreen(viewModel: context.read<UnmarkedDosesViewModel>()),
               );
