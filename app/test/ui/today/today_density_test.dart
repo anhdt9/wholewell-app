@@ -9,6 +9,7 @@ import 'package:journal_db/journal_db.dart' show OnboardingStep, memoryJournalRe
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
+import 'package:wholewell/ui/core/floating_tab_bar.dart';
 import 'package:wholewell/ui/me/widgets/sources_screen.dart';
 import 'package:wholewell/ui/today/widgets/nutrient_group_list.dart';
 import 'package:wholewell/ui/today/widgets/today_screen.dart';
@@ -49,16 +50,38 @@ Future<AppBootstrap> _pumpToday(WidgetTester tester, {double width = 360, double
 void main() {
   setUpAll(loadAppFonts);
 
-  testWidgets('D1: danh sách Hôm nay đệm trên 8 như tab Bổ sung; đáy vẫn chừa cho nút nổi', (tester) async {
-    await _pumpToday(tester);
-    final list = tester.widget<ListView>(
-      find.descendant(of: find.byType(TodayScreen), matching: find.byType(ListView)).first,
-    );
-    final padding = list.padding! as EdgeInsets;
-    expect(padding.top, 8);
-    // Trong màn chính MediaQuery cộng thêm chiều cao thanh tab (floating-nav).
-    expect(padding.bottom, greaterThanOrEqualTo(80), reason: 'chừa chỗ cho nút Ghi');
-  });
+  testWidgets(
+    'D1: danh sách Hôm nay đệm trên 8 như tab Bổ sung; cuộn hết thì dòng cuối nằm trên nút nổi, không hở thừa',
+    (tester) async {
+      await _pumpToday(tester);
+      final list = tester.widget<ListView>(
+        find.descendant(of: find.byType(TodayScreen), matching: find.byType(ListView)).first,
+      );
+      final padding = list.padding! as EdgeInsets;
+      expect(padding.top, 8);
+
+      usePhoneViewport(tester, size: const Size(360, 800));
+      // Trong màn chính: nút tròn cùng hàng với thanh tab, MediaQuery đã tính cả hàng (floating-nav).
+      final state = await _state();
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+      final page = find.descendant(of: find.byType(TodayScreen), matching: find.byType(ListView)).first;
+      for (var i = 0; i < 12; i++) {
+        await tester.drag(page, const Offset(0, -900));
+        await tester.pumpAndSettle();
+      }
+      // Cuộn lên một chút cho thanh tab hiện lại, rồi về đúng cuối trang.
+      await tester.drag(page, const Offset(0, 30));
+      await tester.pumpAndSettle();
+      final position = Scrollable.of(tester.element(find.text('Nguồn số liệu ›'))).position;
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      final last = tester.getRect(find.text('Nguồn số liệu ›')).bottom;
+      final action = tester.getRect(find.byType(FloatingTabAction)).top;
+      expect(last, lessThanOrEqualTo(action));
+      expect(action - last, lessThan(64), reason: 'không chừa hai lần');
+    },
+  );
 
   testWidgets('tiêu đề "Vi chất", "Đã ghi hôm nay" cách thẻ phía trên 16 như ở các màn khác', (tester) async {
     usePhoneViewport(tester, size: const Size(360, 4000));

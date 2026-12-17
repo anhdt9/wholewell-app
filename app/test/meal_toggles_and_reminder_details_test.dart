@@ -62,19 +62,19 @@ void main() {
 
       expect(find.text('Lưu'), findsNothing);
 
-      // Bỏ chọn bữa sáng: giờ mờ, không bấm được; chọn lại thì giờ cũ 07:00 vẫn được giữ.
-      ListTile breakfast() => tester.widget<ListTile>(find.widgetWithText(ListTile, 'Bữa sáng'));
+      // Bỏ chọn bữa sáng: giờ mờ, không có bút chì; chạm dòng thì bật lại, giờ cũ 07:00 vẫn được giữ.
+      bool breakfastOn() => tester.widget<Checkbox>(find.byType(Checkbox).at(0)).value!;
       expect(find.text('07:00'), findsOneWidget);
       final boxes = find.byType(Checkbox);
       expect(boxes, findsNWidgets(3));
 
       await tester.tap(boxes.at(0));
       await tester.pumpAndSettle();
-      expect(breakfast().onTap, isNull);
+      expect(breakfastOn(), isFalse);
 
-      await tester.tap(boxes.at(0));
+      await tester.tap(find.text('Bữa sáng'));
       await tester.pumpAndSettle();
-      expect(breakfast().onTap, isNotNull);
+      expect(breakfastOn(), isTrue);
       expect(find.text('07:00'), findsOneWidget);
       expect(find.text('Lưu'), findsNothing, reason: 'trở về như cũ thì không còn gì để lưu');
 

@@ -84,7 +84,7 @@ class SourcesScreen extends StatelessWidget {
 }
 
 /// Một quy tắc lịch: câu quy tắc, nguồn và ngày tra, đường dẫn, câu trích gốc.
-class _RuleItem extends StatelessWidget {
+class _RuleItem extends StatefulWidget {
   const _RuleItem({required this.rule, required this.sourceTitle, required this.highlighted, this.openUrl});
 
   final ScheduleRule rule;
@@ -93,7 +93,23 @@ class _RuleItem extends StatelessWidget {
   final Future<bool> Function(String url)? openUrl;
 
   @override
+  State<_RuleItem> createState() => _RuleItemState();
+}
+
+class _RuleItemState extends State<_RuleItem> {
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.highlighted) return;
+    // Mở từ "Bạn có biết": cuộn tới đúng quy tắc đó.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) Scrollable.ensureVisible(context, alignment: 0.1, duration: Durations.medium2);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final _RuleItem(:rule, :sourceTitle, :highlighted, :openUrl) = widget;
     final l10n = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
@@ -134,9 +150,7 @@ class _SourceLink extends StatelessWidget {
     final failed = AppLocalizations.of(context).sourcesLinkFailed;
     final ok = await openUrl!(url);
     if (!ok) {
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(failed)));
+      AppFeedback.show(messenger, failed);
     }
   }
 
@@ -144,9 +158,7 @@ class _SourceLink extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final copied = AppLocalizations.of(context).sourcesLinkCopied;
     await Clipboard.setData(ClipboardData(text: url));
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(copied)));
+    AppFeedback.show(messenger, copied);
   }
 
   /// Đường dẫn để hiện: thêm chỗ ngắt dòng không thấy được sau / _ - . nên đường dẫn dài không bị bẻ giữa từ trong thẻ

@@ -119,7 +119,7 @@ void main() {
         await withClock(Clock.fixed(_now), () async {
           final journal = FakeJournalDayRepository();
           await pumpScreen(tester, ActivityWeeklyScreen(viewModel: _vm(journal)));
-          expect(find.text('Chưa có buổi tập nào. Ghi buổi tập bằng nút Ghi.'), findsOneWidget);
+          expect(find.text('Chưa có buổi tập nào. Ghi buổi tập bằng nút Ghi ở Hôm nay.'), findsOneWidget);
           // Vẫn vào được Lịch tập khi chưa ghi buổi tập nào (thiết kế planner, đợt 4).
           expect(find.text('Lịch tập'), findsOneWidget);
 

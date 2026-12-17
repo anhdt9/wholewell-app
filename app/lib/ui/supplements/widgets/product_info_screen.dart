@@ -154,6 +154,7 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
     final newId = result.value;
     final nav = Navigator.of(context);
     if (newId == null) {
+      AppFeedback.showSnack(context, AppLocalizations.of(context).changesSavedSnack);
       nav.pop(true);
       return;
     }

@@ -126,10 +126,13 @@ class WorkoutPlanFormViewModel extends ChangeNotifier {
     _touch();
   }
 
-  /// Thêm một hoạt động (số phút trống, con trỏ vào ô phút ở màn).
+  /// Số phút điền sẵn cho hoạt động vừa thêm (chỉ để gõ nhanh, không phải khuyến nghị).
+  static const defaultMinutes = 30;
+
+  /// Thêm một hoạt động với [defaultMinutes] phút, con trỏ vào ô phút ở màn.
   void addItem(String activityCode) {
     if (!canAddItem) return;
-    _items = [..._items, PlanItemDraft(activityCode, '')];
+    _items = [..._items, PlanItemDraft(activityCode, '$defaultMinutes')];
     _touch();
   }
 

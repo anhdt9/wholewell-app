@@ -12,6 +12,7 @@ import 'package:wholewell/ui/supplements/widgets/product_info_screen.dart';
 
 import '../../../testing/fakes/fake_dsld_repository.dart';
 import '../../helpers/pump_app.dart';
+import '../../../testing/fakes/fake_schedule_repositories.dart';
 
 /// Gợi ý tên hãng ở ô "Tên sản phẩm" (đặc tả và thiết kế brand-suggest, duyệt 09/12/2026).
 const _brands = [
@@ -31,6 +32,21 @@ SupplementRepository _supplements() => testApp(pack: testPack, repo: memoryJourn
 List<String> _names(ProductInfoViewModel vm) => [for (final s in vm.brandSuggestions) s.brand];
 
 void main() {
+  // Rà soát luồng màn hình 17/12/2026, mục 4.1.
+  test('chọn hãng giữ phần tên sản phẩm phía sau, chỉ thay phần đầu đang gõ của hãng', () {
+    ProductInfoViewModel named(String typed) {
+      final vm = ProductInfoViewModel(supplements: FakeSupplementRepository(), dsld: FakeDsldRepository());
+      addTearDown(vm.dispose);
+      vm.nameChanged(typed);
+      return vm;
+    }
+
+    expect(named('now f').chooseBrand('NOW Foods'), 'NOW Foods ');
+    expect(named('now f Magie 400').chooseBrand('NOW Foods'), 'NOW Foods Magie 400');
+    expect(named('NOW Foods Magie').chooseBrand('NOW Foods'), 'NOW Foods Magie');
+    expect(named('').chooseBrand('Solgar'), 'Solgar ');
+  });
+
   group('ViewModel', () {
     test('chữ tìm: từ đầu tên, tối đa 3 từ, ít nhất 2 ký tự; dấu cách cuối', () {
       expect(brandQueryOf(''), isNull);

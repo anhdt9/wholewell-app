@@ -25,15 +25,21 @@ Future<PlanLogChoice?> showPlanLogSheet(
   required String Function(String code) activityName,
 }) {
   final l10n = AppLocalizations.of(context);
+  final form = GlobalKey<_PlanLogFormState>();
   return showDsBottomSheet<PlanLogChoice>(
     context: context,
     header: (_) => SheetTitle(l10n.planLogSheetTitle(title, formatMinutesHhMm(plan.timeOfDay))),
-    builder: (_) => _PlanLogForm(plan: plan, initialAt: initialAt, activityName: activityName),
+    builder: (_) => _PlanLogForm(key: form, plan: plan, initialAt: initialAt, activityName: activityName),
+    // Nút ghim đáy bảng: nhiều hoạt động hay chữ lớn thì chỉ phần trên cuộn.
+    actions: (ctx) => SheetActions(
+      primary: FilledButton(onPressed: () => form.currentState?._save(), child: Text(l10n.saveAction)),
+      secondary: TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(l10n.cancelAction)),
+    ),
   );
 }
 
 class _PlanLogForm extends StatefulWidget {
-  const _PlanLogForm({required this.plan, required this.initialAt, required this.activityName});
+  const _PlanLogForm({super.key, required this.plan, required this.initialAt, required this.activityName});
 
   final WorkoutPlan plan;
   final DateTime initialAt;
@@ -102,13 +108,17 @@ class _PlanLogFormState extends State<_PlanLogForm> {
       children: [
         for (var i = 0; i < items.length; i++) ...[
           CheckboxRow(
+            flush: true,
             title: activityLabel(widget.activityName(items[i].activityCode)),
             value: _checked[i],
             onChanged: (v) => setState(() => _checked[i] = v),
           ),
           if (_checked[i])
             Padding(
-              padding: const EdgeInsetsDirectional.only(start: GroupCard.iconRowTextInset, bottom: AppSpacing.sm),
+              padding: const EdgeInsetsDirectional.only(
+                start: GroupCard.iconRowTextInset - AppSpacing.md,
+                bottom: AppSpacing.sm,
+              ),
               child: TextField(
                 controller: _minutes[i],
                 keyboardType: TextInputType.number,
@@ -129,13 +139,6 @@ class _PlanLogFormState extends State<_PlanLogForm> {
           value: formatMinutesHhMm(_at.hour * 60 + _at.minute),
           onTap: _pickTime,
           errorText: _timeNotYet ? l10n.entryTimeNotYet : null,
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        RowActions(
-          children: [
-            OutlinedButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancelAction)),
-            FilledButton(onPressed: _save, child: Text(l10n.saveAction)),
-          ],
         ),
       ],
     );

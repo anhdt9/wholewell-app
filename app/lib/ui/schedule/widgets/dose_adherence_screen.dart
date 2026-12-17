@@ -175,7 +175,7 @@ class _RowBlock extends StatelessWidget {
         AdherenceStatus.unmarked => DayStatusCell(
           kind: DayStatusKind.open,
           semanticsLabel: canMark ? l10n.adherenceCellUnmarkedTap(label) : l10n.adherenceCellUnmarked(label),
-          onTap: canMark ? () => context.pushOnce<void>(AppRoutes.unmarkedDosesFor(row.productId)) : null,
+          onTap: canMark ? () => context.pushOnce<void>(AppRoutes.unmarkedDosesFor(row.productId, day: day)) : null,
         ),
         AdherenceStatus.notDue => DayStatusCell(
           kind: DayStatusKind.notDue,

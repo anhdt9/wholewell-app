@@ -86,12 +86,14 @@ class _BackupSecretDialogState extends State<BackupSecretDialog> {
 
   String? _passwordError(AppLocalizations l10n) {
     final p = _passCtl.text;
-    return (p.isNotEmpty || _submitted) && p.length < _minPassword ? l10n.backupPasswordTooShort : null;
+    return _submitted && p.length < _minPassword ? l10n.backupPasswordTooShort : null;
   }
 
   String? _confirmError(AppLocalizations l10n) {
     final c = _confirmCtl.text;
-    return (c.isNotEmpty || _submitted) && c != _passCtl.text ? l10n.backupPasswordMismatch : null;
+    // Đang gõ dở thì chưa báo: chỉ báo khi đã gõ đủ số ký tự mà vẫn khác, hoặc đã bấm nút.
+    final typedAll = c.isNotEmpty && c.length >= _passCtl.text.length;
+    return (typedAll || _submitted) && c != _passCtl.text ? l10n.backupPasswordMismatch : null;
   }
 
   bool get _ready => switch (_mode) {
@@ -236,6 +238,7 @@ class _BackupSecretDialogState extends State<BackupSecretDialog> {
           obscureText: _obscurePass,
           decoration: InputDecoration(
             labelText: l10n.backupPasswordLabel,
+            helperText: l10n.backupPasswordTooShort,
             errorText: passwordError,
             suffixIcon: IconButton(
               tooltip: _obscurePass ? l10n.showAction : l10n.hideAction,

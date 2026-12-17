@@ -136,10 +136,14 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     if (_vm.save.running || _vm.delete.running) return;
     final selected = _selected;
     final minutes = _parsedMinutes;
+    // Lịch một lần lưu số phút nguyên trong khoảng của lịch tập: ngoài khoảng thì báo dưới ô, không để lưu hỏng.
+    final rounded = minutes?.round() ?? 0;
+    final outOfPlanRange = _vm.plansOneOff && (rounded < 1 || rounded > maxWorkoutPlanMinutes);
     setState(() {
-      _minutesError = minutes == null;
+      _minutesError = minutes == null || outOfPlanRange;
       _pickError = selected == null;
     });
+    if (_vm.isEditing && (_minutesError || _pickError || _vm.timeNotYet)) revealFirstError(context);
     // Lỗi giờ nằm dưới dòng Giờ: cuộn danh sách về đầu cho thấy, không lưu.
     if (_vm.timeNotYet && !_vm.plansOneOff) {
       if (!_vm.isEditing && _scroll.hasClients) {
@@ -147,11 +151,22 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
       }
       return;
     }
-    if (selected == null || minutes == null) return;
+    if (selected == null || minutes == null || outOfPlanRange) return;
     final match = _vm.matchingSession(selected.code);
+    final oneOff = _vm.plansOneOff;
     await _vm.save.execute((entry: selected.entry(minutes), replace: _replacePlan ? match : null));
     if (!mounted || _vm.save.result == null) return;
     if (_vm.save.completed) {
+      final l10n = AppLocalizations.of(context);
+      final name = activityLabel(selected.name);
+      AppFeedback.showSnack(
+        context,
+        oneOff
+            ? l10n.workoutPlannedSnack(fmtTime24(_vm.at))
+            : _vm.isEditing
+            ? l10n.workoutUpdatedSnack(name)
+            : l10n.workoutLoggedSnack(name),
+      );
       Navigator.of(context).pop();
     } else {
       _vm.save.clearResult();
@@ -197,7 +212,11 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
       decoration: InputDecoration(
         labelText: l10n.workoutDuration,
         suffixText: l10n.workoutMinutesSuffix,
-        errorText: _minutesError ? l10n.labelInvalidPos : null,
+        errorText: !_minutesError
+            ? null
+            : _vm.plansOneOff && _parsedMinutes != null
+            ? l10n.planMinutesError
+            : l10n.labelInvalidPos,
       ),
       onChanged: (_) => setState(() => _minutesError = false),
     ),
@@ -242,7 +261,12 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
         },
         child: Column(
           children: [
-            RadioRow<bool>(value: true, title: l10n.workoutPlanReplace),
+            RadioRow<bool>(
+              value: true,
+              title: l10n.workoutPlanReplace,
+              // Buổi nhiều hoạt động: thay cho buổi là đánh dấu cả buổi, dù chỉ ghi một hoạt động.
+              subtitle: plan.items.length > 1 ? l10n.workoutPlanReplaceMany(plan.items.length) : null,
+            ),
             RadioRow<bool>(value: false, title: l10n.workoutPlanExtra),
           ],
         ),
@@ -259,6 +283,32 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     final vm = _vm;
     final selected = _selected;
     final summary = selected == null ? null : _summary(l10n, selected);
+    // Chữ từ 150%: phần đầu chiếm gần hết màn, cuộn cùng danh sách. Chỉ xét cỡ chữ và chiều cao màn (không xét bàn phím)
+    // để ô đang gõ không bị chuyển chỗ khi bàn phím mở.
+    final unpinned = MediaQuery.textScalerOf(context).scale(1) >= 1.5 && MediaQuery.sizeOf(context).height < 900;
+    final header = [
+      if (!vm.viewingToday && !vm.pickOnly) LoggingDayNote(vm.viewedDay),
+      if (!vm.pickOnly) _minutesField(l10n),
+      Gutter(
+        top: AppSpacing.md,
+        bottom: AppSpacing.sm,
+        child: SearchViewBar(
+          controller: _search,
+          hint: l10n.workoutSearch,
+          clearTooltip: l10n.searchClearTooltip,
+          onQueryChanged: (_) {},
+          onClose: _search.clear,
+          results: _searchResults,
+        ),
+      ),
+      // Hoạt động đang chọn: calo rồi MET (danh sách bên dưới chỉ có calo).
+      if (summary != null && !vm.pickOnly)
+        Gutter(
+          bottom: AppSpacing.sm,
+          child: Text(summary, style: tabularNumberStyle(theme.textTheme.bodyMedium)),
+        ),
+      if (_pickError) _pickErrorLine(l10n),
+    ];
 
     return RadioGroup<String>(
       groupValue: _code,
@@ -271,40 +321,17 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Chỗ còn quá thấp (bàn phím mở, chữ rất lớn) thì phần ghim tự cuộn thay vì tràn.
-            ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: constraints.maxHeight),
-              child: _PinnedHeader(
-                list: _scroll,
-                children: [
-                  if (!vm.viewingToday && !vm.pickOnly) LoggingDayNote(vm.viewedDay),
-                  if (!vm.pickOnly) _minutesField(l10n),
-                  Gutter(
-                    top: AppSpacing.md,
-                    bottom: AppSpacing.sm,
-                    child: SearchViewBar(
-                      controller: _search,
-                      hint: l10n.workoutSearch,
-                      clearTooltip: l10n.searchClearTooltip,
-                      onQueryChanged: (_) {},
-                      onClose: _search.clear,
-                      results: _searchResults,
-                    ),
-                  ),
-                  // Hoạt động đang chọn: calo rồi MET (danh sách bên dưới chỉ có calo).
-                  if (summary != null && !vm.pickOnly)
-                    Gutter(
-                      bottom: AppSpacing.sm,
-                      child: Text(summary, style: tabularNumberStyle(theme.textTheme.bodyMedium)),
-                    ),
-                  if (_pickError) _pickErrorLine(l10n),
-                ],
+            if (!unpinned)
+              ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: constraints.maxHeight),
+                child: _PinnedHeader(list: _scroll, children: header),
               ),
-            ),
             Expanded(
               child: ListView(
                 controller: _scroll,
                 padding: const EdgeInsets.only(bottom: AppSpacing.xl),
                 children: [
+                  if (unpinned) ...[const SizedBox(height: AppSpacing.sm), ...header],
                   if (!vm.pickOnly) Gutter(child: GroupCard(children: [_timeTile(l10n), ..._planRows(l10n)])),
                   // Chờ nhóm "Gần đây" rồi mới dựng danh sách, để không chèn dòng vào giữa lúc đang xem.
                   if (!vm.recentLoaded)
@@ -354,7 +381,8 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   }
 
   String? _kcalLine(AppLocalizations l10n, ActivityChoice a) {
-    if (_vm.hideCalories) return null;
+    // Giờ chưa tới thì lưu thành lịch, không phải buổi đã tập: không có số calo.
+    if (_vm.hideCalories || _vm.plansOneOff) return null;
     if (a.custom?.kcalPerHour == null && a.isCustom) return l10n.workoutNoKcal;
     final kcal = _kcal(a);
     return kcal == null ? null : l10n.todayKcal(kcal);
@@ -363,38 +391,50 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   /// Hơn 50 hoạt động: thẻ nhóm dựng dần theo chỗ đang xem.
   List<Widget> _radioCard(AppLocalizations l10n, List<ActivityChoice> activities) => GroupCardSlice.of([
     for (final a in activities)
-      RadioRow<String>(
-        value: a.code,
-        title: activityLabel(a.name),
-        subtitle: _vm.pickOnly ? null : _kcalLine(l10n, a),
-        trailing: DuotoneIcon(activityIcon(a.code)),
-      ),
+      // Chọn hoạt động cho lịch tập: chạm là xong, nên là dòng thường, không phải ô chọn một.
+      if (_vm.pickOnly)
+        ListRow(
+          leading: IconBadge(activityIcon(a.code), tone: context.dsColors.series5),
+          title: activityLabel(a.name),
+          onTap: () => _select(a.code),
+        )
+      else
+        RadioRow<String>(
+          value: a.code,
+          title: activityLabel(a.name),
+          subtitle: _kcalLine(l10n, a),
+          trailing: DuotoneIcon(activityIcon(a.code)),
+        ),
   ]);
 
   /// Dòng hoạt động tự thêm: chạm để chọn, ⋮ để sửa hay xóa.
   Widget _mineRow(AppLocalizations l10n, ActivityChoice a) {
     final c = a.custom!;
-    return RadioRow<String>(
-      value: a.code,
-      title: c.name,
-      subtitle: _kcalLine(l10n, a),
-      trailing: RowMenuButton(
-        tooltip: l10n.workoutActivityMenu(c.name),
-        items: [
-          RowMenuItem(
-            label: l10n.editAction,
-            icon: AppIcons.edit,
-            onPressed: () => _openActivityForm(editing: c),
-          ),
-          RowMenuItem(
-            label: l10n.deleteAction,
-            icon: AppIcons.delete,
-            destructive: true,
-            onPressed: () => _deleteActivity(c),
-          ),
-        ],
-      ),
+    final menu = RowMenuButton(
+      tooltip: l10n.workoutActivityMenu(c.name),
+      items: [
+        RowMenuItem(
+          label: l10n.editAction,
+          icon: AppIcons.edit,
+          onPressed: () => _openActivityForm(editing: c),
+        ),
+        RowMenuItem(
+          label: l10n.deleteAction,
+          icon: AppIcons.delete,
+          destructive: true,
+          onPressed: () => _deleteActivity(c),
+        ),
+      ],
     );
+    if (_vm.pickOnly) {
+      return ListRow(
+        leading: IconBadge(activityIcon(a.code), tone: context.dsColors.series5),
+        title: c.name,
+        trailing: menu,
+        onTap: () => _select(a.code),
+      );
+    }
+    return RadioRow<String>(value: a.code, title: c.name, subtitle: _kcalLine(l10n, a), trailing: menu);
   }
 
   /// Biểu mẫu ngắn: hoạt động, thời lượng, giờ, calo, xóa.
@@ -404,8 +444,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     final selected = _selected;
     final energy = selected == null ? null : _energyLine(l10n, selected);
 
-    return ListView(
-      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
+    return FormScrollBody(
       children: [
         Gutter(
           bottom: AppSpacing.md,

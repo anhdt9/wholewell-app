@@ -52,6 +52,7 @@ class ProductDetailScreen extends StatelessWidget {
     await viewModel.archive.execute();
     if (!context.mounted) return;
     if (viewModel.archive.completed) {
+      AppFeedback.showSnack(context, l10n.productArchivedSnack);
       Navigator.of(context).pop();
     } else {
       AppFeedback.showSnack(context, l10n.saveFailedSnack);
@@ -137,7 +138,8 @@ class ProductDetailScreen extends StatelessWidget {
 
   Future<void> _openSchedule(BuildContext context, [Schedule? existing]) async {
     final nav = Navigator.of(context);
-    if (!viewModel.dayTimesConfirmed) {
+    // Sửa lịch đã có thì không cần xác nhận Giờ trong ngày (chỉ để điền giờ mặc định của lịch mới).
+    if (existing == null && !viewModel.dayTimesConfirmed) {
       final confirmed = await context.pushOnce<bool>(AppRoutes.dayTimesConfirm);
       if (confirmed != true || !context.mounted) return;
     }
@@ -339,7 +341,12 @@ class ProductDetailScreen extends StatelessWidget {
     }
     final p = detail.product;
     final unit = l10n.countUnit(p.countUnit);
-    final stock = summary.validRemaining > 0 ? l10n.stockRemaining(fmt(summary.validRemaining), unit) : l10n.stockEmpty;
+    final noBoxes = detail.boxes.isEmpty;
+    final stock = summary.validRemaining > 0
+        ? l10n.stockRemaining(fmt(summary.validRemaining), unit)
+        : noBoxes
+        ? l10n.stockNoBoxes
+        : l10n.stockEmpty;
     final expiry = summary.nearestExpiryMonth;
     final label = vm.label;
     final schedules = vm.schedules;
@@ -350,7 +357,10 @@ class ProductDetailScreen extends StatelessWidget {
     const chevron = Chevron();
     final supplement = context.dsColors.series2;
     // Kho sắp hết hay đã hết: ô màu chú ý.
-    final stockTone = summary.isLowStock || summary.validRemaining <= 0 ? context.dsColors.warning : supplement;
+    // Chưa thêm hộp nào thì chưa phải là hết.
+    final stockTone = !noBoxes && (summary.isLowStock || summary.validRemaining <= 0)
+        ? context.dsColors.warning
+        : supplement;
 
     return Scaffold(
       appBar: DsAppBar(title: Text(l10n.productDetailTitle)),

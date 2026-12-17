@@ -146,7 +146,10 @@ class _RestoreBackupScreenState extends State<RestoreBackupScreen> {
       if (file == null) _fileError ??= l10n.restorePickFileRequired;
       _secretError = secretMissing ? l10n.restoreSecretRequired : null;
     });
-    if (file == null || secretMissing) return;
+    if (file == null || secretMissing) {
+      revealFirstError(context);
+      return;
+    }
     if (widget.hasExistingData && !await confirmReplaceData(context)) return;
     if (!mounted) return;
 

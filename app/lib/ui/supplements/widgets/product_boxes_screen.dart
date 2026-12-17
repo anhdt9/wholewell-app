@@ -63,6 +63,8 @@ class _ProductBoxesScreenState extends State<ProductBoxesScreen> {
                 ObjectHeader(product.name),
                 Expanded(
                   child: EmptyState(
+                    icon: AppDuotone.stock,
+                    tone: context.dsColors.series2,
                     message: l10n.boxesEmpty,
                     actionLabel: l10n.boxAdd,
                     onAction: () => _openBox(product),
@@ -166,6 +168,8 @@ class _BoxFormState extends State<_BoxForm> {
     await _vm.saveBox.execute((box: widget.box, remaining: rem, expiryMonth: parsed.yyyyMm));
     if (!mounted || _vm.saveBox.result == null) return;
     if (_vm.saveBox.completed) {
+      final l10n = AppLocalizations.of(context);
+      AppFeedback.showSnack(context, widget.box == null ? l10n.boxAddedSnack : l10n.changesSavedSnack);
       Navigator.of(context).pop();
     } else {
       _vm.saveBox.clearResult();

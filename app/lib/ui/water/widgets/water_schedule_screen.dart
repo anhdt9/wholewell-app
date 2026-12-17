@@ -396,8 +396,33 @@ class _WaterScheduleScreenState extends State<WaterScheduleScreen> {
   /// Mục "Hôm nay": dòng thời gian của các giờ hôm nay, nút theo pha (bảng Đánh dấu của đặc tả).
   List<Widget> _todaySection(BuildContext context, AppLocalizations l10n, WaterSchedule schedule) {
     final states = _vm.todaySlots;
-    if (states.isEmpty) return [SectionNote(l10n.waterScheduleNoneToday(schedule.slots.length))];
+    // Đã uống thật hôm nay, tách khỏi tổng của thời gian biểu ở dòng đầu.
+    final drunk = SectionHeader.aboveCard(l10n.waterDrunkToday(fmtWaterMl(_vm.waterTotalMl)), top: 0);
+    final others = _vm.unscheduledWaters;
+    final otherSection = [
+      if (others.isNotEmpty) ...[
+        SectionHeader.aboveCard(l10n.waterUnscheduledHeader),
+        Gutter(
+          child: GroupCard(
+            dividerInset: GroupCard.textRowTextInset,
+            children: [
+              for (final w in others)
+                ListRow(
+                  title: l10n.todayWaterTotal(fmtWaterMl(w.ml)),
+                  subtitle: l10n.doseTakenAt(formatMinutesHhMm(w.at.hour * 60 + w.at.minute)),
+                  trailing: const Chevron(),
+                  onTap: () => context.pushOnce<void>(AppRoutes.logWater, extra: w),
+                ),
+            ],
+          ),
+        ),
+      ],
+    ];
+    if (states.isEmpty) {
+      return [drunk, SectionNote(l10n.waterScheduleNoneToday(schedule.slots.length)), ...otherSection];
+    }
     return [
+      drunk,
       Gutter(
         child: GroupCard(
           children: [
@@ -417,6 +442,7 @@ class _WaterScheduleScreenState extends State<WaterScheduleScreen> {
           ],
         ),
       ),
+      ...otherSection,
     ];
   }
 

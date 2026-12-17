@@ -38,6 +38,7 @@ class StockOverviewScreen extends StatelessWidget {
           if (o.isEmpty) {
             return EmptyState(
               icon: AppDuotone.stock,
+              tone: context.dsColors.series2,
               message: l10n.stockOverviewEmpty,
               actionLabel: l10n.supplementsAddProduct,
               onAction: () => context.pushOnce<void>(AppRoutes.addProduct),
@@ -106,7 +107,8 @@ class StockOverviewScreen extends StatelessWidget {
       subtitle: showExpiring && expiring > 0 ? '$line\n${l10n.forecastExpiring(fmt(expiring), unit)}' : line,
       subtitleMaxLines: null,
       trailing: const Chevron(),
-      onTap: () => context.pushOnce<void>(AppRoutes.product(p.id)),
+      // Việc cần làm là với hộp (sửa, bỏ hộp hết hạn): mở thẳng Quản lý hộp.
+      onTap: () => context.pushOnce<void>(AppRoutes.productBoxes(p.id)),
     );
   }
 }

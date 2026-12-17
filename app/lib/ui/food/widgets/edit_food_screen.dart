@@ -78,7 +78,8 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
       context: context,
       initialTime: TimeOfDay(hour: at.hour, minute: at.minute),
     );
-    if (picked != null && mounted) {
+    // Chọn lại đúng giờ cũ: giữ nguyên cả giây, không coi là đã sửa.
+    if (picked != null && mounted && (picked.hour != at.hour || picked.minute != at.minute)) {
       _vm.setAt(DateTime(at.year, at.month, at.day, picked.hour, picked.minute));
     }
   }
@@ -87,11 +88,13 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
     if (_vm.save.running || _vm.delete.running) return;
     if (_vm.qty <= 0) {
       setState(() => _showQtyError = true);
+      revealFirstError(context);
       return;
     }
     // Lỗi giờ đã hiện dưới ô Giờ: không lưu.
     if (_vm.timeNotYet) {
       setState(() {});
+      revealFirstError(context);
       return;
     }
     await _vm.save.execute();
@@ -138,7 +141,7 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
       // Đang xóa cũng là đang xử lý: ✕ tắt, không đóng màn giữa chừng (rà soát 09/12/2026, mục 9.1).
       busy: vm.save.running || vm.delete.running,
       hasChanges: _hasChanges,
-      body: ListView(
+      body: FormScrollBody(
         padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg),
         children: [
           ObjectHeader(

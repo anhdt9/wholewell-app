@@ -70,11 +70,15 @@ class _WorkoutPlanFormScreenState extends State<WorkoutPlanFormScreen> {
     _vm.addItem(code);
     final focus = FocusNode();
     setState(() {
-      _minutes.add(TextEditingController());
+      _minutes.add(TextEditingController(text: _vm.items.last.minutesText));
       _minuteFocus.add(focus);
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) focus.requestFocus();
+      if (!mounted) return;
+      focus.requestFocus();
+      // Số gợi ý được bôi sẵn để gõ đè.
+      final text = _minutes.last;
+      text.selection = TextSelection(baseOffset: 0, extentOffset: text.text.length);
     });
   }
 
@@ -123,7 +127,10 @@ class _WorkoutPlanFormScreenState extends State<WorkoutPlanFormScreen> {
   Future<void> _save() async {
     if (_submitting || _vm.save.running) return;
     setState(() => _tried = true);
-    if (!_vm.canSave) return;
+    if (!_vm.canSave) {
+      revealFirstError(context);
+      return;
+    }
     _submitting = true;
     try {
       await _vm.save.execute();
@@ -213,8 +220,7 @@ class _WorkoutPlanFormScreenState extends State<WorkoutPlanFormScreen> {
     final vm = _vm;
     final tone = context.dsColors.series5;
     final now = clock.now();
-    return ListView(
-      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
+    return FormScrollBody(
       children: [
         Gutter(
           child: TextField(
@@ -248,7 +254,7 @@ class _WorkoutPlanFormScreenState extends State<WorkoutPlanFormScreen> {
               RepeatSection(
                 weekly: vm.weekly,
                 weekdays: vm.weekdays,
-                weekdaysMissing: vm.weekdaysMissing,
+                weekdaysMissing: _tried && vm.weekdaysMissing,
                 onWeekly: vm.setWeekly,
                 onToggleWeekday: vm.toggleWeekday,
               ),

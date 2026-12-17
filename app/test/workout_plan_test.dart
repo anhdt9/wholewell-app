@@ -352,6 +352,30 @@ void main() {
     },
   );
 
+  test('tìm hoạt động không cần dấu, bỏ khoảng trắng thừa; thêm hoạt động vào lịch có sẵn 30 phút (mục 4.2)', () async {
+    final state = await _ready();
+    final log = WorkoutLogViewModel(
+      journalDay: state.journalDayRepository,
+      settings: state.settingsRepository,
+      activities: state.activityRepository,
+      viewedDay: state.viewedDay,
+      pack: state.pack,
+    );
+    addTearDown(log.dispose);
+    List<String> codes(String q) => [for (final a in log.activities(q)) a.code];
+    expect(codes('di bo'), isNotEmpty);
+    expect(codes('  di bo '), codes('đi bộ'));
+
+    final form = WorkoutPlanFormViewModel(
+      plans: state.workoutPlanRepository,
+      settings: state.settingsRepository,
+      pack: state.pack,
+    );
+    addTearDown(form.dispose);
+    form.addItem(_bike.activityCode);
+    expect((form.items.single.minutes, form.canSave), (30, true));
+  });
+
   // Rà soát luồng màn hình 17/12/2026, mục 2.3.
   testWidgets('Thêm lịch tập: dời Bắt đầu quá Kết thúc rồi mở lại Kết thúc không lỗi; bỏ được ngày kết thúc', (
     tester,

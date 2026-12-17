@@ -107,6 +107,27 @@ void main() {
     });
   });
 
+  testWidgets('Hôm nay: tổng thật đã uống và các lần ngoài thời gian biểu tách khỏi tổng của lịch (mục 4.2)', (
+    tester,
+  ) async {
+    await withClock(Clock.fixed(_noon), () async {
+      final env = _Env();
+      await env.seedNoon();
+      await env.journal.addWater(DateTime(2026, 12, 10, 8, 15), 50);
+      final vm = env.scheduleVm();
+      addTearDown(vm.dispose);
+      await pumpScreen(tester, WaterScheduleScreen(viewModel: vm));
+      expect(find.text('Đã uống hôm nay: 300 ml'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Ngoài thời gian biểu'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Ngoài thời gian biểu'), findsOneWidget);
+      expect(find.text('50 ml'), findsOneWidget);
+    });
+  });
+
   testWidgets('chế độ thận trọng có dòng nhắc chung; màn không có phần trăm hay thanh tiến độ', (tester) async {
     await withClock(Clock.fixed(_noon), () async {
       final env = _Env(

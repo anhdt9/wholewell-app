@@ -151,10 +151,12 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
         SupplementLabelParser.compoundNameNutrients.contains(_nutrientId);
     final warnings = [
       if (widget.initial.groupsDiffer) l10n.editLineGroupsDiffer,
-      if (vm.hasDuplicate(widget.initial)) l10n.editLineDuplicateNutrient,
+      // Theo chất đang chọn: đổi sang chất đã có dòng khác cũng phải thấy trước khi xác nhận.
+      if (vm.hasDuplicateOf(_nutrientId, _form, except: widget.initial)) l10n.editLineDuplicateNutrient,
       if (widget.initial.ambiguousAmount) l10n.editLineAmbiguousNumber,
       if (widget.initial.lostDecimal) l10n.editLineLostDecimal,
       if (widget.initial.rowUncertain) l10n.editLineRowUnclear,
+      if (vm.largeAmountWarning(widget.initial)) l10n.largeAmountWarning,
       if (widget.initial.readByPercent case final p?)
         l10n.editLineReadByPercent(fmt(p), fmt(widget.initial.labelAmount!), unitLabel(widget.initial.labelUnit!.name)),
       if (vm.percentMismatch(widget.initial) case final m?)
@@ -363,7 +365,10 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
       _amountError = amountOk ? null : l10n.amountPositiveError;
       _unitError = unit == null ? l10n.unitRequiredError : (incompatible ? l10n.unitIncompatibleError : null);
     });
-    if (!amountOk || unit == null || nutrientMissing || freeNameMissing || incompatible) return;
+    if (!amountOk || unit == null || nutrientMissing || freeNameMissing || incompatible) {
+      revealFirstError(context);
+      return;
+    }
     Navigator.pop(
       context,
       EditableIngredient(

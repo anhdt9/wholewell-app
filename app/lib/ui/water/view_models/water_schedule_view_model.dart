@@ -138,6 +138,12 @@ class WaterScheduleViewModel extends ChangeNotifier {
     return null;
   }
 
+  /// Các lần nước hôm nay không thuộc giờ nào của thời gian biểu (ghi nhanh, Ghi nước), mới nhất trước.
+  List<WaterRecord> get unscheduledWaters => [
+    for (final w in _waters?.value ?? const <WaterRecord>[])
+      if (!w.scheduled) w,
+  ]..sort((a, b) => b.at.compareTo(a.at));
+
   /// Tổng nước đã ghi hôm nay (ml).
   double get waterTotalMl => (_waters?.value ?? const <WaterRecord>[]).fold(0, (sum, w) => sum + w.ml);
 

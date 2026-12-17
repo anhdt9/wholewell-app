@@ -312,7 +312,7 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
 
     final checkbox = Checkbox(
       value: reason == null && l.confirmed,
-      onChanged: reason == null ? (v) => _vm.setConfirmed(index, v ?? false) : null,
+      onChanged: reason == null && !_saving ? (v) => _vm.setConfirmed(index, v ?? false) : null,
     );
     final heading = Padding(
       padding: const EdgeInsets.only(top: AppSpacing.sm),
@@ -326,11 +326,15 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
       ),
     );
     final actions = [
-      IconButton(tooltip: l10n.editAction, icon: const Icon(AppIcons.edit), onPressed: () => _editOrAddLine(index)),
+      IconButton(
+        tooltip: l10n.editAction,
+        icon: const Icon(AppIcons.edit),
+        onPressed: _saving ? null : () => _editOrAddLine(index),
+      ),
       IconButton(
         tooltip: l10n.removeLineTooltip,
         icon: const Icon(AppIcons.delete),
-        onPressed: () => _vm.removeLine(index),
+        onPressed: _saving ? null : () => _vm.removeLine(index),
       ),
     ];
     final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
@@ -358,7 +362,15 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
                         ),
                       ),
                       const SizedBox(width: AppSize.rowGap),
-                      Expanded(child: heading),
+                      // Chạm tên cũng tích, không phải nhắm vào ô nhỏ.
+                      Expanded(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          excludeFromSemantics: true,
+                          onTap: reason == null && !_saving ? () => _vm.setConfirmed(index, !l.confirmed) : null,
+                          child: heading,
+                        ),
+                      ),
                     ],
                   ),
                 ),

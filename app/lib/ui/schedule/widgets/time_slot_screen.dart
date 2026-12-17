@@ -146,7 +146,7 @@ class _TimeSlotScreenState extends State<TimeSlotScreen> {
         await showSaveFailedDialog(context);
         return;
       }
-      if (inviteReminders && !_vm.notificationsEnabled) {
+      if (inviteReminders && !_vm.isEdit && !_vm.notificationsEnabled) {
         await GoRouter.maybeOf(context)?.push<bool>(AppRoutes.remindersFirstSetup);
       }
       if (!mounted) return;

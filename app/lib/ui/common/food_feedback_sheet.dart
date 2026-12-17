@@ -81,6 +81,7 @@ String feedbackSummaryText(AppLocalizations l10n, FeedbackSummary s) => switch (
   ),
   MealRepeatedSummary(:final count, :final meal) => l10n.feedbackMealRepeated(count, l10n.mealInSentence(meal)),
   SavedSummary(:final name, :final portion) => l10n.feedbackSaved(name, portion),
+  DoseUpdatedSummary(:final name, :final outOfStock) => _withStock(l10n, l10n.savedNameSnack(name), outOfStock),
   SaveFailedSummary() => l10n.saveFailedSnack,
   StorageFullSummary() => l10n.feedbackStorageFull,
   CustomFoodUnreadableSummary() => l10n.portionReadFailed,

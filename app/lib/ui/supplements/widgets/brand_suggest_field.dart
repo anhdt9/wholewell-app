@@ -166,13 +166,14 @@ class _BrandList extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final cs = theme.colorScheme;
+    final ds = context.dsColors;
     return Material(
-      color: cs.surfaceContainer,
-      elevation: 2,
-      shadowColor: cs.shadow,
-      // Góc vừa (12 dp) của thang hình dạng M3.
-      borderRadius: const BorderRadius.all(Radius.circular(12)),
+      color: ds.raised,
+      // Góc vừa (12 dp) của thang hình dạng M3; viền mảnh như các mặt nổi khác của app.
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
+        side: BorderSide(color: ds.borderSubtle),
+      ),
       clipBehavior: Clip.antiAlias,
       child: ListView(
         shrinkWrap: true,
@@ -182,10 +183,7 @@ class _BrandList extends StatelessWidget {
           // Nguồn của gợi ý: chỉ là tên hãng có trong thư viện, không phải quảng cáo.
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.sm),
-            child: Text(
-              l10n.brandSuggestSource,
-              style: theme.textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-            ),
+            child: Text(l10n.brandSuggestSource, style: theme.textTheme.bodySmall?.copyWith(color: ds.textSecondary)),
           ),
         ],
       ),

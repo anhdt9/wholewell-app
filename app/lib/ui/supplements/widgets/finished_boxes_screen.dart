@@ -33,6 +33,7 @@ class FinishedBoxesScreen extends StatelessWidget {
           }
           final product = vm.product;
           if (!vm.loaded || product == null) return const DelayedProgress();
+          if (vm.boxes.isEmpty) return EmptyState(icon: AppDuotone.archive, message: l10n.finishedBoxesEmpty);
           final now = clock.now();
           return ListView(
             padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg).withSystemBottom(context),

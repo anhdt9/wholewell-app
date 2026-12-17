@@ -207,7 +207,13 @@ class _NextDoseCardState extends State<NextDoseCard> {
               ],
             ),
             trailing: beside
-                ? Row(mainAxisSize: MainAxisSize.min, children: [outsideButton, ?close])
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      outsideButton,
+                      if (close != null) ...[const SizedBox(width: AppSpacing.xs), close],
+                    ],
+                  )
                 : close ?? (below ? null : const Chevron()),
             trailingOverhang: close == null ? 0 : AppSize.iconButtonInset,
             onTap: () => openAll(firstTime),
@@ -255,7 +261,7 @@ class _NextDoseCardState extends State<NextDoseCard> {
     // Nút nhỏ: chữ và đệm 12 hai bên, viền 1.
     final actionWidth =
         measureTextWidth(action, t.labelMedium, scaler: scaler, direction: direction) + 2 * AppSpacing.md + 2;
-    final end = closable ? AppSize.iconButton + AppSpacing.md - AppSize.iconButtonInset : AppSpacing.md;
+    final end = closable ? AppSpacing.xs + AppSize.iconButton + AppSpacing.md - AppSize.iconButtonInset : AppSpacing.md;
     final room = width - GroupCard.iconRowTextInset - AppSize.rowGap - actionWidth - end;
     return measureTextWidth(
               title,

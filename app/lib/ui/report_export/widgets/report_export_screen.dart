@@ -68,10 +68,8 @@ class ReportExportScreen extends StatelessWidget {
         listenable: viewModel,
         builder: (context, _) {
           final vm = viewModel;
-          if (vm.failed && !vm.load.running) {
-            return ErrorState(message: l10n.reportLoadFailed, actionLabel: l10n.retryAction, onAction: vm.load.execute);
-          }
-          if (!vm.loaded) return const DelayedProgress();
+          final failed = vm.failed && !vm.load.running;
+          if (!vm.loaded && !failed) return const DelayedProgress();
           final chips = [
             (ReportRange.days7, l10n.reportRange7),
             (ReportRange.days14, l10n.reportRange14),
@@ -124,28 +122,40 @@ class ReportExportScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-              const SizedBox(height: AppSpacing.sm),
-              Semantics(
-                liveRegion: true,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [for (final n in notes) SectionNote(n)],
+              // Khoảng vừa chọn đọc lỗi: vẫn chọn được khoảng khác.
+              if (failed)
+                Gutter(
+                  top: AppSpacing.lg,
+                  child: NoticeCard(
+                    tone: NoticeTone.error,
+                    message: l10n.reportLoadFailed,
+                    actions: [OutlinedButton(onPressed: vm.load.execute, child: Text(l10n.retryAction))],
+                  ),
+                )
+              else ...[
+                const SizedBox(height: AppSpacing.sm),
+                Semantics(
+                  liveRegion: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [for (final n in notes) SectionNote(n)],
+                  ),
                 ),
-              ),
-              SectionHeader.aboveCard(l10n.reportContentsHeader),
-              for (final c in contents) SectionNote('• $c'),
-              const SizedBox(height: AppSpacing.sm),
-              SectionNote(l10n.reportNoName),
-              const SizedBox(height: AppSpacing.md),
-              SectionNote(l10n.reportExcelHint),
-              Gutter(
-                top: AppSpacing.xl,
-                child: FilledButton(
-                  // Đang tạo tệp: lần bấm thêm bị bỏ qua, không làm mờ nút (Command chặn lần chạy thứ hai).
-                  onPressed: () => _export(context),
-                  child: BusyLabel(l10n.reportExportAction, busy: vm.exporting),
+                SectionHeader.aboveCard(l10n.reportContentsHeader),
+                for (final c in contents) SectionNote('• $c'),
+                const SizedBox(height: AppSpacing.sm),
+                SectionNote(l10n.reportNoName),
+                const SizedBox(height: AppSpacing.md),
+                SectionNote(l10n.reportExcelHint),
+                Gutter(
+                  top: AppSpacing.xl,
+                  child: FilledButton(
+                    // Đang tạo tệp: lần bấm thêm bị bỏ qua, không làm mờ nút (Command chặn lần chạy thứ hai).
+                    onPressed: () => _export(context),
+                    child: BusyLabel(l10n.reportExportAction, busy: vm.exporting),
+                  ),
                 ),
-              ),
+              ],
             ],
           );
         },

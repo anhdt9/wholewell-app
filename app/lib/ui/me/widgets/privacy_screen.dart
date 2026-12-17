@@ -95,100 +95,110 @@ class PrivacyScreen extends StatelessWidget {
         ? l10n.privacyDriveOn(vm.driveEmail ?? l10n.privacyDriveConnected)
         : l10n.privacyDriveOff;
 
-    return Scaffold(
-      appBar: DsAppBar(title: Text(l10n.mePrivacy)),
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: AppSpacing.lg).withSystemBottom(context),
-        children: [
-          SectionHeader.aboveCard(l10n.privacyConsentsHeader, top: AppSpacing.sm),
-          Gutter(
-            child: GroupCard(
-              children: [
-                ListRow(
-                  leading: IconBadge(AppDuotone.consent, tone: ds.brand),
-                  title: l10n.privacyHealthConsent,
-                  subtitle: consentAt == null ? l10n.privacyNoInfo : fmtBackupDateTime(consentAt),
-                ),
-                DestructiveTile(
-                  icon: AppDuotone.withdrawConsent,
-                  label: l10n.privacyWithdraw,
-                  onPressed: busy
-                      ? null
-                      : () => confirmAndWithdrawConsent(context, driveEnabled: vm.driveEnabled, wipe: vm.wipeAll),
-                ),
-              ],
-            ),
-          ),
-          SectionHeader.aboveCard(l10n.privacyCloudHeader),
-          Gutter(
-            child: GroupCard(
-              children: [
-                ListRow(
-                  leading: IconBadge(AppDuotone.drive, tone: ds.brand),
-                  title: driveText,
-                ),
-              ],
-            ),
-          ),
-          if (vm.pendingDriveDelete)
+    final wiping = vm.wipeAll.running;
+    return PopScope(
+      // Đang xóa toàn bộ dữ liệu: không rời màn giữa chừng.
+      canPop: !wiping,
+      child: Scaffold(
+        appBar: DsAppBar(title: Text(l10n.mePrivacy)),
+        body: ListView(
+          padding: const EdgeInsets.only(bottom: AppSpacing.lg).withSystemBottom(context),
+          children: [
+            if (wiping) const LinearProgressIndicator(),
+            SectionHeader.aboveCard(l10n.privacyConsentsHeader, top: AppSpacing.sm),
             Gutter(
-              top: AppSpacing.md,
-              child: PendingDriveDeleteCard(
-                needsReauth: vm.pendingDriveDeleteNeedsReauth,
-                wrongAccount: vm.pendingDriveDeleteWrongAccount,
-                onRetry: _retryPendingDelete,
-                onConfirm: _confirmPendingDelete,
-                onDismiss: () => vm.resolvePendingDriveDelete.execute(false),
+              child: GroupCard(
+                children: [
+                  ListRow(
+                    leading: IconBadge(AppDuotone.consent, tone: ds.brand),
+                    title: l10n.privacyHealthConsent,
+                    subtitle: consentAt == null ? l10n.privacyNoInfo : fmtBackupDateTime(consentAt),
+                  ),
+                  DestructiveTile(
+                    icon: AppDuotone.withdrawConsent,
+                    label: l10n.privacyWithdraw,
+                    onPressed: busy
+                        ? null
+                        : () => confirmAndWithdrawConsent(context, driveEnabled: vm.driveEnabled, wipe: vm.wipeAll),
+                  ),
+                ],
               ),
             ),
-          SectionHeader.aboveCard(l10n.privacyDocsHeader),
-          Gutter(
-            child: GroupCard(
-              children: [
-                ListRow(
-                  leading: IconBadge(AppDuotone.document, tone: ds.brand),
-                  title: l10n.onbPrivacyPolicy,
-                  trailing: const Chevron(),
-                  onTap: () => context.pushOnce<void>(AppRoutes.privacyPolicy),
-                ),
-              ],
+            SectionHeader.aboveCard(l10n.privacyCloudHeader),
+            Gutter(
+              child: GroupCard(
+                children: [
+                  ListRow(
+                    leading: IconBadge(AppDuotone.drive, tone: ds.brand),
+                    title: driveText,
+                    trailing: const Chevron(),
+                    enabled: !busy,
+                    onTap: () => context.pushOnce<void>(AppRoutes.backup),
+                  ),
+                ],
+              ),
             ),
-          ),
-          SectionHeader.aboveCard(l10n.privacyDataHeader),
-          // "Xuất báo cáo" mở màn mới (mũi tên); hai dòng dưới mở hộp thoại: không mũi tên (rà soát UX 04/12/2026, mục 28).
-          Gutter(
-            child: GroupCard(
-              children: [
-                ListRow(
-                  leading: IconBadge(AppDuotone.report, tone: ds.brand),
-                  title: l10n.reportExport,
-                  subtitle: l10n.reportExportSubtitle,
-                  trailing: const Chevron(),
-                  enabled: !busy,
-                  onTap: () => context.pushOnce<void>(AppRoutes.reportExport),
+            if (vm.pendingDriveDelete)
+              Gutter(
+                top: AppSpacing.md,
+                child: PendingDriveDeleteCard(
+                  needsReauth: vm.pendingDriveDeleteNeedsReauth,
+                  wrongAccount: vm.pendingDriveDeleteWrongAccount,
+                  onRetry: _retryPendingDelete,
+                  onConfirm: _confirmPendingDelete,
+                  onDismiss: () => vm.resolvePendingDriveDelete.execute(false),
                 ),
-                ListRow(
-                  leading: IconBadge(AppDuotone.export, tone: ds.brand),
-                  title: l10n.privacyExport,
-                  enabled: !busy,
-                  onTap: () => _exportData(context),
-                ),
-                ListRow(
-                  leading: IconBadge(AppDuotone.errorLog, tone: ds.brand),
-                  title: l10n.privacyErrorLogExport,
-                  subtitle: l10n.privacyErrorLogExportSubtitle,
-                  onTap: () => _exportErrorLog(context),
-                ),
-                DestructiveTile(
-                  label: l10n.wipeAllAction,
-                  onPressed: busy
-                      ? null
-                      : () => confirmAndWipeAllData(context, driveEnabled: vm.driveEnabled, wipe: vm.wipeAll),
-                ),
-              ],
+              ),
+            SectionHeader.aboveCard(l10n.privacyDocsHeader),
+            Gutter(
+              child: GroupCard(
+                children: [
+                  ListRow(
+                    leading: IconBadge(AppDuotone.document, tone: ds.brand),
+                    title: l10n.onbPrivacyPolicy,
+                    trailing: const Chevron(),
+                    onTap: () => context.pushOnce<void>(AppRoutes.privacyPolicy),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+            SectionHeader.aboveCard(l10n.privacyDataHeader),
+            // "Xuất báo cáo" mở màn mới (mũi tên); hai dòng dưới mở hộp thoại: không mũi tên (rà soát UX 04/12/2026, mục 28).
+            Gutter(
+              child: GroupCard(
+                children: [
+                  ListRow(
+                    leading: IconBadge(AppDuotone.report, tone: ds.brand),
+                    title: l10n.reportExport,
+                    subtitle: l10n.reportExportSubtitle,
+                    trailing: const Chevron(),
+                    enabled: !busy,
+                    onTap: () => context.pushOnce<void>(AppRoutes.reportExport),
+                  ),
+                  ListRow(
+                    leading: IconBadge(AppDuotone.export, tone: ds.brand),
+                    title: l10n.privacyExport,
+                    subtitle: l10n.privacyExportSubtitle,
+                    enabled: !busy,
+                    onTap: () => _exportData(context),
+                  ),
+                  ListRow(
+                    leading: IconBadge(AppDuotone.errorLog, tone: ds.brand),
+                    title: l10n.privacyErrorLogExport,
+                    subtitle: l10n.privacyErrorLogExportSubtitle,
+                    onTap: () => _exportErrorLog(context),
+                  ),
+                  DestructiveTile(
+                    label: l10n.wipeAllAction,
+                    onPressed: busy
+                        ? null
+                        : () => confirmAndWipeAllData(context, driveEnabled: vm.driveEnabled, wipe: vm.wipeAll),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

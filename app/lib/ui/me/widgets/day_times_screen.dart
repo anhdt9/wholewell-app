@@ -84,8 +84,9 @@ class _DayTimesScreenState extends State<DayTimesScreen> {
       leading: Checkbox(value: on, semanticLabel: label, onChanged: (v) => _vm.update((s) => toggle(s, v ?? false))),
       label: label,
       minutes: minutes,
-      // Bữa bỏ chọn: giờ mờ, không bấm được.
-      onTap: on ? () => _pickTime(minutes, apply) : null,
+      // Bữa bỏ chọn: giờ mờ, không có bút chì; chạm dòng là bật lại.
+      enabled: on,
+      onTap: on ? () => _pickTime(minutes, apply) : () => _vm.update((s) => toggle(s, true)),
     );
 
     return FormDialog(
@@ -105,7 +106,10 @@ class _DayTimesScreenState extends State<DayTimesScreen> {
                 children: [
                   Gutter(
                     bottom: AppSpacing.md,
-                    child: Text(l10n.dayTimesIntro, style: Theme.of(context).textTheme.bodyLarge),
+                    child: Text(
+                      widget.onboardingFlow ? l10n.dayTimesConfirmIntro : l10n.dayTimesIntro,
+                      style: Theme.of(context).textTheme.bodyLarge,
+                    ),
                   ),
                   Gutter(
                     child: GroupCard(
@@ -149,26 +153,35 @@ class _DayTimesScreenState extends State<DayTimesScreen> {
 }
 
 /// Một dòng giờ trong thẻ nhóm: ô biểu tượng hoặc ô chọn ở đầu (cùng cột 32 dp), nhãn, giờ ở đuôi (chữ lớn thì giờ
-/// xuống dòng phụ). [onTap] null thì giờ mờ và không bấm được.
+/// xuống dòng phụ).
 class _TimeRow extends StatelessWidget {
-  const _TimeRow({required this.leading, required this.label, required this.minutes, required this.onTap});
+  const _TimeRow({
+    required this.leading,
+    required this.label,
+    required this.minutes,
+    required this.onTap,
+    this.enabled = true,
+  });
 
   final Widget leading;
   final String label;
   final int minutes;
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
+
+  /// false: bữa đang bỏ chọn, giờ mờ.
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
-    final color = onTap == null ? theme.colorScheme.onSurface.withValues(alpha: 0.38) : null;
+    final color = !enabled ? theme.colorScheme.onSurface.withValues(alpha: 0.38) : null;
     final time = Text(
       formatMinutesHhMm(minutes),
       style: tabularNumberStyle(theme.textTheme.bodyMedium).copyWith(color: color),
     );
     // Giờ mờ được báo là đang tắt cho trình đọc màn hình.
-    final value = onTap == null ? Semantics(container: true, enabled: false, child: time) : time;
+    final value = !enabled ? Semantics(container: true, enabled: false, child: time) : time;
     return ListRow(
       leading: leading,
       title: label,
@@ -177,12 +190,11 @@ class _TimeRow extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (!large) value,
-          const SizedBox(width: AppSpacing.sm),
           // Chạm mở bộ chọn giờ, không mở màn khác: bút chì thay mũi tên (chủ dự án góp ý 06/12/2026).
-          Icon(AppIcons.edit, color: color),
+          if (enabled) ...[const SizedBox(width: AppSpacing.sm), const Icon(AppIcons.edit)],
         ],
       ),
-      trailingOverhang: AppSize.iconInset,
+      trailingOverhang: enabled ? AppSize.iconInset : 0,
       onTap: onTap,
     );
   }

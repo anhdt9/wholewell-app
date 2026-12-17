@@ -314,7 +314,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get backupRestoreDrive => 'Khôi phục từ Drive';
 
   @override
-  String get backupSecretNotice => 'Khóa bản sao lưu chỉ bạn giữ. Quên mã hoặc mật khẩu sẽ không mở lại được tệp.';
+  String get backupSecretNotice =>
+      'Khóa bản sao lưu chỉ bạn giữ. Quên mã hoặc mật khẩu sẽ không mở lại được tệp. Mã hiện ở đây chỉ dùng cho bản sao lưu lần này. Màn này không chụp được ảnh màn hình để giữ kín mã.';
 
   @override
   String get backupPasswordTooShort => 'Mật khẩu tối thiểu 8 ký tự.';
@@ -1614,6 +1615,79 @@ class AppLocalizationsVi extends AppLocalizations {
   String get scanPhotosDenied => 'Chưa có quyền xem ảnh. Bạn có thể mở cài đặt, chụp ảnh nhãn hoặc nhập tay.';
 
   @override
+  String get datePickerConfirm => 'Chọn';
+
+  @override
+  String get homeRecipeSearchIntro => 'Gõ tên nguyên liệu, có dấu hay không dấu đều được.';
+
+  @override
+  String get homeRecipeRemoveMissing => 'Có nguyên liệu không còn trong thư viện. Xóa nguyên liệu đó rồi lưu.';
+
+  @override
+  String workoutLoggedSnack(String name) {
+    return 'Đã ghi $name';
+  }
+
+  @override
+  String workoutUpdatedSnack(String name) {
+    return 'Đã lưu $name';
+  }
+
+  @override
+  String workoutPlannedSnack(String time) {
+    return 'Đã đặt lịch tập $time hôm nay';
+  }
+
+  @override
+  String workoutPlanReplaceMany(int count) {
+    return 'Cả buổi $count hoạt động được đánh dấu đã tập';
+  }
+
+  @override
+  String get privacyExportSubtitle => 'Tệp JSON để xem hoặc chuyển đi. Không dùng để khôi phục.';
+
+  @override
+  String savedNameSnack(String name) {
+    return 'Đã lưu $name';
+  }
+
+  @override
+  String get changesSavedSnack => 'Đã lưu thay đổi.';
+
+  @override
+  String get boxAddedSnack => 'Đã thêm hộp.';
+
+  @override
+  String get productArchivedSnack => 'Đã lưu trữ sản phẩm.';
+
+  @override
+  String get finishedBoxesEmpty => 'Chưa có hộp nào dùng hết.';
+
+  @override
+  String get nutrientPreviousDay => 'Ngày trước';
+
+  @override
+  String get nutrientNextDay => 'Ngày sau';
+
+  @override
+  String get nutrientHistoryTapHint => 'Chạm một cột để xem ngày đó.';
+
+  @override
+  String waterDrunkToday(String ml) {
+    return 'Đã uống hôm nay: $ml ml';
+  }
+
+  @override
+  String get waterUnscheduledHeader => 'Ngoài thời gian biểu';
+
+  @override
+  String get diaryFilterEmpty => 'Chưa có mục nào thuộc loại này trong ngày.';
+
+  @override
+  String get dayTimesConfirmIntro =>
+      'Hỏi một lần trước khi đặt lịch, để app điền sẵn giờ. Để nguyên rồi bấm Tiếp tục cũng được, sửa lại ở Tôi → Giờ trong ngày.';
+
+  @override
   String get scheduleSaved => 'Đã lưu lịch.';
 
   @override
@@ -2242,7 +2316,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Thông báo hiện tên sản phẩm, cả trên màn hình khóa. Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.';
 
   @override
-  String get remindersGroupReminder => 'Nhắc uống';
+  String get remindersGroupReminder => 'Nhắc giờ';
 
   @override
   String get remindersGroupOther => 'Khác';
@@ -5302,7 +5376,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get activityPastWeekNone => 'Không có buổi tập';
 
   @override
-  String get activityScreenEmpty => 'Chưa có buổi tập nào. Ghi buổi tập bằng nút Ghi.';
+  String get activityScreenEmpty => 'Chưa có buổi tập nào. Ghi buổi tập bằng nút Ghi ở Hôm nay.';
 
   @override
   String get activityLoadFailed => 'Chưa đọc được buổi tập.';

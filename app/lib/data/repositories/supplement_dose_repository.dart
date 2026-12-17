@@ -400,7 +400,7 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
       doseId: recorded.id,
       shortfall: recorded.shortfall,
       productId: productId,
-      summary: (outOfStock) => LoggedSummary(summaryLabel, outOfStock: outOfStock),
+      summary: (outOfStock) => DoseUpdatedSummary(summaryLabel, outOfStock: outOfStock),
       before: before,
       after: await _reportAfterWrite(j, at),
       addedLines: lines,

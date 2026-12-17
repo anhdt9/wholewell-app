@@ -78,7 +78,7 @@ class _Row extends StatelessWidget {
   Future<void> _take(BuildContext context) async {
     final vm = viewModel;
     final d = row.dose;
-    vm.startWriting(d);
+    if (!vm.startWriting(d)) return;
     await logScheduledDose(
       context,
       actions: vm.actions,
@@ -93,7 +93,7 @@ class _Row extends StatelessWidget {
   Future<void> _skip(BuildContext context) async {
     final vm = viewModel;
     final d = row.dose;
-    if (vm.skip.running) return;
+    if (vm.writing != null) return;
     final l10n = AppLocalizations.of(context);
     // Dòng rời danh sách ngay khi lưu xong: giữ sẵn nơi hiện thông báo và cách hoàn tác.
     final messenger = ScaffoldMessenger.of(context);
@@ -142,9 +142,12 @@ class _Row extends StatelessWidget {
             children: [
               FilledButton.tonal(
                 onPressed: busy ? null : () => unawaited(_take(context)),
-                child: BusyLabel(l10n.doseTaken, busy: busy),
+                child: BusyLabel(l10n.doseTaken, busy: busy && !viewModel.skipping),
               ),
-              OutlinedButton(onPressed: busy ? null : () => unawaited(_skip(context)), child: Text(l10n.doseSkip)),
+              OutlinedButton(
+                onPressed: busy ? null : () => unawaited(_skip(context)),
+                child: BusyLabel(l10n.doseSkip, busy: busy && viewModel.skipping),
+              ),
               OutlinedButton(onPressed: busy ? null : () => _edit(context), child: Text(l10n.editAction)),
             ],
           ),

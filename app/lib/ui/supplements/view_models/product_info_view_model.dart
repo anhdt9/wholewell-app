@@ -13,6 +13,7 @@ import 'package:journal_db/models.dart';
 import '../../../data/repositories/dsld_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../domain/expiry_month.dart';
+import '../../../domain/fold_text.dart';
 
 enum ProductInfoError { nameRequired, servingsInvalid, boxRemainingNegative, expiryInvalid, boxRemainingMissing }
 
@@ -224,11 +225,20 @@ class ProductInfoViewModel extends ChangeNotifier {
     _setBrandSuggestions(const []);
   }
 
-  /// Chọn [brand]: trả chữ mới của ô ("{hãng} ") để gõ tiếp tên sản phẩm; không xổ lại khi đầu tên vẫn là hãng này.
+  /// Chọn [brand]: thay phần đầu tên đang gõ dở của hãng, giữ phần tên sản phẩm phía sau ("now f Magie" thành "NOW Foods
+  /// Magie"); không có phần sau thì để sẵn dấu cách để gõ tiếp. Không xổ lại khi đầu tên vẫn là hãng này.
   String chooseBrand(String brand) {
+    final brandWords = foldVietnamese(brand).split(RegExp(r'\s+'));
+    final rest = [
+      for (final w in (_nameText ?? '').trim().split(RegExp(r'\s+')))
+        if (w.isNotEmpty) w,
+    ];
+    while (rest.isNotEmpty && brandWords.any((b) => b.startsWith(foldVietnamese(rest.first)))) {
+      rest.removeAt(0);
+    }
     _cancelBrandSearch();
     _chosenBrand = brand;
-    final text = '$brand ';
+    final text = '$brand ${rest.join(' ')}';
     _nameText = text;
     _setBrandSuggestions(const []);
     return text;

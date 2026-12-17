@@ -187,14 +187,14 @@ class WorkoutLogViewModel extends ChangeNotifier {
 
   void _onCustom() => notifyListeners();
 
-  /// Hoạt động có tên chứa [query] (không phân biệt hoa thường): hoạt động tự thêm trước, rồi của thư viện.
+  /// Hoạt động có tên chứa [query] (không phân biệt hoa thường, dấu tiếng Việt, khoảng trắng hai đầu): hoạt động tự thêm trước, rồi của thư viện.
   List<ActivityChoice> activities(String query) {
-    final q = query.toLowerCase();
+    final q = foldVietnamese(query.trim());
     return [
       for (final c in mine)
-        if (c.name.toLowerCase().contains(q)) c,
+        if (foldVietnamese(c.name).contains(q)) c,
       for (final a in pack.activities.values)
-        if (a.nameVi.toLowerCase().contains(q)) ActivityChoice.library(a),
+        if (foldVietnamese(a.nameVi).contains(q)) ActivityChoice.library(a),
     ];
   }
 

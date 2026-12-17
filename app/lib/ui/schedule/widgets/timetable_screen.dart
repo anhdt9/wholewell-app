@@ -69,7 +69,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
   /// Màn Thêm giờ, hoặc Sửa giờ [timeOfDay] vào các thứ [weekdays], của thời gian biểu [setId]; chưa xác nhận Giờ trong
   /// ngày thì xác nhận trước.
   Future<void> _openSlot([int? timeOfDay, int? setId, int weekdays = allWeekdays]) => _once(() async {
-    if (!_vm.dayTimesConfirmed) {
+    if (timeOfDay == null && !_vm.dayTimesConfirmed) {
       final confirmed = await context.pushOnce<bool>(AppRoutes.dayTimesConfirm);
       if (confirmed != true || !mounted) return;
     }

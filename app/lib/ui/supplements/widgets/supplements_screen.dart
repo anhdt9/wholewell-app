@@ -88,8 +88,15 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
     if (items.isEmpty) {
       // Đã lưu trữ hết: vẫn có lối vào danh sách đã lưu trữ (thiết kế archived-products).
       return archived == 0
-          ? EmptyState(message: l10n.supplementsEmpty, actionLabel: l10n.supplementsAddProduct, onAction: _addProduct)
+          ? EmptyState(
+              icon: AppDuotone.supplement,
+              tone: context.dsColors.series2,
+              message: l10n.supplementsEmpty,
+              actionLabel: l10n.supplementsAddProduct,
+              onAction: _addProduct,
+            )
           : EmptyState(
+              icon: AppDuotone.archive,
               message: l10n.supplementsAllArchived,
               actionLabel: l10n.supplementsAddProduct,
               onAction: _addProduct,
@@ -103,7 +110,7 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
     // Không lồng Scaffold trong thân của màn chính: nút Thêm sản phẩm là [SupplementsAddProductFab] (rà soát P2-3).
     return ListView(
       // Đáy chừa nút tròn và thanh tab nổi của màn chính (thanh tính trong MediaQuery, thiết kế floating-nav).
-      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.fabClearance).withSystemBottom(context),
+      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg).withSystemBottom(context),
       children: [
         Gutter(child: _TodayPlanCard(vm)),
         if (vm.unmarkedCount > 0)

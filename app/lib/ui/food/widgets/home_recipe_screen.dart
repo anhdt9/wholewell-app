@@ -46,6 +46,7 @@ class _HomeRecipeScreenState extends State<HomeRecipeScreen> {
     if (vm.save.running) return;
     if (!vm.canSave) {
       setState(() => _tried = true);
+      revealFirstError(context);
       return;
     }
     await vm.save.execute();
@@ -101,7 +102,7 @@ class _HomeRecipeScreenState extends State<HomeRecipeScreen> {
       hasChanges: () => vm.hasChanges,
       body: !vm.loaded
           ? const DelayedProgress()
-          : ListView(
+          : FormScrollBody(
               padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg),
               children: [
                 Gutter(
@@ -150,16 +151,21 @@ class _HomeRecipeScreenState extends State<HomeRecipeScreen> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
-                SectionNote(
-                  rows.isEmpty ? l10n.homeRecipeNeedIngredient : l10n.homeRecipeTotalGrams(fmt(vm.totalGrams)),
-                ),
+                if (_tried && (rows.isEmpty || vm.hasMissing))
+                  Gutter(
+                    child: FieldErrorText(rows.isEmpty ? l10n.homeRecipeNeedIngredient : l10n.homeRecipeRemoveMissing),
+                  )
+                else
+                  SectionNote(
+                    rows.isEmpty ? l10n.homeRecipeNeedIngredient : l10n.homeRecipeTotalGrams(fmt(vm.totalGrams)),
+                  ),
                 if (vm.loadFailed) ...[const SizedBox(height: AppSpacing.sm), SectionNote(l10n.addFoodReadFailed)],
                 SectionHeader.aboveCard(l10n.homeRecipeServings),
                 QuantityStepper(
                   controller: _servingsCtrl,
                   onChanged: vm.setServingsText,
                   onStep: _stepServings,
-                  error: vm.servingsValid ? null : l10n.homeRecipeServingsInvalid,
+                  error: !_tried || vm.servingsValid ? null : l10n.homeRecipeServingsInvalid,
                 ),
                 if (portion != null && perServing != null) ...[
                   SectionHeader.aboveCard(

@@ -142,7 +142,6 @@ class _WaterSlotScreenState extends State<WaterSlotScreen> {
   Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final vm = _vm;
-    final t = Theme.of(context).textTheme;
     final ds = context.dsColors;
     final time = vm.time;
     final editing = vm.editing;
@@ -172,13 +171,7 @@ class _WaterSlotScreenState extends State<WaterSlotScreen> {
             ),
           ),
           if (time != null && vm.duplicate)
-            Gutter(
-              top: AppSpacing.xs,
-              child: Text(
-                l10n.waterSlotDuplicate(formatMinutesHhMm(time)),
-                style: t.bodySmall?.copyWith(color: ds.danger.text),
-              ),
-            )
+            Gutter(top: AppSpacing.xs, child: FieldErrorText(l10n.waterSlotDuplicate(formatMinutesHhMm(time))))
           else if (time != null && vm.startsTomorrow)
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.sm),

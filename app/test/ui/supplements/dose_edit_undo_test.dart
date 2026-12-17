@@ -208,6 +208,25 @@ void main() {
     });
   });
 
+  // Rà soát luồng màn hình 17/12/2026, mục 2.6.
+  test('mở ghi cho sản phẩm không còn: báo lỗi, không rơi sang "Ghi một lần"', () async {
+    final app = testApp(repo: await _drift());
+    final vm = SupplementDoseViewModel(
+      supplements: app.supplementRepository,
+      doses: app.supplementDoseRepository,
+      journalDay: app.journalDayRepository,
+      viewedDay: app.viewedDay,
+      schedules: app.scheduleRepository,
+      settings: app.settingsRepository,
+      pack: app.pack,
+      initialProductId: 999,
+    );
+    addTearDown(vm.dispose);
+    expect(vm.productMissing, isFalse, reason: 'đang đọc');
+    await _untilLoaded(vm);
+    expect((vm.productMissing, vm.oneOff, vm.choosing), (true, false, false));
+  });
+
   // Rà soát logic các luồng 17/12/2026, mục 2: đi đúng đường xóa sản phẩm thật.
   group('sửa lần uống của sản phẩm đã xóa hẳn giữ đơn vị, dạng và lượng tính giới hạn', () {
     /// Sản phẩm một thành phần, uống 1 khẩu phần, lưu trữ rồi xóa hẳn; mở lần uống để sửa.

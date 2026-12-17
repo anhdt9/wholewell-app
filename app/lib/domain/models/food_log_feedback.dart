@@ -50,6 +50,13 @@ class MealRepeatedSummary extends FeedbackSummary {
 }
 
 /// "Đã lưu {name}, {portion}" (sửa món).
+/// Sửa lần uống: "Đã lưu {name}"; [outOfStock]: thêm "· Kho đã hết".
+class DoseUpdatedSummary extends FeedbackSummary {
+  final String name;
+  final bool outOfStock;
+  const DoseUpdatedSummary(this.name, {this.outOfStock = false});
+}
+
 class SavedSummary extends FeedbackSummary {
   final String name;
   final String portion;

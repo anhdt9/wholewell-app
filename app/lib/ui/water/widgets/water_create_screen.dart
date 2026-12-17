@@ -137,11 +137,7 @@ class _WaterCreateScreenState extends State<WaterCreateScreen> {
             ],
           ),
         ),
-        if (vm.toBeforeFrom)
-          Gutter(
-            top: AppSpacing.xs,
-            child: Text(l10n.waterCreateToBeforeFrom, style: t.bodySmall?.copyWith(color: ds.danger.text)),
-          ),
+        if (vm.toBeforeFrom) Gutter(top: AppSpacing.xs, child: FieldErrorText(l10n.waterCreateToBeforeFrom)),
         SectionHeader(l10n.waterCreateInterval),
         Gutter(
           child: Wrap(

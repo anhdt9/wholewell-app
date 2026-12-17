@@ -628,7 +628,7 @@ abstract class AppLocalizations {
   /// Phần chọn khóa: lưu ý.
   ///
   /// In vi, this message translates to:
-  /// **'Khóa bản sao lưu chỉ bạn giữ. Quên mã hoặc mật khẩu sẽ không mở lại được tệp.'**
+  /// **'Khóa bản sao lưu chỉ bạn giữ. Quên mã hoặc mật khẩu sẽ không mở lại được tệp. Mã hiện ở đây chỉ dùng cho bản sao lưu lần này. Màn này không chụp được ảnh màn hình để giữ kín mã.'**
   String get backupSecretNotice;
 
   /// Phần chọn khóa: lỗi.
@@ -2935,6 +2935,126 @@ abstract class AppLocalizations {
   /// **'Chưa có quyền xem ảnh. Bạn có thể mở cài đặt, chụp ảnh nhãn hoặc nhập tay.'**
   String get scanPhotosDenied;
 
+  /// Nút xác nhận của bộ chọn ngày toàn màn hình (chọn ngày, chưa lưu).
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn'**
+  String get datePickerConfirm;
+
+  /// Thêm nguyên liệu: khi chưa gõ gì.
+  ///
+  /// In vi, this message translates to:
+  /// **'Gõ tên nguyên liệu, có dấu hay không dấu đều được.'**
+  String get homeRecipeSearchIntro;
+
+  /// Món nhà nấu: bấm Lưu khi còn nguyên liệu không tìm thấy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Có nguyên liệu không còn trong thư viện. Xóa nguyên liệu đó rồi lưu.'**
+  String get homeRecipeRemoveMissing;
+
+  /// Sau khi ghi buổi tập.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghi {name}'**
+  String workoutLoggedSnack(String name);
+
+  /// Sau khi sửa buổi tập.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu {name}'**
+  String workoutUpdatedSnack(String name);
+
+  /// Thêm buổi tập với giờ chưa tới: đã đặt lịch một lần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đặt lịch tập {time} hôm nay'**
+  String workoutPlannedSnack(String time);
+
+  /// Thay cho buổi theo lịch khi buổi có nhiều hoạt động.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cả buổi {count} hoạt động được đánh dấu đã tập'**
+  String workoutPlanReplaceMany(int count);
+
+  /// Quyền riêng tư: phân biệt Xuất dữ liệu với sao lưu và báo cáo.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tệp JSON để xem hoặc chuyển đi. Không dùng để khôi phục.'**
+  String get privacyExportSubtitle;
+
+  /// Sau khi sửa một lần uống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu {name}'**
+  String savedNameSnack(String name);
+
+  /// Sau khi sửa thông tin sản phẩm, sửa hộp.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu thay đổi.'**
+  String get changesSavedSnack;
+
+  /// Sau khi thêm hộp vào kho.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã thêm hộp.'**
+  String get boxAddedSnack;
+
+  /// Sau khi lưu trữ sản phẩm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã lưu trữ sản phẩm.'**
+  String get productArchivedSnack;
+
+  /// Màn Hộp đã dùng hết khi trống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có hộp nào dùng hết.'**
+  String get finishedBoxesEmpty;
+
+  /// Chi tiết chất, 30 ngày: xem ngày trước của biểu đồ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày trước'**
+  String get nutrientPreviousDay;
+
+  /// Chi tiết chất, 30 ngày: xem ngày sau của biểu đồ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày sau'**
+  String get nutrientNextDay;
+
+  /// Chi tiết chất, 30 ngày: dưới biểu đồ khi chưa chọn ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chạm một cột để xem ngày đó.'**
+  String get nutrientHistoryTapHint;
+
+  /// Thời gian biểu uống nước, mục Hôm nay: tổng đã ghi, gồm cả ngoài thời gian biểu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã uống hôm nay: {ml} ml'**
+  String waterDrunkToday(String ml);
+
+  /// Thời gian biểu uống nước: các lần ghi nhanh, Ghi nước hôm nay.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngoài thời gian biểu'**
+  String get waterUnscheduledHeader;
+
+  /// Nhật ký, xếp theo giờ: lọc một loại mà ngày không có mục loại đó.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có mục nào thuộc loại này trong ngày.'**
+  String get diaryFilterEmpty;
+
+  /// Giờ trong ngày khi mở từ nút Đặt lịch lần đầu: vì sao hỏi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hỏi một lần trước khi đặt lịch, để app điền sẵn giờ. Để nguyên rồi bấm Tiếp tục cũng được, sửa lại ở Tôi → Giờ trong ngày.'**
+  String get dayTimesConfirmIntro;
+
   /// Đặt lịch, Sửa lịch của một sản phẩm: lưu xong, áp dụng từ hôm nay.
   ///
   /// In vi, this message translates to:
@@ -4030,7 +4150,7 @@ abstract class AppLocalizations {
   /// Nhắc giờ: tiêu đề nhóm công tắc nhắc uống.
   ///
   /// In vi, this message translates to:
-  /// **'Nhắc uống'**
+  /// **'Nhắc giờ'**
   String get remindersGroupReminder;
 
   /// Nhắc giờ: tiêu đề nhóm các thông báo khác.
@@ -8914,7 +9034,7 @@ abstract class AppLocalizations {
   /// Màn Vận động khi 5 tuần chưa có buổi tập.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa có buổi tập nào. Ghi buổi tập bằng nút Ghi.'**
+  /// **'Chưa có buổi tập nào. Ghi buổi tập bằng nút Ghi ở Hôm nay.'**
   String get activityScreenEmpty;
 
   /// Màn Vận động đọc lỗi.

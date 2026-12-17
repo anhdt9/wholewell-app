@@ -133,7 +133,8 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
         return;
       }
 
-      if (!_vm.notificationsEnabled) {
+      // Chỉ mời bật nhắc giờ khi đặt lịch mới có nhắc.
+      if (!_vm.notificationsEnabled && !_vm.isEdit && (!_vm.anytime || _vm.remind)) {
         await GoRouter.maybeOf(context)?.push<bool>(AppRoutes.remindersFirstSetup);
       }
       if (!mounted) return;

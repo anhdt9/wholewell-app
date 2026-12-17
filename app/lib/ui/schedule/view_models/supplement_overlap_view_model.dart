@@ -12,6 +12,7 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../domain/use_cases/supplement_overlap_use_case.dart';
+import '../../core/midnight_timer.dart';
 
 export '../../../domain/use_cases/supplement_overlap_use_case.dart' show NutrientOverlap, OverlapUlScope;
 
@@ -22,7 +23,9 @@ class SupplementOverlapViewModel extends ChangeNotifier {
     required SettingsRepository settings,
     required this.pack,
   }) : _useCase = SupplementOverlapUseCase(pack),
+       _schedules = schedules,
        today = dayKey(clock.now()) {
+    _midnight = MidnightTimer(_rollDay);
     _upcoming = schedules.watchFrom(today, notifyListeners);
     _catalog = supplements.watchCatalog(notifyListeners);
     _settings = settings.watch(notifyListeners);
@@ -31,10 +34,23 @@ class SupplementOverlapViewModel extends ChangeNotifier {
   final ReferencePack pack;
   final SupplementOverlapUseCase _useCase;
 
-  /// Ngày mở màn (`YYYY-MM-DD`): xét 7 ngày từ ngày này.
-  final String today;
+  final ScheduleRepository _schedules;
+  late final MidnightTimer _midnight;
 
-  late final CacheHandle<List<Schedule>> _upcoming;
+  /// Qua 0 giờ: xét 7 ngày từ ngày mới.
+  void _rollDay() {
+    today = dayKey(clock.now());
+    final old = _upcoming;
+    _upcoming = _schedules.watchFrom(today, notifyListeners);
+    old.cancel();
+    _memoSchedules = null;
+    notifyListeners();
+  }
+
+  /// Hôm nay (`YYYY-MM-DD`): xét 7 ngày từ ngày này.
+  String today;
+
+  late CacheHandle<List<Schedule>> _upcoming;
   late final CacheHandle<SupplementCatalog> _catalog;
   late final CacheHandle<SettingsData> _settings;
   bool _disposed = false;
@@ -76,6 +92,7 @@ class SupplementOverlapViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _midnight.cancel();
     _upcoming.cancel();
     _catalog.cancel();
     _settings.cancel();

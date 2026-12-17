@@ -88,7 +88,10 @@ class _CustomActivityFormScreenState extends State<CustomActivityFormScreen> {
           : null;
       _kcalError = !kcalOk;
     });
-    if (_nameError != null || _kcalError) return;
+    if (_nameError != null || _kcalError) {
+      revealFirstError(context);
+      return;
+    }
     final input = CustomActivityInput(
       name: name,
       kcalPerHour: kcal,
@@ -133,8 +136,7 @@ class _CustomActivityFormScreenState extends State<CustomActivityFormScreen> {
         onConfirm: _save,
         busy: _busy,
         hasChanges: () => _current != _initial,
-        body: ListView(
-          padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl),
+        body: FormScrollBody(
           children: [
             Gutter(
               child: TextField(

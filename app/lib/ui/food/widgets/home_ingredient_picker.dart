@@ -79,8 +79,22 @@ class _HomeIngredientPickerScreenState extends State<HomeIngredientPickerScreen>
                   decoration: InputDecoration(
                     hintText: l10n.homeRecipeSearchHint,
                     prefixIcon: const Icon(AppIcons.search),
+                    suffixIcon: _ctrl.text.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: l10n.searchClearTooltip,
+                            icon: const Icon(AppIcons.close),
+                            onPressed: () {
+                              _ctrl.clear();
+                              vm.search('');
+                              setState(() {});
+                            },
+                          ),
                   ),
-                  onChanged: vm.search,
+                  onChanged: (v) {
+                    setState(() {});
+                    vm.search(v);
+                  },
                 ),
               ),
               Expanded(
@@ -90,6 +104,7 @@ class _HomeIngredientPickerScreenState extends State<HomeIngredientPickerScreen>
                       const Center(
                         child: Padding(padding: EdgeInsets.all(AppSpacing.md), child: CircularProgressIndicator()),
                       ),
+                    if (vm.query.trim().isEmpty) SectionNote(l10n.homeRecipeSearchIntro),
                     if (!vm.searching && vm.query.isNotEmpty && vm.hits.isEmpty)
                       Gutter(top: AppSpacing.lg, child: Text(l10n.homeRecipeNoMatch)),
                     for (final s in vm.hits)
@@ -117,14 +132,23 @@ Future<double?> showIngredientAmountSheet(
   BuildContext context, {
   required FoodDetail food,
   required double? initialGrams,
-}) => showDsBottomSheet<double>(
-  context: context,
-  header: (ctx) => SheetTitle(food.nameVi),
-  builder: (ctx) => _AmountForm(food: food, initialGrams: initialGrams),
-);
+}) {
+  final form = GlobalKey<_AmountFormState>();
+  return showDsBottomSheet<double>(
+    context: context,
+    header: (ctx) => SheetTitle(food.nameVi),
+    builder: (ctx) => _AmountForm(key: form, food: food, initialGrams: initialGrams),
+    actions: (ctx) => SheetActions(
+      primary: FilledButton(
+        onPressed: () => form.currentState?._add(),
+        child: Text(AppLocalizations.of(ctx).homeRecipeAddAction),
+      ),
+    ),
+  );
+}
 
 class _AmountForm extends StatefulWidget {
-  const _AmountForm({required this.food, required this.initialGrams});
+  const _AmountForm({super.key, required this.food, required this.initialGrams});
 
   final FoodDetail food;
   final double? initialGrams;
@@ -192,8 +216,6 @@ class _AmountFormState extends State<_AmountForm> {
             ],
           ),
         ],
-        const SizedBox(height: AppSpacing.lg),
-        FilledButton(onPressed: _add, child: Text(l10n.homeRecipeAddAction)),
       ],
     );
   }

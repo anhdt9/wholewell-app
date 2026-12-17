@@ -62,6 +62,57 @@ Future<List<(int, int)>> _on(AppBootstrap app, String day) async => [
 ];
 
 void main() {
+  // Rà soát luồng màn hình 17/12/2026, mục 2.7: đặt lịch từ sản phẩm báo như màn Thêm giờ.
+  test('Đặt lịch: báo trùng giờ, báo đang tạm dừng; lần hôm nay đã đánh dấu rồi bỏ lịch thì lịch mới từ mai', () {
+    return withClock(Clock.fixed(_now), () async {
+      final (:app, :products) = await _journal();
+      final id = products.first;
+      EditScheduleViewModel open() {
+        final vm = EditScheduleViewModel(
+          schedules: app.scheduleRepository,
+          supplements: app.supplementRepository,
+          settings: app.settingsRepository,
+          pack: app.pack,
+          product: Product(id, 'Sản phẩm A', CountUnit.tablet, 1),
+        );
+        addTearDown(vm.dispose);
+        return vm;
+      }
+
+      final sid = await app.journal.addSchedule(id, 480, 1, validFrom: '2026-12-01');
+      final vm = open();
+      await pumpEventQueue();
+      vm.setTimeOfDay(480);
+      expect(vm.duplicate?.id, sid);
+      vm.setTimeOfDay(600);
+      expect(vm.duplicate, isNull);
+      vm.setAnytime(true);
+      expect(vm.duplicate, isNull);
+
+      // Uống lần 08:00 hôm nay rồi bỏ lịch; đặt lại đúng giờ đó: bắt đầu từ ngày mai, hôm nay không có hai lần.
+      await app.journal.skipOccurrence(OccurrenceRef(sid, _today));
+      await app.journal.endSchedule(sid, today: _today);
+      await pumpEventQueue();
+      final again = open();
+      await pumpEventQueue();
+      again.setTimeOfDay(480);
+      await again.save.execute(1);
+      expect(again.save.completed, isTrue);
+      expect((await app.journal.schedulesOn(_today)).where((s) => s.timeOfDay == 480).map((s) => s.id), [sid]);
+      expect((await app.journal.schedulesOn(_tomorrow)).where((s) => s.timeOfDay == 480), hasLength(1));
+
+      final pause = _timetable(app).createPause();
+      addTearDown(pause.dispose);
+      await pumpEventQueue();
+      pause
+        ..startPause({id})
+        ..setResumeDate(DateTime(2026, 12, 12));
+      await pause.pause.execute();
+      await pumpEventQueue();
+      expect(open().pausedResumeDay, _nextWeek);
+    });
+  });
+
   // Rà soát logic các luồng 17/12/2026, mục 9: màn mở qua nửa đêm lưu theo ngày mới.
   group('màn mở trước 0 giờ, lưu sau 0 giờ', () {
     test('Thêm giờ: lịch bắt đầu từ ngày mới; tạm dừng: dừng từ ngày mới', () async {

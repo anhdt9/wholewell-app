@@ -171,7 +171,8 @@ abstract final class AppRoutes {
   static const unmarkedDoses = '/unmarked-doses';
 
   /// Chỉ các lần của sản phẩm [productId].
-  static String unmarkedDosesFor(int productId) => '$unmarkedDoses?product=$productId';
+  static String unmarkedDosesFor(int productId, {String? day}) =>
+      '$unmarkedDoses?product=$productId${day == null ? '' : '&day=$day'}';
 
   /// Thêm sản phẩm bổ sung: quét mã vạch, chụp nhãn, tìm DSLD, nhập tay (route con của [home]).
   static const addProduct = '/add-product';
@@ -571,8 +572,9 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
             path: AppRoutes.unmarkedDoses.substring(1),
             builder: (_, state) {
               final productId = int.tryParse(state.uri.queryParameters['product'] ?? '');
+              final day = state.uri.queryParameters['day'];
               return ChangeNotifierProvider(
-                key: ValueKey(productId),
+                key: ValueKey((productId, day)),
                 create: (context) => UnmarkedDosesViewModel(
                   schedules: context.read<ScheduleRepository>(),
                   supplements: context.read<SupplementRepository>(),

@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
+import 'package:journal_db/models.dart' show Meal;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/listenable_memo.dart';
@@ -34,6 +35,7 @@ class _FoodPortionScreenState extends State<FoodPortionScreen> {
   late final TextEditingController _qtyCtrl = TextEditingController(text: fmt(_vm.qty));
   late final double _initialQty;
   late final String _initialUnit;
+  late final Meal _initialMeal;
   int _qtyRevision = 0;
 
   /// Đã bấm Lưu khi số lượng chưa hợp lệ: hiện lỗi dưới ô.
@@ -50,6 +52,7 @@ class _FoodPortionScreenState extends State<FoodPortionScreen> {
     super.initState();
     _initialQty = _vm.qty;
     _initialUnit = _vm.unitId;
+    _initialMeal = _vm.meal;
     _qtyRevision = _vm.qtyRevision;
     _vm.addListener(_syncQtyText);
   }
@@ -101,7 +104,8 @@ class _FoodPortionScreenState extends State<FoodPortionScreen> {
     final cus = vm.customFood;
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final screenHeight = MediaQuery.sizeOf(context).height;
-    final scrollWholePage = textScale >= 1.5 && screenHeight < 760;
+    // Chữ từ 130% trên máy cao dưới 900: khung dinh dưỡng chiếm nhiều chỗ, bàn phím mở thì không còn chỗ cho ô nhập.
+    final scrollWholePage = textScale >= 1.3 && screenHeight < 900;
     final isGram = vm.unitId == FoodPortionViewModel.gramId;
 
     final FoodPortionPreview preview;
@@ -139,6 +143,10 @@ class _FoodPortionScreenState extends State<FoodPortionScreen> {
           selected: vm.unitId,
           onSelected: vm.selectUnit,
         ),
+      Gutter(
+        top: AppSpacing.md,
+        child: MealChips(selected: vm.meal, settings: vm.dayTimes, alwaysInclude: vm.meal, onSelected: vm.setMeal),
+      ),
       QuantityStepper(
         controller: _qtyCtrl,
         onChanged: vm.setQtyText,
@@ -190,7 +198,7 @@ class _FoodPortionScreenState extends State<FoodPortionScreen> {
       title: l10n.portionHeader,
       onConfirm: _save,
       busy: vm.save.running,
-      hasChanges: () => vm.qty != _initialQty || vm.unitId != _initialUnit,
+      hasChanges: () => vm.qty != _initialQty || vm.unitId != _initialUnit || vm.meal != _initialMeal,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

@@ -79,7 +79,8 @@ class _WaterFormState extends State<_WaterForm> {
 
   Future<void> _pickTime() async {
     final picked = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(_at));
-    if (picked != null && mounted) {
+    // Chọn lại đúng giờ cũ: giữ nguyên cả giây, không coi là đã sửa.
+    if (picked != null && mounted && (picked.hour != _at.hour || picked.minute != _at.minute)) {
       setState(() => _at = DateTime(_at.year, _at.month, _at.day, picked.hour, picked.minute));
     }
   }
@@ -89,11 +90,15 @@ class _WaterFormState extends State<_WaterForm> {
     final ml = _parsedMl();
     if (!WaterLogViewModel.validMl(ml)) {
       setState(() => _errorText = AppLocalizations.of(context).waterInvalid);
+      revealFirstError(context);
       return;
     }
     // Lỗi giờ đã hiện dưới ô Giờ: không lưu.
     setState(() => _errorText = null);
-    if (_vm.timeNotYet(_at)) return;
+    if (_vm.timeNotYet(_at)) {
+      revealFirstError(context);
+      return;
+    }
     await _vm.save.execute((ml: ml!, at: _at));
     if (!mounted) return;
     switch (_vm.save.result) {
@@ -134,7 +139,7 @@ class _WaterFormState extends State<_WaterForm> {
       onConfirm: _save,
       busy: _vm.save.running || _vm.delete.running,
       hasChanges: () => _current != _initial,
-      body: ListView(
+      body: FormScrollBody(
         padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.xl),
         children: [
           if (!_vm.isEditing && !_vm.viewingToday) LoggingDayNote(_vm.viewedDay),

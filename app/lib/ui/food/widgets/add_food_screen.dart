@@ -258,6 +258,8 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       portionVm.dispose();
     }
     if (fb == null || !mounted) return;
+    // Đổi bữa ở màn khẩu phần: chip bữa ở đây theo bữa vừa ghi.
+    if (portionVm.meal != _vm.meal) _vm.setMeal(portionVm.meal);
     await _afterLogElsewhere(fb);
   }
 
@@ -434,11 +436,11 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
               // Món nhà nấu khớp: nhóm riêng đứng đầu (thiết kế home-recipes).
               if (vm.homes.isNotEmpty) ...[
                 () => SectionHeader(l10n.homeRecipeGroup),
-                for (final h in vm.homes) () => _buildHomeTile(l10n, h, showMenu: false),
+                for (final h in vm.homes) () => _buildHomeTile(l10n, h, showMenu: true),
                 if (vm.customs.isNotEmpty || vm.libraryHits.isNotEmpty)
                   () => SectionHeader(l10n.homeRecipeLibraryGroup),
               ],
-              for (final c in vm.customs) () => _buildCustomTile(l10n, c, showMenu: false),
+              for (final c in vm.customs) () => _buildCustomTile(l10n, c, showMenu: true),
               // Thư viện món hỏng: món tự tạo, Nhập theo nhãn vẫn dùng được; chỗ kết quả thư viện là dải báo lỗi (đặc tả
               // audit-ux-2026-12, mục D).
               if (vm.libraryBroken)
