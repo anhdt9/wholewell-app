@@ -20,7 +20,6 @@ import '../../labels.dart';
 import '../view_models/timetable_view_model.dart';
 import 'edit_schedule_screen.dart';
 import 'schedule_set_dialog.dart';
-import 'time_slot_screen.dart';
 import '../../core/system_bar_padding.dart';
 
 class TimetableScreen extends StatefulWidget {
@@ -74,12 +73,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
       final confirmed = await context.pushOnce<bool>(AppRoutes.dayTimesConfirm);
       if (confirmed != true || !mounted) return;
     }
-    final slot = _vm.createSlot(timeOfDay, setId, weekdays);
-    try {
-      await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TimeSlotScreen(viewModel: slot)));
-    } finally {
-      slot.dispose();
-    }
+    await context.pushOnce<void>(AppRoutes.timeSlotFor(timeOfDay: timeOfDay, setId: setId, weekdays: weekdays));
   });
 
   /// Màn Sửa lịch của một sản phẩm (lịch theo thứ, không giờ, hay có ngày kết thúc).

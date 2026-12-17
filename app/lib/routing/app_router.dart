@@ -24,7 +24,7 @@ import '../data/repositories/settings_repository.dart';
 import '../data/repositories/supplement_dose_repository.dart';
 import '../data/repositories/supplement_repository.dart';
 
-import 'package:journal_db/models.dart' show DoseEntry, WaterRecord, WaterSlot, WorkoutPlan, WorkoutRecord;
+import 'package:journal_db/models.dart' show DoseEntry, WaterRecord, WaterSlot, WorkoutPlan, WorkoutRecord, allWeekdays;
 
 import '../data/repositories/viewed_day_repository.dart';
 import '../config/app_coordinator.dart';
@@ -109,6 +109,7 @@ import '../ui/supplements/widgets/stock_overview_screen.dart';
 import '../ui/supplements/widgets/supplement_dose_screen.dart';
 import '../ui/schedule/widgets/dose_adherence_screen.dart';
 import '../ui/schedule/widgets/supplement_overlap_screen.dart';
+import '../ui/schedule/widgets/time_slot_screen.dart';
 import '../ui/schedule/widgets/timetable_screen.dart';
 import '../ui/schedule/widgets/today_doses_screen.dart';
 import '../ui/schedule/widgets/unmarked_doses_screen.dart';
@@ -131,6 +132,20 @@ abstract final class AppRoutes {
 
   /// Thời gian biểu uống hằng ngày (route con của [home]).
   static const timetable = '/timetable';
+
+  /// Màn Thêm giờ (route con của [timetable]); đường dẫn kèm tham số: [timeSlotFor].
+  static const timeSlot = '$timetable/slot';
+
+  /// Thêm giờ vào thời gian biểu đang chạy; có `timeOfDay` thì Sửa giờ đó vào các thứ `weekdays` của thời gian biểu
+  /// `setId`.
+  static String timeSlotFor({int? timeOfDay, int? setId, int weekdays = allWeekdays}) {
+    final q = {
+      'time': ?timeOfDay?.toString(),
+      'set': ?setId?.toString(),
+      if (weekdays != allWeekdays) 'weekdays': '$weekdays',
+    };
+    return q.isEmpty ? timeSlot : Uri(path: timeSlot, queryParameters: q).toString();
+  }
 
   /// Xem lại lịch uống 7 hoặc 30 ngày qua (route con của [home], mở từ Thời gian biểu và tab Bổ sung; đặc tả
   /// dose-adherence).
@@ -264,6 +279,27 @@ String rootLocationFor(DataStatus status, SessionStage stage) => switch (status)
   },
   final s => AppRoutes.status(s),
 };
+
+/// Route con `slot` của Thời gian biểu: Thêm giờ hay Sửa giờ theo tham số của [AppRoutes.timeSlotFor]; ViewModel tạo
+/// trong builder (đọc repository từ provider). Test dựng route này dưới màn Thời gian biểu giả.
+GoRoute timeSlotRoute() => GoRoute(
+  path: 'slot',
+  builder: (_, state) {
+    final q = state.uri.queryParameters;
+    return ChangeNotifierProvider(
+      create: (context) => TimeSlotViewModel(
+        schedules: context.read<ScheduleRepository>(),
+        supplements: context.read<SupplementRepository>(),
+        settings: context.read<SettingsRepository>(),
+        pack: context.read<ReferencePack>(),
+        originalTime: int.tryParse(q['time'] ?? ''),
+        originalWeekdays: int.tryParse(q['weekdays'] ?? '') ?? allWeekdays,
+        setId: int.tryParse(q['set'] ?? ''),
+      ),
+      builder: (context, _) => TimeSlotScreen(viewModel: context.read<TimeSlotViewModel>()),
+    );
+  },
+);
 
 /// Màn gốc ngoài màn chính (route cấp cao nhất khác `/`); màn trạng thái là `/status/<tên>`.
 const _otherRoots = [AppRoutes.welcome, AppRoutes.upgradeConsent, AppRoutes.bodyProfile, '/status'];
@@ -443,6 +479,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
               ),
               builder: (context, _) => TimetableScreen(viewModel: context.read<TimetableViewModel>()),
             ),
+            routes: [timeSlotRoute()],
           ),
           GoRoute(
             path: AppRoutes.doseAdherence.substring(1),

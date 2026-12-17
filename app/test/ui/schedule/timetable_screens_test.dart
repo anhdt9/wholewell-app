@@ -3,10 +3,15 @@
 // test/planner_timetable_test.dart.
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:health_engine/health_engine.dart' show ActivityLevel, Profile, Sex, UlFlag, UlFlagKind, UlScope;
+import 'package:health_engine/health_engine.dart'
+    show ActivityLevel, Profile, ReferencePack, Sex, UlFlag, UlFlagKind, UlScope;
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:wholewell/data/repositories/schedule_repository.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
+import 'package:wholewell/data/repositories/supplement_repository.dart';
+import 'package:wholewell/routing/app_router.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/common/ul_warning_sheet.dart';
 import 'package:wholewell/ui/schedule/view_models/timetable_view_model.dart';
@@ -109,7 +114,14 @@ class _Fakes {
   }
 
   TimeSlotViewModel slot([int? time, int weekdays = allWeekdays]) {
-    final vm = timetable().createSlot(time, null, weekdays);
+    final vm = TimeSlotViewModel(
+      schedules: schedules,
+      supplements: supplements,
+      settings: settingsRepo,
+      pack: testPack,
+      originalTime: time,
+      originalWeekdays: weekdays,
+    );
     addTearDown(vm.dispose);
     return vm;
   }
@@ -145,8 +157,31 @@ int _row(TimeSlotViewModel vm, Product p) => vm.rows.indexWhere((r) => r.product
 
 Future<void> _openTimetable(WidgetTester tester, _Fakes f) async {
   usePhoneViewport(tester, size: const Size(400, 1400));
-  await pumpScreen(tester, TimetableScreen(viewModel: f.timetable()));
+  await _pumpTimetable(tester, f);
 }
+
+/// Màn Thời gian biểu trong GoRouter, kèm route Thêm giờ thật của app (đọc bản giả của [f] qua provider).
+Future<void> _pumpTimetable(
+  WidgetTester tester,
+  _Fakes f, {
+  Brightness brightness = Brightness.light,
+  double textScale = 1.0,
+}) => pumpRoutedScreen(
+  tester,
+  path: AppRoutes.timetable,
+  home: TimetableScreen(viewModel: f.timetable()),
+  children: [timeSlotRoute()],
+  // Lưu giờ mà chưa bật nhắc giờ thì mời bật: chọn "Để sau".
+  otherRoutes: [autoCloseRoute(Uri.parse(AppRoutes.remindersFirstSetup).path, result: false)],
+  providers: [
+    Provider<ScheduleRepository>.value(value: f.schedules),
+    Provider<SupplementRepository>.value(value: f.supplements),
+    Provider<SettingsRepository>.value(value: f.settingsRepo),
+    Provider<ReferencePack>.value(value: testPack),
+  ],
+  brightness: brightness,
+  textScale: textScale,
+);
 
 Finder _tile(String title) => find.widgetWithText(CheckboxRow, title);
 
@@ -644,9 +679,7 @@ void main() {
         _a.id: [_vitD(_a, 75)],
       },
     );
-    final state = testApp();
-    addTearDown(state.dispose);
-    await pumpApp(tester, state, TimetableScreen(viewModel: f.timetable()), brightness: Brightness.dark, textScale: 2);
+    await _pumpTimetable(tester, f, brightness: Brightness.dark, textScale: 2);
     expect(tester.takeException(), isNull);
     final list = find.byType(Scrollable).first;
 
@@ -670,9 +703,7 @@ void main() {
   testWidgets('chữ 200% ở 360 dp không tràn: thẻ Theo thứ chạm được và màn Sửa giờ với 7 ô thứ', (tester) async {
     usePhoneViewport(tester);
     final f = _Fakes(schedules: [Schedule(2, _b.id, 420, 1, '2026-11-01', null, weekdays: 1 | 4 | 16)]);
-    final state = testApp();
-    addTearDown(state.dispose);
-    await pumpApp(tester, state, TimetableScreen(viewModel: f.timetable()), brightness: Brightness.dark, textScale: 2);
+    await _pumpTimetable(tester, f, brightness: Brightness.dark, textScale: 2);
     expect(tester.takeException(), isNull);
     await expectA11yGuidelines(tester);
 

@@ -41,6 +41,7 @@ void main() {
       AppRoutes.profile,
       AppRoutes.privacyPolicy,
       AppRoutes.displaySettings,
+      AppRoutes.timeSlotFor(timeOfDay: 480),
       '/route-moi-chua-co',
     ]) {
       expect(isHomeLocation(p), isTrue, reason: p);
@@ -55,5 +56,14 @@ void main() {
     ]) {
       expect(isHomeLocation(p), isFalse, reason: p);
     }
+  });
+
+  test('đường dẫn Thêm giờ, Sửa giờ: không tham số thì không có dấu ?; mỗi ngày thì không ghi thứ', () {
+    expect(AppRoutes.timeSlotFor(), AppRoutes.timeSlot);
+    expect(AppRoutes.timeSlotFor(timeOfDay: 480), '${AppRoutes.timeSlot}?time=480');
+    expect(
+      AppRoutes.timeSlotFor(timeOfDay: 480, setId: 2, weekdays: 1 | 4),
+      '${AppRoutes.timeSlot}?time=480&set=2&weekdays=5',
+    );
   });
 }
