@@ -476,13 +476,7 @@ class FoodLogFollowUp {
   bool get canEdit => foodIds.length == 1;
 
   /// Xóa các món vừa ghi (Hoàn tác); cả bữa thì xóa trong một giao dịch.
-  Future<void> undo() async {
-    if (foodIds case [final id]) {
-      await _food.deleteFood(id);
-    } else {
-      await _food.deleteFoods(foodIds);
-    }
-  }
+  Future<Result<void>> undo() => foodIds.length == 1 ? _food.deleteFood(foodIds.single) : _food.deleteFoods(foodIds);
 
   /// Món vừa ghi khi lần ghi chỉ có một món; null khi ghi cả bữa, không đọc được hoặc đã xóa.
   Future<FoodEntry?> load() async {

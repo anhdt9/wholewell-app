@@ -12,8 +12,13 @@ import 'package:wholewell/data/repositories/day_journal_data.dart';
 import 'package:wholewell/domain/dose_lines.dart';
 import 'package:wholewell/domain/number_format.dart';
 import 'package:wholewell/domain/supplement_ingredient_helper.dart';
+import 'package:wholewell/data/repositories/viewed_day_repository.dart';
 import 'package:wholewell/ui/supplements/view_models/supplement_dose_view_model.dart';
+import 'package:wholewell/ui/supplements/widgets/supplement_dose_screen.dart';
 
+import '../../../testing/fakes/fake_journal_day_repository.dart';
+import '../../../testing/fakes/fake_schedule_repositories.dart';
+import '../../../testing/fakes/fake_settings_repository.dart';
 import '../../helpers/pump_app.dart';
 
 const _day = '2026-11-24';
@@ -203,6 +208,183 @@ void main() {
     });
   });
 
+  // Rà soát logic các luồng 17/12/2026, mục 2: đi đúng đường xóa sản phẩm thật.
+  group('sửa lần uống của sản phẩm đã xóa hẳn giữ đơn vị, dạng và lượng tính giới hạn', () {
+    /// Sản phẩm một thành phần, uống 1 khẩu phần, lưu trữ rồi xóa hẳn; mở lần uống để sửa.
+    Future<(DriftJournalRepository, SupplementDoseViewModel, DoseEntry)> deleted(
+      String nutrientId, {
+      required double amount,
+      required LabelUnit unit,
+      String form = NutrientForm.unknown,
+      bool isCompound = false,
+      double? folicAcidUg,
+    }) async {
+      final j = await _drift();
+      await j.saveProfile(_profile);
+      final app = testApp(repo: j);
+      final pid = await j.addProduct('Thử', CountUnit.tablet, 1);
+      await j.saveProductIngredients(pid, [
+        SupplementIngredientHelper.toDraft(
+          testPack,
+          nutrientId: nutrientId,
+          freeName: null,
+          form: form,
+          labelAmount: amount,
+          labelUnit: unit,
+          isCompound: isCompound,
+          origin: IngredientOrigin.manual,
+          confirmed: true,
+          folicAcidUg: folicAcidUg,
+        ),
+      ]);
+      final detail = await j.productDetail(pid);
+      await j.recordDose(
+        DoseInput(
+          at: _at(8),
+          productId: pid,
+          name: 'Thử',
+          kind: DoseKind.extra,
+          servings: 1,
+          packVersion: testPack.version,
+          lines: doseLinesFromIngredients(testPack, detail.ingredients, 1),
+        ),
+      );
+      await j.archiveProduct(pid);
+      await j.deleteProduct(pid);
+      final dose = (await j.dosesOn(_day)).single;
+      expect(dose.productId, isNull);
+      final vm = _vm(app, dose);
+      await _untilLoaded(vm);
+      return (j, vm, dose);
+    }
+
+    Future<IntakeLine> retype(
+      (DriftJournalRepository, SupplementDoseViewModel, DoseEntry) t,
+      String amount, [
+      void Function(OneOffLine)? also,
+    ]) async {
+      final (j, vm, dose) = t;
+      vm.updateLine(vm.lines.single, (l) {
+        l.amountText = amount;
+        also?.call(l);
+      });
+      expect(await _save(vm, dose), isA<DoseLogged>());
+      return (await j.dosesOn(_day)).single.lines.single;
+    }
+
+    test('đồng 2 mg: ô hiện 2 mg; sửa thành 1 là 1.000 µg, thành 12 thì vượt giới hạn', () async {
+      final t = await deleted('copper', amount: 2, unit: LabelUnit.mg);
+      final (j, vm, dose) = t;
+      expect((vm.lines.single.amountText, vm.lines.single.unit), ('2', LabelUnit.mg));
+      expect(vm.countedAmount(vm.lines.single), 2000);
+      final line = await retype(t, '1');
+      expect((line.labelAmount, line.labelUnit, line.amounts['copper']), (1, 'mg', 1000));
+      expect((await readDayReport(j, testPack, _at(0)))!.ulFlags, isEmpty);
+      await retype((j, vm, dose), '12');
+      expect((await readDayReport(j, testPack, _at(0)))!.ulFlags.map((f) => f.nutrientId).toSet(), {'copper'});
+    });
+
+    testWidgets('màn Sửa: ô đồng ghi 2 mg, dòng dưới ghi lượng tính theo µg và đổi theo số đang gõ', (tester) async {
+      final line = doseLinesFromIngredients(testPack, [
+        const ProductIngredient(
+          id: 1,
+          productId: 1,
+          nutrientId: 'copper',
+          freeName: null,
+          form: NutrientForm.unknown,
+          amountPerServing: 2000,
+          unit: 'ug',
+          labelAmount: 2,
+          labelUnit: 'mg',
+          isCompound: false,
+          origin: IngredientOrigin.manual,
+          confirmed: true,
+        ),
+      ], 1);
+      final vm = SupplementDoseViewModel(
+        supplements: FakeSupplementRepository(),
+        doses: FakeSupplementDoseRepository(),
+        journalDay: FakeJournalDayRepository(),
+        viewedDay: InMemoryViewedDayRepository(initialDay: _at(0)),
+        schedules: FakeScheduleRepository(),
+        settings: FakeSettingsRepository(),
+        pack: testPack,
+        existing: DoseEntry(
+          id: 1,
+          at: _at(8),
+          day: _day,
+          productId: null,
+          name: 'Đã xóa',
+          kind: DoseKind.oneOff,
+          servings: 1,
+          packVersion: testPack.version,
+          lines: line,
+          deductions: const [],
+        ),
+      );
+      await pumpApp(tester, testApp(), SupplementDoseScreen(viewModel: vm));
+      await tester.pumpAndSettle();
+      expect(find.text('mg'), findsOneWidget);
+      expect(find.textContaining('Tính vào ngày: 2.000\u00a0µg'), findsOneWidget);
+      await tester.enterText(find.widgetWithText(TextFormField, '2'), '1');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Tính vào ngày: 1.000\u00a0µg'), findsOneWidget);
+    });
+
+    test('canxi carbonat 1.000 mg (400 mg canxi): sửa thành 500 là 200 mg canxi, giữ dạng', () async {
+      final t = await deleted('calcium', amount: 1000, unit: LabelUnit.mg, form: 'calcium_carbonate', isCompound: true);
+      expect(t.$2.countedAmount(t.$2.lines.single), closeTo(400, 1));
+      final before = t.$3.lines.single.amounts['calcium']!;
+      final line = await retype(t, '500');
+      expect(line.amounts['calcium'], closeTo(before / 2, 1e-9));
+      expect((line.labelAmount, line.labelUnit, line.form), (500, 'mg', 'calcium_carbonate'));
+    });
+
+    test('folate 680 µg DFE có 400 µg axit folic: sửa một nửa thì cả hai còn một nửa', () async {
+      final t = await deleted('folate', amount: 680, unit: LabelUnit.ugDfe, folicAcidUg: 400);
+      final line = await retype(t, '340');
+      expect(line.amounts, {'folate': 340, 'folicAcid': 200});
+      expect((line.labelAmount, line.labelUnit), (340, 'ugDfe'));
+    });
+
+    test('folate 400 µg dạng axit folic: giữ dạng, không thành "chưa rõ"', () async {
+      final t = await deleted('folate', amount: 400, unit: LabelUnit.ug, form: NutrientForm.folicAcid);
+      final line = await retype(t, '200');
+      expect((line.amounts['folicAcid'], line.form, line.uncertain), (200, NutrientForm.folicAcid, false));
+      expect(line.amounts['folate'], closeTo(340, 1e-9));
+    });
+
+    test('vitamin D 2.000 IU: đổi lượng giữ IU; chuyển sang µg thì tính theo µg', () async {
+      final t = await deleted('vitD', amount: 2000, unit: LabelUnit.iu);
+      expect(t.$2.lines.single.iu, isTrue);
+      final line = await retype(t, '1000');
+      expect((line.labelAmount, line.labelUnit, line.amounts['vitD']), (1000, 'iu', 25));
+
+      final u = await deleted('vitD', amount: 2000, unit: LabelUnit.iu);
+      final mass = await retype(u, '50', (l) => l.iu = false);
+      expect((mass.labelUnit, mass.amounts['vitD']), ('ug', 50));
+    });
+
+    for (final (form, isCompound) in [
+      (NutrientForm.natural2r, false),
+      (NutrientForm.synthetic2r, false),
+      (NutrientForm.dlAlphaTocopherylAcetate, true),
+      (NutrientForm.dAlphaTocopherylSuccinate, true),
+      (NutrientForm.unknown, false),
+    ]) {
+      test('vitamin E 400 IU dạng $form: nửa lượng thì nửa cả lượng tính giới hạn', () async {
+        final t = await deleted('vitE', amount: 400, unit: LabelUnit.iu, form: form, isCompound: isCompound);
+        final before = t.$3.lines.single;
+        final line = await retype(t, '200');
+        expect(line.form, form);
+        expect(line.uncertain, before.uncertain);
+        expect(line.amounts['vitE'], closeTo(before.amounts['vitE']! / 2, 1e-9));
+        final ulBefore = before.ulAmounts?['vitE'];
+        expect(line.ulAmounts?['vitE'], ulBefore == null ? isNull : closeTo(ulBefore / 2, 1e-9));
+      });
+    }
+  });
+
   group('Mục 2: Hoàn tác sau khi sửa', () {
     test('sửa giờ rồi Hoàn tác: lần uống trở lại đúng ID, giờ, dòng chất, lần theo lịch và từng hộp', () async {
       final j = await _drift();
@@ -222,7 +404,7 @@ void main() {
       expect((await j.dosesOn(_day)).single.at, _at(14));
       expect(await j.occurrencesOn(_day), isEmpty);
 
-      vm.undoEdit()!();
+      await vm.undoEdit()!();
       for (var i = 0; i < 20; i++) {
         await pumpEventQueue();
       }
@@ -263,7 +445,7 @@ void main() {
         pack: app.pack,
       );
       addTearDown(vm.dispose);
-      vm.undoFor(id)();
+      await vm.undoFor(id)();
       for (var i = 0; i < 20; i++) {
         await pumpEventQueue();
       }

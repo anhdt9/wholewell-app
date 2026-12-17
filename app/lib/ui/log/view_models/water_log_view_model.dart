@@ -81,11 +81,9 @@ class WaterLogViewModel extends ChangeNotifier {
   }
 
   /// Hoàn tác lần vừa ghi; dùng được cả sau khi màn đóng (không giữ ViewModel).
-  Future<void> Function() undoFor(int waterId) {
+  UndoAction undoFor(int waterId) {
     final journalDay = _journalDay;
-    return () async {
-      await journalDay.deleteWater(waterId);
-    };
+    return () => journalDay.deleteWater(waterId);
   }
 
   @override

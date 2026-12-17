@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
+import '../../common/delete_undo.dart';
 import '../../core/dose_time_slot.dart';
 import '../../core/date_time_format.dart';
 import '../../core/push_once.dart';
@@ -109,7 +110,7 @@ class _Row extends StatelessWidget {
     AppFeedback.show(
       messenger,
       l10n.unmarkedSkipped(formatMinutesHhMm(d.schedule.timeOfDay)),
-      action: SnackBarAction(label: l10n.undoAction, onPressed: undo),
+      action: SnackBarAction(label: l10n.undoAction, onPressed: undoReporting(messenger, l10n, undo)),
     );
   }
 

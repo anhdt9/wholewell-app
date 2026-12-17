@@ -164,7 +164,7 @@ void main() {
 
     await vm.delete.execute();
     expect(journal.deleted, ['dose:9']);
-    vm.undoFor(2)();
+    await vm.undoFor(2)();
     await pumpEventQueue();
     expect(journal.deleted, ['dose:9', 'dose:2']);
   });

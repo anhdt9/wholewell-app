@@ -103,10 +103,10 @@ class UnmarkedDosesViewModel extends ChangeNotifier {
   static OccurrenceRef refOf(UnmarkedDose d) => OccurrenceRef(d.schedule.id, d.day);
 
   /// Hoàn tác "Bỏ qua"; dùng được cả khi màn đã đóng (không giữ ViewModel).
-  VoidCallback undoSkip(UnmarkedDose d) {
+  UndoAction undoSkip(UnmarkedDose d) {
     final schedules = _schedules;
     final ref = refOf(d);
-    return () => unawaited(schedules.clearOccurrence(ref));
+    return () => schedules.clearOccurrence(ref);
   }
 
   @override

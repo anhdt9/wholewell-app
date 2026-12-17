@@ -1,9 +1,11 @@
 // Thông báo nhỏ (đặc tả ui-dong-bo, C1): có "Hoàn tác"/"Sửa" thì tự đóng sau 3 giây (chủ dự án chọn 04/12/2026), ở lại
 // khi trình đọc màn hình đang bật; "Thử lại" khi đọc lỗi ở lại; không nút thì tự đóng sau 4 giây; một lần một thông báo.
+import 'package:app_core/app_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/domain/models/food_log_feedback.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
+import 'package:wholewell/ui/common/delete_undo.dart';
 import 'package:wholewell/ui/common/food_feedback_sheet.dart';
 
 import 'helpers/golden.dart';
@@ -33,7 +35,7 @@ void main() {
     context,
     feedback: const FoodLogFeedback(summary: TextSummary('Đã ghi Phở bò'), savedFoodId: 1),
     pack: testPack,
-    onUndo: () {},
+    onUndo: () async => const Result.ok(null),
   );
 
   testWidgets('sau khi ghi món: có Hoàn tác và ✕, còn ở 2 giây, tự đóng sau 3 giây', (tester) async {
@@ -100,7 +102,14 @@ void main() {
 
   testWidgets('ghi nước: Hoàn tác bấm được trong 3 giây, bấm xong thì đóng; không bấm thì tự đóng', (tester) async {
     var undone = 0;
-    void water(BuildContext context) => showUndoWaterSnack(context, ml: 250, onUndo: () async => undone++);
+    void water(BuildContext context) => showUndoWaterSnack(
+      context,
+      ml: 250,
+      onUndo: () async {
+        undone++;
+        return const Result.ok(null);
+      },
+    );
     await _show(tester, water);
     await tester.pump(const Duration(seconds: 2));
     await tester.tap(find.text('Hoàn tác'));
@@ -114,6 +123,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SnackBar), findsNothing);
     expect(undone, 1);
+  });
+
+  testWidgets('Hoàn tác lỗi thì báo "Chưa hoàn tác được." (lần uống, món, nước)', (tester) async {
+    Future<Result<Object?>> fails() async => Result.error(Exception('đĩa đầy'));
+    for (final show in [
+      (BuildContext context) => showUndoWaterSnack(context, ml: 250, onUndo: fails),
+      (BuildContext context) => presentFoodFeedback(
+        context,
+        feedback: const FoodLogFeedback(summary: TextSummary('Đã ghi'), savedDoseId: 1),
+        pack: testPack,
+        onUndo: fails,
+      ),
+    ]) {
+      await _show(tester, show);
+      await tester.tap(find.text('Hoàn tác'));
+      await tester.pumpAndSettle();
+      expect(find.text('Chưa hoàn tác được.'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('không nút: tự đóng sau 4 giây; thông báo mới thay thông báo cũ', (tester) async {

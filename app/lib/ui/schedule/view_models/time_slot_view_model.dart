@@ -40,12 +40,12 @@ class TimeSlotViewModel extends ChangeNotifier {
     this.setId,
   }) : _schedules = schedules,
        _safety = ScheduleSafetyUseCase(pack),
-       today = dayKey(clock.now()) {
+       _openedDay = dayKey(clock.now()) {
     _timeOfDay = originalTime ?? 0;
     _weekly = originalWeekdays != allWeekdays;
     _weekdays = _weekly ? originalWeekdays : 0;
-    _upcoming = schedules.watchFrom(today, _onData);
-    _day = schedules.watchDay(today, _onData);
+    _upcoming = schedules.watchFrom(_openedDay, _onData);
+    _day = schedules.watchDay(_openedDay, _onData);
     _catalog = supplements.watchCatalog(_onData);
     _settings = settings.watch(_onData);
     _read();
@@ -71,7 +71,14 @@ class TimeSlotViewModel extends ChangeNotifier {
   /// Thời gian biểu của giờ này: chỉ lịch của nó nằm trong màn, lịch mới vào nó; null: không phân biệt (như trước).
   final int? setId;
 
-  final String today;
+  /// Ngày lúc mở màn: lịch, dấu đã đọc là của ngày này (lịch đọc từ ngày này nên gồm cả lịch của ngày sau).
+  final String _openedDay;
+
+  /// Hôm nay lúc dùng: màn mở qua 0 giờ thì lưu và xem trước theo ngày mới (rà soát logic các luồng 17/12/2026, mục 9).
+  String get today => dayKey(clock.now());
+
+  /// Các lịch đã đánh dấu hôm nay; ngày đã sang thì chưa có dấu nào.
+  Set<int> get _markedToday => today == _openedDay ? {for (final o in _day.value.occurrences) o.scheduleId} : const {};
 
   late final CacheHandle<List<Schedule>> _upcoming;
   late final CacheHandle<ScheduleDay> _day;
@@ -273,12 +280,8 @@ class TimeSlotViewModel extends ChangeNotifier {
   Set<int> get _tickedProducts => {for (final i in _ticked) rows[i].product.id};
 
   /// Lịch của từng ngày cần xét nếu lưu (theo ngày, đủ 7 thứ khi có lịch theo thứ).
-  Map<String, List<Schedule>> _previewDays() => previewEdits(
-    _upcoming.value,
-    edits(),
-    markedToday: {for (final o in _day.value.occurrences) o.scheduleId},
-    today: today,
-  );
+  Map<String, List<Schedule>> _previewDays() =>
+      previewEdits(_upcoming.value, edits(), markedToday: _markedToday, today: today);
 
   /// Lịch của từng ngày cần xét nếu lưu; chưa đổi gì thì gồm cả hôm nay.
   Iterable<List<Schedule>> _previews() => [

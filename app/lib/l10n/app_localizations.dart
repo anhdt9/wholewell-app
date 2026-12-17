@@ -6097,6 +6097,18 @@ abstract class AppLocalizations {
   /// **'Tính lần này là'**
   String get doseLinkTitle;
 
+  /// Thế chỗ giờ của lịch không giờ cố định trong các câu Lần {time} theo lịch, Lịch {time} vẫn chưa đánh dấu, tính cho lần {time}.
+  ///
+  /// In vi, this message translates to:
+  /// **'trong ngày'**
+  String get doseLinkAnytime;
+
+  /// Sửa lần uống, dưới ô lượng theo nhãn: lượng app tính (đã đổi đơn vị, đổi từ hợp chất), khi khác số trên nhãn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tính vào ngày: {amount}'**
+  String doseLineCounted(String amount);
+
   /// Lựa chọn theo lịch khi lịch thuộc hôm trước.
   ///
   /// In vi, this message translates to:

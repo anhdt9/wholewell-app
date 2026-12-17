@@ -1,15 +1,19 @@
 /// Phản hồi hợp nhất sau khi ghi hoặc sửa món: Bảng cảnh báo hoặc UndoSnack (chỉ một phản hồi).
 library;
 
+import 'dart:async';
+
 import 'package:health_engine/health_engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/models/food_log_feedback.dart';
+import '../../domain/models/journal_entry_ref.dart';
 import '../../l10n/app_localizations.dart';
 import '../core/date_time_format.dart';
 import '../core/nutrient_units.dart';
 import '../labels.dart';
 import 'common_widgets.dart';
+import 'delete_undo.dart';
 import 'form_dialog.dart';
 import 'ul_flag_views.dart';
 
@@ -63,11 +67,11 @@ String feedbackSummaryText(AppLocalizations l10n, FeedbackSummary s) => switch (
     timeOfDay == null ? l10n.feedbackLoggedExtra : l10n.feedbackLoggedScheduled(formatMinutesHhMm(timeOfDay)),
     outOfStock,
   ),
-  LinkedLoggedSummary(:final name, :final timeOfDay, :final outOfStock) => _withStock(
+  LinkedLoggedSummary(:final name, :final timeOfDay, :final anytime, :final outOfStock) => _withStock(
     l10n,
     timeOfDay == null
         ? l10n.feedbackLoggedNearExtra(name)
-        : l10n.feedbackLoggedLinked(name, formatMinutesHhMm(timeOfDay)),
+        : l10n.feedbackLoggedLinked(name, anytime ? l10n.doseLinkAnytime : formatMinutesHhMm(timeOfDay)),
     outOfStock,
   ),
   ScheduledGroupSummary(:final count, :final outOfStock) => _withStock(
@@ -93,7 +97,7 @@ Future<void> presentFoodFeedback(
   required FoodLogFeedback feedback,
   required ReferencePack pack,
   VoidCallback? onEdit,
-  VoidCallback? onUndo,
+  UndoAction? onUndo,
   VoidCallback? onAddBox,
 }) async {
   final messenger = ScaffoldMessenger.maybeOf(context);
@@ -117,7 +121,11 @@ Future<void> presentFoodFeedback(
             : TextButton(
                 onPressed: () {
                   Navigator.pop(ctx);
-                  onUndo();
+                  if (messenger == null) {
+                    unawaited(onUndo());
+                  } else {
+                    undoReporting(messenger, l10n, onUndo)();
+                  }
                 },
                 child: Text(l10n.feedbackUndoLog),
               ),
@@ -143,7 +151,7 @@ Future<void> presentFoodFeedback(
     messenger,
     text,
     action: onUndo != null
-        ? SnackBarAction(label: l10n.undoAction, onPressed: onUndo)
+        ? SnackBarAction(label: l10n.undoAction, onPressed: undoReporting(messenger, l10n, onUndo))
         : (onEdit != null ? SnackBarAction(label: l10n.editAction, onPressed: onEdit) : null),
   );
 }

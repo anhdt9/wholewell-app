@@ -5452,6 +5452,15 @@
   "@doseLinkTitle": {
     "description": "Ghi lần uống gần giờ lịch: tên nhóm lựa chọn."
   },
+  "doseLinkAnytime": "trong ngày",
+  "@doseLinkAnytime": {
+    "description": "Thế chỗ giờ của lịch không giờ cố định trong các câu Lần {time} theo lịch, Lịch {time} vẫn chưa đánh dấu, tính cho lần {time}."
+  },
+  "doseLineCounted": "Tính vào ngày: {amount}",
+  "@doseLineCounted": {
+    "description": "Sửa lần uống, dưới ô lượng theo nhãn: lượng app tính (đã đổi đơn vị, đổi từ hợp chất), khi khác số trên nhãn.",
+    "placeholders": {"amount": {"type": "String"}}
+  },
   "doseLinkYesterday": "Lần {time} hôm qua theo lịch",
   "@doseLinkYesterday": {
     "description": "Lựa chọn theo lịch khi lịch thuộc hôm trước.",

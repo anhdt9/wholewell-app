@@ -212,7 +212,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
     AppFeedback.show(
       messenger,
       enabled ? l10n.reminderSetSnack(time) : l10n.reminderSetSnackOff(time),
-      action: SnackBarAction(label: l10n.undoAction, onPressed: undo),
+      action: SnackBarAction(label: l10n.undoAction, onPressed: undoReporting(messenger, l10n, undo)),
     );
   }
 
@@ -532,7 +532,8 @@ class _LinkChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final time = formatMinutesHhMm(candidate.timeOfDay);
+    // Lịch không giờ cố định: giờ chỉ là giờ nhắc nên ghi "trong ngày".
+    final time = candidate.anytime ? l10n.doseLinkAnytime : formatMinutesHhMm(candidate.timeOfDay);
     final amount = fmt(doseUnits(candidate.servings, product.unitsPerServing));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -586,6 +587,8 @@ class _OneOffLineFields extends StatelessWidget {
     final l = line;
     final def = vm.pack.nutrients[l.nutrientId]!;
     final iuCapable = vm.iuCapable(l.nutrientId);
+    final massUnit = unitLabel(l.unit?.name ?? def.unit);
+    final counted = vm.countedAmount(l);
     return AppCard(
       title: def.nameVi,
       child: Column(
@@ -596,7 +599,10 @@ class _OneOffLineFields extends StatelessWidget {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
               labelText: l10n.doseAmountField,
-              suffixText: l.iu ? 'IU' : unitLabel(def.unit),
+              suffixText: l.iu ? 'IU' : massUnit,
+              helperText: counted == null
+                  ? null
+                  : l10n.doseLineCounted('${fmtGrouped(counted)}\u00a0${unitLabel(def.unit)}'),
               errorText: showErrors && vm.lineAmountInvalid(l) ? l10n.doseAmountInvalid : null,
             ),
             onChanged: (v) => vm.updateLine(l, (x) => x.amountText = v),
@@ -608,7 +614,7 @@ class _OneOffLineFields extends StatelessWidget {
               child: PillSegmented<bool>(
                 expand: false,
                 segments: [
-                  PillSegment(value: false, label: unitLabel(def.unit)),
+                  PillSegment(value: false, label: massUnit),
                   const PillSegment(value: true, label: 'IU'),
                 ],
                 selected: l.iu,

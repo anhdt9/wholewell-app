@@ -62,6 +62,39 @@ Future<List<(int, int)>> _on(AppBootstrap app, String day) async => [
 ];
 
 void main() {
+  // Rà soát logic các luồng 17/12/2026, mục 9: màn mở qua nửa đêm lưu theo ngày mới.
+  group('màn mở trước 0 giờ, lưu sau 0 giờ', () {
+    test('Thêm giờ: lịch bắt đầu từ ngày mới; tạm dừng: dừng từ ngày mới', () async {
+      var now = DateTime(2026, 12, 17, 23, 58);
+      await withClock(Clock(() => now), () async {
+        final (:app, :products) = await _journal();
+        final id = products.first;
+        final slot = await _slot(app);
+        final pause = _timetable(app).createPause();
+        addTearDown(pause.dispose);
+        await pumpEventQueue();
+
+        now = DateTime(2026, 12, 18, 0, 2);
+        slot
+          ..setTimeOfDay(480)
+          ..setTicked(_row(slot, id), true);
+        await slot.save.execute();
+        expect(slot.save.completed, isTrue);
+        expect((await app.journal.schedulesOn('2026-12-17')).where((s) => s.productId == id), isEmpty);
+        expect((await app.journal.schedulesOn('2026-12-18')).where((s) => s.productId == id), hasLength(1));
+
+        await pumpEventQueue();
+        pause.setSelected(id, true);
+        pause.setResumeDate(DateTime(2026, 12, 18)); // chọn từ trước 0 giờ: giờ đã là hôm nay
+        expect(pause.resumeDay, '2026-12-19');
+        await pause.pause.execute();
+        expect(pause.pause.completed, isTrue);
+        expect(await app.journal.schedulesOn('2026-12-18'), isEmpty);
+        expect(await app.journal.schedulesOn('2026-12-19'), hasLength(1));
+      });
+    });
+  });
+
   test(
     '08:00 với 3 sản phẩm lưu một lần: Lần uống hôm nay, Chi tiết thấy đúng; đặt từ Chi tiết hiện ở thời gian biểu',
     () {

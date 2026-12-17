@@ -3525,6 +3525,14 @@ class AppLocalizationsVi extends AppLocalizations {
   String get doseLinkTitle => 'Tính lần này là';
 
   @override
+  String get doseLinkAnytime => 'trong ngày';
+
+  @override
+  String doseLineCounted(String amount) {
+    return 'Tính vào ngày: $amount';
+  }
+
+  @override
   String doseLinkYesterday(String time) {
     return 'Lần $time hôm qua theo lịch';
   }
