@@ -326,7 +326,27 @@ def _group_sugar_entries(day):
             grouped.append(g)
             if eid is not None:
                 by_eid[eid] = g
+    _assign_dose_meals(grouped)
     return grouped
+
+
+def _assign_dose_meals(entries):
+    """Mục không thuộc bữa (lần uống bổ sung) có đường bổ sung: vào bữa chính có món cách dưới 30 phút (gần nhất), không
+    thì là bữa phụ (nối chuỗi 30 phút như món bữa phụ). Chủ dự án duyệt 17/12/2026 (docs/cho-quyet-2026-12-17.md, mục 7)."""
+    mains = [g for g in entries if g["meal"] in ("breakfast", "lunch", "dinner") and g["at"] is not None]
+    for g in entries:
+        if g["meal"] is not None or g["sugar"] <= 0:
+            continue
+        if g["at"] is None:
+            g["meal"] = "snack"
+            continue
+        t = datetime.fromisoformat(g["at"])
+        best = None
+        for m in mains:
+            d = abs((datetime.fromisoformat(m["at"]) - t).total_seconds())
+            if d < 30 * 60 and (best is None or d < best[0]):
+                best = (d, m["meal"])
+        g["meal"] = best[1] if best else "snack"
 
 
 def sugar(day, pack=PACK):
@@ -383,10 +403,10 @@ def workout_kcal(p, code, minutes, pack=PACK, custom=None, weight=None):
 
 
 def _workout_intensity(w, pack):
-    """(mức, tăng cơ) của buổi tập; None khi mã lạ. Hoạt động tự thêm lấy mức người dùng chọn."""
+    """(mức, tăng cơ, tính phút aerobic) của buổi tập; None khi mã lạ. Hoạt động tự thêm lấy mức người dùng chọn."""
     c = w.get("custom")
     if c is not None:
-        return c["intensity"], bool(c.get("muscleStrengthening", False))
+        return c["intensity"], bool(c.get("muscleStrengthening", False)), True
     a = _act_map(pack).get(w["code"])
     if a is None:
         return None
@@ -396,7 +416,7 @@ def _workout_intensity(w, pack):
         lvl = "moderate"
     else:
         lvl = "light"
-    return lvl, a["muscleStrengthening"]
+    return lvl, a["muscleStrengthening"], a.get("aerobic", True)
 
 
 def activity_summary(ws, pack=PACK, days=7):
@@ -406,10 +426,11 @@ def activity_summary(ws, pack=PACK, days=7):
         got = _workout_intensity(w, pack)
         if got is None:
             continue
-        lvl, strengthening = got
-        if lvl == "vigorous":
+        lvl, strengthening, aerobic = got
+        # Chỉ tập tăng cơ (tạ, chống đẩy): tính ngày tập tăng cơ, không tính phút aerobic (gói: activities[].aerobic).
+        if aerobic and lvl == "vigorous":
             vig += w["minutes"]
-        elif lvl == "moderate":
+        elif aerobic and lvl == "moderate":
             mod += w["minutes"]
         if strengthening:
             strength_keys.add(w.get("day") or f"__anon_{i}")
@@ -793,6 +814,20 @@ DAYS = {
            added_sugar_known=False, entry_id="unk1", label="Bánh mì nhãn cũ"),
         it("food", {"energyKcal": 100, "addedSugar": 7}, "snack", None, entry_id="un1", label="Snack không giờ 1"),
         it("food", {"energyKcal": 100, "addedSugar": 7}, "snack", None, entry_id="un2", label="Snack không giờ 2"),
+    ],
+    # Đường bổ sung từ lần uống (kẹo dẻo bổ sung; chủ dự án duyệt 17/12/2026): cách món bữa sáng 20 phút thì vào bữa sáng
+    # (6 + 5 > 10 g); 15:00 không gần bữa chính nên là bữa phụ, nối chuỗi với món bữa phụ 15:20 (6 + 5); lần uống không
+    # có đường không tính.
+    "dose_sugar": [
+        it("food", {"energyKcal": 300, "addedSugar": 6}, "breakfast", "2026-11-24T07:30:00", entry_id="ds1",
+           label="Bánh ngọt"),
+        it("supplement", {"addedSugar": 5}, None, "2026-11-24T07:50:00", entry_id="dose:1", label="Kẹo dẻo vitamin"),
+        it("food", {"energyKcal": 400}, "lunch", "2026-11-24T12:00:00", entry_id="ds2", label="Cơm"),
+        it("supplement", {"addedSugar": 6}, None, "2026-11-24T15:00:00", entry_id="dose:2", label="Kẹo dẻo kẽm"),
+        it("food", {"energyKcal": 150, "addedSugar": 5}, "snack", "2026-11-24T15:20:00", entry_id="ds3",
+           label="Sữa chua"),
+        it("supplement", {"vitC": 500, "addedSugar": 0}, None, "2026-11-24T21:00:00", entry_id="dose:3",
+           label="Vitamin C"),
     ],
     # Món nhập theo nhãn thiếu số (rà soát UX 04/12/2026, mục 3). "p2" có hai nguồn nhưng chỉ là một món.
     "label_partial": [

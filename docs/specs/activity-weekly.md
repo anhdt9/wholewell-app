@@ -54,6 +54,7 @@ Engine đã tính phút vận động vừa, mạnh, phút tương đương vừ
   - **Hoạt động tự thêm đã ẩn:** vẫn tính theo mức gắng sức đã chọn (như hiện nay).
   - **Trên 300 phút:** thanh đầy, số vẫn hiện đúng; không có cảnh báo (chuẩn không đặt giới hạn trên).
   - **Ngày tập tăng cơ:** một ngày có nhiều buổi tăng cơ vẫn là 1 ngày.
+  - **Chỉ tập tăng cơ** (tạ, chống đẩy, plank; thêm 17/12/2026, [engine-v2](engine-v2.md)): tính ngày tập tăng cơ, không tính phút; dòng buổi tập ghi "tăng cơ · không tính vào phút" thay cho mức gắng sức.
 
 ## Tiêu chí đạt
 

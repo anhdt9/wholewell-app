@@ -110,6 +110,7 @@ ActivitySummary activitySummary(ReferencePack pack, Iterable<WorkoutEntry> worko
   for (final w in workouts) {
     final WorkoutIntensity intensity;
     final bool strengthening;
+    var aerobic = true;
     if (w.custom case final c?) {
       // Hoạt động tự thêm: mức gắng sức người dùng chọn (đặc tả custom-activity).
       intensity = c.intensity;
@@ -121,16 +122,20 @@ ActivitySummary activitySummary(ReferencePack pack, Iterable<WorkoutEntry> worko
           ? WorkoutIntensity.moderate
           : WorkoutIntensity.light;
       strengthening = a.muscleStrengthening;
+      aerobic = a.aerobic;
     } else {
       continue;
     }
-    switch (intensity) {
-      case WorkoutIntensity.vigorous:
-        vig += w.minutes;
-      case WorkoutIntensity.moderate:
-        mod += w.minutes;
-      case WorkoutIntensity.light:
-        break;
+    // Chỉ tập tăng cơ (tạ, chống đẩy): tính ngày tập tăng cơ, không tính phút aerobic.
+    if (aerobic) {
+      switch (intensity) {
+        case WorkoutIntensity.vigorous:
+          vig += w.minutes;
+        case WorkoutIntensity.moderate:
+          mod += w.minutes;
+        case WorkoutIntensity.light:
+          break;
+      }
     }
     if (strengthening) {
       strengthDayKeys.add(w.day ?? '__anon_${anonIndex++}');

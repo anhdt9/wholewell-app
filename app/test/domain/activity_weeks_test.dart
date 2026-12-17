@@ -93,6 +93,10 @@ void main() {
       minutes: 10,
       custom: CustomActivityParams(intensity: WorkoutIntensity.vigorous, muscleStrengthening: true),
     );
-    expect(workoutIntensityOf(testPack, custom), (intensity: WorkoutIntensity.vigorous, strengthening: true));
+    expect(workoutIntensityOf(testPack, custom), (
+      intensity: WorkoutIntensity.vigorous,
+      strengthening: true,
+      aerobic: true,
+    ));
   });
 }

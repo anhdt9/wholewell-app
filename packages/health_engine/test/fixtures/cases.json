@@ -480,6 +480,74 @@
     "entryId": "un2"
    }
   ],
+  "dose_sugar": [
+   {
+    "label": "Bánh ngọt",
+    "source": "food",
+    "n": {
+     "energyKcal": 300,
+     "addedSugar": 6
+    },
+    "addedSugarKnown": true,
+    "meal": "breakfast",
+    "at": "2026-11-24T07:30:00",
+    "entryId": "ds1"
+   },
+   {
+    "label": "Kẹo dẻo vitamin",
+    "source": "supplement",
+    "n": {
+     "addedSugar": 5
+    },
+    "addedSugarKnown": true,
+    "at": "2026-11-24T07:50:00",
+    "entryId": "dose:1"
+   },
+   {
+    "label": "Cơm",
+    "source": "food",
+    "n": {
+     "energyKcal": 400
+    },
+    "addedSugarKnown": true,
+    "meal": "lunch",
+    "at": "2026-11-24T12:00:00",
+    "entryId": "ds2"
+   },
+   {
+    "label": "Kẹo dẻo kẽm",
+    "source": "supplement",
+    "n": {
+     "addedSugar": 6
+    },
+    "addedSugarKnown": true,
+    "at": "2026-11-24T15:00:00",
+    "entryId": "dose:2"
+   },
+   {
+    "label": "Sữa chua",
+    "source": "food",
+    "n": {
+     "energyKcal": 150,
+     "addedSugar": 5
+    },
+    "addedSugarKnown": true,
+    "meal": "snack",
+    "at": "2026-11-24T15:20:00",
+    "entryId": "ds3"
+   },
+   {
+    "label": "Vitamin C",
+    "source": "supplement",
+    "n": {
+     "vitC": 500,
+     "addedSugar": 0
+    },
+    "addedSugarKnown": true,
+    "at": "2026-11-24T21:00:00",
+    "entryId": "dose:3"
+   }
+  ],
   "label_partial": [
    {
     "label": "Phở",
@@ -2004,6 +2072,7 @@
    ],
    "man30|vitE_boundary": [],
    "man30|snack_chain": [],
+   "man30|dose_sugar": [],
    "man30|label_partial": [],
    "man30|label_unnamed": [],
    "man45_active|balanced": [],
@@ -2116,6 +2185,7 @@
    ],
    "man45_active|vitE_boundary": [],
    "man45_active|snack_chain": [],
+   "man45_active|dose_sugar": [],
    "man45_active|label_partial": [],
    "man45_active|label_unnamed": [],
    "man50|balanced": [],
@@ -2240,6 +2310,7 @@
     }
    ],
    "man50|snack_chain": [],
+   "man50|dose_sugar": [],
    "man50|label_partial": [],
    "man50|label_unnamed": [],
    "man70|balanced": [],
@@ -2364,6 +2435,7 @@
     }
    ],
    "man70|snack_chain": [],
+   "man70|dose_sugar": [],
    "man70|label_partial": [],
    "man70|label_unnamed": [],
    "man72_very|balanced": [],
@@ -2488,6 +2560,7 @@
     }
    ],
    "man72_very|snack_chain": [],
+   "man72_very|dose_sugar": [],
    "man72_very|label_partial": [],
    "man72_very|label_unnamed": [],
    "boy18|balanced": [],
@@ -2623,6 +2696,7 @@
     }
    ],
    "boy18|snack_chain": [],
+   "boy18|dose_sugar": [],
    "boy18|label_partial": [],
    "boy18|label_unnamed": [],
    "woman25_low|balanced": [],
@@ -2735,6 +2809,7 @@
    ],
    "woman25_low|vitE_boundary": [],
    "woman25_low|snack_chain": [],
+   "woman25_low|dose_sugar": [],
    "woman25_low|label_partial": [],
    "woman25_low|label_unnamed": [],
    "woman55|balanced": [],
@@ -2859,6 +2934,7 @@
     }
    ],
    "woman55|snack_chain": [],
+   "woman55|dose_sugar": [],
    "woman55|label_partial": [],
    "woman55|label_unnamed": [],
    "woman18|balanced": [],
@@ -2994,6 +3070,7 @@
     }
    ],
    "woman18|snack_chain": [],
+   "woman18|dose_sugar": [],
    "woman18|label_partial": [],
    "woman18|label_unnamed": [],
    "preg_t1|balanced": [],
@@ -3095,6 +3172,7 @@
    ],
    "preg_t1|vitE_boundary": [],
    "preg_t1|snack_chain": [],
+   "preg_t1|dose_sugar": [],
    "preg_t1|label_partial": [],
    "preg_t1|label_unnamed": [],
    "preg_t2|balanced": [],
@@ -3196,6 +3274,7 @@
    ],
    "preg_t2|vitE_boundary": [],
    "preg_t2|snack_chain": [],
+   "preg_t2|dose_sugar": [],
    "preg_t2|label_partial": [],
    "preg_t2|label_unnamed": [],
    "preg_t3_obese|balanced": [],
@@ -3297,6 +3376,7 @@
    ],
    "preg_t3_obese|vitE_boundary": [],
    "preg_t3_obese|snack_chain": [],
+   "preg_t3_obese|dose_sugar": [],
    "preg_t3_obese|label_partial": [],
    "preg_t3_obese|label_unnamed": [],
    "preg_nobmi|balanced": [],
@@ -3398,6 +3478,7 @@
    ],
    "preg_nobmi|vitE_boundary": [],
    "preg_nobmi|snack_chain": [],
+   "preg_nobmi|dose_sugar": [],
    "preg_nobmi|label_partial": [],
    "preg_nobmi|label_unnamed": [],
    "lact_4m|balanced": [],
@@ -3499,6 +3580,7 @@
    ],
    "lact_4m|vitE_boundary": [],
    "lact_4m|snack_chain": [],
+   "lact_4m|dose_sugar": [],
    "lact_4m|label_partial": [],
    "lact_4m|label_unnamed": [],
    "lact_9m|balanced": [],
@@ -3600,6 +3682,7 @@
    ],
    "lact_9m|vitE_boundary": [],
    "lact_9m|snack_chain": [],
+   "lact_9m|dose_sugar": [],
    "lact_9m|label_partial": [],
    "lact_9m|label_unnamed": []
   },
@@ -3728,6 +3811,23 @@
      "grams": 8.0,
      "pct": 100.0,
      "status": "above"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
+   "man30|dose_sugar": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
     },
     "fat": {
      "grams": 0.0,
@@ -3910,6 +4010,23 @@
      "status": "below"
     }
    },
+   "man45_active|dose_sugar": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
    "man45_active|label_partial": {
     "protein": {
      "grams": 31.0,
@@ -4068,6 +4185,23 @@
      "grams": 8.0,
      "pct": 100.0,
      "status": "above"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
+   "man50|dose_sugar": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
     },
     "fat": {
      "grams": 0.0,
@@ -4250,6 +4384,23 @@
      "status": "below"
     }
    },
+   "man70|dose_sugar": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
    "man70|label_partial": {
     "protein": {
      "grams": 31.0,
@@ -4408,6 +4559,23 @@
      "grams": 8.0,
      "pct": 100.0,
      "status": "above"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
+   "man72_very|dose_sugar": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
     },
     "fat": {
      "grams": 0.0,
@@ -4590,6 +4758,23 @@
      "status": "below"
     }
    },
+   "boy18|dose_sugar": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
    "boy18|label_partial": {
     "protein": {
      "grams": 31.0,
@@ -4748,6 +4933,23 @@
      "grams": 8.0,
      "pct": 100.0,
      "status": "above"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
+   "woman25_low|dose_sugar": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
     },
     "fat": {
      "grams": 0.0,
@@ -4930,6 +5132,23 @@
      "status": "below"
     }
    },
+   "woman55|dose_sugar": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
    "woman55|label_partial": {
     "protein": {
      "grams": 31.0,
@@ -5088,6 +5307,23 @@
      "grams": 8.0,
      "pct": 100.0,
      "status": "above"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
+   "woman18|dose_sugar": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
     },
     "fat": {
      "grams": 0.0,
@@ -5270,6 +5506,23 @@
      "status": "below"
     }
    },
+   "preg_t1|dose_sugar": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
    "preg_t1|label_partial": {
     "protein": {
      "grams": 31.0,
@@ -5428,6 +5681,23 @@
      "grams": 8.0,
      "pct": 100.0,
      "status": "above"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
+   "preg_t2|dose_sugar": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
     },
     "fat": {
      "grams": 0.0,
@@ -5610,6 +5880,23 @@
      "status": "below"
     }
    },
+   "preg_t3_obese|dose_sugar": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
    "preg_t3_obese|label_partial": {
     "protein": {
      "grams": 31.0,
@@ -5768,6 +6055,23 @@
      "grams": 8.0,
      "pct": 100.0,
      "status": "above"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
+   "preg_nobmi|dose_sugar": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
     },
     "fat": {
      "grams": 0.0,
@@ -5950,6 +6254,23 @@
      "status": "below"
     }
    },
+   "lact_4m|dose_sugar": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
    "lact_4m|label_partial": {
     "protein": {
      "grams": 31.0,
@@ -6120,6 +6441,23 @@
      "status": "below"
     }
    },
+   "lact_9m|dose_sugar": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
    "lact_9m|label_partial": {
     "protein": {
      "grams": 31.0,
@@ -6228,6 +6566,33 @@
      "Bánh mì nhãn cũ"
     ]
    },
+   "dose_sugar": {
+    "addedSugarG": 22.0,
+    "pct": 10.352941176470589,
+    "mealsOverLimit": [
+     {
+      "meal": "breakfast",
+      "grams": 11,
+      "startAt": null,
+      "endAt": null,
+      "labels": [
+       "Bánh ngọt",
+       "Kẹo dẻo vitamin"
+      ]
+     },
+     {
+      "meal": "snack",
+      "grams": 11,
+      "startAt": "2026-11-24T15:00:00",
+      "endAt": "2026-11-24T15:20:00",
+      "labels": [
+       "Kẹo dẻo kẽm",
+       "Sữa chua"
+      ]
+     }
+    ],
+    "unknownSugarFoods": []
+   },
    "label_partial": {
     "addedSugarG": 0.0,
     "pct": 0.0,
@@ -6302,9 +6667,9 @@
     "suggestedLevel": "inactive"
    },
    "athlete": {
-    "moderateMinutes": 75.0,
-    "vigorousMinutes": 480.0,
-    "moderateEquivalentMinutes": 1035.0,
+    "moderateMinutes": 45.0,
+    "vigorousMinutes": 420.0,
+    "moderateEquivalentMinutes": 885.0,
     "strengthDays": 2,
     "suggestedLevel": "veryActive"
    }
@@ -6897,9 +7262,9 @@
     ],
     "loggedDaysCount": 2,
     "activity7Days": {
-     "moderateMinutes": 75.0,
-     "vigorousMinutes": 480.0,
-     "moderateEquivalentMinutes": 1035.0,
+     "moderateMinutes": 45.0,
+     "vigorousMinutes": 420.0,
+     "moderateEquivalentMinutes": 885.0,
      "strengthDays": 2,
      "suggestedLevel": "veryActive"
     }
@@ -7485,9 +7850,9 @@
     ],
     "loggedDaysCount": 2,
     "activity7Days": {
-     "moderateMinutes": 75.0,
-     "vigorousMinutes": 480.0,
-     "moderateEquivalentMinutes": 1035.0,
+     "moderateMinutes": 45.0,
+     "vigorousMinutes": 420.0,
+     "moderateEquivalentMinutes": 885.0,
      "strengthDays": 2,
      "suggestedLevel": "veryActive"
     }
@@ -10474,9 +10839,9 @@
     ],
     "ulFlags": [],
     "activity7Days": {
-     "moderateMinutes": 75.0,
-     "vigorousMinutes": 480.0,
-     "moderateEquivalentMinutes": 1035.0,
+     "moderateMinutes": 45.0,
+     "vigorousMinutes": 420.0,
+     "moderateEquivalentMinutes": 885.0,
      "strengthDays": 2,
      "suggestedLevel": "veryActive"
     }
@@ -10978,9 +11343,9 @@
      }
     ],
     "activity7Days": {
-     "moderateMinutes": 75.0,
-     "vigorousMinutes": 480.0,
-     "moderateEquivalentMinutes": 1035.0,
+     "moderateMinutes": 45.0,
+     "vigorousMinutes": 420.0,
+     "moderateEquivalentMinutes": 885.0,
      "strengthDays": 2,
      "suggestedLevel": "veryActive"
     }
@@ -13030,7 +13395,7 @@
    "van_dong_vien": {
     "level": "veryActive",
     "workoutCount": 11,
-    "moderateEquivalentMinPerDay": 147
+    "moderateEquivalentMinPerDay": 126
    },
    "tap_nhe": {
     "level": "inactive",

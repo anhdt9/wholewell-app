@@ -54,9 +54,13 @@ List<ActivityWeekView> activityWeeks(ReferencePack pack, Iterable<WorkoutRecord>
 }
 
 /// Mức gắng sức của một buổi tập theo cách `activitySummary` tính (hoạt động tự thêm: mức người dùng chọn; thư viện:
-/// theo MET và ngưỡng của gói); null khi không biết hoạt động.
-({WorkoutIntensity intensity, bool strengthening})? workoutIntensityOf(ReferencePack pack, WorkoutEntry w) {
-  if (w.custom case final c?) return (intensity: c.intensity, strengthening: c.muscleStrengthening);
+/// theo MET và ngưỡng của gói); null khi không biết hoạt động. `aerobic` là false khi chỉ tập tăng cơ (tạ, chống đẩy):
+/// phút không tính vào phút vừa, mạnh.
+({WorkoutIntensity intensity, bool strengthening, bool aerobic})? workoutIntensityOf(
+  ReferencePack pack,
+  WorkoutEntry w,
+) {
+  if (w.custom case final c?) return (intensity: c.intensity, strengthening: c.muscleStrengthening, aerobic: true);
   final a = pack.activities[w.activityCode];
   if (a == null) return null;
   final intensity = a.met >= pack.vigorousMinMet
@@ -64,5 +68,5 @@ List<ActivityWeekView> activityWeeks(ReferencePack pack, Iterable<WorkoutRecord>
       : a.met >= pack.moderateMinMet
       ? WorkoutIntensity.moderate
       : WorkoutIntensity.light;
-  return (intensity: intensity, strengthening: a.muscleStrengthening);
+  return (intensity: intensity, strengthening: a.muscleStrengthening, aerobic: a.aerobic);
 }

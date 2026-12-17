@@ -116,7 +116,11 @@ class Activity {
   final double met;
   final String nameVi;
   final bool muscleStrengthening;
-  const Activity(this.code, this.met, this.nameVi, this.muscleStrengthening);
+
+  /// Phút tính vào 150–300 phút hoạt động aerobic; `false` khi chỉ tập tăng cơ (tạ, chống đẩy): chỉ tính ngày tập tăng
+  /// cơ (gói `activities[].aerobic`, Physical Activity Guidelines).
+  final bool aerobic;
+  const Activity(this.code, this.met, this.nameVi, this.muscleStrengthening, {this.aerobic = true});
 }
 
 class Range {
@@ -416,6 +420,7 @@ class ReferencePack {
             _d(a['met']),
             a['nameVi'] as String,
             a['muscleStrengthening'] as bool,
+            aerobic: a['aerobic'] as bool? ?? true,
           ),
       },
       moderateMinMet: _d(pag['moderateMinMet']),

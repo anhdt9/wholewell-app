@@ -118,9 +118,10 @@ void main() {
       expect([for (final s in list) s.day], ['2026-12-11', '2026-12-07']);
     });
 
-    test('tổng theo lịch tuần này: thứ 2, 4, 6 mỗi buổi 60 phút vừa thì 180 phút, tăng cơ 3 ngày', () {
+    test('tổng theo lịch tuần này: thứ 2, 4, 6 mỗi buổi 20 phút đạp xe (tạ chỉ tính ngày tăng cơ) thì 60 phút, tăng cơ '
+        '3 ngày', () {
       final w = plannedWeek(testPack, '2026-12-16', plans: [_plan()], custom: const []);
-      expect((w.summary.moderateEquivalentMinutes, w.summary.strengthDays, w.unknown), (180.0, 3, 0));
+      expect((w.summary.moderateEquivalentMinutes, w.summary.strengthDays, w.unknown), (60.0, 3, 0));
       const unknown = WorkoutPlan(
         id: 2,
         timeOfDay: 600,
@@ -205,7 +206,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(await state.journal.workoutsOn(_today), isEmpty);
 
-      final week = find.text('180 phút vận động vừa (tương đương) · Tập tăng cơ 3 ngày');
+      final week = find.text('60 phút vận động vừa (tương đương) · Tập tăng cơ 3 ngày');
       await tester.scrollUntilVisible(week, 300);
       expect(week, findsOneWidget);
     });

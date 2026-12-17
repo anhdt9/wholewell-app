@@ -74,9 +74,9 @@ void main() {
         await pumpScreen(tester, ActivityWeeklyScreen(viewModel: _vm(journal)));
         expect(journal.activityWeeksCalls, [(DateTime(2026, 12, 16), 5)]);
         expect(find.text('Tuần này · 14/12–20/12'), findsOneWidget);
-        // 60 + 2 × 30 + 40 (tăng cơ 3,5 MET là vừa) = 160.
-        expect(find.text('160 phút vận động vừa (tương đương)'), findsOneWidget);
-        expect(find.text('Vừa 100 phút · Mạnh 30 phút'), findsOneWidget);
+        // 60 + 2 × 30 = 120; tập tạ chỉ tính ngày tập tăng cơ, không tính phút (chủ dự án duyệt 17/12/2026).
+        expect(find.text('120 phút vận động vừa (tương đương)'), findsOneWidget);
+        expect(find.text('Vừa 60 phút · Mạnh 30 phút'), findsOneWidget);
         expect(find.text('Tập tăng cơ 2 / 2 ngày'), findsOneWidget);
         expect(
           find.text(
@@ -86,12 +86,12 @@ void main() {
           findsOneWidget,
         );
         expect(
-          find.bySemanticsLabel(RegExp('160 phút vận động vừa tương đương, mức khuyến nghị 150 đến 300 phút mỗi tuần')),
+          find.bySemanticsLabel(RegExp('120 phút vận động vừa tương đương, mức khuyến nghị 150 đến 300 phút mỗi tuần')),
           findsOneWidget,
         );
         await tester.scrollUntilVisible(find.textContaining('nhẹ · không tính vào phút'), 100);
         expect(find.textContaining('T4 16/12 · 30 phút · nhẹ · không tính vào phút'), findsOneWidget);
-        expect(find.textContaining('20 phút · vừa · tăng cơ'), findsNWidgets(2));
+        expect(find.textContaining('20 phút · tăng cơ · không tính vào phút'), findsNWidgets(2));
       });
     });
 

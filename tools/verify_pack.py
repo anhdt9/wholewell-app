@@ -201,6 +201,10 @@ for a in p["activities"]:
         err(f"MET lạ {a}")
     if not isinstance(a.get("muscleStrengthening"), bool):
         err(f"hoạt động thiếu muscleStrengthening bool: {a}")
+    if not isinstance(a.get("aerobic"), bool):
+        err(f"hoạt động thiếu aerobic bool: {a}")
+    if not a["aerobic"] and not a["muscleStrengthening"]:
+        err(f"hoạt động không aerobic phải là tập tăng cơ: {a}")
     if a.get("source") not in src_ids:
         err(f"hoạt động nguồn lạ: {a}")
 
@@ -301,6 +305,18 @@ GOLDEN_STRENGTH = {
 for code, want in GOLDEN_STRENGTH.items():
     if acts.get(code, {}).get("muscleStrengthening") is not want:
         err(f"muscleStrengthening {code} sai")
+
+# Chỉ tập tăng cơ: không tính phút aerobic (tạ, chống đẩy, plank); circuit, burpee vẫn tính.
+GOLDEN_AEROBIC = {
+    "02054": False, "02050": False, "02024": False, "02022": False,
+    "02020": True, "02035": True, "02040": True, "12050": True, "02160": True,
+}
+for code, want in GOLDEN_AEROBIC.items():
+    if acts.get(code, {}).get("aerobic") is not want:
+        err(f"aerobic {code} sai")
+so = p["pag"].get("strengthOnly", {})
+if "lifting weights or doing push-ups" not in so.get("quote", "") or not so.get("url") or not so.get("accessedDate"):
+    err("pag.strengthOnly thiếu câu gốc, link hay ngày tra")
 
 # ---- quy tắc lịch (scheduleRules)
 s_rules = p.get("scheduleRules", [])
