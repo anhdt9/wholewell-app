@@ -200,6 +200,99 @@ void main() {
     },
   );
 
+  testWidgets(
+    'xóa hẳn sản phẩm đã lưu trữ (đặc tả product-delete): chỉ sản phẩm đã lưu trữ có dòng; hỏi kèm số lần uống ở lại; '
+    'Hủy thì giữ; xóa xong về danh sách đã lưu trữ, báo nhỏ; nhật ký vẫn có lần uống mang tên sản phẩm',
+    (tester) async {
+      await withClock(Clock.fixed(_noon), () async {
+        final journal = memoryJournalRepository();
+        final zinc = await journal.addProduct('Kẽm 15', CountUnit.tablet, 1);
+        final d3 = await journal.addProduct('Vitamin D3', CountUnit.tablet, 1);
+        await journal.addBox(d3, 20, expiryMonth: '2027-08');
+        await journal.addSchedule(d3, 480, 1, validFrom: '2026-12-01');
+        for (final day in [9, 10]) {
+          await _dose(journal, d3, DateTime(2026, 12, day, 8));
+        }
+        await journal.archiveProduct(d3);
+        final state = await _ready(journal);
+        await pumpWholeWellApp(tester, state);
+        await tester.pumpAndSettle();
+        await _openSupplementsTab(tester);
+
+        // Sản phẩm đang dùng: chỉ có "Lưu trữ sản phẩm".
+        await tester.tap(find.text('Kẽm 15'));
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(find.text('Lưu trữ sản phẩm'), 200, scrollable: find.byType(Scrollable).last);
+        expect(find.text('Xóa hẳn sản phẩm'), findsNothing);
+        await pageBack(tester);
+        await tester.pumpAndSettle();
+
+        await tester.ensureVisible(find.text('Đã lưu trữ (1)'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Đã lưu trữ (1)'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Vitamin D3'));
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(find.text('Xóa hẳn sản phẩm'), 200, scrollable: find.byType(Scrollable).last);
+        await tester.tap(find.text('Xóa hẳn sản phẩm'));
+        await tester.pumpAndSettle();
+        expect(find.text('Xóa hẳn sản phẩm?'), findsOneWidget);
+        expect(
+          find.text(
+            'Xóa Vitamin D3 cùng thành phần, các hộp trong kho và lịch uống. Không hoàn tác được.\n\n'
+            '2 lần uống đã ghi vẫn ở lại nhật ký với tên Vitamin D3, lượng chất không đổi.',
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(find.text('Hủy'));
+        await tester.pumpAndSettle();
+        expect((await journal.productById(d3)).name, 'Vitamin D3', reason: 'Hủy thì không xóa');
+
+        await tester.tap(find.text('Xóa hẳn sản phẩm'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Xóa hẳn'));
+        await tester.pumpAndSettle();
+        expect(find.text('Đã xóa hẳn Vitamin D3'), findsOneWidget);
+        expect(find.text('Sản phẩm đã lưu trữ'), findsOneWidget, reason: 'về màn danh sách đã lưu trữ');
+        expect(find.text('Không còn sản phẩm nào đã lưu trữ.'), findsOneWidget);
+        await expectLater(journal.productById(d3), throwsStateError);
+        expect(await journal.boxesOf(d3), isEmpty);
+        expect(await journal.schedulesFrom('2026-12-01'), isEmpty);
+        final doses = await journal.dosesBetween('2026-12-09', '2026-12-10');
+        expect([for (final d in doses) (d.productId, d.name)], [(null, 'Vitamin D3'), (null, 'Vitamin D3')]);
+
+        await pageBack(tester);
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Đã lưu trữ ('), findsNothing);
+        expect(find.text('Kẽm 15'), findsOneWidget);
+        expect(zinc, isNot(d3));
+        await openDiaryDay(tester);
+        expect(find.textContaining('Vitamin D3'), findsWidgets, reason: 'lần uống hôm nay vẫn trong nhật ký');
+      });
+    },
+  );
+
+  testWidgets('xóa hẳn lỗi: báo lỗi, giữ màn', (tester) async {
+    final supplements = _archivedRepo();
+    final vm = _detailVm(supplements, 7);
+    await pumpScreen(tester, ProductDetailScreen(viewModel: vm));
+    // Kéo hết cỡ để dòng cuối không nằm dưới nút ghim đáy.
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Xóa hẳn sản phẩm'));
+    await tester.pumpAndSettle();
+    supplements.nextWriteError = const StorageException('đầy');
+    expect(find.textContaining('1 lần uống đã ghi vẫn ở lại nhật ký'), findsOneWidget);
+    await tester.tap(find.text('Xóa hẳn'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chưa lưu được'), findsOneWidget);
+    expect(supplements.calls, isNot(contains('deleteProduct:7')));
+    await tester.tap(find.text('Đóng'));
+    await tester.pumpAndSettle();
+    expect(find.text('Xóa hẳn sản phẩm'), findsOneWidget, reason: 'màn vẫn còn sản phẩm');
+    expect(vm.detail?.product.name, 'Vitamin D3 1.000 IU');
+  });
+
   testWidgets('chi tiết đã lưu trữ: một ngày uống ghi "Ngày …"; "Dùng lại" lưu lỗi thì báo, chạm khi đang lưu bỏ qua', (
     tester,
   ) async {

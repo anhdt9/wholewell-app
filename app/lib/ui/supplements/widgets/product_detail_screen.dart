@@ -1,7 +1,9 @@
 /// Màn Sản phẩm (K2): tên, kho, thành phần mỗi khẩu phần, cách dùng trên nhãn, lịch uống, quản lý; nút "Ghi lần
 /// uống" ghim đáy. Sản phẩm đã lưu trữ (đặc tả archived-products): nhãn "Đã lưu trữ", số lần đã uống thay nhóm Lịch,
-/// không có "Lưu trữ sản phẩm"; nút ghim đáy là "Dùng lại".
+/// không có "Lưu trữ sản phẩm" mà có "Xóa hẳn sản phẩm" (đặc tả product-delete); nút ghim đáy là "Dùng lại".
 library;
+
+import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:health_engine/health_engine.dart';
@@ -11,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
+import '../../common/form_dialog.dart';
 import '../../common/schedule_pause_sheets.dart';
 import '../../core/date_time_format.dart';
 import '../../core/nutrient_units.dart';
@@ -52,6 +55,33 @@ class ProductDetailScreen extends StatelessWidget {
       Navigator.of(context).pop();
     } else {
       AppFeedback.showSnack(context, l10n.saveFailedSnack);
+    }
+  }
+
+  /// Xóa hẳn sản phẩm đã lưu trữ (đặc tả product-delete): hỏi một lần, xóa xong đóng màn, báo bằng thông báo nhỏ.
+  Future<void> _delete(BuildContext context) async {
+    final cmd = viewModel.delete;
+    if (cmd.running) return;
+    final l10n = AppLocalizations.of(context);
+    final name = viewModel.detail?.product.name ?? '';
+    final doses = viewModel.archivedInfo?.doseCount ?? 0;
+    final body = l10n.productDeleteBody(name);
+    final ok = await showConfirmDialog(
+      context,
+      title: l10n.productDeleteTitle,
+      message: doses == 0 ? body : '$body\n\n${l10n.productDeleteKeepsDoses(doses, name)}',
+      confirmLabel: l10n.productDeleteAction,
+      destructive: true,
+    );
+    if (!ok || !context.mounted) return;
+    await cmd.execute();
+    if (!context.mounted) return;
+    if (cmd.completed) {
+      AppFeedback.showSnack(context, l10n.productDeleted(name));
+      Navigator.of(context).pop();
+    } else {
+      cmd.clearResult();
+      unawaited(showSaveFailedDialog(context));
     }
   }
 
@@ -468,7 +498,9 @@ class ProductDetailScreen extends StatelessWidget {
                     leading: const IconBadge(AppDuotone.archive),
                     title: l10n.productArchive,
                     onTap: () => _archive(context),
-                  ),
+                  )
+                else
+                  DestructiveTile(label: l10n.productDelete, onPressed: () => _delete(context)),
               ],
             ),
           ),

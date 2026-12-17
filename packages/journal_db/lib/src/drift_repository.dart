@@ -1266,6 +1266,32 @@ class DriftJournalRepository implements JournalRepository {
   );
 
   @override
+  Future<void> deleteProduct(int id) => _guard(
+    writes: JournalWrites.deleteProduct,
+    () => db.transaction(() async {
+      final product = await _product(id);
+      if (!product.archived) throw StateError('Sản phẩm $id chưa lưu trữ');
+      await _update(
+        'DELETE FROM dose_occurrences WHERE schedule_id IN (SELECT id FROM schedules WHERE product_id = ?)',
+        [id],
+      );
+      await _update('DELETE FROM dose_box_deductions WHERE box_id IN (SELECT id FROM boxes WHERE product_id = ?)', [
+        id,
+      ]);
+      // Lần uống giữ lượng chất đã ghi, thành lần ghi một lần mang tên sản phẩm (như ghi một lần không chọn sản phẩm).
+      await _update(
+        "UPDATE dose_entries SET product_id = NULL, kind = 'one_off', name = COALESCE(NULLIF(TRIM(name), ''), ?) "
+        'WHERE product_id = ?',
+        [product.name, id],
+      );
+      await _update('DELETE FROM schedules WHERE product_id = ?', [id]);
+      await _update('DELETE FROM boxes WHERE product_id = ?', [id]);
+      await _update('DELETE FROM ingredients WHERE product_id = ?', [id]);
+      await _update('DELETE FROM products WHERE id = ?', [id]);
+    }),
+  );
+
+  @override
   Future<void> saveProductIngredients(int productId, List<IngredientDraft> items) => _guard(
     writes: JournalWrites.ingredients,
     () => db.transaction(() async {

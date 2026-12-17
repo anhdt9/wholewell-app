@@ -1858,6 +1858,48 @@
   "@productArchiveAction": {
     "description": "Chi tiết sản phẩm: nút xác nhận lưu trữ."
   },
+  "productDelete": "Xóa hẳn sản phẩm",
+  "@productDelete": {
+    "description": "Chi tiết sản phẩm đã lưu trữ: dòng xóa hẳn trong nhóm Quản lý (đặc tả product-delete)."
+  },
+  "productDeleteTitle": "Xóa hẳn sản phẩm?",
+  "@productDeleteTitle": {
+    "description": "Chi tiết sản phẩm đã lưu trữ: tiêu đề hộp thoại xóa hẳn."
+  },
+  "productDeleteBody": "Xóa {name} cùng thành phần, các hộp trong kho và lịch uống. Không hoàn tác được.",
+  "@productDeleteBody": {
+    "description": "Chi tiết sản phẩm đã lưu trữ: nội dung hộp thoại xóa hẳn.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "productDeleteKeepsDoses": "{count} lần uống đã ghi vẫn ở lại nhật ký với tên {name}, lượng chất không đổi.",
+  "@productDeleteKeepsDoses": {
+    "description": "Chi tiết sản phẩm đã lưu trữ: câu thêm của hộp thoại xóa hẳn khi đã có lần uống.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "productDeleteAction": "Xóa hẳn",
+  "@productDeleteAction": {
+    "description": "Chi tiết sản phẩm đã lưu trữ: nút xác nhận xóa hẳn."
+  },
+  "productDeleted": "Đã xóa hẳn {name}",
+  "@productDeleted": {
+    "description": "Thông báo nhỏ sau khi xóa hẳn sản phẩm.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "productArchivedTag": "Đã lưu trữ",
   "@productArchivedTag": {
     "description": "Chi tiết sản phẩm đã lưu trữ: nhãn cạnh tên (đặc tả archived-products)."
@@ -2727,7 +2769,7 @@
   "@doseNameField": {
     "description": "Ghi một lần: ô tên."
   },
-  "doseOneOffHint": "Nhập đúng lượng trong một lần dùng, theo nhãn.",
+  "doseOneOffHint": "Nhập đúng lượng trong một lần dùng, theo nhãn. Để trống ô lượng thì bỏ chất đó.",
   "@doseOneOffHint": {
     "description": "Ghi một lần: hướng dẫn."
   },

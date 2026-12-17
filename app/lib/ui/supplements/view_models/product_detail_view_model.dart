@@ -56,6 +56,7 @@ class ProductDetailViewModel extends ChangeNotifier {
     _settings = settings.watch(notifyListeners);
     archive = Command0(() => supplements.archiveProduct(productId));
     unarchive = Command0(() => supplements.unarchiveProduct(productId));
+    delete = Command0(_delete);
     saveIngredients = Command1((items) => supplements.saveIngredients(productId, items));
     _onDetail();
   }
@@ -85,6 +86,21 @@ class ProductDetailViewModel extends ChangeNotifier {
 
   /// Thay thành phần của sản phẩm.
   late final Command1<void, List<IngredientDraft>> saveIngredients;
+
+  /// Xóa hẳn sản phẩm đã lưu trữ (đặc tả product-delete); xong thì màn đóng.
+  late final Command0<void> delete;
+
+  /// Bản giữ lại lúc xóa hẳn: màn đang đóng vẫn vẽ sản phẩm thay vì vòng tải hay lỗi khi đọc lại không còn sản phẩm.
+  ({ProductDetail detail, ArchivedProduct? info})? _frozen;
+
+  Future<Result<void>> _delete() async {
+    final d = detail;
+    if (d == null || !d.product.archived) return Result.error(Exception('product $productId is not archived'));
+    _frozen = (detail: d, info: archivedInfo);
+    final r = await _supplements.deleteProduct(productId);
+    if (r is Err<void>) _frozen = null;
+    return r;
+  }
 
   String? _labelBarcode;
   DsldProductDetail? _label;
@@ -130,6 +146,8 @@ class ProductDetailViewModel extends ChangeNotifier {
 
   /// Các lần đã uống của sản phẩm đã lưu trữ; null khi sản phẩm đang dùng.
   ArchivedProduct? get archivedInfo {
+    final frozen = _frozen;
+    if (frozen != null) return frozen.info;
     if (!archived) return null;
     for (final a in _archived.value) {
       if (a.product.id == productId) return a;
@@ -140,7 +158,7 @@ class ProductDetailViewModel extends ChangeNotifier {
   List<CacheHandle<Object?>?> get _loadHandles => [_detail];
 
   /// Lần đọc đầu lỗi: màn hiện lỗi kèm "Thử lại" thay vì vòng tải mãi (rà soát sâu 09/12/2026, P1-1).
-  bool get loadFailed => anyFirstLoadFailed(_loadHandles);
+  bool get loadFailed => _frozen == null && anyFirstLoadFailed(_loadHandles);
 
   /// Đọc lại sau khi lỗi.
   Future<void> retryLoad() async {
@@ -150,7 +168,7 @@ class ProductDetailViewModel extends ChangeNotifier {
   }
 
   /// null khi chưa đọc xong hoặc sản phẩm không còn.
-  ProductDetail? get detail => _detail.value;
+  ProductDetail? get detail => _frozen?.detail ?? _detail.value;
 
   /// EPA + DHA trên lượng dầu của nhãn (đặc tả omega3-purity, chỉ tính, không đánh giá); null khi sản phẩm không có
   /// dòng EPA hay DHA (không hiện thẻ).
@@ -279,6 +297,7 @@ class ProductDetailViewModel extends ChangeNotifier {
     _settings.cancel();
     archive.dispose();
     unarchive.dispose();
+    delete.dispose();
     saveIngredients.dispose();
     super.dispose();
   }

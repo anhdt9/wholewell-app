@@ -52,7 +52,7 @@ Không có con số hay quy tắc mới.
 
 ## Ngoài phạm vi
 
-- Ghi ngày lưu trữ; tự lưu trữ khi hết kho; xóa hẳn sản phẩm.
+- Ghi ngày lưu trữ; tự lưu trữ khi hết kho. (Xóa hẳn sản phẩm: đặc tả riêng [product-delete](product-delete.md), 17/12/2026.)
 
 ## Đã chốt (chủ dự án, 10/12/2026)
 
