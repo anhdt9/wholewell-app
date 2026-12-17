@@ -134,7 +134,7 @@ void main() {
     await tester.pumpAndSettle();
     // Gửi đúng chữ đã gõ; repository tự thử lại bản cắt khoảng trắng.
     expect(backup.calls.last, 'restoreFromFile:4: sai ');
-    expect(find.text('Mã khôi phục không đúng hoặc tệp đã bị hỏng.'), findsOneWidget);
+    expect(find.text('Mã khôi phục hoặc mật khẩu không đúng, hoặc tệp đã bị hỏng.'), findsOneWidget);
 
     backup.pickResult = const Result.error(StorageException('không đọc được'));
     await tester.tap(find.text('Chọn tệp sao lưu'));

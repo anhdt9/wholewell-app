@@ -742,7 +742,7 @@ abstract class AppLocalizations {
   /// Khôi phục: sai mã hoặc tệp hỏng.
   ///
   /// In vi, this message translates to:
-  /// **'Mã khôi phục không đúng hoặc tệp đã bị hỏng.'**
+  /// **'Mã khôi phục hoặc mật khẩu không đúng, hoặc tệp đã bị hỏng.'**
   String get restoreWrongSecret;
 
   /// Khôi phục: cần cập nhật app.

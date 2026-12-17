@@ -372,7 +372,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get restoreSucceeded => 'Đã khôi phục dữ liệu.';
 
   @override
-  String get restoreWrongSecret => 'Mã khôi phục không đúng hoặc tệp đã bị hỏng.';
+  String get restoreWrongSecret => 'Mã khôi phục hoặc mật khẩu không đúng, hoặc tệp đã bị hỏng.';
 
   @override
   String get restoreNeedsUpdate =>
