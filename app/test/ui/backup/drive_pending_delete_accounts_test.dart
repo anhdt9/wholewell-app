@@ -100,6 +100,61 @@ void main() {
     expect(drive.wrongAccount, isFalse);
   });
 
+  // Rà soát logic các luồng 17/12/2026, mục 1.
+  group('tạo bản sao lưu mới khi còn cờ chờ xóa', () {
+    final fresh = Uint8List.fromList([9, 9]);
+
+    test('cùng tài khoản: xóa bản cũ, bỏ cờ rồi mới tải lên; quay lại app thì bản mới còn nguyên', () async {
+      await aLosesNetworkWhileDeleting();
+      await drive.signIn();
+      final info = await drive.upload(fresh);
+      expect((await drive.list()).map((b) => b.id), [info.id], reason: 'bản cũ đã yêu cầu xóa thì xóa');
+      expect((drive.pendingDelete, await pending.hasPendingDelete()), (false, false));
+
+      await drive.checkState(fromResume: true);
+      await drive.checkState();
+      expect((await drive.list()).map((b) => b.id), [info.id]);
+      expect(await drive.download(info.id), fresh);
+      expect(await auth.currentUser(), isNotNull, reason: 'vẫn giữ phiên để sao lưu tiếp');
+    });
+
+    test('chưa xóa được bản cũ: báo lỗi, không tải lên, cờ còn', () async {
+      await aLosesNetworkWhileDeleting();
+      backups.byId[_a.id]!.errorOnDelete = const SocketException('offline');
+      await expectLater(drive.upload(fresh), throwsA(isA<SocketException>()));
+      expect(await backups.byId[_a.id]!.listBackups(), hasLength(1));
+      expect(await pending.hasPendingDelete(), isTrue);
+    });
+
+    test('tài khoản khác: tải lên bình thường, không xóa gì, cờ của A còn', () async {
+      await aLosesNetworkWhileDeleting();
+      auth.nextSignInAccount = _b;
+      await drive.switchAccount();
+      await drive.upload(fresh);
+      expect(await backups.byId[_b.id]!.listBackups(), hasLength(2));
+      expect(await backups.byId[_a.id]!.listBackups(), hasLength(1));
+      expect(await pending.pendingAccountId(), _a.id);
+
+      await drive.checkState(fromResume: true);
+      expect(await backups.byId[_b.id]!.listBackups(), hasLength(2));
+    });
+
+    test('người dùng đã bỏ cờ: giữ bản cũ và bản mới', () async {
+      await aLosesNetworkWhileDeleting();
+      await drive.resolvePendingDelete(interactiveSignIn: false);
+      await drive.upload(fresh);
+      await drive.checkState(fromResume: true);
+      expect(await drive.list(), hasLength(2));
+    });
+
+    test('quay lại app đúng lúc đang tải lên: xóa cũ không xen vào, bản mới còn', () async {
+      await aLosesNetworkWhileDeleting();
+      await Future.wait([drive.upload(fresh), drive.checkState(fromResume: true)]);
+      expect(await drive.list(), hasLength(1));
+      expect(await drive.download((await drive.list()).single.id), fresh);
+    });
+  });
+
   testWidgets('thẻ chờ xóa: sau lần thử im lặng gặp tài khoản khác thì báo ngay, nút Đăng nhập lại', (tester) async {
     await pumpApp(
       tester,

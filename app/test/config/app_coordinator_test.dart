@@ -27,6 +27,42 @@ class _CountingScheduler extends FakeNotificationService {
   }
 }
 
+/// Lệnh [failing] lỗi đúng một lần; [sent] là các lệnh đã gửi được.
+class _FailOnceScheduler extends FakeNotificationService {
+  _FailOnceScheduler(this.failing);
+
+  final String failing;
+  int failures = 0;
+  final sent = <String>[];
+
+  Future<void> _run(String name, Future<void> Function() send) async {
+    if (name == failing && failures == 0) {
+      failures++;
+      throw StateError('lỗi thử');
+    }
+    sent.add(name);
+    await send();
+  }
+
+  @override
+  Future<void> syncLowStock({
+    required bool enabled,
+    required List<LowStockEntry> entries,
+    required List<int> lowProductIds,
+  }) => _run('lowStock', () => super.syncLowStock(enabled: enabled, entries: entries, lowProductIds: lowProductIds));
+
+  @override
+  Future<void> syncExpiry({required bool enabled, required List<ExpiryEntry> entries, required List<int> dueBoxIds}) =>
+      _run('expiry', () => super.syncExpiry(enabled: enabled, entries: entries, dueBoxIds: dueBoxIds));
+
+  @override
+  Future<void> markHandled(String day, List<int> scheduleIds) =>
+      _run('markHandled', () => super.markHandled(day, scheduleIds));
+
+  @override
+  Future<void> cancelWindow(int timeOfDayMinutes) => _run('cancelWindow', () => super.cancelWindow(timeOfDayMinutes));
+}
+
 const _profile = Profile(ageYears: 30, sex: Sex.male, heightCm: 170, weightKg: 65, activityLevel: ActivityLevel.active);
 
 Future<AppBootstrap> _readyState(FakeNotificationService scheduler) async {
@@ -220,6 +256,49 @@ void main() {
         coordinator.dispose();
       }, initialTime: DateTime(2026, 12, 2, 6, 50));
     });
+  });
+
+  // Rà soát logic các luồng 17/12/2026, mục 5: lệnh lỗi lần đầu thì lần đồng bộ sau gửi lại, không chặn lệnh khác.
+  group('lệnh gửi phần native lỗi một lần', () {
+    for (final failing in ['lowStock', 'expiry', 'markHandled', 'cancelWindow']) {
+      test('$failing: lần đồng bộ sau gửi lại; các lệnh khác vẫn gửi', () {
+        fakeAsync((async) {
+          final scheduler = _FailOnceScheduler(failing);
+          final state = _wait(async, _readyState(scheduler));
+          final pid = _wait(async, _product(state, 'Magie'));
+          final today = dayKey(clock.now());
+          final sid = _wait(async, state.addSchedule(pid, 480, 1, validFrom: today));
+          final coordinator = startTestCoordinator(state);
+          async.flushMicrotasks();
+
+          // Đóng thông báo chỉ gửi khi khung vừa xử lý hết; ba lệnh kia gửi ngay lần đồng bộ đầu.
+          if (failing == 'cancelWindow') {
+            _wait(async, state.journal.skipOccurrence(OccurrenceRef(sid, today)));
+            async.flushMicrotasks();
+          }
+          expect(scheduler.failures, 1);
+          final others = {'lowStock', 'expiry', 'markHandled'}..remove(failing);
+          expect(scheduler.sent, containsAll(others));
+
+          // Dữ liệu khác đổi (không đụng lịch, kho, dấu): lệnh lỗi được gửi lại.
+          scheduler.sent.clear();
+          _wait(async, state.setHideCalories(true));
+          async.flushMicrotasks();
+          expect(scheduler.failures, 1);
+          // Bỏ qua một lần làm đồng bộ chạy hai lượt: lệnh đóng thông báo đã được gửi lại ngay lượt sau.
+          if (failing != 'cancelWindow') expect(scheduler.sent, [failing]);
+          if (failing == 'markHandled') expect(_handled(scheduler), '$today|');
+          if (failing == 'cancelWindow') expect(scheduler.canceledWindows, [480]);
+
+          // Đã gửi được thì thôi.
+          scheduler.sent.clear();
+          _wait(async, state.setHideCalories(false));
+          async.flushMicrotasks();
+          expect(scheduler.sent, isEmpty);
+          coordinator.dispose();
+        }, initialTime: DateTime(2026, 12, 17, 7));
+      });
+    }
   });
 
   group('thao tác từ thông báo và màn gốc', () {
