@@ -159,7 +159,8 @@ List<ScheduleNotice> evaluateScheduleRules(ReferencePack pack, MealTimes mealTim
           for (final d in doses)
             if (d.nutrients.any((it) => it.nutrientId == nB && it.amount > 0)) d,
         ];
-        final seen = <(int, int)>{};
+        // Mỗi cặp sản phẩm ở cùng cặp giờ một lưu ý (rà soát logic các luồng 17/12/2026, mục 9).
+        final seen = <(int, int, int, int)>{};
         for (final da in listA) {
           for (final db in listB) {
             // Cùng một sản phẩm (vd. viên tổng hợp có cả canxi và sắt) thì không tách giờ được: bỏ qua (rà soát dinh
@@ -168,8 +169,8 @@ List<ScheduleNotice> evaluateScheduleRules(ReferencePack pack, MealTimes mealTim
             if (_clockDiffMinutes(da.timeOfDay, db.timeOfDay) <= window) {
               final lo = da.timeOfDay < db.timeOfDay ? da.timeOfDay : db.timeOfDay;
               final hi = da.timeOfDay < db.timeOfDay ? db.timeOfDay : da.timeOfDay;
-              if (!seen.add((lo, hi))) continue;
               final pids = ({da.productId, db.productId}).toList()..sort();
+              if (!seen.add((lo, hi, pids.first, pids.last))) continue;
               out.add(
                 ScheduleNotice(
                   ruleId: r.id,
@@ -196,7 +197,7 @@ List<ScheduleNotice> evaluateScheduleRules(ReferencePack pack, MealTimes mealTim
           for (final d in doses)
             if (d.nutrients.any((it) => it.nutrientId == nTrigger && it.amount > 0)) d,
         ];
-        final seenTimes = <int>{};
+        final seen = <String>{};
         for (final da in listAff) {
           var trigSum = 0.0;
           final pids = <int>{da.productId};
@@ -212,8 +213,9 @@ List<ScheduleNotice> evaluateScheduleRules(ReferencePack pack, MealTimes mealTim
               }
             }
           }
-          if (trigSum >= threshold && seenTimes.add(da.timeOfDay)) {
-            final sortedPids = pids.toList()..sort();
+          final sortedPids = pids.toList()..sort();
+          // Cả hai chất chỉ nằm trong một sản phẩm thì không tách giờ được: bỏ qua, như canxi và sắt.
+          if (trigSum >= threshold && pids.length > 1 && seen.add('${da.timeOfDay}|${sortedPids.join(',')}')) {
             out.add(
               ScheduleNotice(
                 ruleId: r.id,
