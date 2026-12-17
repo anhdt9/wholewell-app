@@ -256,7 +256,7 @@ Màn trong `app/lib/ui/<tính năng>/` chỉ ghép các widget này. Cột "Thay
 | Nút chữ | `TextButton`, `StandaloneTextButton` | Cao 36, đệm ngang tự thu (12 ở chữ 100%), 14/20 đậm 600, chữ thương hiệu. Có biểu tượng đầu nút 18, cách chữ 4 (giữ "Nhận ra chỗ bấm được"); trừ các chỗ ui-dong-bo giữ nút chữ không biểu tượng (hộp thoại, "Lưu" trên thanh, nút phụ dưới nút chính, "Để sau", "Đã hiểu", "Hoàn tác"…) |
 | Nút nhỏ | "Đã uống", "Bỏ qua", "＋ Ghi", "Uống sớm?", nút trong thẻ lưu ý | Cao 32, đệm ngang 12, 13/18 đậm 600. Kiểu phụ hoặc viền, không dùng nút chính vì lặp trên nhiều dòng |
 | Nút biểu tượng | `IconButton` | Vùng chạm 36; biểu tượng 20 (thanh trên 22); luôn có tên cho trình đọc màn hình |
-| Nút ghim đáy (`BottomActions`) | `BottomActions` | Nút chính trải ngang, lề 16, cách vùng cử chỉ 12. Phía trên có dải mờ 24 dp từ nền màn sang trong suốt, để dòng cuối không dính sát nút |
+| Nút ghim đáy (`BottomActions`) | `BottomActions` | Nút chính trải ngang, lề 16, cách vùng cử chỉ 12. Phía trên có dải mờ 24 dp từ nền màn sang trong suốt (`BottomFade` bọc thân màn, nằm dưới thông báo nhỏ), để dòng cuối không dính sát nút |
 | Nút tròn (Ghi) | `FloatingTabAction` | Giữ cỡ và chỗ; nền thương hiệu, biểu tượng Plus (ngày khác: PencilSimple) màu chữ trên nền |
 | Việc phá hủy | | Trong hộp thoại: nút chữ đỏ. Cuối trang: dòng phá hủy |
 

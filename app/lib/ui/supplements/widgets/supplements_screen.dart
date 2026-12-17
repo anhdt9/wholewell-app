@@ -354,8 +354,9 @@ class _ProductCard extends StatelessWidget {
     final s = summary;
     final p = s.product;
     final u = l10n.countUnit(p.countUnit);
-    final empty = s.validRemaining <= 0;
-    final stock = empty ? l10n.stockEmpty : l10n.stockRemaining(fmt(s.validRemaining), u);
+    // Chưa thêm hộp nào thì chưa phải là hết: không tô màu chú ý.
+    final empty = s.validRemaining <= 0 && s.boxes.isNotEmpty;
+    final stock = stockStatusText(l10n, s);
     final tags = [
       if (s.isLowStock) StatusTag(l10n.stockLowPill, tone: NoticeTone.warning),
       if (s.expiredRemaining > 0) StatusTag(l10n.stockExpired(fmt(s.expiredRemaining), u), tone: NoticeTone.error),

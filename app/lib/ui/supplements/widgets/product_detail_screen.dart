@@ -342,11 +342,7 @@ class ProductDetailScreen extends StatelessWidget {
     final p = detail.product;
     final unit = l10n.countUnit(p.countUnit);
     final noBoxes = detail.boxes.isEmpty;
-    final stock = summary.validRemaining > 0
-        ? l10n.stockRemaining(fmt(summary.validRemaining), unit)
-        : noBoxes
-        ? l10n.stockNoBoxes
-        : l10n.stockEmpty;
+    final stock = stockStatusText(l10n, summary);
     final expiry = summary.nearestExpiryMonth;
     final label = vm.label;
     final schedules = vm.schedules;
@@ -365,154 +361,156 @@ class ProductDetailScreen extends StatelessWidget {
     return Scaffold(
       appBar: DsAppBar(title: Text(l10n.productDetailTitle)),
       // Đáy chừa dải mờ 24 dp phía trên nút ghim.
-      body: ListView(
-        padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl).withSystemBottom(context),
-        children: [
-          ObjectHeader(
-            p.name,
-            tags: [if (archived) StatusTag(l10n.productArchivedTag)],
-            subtitle: l10n.scheduleServingHelper(fmt(p.unitsPerServing), unit),
-          ),
-          if (!archived)
-            ..._scheduleSection(context, l10n, vm, schedules, unit, chevron, supplement)
-          else if (history != null)
+      body: BottomFade(
+        child: ListView(
+          padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl).withSystemBottom(context),
+          children: [
+            ObjectHeader(
+              p.name,
+              tags: [if (archived) StatusTag(l10n.productArchivedTag)],
+              subtitle: l10n.scheduleServingHelper(fmt(p.unitsPerServing), unit),
+            ),
+            if (!archived)
+              ..._scheduleSection(context, l10n, vm, schedules, unit, chevron, supplement)
+            else if (history != null)
+              Gutter(
+                top: AppSpacing.lg,
+                child: GroupCard(children: [_historyRow(context, l10n, history)]),
+              ),
+            SectionHeader.aboveCard(l10n.supplementsStock),
+            Gutter(
+              child: GroupCard(
+                children: [
+                  ListRow(
+                    leading: IconBadge(AppDuotone.stock, tone: stockTone),
+                    title: expiry == null ? stock : l10n.stockWithExpiry(stock, fmtExpiryMonth(expiry)),
+                    subtitleWidget: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Số còn đi được bao xa theo lịch (đặc tả planner, đợt 0).
+                        if (summary.forecast case final forecast?)
+                          for (final line in forecastLines(l10n, forecast, p.countUnit, clock.now())) Text(line),
+                        summary.expiredRemaining > 0
+                            ? Text(l10n.stockExpired(fmt(summary.expiredRemaining), unit))
+                            : Text(l10n.stockBoxesHint(detail.boxes.length)),
+                      ],
+                    ),
+                    trailing: chevron,
+                    onTap: () => context.pushOnce<void>(AppRoutes.productBoxes(p.id)),
+                  ),
+                  // Lịch sử hộp, chỉ khi có hộp đã dùng hết (đặc tả stock-overview-expiry).
+                  if (detail.boxes.where((b) => b.remaining <= 0).length case final n when n > 0)
+                    ListRow(
+                      key: const ValueKey('finished-boxes-row'),
+                      leading: const IconBadge(AppDuotone.archive),
+                      title: l10n.finishedBoxesRow(n),
+                      trailing: chevron,
+                      onTap: () => context.pushOnce<void>(AppRoutes.finishedBoxes(p.id)),
+                    ),
+                ],
+              ),
+            ),
+            // Các mục trên nhãn: thu gọn sẵn, chạm để mở (chủ dự án chọn 06/12/2026).
             Gutter(
               top: AppSpacing.lg,
-              child: GroupCard(children: [_historyRow(context, l10n, history)]),
-            ),
-          SectionHeader.aboveCard(l10n.supplementsStock),
-          Gutter(
-            child: GroupCard(
-              children: [
-                ListRow(
-                  leading: IconBadge(AppDuotone.stock, tone: stockTone),
-                  title: expiry == null ? stock : l10n.stockWithExpiry(stock, fmtExpiryMonth(expiry)),
-                  subtitleWidget: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Số còn đi được bao xa theo lịch (đặc tả planner, đợt 0).
-                      if (summary.forecast case final forecast?)
-                        for (final line in forecastLines(l10n, forecast, p.countUnit, clock.now())) Text(line),
-                      summary.expiredRemaining > 0
-                          ? Text(l10n.stockExpired(fmt(summary.expiredRemaining), unit))
-                          : Text(l10n.stockBoxesHint(detail.boxes.length)),
-                    ],
-                  ),
-                  trailing: chevron,
-                  onTap: () => context.pushOnce<void>(AppRoutes.productBoxes(p.id)),
-                ),
-                // Lịch sử hộp, chỉ khi có hộp đã dùng hết (đặc tả stock-overview-expiry).
-                if (detail.boxes.where((b) => b.remaining <= 0).length case final n when n > 0)
-                  ListRow(
-                    key: const ValueKey('finished-boxes-row'),
-                    leading: const IconBadge(AppDuotone.archive),
-                    title: l10n.finishedBoxesRow(n),
-                    trailing: chevron,
-                    onTap: () => context.pushOnce<void>(AppRoutes.finishedBoxes(p.id)),
-                  ),
-              ],
-            ),
-          ),
-          // Các mục trên nhãn: thu gọn sẵn, chạm để mở (chủ dự án chọn 06/12/2026).
-          Gutter(
-            top: AppSpacing.lg,
-            child: GroupCard(
-              children: [
-                if (detail.ingredients.isEmpty)
-                  ListRow(leading: const IconBadge(AppDuotone.list), title: l10n.productIngredientsTitle(0))
-                else
-                  ExpandRow(
-                    leading: const IconBadge(AppDuotone.list),
-                    title: l10n.productIngredientsTitle(detail.ingredients.length),
-                    children: [
-                      // Chất có mức tham chiếu trước; chất không có mức tham chiếu gom xuống cuối dưới một tiêu đề, thay
-                      // vì ghi "Không có mức tham chiếu" ở từng dòng (chủ dự án 07/12/2026).
-                      for (final ing in detail.ingredients)
-                        if (ing.nutrientId != null)
-                          ListSubRow(
-                            title: _ingredientName(l10n, ing, vm.pack),
-                            subtitle: _ingredientSub(l10n, ing, vm.pack),
-                            value: _ingredientAmount(ing),
-                          ),
-                      if (detail.ingredients.any((i) => i.nutrientId == null)) ...[
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(
-                            start: GroupCard.iconRowTextInset,
-                            end: AppSpacing.md,
-                            top: AppSpacing.sm,
-                          ),
-                          child: Text(
-                            l10n.ingredientNoReference,
-                            style: t.labelMedium?.copyWith(color: context.dsColors.sectionTitle),
-                          ),
-                        ),
+              child: GroupCard(
+                children: [
+                  if (detail.ingredients.isEmpty)
+                    ListRow(leading: const IconBadge(AppDuotone.list), title: l10n.productIngredientsTitle(0))
+                  else
+                    ExpandRow(
+                      leading: const IconBadge(AppDuotone.list),
+                      title: l10n.productIngredientsTitle(detail.ingredients.length),
+                      children: [
+                        // Chất có mức tham chiếu trước; chất không có mức tham chiếu gom xuống cuối dưới một tiêu đề, thay
+                        // vì ghi "Không có mức tham chiếu" ở từng dòng (chủ dự án 07/12/2026).
                         for (final ing in detail.ingredients)
-                          if (ing.nutrientId == null)
+                          if (ing.nutrientId != null)
                             ListSubRow(
                               title: _ingredientName(l10n, ing, vm.pack),
-                              // Có dạng trên nhãn thì dòng phụ chỉ ghi dạng.
-                              subtitle: ing.labelForm,
+                              subtitle: _ingredientSub(l10n, ing, vm.pack),
                               value: _ingredientAmount(ing),
                             ),
+                        if (detail.ingredients.any((i) => i.nutrientId == null)) ...[
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              start: GroupCard.iconRowTextInset,
+                              end: AppSpacing.md,
+                              top: AppSpacing.sm,
+                            ),
+                            child: Text(
+                              l10n.ingredientNoReference,
+                              style: t.labelMedium?.copyWith(color: context.dsColors.sectionTitle),
+                            ),
+                          ),
+                          for (final ing in detail.ingredients)
+                            if (ing.nutrientId == null)
+                              ListSubRow(
+                                title: _ingredientName(l10n, ing, vm.pack),
+                                // Có dạng trên nhãn thì dòng phụ chỉ ghi dạng.
+                                subtitle: ing.labelForm,
+                                value: _ingredientAmount(ing),
+                              ),
+                        ],
                       ],
-                    ],
-                  ),
-                // Sản phẩm có dòng EPA hoặc DHA: một dòng phần trăm EPA + DHA trên lượng dầu, nằm ngoài danh sách thành
-                // phần đang thu gọn để thấy ngay (đặc tả omega3-purity).
-                if (vm.fishOilPurity case final purity?) _FishOilPurityRow(purity),
-                if (label != null && label.suggestedUse.isNotEmpty)
-                  _LabelSection(icon: AppDuotone.document, title: l10n.productSuggestedUse, text: label.suggestedUse),
-                if (label != null && label.otherIngredients.isNotEmpty)
-                  _LabelSection(
-                    icon: AppDuotone.otherIngredients,
-                    title: l10n.productOtherIngredients,
-                    text: label.otherIngredients,
-                  ),
-              ],
+                    ),
+                  // Sản phẩm có dòng EPA hoặc DHA: một dòng phần trăm EPA + DHA trên lượng dầu, nằm ngoài danh sách thành
+                  // phần đang thu gọn để thấy ngay (đặc tả omega3-purity).
+                  if (vm.fishOilPurity case final purity?) _FishOilPurityRow(purity),
+                  if (label != null && label.suggestedUse.isNotEmpty)
+                    _LabelSection(icon: AppDuotone.document, title: l10n.productSuggestedUse, text: label.suggestedUse),
+                  if (label != null && label.otherIngredients.isNotEmpty)
+                    _LabelSection(
+                      icon: AppDuotone.otherIngredients,
+                      title: l10n.productOtherIngredients,
+                      text: label.otherIngredients,
+                    ),
+                ],
+              ),
             ),
-          ),
-          // Chất cũng có trong sản phẩm khác đang có lịch (đặc tả overlap-and-food-preview): chỉ liệt kê, không đánh dấu.
-          if (vm.overlaps case final overlaps when overlaps.isNotEmpty) ...[
-            SectionHeader.aboveCard(l10n.productOverlapTitle),
-            SectionNote(l10n.productOverlapNote),
+            // Chất cũng có trong sản phẩm khác đang có lịch (đặc tả overlap-and-food-preview): chỉ liệt kê, không đánh dấu.
+            if (vm.overlaps case final overlaps when overlaps.isNotEmpty) ...[
+              SectionHeader.aboveCard(l10n.productOverlapTitle),
+              SectionNote(l10n.productOverlapNote),
+              Gutter(
+                top: AppSpacing.sm,
+                child: GroupCard(
+                  dividerInset: GroupCard.textRowTextInset,
+                  children: [for (final o in overlaps) _OverlapRow(overlap: o, pack: vm.pack)],
+                ),
+              ),
+            ],
+            SectionHeader.aboveCard(l10n.productManage),
             Gutter(
-              top: AppSpacing.sm,
               child: GroupCard(
-                dividerInset: GroupCard.textRowTextInset,
-                children: [for (final o in overlaps) _OverlapRow(overlap: o, pack: vm.pack)],
+                children: [
+                  ListRow(
+                    leading: const IconBadge(AppDuotone.edit),
+                    title: l10n.productEditInfo,
+                    trailing: chevron,
+                    onTap: () => _editInfo(context),
+                  ),
+                  // Chuyển từ giữa màn xuống Quản lý (mục 118, phương án A); mở đúng màn sửa thành phần hiện có.
+                  ListRow(
+                    leading: const IconBadge(AppDuotone.edit),
+                    title: l10n.productEditIngredients,
+                    trailing: chevron,
+                    onTap: () => _editIngredients(context),
+                  ),
+                  // Mở hộp thoại, không mở màn mới: không mũi tên (rà soát UX 04/12/2026, mục 28).
+                  if (!archived)
+                    ListRow(
+                      leading: const IconBadge(AppDuotone.archive),
+                      title: l10n.productArchive,
+                      onTap: () => _archive(context),
+                    )
+                  else
+                    DestructiveTile(label: l10n.productDelete, onPressed: () => _delete(context)),
+                ],
               ),
             ),
           ],
-          SectionHeader.aboveCard(l10n.productManage),
-          Gutter(
-            child: GroupCard(
-              children: [
-                ListRow(
-                  leading: const IconBadge(AppDuotone.edit),
-                  title: l10n.productEditInfo,
-                  trailing: chevron,
-                  onTap: () => _editInfo(context),
-                ),
-                // Chuyển từ giữa màn xuống Quản lý (mục 118, phương án A); mở đúng màn sửa thành phần hiện có.
-                ListRow(
-                  leading: const IconBadge(AppDuotone.edit),
-                  title: l10n.productEditIngredients,
-                  trailing: chevron,
-                  onTap: () => _editIngredients(context),
-                ),
-                // Mở hộp thoại, không mở màn mới: không mũi tên (rà soát UX 04/12/2026, mục 28).
-                if (!archived)
-                  ListRow(
-                    leading: const IconBadge(AppDuotone.archive),
-                    title: l10n.productArchive,
-                    onTap: () => _archive(context),
-                  )
-                else
-                  DestructiveTile(label: l10n.productDelete, onPressed: () => _delete(context)),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
       bottomNavigationBar: BottomActions(
         children: [

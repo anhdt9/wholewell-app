@@ -45,6 +45,7 @@ WorkoutLogViewModel _workoutVm(
   WorkoutRecord? editing,
   SettingsData settings = const SettingsData(profile: _profile),
   DateTime? day,
+  bool pickOnly = false,
 }) {
   final vm = WorkoutLogViewModel(
     journalDay: repo,
@@ -53,6 +54,7 @@ WorkoutLogViewModel _workoutVm(
     settings: FakeSettingsRepository(settings),
     pack: testPack,
     editing: editing,
+    pickOnly: pickOnly,
   );
   addTearDown(vm.dispose);
   return vm;
@@ -153,6 +155,18 @@ void main() {
       await tester.tap(_radio(a));
       await tester.pumpAndSettle();
       expect(find.text('${_name(a)}: ${_effort(fmt(a.met))}'), findsOneWidget);
+      expect(find.textContaining('kcal'), findsNothing);
+    });
+
+    testWidgets('chọn hoạt động cho lịch tập: danh sách và kết quả tìm không có calo', (tester) async {
+      await pumpScreen(tester, WorkoutLogScreen(viewModel: _workoutVm(FakeJournalDayRepository(), pickOnly: true)));
+      expect(find.text('Chọn hoạt động'), findsOneWidget);
+      expect(find.textContaining('kcal'), findsNothing);
+      await tester.tap(find.byType(SearchBar));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(SearchBar).last, 'dap xe');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Đạp xe'), findsWidgets);
       expect(find.textContaining('kcal'), findsNothing);
     });
 

@@ -570,7 +570,46 @@ class StandaloneTextButton extends StatelessWidget {
   );
 }
 
-/// Nút ghim đáy màn: đặt vào `Scaffold.bottomNavigationBar` để thông báo nhỏ nổi phía trên nút.
+/// Dải mờ 24 dp ở đáy nội dung cuộn, ngay trên [BottomActions] (thiết kế dai-tu-giao-dien): nội dung mờ dần vào nền,
+/// dòng cuối không dính sát nút. Nằm trong thân màn chứ không trong thanh nút: `Scaffold` vẽ thanh nút sau thông báo
+/// nhỏ, dải mờ ở đó sẽ phủ lên mép dưới thông báo (thử trên S24 17/12/2026). [visible] false khi màn chưa có nút ghim.
+class BottomFade extends StatelessWidget {
+  const BottomFade({super.key, required this.child, this.visible = true});
+
+  final Widget child;
+  final bool visible;
+
+  @override
+  Widget build(BuildContext context) {
+    final canvas = Theme.of(context).scaffoldBackgroundColor;
+    return Stack(
+      children: [
+        Positioned.fill(child: child),
+        if (visible)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: AppSpacing.xl,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: [canvas, canvas.withValues(alpha: 0)],
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Nút ghim đáy màn: đặt vào `Scaffold.bottomNavigationBar` để thông báo nhỏ nổi phía trên nút; thân màn bọc
+/// [BottomFade].
 class BottomActions extends StatelessWidget {
   const BottomActions({super.key, required this.children});
 
@@ -578,43 +617,19 @@ class BottomActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final canvas = Theme.of(context).scaffoldBackgroundColor;
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        // Dải mờ 24 dp phía trên (thiết kế dai-tu-giao-dien): nội dung cuộn mờ dần vào nền, dòng cuối không dính sát nút.
-        Positioned(
-          left: 0,
-          right: 0,
-          top: -AppSpacing.xl,
-          height: AppSpacing.xl,
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.bottomCenter,
-                  end: Alignment.topCenter,
-                  colors: [canvas, canvas.withValues(alpha: 0)],
-                ),
-              ),
-            ),
+    return ColoredBox(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.md),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
           ),
         ),
-        ColoredBox(
-          color: canvas,
-          child: SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.md),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: children,
-              ),
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -690,9 +705,11 @@ class StepScaffold extends StatelessWidget {
                 ),
               ),
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.xl),
-                child: body,
+              child: BottomFade(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.xl),
+                  child: body,
+                ),
               ),
             ),
             BottomActions(

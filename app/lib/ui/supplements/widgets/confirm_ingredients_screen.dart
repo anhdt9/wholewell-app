@@ -99,99 +99,101 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
 
     return Scaffold(
       appBar: DsAppBar(title: Text(vm.editing ? l10n.productEditIngredients : l10n.confirmTitle)),
-      body: ListView(
-        padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg),
-        children: [
-          Gutter(
-            child: Text(
-              vm.editing
-                  ? l10n.confirmEditIntro
-                  : vm.fromDsld
-                  ? l10n.confirmDsldIntro
-                  : l10n.confirmIntro,
-              style: t.bodyMedium,
-            ),
-          ),
-          if (reviewCount > 0)
+      body: BottomFade(
+        child: ListView(
+          padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg),
+          children: [
             Gutter(
-              top: AppSpacing.md,
-              child: NoticeCard(tone: NoticeTone.warning, message: l10n.confirmReviewCount(reviewCount)),
-            )
-          else if (vm.fromDsld && lines.isNotEmpty && !allConfirmed && vm.quickConfirmAllowed)
-            Gutter(
-              top: AppSpacing.md,
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: FilledButton.tonalIcon(
-                  onPressed: _saving ? null : _confirmAllAndSubmit,
-                  icon: const Icon(AppIcons.checkAll),
-                  label: Text(l10n.confirmAll(lines.length)),
-                ),
-              ),
-            )
-          else if (!vm.fromDsld && lines.length > 1)
-            Gutter(
-              top: AppSpacing.sm,
-              child: Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: TextButton.icon(
-                  onPressed: _saving ? null : () => vm.setAllConfirmed(!allConfirmed),
-                  icon: Icon(allConfirmed ? AppIcons.uncheckAll : AppIcons.checkAll),
-                  label: Text(allConfirmed ? l10n.confirmDeselectAll : l10n.confirmSelectAll(lines.length)),
-                ),
-              ),
-            ),
-          const SizedBox(height: AppSpacing.sm),
-          if (lines.isEmpty)
-            Gutter(
-              top: AppSpacing.lg,
-              bottom: AppSpacing.lg,
               child: Text(
-                l10n.confirmNoLines,
-                textAlign: TextAlign.center,
-                style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                vm.editing
+                    ? l10n.confirmEditIntro
+                    : vm.fromDsld
+                    ? l10n.confirmDsldIntro
+                    : l10n.confirmIntro,
+                style: t.bodyMedium,
               ),
             ),
-          Gutter(
-            child: GroupCard(
-              children: [
-                for (final (i, l) in lines.indexed) _buildLine(l10n, i, l),
-                ListRow(
-                  leading: IconBadge(AppDuotone.add, tone: context.dsColors.series2),
-                  title: l10n.confirmAddLine,
-                  enabled: !_saving,
-                  onTap: _saving ? null : _editOrAddLine,
+            if (reviewCount > 0)
+              Gutter(
+                top: AppSpacing.md,
+                child: NoticeCard(tone: NoticeTone.warning, message: l10n.confirmReviewCount(reviewCount)),
+              )
+            else if (vm.fromDsld && lines.isNotEmpty && !allConfirmed && vm.quickConfirmAllowed)
+              Gutter(
+                top: AppSpacing.md,
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FilledButton.tonalIcon(
+                    onPressed: _saving ? null : _confirmAllAndSubmit,
+                    icon: const Icon(AppIcons.checkAll),
+                    label: Text(l10n.confirmAll(lines.length)),
+                  ),
                 ),
-              ],
-            ),
-          ),
-          // Mục "Chưa nhận ra": sau danh sách dòng, trước chữ đã đọc từ ảnh; không chặn Lưu.
-          if (vm.unrecognized.isNotEmpty) ...[
-            SectionHeader.aboveCard(l10n.confirmUnrecognizedTitle(vm.unrecognized.length)),
+              )
+            else if (!vm.fromDsld && lines.length > 1)
+              Gutter(
+                top: AppSpacing.sm,
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TextButton.icon(
+                    onPressed: _saving ? null : () => vm.setAllConfirmed(!allConfirmed),
+                    icon: Icon(allConfirmed ? AppIcons.uncheckAll : AppIcons.checkAll),
+                    label: Text(allConfirmed ? l10n.confirmDeselectAll : l10n.confirmSelectAll(lines.length)),
+                  ),
+                ),
+              ),
+            const SizedBox(height: AppSpacing.sm),
+            if (lines.isEmpty)
+              Gutter(
+                top: AppSpacing.lg,
+                bottom: AppSpacing.lg,
+                child: Text(
+                  l10n.confirmNoLines,
+                  textAlign: TextAlign.center,
+                  style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                ),
+              ),
             Gutter(
-              bottom: AppSpacing.sm,
-              child: Text(l10n.confirmUnrecognizedHint, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
-            ),
-            Gutter(child: GroupCard(children: [for (final row in vm.unrecognized) _unrecognizedRow(l10n, row)])),
-          ],
-          if (vm.rawOcrLines.isNotEmpty)
-            Gutter(
-              top: AppSpacing.md,
               child: GroupCard(
                 children: [
-                  ExpandRow(
-                    title: l10n.confirmOcrText(vm.rawOcrLines.length),
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
-                        child: SelectableText(vm.rawOcrLines.join('\n')),
-                      ),
-                    ],
+                  for (final (i, l) in lines.indexed) _buildLine(l10n, i, l),
+                  ListRow(
+                    leading: IconBadge(AppDuotone.add, tone: context.dsColors.series2),
+                    title: l10n.confirmAddLine,
+                    enabled: !_saving,
+                    onTap: _saving ? null : _editOrAddLine,
                   ),
                 ],
               ),
             ),
-        ],
+            // Mục "Chưa nhận ra": sau danh sách dòng, trước chữ đã đọc từ ảnh; không chặn Lưu.
+            if (vm.unrecognized.isNotEmpty) ...[
+              SectionHeader.aboveCard(l10n.confirmUnrecognizedTitle(vm.unrecognized.length)),
+              Gutter(
+                bottom: AppSpacing.sm,
+                child: Text(l10n.confirmUnrecognizedHint, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+              ),
+              Gutter(child: GroupCard(children: [for (final row in vm.unrecognized) _unrecognizedRow(l10n, row)])),
+            ],
+            if (vm.rawOcrLines.isNotEmpty)
+              Gutter(
+                top: AppSpacing.md,
+                child: GroupCard(
+                  children: [
+                    ExpandRow(
+                      title: l10n.confirmOcrText(vm.rawOcrLines.length),
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
+                          child: SelectableText(vm.rawOcrLines.join('\n')),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
       bottomNavigationBar: BottomActions(
         children: [

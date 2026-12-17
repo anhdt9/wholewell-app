@@ -9,9 +9,10 @@ import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/ui/common/common_widgets.dart';
-import 'package:wholewell/ui/design_system/tokens.dart';
 
 import '../../helpers/pump_app.dart';
+
+import 'package:wholewell/ui/food/widgets/quantity_stepper.dart';
 
 Future<AppBootstrap> _makeReadyState(ReferencePack pack, {bool hideCalories = false}) async {
   final repo = memoryJournalRepository();
@@ -61,6 +62,11 @@ void main() {
 
     expect(find.descendant(of: find.byType(AppCard), matching: find.byType(AnimatedSwitcher)), findsOneWidget);
     expect(find.textContaining('kcal'), findsOneWidget);
+
+    // Hàng chọn bữa có tiêu đề riêng, dưới số lượng, không chen giữa khẩu phần và số lượng.
+    final meal = tester.getTopLeft(find.text('Bữa')).dy;
+    expect(meal, greaterThan(tester.getBottomLeft(find.byType(QuantityStepper)).dy - 1));
+    expect(tester.getTopLeft(find.byType(MealChips)).dy, greaterThan(meal));
 
     await state.setHideCalories(true);
     await tester.pumpAndSettle();
