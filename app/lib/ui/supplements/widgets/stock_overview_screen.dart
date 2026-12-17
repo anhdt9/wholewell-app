@@ -116,9 +116,7 @@ class StockOverviewScreen extends StatelessWidget {
 /// Dòng hai của một sản phẩm trên màn Kho: "Còn 6 viên · đến 13/12", "Còn 30 viên · chưa có lịch", "Chưa có hộp".
 String stockOverviewLine(AppLocalizations l10n, ProductSummary s, DateTime now) {
   if (s.boxes.isEmpty) return l10n.stockNoBoxes;
-  final stock = s.validRemaining <= 0
-      ? l10n.stockEmpty
-      : l10n.stockRemaining(fmt(s.validRemaining), l10n.countUnit(s.product.countUnit));
+  final stock = stockStatusText(l10n, s);
   final f = s.forecast;
   return l10n.stockLineWithForecast(stock, f == null ? l10n.stockNoSchedule : forecastShort(l10n, f, now));
 }

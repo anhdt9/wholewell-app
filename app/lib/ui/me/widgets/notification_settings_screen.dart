@@ -97,117 +97,121 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     final l10n = AppLocalizations.of(context);
     final vm = _vm;
     final t = Theme.of(context).textTheme;
+    final bottom = _bottomActions(l10n);
 
     return Scaffold(
       appBar: DsAppBar(title: Text(l10n.meReminders)),
-      body: ListView(
-        padding: const EdgeInsets.only(bottom: AppSpacing.lg).withSystemBottom(context),
-        children: [
-          // Chưa bật: lời giới thiệu và ba lưu ý quyền riêng tư là lời người dùng đọc trước khi đồng ý. Đã bật: ba ý này
-          // nằm ở dòng phụ từng công tắc, không nói lặp ở đầu màn (chủ dự án thấy lộn xộn 06/12/2026).
-          if (!vm.enabled) ...[
-            Gutter(
-              top: AppSpacing.sm,
-              child: Text(l10n.remindersIntro, style: t.bodyLarge),
-            ),
-            Gutter(
-              top: AppSpacing.md,
-              bottom: AppSpacing.md,
-              child: Text(l10n.remindersPrivacyNotes, style: t.bodySmall),
-            ),
-            Gutter(
-              child: GroupCard(
-                children: [
-                  CheckboxRow(
-                    value: _checked,
-                    onChanged: vm.enable.running ? null : (v) => setState(() => _checked = v),
-                    title: l10n.remindersConsent,
-                  ),
-                ],
+      body: BottomFade(
+        visible: bottom != null,
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: AppSpacing.lg).withSystemBottom(context),
+          children: [
+            // Chưa bật: lời giới thiệu và ba lưu ý quyền riêng tư là lời người dùng đọc trước khi đồng ý. Đã bật: ba ý này
+            // nằm ở dòng phụ từng công tắc, không nói lặp ở đầu màn (chủ dự án thấy lộn xộn 06/12/2026).
+            if (!vm.enabled) ...[
+              Gutter(
+                top: AppSpacing.sm,
+                child: Text(l10n.remindersIntro, style: t.bodyLarge),
               ),
-            ),
-          ] else ...[
-            SectionHeader.aboveCard(l10n.remindersGroupReminder, top: AppSpacing.sm),
-            Gutter(
-              child: GroupCard(
-                dividerInset: GroupCard.textRowTextInset,
-                children: [
-                  SwitchRow(
-                    title: l10n.remindersSwitch,
-                    subtitle: l10n.remindersSwitchHint,
-                    // Tắt: gạt sang tắt ngay trong lúc hủy lịch nhắc, xong thì màn đổi sang lời mời bật.
-                    value: !vm.disable.running,
-                    onChanged: _toggle,
-                  ),
-                  // Thời gian biểu uống nước dùng chung công tắc nhắc giờ (đặc tả water-schedule): vào được cả khi đã tắt
-                  // thẻ Nước ở Hiển thị.
-                  if (vm.hasWaterSchedule)
-                    ListRow(
-                      title: l10n.waterScheduleTitle,
-                      subtitle: switch (vm.waterSchedule) {
-                        null => l10n.remindersWaterNone,
-                        final w when w.enabled => l10n.remindersWaterOn(w.slots.length),
-                        _ => l10n.remindersWaterOff,
-                      },
-                      trailing: const Chevron(),
-                      onTap: () => context.pushOnce<void>(AppRoutes.waterSchedule),
+              Gutter(
+                top: AppSpacing.md,
+                bottom: AppSpacing.md,
+                child: Text(l10n.remindersPrivacyNotes, style: t.bodySmall),
+              ),
+              Gutter(
+                child: GroupCard(
+                  children: [
+                    CheckboxRow(
+                      value: _checked,
+                      onChanged: vm.enable.running ? null : (v) => setState(() => _checked = v),
+                      title: l10n.remindersConsent,
                     ),
-                  // Lịch tập (thiết kế planner, đợt 4): bật tắt nhắc từng lịch ở màn Lịch tập.
-                  ListRow(
-                    title: l10n.planListTitle,
-                    trailing: const Chevron(),
-                    onTap: () => context.pushOnce<void>(AppRoutes.workoutPlans),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            // Không có thẻ cảnh báo khi bật: lời giải thích của công tắc đã nói màn hình khóa hiện gì (chủ dự án bỏ thẻ
-            // 09/12/2026).
-            SectionHeader.aboveCard(l10n.remindersGroupOther),
-            Gutter(
-              child: GroupCard(
-                children: [
-                  SwitchRow(
-                    title: l10n.remindersLowStock,
-                    subtitle: l10n.remindersLowStockHint,
-                    value: vm.lowStockNotice,
-                    onChanged: _toggleLowStock,
-                  ),
-                ],
+            ] else ...[
+              SectionHeader.aboveCard(l10n.remindersGroupReminder, top: AppSpacing.sm),
+              Gutter(
+                child: GroupCard(
+                  dividerInset: GroupCard.textRowTextInset,
+                  children: [
+                    SwitchRow(
+                      title: l10n.remindersSwitch,
+                      subtitle: l10n.remindersSwitchHint,
+                      // Tắt: gạt sang tắt ngay trong lúc hủy lịch nhắc, xong thì màn đổi sang lời mời bật.
+                      value: !vm.disable.running,
+                      onChanged: _toggle,
+                    ),
+                    // Thời gian biểu uống nước dùng chung công tắc nhắc giờ (đặc tả water-schedule): vào được cả khi đã tắt
+                    // thẻ Nước ở Hiển thị.
+                    if (vm.hasWaterSchedule)
+                      ListRow(
+                        title: l10n.waterScheduleTitle,
+                        subtitle: switch (vm.waterSchedule) {
+                          null => l10n.remindersWaterNone,
+                          final w when w.enabled => l10n.remindersWaterOn(w.slots.length),
+                          _ => l10n.remindersWaterOff,
+                        },
+                        trailing: const Chevron(),
+                        onTap: () => context.pushOnce<void>(AppRoutes.waterSchedule),
+                      ),
+                    // Lịch tập (thiết kế planner, đợt 4): bật tắt nhắc từng lịch ở màn Lịch tập.
+                    ListRow(
+                      title: l10n.planListTitle,
+                      trailing: const Chevron(),
+                      onTap: () => context.pushOnce<void>(AppRoutes.workoutPlans),
+                    ),
+                  ],
+                ),
               ),
-            ),
+              // Không có thẻ cảnh báo khi bật: lời giải thích của công tắc đã nói màn hình khóa hiện gì (chủ dự án bỏ thẻ
+              // 09/12/2026).
+              SectionHeader.aboveCard(l10n.remindersGroupOther),
+              Gutter(
+                child: GroupCard(
+                  children: [
+                    SwitchRow(
+                      title: l10n.remindersLowStock,
+                      subtitle: l10n.remindersLowStockHint,
+                      value: vm.lowStockNotice,
+                      onChanged: _toggleLowStock,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            // Chưa bật thì app chưa xin quyền lần nào: nút "Bật nhắc giờ" sẽ xin, không báo trước (chủ dự án duyệt
+            // 10/12/2026).
+            if (vm.enabled && !vm.hasPermission)
+              Gutter(
+                top: AppSpacing.md,
+                child: NoticeCard(
+                  tone: NoticeTone.warning,
+                  message: l10n.remindersNoPermission,
+                  // Lần đầu bật thì nút nằm ở đáy.
+                  actions: [
+                    if (!widget.firstSetupFlow)
+                      OutlinedButton(onPressed: vm.openSystemSettings, child: Text(l10n.openSettingsAction)),
+                  ],
+                ),
+              ),
+            if (vm.needsExactAlarms)
+              Gutter(
+                top: AppSpacing.md,
+                child: NoticeCard(
+                  tone: NoticeTone.warning,
+                  message: l10n.remindersInexact,
+                  // Lần đầu bật thì nút nằm ở đáy.
+                  actions: [
+                    if (!widget.firstSetupFlow)
+                      OutlinedButton(onPressed: vm.openExactAlarmSettings, child: Text(l10n.remindersAllowExact)),
+                  ],
+                ),
+              ),
           ],
-          // Chưa bật thì app chưa xin quyền lần nào: nút "Bật nhắc giờ" sẽ xin, không báo trước (chủ dự án duyệt
-          // 10/12/2026).
-          if (vm.enabled && !vm.hasPermission)
-            Gutter(
-              top: AppSpacing.md,
-              child: NoticeCard(
-                tone: NoticeTone.warning,
-                message: l10n.remindersNoPermission,
-                // Lần đầu bật thì nút nằm ở đáy.
-                actions: [
-                  if (!widget.firstSetupFlow)
-                    OutlinedButton(onPressed: vm.openSystemSettings, child: Text(l10n.openSettingsAction)),
-                ],
-              ),
-            ),
-          if (vm.needsExactAlarms)
-            Gutter(
-              top: AppSpacing.md,
-              child: NoticeCard(
-                tone: NoticeTone.warning,
-                message: l10n.remindersInexact,
-                // Lần đầu bật thì nút nằm ở đáy.
-                actions: [
-                  if (!widget.firstSetupFlow)
-                    OutlinedButton(onPressed: vm.openExactAlarmSettings, child: Text(l10n.remindersAllowExact)),
-                ],
-              ),
-            ),
-        ],
+        ),
       ),
-      bottomNavigationBar: _bottomActions(l10n),
+      bottomNavigationBar: bottom,
     );
   }
 

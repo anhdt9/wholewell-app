@@ -315,9 +315,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
                     for (final s in products)
                       _ProductChoiceRow(
                         name: s.product.name,
-                        stock: s.validRemaining > 0
-                            ? l10n.stockRemaining(fmt(s.validRemaining), l10n.countUnit(s.product.countUnit))
-                            : l10n.stockEmpty,
+                        stock: stockStatusText(l10n, s),
                         quickLogLabel: l10n.doseQuickLog,
                         quickLogSemantics: l10n.doseQuickLogSemantics(s.product.name),
                         canQuickLog: vm.canQuickLog(s.product.id),

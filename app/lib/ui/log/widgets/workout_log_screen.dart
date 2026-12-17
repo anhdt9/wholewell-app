@@ -381,8 +381,8 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   }
 
   String? _kcalLine(AppLocalizations l10n, ActivityChoice a) {
-    // Giờ chưa tới thì lưu thành lịch, không phải buổi đã tập: không có số calo.
-    if (_vm.hideCalories || _vm.plansOneOff) return null;
+    // Giờ chưa tới thì lưu thành lịch, không phải buổi đã tập: không có số calo. Chọn cho lịch tập cũng vậy.
+    if (_vm.hideCalories || _vm.plansOneOff || _vm.pickOnly) return null;
     if (a.custom?.kcalPerHour == null && a.isCustom) return l10n.workoutNoKcal;
     final kcal = _kcal(a);
     return kcal == null ? null : l10n.todayKcal(kcal);

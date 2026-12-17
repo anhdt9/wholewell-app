@@ -63,35 +63,37 @@ class _DriveConsentScreenState extends State<DriveConsentScreen> {
     final body = Theme.of(context).textTheme.bodyLarge;
     return Scaffold(
       appBar: DsAppBar(title: Text(l10n.driveConsentTitle)),
-      body: ListView(
-        padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg),
-        children: [
-          Gutter(child: Text(l10n.driveConsentIntro, style: body)),
-          Gutter(
-            top: AppSpacing.md,
-            child: Text(l10n.driveConsentPoint1, style: body),
-          ),
-          Gutter(
-            top: AppSpacing.sm,
-            child: Text(l10n.driveConsentPoint2, style: body),
-          ),
-          Gutter(
-            top: AppSpacing.sm,
-            bottom: AppSpacing.lg,
-            child: Text(l10n.driveConsentPoint3, style: body),
-          ),
-          Gutter(
-            child: GroupCard(
-              children: [
-                CheckboxRow(
-                  value: _agreed,
-                  onChanged: _busy ? null : (v) => setState(() => _agreed = v),
-                  title: l10n.driveConsentAgree,
-                ),
-              ],
+      body: BottomFade(
+        child: ListView(
+          padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg),
+          children: [
+            Gutter(child: Text(l10n.driveConsentIntro, style: body)),
+            Gutter(
+              top: AppSpacing.md,
+              child: Text(l10n.driveConsentPoint1, style: body),
             ),
-          ),
-        ],
+            Gutter(
+              top: AppSpacing.sm,
+              child: Text(l10n.driveConsentPoint2, style: body),
+            ),
+            Gutter(
+              top: AppSpacing.sm,
+              bottom: AppSpacing.lg,
+              child: Text(l10n.driveConsentPoint3, style: body),
+            ),
+            Gutter(
+              child: GroupCard(
+                children: [
+                  CheckboxRow(
+                    value: _agreed,
+                    onChanged: _busy ? null : (v) => setState(() => _agreed = v),
+                    title: l10n.driveConsentAgree,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
       // Nút ghim đáy, khóa tới khi tích đồng ý; lỗi đăng nhập hiện ngay trên nút để luôn thấy.
       bottomNavigationBar: BottomActions(

@@ -143,10 +143,6 @@ class _FoodPortionScreenState extends State<FoodPortionScreen> {
           selected: vm.unitId,
           onSelected: vm.selectUnit,
         ),
-      Gutter(
-        top: AppSpacing.md,
-        child: MealChips(selected: vm.meal, settings: vm.dayTimes, alwaysInclude: vm.meal, onSelected: vm.setMeal),
-      ),
       QuantityStepper(
         controller: _qtyCtrl,
         onChanged: vm.setQtyText,
@@ -159,6 +155,11 @@ class _FoodPortionScreenState extends State<FoodPortionScreen> {
             ? l10n.portionGramsEstimate(fmt(vm.grams))
             : l10n.portionGrams(fmt(vm.grams)),
         error: _showQtyError && vm.qty <= 0 ? l10n.labelInvalidPos : null,
+      ),
+      SectionHeader(l10n.editMeal),
+      Gutter(
+        bottom: AppSpacing.sm,
+        child: MealChips(selected: vm.meal, settings: vm.dayTimes, alwaysInclude: vm.meal, onSelected: vm.setMeal),
       ),
       if (!preview.sugarKnown) _note(l10n.portionSugarUnknown),
       if (lib != null && lib.folateUnseparated) _note(l10n.portionFolateNote),

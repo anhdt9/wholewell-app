@@ -21,15 +21,18 @@ import '../../helpers/pump_app.dart';
 
 const _zinc = Product(4, 'Kẽm 15', CountUnit.tablet, 1);
 const _vitC = Product(5, 'Vitamin C', CountUnit.tablet, 1);
+const _iron = Product(6, 'Sắt 10', CountUnit.tablet, 1);
 
-ProductSummary _summary(Product p, {double remaining = 30, String? expiry, bool low = false}) => ProductSummary(
-  product: p,
-  validRemaining: remaining,
-  expiredRemaining: 0,
-  nearestExpiryMonth: expiry,
-  estimatedDaysLeft: null,
-  isLowStock: low,
-);
+ProductSummary _summary(Product p, {double remaining = 30, String? expiry, bool low = false, bool noBoxes = false}) =>
+    ProductSummary(
+      product: p,
+      validRemaining: remaining,
+      expiredRemaining: 0,
+      nearestExpiryMonth: expiry,
+      estimatedDaysLeft: null,
+      isLowStock: low,
+      boxes: noBoxes ? const [] : [StockBox(p.id, p.id, remaining, expiry)],
+    );
 
 const _summaryC = DsldProductSummary(
   dsldId: 7,
@@ -134,6 +137,7 @@ void main() {
       products: [
         _summary(_zinc, remaining: 0),
         _summary(_vitC, expiry: '2027-05', low: true),
+        _summary(_iron, remaining: 0, noBoxes: true),
       ],
       ingredients: const {},
     ));
@@ -149,7 +153,9 @@ void main() {
     expect(find.text('Lần uống hôm nay'), findsOneWidget);
     expect(find.text('Chưa có lịch uống. Mở một sản phẩm để đặt lịch.'), findsOneWidget);
     expect(find.text('Kẽm 15'), findsOneWidget);
-    expect(find.text('Kho đã hết'), findsWidgets);
+    expect(find.text('Kho đã hết'), findsOneWidget);
+    // Chưa thêm hộp nào: chưa phải là hết.
+    expect(find.text('Chưa có hộp'), findsOneWidget);
     expect(find.text('Còn 30\u00a0viên'), findsWidgets);
     expect(find.text('Sắp hết'), findsOneWidget);
     expect(find.text('HSD 05/2027'), findsOneWidget);

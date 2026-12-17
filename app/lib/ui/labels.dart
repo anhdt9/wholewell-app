@@ -11,6 +11,13 @@ export '../domain/expiry_month.dart';
 export '../domain/number_format.dart';
 export '../domain/portion_label.dart';
 
+/// Kho của một sản phẩm: "Còn 6 viên", "Kho đã hết"; chưa thêm hộp nào thì "Chưa có hộp" (chưa phải là hết).
+String stockStatusText(AppLocalizations l10n, ProductSummary s) => s.validRemaining > 0
+    ? l10n.stockRemaining(fmt(s.validRemaining), l10n.countUnit(s.product.countUnit))
+    : s.boxes.isEmpty
+    ? l10n.stockNoBoxes
+    : l10n.stockEmpty;
+
 /// Nhãn dùng chung, chữ lấy từ ARB (`app_vi.arb`). Dùng lời thường, không hiện tên viết tắt của chuẩn.
 extension SharedLabels on AppLocalizations {
   /// Tên chất của một dòng thành phần: chất trong gói dữ liệu, hoặc đường bổ sung (không thuộc gói).
