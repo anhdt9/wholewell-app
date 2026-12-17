@@ -375,7 +375,7 @@ void main() {
         expect(_inSheet(find.text('Lưu ý lịch hôm nay (2)')), findsOneWidget);
         expect(_inSheet(find.text('Canxi Carbonat 600 + Sắt 18 lúc 07:15')), findsOneWidget);
         expect(_inSheet(find.text('Đã hiểu')), findsNothing);
-        await tester.tapAt(const Offset(20, 20));
+        await tester.tapAt(tester.getTopLeft(find.byType(Scaffold).first) + const Offset(20, 20));
         await tester.pumpAndSettle();
 
         // Thêm lịch làm bộ lưu ý khác: thẻ và huy hiệu hiện lại (tính theo cả bộ).
@@ -429,7 +429,7 @@ void main() {
       await tester.tap(_bell);
       await tester.pumpAndSettle();
       expect(_inSheet(find.text('Vượt giới hạn an toàn (2)')), findsOneWidget, reason: 'bảng vẫn đủ chất đã đọc');
-      await tester.tapAt(const Offset(20, 20));
+      await tester.tapAt(tester.getTopLeft(find.byType(Scaffold).first) + const Offset(20, 20));
       await tester.pumpAndSettle();
       expect(seeDetail(), findsOneWidget);
       expect((tester.widget<Badge>(_badge).label! as Text).data, '1');

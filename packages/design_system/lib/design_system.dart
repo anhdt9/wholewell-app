@@ -5,6 +5,7 @@ library;
 
 export 'src/app_bar.dart';
 export 'src/cards.dart';
+export 'src/content_width.dart';
 export 'src/data_viz.dart';
 export 'src/day_status_grid.dart';
 export 'src/date_picker.dart';

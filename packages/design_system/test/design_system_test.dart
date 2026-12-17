@@ -1796,6 +1796,68 @@ void main() {
     }
   });
 
+  group('ContentWidthLimit (wide-screen)', () {
+    Future<MediaQueryData> pumpAt(WidgetTester tester, Size size, {EdgeInsets padding = EdgeInsets.zero}) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = FakeViewPadding(left: padding.left, top: padding.top, right: padding.right);
+      addTearDown(tester.view.reset);
+      late MediaQueryData inner;
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => ContentWidthLimit(child: child!),
+          home: Builder(
+            builder: (context) {
+              inner = MediaQuery.of(context);
+              return const Scaffold(body: SizedBox.expand(key: Key('body')));
+            },
+          ),
+        ),
+      );
+      return inner;
+    }
+
+    testWidgets('điện thoại (≤ 600 dp): không đổi gì', (tester) async {
+      final mq = await pumpAt(tester, const Size(412, 900));
+      expect(mq.size, const Size(412, 900));
+      expect(tester.getSize(find.byKey(const Key('body'))).width, 412);
+    });
+
+    testWidgets('máy tính bảng xoay ngang: app nằm giữa, rộng 600 dp; MediaQuery báo đúng bề ngang', (tester) async {
+      final mq = await pumpAt(tester, const Size(1280, 800));
+      expect(mq.size, const Size(600, 800));
+      expect(tester.getRect(find.byKey(const Key('body'))), const Rect.fromLTWH(340, 0, 600, 800));
+    });
+
+    testWidgets('tính theo bề ngang thật đang có, không theo MediaQuery: chỗ hẹp thì không đổi', (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        const Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 412,
+              height: 800,
+              child: ContentWidthLimit(child: SizedBox.expand(key: Key('body'))),
+            ),
+          ),
+        ),
+      );
+      expect(tester.getSize(find.byKey(const Key('body'))).width, 412);
+    });
+
+    testWidgets('điện thoại xoay ngang có tai thỏ: lề trái chỉ giữ phần còn đè lên vùng giữa', (tester) async {
+      final mq = await pumpAt(tester, const Size(900, 400), padding: const EdgeInsets.only(left: 200, top: 24));
+      expect(mq.size.width, 600);
+      expect(mq.padding.left, 50, reason: 'lề hai bên 150 dp, tai thỏ 200 dp còn đè 50 dp');
+      expect(mq.padding.right, 0);
+      expect(mq.padding.top, 24);
+    });
+  });
+
   group('golden', () {
     for (final b in Brightness.values) {
       for (final scale in [1.0, 2.0]) {

@@ -72,6 +72,7 @@ void main() {
       await tester.scrollUntilVisible(find.text('Hiển thị'), 300, scrollable: find.byType(Scrollable).first);
       await tester.tap(find.text('Hiển thị'));
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Đơn vị vitamin D'), 200, scrollable: find.byType(Scrollable).first);
       expect(find.text('Đơn vị vitamin D'), findsOneWidget);
       await tester.ensureVisible(find.text('µg'));
       await tester.pumpAndSettle();

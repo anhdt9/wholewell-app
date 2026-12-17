@@ -35,6 +35,7 @@ class WarningsBox extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final ds = context.dsColors;
     final tone = danger ? ds.danger : ds.warning;
+    final titleStyle = t.titleSmall?.copyWith(color: tone.onContainer);
     final close = onClose;
     return GroupCard(
       tone: tone,
@@ -49,12 +50,24 @@ class WarningsBox extends StatelessWidget {
           ),
           child: Row(
             children: [
-              ExcludeSemantics(child: DuotoneIcon(AppDuotone.warning, size: 20, color: tone.onContainer)),
-              const SizedBox(width: AppSpacing.sm),
+              // Tiêu đề xuống dòng (chữ lớn, máy hẹp): biểu tượng ngang dòng đầu, không nằm giữa các dòng.
               Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(title, style: t.titleSmall?.copyWith(color: tone.onContainer)),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      height: _lineHeight(context, titleStyle),
+                      child: Center(
+                        child: ExcludeSemantics(
+                          child: DuotoneIcon(AppDuotone.warning, size: 20, color: tone.onContainer),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Semantics(header: true, child: Text(title, style: titleStyle)),
+                    ),
+                  ],
                 ),
               ),
               if (close != null)
@@ -76,6 +89,10 @@ class WarningsBox extends StatelessWidget {
       ],
     );
   }
+
+  /// Chiều cao một dòng của [style] theo cỡ chữ người dùng chọn (kiểu chữ của theme luôn đặt `height`).
+  static double _lineHeight(BuildContext context, TextStyle? style) =>
+      MediaQuery.textScalerOf(context).scale(style?.fontSize ?? 14) * (style?.height ?? 1.43);
 }
 
 /// Bố cục một mục trong khung cảnh báo: tên và lượng cùng hàng (chữ lớn thì lượng xuống dưới), các câu bên dưới rộng hết
