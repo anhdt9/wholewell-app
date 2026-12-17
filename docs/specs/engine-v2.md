@@ -37,6 +37,7 @@ Sửa lỗi quy đổi giới hạn vitamin E tổng hợp (đang tính thiếu 
 - **Quy tắc của app** ([plan.md](../plan.md), [design/mvp-overview.md](../design/mvp-overview.md), [specs/encrypted-db.md](encrypted-db.md)):
   - 12 tháng trước mốc đổi nhóm tuổi (19, 31, 51, 71): giới hạn an toàn lấy mức thấp hơn giữa nhóm hiện tại và nhóm kế tiếp; mức khuyến nghị giữ theo nhóm hiện tại.
   - Bữa phụ có giờ ăn cách món phụ ngay trước dưới 30 phút thì nối chuỗi vào cùng bữa.
+  - Lần uống bổ sung có đường bổ sung (vd. kẹo dẻo) không thuộc bữa nào: vào bữa chính có món cách dưới 30 phút (gần nhất), không thì là bữa phụ và nối chuỗi như món bữa phụ (chủ dự án duyệt 17/12/2026, [cho-quyet-2026-12-17](../cho-quyet-2026-12-17.md) mục 7; ca `dose_sugar`). Lần uống không có đường không tính.
   - Dạng chưa rõ: phía mức khuyến nghị lấy số nhỏ nhất có thể (ghi "chưa chắc"), phía giới hạn lấy số lớn nhất có thể.
 
 ## Thiết kế kỹ thuật
@@ -71,6 +72,7 @@ Nâng `schema` của gói lên `2` và tăng `PACK_VERSION`.
 - **`pag` và `activities`:**
   - `ReferencePack` đọc đầy đủ các trường đã có trong `pag` (`moderateMinMet`, `vigorousMinMet`, `weeklyModerateMin`, `weeklyVigorousMin`, `strengthDaysPerWeek`).
   - Mỗi mục trong `activities` thêm trường boolean `muscleStrengthening` (`true` cho `02054`, `02050`, `02022`, `02020`, `02024`, `02035`, `02040`; `false` cho các hoạt động còn lại).
+  - Trường boolean `aerobic` (thêm 17/12/2026, chủ dự án duyệt [cho-quyet-2026-12-17](../cho-quyet-2026-12-17.md) mục 3): `false` cho hoạt động chỉ tập tăng cơ (`02054`, `02050`, `02024`, `02022`: tạ, chống đẩy, plank): chỉ tính ngày tập tăng cơ, không tính phút vào phút vừa, mạnh. Circuit training, bài thể lực mạnh (burpee, nhảy) giữ `true`. Nguồn: ODPHP, *Top 10 Things to Know About the Second Edition* (tra Claude in Chrome 17/12/2026): 150–300 phút là "moderate-intensity aerobic activity", "Adults also need muscle-strengthening activity, like lifting weights or doing push-ups"; ghi ở `pag.strengthOnly`.
 - **`tools/verify_pack.py`:**
   - Kiểm `groups` phủ liên tục từ `minAge` nhỏ nhất trong `groups` trở lên cho từng `(sex, stage)` không chồng lấn, mọi `amdrKey` có trong `amdr`, `pag` đủ trường, mọi hoạt động có `muscleStrengthening` kiểu `bool`.
   - Thêm ô `GOLDEN` cho `vitE_ul_natural_IU_to_mg`, `vitE_ul_synthetic_IU_to_mg`, các ngưỡng `pag`, và các mã hoạt động tập tăng cơ đã chốt.
