@@ -422,6 +422,11 @@ ACTIVITIES = [
     ("18355", 5.5, "Thể dục dưới nước", False),
 ]
 
+# Chỉ tập tăng cơ (tạ, chống đẩy, plank): tính ngày tập tăng cơ, không tính phút vào 150–300 phút hoạt động aerobic
+# (chủ dự án duyệt 17/12/2026 theo docs/cho-quyet-2026-12-17.md, mục 3). Circuit training, bài thể lực mạnh (burpee,
+# nhảy) vẫn tính cả hai.
+STRENGTH_ONLY = {"02054", "02050", "02024", "02022"}
+
 PAG = {"source": "pag_2", "moderateMinMet": 3.0, "vigorousMinMet": 6.0,
        "weeklyModerateMin": [150, 300], "weeklyVigorousMin": [75, 150],
        "strengthDaysPerWeek": 2,
@@ -431,7 +436,14 @@ PAG = {"source": "pag_2", "moderateMinMet": 3.0, "vigorousMinMet": 6.0,
            "url": "https://odphp.health.gov/sites/default/files/2019-09/Physical_Activity_Guidelines_2nd_edition.pdf",
            "accessedDate": "2026-12-12",
            "quote": "2 minutes of moderate-intensity activity counts the same as 1 minute of vigorous-intensity activity",
-           "quoteAt": "Chapter 4. Active Adults, How Intense?, tr. 58"}}
+           "quoteAt": "Chapter 4. Active Adults, How Intense?, tr. 58"},
+       # Phút 150–300 là hoạt động aerobic; tập tăng cơ là phần riêng (đối chiếu bằng Claude in Chrome).
+       "strengthOnly": {
+           "url": "https://odphp.health.gov/our-work/nutrition-physical-activity/physical-activity-guidelines/"
+                  "current-guidelines/top-10-things-know",
+           "accessedDate": "2026-12-17",
+           "quote": "Adults also need muscle-strengthening activity, like lifting weights or doing push-ups",
+           "quoteAt": "Top 10 Things to Know About the Second Edition, mục 3"}}
 
 # Gợi ý mức vận động cho EER từ nhật ký (heuristic của app, KHÔNG phải chuẩn):
 # phút tương đương vừa mỗi ngày (phút mạnh nhân PAG.vigorousToModerate.factor) trung bình 7 ngày.
@@ -653,7 +665,8 @@ def main():
         "addedSugar": ADDED_SUGAR,
         "energyPerGram": ENERGY_PER_GRAM,
         "activities": [
-            {"code": c, "met": m, "nameVi": n, "muscleStrengthening": s, "source": "compendium_2024"}
+            {"code": c, "met": m, "nameVi": n, "muscleStrengthening": s, "aerobic": c not in STRENGTH_ONLY,
+             "source": "compendium_2024"}
             for c, m, n, s in ACTIVITIES
         ],
         "pag": PAG,

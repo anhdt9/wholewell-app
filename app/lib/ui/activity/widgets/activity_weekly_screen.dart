@@ -171,13 +171,14 @@ class ActivityWeeklyScreen extends StatelessWidget {
     final parts = [
       date,
       l10n.activityWorkoutMinutes(fmt(r.workout.minutes)),
-      if (i != null)
+      // Chỉ tập tăng cơ (tạ, chống đẩy): không ghi mức gắng sức vì phút không tính vào phút vừa, mạnh.
+      if (i != null && i.aerobic)
         switch (i.intensity) {
           WorkoutIntensity.light => l10n.activityIntensityLight,
           WorkoutIntensity.moderate => l10n.activityIntensityModerate,
           WorkoutIntensity.vigorous => l10n.activityIntensityVigorous,
         },
-      if (i != null && i.strengthening) l10n.activityStrengthTag,
+      if (i != null && i.strengthening) i.aerobic ? l10n.activityStrengthTag : l10n.activityStrengthOnlyTag,
     ];
     final name = activityLabel(vm.activityName(r));
     void open() => context.pushOnce<void>(AppRoutes.logWorkout, extra: r);

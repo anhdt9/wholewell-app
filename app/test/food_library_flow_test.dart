@@ -242,6 +242,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(FoodPortionScreen), findsOneWidget);
       expect(find.textContaining('kcal'), findsNothing);
+      // Món Việt theo công thức: cỡ bát do app đặt (chủ dự án duyệt 17/12/2026).
+      expect(find.text('= 500 g (khối lượng ước tính)'), findsOneWidget);
 
       // Đóng Khẩu phần: màn tìm còn kết quả; quay lại nữa về Ghi món, thử trạng thái thư viện hỏng.
       await closeDialog(tester);

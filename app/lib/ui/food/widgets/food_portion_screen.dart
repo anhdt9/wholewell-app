@@ -144,7 +144,12 @@ class _FoodPortionScreenState extends State<FoodPortionScreen> {
         onChanged: vm.setQtyText,
         onStep: vm.step,
         suffix: vm.isCustom || isGram ? vm.unitLabel : null,
-        helper: !vm.isCustom && !isGram ? l10n.portionGrams(fmt(vm.grams)) : null,
+        // Món Việt theo công thức: cỡ bát, tô do app đặt, ghi rõ là ước tính.
+        helper: vm.isCustom || isGram
+            ? null
+            : (lib?.isEstimate ?? false)
+            ? l10n.portionGramsEstimate(fmt(vm.grams))
+            : l10n.portionGrams(fmt(vm.grams)),
         error: _showQtyError && vm.qty <= 0 ? l10n.labelInvalidPos : null,
       ),
       if (!preview.sugarKnown) _note(l10n.portionSugarUnknown),

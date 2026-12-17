@@ -276,7 +276,7 @@ List<NutrientStatus> _computeNutrientStatuses(
 
 class _SugarEntry {
   final String label;
-  final MealSlot? meal;
+  MealSlot? meal;
   final DateTime? at;
   double sugar;
   bool known;
@@ -298,7 +298,36 @@ List<_SugarEntry> _groupSugarEntries(List<IntakeItem> day) {
       if (eid != null) byEid[eid] = g;
     }
   }
+  _assignDoseMeals(out);
   return out;
+}
+
+/// Mục không thuộc bữa (lần uống bổ sung) có đường bổ sung: vào bữa chính có món cách dưới 30 phút (gần nhất), không thì
+/// là bữa phụ (nối chuỗi 30 phút như món bữa phụ). Chủ dự án duyệt 17/12/2026 (docs/cho-quyet-2026-12-17.md, mục 7).
+void _assignDoseMeals(List<_SugarEntry> entries) {
+  const mainMeals = {MealSlot.breakfast, MealSlot.lunch, MealSlot.dinner};
+  final mains = [
+    for (final g in entries)
+      if (mainMeals.contains(g.meal) && g.at != null) g,
+  ];
+  for (final g in entries) {
+    if (g.meal != null || g.sugar <= 0) continue;
+    final t = g.at;
+    if (t == null) {
+      g.meal = MealSlot.snack;
+      continue;
+    }
+    _SugarEntry? best;
+    var bestGap = 0;
+    for (final m in mains) {
+      final gap = m.at!.difference(t).inSeconds.abs();
+      if (gap < 30 * 60 && (best == null || gap < bestGap)) {
+        best = m;
+        bestGap = gap;
+      }
+    }
+    g.meal = best?.meal ?? MealSlot.snack;
+  }
 }
 
 class _SnackCluster {

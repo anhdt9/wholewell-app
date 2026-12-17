@@ -1998,6 +1998,7 @@
    "met": 2.8,
    "nameVi": "Đi bộ chậm (3,2–3,9 km/h)",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2005,6 +2006,7 @@
    "met": 3.0,
    "nameVi": "Đi bộ 4 km/h",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2012,6 +2014,7 @@
    "met": 3.8,
    "nameVi": "Đi bộ vừa (4,5–5,5 km/h)",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2019,6 +2022,7 @@
    "met": 4.8,
    "nameVi": "Đi bộ nhanh (5,6–6,3 km/h)",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2026,6 +2030,7 @@
    "met": 5.5,
    "nameVi": "Đi bộ rất nhanh (6,4–7,1 km/h)",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2033,6 +2038,7 @@
    "met": 7.0,
    "nameVi": "Đi bộ rất nhanh (7,2–7,9 km/h)",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2040,6 +2046,7 @@
    "met": 3.5,
    "nameVi": "Đi dạo",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2047,6 +2054,7 @@
    "met": 6.0,
    "nameVi": "Leo núi, đi bộ đường dài",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2054,6 +2062,7 @@
    "met": 6.8,
    "nameVi": "Leo cầu thang",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2061,6 +2070,7 @@
    "met": 7.5,
    "nameVi": "Chạy bộ nhẹ (tự chọn tốc độ)",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2068,6 +2078,7 @@
    "met": 6.5,
    "nameVi": "Chạy 6,4–6,8 km/h",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2075,6 +2086,7 @@
    "met": 8.5,
    "nameVi": "Chạy 8,0–8,4 km/h",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2082,6 +2094,7 @@
    "met": 9.3,
    "nameVi": "Chạy 9,7–10,1 km/h",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2089,6 +2102,7 @@
    "met": 10.5,
    "nameVi": "Chạy 10,8 km/h",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2096,6 +2110,7 @@
    "met": 11.0,
    "nameVi": "Chạy 11,3 km/h",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2103,6 +2118,7 @@
    "met": 12.0,
    "nameVi": "Chạy 12,9 km/h",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2110,6 +2126,7 @@
    "met": 13.0,
    "nameVi": "Chạy 14,5 km/h",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2117,6 +2134,7 @@
    "met": 14.8,
    "nameVi": "Chạy 16,1 km/h",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2124,6 +2142,7 @@
    "met": 4.0,
    "nameVi": "Đạp xe nhẹ (dưới 16 km/h)",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2131,6 +2150,7 @@
    "met": 6.8,
    "nameVi": "Đạp xe đi làm",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2138,6 +2158,7 @@
    "met": 6.8,
    "nameVi": "Đạp xe 16–19 km/h",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2145,6 +2166,7 @@
    "met": 8.0,
    "nameVi": "Đạp xe 19–22 km/h",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2152,6 +2174,7 @@
    "met": 10.0,
    "nameVi": "Đạp xe 22–25 km/h",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2159,6 +2182,7 @@
    "met": 4.0,
    "nameVi": "Xe đạp tập, nhẹ",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2166,6 +2190,7 @@
    "met": 6.0,
    "nameVi": "Xe đạp tập, vừa",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2173,6 +2198,7 @@
    "met": 10.8,
    "nameVi": "Xe đạp tập, mạnh",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2180,6 +2206,7 @@
    "met": 3.5,
    "nameVi": "Tập tạ nhiều bài, 8–15 lần",
    "muscleStrengthening": true,
+   "aerobic": false,
    "source": "compendium_2024"
   },
   {
@@ -2187,6 +2214,7 @@
    "met": 6.0,
    "nameVi": "Tập tạ nặng, thể hình",
    "muscleStrengthening": true,
+   "aerobic": false,
    "source": "compendium_2024"
   },
   {
@@ -2194,6 +2222,7 @@
    "met": 2.8,
    "nameVi": "Bài tập thể lực nhẹ (plank, gập bụng)",
    "muscleStrengthening": true,
+   "aerobic": false,
    "source": "compendium_2024"
   },
   {
@@ -2201,6 +2230,7 @@
    "met": 3.8,
    "nameVi": "Bài tập thể lực vừa (chống đẩy, lunge)",
    "muscleStrengthening": true,
+   "aerobic": false,
    "source": "compendium_2024"
   },
   {
@@ -2208,6 +2238,7 @@
    "met": 7.5,
    "nameVi": "Bài tập thể lực mạnh (burpee, nhảy)",
    "muscleStrengthening": true,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2215,6 +2246,7 @@
    "met": 2.3,
    "nameVi": "Yoga Hatha",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2222,6 +2254,7 @@
    "met": 4.0,
    "nameVi": "Power yoga",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2229,6 +2262,7 @@
    "met": 2.8,
    "nameVi": "Pilates",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2236,6 +2270,7 @@
    "met": 5.0,
    "nameVi": "Máy elliptical, vừa",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2243,6 +2278,7 @@
    "met": 5.0,
    "nameVi": "Máy chèo thuyền, vừa",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2250,6 +2286,7 @@
    "met": 5.0,
    "nameVi": "Circuit training, vừa",
    "muscleStrengthening": true,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2257,6 +2294,7 @@
    "met": 7.5,
    "nameVi": "Circuit training, mạnh",
    "muscleStrengthening": true,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2264,6 +2302,7 @@
    "met": 7.0,
    "nameVi": "HIIT, vừa",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2271,6 +2310,7 @@
    "met": 11.0,
    "nameVi": "HIIT, mạnh",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2278,6 +2318,7 @@
    "met": 11.0,
    "nameVi": "Nhảy dây",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2285,6 +2326,7 @@
    "met": 2.3,
    "nameVi": "Giãn cơ nhẹ",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2292,6 +2334,7 @@
    "met": 5.5,
    "nameVi": "Cầu lông phong trào",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2299,6 +2342,7 @@
    "met": 7.0,
    "nameVi": "Cầu lông thi đấu",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2306,6 +2350,7 @@
    "met": 7.0,
    "nameVi": "Bóng đá phong trào",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2313,6 +2358,7 @@
    "met": 9.5,
    "nameVi": "Bóng đá thi đấu",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2320,6 +2366,7 @@
    "met": 7.5,
    "nameVi": "Bóng rổ",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2327,6 +2374,7 @@
    "met": 3.0,
    "nameVi": "Bóng chuyền phong trào",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2334,6 +2382,7 @@
    "met": 6.8,
    "nameVi": "Quần vợt, vừa",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2341,6 +2390,7 @@
    "met": 4.0,
    "nameVi": "Bóng bàn",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2348,6 +2398,7 @@
    "met": 3.3,
    "nameVi": "Thái cực quyền, khí công",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2355,6 +2406,7 @@
    "met": 5.8,
    "nameVi": "Bơi sải chậm",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2362,6 +2414,7 @@
    "met": 9.8,
    "nameVi": "Bơi sải nhanh",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2369,6 +2422,7 @@
    "met": 6.0,
    "nameVi": "Bơi thư giãn",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2376,6 +2430,7 @@
    "met": 5.3,
    "nameVi": "Bơi ếch",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2383,6 +2438,7 @@
    "met": 4.8,
    "nameVi": "Bơi ngửa",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   },
   {
@@ -2390,6 +2446,7 @@
    "met": 5.5,
    "nameVi": "Thể dục dưới nước",
    "muscleStrengthening": false,
+   "aerobic": true,
    "source": "compendium_2024"
   }
  ],
@@ -2412,6 +2469,12 @@
    "accessedDate": "2026-12-12",
    "quote": "2 minutes of moderate-intensity activity counts the same as 1 minute of vigorous-intensity activity",
    "quoteAt": "Chapter 4. Active Adults, How Intense?, tr. 58"
+  },
+  "strengthOnly": {
+   "url": "https://odphp.health.gov/our-work/nutrition-physical-activity/physical-activity-guidelines/current-guidelines/top-10-things-know",
+   "accessedDate": "2026-12-17",
+   "quote": "Adults also need muscle-strengthening activity, like lifting weights or doing push-ups",
+   "quoteAt": "Top 10 Things to Know About the Second Edition, mục 3"
   }
  },
  "palSuggestion": {

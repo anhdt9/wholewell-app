@@ -382,6 +382,17 @@ void main() {
       expect(got.strengthDays, 2);
     });
 
+    test('chỉ tập tăng cơ (tạ, chống đẩy) không tính phút aerobic; circuit, burpee tính cả hai', () {
+      final got = activitySummary(pack, const [
+        WorkoutEntry(activityCode: '02050', minutes: 60, day: '2026-12-14'),
+        WorkoutEntry(activityCode: '02022', minutes: 20, day: '2026-12-15'),
+        WorkoutEntry(activityCode: '02040', minutes: 30, day: '2026-12-16'),
+      ]);
+      expect((got.moderateMinutes, got.vigorousMinutes, got.strengthDays), (0.0, 30.0, 3));
+      expect(pack.activities['02050']!.aerobic, isFalse);
+      expect(pack.activities['02040']!.aerobic, isTrue);
+    });
+
     test('kcal buổi chạy: 60 kg, MET 9,3, 30 phút ≈ 279', () {
       final p = profileOf(profiles['man30']!).copyWith(weightKg: 60);
       expect(workoutKcal(pack, p, const WorkoutEntry(activityCode: '12050', minutes: 30)), closeTo(279, 1e-9));

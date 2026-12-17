@@ -77,7 +77,7 @@ class ActivityWeeklyViewModel extends ChangeNotifier {
       pack.activities[r.workout.activityCode]?.nameVi ?? r.customName ?? r.workout.activityCode;
 
   /// Mức gắng sức và tăng cơ của buổi tập theo cách engine tính phút; null khi không biết hoạt động.
-  ({WorkoutIntensity intensity, bool strengthening})? intensityOf(WorkoutRecord r) =>
+  ({WorkoutIntensity intensity, bool strengthening, bool aerobic})? intensityOf(WorkoutRecord r) =>
       workoutIntensityOf(pack, r.workout);
 
   /// Tuần trước thứ [index] (0 là tuần ngay trước) đang mở danh sách buổi tập.
