@@ -138,6 +138,10 @@
   "@retryAction": {
     "description": "Nút thử lại trên snack."
   },
+  "addFoodSearchFailed": "Chưa đọc được một phần kết quả. Thử lại để tìm đủ.",
+  "@addFoodSearchFailed": {"description": "Ghi món: một nguồn tìm (món đã lưu, món nhà nấu, thư viện) đọc lỗi."},
+  "dsldSearchFailed": "Chưa đọc được thư viện nhãn. Thử lại để tìm.",
+  "@dsldSearchFailed": {"description": "Thêm sản phẩm: tìm trong thư viện nhãn bị lỗi khi đọc."},
   "loadFailed": "Không tải được dữ liệu.",
   "@loadFailed": {
     "description": "Màn không đọc được dữ liệu ở lần đầu (đi kèm nút Thử lại; rà soát sâu 09/12/2026, P1-1)."
@@ -417,6 +421,8 @@
   "@backupSecretNotice": {
     "description": "Phần chọn khóa: lưu ý."
   },
+  "backupPasswordBlank": "Mật khẩu cần có chữ hoặc số, không chỉ có dấu cách.",
+  "@backupPasswordBlank": {"description": "Tạo sao lưu, tự đặt mật khẩu: mật khẩu đủ dài nhưng toàn khoảng trắng."},
   "backupPasswordTooShort": "Mật khẩu tối thiểu 8 ký tự.",
   "@backupPasswordTooShort": {
     "description": "Phần chọn khóa: lỗi."
@@ -6355,6 +6361,8 @@
   "@todayGroupClosed": {
     "description": "Hôm nay: trạng thái nhóm vi chất đang đóng (nhãn trợ năng)."
   },
+  "todayGroupNothingYet": "Chưa có lượng nạp",
+  "@todayGroupNothingYet": {"description": "Hôm nay, dòng nhóm vi chất: chưa chất nào trong nhóm có lượng nạp (chưa ghi món hay lần uống có các chất này)."},
   "todayGroupAdequate": "Đủ {count}/{total}",
   "@todayGroupAdequate": {
     "description": "Hôm nay: tóm tắt nhóm nhiều chất, số chất đủ mức khuyến nghị trên số chất của nhóm.",
@@ -7829,13 +7837,13 @@
   "@reportCsvDailyTitle": {
     "description": "Xuất báo cáo CSV, chữ trong tệp: tiêu đề phần"
   },
-  "reportCsvDailyHeader": "Ngày,Chất,Đơn vị,Tổng mọi nguồn,Từ thực phẩm,Từ bổ sung,Mức khuyến nghị,% mức khuyến nghị,Ước tính,Phần tính giới hạn,Giới hạn an toàn,Vượt giới hạn",
+  "reportCsvDailyHeader": "Ngày,Chất,Đơn vị,Tổng mọi nguồn,Từ thực phẩm,Từ bổ sung,Mức khuyến nghị,% mức khuyến nghị,Ước tính,Phần tính giới hạn,Giới hạn an toàn,Vượt giới hạn,Chất tính giới hạn,Đơn vị giới hạn",
   "@reportCsvDailyHeader": {
-    "description": "Xuất báo cáo CSV, chữ trong tệp: tên cột, ngăn bằng dấu phẩy, đúng 12 cột"
+    "description": "Xuất báo cáo CSV, chữ trong tệp: tên cột, ngăn bằng dấu phẩy, đúng 14 cột"
   },
-  "reportCsvDailyHeaderCaution": "Ngày,Chất,Đơn vị,Tổng mọi nguồn,Từ thực phẩm,Từ bổ sung,Mức tham chiếu,% mức tham chiếu,Ước tính,Phần tính giới hạn,Giới hạn an toàn,Vượt giới hạn",
+  "reportCsvDailyHeaderCaution": "Ngày,Chất,Đơn vị,Tổng mọi nguồn,Từ thực phẩm,Từ bổ sung,Mức tham chiếu,% mức tham chiếu,Ước tính,Phần tính giới hạn,Giới hạn an toàn,Vượt giới hạn,Chất tính giới hạn,Đơn vị giới hạn",
   "@reportCsvDailyHeaderCaution": {
-    "description": "Xuất báo cáo CSV, chữ trong tệp: tên cột ở chế độ thận trọng, đúng 12 cột"
+    "description": "Xuất báo cáo CSV, chữ trong tệp: tên cột ở chế độ thận trọng, đúng 14 cột"
   },
   "reportCsvAverageHeader": "Chất,Đơn vị,Trung bình mỗi ngày,Số ngày có ghi,Số ngày vượt giới hạn",
   "@reportCsvAverageHeader": {

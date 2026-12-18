@@ -148,7 +148,7 @@ class _BoxForm extends StatefulWidget {
 }
 
 class _BoxFormState extends State<_BoxForm> {
-  late final _remaining = TextEditingController(text: widget.box == null ? '' : fmt(widget.box!.remaining));
+  late final _remaining = TextEditingController(text: widget.box == null ? '' : editableNumber(widget.box!.remaining));
   late final _expiry = TextEditingController(
     text: widget.box?.expiryMonth == null ? '' : fmtExpiryMonth(widget.box!.expiryMonth!),
   );

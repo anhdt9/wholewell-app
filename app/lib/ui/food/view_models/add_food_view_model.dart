@@ -97,6 +97,7 @@ class AddFoodViewModel extends ChangeNotifier {
   List<HomeRecipe> _homes = const [];
   List<FoodSummary> _libraryHits = const [];
   bool _loading = false;
+  bool _searchFailed = false;
   bool _showSpinner = false;
   int _searchGen = 0;
   Timer? _debounce;
@@ -134,6 +135,10 @@ class AddFoodViewModel extends ChangeNotifier {
   List<HomeRecipe> get homes => _homes;
   List<FoodSummary> get libraryHits => _libraryHits;
   bool get loading => _loading;
+
+  /// Lần tìm gần nhất có nguồn đọc lỗi (món tự nhập, món nhà nấu, thư viện, gần đây): màn báo lỗi kèm "Thử lại", không
+  /// báo "không thấy", các nguồn đọc được vẫn hiện (rà soát code và luồng 18/12/2026, mục 10).
+  bool get searchFailed => _searchFailed;
 
   /// Đang tìm quá 200 ms: hiện vòng quay trong ô tìm.
   bool get showSpinner => _showSpinner;
@@ -403,6 +408,7 @@ class AddFoodViewModel extends ChangeNotifier {
         _food.homeRecipes('', limit: 20),
       ).wait;
       if (_disposed || gen != _searchGen) return;
+      _searchFailed = recents is Err || customs is Err || homes is Err;
       _recents = _listOrEmpty(recents);
       _recentsFrozen = recents is Ok;
       _customs = _listOrEmpty(customs);
@@ -419,6 +425,7 @@ class AddFoodViewModel extends ChangeNotifier {
       _customs = _listOrEmpty(customs);
       _homes = _listOrEmpty(homes);
       _libraryHits = _listOrEmpty(hits);
+      _searchFailed = customs is Err || hits is Err || homes is Err;
     }
     _loading = false;
     _showSpinner = false;

@@ -364,6 +364,10 @@ final class MultiNutrientGroupView extends NutrientGroupView {
 
   /// Có chất vượt giới hạn an toàn.
   bool get overLimit => over > 0;
+
+  /// Chưa chất nào của nhóm có lượng nạp (ngày chưa ghi món hay lần uống có các chất này): tóm tắt không nói "dưới mức"
+  /// trước khi người dùng ghi gì (rà soát code và luồng 18/12/2026, góp ý lần mở đầu).
+  bool get nothingYet => (epaDhaMg ?? 0) <= 0 && members.every((m) => m.status.totalAmount <= 0);
 }
 
 /// Danh sách vi chất của ngày: các nhóm theo thứ tự, dòng "Không có mức khuyến nghị", rồi các chất còn lại.

@@ -27,6 +27,15 @@ class DsldSearchViewModel extends ChangeNotifier {
   List<DsldProductSummary> _results = const [];
   bool _searching = false;
   bool _searched = false;
+  bool _searchFailed = false;
+  String _query = '';
+
+  /// Lần tìm gần nhất đọc thư viện lỗi: màn báo lỗi kèm "Thử lại", không báo "không thấy" (rà soát code và luồng
+  /// 18/12/2026, mục 10).
+  bool get searchFailed => _searchFailed;
+
+  /// Tìm lại đúng câu vừa tìm.
+  Future<void> retrySearch() => search(_query);
   int _seq = 0;
   bool _disposed = false;
   Timer? _typing;
@@ -54,6 +63,8 @@ class DsldSearchViewModel extends ChangeNotifier {
   /// Tìm ngay; dưới 2 ký tự thì xóa kết quả. Chỉ giữ kết quả của câu tìm mới nhất.
   Future<void> search(String raw) async {
     final q = raw.trim();
+    _query = q;
+    _searchFailed = false;
     final seq = ++_seq;
     if (q.length < 2 || !available) {
       _results = const [];
@@ -68,6 +79,8 @@ class DsldSearchViewModel extends ChangeNotifier {
     try {
       hits = await _find(q);
     } on Exception {
+      if (_disposed || seq != _seq) return;
+      _searchFailed = true;
       hits = const [];
     }
     if (_disposed || seq != _seq) return;

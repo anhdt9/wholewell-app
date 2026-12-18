@@ -141,7 +141,7 @@ class _RestoreBackupScreenState extends State<RestoreBackupScreen> {
     final l10n = AppLocalizations.of(context);
     final file = _picked;
     final secret = _secretCtl.text;
-    final secretMissing = secret.trim().isEmpty;
+    final secretMissing = secret.isEmpty;
     setState(() {
       if (file == null) _fileError ??= l10n.restorePickFileRequired;
       _secretError = secretMissing ? l10n.restoreSecretRequired : null;

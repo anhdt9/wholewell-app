@@ -127,6 +127,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get retryAction => 'Thử lại';
 
   @override
+  String get addFoodSearchFailed => 'Chưa đọc được một phần kết quả. Thử lại để tìm đủ.';
+
+  @override
+  String get dsldSearchFailed => 'Chưa đọc được thư viện nhãn. Thử lại để tìm.';
+
+  @override
   String get loadFailed => 'Không tải được dữ liệu.';
 
   @override
@@ -316,6 +322,9 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get backupSecretNotice =>
       'Khóa bản sao lưu chỉ bạn giữ. Quên mã hoặc mật khẩu sẽ không mở lại được tệp. Mã hiện ở đây chỉ dùng cho bản sao lưu lần này. Màn này không chụp được ảnh màn hình để giữ kín mã.';
+
+  @override
+  String get backupPasswordBlank => 'Mật khẩu cần có chữ hoặc số, không chỉ có dấu cách.';
 
   @override
   String get backupPasswordTooShort => 'Mật khẩu tối thiểu 8 ký tự.';
@@ -4302,6 +4311,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get todayGroupClosed => 'đang đóng';
 
   @override
+  String get todayGroupNothingYet => 'Chưa có lượng nạp';
+
+  @override
   String todayGroupAdequate(int count, int total) {
     return 'Đủ $count/$total';
   }
@@ -5130,11 +5142,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get reportCsvDailyHeader =>
-      'Ngày,Chất,Đơn vị,Tổng mọi nguồn,Từ thực phẩm,Từ bổ sung,Mức khuyến nghị,% mức khuyến nghị,Ước tính,Phần tính giới hạn,Giới hạn an toàn,Vượt giới hạn';
+      'Ngày,Chất,Đơn vị,Tổng mọi nguồn,Từ thực phẩm,Từ bổ sung,Mức khuyến nghị,% mức khuyến nghị,Ước tính,Phần tính giới hạn,Giới hạn an toàn,Vượt giới hạn,Chất tính giới hạn,Đơn vị giới hạn';
 
   @override
   String get reportCsvDailyHeaderCaution =>
-      'Ngày,Chất,Đơn vị,Tổng mọi nguồn,Từ thực phẩm,Từ bổ sung,Mức tham chiếu,% mức tham chiếu,Ước tính,Phần tính giới hạn,Giới hạn an toàn,Vượt giới hạn';
+      'Ngày,Chất,Đơn vị,Tổng mọi nguồn,Từ thực phẩm,Từ bổ sung,Mức tham chiếu,% mức tham chiếu,Ước tính,Phần tính giới hạn,Giới hạn an toàn,Vượt giới hạn,Chất tính giới hạn,Đơn vị giới hạn';
 
   @override
   String get reportCsvAverageHeader => 'Chất,Đơn vị,Trung bình mỗi ngày,Số ngày có ghi,Số ngày vượt giới hạn';

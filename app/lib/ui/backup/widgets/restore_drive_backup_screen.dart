@@ -107,7 +107,7 @@ class _RestoreDriveBackupScreenState extends State<RestoreDriveBackupScreen> {
     final id = _selectedId;
     if (id == null) return;
     final secret = _secretCtl.text;
-    final secretMissing = secret.trim().isEmpty;
+    final secretMissing = secret.isEmpty;
     setState(() => _secretError = secretMissing ? l10n.restoreSecretRequired : null);
     if (secretMissing) {
       revealFirstError(context);

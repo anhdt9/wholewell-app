@@ -199,7 +199,7 @@ class EditScheduleViewModel extends ChangeNotifier {
   /// Người dùng đã đổi kiểu lặp, ngày hay giờ (để hỏi "Bỏ thay đổi?" khi đóng).
   bool get touched => _touched;
 
-  bool get canSave => !weekdaysMissing && !endBeforeStart;
+  bool get canSave => _loadHandles.every((h) => h?.loaded ?? false) && !weekdaysMissing && !endBeforeStart;
 
   void setWeekly(bool weekly) {
     _weekly = weekly;
@@ -303,12 +303,20 @@ class EditScheduleViewModel extends ChangeNotifier {
     final from = _effectiveDay(today);
     final draft = _draft(servings, from);
     // 7 ngày liên tiếp từ ngày áp dụng gồm đủ mỗi thứ một lần; chỉ xét ngày mà lịch này chạy.
+    final target = selectedSetId;
+    final changingSet = existing == null && target != runningSet?.id;
+    final schedules = changingSet
+        ? [
+            for (final s in _sets.value.suspended)
+              if (s.setId == target) s.withValidTo(s.suspendedTo),
+          ]
+        : _upcoming.value;
     var day = from;
     final days = <String, List<Schedule>>{};
     for (var i = 0; i < 7; i++) {
       if (draft.runsOn(day)) {
         days[day] = [
-          for (final s in _upcoming.value)
+          for (final s in schedules)
             if (s.id != existing?.id && s.runsOn(day)) s,
           draft,
         ];

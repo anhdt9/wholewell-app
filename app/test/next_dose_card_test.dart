@@ -198,6 +198,37 @@ void main() {
     });
   });
 
+  // Rà soát code và luồng 18/12/2026, mục 7.
+  testWidgets(
+    '"Đánh dấu cả 2": trong lúc chọn giờ, một lần được ghi ở nơi khác; OK thì chỉ ghi lần còn lại, không báo lỗi',
+    (tester) async {
+      await withClock(Clock.fixed(DateTime(2026, 12, 5, 15)), () async {
+        final state = await _state(pack);
+        addTearDown(state.dispose);
+        await _scheduleAt(state, 11 * 60);
+        await _scheduleAt(state, 11 * 60, name: 'Kẽm 15');
+        await pumpWholeWellApp(tester, state);
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(OutlinedButton, 'Đánh dấu cả 2'));
+        await tester.pumpAndSettle();
+
+        // Ghi một lần từ nơi khác (như nút trên thông báo) trong lúc bộ chọn giờ còn mở.
+        final first = (await state.journal.schedulesOn('2026-12-05')).first;
+        await state.supplementDoseRepository.recordScheduledDose(
+          schedule: first,
+          scheduleDay: '2026-12-05',
+          at: DateTime(2026, 12, 5, 14, 50),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('OK'));
+        await tester.pumpAndSettle();
+        expect((await state.dayData()).doses, hasLength(2), reason: 'lần đã ghi giữ một bản, lần còn lại được ghi');
+        expect(find.text('Chưa lưu được'), findsNothing);
+        expect(find.text('Đã hoàn tất các lần uống theo lịch hôm nay.'), findsOneWidget);
+      });
+    },
+  );
+
   testWidgets('quá giờ, 2 sản phẩm, rộng 360 dp, cỡ chữ 200%: nút "Đánh dấu cả 2" không bị cắt', (tester) async {
     await withClock(Clock.fixed(DateTime(2026, 12, 5, 15)), () async {
       usePhoneViewport(tester);

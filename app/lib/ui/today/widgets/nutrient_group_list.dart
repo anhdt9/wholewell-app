@@ -303,12 +303,14 @@ class _MultiGroupRow extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final ds = context.dsColors;
     final g = group;
-    final summary = [
-      if (g.total > 0) l10n.todayGroupAdequate(g.adequate, g.total),
-      if (g.under > 0) l10n.todayGroupUnder(g.under),
-      if (g.over > 0) l10n.todayGroupOver(g.over),
-      if (g.epaDhaMg case final mg? when mg > 0) l10n.todayGroupEpaDha(fmtGrouped(mg)),
-    ].join(' · ');
+    final summary = g.nothingYet && !g.overLimit
+        ? l10n.todayGroupNothingYet
+        : [
+            if (g.total > 0) l10n.todayGroupAdequate(g.adequate, g.total),
+            if (g.under > 0) l10n.todayGroupUnder(g.under),
+            if (g.over > 0) l10n.todayGroupOver(g.over),
+            if (g.epaDhaMg case final mg? when mg > 0) l10n.todayGroupEpaDha(fmtGrouped(mg)),
+          ].join(' · ');
     return _NutrientRowFrame(
       onTap: onTap,
       expanded: open,

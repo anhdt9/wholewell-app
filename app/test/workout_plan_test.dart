@@ -17,6 +17,8 @@ import 'package:wholewell/ui/workout_plan/widgets/workout_plans_screen.dart';
 
 import 'helpers/pump_app.dart';
 
+import 'package:wholewell/ui/design_system/tokens.dart';
+
 /// Thứ hai 14/12/2026, 17:30.
 final _now = DateTime(2026, 12, 14, 17, 30);
 const _today = '2026-12-14';
@@ -210,6 +212,28 @@ void main() {
       final week = find.text('60 phút vận động vừa (tương đương) · Tập tăng cơ 3 ngày');
       await tester.scrollUntilVisible(week, 300);
       expect(week, findsOneWidget);
+    });
+  });
+
+  // Rà soát code và luồng 18/12/2026, mục 8.
+  testWidgets('Lịch tập: chỉ còn buổi hôm qua chưa đánh dấu (lịch đã hết) thì vẫn có nút thêm lịch', (tester) async {
+    await withClock(Clock.fixed(_now), () async {
+      final state = await _ready();
+      await state.journal.addWorkoutPlan(
+        const WorkoutPlanInput(
+          name: 'Hôm qua',
+          timeOfDay: 7 * 60,
+          weekdays: allWeekdays,
+          validFrom: '2026-12-13',
+          validTo: _today,
+          items: [_bike],
+        ),
+      );
+      await pumpApp(tester, state, WorkoutPlansScreen(viewModel: _plansVm(state)), settle: false);
+      await _settle(tester);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Chưa có lịch tập.'), findsNothing, reason: 'màn đang hiện buổi chưa đánh dấu');
+      expect(find.byType(ExtendedFab), findsOneWidget);
     });
   });
 

@@ -200,6 +200,9 @@ String buildReportCsv({
     for (final s in r.nutrients) {
       final t = s.target;
       final pct = s.percentOfTarget;
+      // Hai cột cuối nói giới hạn áp cho chất nào, đơn vị gì (vd. folate tính theo µg DFE nhưng giới hạn chỉ tính axit
+      // folic theo µg): đọc riêng tệp vẫn hiểu đúng (rà soát code và luồng 18/12/2026, mục 6).
+      final limitId = s.ul == null ? null : (s.ulNutrientId ?? s.nutrientId);
       w.row([
         dayKey(d),
         name(s.nutrientId),
@@ -213,6 +216,8 @@ String buildReportCsv({
         s.ul == null ? null : s.ulAmount,
         s.ul,
         s.ul == null ? null : (over(r, s) ? l.yes : l.no),
+        if (limitId != null) name(limitId) else null,
+        if (limitId != null) unit(limitId) else null,
       ]);
     }
   }
