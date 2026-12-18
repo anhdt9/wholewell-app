@@ -674,7 +674,7 @@ class AppCoordinator {
 
   Future<void> _applyWidget(ScheduleDay data, String day, bool hasSchedule) async {
     final widget = _homeWidget;
-    if (widget == null) return;
+    if (widget == null || _session.status != DataStatus.ready || _journalDb.journal == null) return;
     final slots = <int, Map<int, List<int>>>{};
     for (final schedule in data.schedules) {
       if (schedule.anytime && !schedule.remind) continue;

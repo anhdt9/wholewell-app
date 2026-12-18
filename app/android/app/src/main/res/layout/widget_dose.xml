@@ -7,14 +7,14 @@
         android:layout_weight="1" android:layout_height="match_parent" android:minHeight="32dp"
         android:orientation="vertical" android:gravity="center_vertical" android:focusable="true">
         <TextView android:id="@+id/widget_title" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:text="@string/dose_widget_preview_title"
+            android:layout_height="wrap_content" android:text="@string/dose_widget_label"
             android:importantForAccessibility="no" android:textSize="13sp" android:textColor="@color/ww_widget_text_secondary"/>
         <TextView android:id="@+id/widget_detail" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:text="@string/dose_widget_preview_detail"
+            android:layout_height="wrap_content" android:text="@string/dose_widget_initial_detail"
             android:importantForAccessibility="no" android:textSize="16sp" android:textColor="@color/ww_widget_text"/>
     </LinearLayout>
     <Button android:id="@+id/widget_button" android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_marginStart="4dp" android:minHeight="40dp" android:minWidth="48dp" android:paddingHorizontal="8dp"
-        android:background="@drawable/widget_button" android:text="@string/dose_widget_preview_button"
+        android:background="@drawable/widget_button" android:visibility="gone"
         android:textColor="@color/ww_widget_on_brand" android:textAllCaps="false" android:textSize="14sp"/>
 </LinearLayout>

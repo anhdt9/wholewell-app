@@ -402,8 +402,6 @@ class AppBootstrap implements SessionLifecycle {
   @override
   Future<void> clear() async {
     await notifications.syncSchedules(const []);
-    // Khung giờ của widget nằm ngoài CSDL mã hóa: xóa cùng lúc.
-    await homeWidget.clearDoseWidget();
     // Danh sách sắp hết (có thể có tên sản phẩm) nằm ngoài CSDL mã hóa: xóa cùng lúc (chính sách quyền riêng tư, mục 3).
     await notifications.syncLowStock(enabled: false, entries: const [], lowProductIds: const []);
     await notifications.syncExpiry(enabled: false, entries: const [], dueBoxIds: const []);
@@ -420,6 +418,7 @@ class AppBootstrap implements SessionLifecycle {
     // Nhật ký lỗi cũng nằm ngoài CSDL (đặc tả error-log-export).
     await errorLog.clear();
     await sessionRepository.startOver(onCleared: () {});
+    await homeWidget.clearDoseWidget();
   }
 
   /// Nhật ký vừa gắn (mở app, đồng ý lần đầu, nâng cấp, khôi phục): tự tăng tuổi, mở thư viện ở isolate nền (màn

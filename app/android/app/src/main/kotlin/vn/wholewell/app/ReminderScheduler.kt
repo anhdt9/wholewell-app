@@ -461,6 +461,12 @@ class ReminderScheduler(
             ensureChannels(ctx)
             val tod = job.timeOfDayMinutes
             val text = if (expiredBox) ReminderLogic.TEXT_EXPIRED_BOX else ReminderLogic.TEXT_LOG_FAILED
+            if (!notificationManager(ctx).areNotificationsEnabled()) {
+                // Widget cũng dùng được khi chưa cấp quyền thông báo.
+                val message = if (expiredBox) "Có hộp hết hạn. Mở app để chọn cách ghi." else "Chưa ghi được lần uống. Mở app để thử lại."
+                Toast.makeText(ctx.applicationContext, message, Toast.LENGTH_LONG).show()
+                return
+            }
             val notif = slotNotification(ctx, tod)
                 .setContentText(text)
                 .setStyle(Notification.BigTextStyle().bigText(text))
