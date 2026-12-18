@@ -987,6 +987,55 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets(
+      'ô chọn một có nút việc: nút riêng trong trợ năng, bấm nút không đổi chọn; chữ lớn thì nút xuống dưới',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        var picked = 'a';
+        var acted = 0;
+        Widget card({double scale = 1}) => app(
+          StatefulBuilder(
+            builder: (context, setState) => RadioGroup<String>(
+              groupValue: picked,
+              onChanged: (v) => setState(() => picked = v!),
+              child: GroupCard(
+                children: [
+                  const RadioRow(value: 'a', title: 'Mục A'),
+                  RadioRow(
+                    value: 'b',
+                    title: 'Mục B',
+                    subtitle: '45 phút',
+                    action: FilledButton.tonal(onPressed: () => acted++, child: const Text('Ghi')),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          scale: scale,
+        );
+        _phone(tester);
+        await tester.pumpWidget(card());
+        await tester.tap(find.text('Ghi'));
+        await tester.pumpAndSettle();
+        expect((picked, acted), ('a', 1));
+        expect(
+          tester.getSemantics(find.text('Mục B')),
+          isSemantics(label: 'Mục B\n45 phút', isInMutuallyExclusiveGroup: true),
+        );
+        expect(tester.getSemantics(find.text('Ghi')), isSemantics(label: 'Ghi', isButton: true));
+        // Cùng hàng với tên.
+        expect(tester.getCenter(find.text('Ghi')).dx, greaterThan(tester.getCenter(find.text('Mục B')).dx));
+        await tester.tap(find.text('Mục B'));
+        await tester.pumpAndSettle();
+        expect(picked, 'b');
+        await expectLater(tester, meetsGuideline(_tapTarget));
+
+        await tester.pumpWidget(card(scale: 2));
+        expect(tester.getTopLeft(find.text('Ghi')).dy, greaterThan(tester.getBottomLeft(find.text('Mục B')).dy));
+        handle.dispose();
+      },
+    );
+
     testWidgets('dòng con có dòng phụ và giá trị; chữ lớn thì giá trị xuống dưới tên; chạm được khi có onTap', (
       tester,
     ) async {

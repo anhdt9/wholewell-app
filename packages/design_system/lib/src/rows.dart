@@ -550,6 +550,7 @@ class RadioRow<T> extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.trailing,
+    this.action,
     this.enabled = true,
     this.flush = false,
   });
@@ -558,6 +559,10 @@ class RadioRow<T> extends StatelessWidget {
   final String title;
   final String? subtitle;
   final Widget? trailing;
+
+  /// Nút việc riêng của dòng (vd. "Ghi" ghi nhanh): nằm ngoài phần gộp trợ năng của dòng, nên trình đọc màn hình đọc
+  /// ô chọn và nút thành hai mục. Bên phải dòng; chữ từ 130% thì xuống dưới tên.
+  final Widget? action;
   final bool enabled;
 
   /// Không đệm ngang (trong hộp thoại).
@@ -566,7 +571,7 @@ class RadioRow<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final group = RadioGroup.maybeOf<T>(context);
-    return MergeSemantics(
+    final row = MergeSemantics(
       child: ListRow(
         leading: Radio<T>(value: value, enabled: enabled),
         title: title,
@@ -577,6 +582,34 @@ class RadioRow<T> extends StatelessWidget {
         enabled: enabled,
         onTap: !enabled || group == null ? null : () => group.onChanged(value),
       ),
+    );
+    final action = this.action;
+    if (action == null) return row;
+    final edge = flush ? 0.0 : AppSpacing.md;
+    if (MediaQuery.textScalerOf(context).scale(1) >= 1.3) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          row,
+          Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: edge + AppSize.iconBadge + AppSize.rowGap,
+              end: edge,
+              bottom: AppSpacing.sm,
+            ),
+            child: Align(alignment: AlignmentDirectional.centerStart, child: action),
+          ),
+        ],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: row),
+        Padding(
+          padding: EdgeInsetsDirectional.only(end: edge),
+          child: action,
+        ),
+      ],
     );
   }
 }
