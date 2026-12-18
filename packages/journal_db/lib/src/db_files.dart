@@ -53,6 +53,10 @@ class DbFiles {
   /// Nhật ký rollback của [restoreTmp]: còn tệp này nghĩa là lần mã hóa tại chỗ chưa xong (có thể còn trang chữ rõ).
   File get restoreTmpJournal => File('${restoreTmp.path}-journal');
 
+  /// Bản sao chữ rõ của [restoreTmp], ghi trước khi đổi khóa ở nhánh khôi phục tạo khóa mới: bị ngắt giữa lúc mã hóa tại
+  /// chỗ (đầu tệp đã mã hóa, [restoreTmp] không dùng được) thì lần mở sau làm lại từ bản này (kiểm toán 02/12/2026, C2).
+  File get restorePlainCopy => File('${db.path}.restore-plain');
+
   List<File> backupRestoreTempFiles() => [
     backupTmp,
     File('${backupTmp.path}-wal'),
@@ -62,6 +66,7 @@ class DbFiles {
     File('${restoreTmp.path}-wal'),
     File('${restoreTmp.path}-shm'),
     restoreTmpJournal,
+    restorePlainCopy,
   ];
 
   List<File> preMigrationCopies() {

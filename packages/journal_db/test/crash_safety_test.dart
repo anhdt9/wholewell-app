@@ -324,6 +324,23 @@ void main() {
         expect(leftovers(files), isEmpty);
       });
 
+      test(
+        'bị ngắt giữa lúc mã hóa tại chỗ (đầu tệp đã mã hóa): làm lại từ bản sao chữ rõ, mở bản khôi phục',
+        () async {
+          final (o, files, _) = await interrupted('new');
+          files.restoreTmp.copySync(files.restorePlainCopy.path);
+          // Đầu tệp không còn là SQLite chữ rõ, như khi trang đầu đã được mã hóa.
+          final bytes = files.restoreTmp.readAsBytesSync();
+          bytes.setRange(0, 16, List.filled(16, 0x5a));
+          files.restoreTmp.writeAsBytesSync(bytes);
+          files.restoreTmpJournal.writeAsBytesSync(List.filled(512, 1));
+          final r = await reopened(o);
+          expect(await r.loadHideCalories(), isFalse, reason: 'bản khôi phục');
+          await r.close();
+          expect(leftovers(files), isEmpty, reason: 'không còn bản sao chữ rõ');
+        },
+      );
+
       test('bản tạm hỏng: bỏ bản tạm và dấu như trước, không còn tệp chữ rõ', () async {
         final (o, files, _) = await interrupted('new');
         files.restoreTmp.writeAsBytesSync('SQLite format 3\u0000'.codeUnits + List.filled(4096, 7));
@@ -340,6 +357,7 @@ void main() {
         expect(out, isA<RestoreSucceeded>());
         addTearDown(((out as RestoreSucceeded).openOutcome as Opened).repository.close);
         expect(DbFiles(dir).restoreKeySwapMarker.existsSync(), isFalse);
+        expect(DbFiles(dir).restorePlainCopy.existsSync(), isFalse, reason: 'bản sao chữ rõ dọn sau khi xong');
       });
     });
 
