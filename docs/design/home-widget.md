@@ -1,6 +1,6 @@
 # Thiết kế UX: Widget lần uống
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 
 Đặc tả: [Widget màn hình chính](../specs/home-widget.md)
 

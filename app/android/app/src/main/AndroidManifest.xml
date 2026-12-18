@@ -42,6 +42,21 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- Widget lần uống (đặc tả home-widget). -->
+        <activity android:name=".DoseWidgetActionActivity" android:exported="false"
+            android:excludeFromRecents="true" android:taskAffinity="" android:showWhenLocked="true"
+            android:theme="@android:style/Theme.NoDisplay" />
+        <receiver
+            android:name=".DoseWidgetProvider"
+            android:exported="false"
+            android:label="@string/dose_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/dose_widget_info" />
+        </receiver>
         <receiver
             android:name=".ReminderReceiver"
             android:exported="false">

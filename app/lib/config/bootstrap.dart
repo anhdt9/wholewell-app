@@ -34,6 +34,7 @@ import '../data/repositories/water_schedule_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
 import '../data/repositories/workout_plan_repository.dart';
 import '../data/services/app_info_service.dart';
+import '../data/services/home_widget_service.dart';
 import '../data/services/backup_file_service.dart';
 import '../data/services/barcode_service.dart';
 import '../data/services/screen_privacy_service.dart';
@@ -93,6 +94,7 @@ Future<AppBootstrap> bootstrap() async {
     screenPrivacy: const PlatformBridgeScreenPrivacyService(),
     errorLog: FileErrorLog.inSupportDir(dir),
     appInfo: PigeonAppInfoService(),
+    homeWidget: PigeonHomeWidgetService(),
     notifications: PigeonNotificationService(),
     backupFiles: const PlatformBridgeBackupFileService(),
     googleAuth: googleAuth,
@@ -140,10 +142,12 @@ class AppBootstrap implements SessionLifecycle {
     ScreenPrivacyService? screenPrivacy,
     ErrorLogService? errorLog,
     AppInfoService? appInfo,
+    HomeWidgetService? homeWidget,
   }) : webLinks = webLinks ?? FakeWebLinkService(),
        screenPrivacy = screenPrivacy ?? FakeScreenPrivacyService(),
        errorLog = errorLog ?? FakeErrorLogService(),
        appInfo = appInfo ?? FakeAppInfoService(),
+       homeWidget = homeWidget ?? FakeHomeWidgetService(),
        _openFoodLibrary = openFoodLibrary,
        _openDsldLibrary = openDsldLibrary,
        _backupFiles = backupFiles,
@@ -232,6 +236,9 @@ class AppBootstrap implements SessionLifecycle {
 
   /// Phiên bản app và Android cho đầu tệp nhật ký lỗi; bản giả khi không truyền.
   final AppInfoService appInfo;
+
+  /// Widget lần uống trên màn hình chính (đặc tả home-widget); bản giả khi không truyền.
+  final HomeWidgetService homeWidget;
   final NotificationService notifications;
   final BackupFileService _backupFiles;
   final Future<FoodLibraryRepository> Function()? _openFoodLibrary;
@@ -388,6 +395,8 @@ class AppBootstrap implements SessionLifecycle {
   @override
   Future<void> clear() async {
     await notifications.syncSchedules(const []);
+    // Khung giờ của widget nằm ngoài CSDL mã hóa: xóa cùng lúc.
+    await homeWidget.clearDoseWidget();
     // Danh sách sắp hết (có thể có tên sản phẩm) nằm ngoài CSDL mã hóa: xóa cùng lúc (chính sách quyền riêng tư, mục 3).
     await notifications.syncLowStock(enabled: false, entries: const [], lowProductIds: const []);
     await notifications.syncExpiry(enabled: false, entries: const [], dueBoxIds: const []);

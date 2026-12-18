@@ -14,6 +14,8 @@ class MainActivity : FlutterActivity() {
         // Kênh riêng của app qua Pigeon (pigeons/messages.dart, PR 4b).
         AppInfoHostApi.setUp(messenger, AppInfoHost(applicationContext))
         LabelImageHostApi.setUp(messenger, LabelImageHost())
+        // Widget lần uống (đặc tả home-widget).
+        HomeWidgetHostApi.setUp(messenger, HomeWidgetHost(applicationContext))
         val api = ReminderFlutterApi(messenger)
         val scheduler = ReminderScheduler(applicationContext, this, api)
         reminderScheduler = scheduler

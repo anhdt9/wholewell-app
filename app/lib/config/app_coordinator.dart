@@ -8,6 +8,7 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
@@ -37,6 +38,7 @@ import '../ui/labels.dart';
 import '../domain/use_cases/log_reminder_doses_use_case.dart';
 import '../domain/use_cases/log_reminder_water_use_case.dart';
 import '../domain/use_cases/reminder_sync_use_case.dart';
+import '../data/services/home_widget_service.dart';
 import '../data/services/notification_service.dart';
 import '../platform/perf_probe.dart';
 import '../routing/app_router.dart';
@@ -50,6 +52,7 @@ class AppCoordinator {
     required GoRouter router,
     required SessionRepository session,
     required NotificationService notifications,
+    HomeWidgetService? homeWidget,
     required ScheduleRepository schedules,
     required SupplementRepository supplements,
     required SettingsRepository settings,
@@ -65,6 +68,7 @@ class AppCoordinator {
        _router = router,
        _session = session,
        _notifications = notifications,
+       _homeWidget = homeWidget,
        _schedules = schedules,
        _supplements = supplements,
        _settings = settings,
@@ -87,6 +91,7 @@ class AppCoordinator {
     router: router,
     session: app.sessionRepository,
     notifications: app.notifications,
+    homeWidget: app.homeWidget,
     schedules: app.scheduleRepository,
     supplements: app.supplementRepository,
     settings: app.settingsRepository,
@@ -104,6 +109,7 @@ class AppCoordinator {
   final GoRouter _router;
   final SessionRepository _session;
   final NotificationService _notifications;
+  final HomeWidgetService? _homeWidget;
   final ScheduleRepository _schedules;
   final SupplementRepository _supplements;
   final SettingsRepository _settings;
@@ -378,6 +384,8 @@ class AppCoordinator {
   /// Lần báo phần native gần nhất: các lịch đã đánh dấu của ngày (`ngày|mã,mã`); null: chưa báo.
   String? _sentHandled;
 
+  /// Lần gửi widget gần nhất (để không gửi lại khi không đổi).
+  ({String slotsJson, String day, bool hasSchedule, String handled})? _sentWidget;
   bool _applyScheduled = false;
   bool _applying = false;
   bool _applyAgain = false;
@@ -419,6 +427,7 @@ class AppCoordinator {
     _forceSync = true;
     _syncedWaterKey = null;
     _syncedPlansKey = null;
+    _sentWidget = null;
     _onReminderData();
   }
 
@@ -561,6 +570,8 @@ class AppCoordinator {
     if (!day.loaded || !upcoming.loaded || !catalog.loaded || !settings.loaded || reminderDay == null) return;
     final enabled = settings.value.notificationConsent != null;
     final slots = ReminderSyncUseCase.slots(schedules: upcoming.value, products: catalog.value.products);
+    // Widget lần uống (đặc tả home-widget): luôn gửi, không phụ thuộc nhắc giờ; không gửi tên sản phẩm.
+    await _applyWidget(day.value, reminderDay, upcoming.value.any((s) => !s.anytime || s.remind));
     if (_forceSync) _syncedLowKey = null;
     if (_forceSync || enabled != _syncedEnabled || !_sameSlots(slots, _syncedSlots)) {
       // Xóa cờ trước khi chờ: yêu cầu đồng bộ mới đến trong lúc chờ không bị xóa theo. Lỗi thì đặt lại cờ để lần sau
@@ -659,6 +670,32 @@ class AppCoordinator {
         forget: () => _handledWindows = {...?_handledWindows}..remove(t),
       );
     }
+  }
+
+  Future<void> _applyWidget(ScheduleDay data, String day, bool hasSchedule) async {
+    final widget = _homeWidget;
+    if (widget == null) return;
+    final slots = <int, Map<int, List<int>>>{};
+    for (final schedule in data.schedules) {
+      if (schedule.anytime && !schedule.remind) continue;
+      final products = slots.putIfAbsent(schedule.timeOfDay, () => {});
+      products.putIfAbsent(schedule.productId, () => []).add(schedule.id);
+    }
+    // Một nhóm mã lịch cho mỗi sản phẩm cùng giờ. Không lưu tên, mã sản phẩm hay liều.
+    final slotsJson = jsonEncode({for (final slot in slots.entries) slot.key.toString(): slot.value.values.toList()});
+    final handled = ReminderSyncUseCase.handledIds(data.occurrences);
+    final key = (slotsJson: slotsJson, day: day, hasSchedule: hasSchedule, handled: handled.join(','));
+    if (key == _sentWidget) return;
+    _sentWidget = key;
+    await _send(
+      () => widget.updateDoseWidget((
+        slotsJson: slotsJson,
+        day: day,
+        hasSchedule: hasSchedule,
+        handledScheduleIds: handled,
+      )),
+      forget: () => _sentWidget = null,
+    );
   }
 
   /// Gửi một lệnh xuống phần native. Lỗi thì [forget] (bỏ ghi nhớ "đã gửi") để lần đồng bộ sau gửi lại, và không chặn

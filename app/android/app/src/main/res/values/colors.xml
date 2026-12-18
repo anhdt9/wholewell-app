@@ -3,4 +3,10 @@
     <!-- Màu nền của app (scaffoldBackground trong ui/design_system/tokens.dart), chế độ sáng; màn chờ cùng màu nền
          với app (rà soát 03/12, L5). -->
     <color name="ww_background">#FFF7F9F8</color>
+    <!-- Widget lần uống (đặc tả home-widget): màu thẻ, chữ, nút theo ui/design_system/tokens.dart, chế độ sáng. -->
+    <color name="ww_widget_card">#FFFFFFFF</color>
+    <color name="ww_widget_text">#FF111815</color>
+    <color name="ww_widget_text_secondary">#FF52605B</color>
+    <color name="ww_widget_brand">#FF059669</color>
+    <color name="ww_widget_on_brand">#FFFFFFFF</color>
 </resources>

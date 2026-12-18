@@ -1,4 +1,4 @@
-// Định nghĩa Pigeon riêng của WholeWell (ADR 0009, PR 4b): nhắc giờ uống, AI đọc nhãn trên máy.
+// Định nghĩa Pigeon riêng của WholeWell (ADR 0009, PR 4b): nhắc giờ uống, cắt ảnh nhãn, widget màn hình chính.
 // Sửa tệp này rồi sinh lại mã (từ thư mục app/):
 //   dart run pigeon --input pigeons/messages.dart && dart format lib/platform/messages.g.dart
 // Mã sinh được commit; CI sinh lại và kiểm `git diff --exit-code`.
@@ -235,4 +235,13 @@ abstract class LabelImageHostApi {
     int maxSide,
     String outPath,
   );
+}
+
+/// Bản chụp lịch hôm nay, chỉ mang giờ và nhóm mã lịch.
+@HostApi()
+abstract class HomeWidgetHostApi {
+  void updateDoseWidget(String slotsJson, String day, bool hasSchedule, List<int> handledScheduleIds);
+
+  /// Xóa toàn bộ dữ liệu, rút đồng ý: widget về "Chưa có lịch".
+  void clearDoseWidget();
 }

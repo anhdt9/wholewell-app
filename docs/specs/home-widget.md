@@ -1,7 +1,7 @@
 # Đặc tả: Widget màn hình chính
 
 Trạng thái: Đã duyệt
-Thiết kế UX: [Widget màn hình chính](../design/home-widget.md) (chờ duyệt)
+Thiết kế UX: [Widget màn hình chính](../design/home-widget.md)
 Thứ tự MVP: làm ngay theo yêu cầu ngày 18/12/2026.
 
 ## Mục tiêu

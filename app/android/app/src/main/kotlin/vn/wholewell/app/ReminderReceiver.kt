@@ -9,6 +9,7 @@ class ReminderReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_TRIGGER = "vn.wholewell.app.ACTION_REMINDER_TRIGGER"
         /** Nút "Đã uống" trên thông báo (Android 12+): ghi ngay, không mở app. */
+        const val ACTION_WIDGET_LOG = "vn.wholewell.app.ACTION_WIDGET_LOG"
         const val ACTION_LOG_DOSE = "vn.wholewell.app.ACTION_REMINDER_LOG_DOSE"
         /** Nút "Nhắc sau 30 phút" trên thông báo: hoãn, không mở app. */
         const val ACTION_SNOOZE = "vn.wholewell.app.ACTION_REMINDER_SNOOZE"
@@ -24,6 +25,14 @@ class ReminderReceiver : BroadcastReceiver() {
         when (intent.action) {
             ACTION_TRIGGER -> remind(context, intent)
             ACTION_LOG_DOSE -> logDose(context, intent)
+            ACTION_WIDGET_LOG -> {
+                if (!context.getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked &&
+                    DoseWidgetProvider.isCurrent(context, intent)) {
+                    logDose(context, intent)
+                } else {
+                    DoseWidgetProvider.refresh(context)
+                }
+            }
             ACTION_SNOOZE -> snooze(context, intent)
             ACTION_SNOOZE_TRIGGER -> remindAgain(context, intent)
             ACTION_LOW_STOCK -> ReminderScheduler.fireLowStock(context)
@@ -56,6 +65,7 @@ class ReminderReceiver : BroadcastReceiver() {
                 ReminderScheduler.armExpiry(context)
                 WaterReminderScheduler.rearmAll(context)
                 WorkoutReminderScheduler.arm(context)
+                DoseWidgetProvider.refresh(context)
             }
         }
     }
