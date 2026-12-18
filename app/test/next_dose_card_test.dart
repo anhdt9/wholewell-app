@@ -173,6 +173,48 @@ void main() {
     });
   });
 
+  testWidgets('2 sản phẩm quá giờ cùng giờ: nút ghi "Đánh dấu cả 2"; chọn giờ thì ghi cả 2', (tester) async {
+    await withClock(Clock.fixed(DateTime(2026, 12, 5, 15)), () async {
+      final state = await _state(pack);
+      addTearDown(state.dispose);
+      await _scheduleAt(state, 11 * 60);
+      await _scheduleAt(state, 11 * 60, name: 'Kẽm 15');
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+      final markAll = find.widgetWithText(OutlinedButton, 'Đánh dấu cả 2');
+      expect(markAll, findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, 'Đánh dấu'), findsNothing);
+
+      await tester.tap(markAll);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      final doses = (await state.dayData()).doses;
+      expect(doses, hasLength(2));
+      for (final d in doses) {
+        expect((d.at.hour, d.at.minute), (15, 0));
+      }
+      expect(find.text('Đã hoàn tất các lần uống theo lịch hôm nay.'), findsOneWidget);
+    });
+  });
+
+  testWidgets('quá giờ, 2 sản phẩm, rộng 360 dp, cỡ chữ 200%: nút "Đánh dấu cả 2" không bị cắt', (tester) async {
+    await withClock(Clock.fixed(DateTime(2026, 12, 5, 15)), () async {
+      usePhoneViewport(tester);
+      final state = await _state(pack);
+      addTearDown(state.dispose);
+      await _scheduleAt(state, 11 * 60);
+      await _scheduleAt(state, 11 * 60, name: 'Kẽm 15');
+      await pumpWholeWellApp(tester, state, textScale: 2);
+      await tester.pumpAndSettle();
+      final button = find.widgetWithText(OutlinedButton, 'Đánh dấu cả 2');
+      expect(button, findsOneWidget);
+      final text = find.descendant(of: button, matching: find.text('Đánh dấu cả 2'));
+      expect(tester.getRect(text).height, lessThan(48), reason: 'chữ nằm gọn một dòng, không xuống dòng hay cắt');
+      expect(tester.takeException(), isNull);
+    });
+  });
+
   testWidgets('rộng 360 dp, cỡ chữ 200%: không tràn', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3;

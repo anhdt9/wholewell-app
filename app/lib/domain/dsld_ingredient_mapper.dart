@@ -176,7 +176,6 @@ class DsldIngredientMapper {
     return (v != null && v.isFinite && v > 0) ? v : null;
   }
 
-  /// Đơn vị đếm theo chữ đứng đầu khẩu phần; null khi chữ đó không phải đơn vị đếm (thìa, ounce, `mg`, chữ lạ).
   /// Số viên của một hộp mới từ số lượng tịnh [quantity] [unit] của nhãn, khi đơn vị là viên (viên nén, viên nang, viên
   /// nang mềm) và đơn vị đếm gợi ý [countUnit] cũng là viên, hoặc khi hai đơn vị trùng (gói). Đơn vị đo (mL, g, oz, lb)
   /// hay chữ lạ thì null: để người dùng nhập.
@@ -188,6 +187,7 @@ class DsldIngredientMapper {
     return null;
   }
 
+  /// Đơn vị đếm theo chữ đứng đầu khẩu phần; null khi chữ đó không phải đơn vị đếm (thìa, ounce, `mg`, chữ lạ).
   static CountUnit? _leadUnit(String word) {
     final w = word.trim();
     if (w.isEmpty) return null;

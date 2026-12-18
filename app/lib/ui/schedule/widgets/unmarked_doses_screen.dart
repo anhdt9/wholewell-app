@@ -96,16 +96,20 @@ class _DayBulkButton extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final vm = viewModel;
     final busy = vm.writingDay == day.day;
+    final onTap = busy ? null : () => unawaited(_run(context));
     final label = l10n.todayTakeAll(day.rows.length);
     return RowActions(
       padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.sm),
       children: [
         Semantics(
+          container: true,
           button: true,
+          enabled: !busy,
           label: l10n.unmarkedTakeDaySemantics(day.rows.length, dayWithWeekdayTitle(l10n, day.day, clock.now())),
           excludeSemantics: true,
+          onTap: onTap,
           child: FilledButton.tonal(
-            onPressed: vm.busy ? null : () => unawaited(_run(context)),
+            onPressed: onTap,
             child: BusyLabel(label, busy: busy),
           ),
         ),
@@ -138,12 +142,11 @@ class _Row extends StatelessWidget {
   Future<void> _skip(BuildContext context) async {
     final vm = viewModel;
     final d = row.dose;
-    if (vm.busy) return;
+    if (!vm.startWriting(d)) return;
     final l10n = AppLocalizations.of(context);
     // Dòng rời danh sách ngay khi lưu xong: giữ sẵn nơi hiện thông báo và cách hoàn tác.
     final messenger = ScaffoldMessenger.of(context);
     final undo = vm.undoSkip(d);
-    vm.startWriting(d);
     await vm.skip.execute(UnmarkedDosesViewModel.refOf(d));
     final result = vm.skip.result;
     if (result == null || !messenger.mounted) return;
@@ -160,6 +163,7 @@ class _Row extends StatelessWidget {
   }
 
   void _edit(BuildContext context) {
+    if (viewModel.busy) return;
     final d = row.dose;
     final DosePrefill prefill = (
       productId: d.schedule.productId,
@@ -177,9 +181,8 @@ class _Row extends StatelessWidget {
     final s = row.dose.schedule;
     final p = row.product;
     final writing = viewModel.writing;
-    final busy =
-        (writing != null && writing.schedule.id == s.id && writing.day == row.dose.day) ||
-        viewModel.writingDay == row.dose.day;
+    final rowBusy = writing != null && writing.schedule.id == s.id && writing.day == row.dose.day;
+    final busy = rowBusy || viewModel.writingDay == row.dose.day;
     return DoseTimeSlot(
       time: s.timeOfDay,
       children: [
@@ -189,11 +192,11 @@ class _Row extends StatelessWidget {
             children: [
               FilledButton.tonal(
                 onPressed: busy ? null : () => unawaited(_take(context)),
-                child: BusyLabel(l10n.doseTaken, busy: busy && !viewModel.skipping),
+                child: BusyLabel(l10n.doseTaken, busy: rowBusy && !viewModel.skipping),
               ),
               OutlinedButton(
                 onPressed: busy ? null : () => unawaited(_skip(context)),
-                child: BusyLabel(l10n.doseSkip, busy: busy && viewModel.skipping),
+                child: BusyLabel(l10n.doseSkip, busy: rowBusy && viewModel.skipping),
               ),
               OutlinedButton(onPressed: busy ? null : () => _edit(context), child: Text(l10n.editAction)),
             ],
