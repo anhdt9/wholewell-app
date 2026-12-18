@@ -259,3 +259,17 @@ Ghi chú cho luồng "Quét mã sản phẩm có trong thư viện, rồi đặt
 
 - Không chạy app, không chạy test. Số chạm đếm theo code, chưa đếm trên máy thật.
 - Chưa đọc kỹ các màn Chi tiết chất, Nhập theo nhãn, Món nhà nấu, Khôi phục sao lưu (đã rà ngày 17/12).
+
+## Kết quả (18/12/2026, [status.md](status.md) mục 272)
+
+Chủ dự án đồng ý làm các mục 1, 3, 4, 5, 6 và ý 1 của mục 7; mục 2 chỉ sửa tài liệu. [Đặc tả](specs/ux-thao-tac-2026-12-18.md), [thiết kế](design/ux-thao-tac-2026-12-18.md).
+
+| Mục | Kết quả |
+|---|---|
+| 1 | Đã làm: "Đã uống cả {n}" dưới tiêu đề ngày có từ 2 lần; mỗi lần ghi đúng giờ lịch (`recordScheduledDoses(atScheduleTime: true)`), một giao dịch, một Hoàn tác. |
+| 2 | Bản rà soát nhầm một nửa: thẻ ghi ngay là quyết định của chủ dự án ngày 08/12/2026 ([đặc tả next-dose-card](specs/next-dose-card.md), dòng 31); chỉ thiết kế cũ chưa ghi lại. Giữ code; sửa [next-dose-card](design/next-dose-card.md) và [mvp-overview](design/mvp-overview.md). Màn Lần uống hôm nay vẫn hỏi, vì đó là chỗ duy nhất ghi lần uống thêm khi gần giờ uống. |
+| 3 | Đã làm: chưa có lịch thì nút chính "Đặt lịch", "Ghi lần uống" là nút chữ. |
+| 4 | Đã làm: route `/product/:id/add-box` mở thẳng biểu mẫu; bốn chỗ gọi đổi sang route này; dòng "Sắp hết" ở Kho mở Quản lý hộp. Thông báo nhỏ giữ một nút Hoàn tác. |
+| 5 | Đã làm: `lastWorkoutMinutes(code)`; chọn hoạt động khi chưa gõ ô phút thì điền số phút lần trước. Ghi một chạm ở "Gần đây": chưa làm, cần thiết kế riêng. |
+| 6 | Đã làm: thư viện `2026.01.16-4` có `net_qty` và bảng `net_units` (tệp nén +0,26 MB). Chỉ điền khi đơn vị là viên như đơn vị đếm gợi ý, hoặc trùng hẳn (gói). |
+| 7 | Ý 1 đã làm: "Đánh dấu" trên thẻ mở bộ chọn giờ rồi ghi cả khung giờ. Ý 2 (nút "+" ở kết quả tìm món) không làm: dễ ghi nhầm món. |
