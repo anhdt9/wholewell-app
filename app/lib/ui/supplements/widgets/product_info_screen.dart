@@ -34,6 +34,12 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
   late CountUnit _countUnit;
   bool _saving = false;
 
+  /// Số app tự điền theo nhãn khi thêm mới (khẩu phần, số còn lại của hộp đầu), theo đơn vị đếm gợi ý; null khi không
+  /// tự điền. Đổi sang đơn vị khác loại thì bỏ các số này nếu người dùng chưa sửa (rà soát code và luồng 18/12/2026,
+  /// mục 4: 60 viên không thành 60 g).
+  String? _autoUnitsPerServing;
+  String? _autoBoxRemaining;
+
   /// Lỗi chỉ hiện sau khi bấm Lưu; sửa ô thì hết.
   ProductInfoError? _invalid;
 
@@ -51,18 +57,36 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
     final ups = p?.unitsPerServing ?? _vm.initialUnitsPerServing;
     _unitsPerServing = TextEditingController(
       text: ups != null
-          ? fmt(ups)
+          ? editableNumber(ups)
           : _vm.servingNeedsInput
           ? ''
           : '1',
     );
     _countUnit = p?.countUnit ?? _vm.initialCountUnit ?? CountUnit.tablet;
     final box = _vm.initialBoxRemaining;
-    if (p == null && box != null) _boxRemaining.text = fmt(box);
+    if (p == null && box != null) _boxRemaining.text = editableNumber(box);
+    if (p == null) {
+      if (_vm.initialUnitsPerServing != null) _autoUnitsPerServing = _unitsPerServing.text;
+      if (box != null) _autoBoxRemaining = _boxRemaining.text;
+    }
     _initialForm = _formSnapshot();
     // Biết sản phẩm đang dùng sau khi đọc xong: dựng lại để hiện chữ phụ giải thích (đặc tả product-serving-edit).
     _vm.addListener(_onViewModel);
   }
+
+  /// Viên nén, viên nang, viên nang mềm cùng là "viên": đổi qua lại giữ số đã điền.
+  static const _pillUnits = {CountUnit.tablet, CountUnit.capsule, CountUnit.softgel};
+
+  void _selectCountUnit(CountUnit v) => setState(() {
+    final sameKind = v == _countUnit || (_pillUnits.contains(v) && _pillUnits.contains(_countUnit));
+    if (!sameKind) {
+      if (_autoUnitsPerServing != null && _unitsPerServing.text == _autoUnitsPerServing) _unitsPerServing.clear();
+      if (_autoBoxRemaining != null && _boxRemaining.text == _autoBoxRemaining) _boxRemaining.clear();
+      _autoUnitsPerServing = null;
+      _autoBoxRemaining = null;
+    }
+    _countUnit = v;
+  });
 
   void _onViewModel() {
     if (mounted) setState(() {});
@@ -203,7 +227,7 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
                 label: l10n.productCountUnitLabel,
                 value: _countUnit,
                 entries: [for (final u in CountUnit.values) (value: u, label: l10n.countUnit(u))],
-                onSelected: (v) => setState(() => _countUnit = v),
+                onSelected: _selectCountUnit,
                 helperText: switch (_vm.countUnitChange(_countUnit)) {
                   CountUnitChange.sameKind => l10n.productCountUnitChangeNote,
                   CountUnitChange.otherKind => l10n.productCountUnitKindChangeNote,

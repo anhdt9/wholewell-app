@@ -85,8 +85,9 @@ class _BackupSecretDialogState extends State<BackupSecretDialog> {
   }
 
   String? _passwordError(AppLocalizations l10n) {
-    final p = _passCtl.text;
-    return _submitted && p.length < _minPassword ? l10n.backupPasswordTooShort : null;
+    if (!_submitted || _passwordValid) return null;
+    // Đủ 8 ký tự mà toàn khoảng trắng: báo đúng lý do (rà soát code và luồng 18/12/2026, mục 3).
+    return _passCtl.text.length < _minPassword ? l10n.backupPasswordTooShort : l10n.backupPasswordBlank;
   }
 
   String? _confirmError(AppLocalizations l10n) {
@@ -96,9 +97,12 @@ class _BackupSecretDialogState extends State<BackupSecretDialog> {
     return (typedAll || _submitted) && c != _passCtl.text ? l10n.backupPasswordMismatch : null;
   }
 
+  /// Đủ 8 ký tự và có ít nhất một ký tự không phải khoảng trắng; mật khẩu giữ nguyên văn, kể cả khoảng trắng hai đầu.
+  bool get _passwordValid => _passCtl.text.length >= _minPassword && _passCtl.text.trim().isNotEmpty;
+
   bool get _ready => switch (_mode) {
     BackupSecretMode.recoveryKey => _confirmedSaved,
-    BackupSecretMode.customPassword => _passCtl.text.length >= _minPassword && _passCtl.text == _confirmCtl.text,
+    BackupSecretMode.customPassword => _passwordValid && _passCtl.text == _confirmCtl.text,
   };
 
   Future<void> _submit() async {
@@ -107,7 +111,7 @@ class _BackupSecretDialogState extends State<BackupSecretDialog> {
       setState(() => _submitted = true);
       final missing = switch (_mode) {
         BackupSecretMode.recoveryKey => _savedKey,
-        BackupSecretMode.customPassword => _passCtl.text.length < _minPassword ? _passKey : _confirmKey,
+        BackupSecretMode.customPassword => !_passwordValid ? _passKey : _confirmKey,
       };
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final field = missing.currentContext;

@@ -103,16 +103,12 @@ class WaterScheduleViewModel extends ChangeNotifier {
   /// Mốc gần nhất mà nút hay dấu của một giờ hôm nay đổi (hoặc nửa đêm).
   DateTime get nextPhaseChange => nextSchedulePhaseChange([for (final s in todaySlots) s.slot.timeOfDay], _now);
 
-  bool get loaded => (_day?.loaded ?? false) && _settings.loaded;
-  bool get failed => _day?.error != null;
+  bool get loaded => (_day?.loaded ?? false) && _settings.loaded && (_waters?.loaded ?? false);
+  bool get failed => [_day, _waters, _settings].any((h) => h?.error != null);
 
   /// Đọc lại sau khi lỗi.
   Future<void> retry() async {
-    try {
-      await _day?.refresh();
-    } on Exception {
-      // Lỗi giữ trong handle, màn vẫn hiện "Thử lại".
-    }
+    await retryFailedLoads([_day, _waters, _settings]);
     if (!_disposed) notifyListeners();
   }
 

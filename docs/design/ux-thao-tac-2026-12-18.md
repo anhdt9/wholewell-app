@@ -75,7 +75,7 @@ flowchart LR
 | Trợ năng nút ngày | Đánh dấu đã uống cả {n} lần của {ngày} |
 | Chi tiết sản phẩm chưa có lịch | Đặt lịch · Ghi lần uống |
 | Phản hồi sau khi ghi cả ngày | Đã ghi {n} lần uống (như nút nhóm hiện có) |
-| Nút quá giờ ở thẻ Lần uống | Đánh dấu (1 sản phẩm) · Đánh dấu cả {n} (từ 2 sản phẩm) |
+| Nút quá giờ ở thẻ Lần uống | Đánh dấu (1 lần) · Đánh dấu cả {n} (từ 2 lần) |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
 

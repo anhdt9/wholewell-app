@@ -27,6 +27,9 @@ class DsldSearchResults extends StatelessWidget {
     final vm = viewModel;
     if (!vm.available) return _message(context, l10n.dsldUnavailable);
     if (vm.searching || vm.pick.running) return const DelayedProgress();
+    if (vm.searchFailed) {
+      return ErrorState(message: l10n.dsldSearchFailed, actionLabel: l10n.retryAction, onAction: vm.retrySearch);
+    }
     if (!vm.searched) return _message(context, l10n.dsldSearchPrompt);
     final results = vm.results;
     if (results.isEmpty) {

@@ -45,9 +45,13 @@ class FakeDsldRepository extends ChangeNotifier implements DsldRepository {
   @override
   Future<DsldProductDetail?> findByBarcode(String barcode) async => byBarcode[barcode];
 
+  /// Lỗi ném ra khi tìm theo tên (đọc thư viện lỗi giữa chừng); null là tìm bình thường.
+  Exception? searchError;
+
   @override
   Future<List<DsldProductSummary>> searchByName(String query, {int limit = 30}) async {
     queries.add(query);
+    if (searchError case final e?) throw e;
     return searchResults;
   }
 

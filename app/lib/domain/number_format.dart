@@ -12,6 +12,9 @@ String fmt(double v) {
 /// ngăn hàng nghìn (vd. `54,6`, `170,5`, `170`).
 String fmtInput(double v) => v.toStringAsFixed(2).replaceAll(RegExp(r'\.?0+$'), '').replaceAll('.', ',');
 
+/// Số dùng để sửa khẩu phần và lượng trong kho, giữ đủ chữ số đã lưu.
+String editableNumber(double value) => value.toString().replaceFirst(RegExp(r'\.0$'), '').replaceAll('.', ',');
+
 /// Như [fmt], thêm dấu chấm ngăn hàng nghìn cho số từ 1.000 trở lên (vd. `2.450`).
 String fmtGrouped(double v) {
   final s = fmt(v);

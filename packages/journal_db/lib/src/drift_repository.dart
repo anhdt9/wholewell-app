@@ -1581,6 +1581,7 @@ class DriftJournalRepository implements JournalRepository {
         remind: r['remind'] == 1,
         setId: r['set_id']! as int,
         suspended: r['suspended'] == 1,
+        suspendedTo: r['suspended_to'] as String?,
         afterBreak: r['after_break'] == 1,
       ),
   ];

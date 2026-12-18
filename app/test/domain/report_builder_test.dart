@@ -190,7 +190,7 @@ void main() {
 
   test('vi chất theo ngày khớp báo cáo ngày của engine (7 ngày tới ngày đó); cờ vượt giới hạn', () {
     final rows = _parse(_build(_journal()).substring(csvBom.length));
-    expect(rows.firstWhere((r) => r.first == 'Ngày' && r.length == 12), _labels.dailyHeader);
+    expect(rows.firstWhere((r) => r.first == 'Ngày' && r.length == 14), _labels.dailyHeader);
     final zinc = [
       for (final r in _section(rows, 'Vi chất theo ngày'))
         if (r[1] == testPack.nutrients['zinc']!.nameVi) r,
@@ -206,6 +206,13 @@ void main() {
       expect(r[10], csvNumber(s.ul!));
     }
     expect([for (final r in zinc) r[11]], ['Có', 'Không', 'Không']);
+    // Rà soát code và luồng 18/12/2026, mục 6: hai cột cuối nói giới hạn áp cho chất nào, đơn vị gì.
+    for (final r in zinc) {
+      expect((r[12], r[13]), ('Kẽm', 'mg'));
+    }
+    for (final r in _section(rows, 'Vi chất theo ngày')) {
+      if (r.length == 14 && r[10].isEmpty) expect((r[12], r[13]), ('', ''), reason: 'chất không có giới hạn');
+    }
   });
 
   test('trung bình các ngày có ghi khớp engine; đếm ngày vượt giới hạn', () {
@@ -260,7 +267,7 @@ void main() {
     final rows = _parse(_build(_journal(caution: true)).substring(csvBom.length));
     expect(rows, anyElement(equals(['Chế độ thận trọng', 'Có'])));
     expect(rows, anyElement(equals([_l10n.cautionBanner])));
-    final header = rows.firstWhere((r) => r.first == 'Ngày' && r.length == 12);
+    final header = rows.firstWhere((r) => r.first == 'Ngày' && r.length == 14);
     expect(header, containsAll(['Mức tham chiếu', '% mức tham chiếu']));
     expect(header, isNot(contains('Mức khuyến nghị')));
   });
@@ -280,7 +287,7 @@ void main() {
 
   test('số tên cột đúng như dòng số liệu', () {
     for (final h in [_labels.dailyHeader, _labels.dailyHeaderCaution]) {
-      expect(h, hasLength(12));
+      expect(h, hasLength(14));
     }
     expect(_labels.averageHeader, hasLength(5));
     expect(_labels.energyHeader, hasLength(6));

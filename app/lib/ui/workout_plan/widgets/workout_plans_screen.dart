@@ -171,7 +171,7 @@ class _WorkoutPlansScreenState extends State<WorkoutPlansScreen> {
     return Scaffold(
       appBar: DsAppBar(title: Text(l10n.planListTitle)),
       body: body,
-      floatingActionButton: ready && vm.plans.isNotEmpty
+      floatingActionButton: ready && (vm.plans.isNotEmpty || vm.unmarked.isNotEmpty || vm.todaySessions.isNotEmpty)
           ? ExtendedFab(
               extension: _fab,
               icon: AppIcons.add,

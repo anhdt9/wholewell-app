@@ -13,12 +13,14 @@ export '../models/adherence_data.dart';
 /// Trạng thái của một lịch trong một ngày.
 enum AdherenceStatus { taken, skipped, unmarked, notDue }
 
-/// Một lịch đã gộp (cùng sản phẩm, cùng giờ; lịch không giờ cố định gộp theo sản phẩm).
+/// Một lịch đã gộp (cùng sản phẩm, cùng giờ; lịch không giờ cố định gộp theo sản phẩm). Các phiên bản nối tiếp của một
+/// lịch (sửa giờ, lượng) chung một dòng; hai lịch chạy song song cùng giờ là hai dòng, phân biệt bằng [lane].
 class AdherenceRow {
   const AdherenceRow({
     required this.productId,
     required this.productName,
     required this.timeOfDay,
+    this.lane = 0,
     required this.statuses,
     required this.endedOn,
     required this.pausedFrom,
@@ -31,6 +33,9 @@ class AdherenceRow {
 
   /// Phút trong ngày; null khi không có giờ cố định.
   final int? timeOfDay;
+
+  /// Thứ tự của dòng khi sản phẩm có nhiều lịch chạy song song cùng giờ (rà soát code và luồng 18/12/2026, mục 2).
+  final int lane;
 
   /// Trạng thái từng ngày của khoảng, cũ trước.
   final List<AdherenceStatus> statuses;
@@ -92,10 +97,22 @@ class DoseAdherenceUseCase {
     final t = DateTime.parse(today);
     final window = [for (var i = days; i >= 1; i--) dayKey(DateTime(t.year, t.month, t.day - i, 12))];
     final names = {for (final p in data.products) p.product.id: p.product.name};
-    final groups = <(int, int?), List<Schedule>>{};
+    // Lịch cùng sản phẩm, cùng giờ gộp một dòng khi nối tiếp nhau (không cùng chạy ngày nào); hai lịch chạy song song
+    // (người dùng cố ý uống hai lần) tách làn, để một lần đã uống không che lần còn lại.
+    final groups = <(int, int?, int), List<Schedule>>{};
+    final evaluatedDays = [...window, today];
     for (final s in data.schedules) {
       if (!names.containsKey(s.productId)) continue;
-      (groups[(s.productId, s.anytime ? null : s.timeOfDay)] ??= []).add(s);
+      final time = s.anytime ? null : s.timeOfDay;
+      var lane = 0;
+      while (true) {
+        final schedules = groups[(s.productId, time, lane)] ??= [];
+        if (!schedules.any((other) => evaluatedDays.any((day) => s.runsOn(day) && other.runsOn(day)))) {
+          schedules.add(s);
+          break;
+        }
+        lane++;
+      }
     }
     final status = <(int, String), OccurrenceStatus>{for (final o in data.occurrences) (o.scheduleId, o.day): o.status};
 
@@ -114,7 +131,7 @@ class DoseAdherenceUseCase {
     final rows = <AdherenceRow>[];
     var todayDue = 0;
     var todayMarked = 0;
-    for (final MapEntry(key: (productId, time), value: schedules) in groups.entries) {
+    for (final MapEntry(key: (productId, time, lane), value: schedules) in groups.entries) {
       final today0 = statusOn(schedules, today);
       if (today0 != AdherenceStatus.notDue) {
         todayDue++;
@@ -128,6 +145,7 @@ class DoseAdherenceUseCase {
           productId: productId,
           productName: names[productId]!,
           timeOfDay: time,
+          lane: lane,
           statuses: statuses,
           endedOn: _endedOn(schedules, today),
           pausedFrom: pause?.$1,
@@ -140,7 +158,9 @@ class DoseAdherenceUseCase {
       final ta = a.timeOfDay ?? 24 * 60;
       final tb = b.timeOfDay ?? 24 * 60;
       final c = ta.compareTo(tb);
-      return c != 0 ? c : foldVietnamese(a.productName).compareTo(foldVietnamese(b.productName));
+      if (c != 0) return c;
+      final n = foldVietnamese(a.productName).compareTo(foldVietnamese(b.productName));
+      return n != 0 ? n : a.lane.compareTo(b.lane);
     });
     final from = window.first;
     final to = window.last;

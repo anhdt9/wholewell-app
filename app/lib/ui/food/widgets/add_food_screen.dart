@@ -411,6 +411,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                   () => Gutter(top: AppSpacing.sm, child: Text(l10n.addFoodEmptyHint)),
                 ..._recentAndSavedRows(l10n, inCards: true),
                 () => const SizedBox(height: AppSpacing.md),
+                if (vm.searchFailed && !vm.loading) () => _searchFailedNotice(l10n, ''),
                 ..._card([() => _homeCreateEntry(l10n), () => _labelEntry(l10n)]),
               ],
             ),
@@ -447,9 +448,15 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                 () => _libraryBrokenNotice(l10n)
               else
                 for (final s in vm.libraryHits) () => _buildSummaryTile(l10n, s),
-              if (!vm.libraryBroken && vm.homes.isEmpty && vm.customs.isEmpty && vm.libraryHits.isEmpty && !vm.loading)
+              if (!vm.searchFailed &&
+                  !vm.libraryBroken &&
+                  vm.homes.isEmpty &&
+                  vm.customs.isEmpty &&
+                  vm.libraryHits.isEmpty &&
+                  !vm.loading)
                 () => Gutter(top: AppSpacing.lg, bottom: AppSpacing.lg, child: Text(l10n.addFoodNotFound(query))),
             ],
+            if (vm.searchFailed && !vm.loading) () => _searchFailedNotice(l10n, query),
             () => _homeCreateEntry(l10n),
             () => _labelEntry(l10n),
           ],
@@ -487,6 +494,14 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     tone: NoticeTone.warning,
     message: l10n.addFoodLibraryBroken,
     margin: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, 0),
+  );
+
+  /// Một nguồn đọc lỗi: dải báo kèm "Thử lại" tìm lại đúng câu [query] (rà soát code và luồng 18/12/2026, mục 10).
+  Widget _searchFailedNotice(AppLocalizations l10n, String query) => NoticeCard(
+    tone: NoticeTone.warning,
+    message: l10n.addFoodSearchFailed,
+    margin: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, 0),
+    actions: [TextButton(onPressed: () => unawaited(_vm.refresh(query)), child: Text(l10n.retryAction))],
   );
 
   Widget _homeCreateEntry(AppLocalizations l10n) => ListRow(

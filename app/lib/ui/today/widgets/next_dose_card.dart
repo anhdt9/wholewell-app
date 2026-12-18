@@ -116,7 +116,9 @@ class _NextDoseCardState extends State<NextDoseCard> {
         AppFeedback.showSnack(context, AppLocalizations.of(context).entryTimeNotYet);
         return;
       }
-      if (!vm.canMarkOverdueSlot(slot, now)) {
+      // Đọc lại nhóm lúc bấm OK: lần nào vừa được ghi ở nơi khác thì bỏ, chỉ ghi các lần còn chờ.
+      final remaining = dayKey(now) == slot.day ? vm.pendingAt(slot.timeOfDay) : const <Schedule>[];
+      if (remaining.isEmpty) {
         _refresh();
         return;
       }
@@ -124,7 +126,7 @@ class _NextDoseCardState extends State<NextDoseCard> {
         context,
         actions: vm.actions,
         pack: vm.pack,
-        items: [for (final s in slot.items) (schedule: s, day: slot.day, product: vm.productOf(s.productId))],
+        items: [for (final s in remaining) (schedule: s, day: slot.day, product: vm.productOf(s.productId))],
         at: at,
       );
     } finally {

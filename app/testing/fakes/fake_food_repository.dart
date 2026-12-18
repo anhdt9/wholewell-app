@@ -21,6 +21,9 @@ class FakeFoodRepository extends ChangeNotifier implements FoodRepository {
   List<FoodEntry> recents = const [];
   List<CustomFood> customs = const [];
   List<FoodSummary> libraryHits = const [];
+
+  /// Lỗi trả về khi tìm trong thư viện món; null là tìm bình thường.
+  Exception? librarySearchError;
   FoodDetail? detail;
   FoodLogFeedback logFeedback = const FoodLogFeedback(summary: TextSummary('Đã ghi.'));
 
@@ -44,6 +47,7 @@ class FakeFoodRepository extends ChangeNotifier implements FoodRepository {
   @override
   Future<Result<List<FoodSummary>>> searchLibrary(String query, {int limit = 30}) async {
     calls.add('library:$query');
+    if (librarySearchError case final e?) return Result.error(e);
     return Result.ok(libraryHits);
   }
 

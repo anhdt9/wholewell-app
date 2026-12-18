@@ -283,6 +283,18 @@ abstract class AppLocalizations {
   /// **'Thử lại'**
   String get retryAction;
 
+  /// Ghi món: một nguồn tìm (món đã lưu, món nhà nấu, thư viện) đọc lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đọc được một phần kết quả. Thử lại để tìm đủ.'**
+  String get addFoodSearchFailed;
+
+  /// Thêm sản phẩm: tìm trong thư viện nhãn bị lỗi khi đọc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đọc được thư viện nhãn. Thử lại để tìm.'**
+  String get dsldSearchFailed;
+
   /// Màn không đọc được dữ liệu ở lần đầu (đi kèm nút Thử lại; rà soát sâu 09/12/2026, P1-1).
   ///
   /// In vi, this message translates to:
@@ -630,6 +642,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Khóa bản sao lưu chỉ bạn giữ. Quên mã hoặc mật khẩu sẽ không mở lại được tệp. Mã hiện ở đây chỉ dùng cho bản sao lưu lần này. Màn này không chụp được ảnh màn hình để giữ kín mã.'**
   String get backupSecretNotice;
+
+  /// Tạo sao lưu, tự đặt mật khẩu: mật khẩu đủ dài nhưng toàn khoảng trắng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mật khẩu cần có chữ hoặc số, không chỉ có dấu cách.'**
+  String get backupPasswordBlank;
 
   /// Phần chọn khóa: lỗi.
   ///
@@ -7327,6 +7345,12 @@ abstract class AppLocalizations {
   /// **'đang đóng'**
   String get todayGroupClosed;
 
+  /// Hôm nay, dòng nhóm vi chất: chưa chất nào trong nhóm có lượng nạp (chưa ghi món hay lần uống có các chất này).
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có lượng nạp'**
+  String get todayGroupNothingYet;
+
   /// Hôm nay: tóm tắt nhóm nhiều chất, số chất đủ mức khuyến nghị trên số chất của nhóm.
   ///
   /// In vi, this message translates to:
@@ -8623,16 +8647,16 @@ abstract class AppLocalizations {
   /// **'Vi chất theo ngày'**
   String get reportCsvDailyTitle;
 
-  /// Xuất báo cáo CSV, chữ trong tệp: tên cột, ngăn bằng dấu phẩy, đúng 12 cột
+  /// Xuất báo cáo CSV, chữ trong tệp: tên cột, ngăn bằng dấu phẩy, đúng 14 cột
   ///
   /// In vi, this message translates to:
-  /// **'Ngày,Chất,Đơn vị,Tổng mọi nguồn,Từ thực phẩm,Từ bổ sung,Mức khuyến nghị,% mức khuyến nghị,Ước tính,Phần tính giới hạn,Giới hạn an toàn,Vượt giới hạn'**
+  /// **'Ngày,Chất,Đơn vị,Tổng mọi nguồn,Từ thực phẩm,Từ bổ sung,Mức khuyến nghị,% mức khuyến nghị,Ước tính,Phần tính giới hạn,Giới hạn an toàn,Vượt giới hạn,Chất tính giới hạn,Đơn vị giới hạn'**
   String get reportCsvDailyHeader;
 
-  /// Xuất báo cáo CSV, chữ trong tệp: tên cột ở chế độ thận trọng, đúng 12 cột
+  /// Xuất báo cáo CSV, chữ trong tệp: tên cột ở chế độ thận trọng, đúng 14 cột
   ///
   /// In vi, this message translates to:
-  /// **'Ngày,Chất,Đơn vị,Tổng mọi nguồn,Từ thực phẩm,Từ bổ sung,Mức tham chiếu,% mức tham chiếu,Ước tính,Phần tính giới hạn,Giới hạn an toàn,Vượt giới hạn'**
+  /// **'Ngày,Chất,Đơn vị,Tổng mọi nguồn,Từ thực phẩm,Từ bổ sung,Mức tham chiếu,% mức tham chiếu,Ước tính,Phần tính giới hạn,Giới hạn an toàn,Vượt giới hạn,Chất tính giới hạn,Đơn vị giới hạn'**
   String get reportCsvDailyHeaderCaution;
 
   /// Xuất báo cáo CSV, chữ trong tệp: tên cột, đúng 5 cột

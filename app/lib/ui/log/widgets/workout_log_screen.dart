@@ -49,6 +49,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
 
   /// Người dùng đã gõ vào ô phút: chọn hoạt động không ghi đè số đã gõ.
   bool _minutesTouched = false;
+  bool _readingMinutes = false;
 
   /// Có buổi theo lịch cùng hoạt động: true là "Thay cho buổi theo lịch" (chọn sẵn), false là "Ghi thêm".
   bool _replacePlan = true;
@@ -129,10 +130,11 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     }
     setState(() {
       _code = code;
+      _readingMinutes = !_vm.isEditing && !_minutesTouched;
       _pickError = false;
       _replacePlan = true;
     });
-    if (!_vm.isEditing) unawaited(_prefillMinutes(code));
+    if (_readingMinutes) unawaited(_prefillMinutes(code));
   }
 
   /// Thêm buổi tập: chọn hoạt động mà chưa gõ ô phút thì điền số phút lần trước của hoạt động đó (đặc tả
@@ -141,8 +143,9 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     final last = await _vm.lastMinutesOf(code);
     if (!mounted || _minutesTouched || _code != code) return;
     final next = last == null ? _defaultMinutes : fmt(last);
-    if (_minutes.text == next && !_minutesError) return;
+
     setState(() {
+      _readingMinutes = false;
       _minutes.text = next;
       _minutesError = false;
     });
@@ -154,7 +157,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   }
 
   Future<void> _save() async {
-    if (_vm.save.running || _vm.delete.running) return;
+    if (_readingMinutes || _vm.save.running || _vm.delete.running) return;
     final selected = _selected;
     final minutes = _parsedMinutes;
     // Lịch một lần lưu số phút nguyên trong khoảng của lịch tập: ngoài khoảng thì báo dưới ô, không để lưu hỏng.
@@ -220,6 +223,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
       showConfirm: !_vm.pickOnly,
       confirmLabel: _vm.plansOneOff ? AppLocalizations.of(context).workoutFutureSave : null,
       onConfirm: _save,
+      confirmEnabled: !_readingMinutes,
       busy: _vm.save.running || _vm.delete.running,
       hasChanges: () => _current != _initial,
       body: _vm.isEditing ? _editForm(context) : _addList(context),
@@ -242,6 +246,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
       onChanged: (_) => setState(() {
         _minutesError = false;
         _minutesTouched = true;
+        _readingMinutes = false;
       }),
     ),
   );

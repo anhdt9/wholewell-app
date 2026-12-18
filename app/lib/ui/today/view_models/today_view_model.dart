@@ -660,6 +660,13 @@ class TodayViewModel extends ChangeNotifier {
       dayKey(now) == slot.day &&
       classifyNextDosePhase(schedule: slot.items.first, scheduleDay: slot.day, now: now) == ScheduleWindowPhase.overdue;
 
+  /// Các lần theo lịch còn chờ ở giờ [timeOfDay] của ngày đang xem, đọc lại lúc cần (nhóm có thể đã đổi trong lúc người
+  /// dùng chọn giờ: một lần vừa được ghi từ thông báo; rà soát code và luồng 18/12/2026, mục 7).
+  List<Schedule> pendingAt(int timeOfDay) => [
+    for (final s in pendingSchedules)
+      if (s.timeOfDay == timeOfDay) s,
+  ];
+
   List<ProductSummary>? _productsFor;
   Map<int, Product> _productById = const {};
 

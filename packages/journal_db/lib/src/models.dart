@@ -638,6 +638,7 @@ class Schedule {
 
   /// Lịch bị kết thúc do Tắt thời gian biểu của nó; bật lại thì lập lại từ hôm nay.
   final bool suspended;
+  final String? suspendedTo;
 
   /// Lịch này từng chạy (cùng sản phẩm, giờ, lượng, các thứ) và đã kết thúc trước [validFrom], tức có quãng nghỉ: dấu
   /// hiệu của tạm dừng. Chỉ `schedulesFrom` tính; nơi khác để false.
@@ -655,6 +656,7 @@ class Schedule {
     this.remind = true,
     this.setId = defaultScheduleSetId,
     this.suspended = false,
+    this.suspendedTo,
     this.afterBreak = false,
   });
 
@@ -674,6 +676,7 @@ class Schedule {
     remind: remind,
     setId: setId,
     suspended: suspended,
+    suspendedTo: suspendedTo,
     afterBreak: afterBreak,
   );
 

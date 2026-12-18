@@ -130,7 +130,7 @@ class _RowBlock extends StatelessWidget {
         l10n.adherencePaused(fmtDayMonth(from, now), fmtDayMonth(to, now)),
     ];
     return Padding(
-      key: ValueKey('adherence-${row.productId}-${time ?? 'anytime'}'),
+      key: ValueKey('adherence-${row.productId}-${time ?? 'anytime'}-${row.lane}'),
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
