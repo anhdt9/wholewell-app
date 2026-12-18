@@ -1378,6 +1378,6 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 
 276. **Widget, thử giọng nói và hai quyết định về phạm vi** (18/12/2026, nhánh `feat/widget`).
     - Làm widget lần uống ngay trong MVP, chỉ hiện giờ và số sản phẩm. [Đặc tả](specs/home-widget.md) đã duyệt, [thiết kế UX](design/home-widget.md) chờ duyệt. Code local từ phiên trước chưa được nghiệm thu.
-    - S24 Ultra (SM-S928B, API 37): bản thử riêng gọi `createOnDeviceSpeechRecognizer` và `checkRecognitionSupport` với `vi-VN`. Tiếng Việt có thể tải, chưa cài và chưa chờ tải. Đã gỡ bản thử. Còn thử 20 tên món sau khi chủ máy tải gói.
+    - S24 Ultra (SM-S928B, API 37): đã tải gói tiếng Việt qua bản thử riêng và xác nhận hệ thống báo đã cài. Bộ nhận dạng trên máy nhận đúng 12/20 tên món với giọng Piper, 4/20 với eSpeak NG. Đã gỡ ứng dụng thử. Còn thử giọng người thật qua micro. Xem [đặc tả giọng nói](specs/voice-input.md).
     - Đã rà [việc nền định kỳ](specs/background-jobs.md). Bản này dùng các báo thức hiện có.
     - Ghi buổi tập từ “Gần đây” giữ hai bước chọn buổi và Lưu để người dùng kiểm tra số phút.
