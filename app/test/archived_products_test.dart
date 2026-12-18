@@ -140,8 +140,10 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Đã đưa Vitamin D3 về danh sách'), findsOneWidget);
         expect(find.text('Đã lưu trữ'), findsNothing);
-        expect(find.text('Đặt lịch'), findsOneWidget, reason: 'lịch đã dừng lúc lưu trữ không tự chạy lại');
-        expect(find.widgetWithText(FilledButton, 'Ghi lần uống'), findsOneWidget);
+        expect(find.text('Đặt lịch'), findsNWidgets(2), reason: 'lịch đã dừng lúc lưu trữ không tự chạy lại');
+        // Chưa có lịch: nút chính là "Đặt lịch", "Ghi lần uống" là nút phụ (đặc tả ux-thao-tac-2026-12-18, mục 3).
+        expect(find.widgetWithText(FilledButton, 'Đặt lịch'), findsOneWidget);
+        expect(find.widgetWithText(TextButton, 'Ghi lần uống'), findsOneWidget);
         expect(await journal.schedulesOn('2026-12-11'), isEmpty);
 
         await pageBack(tester);
@@ -195,7 +197,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Đã tìm thấy sản phẩm đã lưu.'), findsOneWidget);
         expect(find.text('Vitamin D3 mới'), findsOneWidget);
-        expect(find.widgetWithText(FilledButton, 'Ghi lần uống'), findsOneWidget);
+        expect(find.text('Ghi lần uống'), findsOneWidget);
       });
     },
   );

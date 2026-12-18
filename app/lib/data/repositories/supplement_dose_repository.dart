@@ -15,6 +15,7 @@ import '../../domain/ul_preview.dart';
 import '../services/journal_db_service.dart';
 import 'day_journal_data.dart';
 import 'ul_seen_store.dart';
+import '../../domain/schedule_phase.dart';
 
 export '../../domain/models/dose_link.dart';
 export '../../domain/models/dose_log_outcome.dart';
@@ -36,12 +37,14 @@ abstract interface class SupplementDoseRepository {
   /// ghi. Có sản phẩm chỉ còn hộp hết hạn mà [expiredBoxes] là `ask` thì trả `DoseNeedsExpiredChoice`, không ghi gì.
   /// Phản hồi chung: so báo cáo trước và sau một lần (đặc tả audit-ux-2026-12, mục A). null khi sản phẩm không còn.
   /// [feedbackShown] false khi không hiện bảng phản hồi (ghi từ thông báo): chất mới vượt vẫn là chưa đọc
-  /// (alerts-improve-1, mục D).
+  /// (alerts-improve-1, mục D). [atScheduleTime]: mỗi lần ghi đúng giờ lịch của chính nó trên ngày của nó (đánh dấu bù
+  /// cả một ngày ở màn Chưa đánh dấu, đặc tả ux-thao-tac-2026-12-18, mục 1); [at] khi đó chỉ chọn ngày để so báo cáo.
   Future<Result<DoseLogOutcome?>> recordScheduledDoses({
     required List<({Schedule schedule, String day})> items,
     required DateTime at,
     ExpiredBoxChoice expiredBoxes = ExpiredBoxChoice.ask,
     bool feedbackShown = true,
+    bool atScheduleTime = false,
   });
 
   /// Lần theo lịch mà một lần uống tay của [productId] lúc [at] có thể tính cho: lần chưa đánh dấu gần nhất cách không
@@ -135,7 +138,10 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
     required DateTime at,
     ExpiredBoxChoice expiredBoxes = ExpiredBoxChoice.ask,
     bool feedbackShown = true,
+    bool atScheduleTime = false,
   }) async {
+    DateTime whenOf(({Schedule schedule, String day}) it) =>
+        atScheduleTime ? scheduledAt(it.day, it.schedule.timeOfDay) : at;
     final j = _db.journal;
     if (j == null || items.isEmpty) return const Result.ok(null);
     final details = <int, ProductDetail>{};
@@ -148,7 +154,7 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
         return const Result.ok(null);
       }
     }
-    if (expiredBoxes == ExpiredBoxChoice.ask && _groupNeedsExpiredChoice(items, details, at)) {
+    if (expiredBoxes == ExpiredBoxChoice.ask && _groupNeedsExpiredChoice(items, details, whenOf)) {
       return const Result.ok(DoseNeedsExpiredChoice());
     }
     late final DailyReport? before;
@@ -161,7 +167,7 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
           final d = details[it.schedule.productId]!;
           final res = await j.recordDose(
             DoseInput(
-              at: at,
+              at: whenOf(it),
               productId: d.product.id,
               name: d.product.name,
               kind: DoseKind.scheduled,
@@ -226,7 +232,7 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
   static bool _groupNeedsExpiredChoice(
     List<({Schedule schedule, String day})> items,
     Map<int, ProductDetail> details,
-    DateTime at,
+    DateTime Function(({Schedule schedule, String day})) whenOf,
   ) {
     final boxes = <int, List<StockBox>>{};
     for (final it in items) {
@@ -235,7 +241,7 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
       final plan = planStockDeduction(
         boxes: current,
         need: doseUnits(it.schedule.servings, d.product.unitsPerServing),
-        at: at,
+        at: whenOf(it),
         choice: ExpiredBoxChoice.ask,
       );
       switch (plan) {

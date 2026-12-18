@@ -78,6 +78,10 @@ class DsldProductDetail {
   final String otherIngredients;
   final List<DsldFact> facts;
 
+  /// Số lượng tịnh trên nhãn (vd. 60) và đơn vị như DSLD ghi (vd. "Capsule(s)"); null khi nhãn không ghi.
+  final double? netQuantity;
+  final String? netUnit;
+
   const DsldProductDetail({
     required this.dsldId,
     required this.barcode,
@@ -88,5 +92,7 @@ class DsldProductDetail {
     required this.suggestedUse,
     required this.otherIngredients,
     required this.facts,
+    this.netQuantity,
+    this.netUnit,
   });
 }

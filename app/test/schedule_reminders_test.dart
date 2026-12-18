@@ -57,7 +57,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Chưa có lịch uống'), findsOneWidget);
-    await tester.tap(find.text('Đặt lịch'));
+    // Chưa có lịch: nút ghim đáy cũng là "Đặt lịch" (đặc tả ux-thao-tac-2026-12-18, mục 3).
+    await tester.tap(find.widgetWithText(FilledButton, 'Đặt lịch'));
     await tester.pumpAndSettle();
 
     // Lần đầu: qua Giờ trong ngày trước.

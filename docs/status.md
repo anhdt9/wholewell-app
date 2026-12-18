@@ -1352,3 +1352,9 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Khôi phục từ tệp trên app mới cài chạy đúng. Kết nối Drive và liệt kê bản sao lưu chạy; chưa xác nhận khôi phục từ Drive.
     - **Đã sửa:** thêm lịch tập từ 23 giờ điền sẵn 00:00 hôm nay (đã qua); nay bắt đầu từ ngày mai.
     - **Chưa thử trên máy thật:** bấm "Đã uống" ngay trên màn hình khóa, chụp nhãn thật, khôi phục từ Drive.
+272. **Rút ngắn thao tác theo rà soát 18/12/2026** ([audit-ux-thao-tac-2026-12-18.md](audit-ux-thao-tac-2026-12-18.md), chủ dự án đồng ý làm 18/12/2026; nhánh `feat/rut-thao-tac-1812`; [đặc tả](specs/ux-thao-tac-2026-12-18.md), [thiết kế](design/ux-thao-tac-2026-12-18.md) cùng PR, duyệt khi gộp).
+    - Màn Chưa đánh dấu: "Đã uống cả {n}" cho mỗi ngày, mỗi lần ghi đúng giờ lịch, một Hoàn tác (quên 3 ngày × 7 sản phẩm: 21 chạm còn 3).
+    - Chi tiết sản phẩm chưa có lịch: nút chính "Đặt lịch". "Thêm hộp" sau khi ghi mở thẳng biểu mẫu (route `/product/:id/add-box`); dòng "Sắp hết" ở Kho mở Quản lý hộp.
+    - Thêm buổi tập: chọn hoạt động thì điền số phút của lần ghi trước. Thẻ Lần uống quá giờ: "Đánh dấu" hỏi giờ ngay trên thẻ.
+    - Thư viện DSLD `2026.01.16-4`: thêm số lượng tịnh (`net_qty`, `net_units`, tệp nén +0,26 MB); thêm sản phẩm từ thư viện thì điền sẵn số viên của hộp đầu khi đơn vị là viên.
+    - "Uống sớm?" giữ như anh chọn 08/12/2026; chỉ sửa thiết kế next-dose-card, mvp-overview cho khớp. Nút "+" ghi món ngay từ kết quả tìm: không làm (dễ ghi nhầm).

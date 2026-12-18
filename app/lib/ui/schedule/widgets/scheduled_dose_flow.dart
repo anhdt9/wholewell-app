@@ -17,6 +17,7 @@ import '../../common/food_feedback_sheet.dart';
 import '../../core/expired_box_dialog.dart';
 import '../../../routing/app_router.dart';
 import '../view_models/scheduled_dose_actions.dart';
+import '../../../domain/schedule_phase.dart';
 
 Future<void> logScheduledDose(
   BuildContext context, {
@@ -62,7 +63,7 @@ Future<void> logScheduledDose(
           onUndo: doseId == null ? null : actions.undoFor(doseId),
           onAddBox: product == null || router == null
               ? null
-              : () => unawaited(router.push<void>(AppRoutes.productBoxes(product.id))),
+              : () => unawaited(router.push<void>(AppRoutes.productBoxAdd(product.id))),
         );
         return;
     }
@@ -71,12 +72,14 @@ Future<void> logScheduledDose(
 
 /// Ghi cả khung giờ ("Đã uống cả N", "Ghi đã chọn (N)") cùng giờ [at] trong một giao dịch: hỏi hộp hết hạn một lần,
 /// một phản hồi chung, Hoàn tác gỡ cả nhóm (đặc tả audit-ux-2026-12, mục A). Một lịch thì như [logScheduledDose].
+/// [atScheduleTime]: mỗi lần ghi đúng giờ lịch của nó (đánh dấu bù cả một ngày); [at] khi đó chỉ chọn ngày để so báo cáo.
 Future<void> logScheduledDoses(
   BuildContext context, {
   required ScheduledDoseActions actions,
   required ReferencePack pack,
   required List<({Schedule schedule, String day, Product? product})> items,
   required DateTime at,
+  bool atScheduleTime = false,
 }) async {
   if (items.isEmpty) return;
   if (items.length == 1) {
@@ -87,14 +90,14 @@ Future<void> logScheduledDoses(
       pack: pack,
       schedule: it.schedule,
       scheduleDay: it.day,
-      at: at,
+      at: atScheduleTime ? scheduledAt(it.day, it.schedule.timeOfDay) : at,
       product: it.product,
     );
   }
   final group = [for (final it in items) (schedule: it.schedule, day: it.day)];
   var expired = ExpiredBoxChoice.ask;
   while (true) {
-    await actions.takeGroup.execute((items: group, at: at, expiredBoxes: expired));
+    await actions.takeGroup.execute((items: group, at: at, expiredBoxes: expired, atScheduleTime: atScheduleTime));
     final result = actions.takeGroup.result;
     if (result == null || !context.mounted) return; // đang ghi (bấm hai lần) hoặc màn đã đóng
     actions.takeGroup.clearResult();
@@ -127,7 +130,7 @@ Future<void> logScheduledDoses(
           onUndo: ids.isEmpty ? null : actions.undoGroup(ids),
           onAddBox: shortProduct == null || router == null
               ? null
-              : () => unawaited(router.push<void>(AppRoutes.productBoxes(shortProduct))),
+              : () => unawaited(router.push<void>(AppRoutes.productBoxAdd(shortProduct))),
         );
         return;
     }

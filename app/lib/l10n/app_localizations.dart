@@ -6343,6 +6343,12 @@ abstract class AppLocalizations {
   /// **'Không còn lần nào chưa đánh dấu.'**
   String get unmarkedEmpty;
 
+  /// Nhãn trợ năng của nút Đã uống cả N dưới tiêu đề một ngày ở màn Chưa đánh dấu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh dấu đã uống cả {count} lần của {day}'**
+  String unmarkedTakeDaySemantics(int count, String day);
+
   /// Thông báo nhỏ sau khi bỏ qua một lần của ngày trước.
   ///
   /// In vi, this message translates to:

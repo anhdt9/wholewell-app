@@ -175,6 +175,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
       _vm.createConfirm(mapped.ingredients, fromDsld: true),
       barcode: mapped.barcode,
       name: mapped.displayName,
+      boxRemaining: mapped.suggestedBoxRemaining,
       unitsPerServing: mapped.suggestedUnitsPerServing,
       countUnit: mapped.suggestedCountUnit,
       servingNeedsInput: mapped.servingNeedsInput,

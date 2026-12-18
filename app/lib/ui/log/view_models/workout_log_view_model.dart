@@ -253,6 +253,10 @@ class WorkoutLogViewModel extends ChangeNotifier {
     return _journalDay.addWorkout(_at, entry, plan: input.replace?.ref);
   }
 
+  /// Số phút của lần ghi gần nhất của [code], để điền sẵn ô phút khi thêm buổi tập (đặc tả ux-thao-tac-2026-12-18,
+  /// mục 5); null khi chưa ghi lần nào.
+  Future<double?> lastMinutesOf(String code) => _journalDay.lastWorkoutMinutes(code);
+
   @override
   void dispose() {
     _settings.cancel();

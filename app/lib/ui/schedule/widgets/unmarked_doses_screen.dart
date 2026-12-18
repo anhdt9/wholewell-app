@@ -51,6 +51,7 @@ class UnmarkedDosesScreen extends StatelessWidget {
               ),
               for (final day in days) ...[
                 SectionHeader.aboveCard(dayWithWeekdayTitle(l10n, day.day, clock.now())),
+                if (day.rows.length > 1) _DayBulkButton(key: ValueKey(day.day), viewModel: vm, day: day),
                 Gutter(
                   child: GroupCard(
                     dividerInset: GroupCard.textRowTextInset,
@@ -65,6 +66,50 @@ class UnmarkedDosesScreen extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// "Đã uống cả {n}" dưới tiêu đề ngày (đặc tả ux-thao-tac-2026-12-18, mục 1): ghi mọi lần chưa đánh dấu của ngày, mỗi lần
+/// đúng giờ lịch của nó, trong một giao dịch; hỏi hộp hết hạn một lần, một phản hồi, một Hoàn tác cho cả nhóm.
+class _DayBulkButton extends StatelessWidget {
+  const _DayBulkButton({super.key, required this.viewModel, required this.day});
+
+  final UnmarkedDosesViewModel viewModel;
+  final UnmarkedDay day;
+
+  Future<void> _run(BuildContext context) async {
+    final vm = viewModel;
+    if (!vm.startWritingDay(day.day)) return;
+    await logScheduledDoses(
+      context,
+      actions: vm.actions,
+      pack: vm.pack,
+      items: [for (final r in day.rows) (schedule: r.dose.schedule, day: r.dose.day, product: r.product)],
+      at: UnmarkedDosesViewModel.atOf(day.rows.first.dose),
+      atScheduleTime: true,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final vm = viewModel;
+    final busy = vm.writingDay == day.day;
+    final label = l10n.todayTakeAll(day.rows.length);
+    return RowActions(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.sm),
+      children: [
+        Semantics(
+          button: true,
+          label: l10n.unmarkedTakeDaySemantics(day.rows.length, dayWithWeekdayTitle(l10n, day.day, clock.now())),
+          excludeSemantics: true,
+          child: FilledButton.tonal(
+            onPressed: vm.busy ? null : () => unawaited(_run(context)),
+            child: BusyLabel(label, busy: busy),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -93,7 +138,7 @@ class _Row extends StatelessWidget {
   Future<void> _skip(BuildContext context) async {
     final vm = viewModel;
     final d = row.dose;
-    if (vm.writing != null) return;
+    if (vm.busy) return;
     final l10n = AppLocalizations.of(context);
     // Dòng rời danh sách ngay khi lưu xong: giữ sẵn nơi hiện thông báo và cách hoàn tác.
     final messenger = ScaffoldMessenger.of(context);
@@ -132,7 +177,9 @@ class _Row extends StatelessWidget {
     final s = row.dose.schedule;
     final p = row.product;
     final writing = viewModel.writing;
-    final busy = writing != null && writing.schedule.id == s.id && writing.day == row.dose.day;
+    final busy =
+        (writing != null && writing.schedule.id == s.id && writing.day == row.dose.day) ||
+        viewModel.writingDay == row.dose.day;
     return DoseTimeSlot(
       time: s.timeOfDay,
       children: [

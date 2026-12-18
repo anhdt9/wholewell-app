@@ -41,7 +41,7 @@ Phần lớn nhất theo cột (dữ liệu thô, chưa tính chỉ mục):
 | `products.other_ingredients` | 8,3 | Có: mục "Thành phần khác" |
 | `facts.category` | 7,0 | Có: bỏ dòng `blend` không có lượng. Chỉ 18 giá trị khác nhau |
 | `facts.form` | 4,8 | Có (dạng trên nhãn) |
-| `products.net_contents` | 1,7 | **Không**: đọc vào model nhưng không màn nào hiện |
+| `products.net_contents` | 1,7 | **Không**: đọc vào model nhưng không màn nào hiện. Từ 18/12/2026 lưu gọn lại thành `net_qty` + `net_unit_id` (bảng `net_units`, khoảng 0,26 MB nén) để điền sẵn số viên của hộp đầu ([ux-thao-tac](ux-thao-tac-2026-12-18.md), mục 6) |
 | `facts.dv_percent` | 0,6 | **Không**: không chỗ nào trong app đọc |
 
 ## Thiết kế kỹ thuật

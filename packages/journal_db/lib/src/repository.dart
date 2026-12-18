@@ -373,6 +373,9 @@ abstract interface class WorkoutJournal {
   /// Mã các hoạt động ghi gần nhất (theo giờ bắt đầu), mỗi mã một lần, mới nhất trước, tối đa [limit].
   Future<List<String>> recentActivityCodes({int limit = 5});
 
+  /// Số phút của buổi tập ghi gần nhất (theo giờ bắt đầu) của hoạt động [activityCode]; null khi chưa ghi lần nào.
+  Future<double?> lastWorkoutMinutes(String activityCode);
+
   /// Hoạt động tự thêm (đặc tả custom-activity) theo mã; mặc định bỏ hoạt động đã xóa (ẩn). Buổi tập đọc ra
   /// ([workoutsOn], [workoutsBetween]) đã kèm số của hoạt động tự thêm (`WorkoutEntry.custom`), kể cả hoạt động đã ẩn.
   Future<List<CustomActivity>> customActivities({bool includeArchived = false});

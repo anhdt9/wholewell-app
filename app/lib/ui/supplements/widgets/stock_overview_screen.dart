@@ -92,7 +92,9 @@ class StockOverviewScreen extends StatelessWidget {
       subtitle: stockOverviewLine(l10n, s, now),
       subtitleMaxLines: null,
       trailing: const Chevron(),
-      onTap: () => context.pushOnce<void>(AppRoutes.product(p.id)),
+      // "Sắp hết": việc cần làm là thêm hộp, mở thẳng Quản lý hộp như nhóm hết hạn (đặc tả ux-thao-tac-2026-12-18,
+      // mục 4). "Đủ dùng" mở Chi tiết sản phẩm.
+      onTap: () => context.pushOnce<void>(group == 'low' ? AppRoutes.productBoxes(p.id) : AppRoutes.product(p.id)),
     );
   }
 

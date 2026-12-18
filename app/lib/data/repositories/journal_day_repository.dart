@@ -141,6 +141,10 @@ abstract interface class JournalDayRepository {
   /// có nhóm "Gần đây" ngay khung hình đầu (đặc tả audit-ux-2026-12-04, mục 16).
   CacheHandle<List<String>> watchRecentActivities(VoidCallback onChange);
 
+  /// Số phút của buổi tập gần nhất của [activityCode]; null khi chưa ghi lần nào hay đọc lỗi (đặc tả
+  /// ux-thao-tac-2026-12-18, mục 5: điền sẵn ô phút khi chọn hoạt động).
+  Future<double?> lastWorkoutMinutes(String activityCode);
+
   /// Nghe buổi tập và số ngày có ghi của 7 ngày tới [today] (chỉ ngày): gợi ý mức vận động ở Hồ sơ (đặc tả
   /// audit-ux-2026-12-04, mục 17).
   CacheHandle<ActivityWeek> watchActivityWeek(DateTime today, VoidCallback onChange);
@@ -290,6 +294,17 @@ class CachedJournalDayRepository implements JournalDayRepository {
 
   @override
   CacheHandle<List<String>> watchRecentActivities(VoidCallback onChange) => _recentActivities.listen(null, onChange);
+
+  @override
+  Future<double?> lastWorkoutMinutes(String activityCode) async {
+    final j = _db.journal;
+    if (j == null) return null;
+    try {
+      return await j.lastWorkoutMinutes(activityCode);
+    } on Exception {
+      return null;
+    }
+  }
 
   @override
   CacheHandle<ActivityWeek> watchActivityWeek(DateTime today, VoidCallback onChange) =>

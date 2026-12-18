@@ -6,7 +6,8 @@ Chạy: python tools/build_dsld.py
   còn lược đồ cũ, rồi điền lại cột dạng)
 
 Lược đồ gọn (đặc tả docs/specs/dsld-slim.md): `facts.category`, `facts.dv_group` lưu mã số trỏ tới bảng `categories`,
-`dv_groups`; không có `products.net_contents`, `facts.dv_percent` (app không đọc).
+`dv_groups`; không có `facts.dv_percent` (app không đọc). Số lượng tịnh lưu gọn: `products.net_qty` (số) và
+`products.net_unit_id` trỏ tới bảng `net_units` (đặc tả ux-thao-tac-2026-12-18, mục 6: điền sẵn số viên của hộp đầu).
 Đầu vào:
   - tools/.cache/dsld/csv/DSLD-full-database-CSV/*.csv
   - tools/.cache/dsld/json/DSLD-full-database-JSON.zip (bản JSON đầy đủ cùng đợt phát hành): dạng trên nhãn của từng
@@ -33,9 +34,9 @@ TMP_DB = CACHE_DSLD / "dsld_library.db"
 OUT_GZ = ROOT / "app/assets/dsld_library.db.gz"
 OUT_MANIFEST = ROOT / "app/assets/dsld_library_manifest.json"
 
-LIBRARY_VERSION = "2026.01.16-3"
-DSLD_RELEASE = "NIH DSLD Bulk CSV 2026-01-16 (On Market + Valid Barcode); forms from Bulk JSON 2026-01-16"
-BUILT_AT = "2026-12-15"
+LIBRARY_VERSION = "2026.01.16-4"
+DSLD_RELEASE = "NIH DSLD Bulk CSV 2026-01-16 (On Market + Valid Barcode); forms and net contents from Bulk JSON 2026-01-16"
+BUILT_AT = "2026-12-18"
 
 
 def sha256_file(path: pathlib.Path) -> str:
@@ -114,6 +115,43 @@ def add_forms(conn: sqlite3.Connection) -> tuple[int, int]:
     cur.executemany("UPDATE facts SET form = ? WHERE id = ?", updates)
     conn.commit()
     return matched, len(updates)
+
+
+def add_net_contents(conn: sqlite3.Connection) -> int:
+    """Điền số lượng tịnh từ bản JSON: dòng `netContents` đầu tiên có số dương (vd. 60 "Capsule(s)"). Đơn vị lưu một
+    lần trong bảng `net_units`. Trả về số sản phẩm có số lượng tịnh."""
+    if not JSON_ZIP.exists():
+        raise SystemExit(f"Không tìm thấy {JSON_ZIP}. Hãy tải bản JSON đầy đủ của DSLD trước.")
+    cur = conn.cursor()
+    cur.execute("DROP TABLE IF EXISTS net_units")
+    cur.execute("CREATE TABLE net_units (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE)")
+    cols = [r[1] for r in cur.execute("PRAGMA table_info(products)")]
+    if "net_qty" not in cols:
+        cur.execute("ALTER TABLE products ADD COLUMN net_qty REAL")
+        cur.execute("ALTER TABLE products ADD COLUMN net_unit_id INTEGER")
+    else:
+        cur.execute("UPDATE products SET net_qty = NULL, net_unit_id = NULL")
+    units: dict[str, int] = {}
+    updates: list[tuple[float, int, int]] = []
+    ids = [r[0] for r in cur.execute("SELECT dsld_id FROM products")]
+    with zipfile.ZipFile(JSON_ZIP) as z:
+        for dsld_id in ids:
+            try:
+                label = json.loads(z.read(f"DSLD-full-database-JSON/{dsld_id}.json"))
+            except KeyError:
+                continue
+            rows = sorted(label.get("netContents") or [], key=lambda r: r.get("order") or 0)
+            for r in rows:
+                qty = r.get("quantity")
+                unit = (r.get("unit") or "").strip()
+                if isinstance(qty, (int, float)) and qty > 0 and unit:
+                    uid = units.setdefault(unit, len(units) + 1)
+                    updates.append((float(qty), uid, dsld_id))
+                    break
+    cur.executemany("INSERT INTO net_units (id, name) VALUES (?, ?)", [(i, n) for n, i in units.items()])
+    cur.executemany("UPDATE products SET net_qty = ?, net_unit_id = ? WHERE dsld_id = ?", updates)
+    conn.commit()
+    return len(updates)
 
 
 def _finish(fact_count: int, product_count: int) -> None:
@@ -245,11 +283,13 @@ def forms_only() -> None:
     if slim_legacy(conn):
         print("Chuyển sang lược đồ gọn (docs/specs/dsld-slim.md)")
     matched, with_form = add_forms(conn)
+    with_net = add_net_contents(conn)
     product_count, fact_count = conn.execute(
         "SELECT (SELECT COUNT(*) FROM products), (SELECT COUNT(*) FROM facts)"
     ).fetchone()
     conn.close()
     print(f"Forms: matched {matched:,} of {fact_count:,} facts, with form {with_form:,}")
+    print(f"Net contents: {with_net:,} of {product_count:,} products")
     _finish(fact_count, product_count)
 
 
@@ -355,6 +395,7 @@ def build() -> None:
     cur.execute("INSERT INTO products_fts(products_fts) VALUES('rebuild');")
     conn.commit()
     matched, with_form = add_forms(conn)
+    print(f"Net contents: {add_net_contents(conn):,} products")
     conn.close()
     print(f"Forms: matched {matched:,} of {len(facts_rows):,} facts, with form {with_form:,}")
     _finish(len(facts_rows), len(products_rows))

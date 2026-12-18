@@ -14,11 +14,13 @@ export '../../../data/repositories/supplement_dose_repository.dart'
 /// Một lần ghi: lịch, ngày của lịch, giờ uống, có phải lần uống thêm không, cách trừ kho khi chỉ còn hộp hết hạn.
 typedef DoseTakeRequest = ({Schedule schedule, String day, DateTime at, bool asExtra, ExpiredBoxChoice expiredBoxes});
 
-/// Ghi cả nhóm (cùng giờ): các lịch và ngày của lịch, giờ uống, cách trừ kho khi chỉ còn hộp hết hạn.
+/// Ghi cả nhóm: các lịch và ngày của lịch, giờ uống, cách trừ kho khi chỉ còn hộp hết hạn. `atScheduleTime`: mỗi lần
+/// ghi đúng giờ lịch của nó thay vì cùng giờ `at`.
 typedef DoseGroupRequest = ({
   List<({Schedule schedule, String day})> items,
   DateTime at,
   ExpiredBoxChoice expiredBoxes,
+  bool atScheduleTime,
 });
 
 class ScheduledDoseActions {
@@ -33,7 +35,14 @@ class ScheduledDoseActions {
           expiredBoxes: r.expiredBoxes,
         ),
       ),
-      takeGroup = Command1((r) => doses.recordScheduledDoses(items: r.items, at: r.at, expiredBoxes: r.expiredBoxes));
+      takeGroup = Command1(
+        (r) => doses.recordScheduledDoses(
+          items: r.items,
+          at: r.at,
+          expiredBoxes: r.expiredBoxes,
+          atScheduleTime: r.atScheduleTime,
+        ),
+      );
 
   final JournalDayRepository _journalDay;
 

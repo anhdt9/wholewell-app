@@ -45,7 +45,14 @@ class SqliteDsldLibraryRepository implements DsldLibraryRepository {
 
   SqliteDsldLibraryRepository._(this._db, this.meta)
     : _categories = _names(_db, 'categories'),
-      _dvGroups = _names(_db, 'dv_groups');
+      _dvGroups = _names(_db, 'dv_groups'),
+      _netColumns = _db.select("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'net_units'").isEmpty
+          ? 'NULL AS net_qty, NULL AS net_unit'
+          : 'net_qty, (SELECT name FROM net_units WHERE id = net_unit_id) AS net_unit';
+
+  /// Số lượng tịnh và chữ đơn vị (bảng `net_units`, đặc tả ux-thao-tac-2026-12-18, mục 6); thư viện chưa có bảng này
+  /// (bản cũ, bản dựng trong test) thì trả null.
+  final String _netColumns;
 
   static Map<int, String> _names(Database db, String table) => {
     for (final r in db.select('SELECT id, name FROM $table')) r['id'] as int: r['name'] as String,
@@ -93,7 +100,7 @@ class SqliteDsldLibraryRepository implements DsldLibraryRepository {
     final placeholders = List.filled(variants.length, '?').join(',');
     final rows = _db.select('''
       SELECT dsld_id, barcode, product_name, brand_name, serving_size,
-             supplement_form, suggested_use, other_ingredients
+             supplement_form, suggested_use, other_ingredients, $_netColumns
       FROM products
       WHERE barcode IN ($placeholders)
       ORDER BY dsld_id DESC
@@ -156,7 +163,7 @@ class SqliteDsldLibraryRepository implements DsldLibraryRepository {
     final rows = _db.select(
       '''
       SELECT dsld_id, barcode, product_name, brand_name, serving_size,
-             supplement_form, suggested_use, other_ingredients
+             supplement_form, suggested_use, other_ingredients, $_netColumns
       FROM products
       WHERE dsld_id = ?
       LIMIT 1
@@ -187,6 +194,8 @@ class SqliteDsldLibraryRepository implements DsldLibraryRepository {
       supplementForm: r['supplement_form'] as String,
       suggestedUse: r['suggested_use'] as String,
       otherIngredients: r['other_ingredients'] as String,
+      netQuantity: (r['net_qty'] as num?)?.toDouble(),
+      netUnit: r['net_unit'] as String?,
       facts: [
         for (final f in factRows)
           DsldFact(

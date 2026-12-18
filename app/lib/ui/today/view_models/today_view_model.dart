@@ -654,6 +654,12 @@ class TodayViewModel extends ChangeNotifier {
     };
   }
 
+  /// Lần quá giờ của [slot] còn đánh dấu được ngay trên thẻ lúc [now]: cùng ngày, vẫn quá giờ (đặc tả
+  /// ux-thao-tac-2026-12-18, mục 7). Lần của ngày trước thì vẫn mở Lần uống hôm nay.
+  bool canMarkOverdueSlot(NextDoseSlot slot, DateTime now) =>
+      dayKey(now) == slot.day &&
+      classifyNextDosePhase(schedule: slot.items.first, scheduleDay: slot.day, now: now) == ScheduleWindowPhase.overdue;
+
   List<ProductSummary>? _productsFor;
   Map<int, Product> _productById = const {};
 
