@@ -34,6 +34,7 @@ import '../data/repositories/water_schedule_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
 import '../data/repositories/workout_plan_repository.dart';
 import '../data/services/app_info_service.dart';
+import '../data/services/speech_input_service.dart';
 import '../data/services/backup_file_service.dart';
 import '../data/services/barcode_service.dart';
 import '../data/services/screen_privacy_service.dart';
@@ -93,6 +94,7 @@ Future<AppBootstrap> bootstrap() async {
     screenPrivacy: const PlatformBridgeScreenPrivacyService(),
     errorLog: FileErrorLog.inSupportDir(dir),
     appInfo: PigeonAppInfoService(),
+    speech: PigeonSpeechInputService(),
     notifications: PigeonNotificationService(),
     backupFiles: const PlatformBridgeBackupFileService(),
     googleAuth: googleAuth,
@@ -140,10 +142,12 @@ class AppBootstrap implements SessionLifecycle {
     ScreenPrivacyService? screenPrivacy,
     ErrorLogService? errorLog,
     AppInfoService? appInfo,
+    SpeechInputService? speech,
   }) : webLinks = webLinks ?? FakeWebLinkService(),
        screenPrivacy = screenPrivacy ?? FakeScreenPrivacyService(),
        errorLog = errorLog ?? FakeErrorLogService(),
        appInfo = appInfo ?? FakeAppInfoService(),
+       speech = speech ?? FakeSpeechInputService(),
        _openFoodLibrary = openFoodLibrary,
        _openDsldLibrary = openDsldLibrary,
        _backupFiles = backupFiles,
@@ -232,6 +236,9 @@ class AppBootstrap implements SessionLifecycle {
 
   /// Phiên bản app và Android cho đầu tệp nhật ký lỗi; bản giả khi không truyền.
   final AppInfoService appInfo;
+
+  /// Nhận giọng nói tiếng Việt trên máy (đặc tả voice-input); bản giả (không có micro) khi không truyền.
+  final SpeechInputService speech;
   final NotificationService notifications;
   final BackupFileService _backupFiles;
   final Future<FoodLibraryRepository> Function()? _openFoodLibrary;

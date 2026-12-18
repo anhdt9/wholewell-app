@@ -707,6 +707,36 @@ void main() {
     expect(queries.last, '');
   });
 
+  testWidgets('thanh tìm có nút bên phải: nút riêng, bấm nút không mở màn tìm', (tester) async {
+    _phone(tester);
+    final handle = tester.ensureSemantics();
+    final controller = SearchController();
+    addTearDown(controller.dispose);
+    var mic = 0;
+    await _pumpHome(
+      tester,
+      (context) => SearchViewBar(
+        controller: controller,
+        hint: 'Tìm món',
+        clearTooltip: 'Xóa chữ',
+        results: (_) => const SizedBox.shrink(),
+        onQueryChanged: (_) {},
+        trailing: IconButton(tooltip: 'Nói tên món', onPressed: () => mic++, icon: const Icon(AppIcons.microphone)),
+      ),
+    );
+    expect(
+      tester.getCenter(find.byTooltip('Nói tên món')).dx,
+      greaterThan(tester.getRect(find.byType(SearchBar)).right),
+    );
+    await tester.tap(find.byTooltip('Nói tên món'));
+    await tester.pumpAndSettle();
+    expect(mic, 1);
+    expect(controller.isOpen, isFalse);
+    expect(tester.getSemantics(find.byTooltip('Nói tên món')), isSemantics(tooltip: 'Nói tên món', isButton: true));
+    await expectLater(tester, meetsGuideline(_tapTarget));
+    handle.dispose();
+  });
+
   testWidgets('chọn ngày toàn màn hình: chọn trên lịch hoặc gõ rồi Lưu; ✕ trả null', (tester) async {
     _phone(tester);
     DateTime? picked;

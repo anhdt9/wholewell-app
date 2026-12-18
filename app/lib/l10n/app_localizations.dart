@@ -1477,6 +1477,48 @@ abstract class AppLocalizations {
   /// **'Gõ tên món để tìm trong thư viện hoặc tự nhập từ nhãn.'**
   String get addFoodEmptyHint;
 
+  /// Ghi món: nút micro cạnh ô tìm (voice-input).
+  ///
+  /// In vi, this message translates to:
+  /// **'Nói tên món'**
+  String get voiceSearchTooltip;
+
+  /// Bảng nghe tên món: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang nghe'**
+  String get voiceListeningTitle;
+
+  /// Bảng nghe tên món: khi chưa nghe ra chữ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nói tên món, ví dụ “phở bò”.'**
+  String get voiceListeningHint;
+
+  /// Bảng nghe tên món: thôi nghe, dùng chữ đã nghe.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xong'**
+  String get voiceDone;
+
+  /// Ghi món: không nhận ra chữ nào.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không nghe rõ. Thử lại hoặc gõ tên món.'**
+  String get voiceNoMatch;
+
+  /// Ghi món: bộ nhận dạng giọng nói báo lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa nghe được. Thử lại hoặc gõ tên món.'**
+  String get voiceFailed;
+
+  /// Ghi món: người dùng từ chối quyền micro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có quyền micro. Bạn vẫn gõ tên món được.'**
+  String get voicePermissionDenied;
+
   /// Ghi món: tiêu đề nhóm.
   ///
   /// In vi, this message translates to:

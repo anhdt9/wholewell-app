@@ -75,6 +75,9 @@ abstract final class AppIcons {
   static const IconData arrowUp = PhosphorIconsRegular.arrowUp;
   static const IconData arrowDown = PhosphorIconsRegular.arrowDown;
 
+  /// Nói tên món (đặc tả voice-input).
+  static const IconData microphone = PhosphorIconsRegular.microphone;
+
   // Dấu 14 dp trong vòng tròn trạng thái: nét đậm, nét thường ở cỡ này quá mảnh.
   static const IconData markDone = PhosphorIconsBold.check;
   static const IconData markDue = PhosphorIconsBold.clock;

@@ -1,4 +1,4 @@
-// Định nghĩa Pigeon riêng của WholeWell (ADR 0009, PR 4b): nhắc giờ uống, AI đọc nhãn trên máy.
+// Định nghĩa Pigeon riêng của WholeWell (ADR 0009, PR 4b): nhắc giờ uống, cắt ảnh nhãn, nhận giọng nói trên máy.
 // Sửa tệp này rồi sinh lại mã (từ thư mục app/):
 //   dart run pigeon --input pigeons/messages.dart && dart format lib/platform/messages.g.dart
 // Mã sinh được commit; CI sinh lại và kiểm `git diff --exit-code`.
@@ -235,4 +235,37 @@ abstract class LabelImageHostApi {
     int maxSide,
     String outPath,
   );
+}
+
+/// Nhận giọng nói tiếng Việt **chỉ trên máy** (đặc tả voice-input): `SpeechRecognizer.createOnDeviceSpeechRecognizer`,
+/// từ Android 13. Không dùng bộ nhận dạng mặc định (có thể gửi âm thanh ra ngoài).
+@HostApi()
+abstract class SpeechHostApi {
+  /// Máy có bộ nhận dạng trên máy và đã cài gói tiếng Việt.
+  @async
+  bool isAvailable();
+
+  /// Có quyền micro (chưa có thì hỏi; từ chối thì false).
+  @async
+  bool ensureMicPermission();
+
+  /// Bắt đầu nghe; kết quả về qua [SpeechFlutterApi]. Đang nghe thì bỏ lần trước.
+  void startListening();
+
+  /// Thôi nghe, lấy chữ đã nghe được.
+  void stopListening();
+
+  /// Hủy, không trả chữ.
+  void cancelListening();
+}
+
+@FlutterApi()
+abstract class SpeechFlutterApi {
+  void onSpeechPartial(String text);
+
+  /// Chữ cuối (rỗng khi không nghe ra chữ nào).
+  void onSpeechFinal(String text);
+
+  /// Mã lỗi `SpeechRecognizer.ERROR_*` của Android.
+  void onSpeechError(int code);
 }
