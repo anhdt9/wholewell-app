@@ -3013,6 +3013,36 @@ abstract class AppLocalizations {
   /// **'Có nguyên liệu không còn trong thư viện. Xóa nguyên liệu đó rồi lưu.'**
   String get homeRecipeRemoveMissing;
 
+  /// Nút ghi nhanh trên dòng Gần đây ở Thêm buổi tập (workout-quick-log).
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi'**
+  String get workoutQuickLog;
+
+  /// Trình đọc màn hình: nút ghi nhanh buổi tập.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi {name} {minutes} phút'**
+  String workoutQuickLogSemantics(String name, String minutes);
+
+  /// Dòng phụ của dòng Gần đây có nút ghi nhanh: số phút lần trước.
+  ///
+  /// In vi, this message translates to:
+  /// **'{minutes} phút'**
+  String workoutQuickMinutes(String minutes);
+
+  /// Dòng phụ của dòng Gần đây có nút ghi nhanh: số phút lần trước và calo của số phút đó.
+  ///
+  /// In vi, this message translates to:
+  /// **'{minutes} phút · {kcal} kcal'**
+  String workoutQuickMinutesKcal(String minutes, int kcal);
+
+  /// Sau khi ghi nhanh buổi tập (kèm Hoàn tác).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghi {name} · {minutes} phút'**
+  String workoutQuickLoggedSnack(String name, String minutes);
+
   /// Sau khi ghi buổi tập.
   ///
   /// In vi, this message translates to:

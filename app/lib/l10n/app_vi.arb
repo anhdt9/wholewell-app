@@ -2376,6 +2376,30 @@
   "@homeRecipeRemoveMissing": {
     "description": "Món nhà nấu: bấm Lưu khi còn nguyên liệu không tìm thấy."
   },
+  "workoutQuickLog": "Ghi",
+  "@workoutQuickLog": {
+    "description": "Nút ghi nhanh trên dòng Gần đây ở Thêm buổi tập (workout-quick-log)."
+  },
+  "workoutQuickLogSemantics": "Ghi {name} {minutes} phút",
+  "@workoutQuickLogSemantics": {
+    "description": "Trình đọc màn hình: nút ghi nhanh buổi tập.",
+    "placeholders": {"name": {"type": "String"}, "minutes": {"type": "String"}}
+  },
+  "workoutQuickMinutes": "{minutes} phút",
+  "@workoutQuickMinutes": {
+    "description": "Dòng phụ của dòng Gần đây có nút ghi nhanh: số phút lần trước.",
+    "placeholders": {"minutes": {"type": "String"}}
+  },
+  "workoutQuickMinutesKcal": "{minutes} phút · {kcal} kcal",
+  "@workoutQuickMinutesKcal": {
+    "description": "Dòng phụ của dòng Gần đây có nút ghi nhanh: số phút lần trước và calo của số phút đó.",
+    "placeholders": {"minutes": {"type": "String"}, "kcal": {"type": "int"}}
+  },
+  "workoutQuickLoggedSnack": "Đã ghi {name} · {minutes} phút",
+  "@workoutQuickLoggedSnack": {
+    "description": "Sau khi ghi nhanh buổi tập (kèm Hoàn tác).",
+    "placeholders": {"name": {"type": "String"}, "minutes": {"type": "String"}}
+  },
   "workoutLoggedSnack": "Đã ghi {name}",
   "@workoutLoggedSnack": {
     "description": "Sau khi ghi buổi tập.",

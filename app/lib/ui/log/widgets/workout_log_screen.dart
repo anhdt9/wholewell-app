@@ -8,6 +8,7 @@ import '../../../domain/number_input.dart';
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -213,7 +214,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _changes([_vm, _vm.save, _vm.delete]),
+    listenable: _changes([_vm, _vm.save, _vm.delete, _vm.quickLog]),
     builder: (context, _) => FormDialog(
       title: _vm.pickOnly
           ? AppLocalizations.of(context).planPickActivityTitle
@@ -368,7 +369,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                   else ...[
                     if (vm.recent.isNotEmpty) ...[
                       SectionHeader.aboveCard(l10n.workoutRecent),
-                      ..._radioCard(l10n, vm.recent),
+                      ..._radioCard(l10n, vm.recent, quick: true),
                     ],
                     // Luôn hiện, kể cả khi chưa có hoạt động nào: dòng cuối là "Thêm hoạt động" (thiết kế
                     // custom-activity, khác đặc tả 1).
@@ -418,23 +419,83 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   }
 
   /// Hơn 50 hoạt động: thẻ nhóm dựng dần theo chỗ đang xem.
-  List<Widget> _radioCard(AppLocalizations l10n, List<ActivityChoice> activities) => GroupCardSlice.of([
-    for (final a in activities)
-      // Chọn hoạt động cho lịch tập: chạm là xong, nên là dòng thường, không phải ô chọn một.
-      if (_vm.pickOnly)
-        ListRow(
-          leading: IconBadge(activityIcon(a.code), tone: context.dsColors.series5),
-          title: activityLabel(a.name),
-          onTap: () => _select(a.code),
-        )
-      else
-        RadioRow<String>(
-          value: a.code,
-          title: activityLabel(a.name),
-          subtitle: _kcalLine(l10n, a),
-          trailing: DuotoneIcon(activityIcon(a.code)),
+  /// [quick]: nhóm "Gần đây", dòng có số phút lần trước thì có nút "Ghi" ghi nhanh (đặc tả workout-quick-log).
+  List<Widget> _radioCard(AppLocalizations l10n, List<ActivityChoice> activities, {bool quick = false}) =>
+      GroupCardSlice.of([
+        for (final a in activities)
+          // Chọn hoạt động cho lịch tập: chạm là xong, nên là dòng thường, không phải ô chọn một.
+          if (_vm.pickOnly)
+            ListRow(
+              leading: IconBadge(activityIcon(a.code), tone: context.dsColors.series5),
+              title: activityLabel(a.name),
+              onTap: () => _select(a.code),
+            )
+          else if (quick && _vm.quickMinutes(a.code) != null)
+            _quickRow(l10n, a, _vm.quickMinutes(a.code)!)
+          else
+            RadioRow<String>(
+              value: a.code,
+              title: activityLabel(a.name),
+              subtitle: _kcalLine(l10n, a),
+              trailing: DuotoneIcon(activityIcon(a.code)),
+            ),
+      ]);
+
+  /// Dòng "Gần đây" có nút "Ghi": dòng phụ là số phút lần trước (kèm calo của số phút đó).
+  Widget _quickRow(AppLocalizations l10n, ActivityChoice a, double minutes) {
+    final name = activityLabel(a.name);
+    final m = fmt(minutes);
+    final kcal = _vm.hideCalories ? null : _vm.kcal(a, minutes)?.round();
+    final busy = _vm.quickLog.running || _vm.save.running;
+    return RadioRow<String>(
+      value: a.code,
+      title: name,
+      subtitle: kcal == null ? l10n.workoutQuickMinutes(m) : l10n.workoutQuickMinutesKcal(m, kcal),
+      action: Semantics(
+        container: true,
+        button: true,
+        label: l10n.workoutQuickLogSemantics(name, m),
+        excludeSemantics: true,
+        onTap: busy ? null : () => unawaited(_quickLog(a)),
+        child: FilledButton.tonalIcon(
+          style: DsButtonStyles.small(context),
+          onPressed: busy ? null : () => unawaited(_quickLog(a)),
+          icon: _vm.quickLoggingCode == a.code ? const ButtonSpinner() : const Icon(AppIcons.add),
+          label: Text(l10n.workoutQuickLog),
         ),
-  ]);
+      ),
+    );
+  }
+
+  /// Ghi nhanh [a] với số phút lần trước: ghi được thì đóng màn, màn trước báo kèm Hoàn tác; lỗi thì ở lại màn.
+  Future<void> _quickLog(ActivityChoice a) async {
+    final vm = _vm;
+    final minutes = vm.quickMinutes(a.code);
+    if (minutes == null || vm.quickLog.running || vm.save.running) return;
+    final l10n = AppLocalizations.of(context);
+    await vm.quickLog.execute(a);
+    if (!mounted) return;
+    final result = vm.quickLog.result;
+    vm.quickLog.clearResult();
+    switch (result) {
+      case Ok(:final value):
+        unawaited(HapticFeedback.lightImpact());
+        final messenger = ScaffoldMessenger.of(context);
+        Navigator.of(context).pop();
+        AppFeedback.show(
+          messenger,
+          l10n.workoutQuickLoggedSnack(activityLabel(a.name), fmt(minutes)),
+          action: SnackBarAction(
+            label: l10n.undoAction,
+            onPressed: undoReporting(messenger, l10n, vm.undoQuickLog(value)),
+          ),
+        );
+      case Err():
+        AppFeedback.showSnack(context, l10n.saveFailedSnack);
+      case null:
+        break;
+    }
+  }
 
   /// Dòng hoạt động tự thêm: chạm để chọn, ⋮ để sửa hay xóa.
   Widget _mineRow(AppLocalizations l10n, ActivityChoice a) {

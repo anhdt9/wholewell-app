@@ -1654,6 +1654,29 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeRecipeRemoveMissing => 'Có nguyên liệu không còn trong thư viện. Xóa nguyên liệu đó rồi lưu.';
 
   @override
+  String get workoutQuickLog => 'Ghi';
+
+  @override
+  String workoutQuickLogSemantics(String name, String minutes) {
+    return 'Ghi $name $minutes phút';
+  }
+
+  @override
+  String workoutQuickMinutes(String minutes) {
+    return '$minutes phút';
+  }
+
+  @override
+  String workoutQuickMinutesKcal(String minutes, int kcal) {
+    return '$minutes phút · $kcal kcal';
+  }
+
+  @override
+  String workoutQuickLoggedSnack(String name, String minutes) {
+    return 'Đã ghi $name · $minutes phút';
+  }
+
+  @override
   String workoutLoggedSnack(String name) {
     return 'Đã ghi $name';
   }
