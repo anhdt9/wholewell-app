@@ -571,7 +571,7 @@ class AppCoordinator {
     final enabled = settings.value.notificationConsent != null;
     final slots = ReminderSyncUseCase.slots(schedules: upcoming.value, products: catalog.value.products);
     // Widget lần uống (đặc tả home-widget): luôn gửi, không phụ thuộc nhắc giờ; không gửi tên sản phẩm.
-    await _applyWidget(day.value, reminderDay, upcoming.value.any((s) => !s.anytime || s.remind));
+    await _applyWidget(day.value, reminderDay, upcoming.value.isNotEmpty);
     if (_forceSync) _syncedLowKey = null;
     if (_forceSync || enabled != _syncedEnabled || !_sameSlots(slots, _syncedSlots)) {
       // Xóa cờ trước khi chờ: yêu cầu đồng bộ mới đến trong lúc chờ không bị xóa theo. Lỗi thì đặt lại cờ để lần sau

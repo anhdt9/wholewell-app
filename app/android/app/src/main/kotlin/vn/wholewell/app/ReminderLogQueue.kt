@@ -15,6 +15,7 @@ data class ReminderLogJob(
     val tappedAtMillis: Long,
     val deadlineMillis: Long,
     val water: WaterLogTarget? = null,
+    val fromWidget: Boolean = false,
 )
 
 /** Việc cần làm với thông báo của giờ nhắc khi có kết quả ghi (CONFIRM: đóng thông báo và hiện Toast đã ghi). */
@@ -36,6 +37,7 @@ class ReminderLogQueue {
         scheduleIds: List<Int>,
         tappedAtMillis: Long,
         water: WaterLogTarget? = null,
+        fromWidget: Boolean = false,
     ): ReminderLogJob {
         val job = ReminderLogJob(
             id = nextId++,
@@ -45,6 +47,7 @@ class ReminderLogQueue {
             tappedAtMillis = tappedAtMillis,
             deadlineMillis = tappedAtMillis + ReminderLogic.LOG_TIMEOUT_MILLIS,
             water = water,
+            fromWidget = fromWidget,
         )
         jobs[job.id] = job
         waiting.add(job.id)

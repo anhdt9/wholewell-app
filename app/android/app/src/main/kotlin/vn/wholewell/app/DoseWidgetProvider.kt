@@ -39,14 +39,17 @@ class DoseWidgetProvider : AppWidgetProvider() {
 
         private fun current(ctx: Context, day: String, minutes: Int): DoseWidgetState {
             val store = prefs(ctx)
-            val json = JSONObject(store.getString("slots", "{}") ?: "{}")
-            val slots = json.keys().asSequence().associate { key ->
-                val groups = json.getJSONArray(key)
-                key.toInt() to List(groups.length()) { group ->
-                    val ids = groups.getJSONArray(group)
-                    List(ids.length()) { ids.getInt(it) }
+            val rawSlots = store.getString("slots", null).takeIf { !it.isNullOrBlank() } ?: "{}"
+            val slots = runCatching {
+                val json = JSONObject(rawSlots)
+                json.keys().asSequence().associate { key ->
+                    val groups = json.getJSONArray(key)
+                    key.toInt() to List(groups.length()) { group ->
+                        val ids = groups.getJSONArray(group)
+                        List(ids.length()) { ids.getInt(it) }
+                    }
                 }
-            }
+            }.getOrElse { emptyMap() }
             val handled = ReminderLogic.decodeHandled(store.getString("handled", null))?.scheduleIds.orEmpty()
             return DoseWidgetLogic.state(slots, store.getBoolean("has_schedule", false), store.getString("day", null), handled, day, minutes)
         }
@@ -87,7 +90,8 @@ class DoseWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_content, ReminderScheduler.widgetOpenIntent(ctx, kind, -1, emptyList(), day))
             views.setViewVisibility(R.id.widget_button, if (state is DoseWidgetState.Next) View.VISIBLE else View.GONE)
             if (state is DoseWidgetState.Next) {
-                views.setTextViewText(R.id.widget_button, if (state.count == 1) "Đã uống" else "Đã uống cả ${state.count}")
+                views.setTextViewText(R.id.widget_button, DoseWidgetLogic.actionButtonText(state.count))
+                views.setContentDescription(R.id.widget_button, DoseWidgetLogic.actionButtonDescription(state.minutes, state.count))
                 views.setOnClickPendingIntent(R.id.widget_button, ReminderScheduler.widgetLogIntent(ctx, state.minutes, state.ids, day))
             }
             manager.updateAppWidget(ids, views)

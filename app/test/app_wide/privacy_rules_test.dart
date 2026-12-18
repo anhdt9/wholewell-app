@@ -92,6 +92,11 @@ void main() {
           'ReminderLogRunner.kt',
           'ReminderLogQueue.kt',
           'ScreenPrivacyHost.kt',
+          // Widget lần uống trên màn hình chính Android (đặc tả home-widget, 18/12/2026).
+          'DoseWidgetProvider.kt',
+          'DoseWidgetActionActivity.kt',
+          'DoseWidgetLogic.kt',
+          'HomeWidgetHost.kt',
         ]),
       );
 
@@ -140,6 +145,12 @@ void main() {
       expect(reminderLogic, contains('Đến giờ uống'));
       expect(reminderLogic.toLowerCase(), isNot(contains('productname')));
       expect(reminderLogic.toLowerCase(), isNot(contains('nutrient')));
+
+      for (final name in ['DoseWidgetLogic.kt', 'DoseWidgetProvider.kt', 'HomeWidgetHost.kt']) {
+        final widgetCode = File('android/app/src/main/kotlin/vn/wholewell/app/$name').readAsStringSync().toLowerCase();
+        expect(widgetCode, isNot(contains('productname')), reason: '$name không được dùng tên sản phẩm');
+        expect(widgetCode, isNot(contains('nutrient')), reason: '$name không được dùng tên chất');
+      }
 
       final dbKeyStore = File(
         '../packages/platform_bridge/android/src/main/kotlin/dev/platformbridge/platform_bridge/SecureKeyHost.kt',

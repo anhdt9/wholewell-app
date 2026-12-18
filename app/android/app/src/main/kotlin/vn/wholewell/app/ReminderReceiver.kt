@@ -28,7 +28,7 @@ class ReminderReceiver : BroadcastReceiver() {
             ACTION_WIDGET_LOG -> {
                 if (!context.getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked &&
                     DoseWidgetProvider.isCurrent(context, intent)) {
-                    logDose(context, intent)
+                    logDose(context, intent, fromWidget = true)
                 } else {
                     DoseWidgetProvider.refresh(context)
                 }
@@ -120,15 +120,17 @@ class ReminderReceiver : BroadcastReceiver() {
         if (due.isNotEmpty()) ReminderScheduler.showDoseNotification(context, slot, due, day, repeat = true)
     }
 
-    /** "Đã uống": đổi thông báo thành "Đang ghi", giữ tiến trình tới khi có kết quả hoặc quá hạn. */
-    private fun logDose(context: Context, intent: Intent) {
+    /** "Đã uống": đổi thông báo thành "Đang ghi" nếu đang mở (hoặc từ thông báo), rồi chạy nền. */
+    private fun logDose(context: Context, intent: Intent, fromWidget: Boolean = false) {
         val tod = intent.getIntExtra(ReminderScheduler.EXTRA_TIME_OF_DAY, -1)
         if (tod < 0) return
         val ids = intent.getIntArrayExtra(ReminderScheduler.EXTRA_SCHEDULE_IDS)?.toList() ?: emptyList()
         val day = intent.getStringExtra(ReminderScheduler.EXTRA_DAY)
             ?: ReminderLogic.reminderDay(tod, System.currentTimeMillis())
-        ReminderScheduler.showLoggingNotice(context, tod, ids, day)
+        if (!fromWidget || ReminderScheduler.hasActiveNotice(context, tod)) {
+            ReminderScheduler.showLoggingNotice(context, tod, ids, day)
+        }
         val pending = goAsync()
-        ReminderLogRunner.submit(context, day, tod, ids) { pending.finish() }
+        ReminderLogRunner.submit(context, day, tod, ids, fromWidget = fromWidget) { pending.finish() }
     }
 }

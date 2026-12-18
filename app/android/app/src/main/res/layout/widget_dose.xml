@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@drawable/widget_background" android:orientation="horizontal"
-    android:gravity="center_vertical" android:paddingHorizontal="12dp">
+    android:gravity="center_vertical" android:paddingHorizontal="12dp" android:paddingVertical="4dp">
     <LinearLayout android:id="@+id/widget_content" android:layout_width="0dp"
         android:layout_weight="1" android:layout_height="match_parent" android:minHeight="32dp"
         android:orientation="vertical" android:gravity="center_vertical" android:focusable="true">
@@ -14,7 +14,7 @@
             android:importantForAccessibility="no" android:textSize="16sp" android:textColor="@color/ww_widget_text"/>
     </LinearLayout>
     <Button android:id="@+id/widget_button" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_marginStart="4dp" android:minHeight="40dp" android:minWidth="48dp" android:paddingHorizontal="8dp"
+        android:layout_marginStart="4dp" android:minHeight="40dp" android:minWidth="48dp" android:paddingHorizontal="8dp" android:paddingVertical="4dp"
         android:background="@drawable/widget_button" android:visibility="gone"
         android:textColor="@color/ww_widget_on_brand" android:textAllCaps="false" android:textSize="14sp"/>
 </LinearLayout>

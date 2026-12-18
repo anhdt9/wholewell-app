@@ -433,6 +433,10 @@ class ReminderScheduler(
             notificationManager(ctx).notify(notificationIdForTime(tod), notif)
         }
 
+        /** Hiện có thông báo nhắc giờ [tod] đang mở trên thanh thông báo không. */
+        fun hasActiveNotice(ctx: Context, tod: Int): Boolean =
+            notificationManager(ctx).activeNotifications.any { it.id == notificationIdForTime(tod) }
+
         /** Ngay sau khi bấm "Đã uống": bỏ hai nút, không kêu lại; ở lại tới khi có kết quả. */
         fun showLoggingNotice(ctx: Context, tod: Int, ids: List<Int>, day: String) {
             ensureChannels(ctx)
@@ -460,19 +464,28 @@ class ReminderScheduler(
         fun showNotLoggedNotice(ctx: Context, job: ReminderLogJob, expiredBox: Boolean) {
             ensureChannels(ctx)
             val tod = job.timeOfDayMinutes
-            val text = if (expiredBox) ReminderLogic.TEXT_EXPIRED_BOX else ReminderLogic.TEXT_LOG_FAILED
-            if (!notificationManager(ctx).areNotificationsEnabled()) {
-                // Widget cũng dùng được khi chưa cấp quyền thông báo.
-                val message = if (expiredBox) "Có hộp hết hạn. Mở app để chọn cách ghi." else "Chưa ghi được lần uống. Mở app để thử lại."
+            val nm = notificationManager(ctx)
+            val channelMuted =
+                nm.getNotificationChannel(NOTIF_CHANNEL_ID)?.importance == NotificationManager.IMPORTANCE_NONE
+            if (ReminderLogic.shouldFallbackToToast(
+                    nm.areNotificationsEnabled(),
+                    channelMuted,
+                    job.fromWidget,
+                    hasActiveNotice(ctx, tod),
+                )
+            ) {
+                // Widget (khi chưa bật thông báo cho giờ đó) hoặc khi thông báo/kênh đang tắt: chỉ hiện Toast.
+                val message =
+                    if (expiredBox) "Có hộp hết hạn. Mở app để chọn cách ghi." else "Chưa ghi được lần uống. Mở app để thử lại."
                 Toast.makeText(ctx.applicationContext, message, Toast.LENGTH_LONG).show()
                 return
             }
+            val text = if (expiredBox) ReminderLogic.TEXT_EXPIRED_BOX else ReminderLogic.TEXT_LOG_FAILED
             val notif = slotNotification(ctx, tod)
                 .setContentText(text)
                 .setStyle(Notification.BigTextStyle().bigText(text))
                 .setContentIntent(markTakenIntent(ctx, tod, job.scheduleIds, job.day))
                 .build()
-            val nm = notificationManager(ctx)
             // Gỡ trước để thông báo mới kêu và hiện nổi như thông báo nhắc.
             nm.cancel(notificationIdForTime(tod))
             nm.notify(notificationIdForTime(tod), notif)

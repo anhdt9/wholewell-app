@@ -41,4 +41,11 @@ class DoseWidgetLogicTest {
         assertEquals(at(24, 0), DoseWidgetLogic.nextRefreshMillis(state(), at(12, 0), zone))
         assertNull(DoseWidgetLogic.nextRefreshMillis(DoseWidgetState.Stale, at(0, 1), zone))
     }
+
+    @Test fun formatsButtonTextAndTalkBackDescription() {
+        assertEquals("Đã uống", DoseWidgetLogic.actionButtonText(1))
+        assertEquals("Đã uống cả 3", DoseWidgetLogic.actionButtonText(3))
+        assertEquals("Đã uống, lần 08:00", DoseWidgetLogic.actionButtonDescription(480, 1))
+        assertEquals("Đã uống cả 3, lần 20:00", DoseWidgetLogic.actionButtonDescription(1200, 3))
+    }
 }

@@ -110,6 +110,25 @@ void main() {
     }, initialTime: DateTime(2026, 12, 2, 7));
   });
 
+  test('không có lịch thì báo chưa có; chỉ có lịch trong ngày không nhắc vẫn coi là có lịch', () {
+    fakeAsync((async) {
+      final state = _wait(async, _ready());
+      final widget = state.homeWidget as FakeHomeWidgetService;
+      final today = dayKey(clock.now());
+      final coordinator = startTestCoordinator(state);
+      async.flushMicrotasks();
+      expect(widget.updates.last.hasSchedule, isFalse);
+      expect(widget.updates.last.slotsJson, '{}');
+
+      final pid = _wait(async, _product(state, 'Vitamin D'));
+      _wait(async, state.journal.addSchedule(pid, 480, 1, validFrom: today, anytime: true, remind: false));
+      async.flushMicrotasks();
+      expect(widget.updates.last.hasSchedule, isTrue);
+      expect(widget.updates.last.slotsJson, '{}');
+      coordinator.dispose();
+    }, initialTime: DateTime(2026, 12, 2, 7));
+  });
+
   test('xóa toàn bộ dữ liệu: xóa dữ liệu của widget', () async {
     final state = await _ready();
     addTearDown(state.dispose);

@@ -35,13 +35,13 @@ Không có con số hay quy tắc dinh dưỡng mới. Hành vi nền tảng: [A
 
 ## Tiêu chí đạt
 
-- [ ] Có lịch: widget hiện khung giờ kế tiếp chưa đánh dấu (giờ, số sản phẩm), không có tên chất hay liều.
-- [ ] Bấm "Đã uống" (Android 12+, đã mở khóa): ghi cả khung đúng như nút trên thông báo, kho trừ đúng, widget chuyển sang khung kế tiếp; bấm hai lần không ghi đôi.
-- [ ] Hết khung trong ngày: widget hiện "Đã xong hôm nay" (chữ chốt ở thiết kế).
-- [ ] Không có lịch: widget mời mở app.
-- [ ] Xóa toàn bộ dữ liệu: bản chụp bị xóa, widget về trạng thái trống.
-- [ ] Bản chụp không chứa tên chất, liều (test đọc bản chụp).
-- [ ] Không có mã quảng cáo hay chỗ chừa quảng cáo (luật kiểm toán).
+- [x] Có lịch: widget hiện khung giờ kế tiếp chưa đánh dấu (giờ, số sản phẩm), không có tên chất hay liều.
+- [ ] Bấm "Đã uống" (Android 12+, đã mở khóa): ghi cả khung đúng như nút trên thông báo, kho trừ đúng, widget chuyển sang khung kế tiếp; bấm hai lần không ghi đôi _(test JVM/hàng đợi đã qua; cần thử thêm trên máy Android thật)_.
+- [x] Hết khung trong ngày: widget hiện "Đã xong hôm nay" (chữ chốt ở thiết kế).
+- [x] Không có lịch: widget mời mở app.
+- [x] Xóa toàn bộ dữ liệu: bản chụp bị xóa, widget về trạng thái trống.
+- [x] Bản chụp không chứa tên chất, liều (test đọc bản chụp).
+- [x] Không có mã quảng cáo hay chỗ chừa quảng cáo (luật kiểm toán).
 
 ## Ngoài phạm vi
 

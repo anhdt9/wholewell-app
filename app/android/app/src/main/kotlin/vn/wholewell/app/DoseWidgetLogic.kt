@@ -50,6 +50,12 @@ object DoseWidgetLogic {
         return next.timeInMillis
     }
 
+    fun actionButtonText(count: Int): String = if (count == 1) "Đã uống" else "Đã uống cả $count"
+
+    /** Nhãn TalkBack cho nút ghi nhanh trên widget, nêu rõ giờ uống. */
+    fun actionButtonDescription(minutes: Int, count: Int): String =
+        "${actionButtonText(count)}, lần ${ReminderLogic.formatHhMm(minutes)}"
+
     fun matches(state: DoseWidgetState, minutes: Int, ids: List<Int>): Boolean =
         state is DoseWidgetState.Next && state.minutes == minutes && state.ids == ids
 }
