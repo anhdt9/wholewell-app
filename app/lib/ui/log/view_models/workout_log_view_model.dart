@@ -8,6 +8,8 @@
 /// hồ sơ và ẩn calo từ cache cài đặt.
 library;
 
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
@@ -54,6 +56,7 @@ class WorkoutLogViewModel extends ChangeNotifier {
     delete = Command0(() => _journalDay.deleteEntry((kind: JournalEntryKind.workout, id: editing!.id)));
     saveActivity = Command1(_saveActivity);
     deleteActivity = Command1(_activities.delete);
+    quickLog = Command1(_quickLog);
   }
 
   final JournalDayRepository _journalDay;
@@ -97,6 +100,17 @@ class WorkoutLogViewModel extends ChangeNotifier {
 
   /// Xóa hoạt động tự thêm (ẩn ngay; kết quả là mục để Hoàn tác).
   late final Command1<Undoable, int> deleteActivity;
+
+  /// Ghi nhanh một hoạt động ở nhóm "Gần đây" với số phút lần trước (đặc tả workout-quick-log); kết quả là mã buổi tập
+  /// vừa ghi.
+  late final Command1<int, ActivityChoice> quickLog;
+
+  /// Số phút lần ghi gần nhất của từng hoạt động ở nhóm "Gần đây", đọc một lần sau khi chụp danh sách.
+  final Map<String, double> _recentMinutes = {};
+  ActivityChoice? _quickActivity;
+
+  /// Hoạt động đang ghi nhanh (vòng quay trên nút của dòng đó).
+  String? get quickLoggingCode => quickLog.running ? _quickActivity?.code : null;
 
   bool get isEditing => editing != null;
   bool get hideCalories => _settings.value.hideCalories ?? false;
@@ -183,7 +197,36 @@ class WorkoutLogViewModel extends ChangeNotifier {
     if (_recentCodes != null || h == null || (!h.loaded && h.error == null)) return;
     _recentCodes = h.value;
     notifyListeners();
+    if (!isEditing && !pickOnly) unawaited(_readRecentMinutes(h.value));
   }
+
+  Future<void> _readRecentMinutes(List<String> codes) async {
+    for (final code in codes) {
+      final m = await _journalDay.lastWorkoutMinutes(code);
+      if (_disposed) return;
+      if (m != null && m > 0) _recentMinutes[code] = m;
+    }
+    if (_recentMinutes.isNotEmpty) notifyListeners();
+  }
+
+  /// Ghi nhanh được: thêm mới (không sửa, không phải màn chọn hoạt động), giờ không ở tương lai.
+  bool get canQuickLog => !isEditing && !pickOnly && !timeNotYet;
+
+  /// Số phút ghi nhanh của [code] (lần ghi gần nhất); null khi không ghi nhanh được.
+  double? quickMinutes(String code) => canQuickLog ? _recentMinutes[code] : null;
+
+  Future<Result<int>> _quickLog(ActivityChoice activity) async {
+    final minutes = quickMinutes(activity.code);
+    if (minutes == null) return const Result.error(FormatException('quickLog'));
+    _quickActivity = activity;
+    // Như Lưu mặc định: có buổi theo lịch chưa đánh dấu cùng hoạt động thì đánh dấu buổi đó.
+    final match = matchingSession(activity.code);
+    return _journalDay.addWorkout(_at, activity.entry(minutes), plan: match?.ref);
+  }
+
+  /// Hoàn tác ghi nhanh: xóa buổi tập [id] vừa ghi.
+  UndoAction undoQuickLog(int id) =>
+      () => _journalDay.deleteEntry((kind: JournalEntryKind.workout, id: id));
 
   void _onCustom() => notifyListeners();
 
@@ -257,8 +300,12 @@ class WorkoutLogViewModel extends ChangeNotifier {
   /// mục 5); null khi chưa ghi lần nào.
   Future<double?> lastMinutesOf(String code) => _journalDay.lastWorkoutMinutes(code);
 
+  bool _disposed = false;
+
   @override
   void dispose() {
+    _disposed = true;
+    quickLog.dispose();
     _settings.cancel();
     _recentHandle?.cancel();
     _customHandle.cancel();

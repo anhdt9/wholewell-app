@@ -155,7 +155,8 @@ abstract interface class JournalDayRepository {
 
   /// Ghi một buổi tập bắt đầu lúc [startAt].
   /// [plan]: buổi theo lịch mà buổi tập này thay cho (đặc tả planner, đợt 4).
-  Future<Result<void>> addWorkout(DateTime startAt, WorkoutEntry workout, {WorkoutPlanSession? plan});
+  /// Trả mã buổi tập vừa ghi (để Hoàn tác).
+  Future<Result<int>> addWorkout(DateTime startAt, WorkoutEntry workout, {WorkoutPlanSession? plan});
 
   Future<Result<void>> updateWorkout(int id, DateTime startAt, WorkoutEntry workout);
 
@@ -315,7 +316,7 @@ class CachedJournalDayRepository implements JournalDayRepository {
       _activityWeeks.listen((mondayOf(day), weeks), onChange);
 
   @override
-  Future<Result<void>> addWorkout(DateTime startAt, WorkoutEntry workout, {WorkoutPlanSession? plan}) =>
+  Future<Result<int>> addWorkout(DateTime startAt, WorkoutEntry workout, {WorkoutPlanSession? plan}) =>
       writeJournal(_db, (j) => j.addWorkout(startAt, workout, plan: plan));
 
   @override
