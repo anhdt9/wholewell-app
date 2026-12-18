@@ -1,6 +1,8 @@
 // Rút ngắn thao tác (đặc tả ux-thao-tac-2026-12-18): đánh dấu bù cả một ngày, nút chính "Đặt lịch" khi chưa có lịch,
 // mở thẳng biểu mẫu Thêm hộp, điền sẵn số phút buổi tập, số viên của hộp đầu từ thư viện nhãn, đánh dấu lần quá giờ
 // ngay trên thẻ Lần uống ở Hôm nay.
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -31,6 +33,7 @@ import 'helpers/pump_app.dart';
 /// Thứ bảy 05/12/2026 19:30.
 final _now = DateTime(2026, 12, 5, 19, 30);
 const _day = '2026-12-04';
+const _day2 = '2026-12-03';
 
 const _a = Product(4, 'Sản phẩm A', CountUnit.tablet, 1);
 const _b = Product(5, 'Sản phẩm B', CountUnit.capsule, 1);
@@ -111,6 +114,148 @@ void main() {
       expect(await j.dosesOn(_day), isEmpty);
       expect(await j.occurrencesOn(_day), isEmpty);
       expect((await j.listProducts()).single.validRemaining, 40);
+    });
+
+    testWidgets('trợ năng: chạm Semantics vào nút "Đã uống cả 3" ghi cả 3 lần', (tester) async {
+      await withClock(Clock.fixed(_now), () async {
+        const s8 = Schedule(1, 4, 8 * 60, 1, '2026-11-01', null);
+        const s12 = Schedule(2, 5, 12 * 60, 1, '2026-11-01', null);
+        const s20 = Schedule(3, 4, 20 * 60, 1, '2026-11-01', null);
+        final schedules = FakeScheduleRepository()
+          ..setUnmarked(const [(schedule: s8, day: _day), (schedule: s12, day: _day), (schedule: s20, day: _day)]);
+        final doses = FakeSupplementDoseRepository();
+        final vm = UnmarkedDosesViewModel(
+          schedules: schedules,
+          supplements: FakeSupplementRepository((products: [_summary(_a), _summary(_b)], ingredients: const {})),
+          journalDay: FakeJournalDayRepository(),
+          doses: doses,
+          pack: testPack,
+        );
+        addTearDown(vm.dispose);
+        await pumpScreen(tester, UnmarkedDosesScreen(viewModel: vm));
+        final handle = tester.ensureSemantics();
+        await tester.pump();
+        tester.semantics.tap(find.semantics.byLabel('Đánh dấu đã uống cả 3 lần của Hôm qua, thứ sáu 04/12'));
+        await tester.pumpAndSettle();
+        handle.dispose();
+        expect(doses.calls, ['takeAll:1,2,3:giờ lịch:ask']);
+        expect(find.text('Đã ghi 3 lần uống'), findsOneWidget);
+      });
+    });
+
+    testWidgets('đang ghi một dòng của ngày A: nút ngày của ngày B vẫn bật; chạm vào thì bỏ qua', (tester) async {
+      usePhoneViewport(tester, size: const Size(400, 1200));
+      await withClock(Clock.fixed(_now), () async {
+        const s8 = Schedule(1, 4, 8 * 60, 1, '2026-11-01', null);
+        const s12 = Schedule(2, 5, 12 * 60, 1, '2026-11-01', null);
+        const s20 = Schedule(3, 4, 20 * 60, 1, '2026-11-01', null);
+        final schedules = FakeScheduleRepository()
+          ..setUnmarked(const [
+            (schedule: s8, day: _day),
+            (schedule: s12, day: _day),
+            (schedule: s8, day: _day2),
+            (schedule: s20, day: _day2),
+          ]);
+        final gate = Completer<void>();
+        final doses = FakeSupplementDoseRepository()..gate = gate.future;
+        final vm = UnmarkedDosesViewModel(
+          schedules: schedules,
+          supplements: FakeSupplementRepository((products: [_summary(_a), _summary(_b)], ingredients: const {})),
+          journalDay: FakeJournalDayRepository(),
+          doses: doses,
+          pack: testPack,
+        );
+        addTearDown(vm.dispose);
+        await pumpScreen(tester, UnmarkedDosesScreen(viewModel: vm));
+
+        final dayABulk = find.descendant(of: find.byKey(const ValueKey(_day)), matching: find.byType(FilledButton));
+        final dayBBulk = find.descendant(of: find.byKey(const ValueKey(_day2)), matching: find.byType(FilledButton));
+        final rowA1 = find.byKey(const ValueKey((1, _day)));
+        await tester.tap(find.descendant(of: rowA1, matching: find.widgetWithText(FilledButton, 'Đã uống')));
+        await tester.pump();
+
+        expect(tester.widget<FilledButton>(dayABulk).onPressed, isNotNull);
+        expect(tester.widget<FilledButton>(dayBBulk).onPressed, isNotNull);
+        expect(find.descendant(of: rowA1, matching: find.byType(CircularProgressIndicator)), findsOneWidget);
+
+        await tester.tap(dayBBulk);
+        await tester.tap(dayABulk);
+        await tester.pump();
+        expect(doses.calls, ['take:1:$_day:08:00:ask']);
+
+        gate.complete();
+        await tester.pumpAndSettle();
+      });
+    });
+
+    testWidgets('đang ghi cả ngày A: chỉ nút ngày A quay; các dòng của A tắt nhưng không quay; ngày B không đổi', (
+      tester,
+    ) async {
+      usePhoneViewport(tester, size: const Size(400, 1200));
+      await withClock(Clock.fixed(_now), () async {
+        const s8 = Schedule(1, 4, 8 * 60, 1, '2026-11-01', null);
+        const s12 = Schedule(2, 5, 12 * 60, 1, '2026-11-01', null);
+        const s20 = Schedule(3, 4, 20 * 60, 1, '2026-11-01', null);
+        final schedules = FakeScheduleRepository()
+          ..setUnmarked(const [
+            (schedule: s8, day: _day),
+            (schedule: s12, day: _day),
+            (schedule: s8, day: _day2),
+            (schedule: s20, day: _day2),
+          ]);
+        final gate = Completer<void>();
+        final doses = FakeSupplementDoseRepository()..gate = gate.future;
+        final vm = UnmarkedDosesViewModel(
+          schedules: schedules,
+          supplements: FakeSupplementRepository((products: [_summary(_a), _summary(_b)], ingredients: const {})),
+          journalDay: FakeJournalDayRepository(),
+          doses: doses,
+          pack: testPack,
+        );
+        addTearDown(vm.dispose);
+        await pumpScreen(tester, UnmarkedDosesScreen(viewModel: vm));
+
+        final dayAKey = find.byKey(const ValueKey(_day));
+        final dayABulk = find.descendant(of: dayAKey, matching: find.byType(FilledButton));
+        final dayBBulk = find.descendant(of: find.byKey(const ValueKey(_day2)), matching: find.byType(FilledButton));
+        await tester.tap(dayABulk);
+        await tester.pump();
+
+        expect(tester.widget<FilledButton>(dayABulk).onPressed, isNull);
+        expect(find.byType(CircularProgressIndicator), findsOneWidget);
+        expect(find.descendant(of: dayAKey, matching: find.byType(CircularProgressIndicator)), findsOneWidget);
+
+        for (final id in [1, 2]) {
+          final row = find.byKey(ValueKey((id, _day)));
+          expect(find.descendant(of: row, matching: find.byType(CircularProgressIndicator)), findsNothing);
+          for (final b in tester.widgetList<FilledButton>(
+            find.descendant(of: row, matching: find.byType(FilledButton)),
+          )) {
+            expect(b.onPressed, isNull);
+          }
+          for (final b in tester.widgetList<OutlinedButton>(
+            find.descendant(of: row, matching: find.byType(OutlinedButton)),
+          )) {
+            expect(b.onPressed, isNull);
+          }
+        }
+
+        expect(tester.widget<FilledButton>(dayBBulk).onPressed, isNotNull);
+        final rowB1 = find.byKey(const ValueKey((1, _day2)));
+        for (final b in tester.widgetList<FilledButton>(
+          find.descendant(of: rowB1, matching: find.byType(FilledButton)),
+        )) {
+          expect(b.onPressed, isNotNull);
+        }
+
+        await tester.tap(dayBBulk);
+        await tester.tap(find.descendant(of: rowB1, matching: find.widgetWithText(FilledButton, 'Đã uống')));
+        await tester.pump();
+        expect(doses.calls, ['takeAll:1,2:giờ lịch:ask']);
+
+        gate.complete();
+        await tester.pumpAndSettle();
+      });
     });
   });
 
@@ -209,6 +354,14 @@ void main() {
       await tester.tap(find.byWidgetPredicate((w) => w is RadioRow<String> && w.value == run.code));
       await tester.pumpAndSettle();
       expect(text(), '30', reason: 'chưa ghi lần nào');
+
+      await tester.tap(find.byWidgetPredicate((w) => w is RadioRow<String> && w.value == walk.code));
+      await tester.pumpAndSettle();
+      expect(text(), '45');
+
+      await tester.tap(find.byWidgetPredicate((w) => w is RadioRow<String> && w.value == run.code));
+      await tester.pumpAndSettle();
+      expect(text(), '30', reason: 'chưa tự gõ thì đổi sang hoạt động chưa ghi đưa về 30');
 
       await tester.tap(find.byWidgetPredicate((w) => w is RadioRow<String> && w.value == walk.code));
       await tester.pumpAndSettle();

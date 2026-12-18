@@ -201,9 +201,12 @@ class _NextDoseCardState extends State<NextDoseCard> {
     final time = formatMinutesHhMm(firstTime);
     final title = l10n.todayNextDoseAt(time);
     final inWindow = phase == ScheduleWindowPhase.inWindow;
-    // Ngoài khung: quá giờ là "Đánh dấu"; trước giờ uống (thẻ chỉ hiện trong 1 giờ trước) là "Uống sớm?". "Uống sớm?"
-    // ghi ngay lần theo lịch; "Đánh dấu" hỏi giờ đã uống ngay trên thẻ rồi ghi cả khung giờ.
-    final outsideLabel = upcoming ? l10n.todayTakeEarly : l10n.todayMark;
+    // Ngoài khung: quá giờ là "Đánh dấu" ("Đánh dấu cả {n}" khi có từ 2 lần); trước giờ uống (thẻ chỉ hiện trong 1 giờ
+    // trước) là "Uống sớm?". "Uống sớm?" ghi ngay lần theo lịch; "Đánh dấu" hỏi giờ đã uống ngay trên thẻ rồi ghi cả
+    // khung giờ.
+    final outsideLabel = upcoming
+        ? l10n.todayTakeEarly
+        : (slotItems.length > 1 ? l10n.doseMarkAll(slotItems.length) : l10n.todayMark);
     final outsideButton = RowActions(
       padding: EdgeInsets.zero,
       children: [

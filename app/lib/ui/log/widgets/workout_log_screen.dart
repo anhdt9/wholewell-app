@@ -35,8 +35,12 @@ class WorkoutLogScreen extends StatefulWidget {
 }
 
 class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
+  static const _defaultMinutes = '30';
+
   late String? _code = _vm.editing?.workout.activityCode;
-  late final _minutes = TextEditingController(text: _vm.editing == null ? '30' : fmt(_vm.editing!.workout.minutes));
+  late final _minutes = TextEditingController(
+    text: _vm.editing == null ? _defaultMinutes : fmt(_vm.editing!.workout.minutes),
+  );
   final _search = SearchController();
   final _scroll = ScrollController();
 
@@ -132,12 +136,14 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   }
 
   /// Thêm buổi tập: chọn hoạt động mà chưa gõ ô phút thì điền số phút lần trước của hoạt động đó (đặc tả
-  /// ux-thao-tac-2026-12-18, mục 5). Chưa ghi lần nào thì giữ số đang có.
+  /// ux-thao-tac-2026-12-18, mục 5). Chưa ghi lần nào mà số trong ô do app tự điền thì đưa về 30.
   Future<void> _prefillMinutes(String code) async {
     final last = await _vm.lastMinutesOf(code);
-    if (last == null || !mounted || _minutesTouched || _code != code) return;
+    if (!mounted || _minutesTouched || _code != code) return;
+    final next = last == null ? _defaultMinutes : fmt(last);
+    if (_minutes.text == next && !_minutesError) return;
     setState(() {
-      _minutes.text = fmt(last);
+      _minutes.text = next;
       _minutesError = false;
     });
   }

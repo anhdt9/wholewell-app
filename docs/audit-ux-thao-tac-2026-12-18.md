@@ -1,6 +1,6 @@
 # WholeWell: rà soát trải nghiệm, rút ngắn thao tác
 
-Ngày 18/12/2026 · Bản kiểm `main` tại `542c430` · Trạng thái: đề xuất, chờ chủ dự án duyệt từng mục
+Ngày 18/12/2026 · Bản kiểm `main` tại `542c430` · Đã làm ở PR #302, xem bảng Kết quả; rà lại tại `e28b0d2` thấy 3 lỗi nhỏ (A, B, C) và 4 điểm nhỏ (N1–N4), đã sửa toàn bộ (N1 theo duyệt của chủ dự án 18/12/2026) ở nhánh `fix/audit-ux-thao-tac-1812`, xem [Kết quả sửa sau rà lại](#kết-quả-sửa-sau-rà-lại). Phần mô tả giữ như lúc rà soát.
 
 Cách rà: đọc code mọi màn, đếm số chạm của từng luồng từ màn Hôm nay. Không chạy app, không chạy test.
 
@@ -273,3 +273,111 @@ Chủ dự án đồng ý làm các mục 1, 3, 4, 5, 6 và ý 1 của mục 7; 
 | 5 | Đã làm: `lastWorkoutMinutes(code)`; chọn hoạt động khi chưa gõ ô phút thì điền số phút lần trước. Ghi một chạm ở "Gần đây": chưa làm, cần thiết kế riêng. |
 | 6 | Đã làm: thư viện `2026.01.16-4` có `net_qty` và bảng `net_units` (tệp nén +0,26 MB). Chỉ điền khi đơn vị là viên như đơn vị đếm gợi ý, hoặc trùng hẳn (gói). |
 | 7 | Ý 1 đã làm: "Đánh dấu" trên thẻ mở bộ chọn giờ rồi ghi cả khung giờ. Ý 2 (nút "+" ở kết quả tìm món) không làm: dễ ghi nhầm món. |
+
+## Rà lại sau PR #302
+
+Ngày 18/12/2026 · `main` tại `e28b0d2` · CI của PR #302 qua 9/9 bước.
+
+Cách rà:
+
+- Đọc toàn bộ thay đổi của PR #302.
+- Chạy một test tạm để kiểm trợ năng của nút mới; đã xóa sau khi chạy.
+- Giải nén thư viện DSLD mới để đếm số lượng tịnh.
+- Không chạy app trên máy.
+
+| Mục | Kết quả rà lại |
+|---|---|
+| 1 | Logic đúng đặc tả: mỗi lần ghi đúng giờ lịch, một giao dịch, một Hoàn tác, có test trên CSDL thật. Còn lỗi A và C. |
+| 2 | Người rà nhầm, như bảng Kết quả đã ghi: thẻ ghi ngay theo quyết định 08/12/2026 ([đặc tả next-dose-card](specs/next-dose-card.md#L31)). Tài liệu thiết kế đã sửa cho khớp. |
+| 3 | Đúng. Lịch đang tạm dừng vẫn nằm trong danh sách lịch của sản phẩm, nên nút chính vẫn là "Ghi lần uống". |
+| 4 | Đúng. |
+| 5 | Đúng đặc tả; một điểm nhỏ (N1). |
+| 6 | Đúng. Thư viện mới có số lượng tịnh cho 94.383/94.612 sản phẩm. Đơn vị nhiều nhất: Capsule(s) 17.195, Fluid Ounce(s) 12.376, Tablet(s) 10.166, Ounce(s) 7.505, Softgel(s) 6.001, Vegetarian Capsule(s) 5.332. Đơn vị đo (ounce, gram) để trống đúng đặc tả. |
+| 7 | Ý 1 chạy đúng; chữ trên nút chưa đổi theo (lỗi B). |
+
+### A. Nút "Đã uống cả {n}" không nhận lệnh chạm của trình đọc màn hình
+
+**Hiện tại:**
+
+- Nút được bọc trong `Semantics(button: true, label: …, excludeSemantics: true)` nhưng không có `onTap` ([unmarked_doses_screen.dart:103](../app/lib/ui/schedule/widgets/unmarked_doses_screen.dart#L103)).
+- `excludeSemantics` bỏ nút con khỏi cây trợ năng, nên nút mất lệnh chạm và trạng thái bật/tắt của nút con.
+- Test tạm: `tester.semantics.tap` trên nhãn "Đánh dấu đã uống cả 3 lần của …" báo `StateError`, không ghi gì.
+- Test hiện có chạm theo vị trí trên màn ([ux_thao_tac_test.dart:49](../app/test/ux_thao_tac_test.dart#L49)), nên không bắt được lỗi này.
+- Chưa thử TalkBack trên máy.
+
+**Cách sửa:** làm như nút "Ghi" nhanh ở [supplement_dose_screen.dart:691](../app/lib/ui/supplements/widgets/supplement_dose_screen.dart#L691): thêm `onTap` (null khi nút tắt) và `enabled` vào `Semantics`.
+
+**Nghiệm thu:** `tester.semantics.tap(find.semantics.byLabel('Đánh dấu đã uống cả 3 lần của Hôm qua, thứ sáu 04/12'))` ghi cả 3 lần (`takeAll:1,2,3:giờ lịch:ask`).
+
+**Loại việc:** sửa lỗi nhỏ, không đổi giao diện, không cần đặc tả.
+
+### B. "Đánh dấu" trên thẻ ghi cả khung giờ, nhưng chữ vẫn là "Đánh dấu"
+
+**Hiện tại:**
+
+- Trước PR #302, nút này chỉ mở màn Lần uống hôm nay. Nay khung giờ có nhiều sản phẩm thì chọn giờ một lần là ghi tất cả, nhưng chữ vẫn là "Đánh dấu" ([next_dose_card.dart:206](../app/lib/ui/today/widgets/next_dose_card.dart#L206)).
+- Ở chỗ khác chữ đã nói rõ số lần:
+  - cùng thẻ, trong khung giờ, nút ghi "Đã uống cả {n}" ([:272](../app/lib/ui/today/widgets/next_dose_card.dart#L272));
+  - nút nhóm của màn Lần uống hôm nay ghi "Đánh dấu cả {n}" ([today_doses_screen.dart:320](../app/lib/ui/schedule/widgets/today_doses_screen.dart#L320)).
+- Test mới chỉ thử một sản phẩm ([next_dose_card_test.dart:145](../app/test/next_dose_card_test.dart#L145)).
+
+**Cách sửa:** quá giờ và có từ 2 lần thì dùng chuỗi có sẵn `doseMarkAll` ("Đánh dấu cả {n}"); 1 lần thì giữ "Đánh dấu".
+
+**Nghiệm thu:**
+
+- 2 sản phẩm quá giờ cùng giờ: nút ghi "Đánh dấu cả 2"; chọn giờ thì ghi cả 2.
+- 1 sản phẩm: nút ghi "Đánh dấu".
+- Chữ 200% ở màn 360 dp: chữ không bị cắt.
+
+**Loại việc:** đổi nhỏ. Thêm một dòng vào [thiết kế ux-thao-tac](design/ux-thao-tac-2026-12-18.md) (bảng Nội dung chữ) và [next-dose-card](design/next-dose-card.md); chủ dự án duyệt.
+
+### C. Nút "Đã uống cả {n}" của các ngày khác mờ đi rồi sáng lại khi đang ghi
+
+**Hiện tại:**
+
+- Nút ngày tắt theo cờ `vm.busy` chung của cả màn ([unmarked_doses_screen.dart:108](../app/lib/ui/schedule/widgets/unmarked_doses_screen.dart#L108)).
+  - Bấm "Đã uống" hay "Bỏ qua" ở một dòng bất kỳ là mọi nút ngày mờ đi trong lúc lưu, rồi sáng lại.
+  - Chủ dự án đã báo kiểu nháy này ngày 10/12/2026 ([status.md mục 186](status.md#L979)): khi một nút đang lưu thì không làm mờ các nút khác, chỉ bỏ qua lần chạm thừa.
+- Khi ghi cả ngày, nút "Đã uống" của mọi dòng trong ngày đó cũng hiện vòng quay ([:192](../app/lib/ui/schedule/widgets/unmarked_doses_screen.dart#L192)). [Thiết kế](design/ux-thao-tac-2026-12-18.md#L46) chỉ cho nút ngày quay, các nút khác của ngày đó tắt.
+
+**Cách sửa:**
+
+- Nút ngày chỉ tắt khi chính ngày đó đang ghi (`vm.writingDay == day.day`). Lần chạm thừa đã bị `startWritingDay` và `startWriting` bỏ qua.
+- Dòng của ngày đang ghi cả: tắt nút, không hiện vòng quay.
+
+**Nghiệm thu:**
+
+- Đang ghi một dòng của ngày A: nút ngày của ngày B vẫn bật; chạm vào thì bỏ qua.
+- Đang ghi cả ngày A: chỉ nút ngày A quay; các dòng của A tắt nhưng không quay; ngày B không đổi.
+
+**Loại việc:** sửa lỗi nhỏ cho khớp thiết kế và góp ý 10/12, không cần đặc tả.
+
+### Điểm nhỏ
+
+| # | Việc | Loại việc |
+|---|---|---|
+| N1 | Mục 5: chọn A (lần trước 45 phút) rồi đổi sang B chưa ghi lần nào thì ô vẫn là 45. Làm vậy đúng câu chữ đặc tả ("giữ số đang có"), nhưng 45 là số của A. Có thể đưa về 30 khi số trong ô là do app tự điền. | Chủ dự án quyết |
+| N2 | Chú thích của `_leadUnit` nằm trên hàm mới `boxCountFromNetContents` ([dsld_ingredient_mapper.dart:179](../app/lib/domain/dsld_ingredient_mapper.dart#L179)), nên `_leadUnit` mất chú thích. Đưa dòng đó về trên `_leadUnit`. | Sửa code, không đổi hành vi |
+| N3 | [Đặc tả](specs/ux-thao-tac-2026-12-18.md#L3) và [thiết kế](design/ux-thao-tac-2026-12-18.md#L3) ux-thao-tac vẫn ghi "Trạng thái: Nháp … duyệt khi gộp". PR đã gộp, nên đổi thành "Đã duyệt". | Sửa tài liệu |
+| N4 | [status.md mục 272](status.md#L1360) viết "anh chọn", trong khi các mục khác đều dùng "chủ dự án". | Sửa tài liệu |
+
+Xong thì ghi vào `docs/status.md` trong cùng PR, như mục 272.
+
+### Chưa kiểm
+
+- Không chạy app trên máy, chưa thử TalkBack.
+- Không chạy lại cả bộ test; dựa vào CI của PR #302.
+
+## Kết quả sửa sau rà lại
+
+Ngày 18/12/2026 · nhánh `fix/audit-ux-thao-tac-1812` · sau lần sửa cuối (N1): `flutter analyze` sạch, `dart format --output=none --set-exit-if-changed app packages` qua, 92/92 ca trong `ux_thao_tac_test.dart`, `next_dose_card_test.dart`, `architecture_rules_test.dart`, `input_validation_double_tap_test.dart` và `test/ui/log/*` qua. Bộ `flutter test --exclude-tags golden` (1.539 qua, 3 skip cần biến môi trường hạt giống) đã qua trước khi sửa N1; chưa chạy `golden` (Linux) và chưa thử trên máy thật / TalkBack.
+
+| Mục | Đã làm |
+|---|---|
+| A | `Semantics` của nút "Đã uống cả {n}" (`unmarked_doses_screen.dart`) thêm `container: true`, `enabled: !busy` và `onTap`. Đã có test `tester.semantics.tap` trong `ux_thao_tac_test.dart`. |
+| B | `NextDoseCard` dùng `doseMarkAll` ("Đánh dấu cả {n}") khi quá giờ và có từ 2 sản phẩm; 1 sản phẩm giữ "Đánh dấu". Cập nhật bảng chữ ở `design/ux-thao-tac-2026-12-18.md`, `design/next-dose-card.md` và `specs/ux-thao-tac-2026-12-18.md`. Đã có test cho 2 sản phẩm quá giờ ở 100% và 360 dp × 200%. |
+| C | Nút ngày ở `UnmarkedDosesScreen` chỉ tắt khi `vm.writingDay == day.day`; khi ghi cả ngày, chỉ nút ngày quay, các dòng trong ngày tắt nhưng không quay, chạm "Sửa" khi đang ghi cũng bỏ qua. Đã có test dùng `Completer` giữ trạng thái đang ghi. |
+| N1 | Chủ dự án duyệt 18/12/2026: đổi sang hoạt động chưa ghi lần nào mà người dùng chưa gõ ô phút thì đưa về 30 (`_prefillMinutes` ở `workout_log_screen.dart`). Đã sửa đặc tả `ux-thao-tac-2026-12-18` và thêm bước kiểm trong `ux_thao_tac_test.dart`. |
+| N2 | Đưa dòng chú thích của `_leadUnit` về lại ngay trên hàm đó (`dsld_ingredient_mapper.dart`). |
+| N3 | Đổi dòng `Trạng thái` của `specs/ux-thao-tac-2026-12-18.md` và `design/ux-thao-tac-2026-12-18.md` thành `Đã duyệt`. |
+| N4 | Đổi "anh chọn" thành "chủ dự án chọn" ở `status.md` mục 272. |

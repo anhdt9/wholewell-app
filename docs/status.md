@@ -1,6 +1,6 @@
 # Trạng thái dự án
 
-Cập nhật 17/12/2026. Agent cập nhật tệp này khi xong một việc.
+Cập nhật 18/12/2026. Agent cập nhật tệp này khi xong một việc.
 
 Người mới nhận dự án: đọc [handoff.md](handoff.md) trước.
 
@@ -1357,4 +1357,10 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Chi tiết sản phẩm chưa có lịch: nút chính "Đặt lịch". "Thêm hộp" sau khi ghi mở thẳng biểu mẫu (route `/product/:id/add-box`); dòng "Sắp hết" ở Kho mở Quản lý hộp.
     - Thêm buổi tập: chọn hoạt động thì điền số phút của lần ghi trước. Thẻ Lần uống quá giờ: "Đánh dấu" hỏi giờ ngay trên thẻ.
     - Thư viện DSLD `2026.01.16-4`: thêm số lượng tịnh (`net_qty`, `net_units`, tệp nén +0,26 MB); thêm sản phẩm từ thư viện thì điền sẵn số viên của hộp đầu khi đơn vị là viên.
-    - "Uống sớm?" giữ như anh chọn 08/12/2026; chỉ sửa thiết kế next-dose-card, mvp-overview cho khớp. Nút "+" ghi món ngay từ kết quả tìm: không làm (dễ ghi nhầm).
+    - "Uống sớm?" giữ như chủ dự án chọn 08/12/2026; chỉ sửa thiết kế next-dose-card, mvp-overview cho khớp. Nút "+" ghi món ngay từ kết quả tìm: không làm (dễ ghi nhầm).
+273. **Sửa các lỗi từ rà lại sau PR #302** ([audit-ux-thao-tac-2026-12-18.md](audit-ux-thao-tac-2026-12-18.md#kết-quả-sửa-sau-rà-lại), nhánh `fix/audit-ux-thao-tac-1812`).
+    - **A (trợ năng):** nút "Đã uống cả {n}" ở Chưa đánh dấu thêm `container: true`, `enabled: !busy`, `onTap` vào `Semantics`.
+    - **B (nhãn nút):** thẻ Lần uống quá giờ có từ 2 sản phẩm dùng `doseMarkAll` ("Đánh dấu cả {n}"), 1 sản phẩm giữ "Đánh dấu"; cập nhật [thiết kế ux-thao-tac](design/ux-thao-tac-2026-12-18.md), [next-dose-card](design/next-dose-card.md) và [đặc tả ux-thao-tac](specs/ux-thao-tac-2026-12-18.md).
+    - **C (trạng thái đang ghi):** nút ngày ở Chưa đánh dấu chỉ tắt khi chính ngày đó đang ghi (`vm.writingDay == day.day`); khi ghi cả ngày, các dòng trong ngày tắt nút nhưng không hiện vòng quay; nút "Sửa" bỏ qua khi màn đang ghi.
+    - **Điểm nhỏ N1–N4:** N1 (chủ dự án duyệt 18/12/2026): chọn hoạt động chưa ghi lần nào mà người dùng chưa gõ ô phút thì đưa về `30` (`_prefillMinutes` ở `workout_log_screen.dart`, cập nhật [đặc tả ux-thao-tac](specs/ux-thao-tac-2026-12-18.md)); N2–N4: trả chú thích `_leadUnit` về đúng chỗ (`dsld_ingredient_mapper.dart`), đổi trạng thái đặc tả/thiết kế ux-thao-tac sang `Đã duyệt`, sửa "anh chọn" ở mục 272.
+    - Kiểm thử: `flutter analyze` sạch, `dart format --output=none --set-exit-if-changed app packages` qua, `ux_thao_tac_test.dart`, `next_dose_card_test.dart`, `architecture_rules_test.dart` và test `WorkoutLogScreen` qua.
