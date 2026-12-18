@@ -23,6 +23,8 @@ void main() {
       expect(kPrivacyPolicyMarkdown, contains('Đặng Thế Anh'));
       expect(kPrivacyPolicyMarkdown, contains('wholewell.apps@gmail.com'));
       expect(kPrivacyPolicyMarkdown, contains('drive.appdata'));
+      expect(kPrivacyPolicyMarkdown, contains('widget lần uống'));
+      expect(kPrivacyPolicyMarkdown, contains('thành phần chất đã xác nhận'));
     });
 
     test('pubspec.yaml không chứa SDK quảng cáo, phân tích hành vi hay báo lỗi bên thứ ba', () {
@@ -148,8 +150,9 @@ void main() {
 
       for (final name in ['DoseWidgetLogic.kt', 'DoseWidgetProvider.kt', 'HomeWidgetHost.kt']) {
         final widgetCode = File('android/app/src/main/kotlin/vn/wholewell/app/$name').readAsStringSync().toLowerCase();
-        expect(widgetCode, isNot(contains('productname')), reason: '$name không được dùng tên sản phẩm');
-        expect(widgetCode, isNot(contains('nutrient')), reason: '$name không được dùng tên chất');
+        expect(widgetCode, isNot(contains('productid')), reason: '$name không được lưu mã sản phẩm');
+        expect(widgetCode, isNot(contains('sqlite')), reason: '$name không được đọc CSDL');
+        expect(widgetCode, isNot(contains('sqlcipher')), reason: '$name không được chạm CSDL mã hóa');
       }
 
       final dbKeyStore = File(

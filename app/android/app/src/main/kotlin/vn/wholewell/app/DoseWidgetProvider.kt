@@ -7,6 +7,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONObject
@@ -17,9 +18,14 @@ class DoseWidgetProvider : AppWidgetProvider() {
         private const val REFRESH = "vn.wholewell.app.ACTION_DOSE_WIDGET_REFRESH"
         private fun prefs(ctx: Context) = ctx.getSharedPreferences("wholewell_dose_widget", Context.MODE_PRIVATE)
 
-        fun update(ctx: Context, slots: String, hasSchedule: Boolean, handled: HandledDay) {
-            prefs(ctx).edit().putString("slots", slots).putBoolean("has_schedule", hasSchedule)
-                .putString("day", handled.day).putString("handled", ReminderLogic.encodeHandled(handled)).apply()
+        fun update(ctx: Context, slots: String, hasSchedule: Boolean, handled: HandledDay, details: String = "{}") {
+            prefs(ctx).edit()
+                .putString("slots", slots)
+                .putString("details", details)
+                .putBoolean("has_schedule", hasSchedule)
+                .putString("day", handled.day)
+                .putString("handled", ReminderLogic.encodeHandled(handled))
+                .apply()
             refresh(ctx)
         }
 
@@ -50,8 +56,33 @@ class DoseWidgetProvider : AppWidgetProvider() {
                     }
                 }
             }.getOrElse { emptyMap() }
+            val rawDetails = store.getString("details", null).takeIf { !it.isNullOrBlank() } ?: "{}"
+            val details = runCatching {
+                val json = JSONObject(rawDetails)
+                json.keys().asSequence().mapNotNull { key ->
+                    val id = key.toIntOrNull() ?: return@mapNotNull null
+                    val obj = json.optJSONObject(key) ?: return@mapNotNull null
+                    val name = obj.optString("name", "")
+                    val title = obj.optString("title", "")
+                    val partsArr = obj.optJSONArray("parts")
+                    val parts = if (partsArr == null) {
+                        emptyList()
+                    } else {
+                        List(partsArr.length()) { partsArr.optString(it, "") }.filter { it.isNotBlank() }
+                    }
+                    id to DoseItemDetail(name = name, title = title, parts = parts)
+                }.toMap()
+            }.getOrElse { emptyMap() }
             val handled = ReminderLogic.decodeHandled(store.getString("handled", null))?.scheduleIds.orEmpty()
-            return DoseWidgetLogic.state(slots, store.getBoolean("has_schedule", false), store.getString("day", null), handled, day, minutes)
+            return DoseWidgetLogic.state(
+                slots,
+                store.getBoolean("has_schedule", false),
+                store.getString("day", null),
+                handled,
+                day,
+                minutes,
+                details,
+            )
         }
 
         fun isCurrent(ctx: Context, intent: Intent): Boolean {
@@ -71,21 +102,26 @@ class DoseWidgetProvider : AppWidgetProvider() {
             val day = ReminderLogic.dayKey(now)
             val state = current(ctx, day, cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE))
             val views = RemoteViews(ctx.packageName, R.layout.widget_dose)
-            val title = when (state) {
-                is DoseWidgetState.Next -> if (state.overdue) "Chưa đánh dấu" else "Lần uống tiếp theo"
-                DoseWidgetState.NoSchedule -> "Chưa có lịch"
-                else -> "Lần uống hôm nay"
+            val display = DoseWidgetLogic.present(state)
+            val (chipBg, chipColor, statusColor) = when (display.tone) {
+                WidgetTone.SERIES2 -> Triple(R.drawable.widget_chip_series2, R.color.ww_widget_series2_text, R.color.ww_widget_text_secondary)
+                WidgetTone.WARNING -> Triple(R.drawable.widget_chip_warning, R.color.ww_widget_warning_text, R.color.ww_widget_warning_text)
+                WidgetTone.BRAND -> Triple(R.drawable.widget_chip_brand, R.color.ww_widget_brand, R.color.ww_widget_text_secondary)
+                WidgetTone.NEUTRAL -> Triple(R.drawable.widget_chip_neutral, R.color.ww_widget_text_secondary, R.color.ww_widget_text_secondary)
             }
-            val detail = when (state) {
-                is DoseWidgetState.Next -> "${ReminderLogic.formatHhMm(state.minutes)} · ${state.count} sản phẩm"
-                DoseWidgetState.DoneToday -> "Đã xong hôm nay"
-                DoseWidgetState.NothingToday -> "Hôm nay không có lần uống"
-                DoseWidgetState.NoSchedule -> "Chạm để đặt lịch uống"
-                DoseWidgetState.Stale -> "Mở app để xem lịch hôm nay"
+            views.setTextViewText(R.id.widget_chip, display.chipText)
+            views.setInt(R.id.widget_chip, "setBackgroundResource", chipBg)
+            setRemoteTextColor(ctx, views, R.id.widget_chip, chipColor)
+            views.setTextViewText(R.id.widget_status, display.statusText)
+            setRemoteTextColor(ctx, views, R.id.widget_status, statusColor)
+            views.setTextViewText(R.id.widget_title, display.titleText)
+            if (!display.detailText.isNullOrEmpty()) {
+                views.setViewVisibility(R.id.widget_detail, View.VISIBLE)
+                views.setTextViewText(R.id.widget_detail, display.detailText)
+            } else {
+                views.setViewVisibility(R.id.widget_detail, View.GONE)
             }
-            views.setTextViewText(R.id.widget_title, title)
-            views.setTextViewText(R.id.widget_detail, detail)
-            views.setContentDescription(R.id.widget_content, "$title, $detail")
+            views.setContentDescription(R.id.widget_content, DoseWidgetLogic.contentDescription(display))
             val kind = if (state == DoseWidgetState.NoSchedule) "openSupplements" else "openTodayDoses"
             views.setOnClickPendingIntent(R.id.widget_content, ReminderScheduler.widgetOpenIntent(ctx, kind, -1, emptyList(), day))
             views.setViewVisibility(R.id.widget_button, if (state is DoseWidgetState.Next) View.VISIBLE else View.GONE)
@@ -99,6 +135,14 @@ class DoseWidgetProvider : AppWidgetProvider() {
             val refresh = refreshIntent(ctx)
             val next = DoseWidgetLogic.nextRefreshMillis(state, now)
             if (next == null) alarm.cancel(refresh) else alarm.set(AlarmManager.RTC, next, refresh)
+        }
+
+        private fun setRemoteTextColor(ctx: Context, views: RemoteViews, viewId: Int, colorRes: Int) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                views.setColorStateList(viewId, "setTextColor", colorRes)
+            } else {
+                views.setTextColor(viewId, ctx.getColor(colorRes))
+            }
         }
 
         private fun refreshIntent(ctx: Context): PendingIntent = PendingIntent.getBroadcast(

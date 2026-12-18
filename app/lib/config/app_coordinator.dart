@@ -15,6 +15,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:health_engine/health_engine.dart' show ReferencePack;
 import 'package:journal_db/journal_db.dart' show JournalChange, JournalRepository;
 import 'package:journal_db/models.dart';
 
@@ -60,9 +61,11 @@ class AppCoordinator {
     required WaterScheduleRepository water,
     WorkoutPlanRepository? workoutPlans,
     required JournalDbService journalDb,
+    ReferencePack? pack,
     @visibleForTesting bool Function()? atRootScreen,
   }) : _sessionLifecycle = lifecycle,
        _journalDb = journalDb,
+       _pack = pack,
        _viewedDay = viewedDay,
        _drive = drive,
        _router = router,
@@ -99,6 +102,7 @@ class AppCoordinator {
     water: app.waterScheduleRepository,
     workoutPlans: app.workoutPlanRepository,
     journalDb: app.journalDb,
+    pack: app.pack,
     atRootScreen: atRootScreen,
   );
 
@@ -119,6 +123,7 @@ class AppCoordinator {
   final WaterScheduleRepository _waterRepo;
   final LogReminderWaterUseCase _logWater;
   final WorkoutPlanRepository? _planRepo;
+  final ReferencePack? _pack;
   final bool Function()? _atRootOverride;
 
   AppLifecycleListener? _lifecycle;
@@ -385,7 +390,7 @@ class AppCoordinator {
   String? _sentHandled;
 
   /// Lần gửi widget gần nhất (để không gửi lại khi không đổi).
-  ({String slotsJson, String day, bool hasSchedule, String handled})? _sentWidget;
+  ({String slotsJson, String day, bool hasSchedule, String handled, String detailsJson})? _sentWidget;
   bool _applyScheduled = false;
   bool _applying = false;
   bool _applyAgain = false;
@@ -570,8 +575,8 @@ class AppCoordinator {
     if (!day.loaded || !upcoming.loaded || !catalog.loaded || !settings.loaded || reminderDay == null) return;
     final enabled = settings.value.notificationConsent != null;
     final slots = ReminderSyncUseCase.slots(schedules: upcoming.value, products: catalog.value.products);
-    // Widget lần uống (đặc tả home-widget): luôn gửi, không phụ thuộc nhắc giờ; không gửi tên sản phẩm.
-    await _applyWidget(day.value, reminderDay, upcoming.value.isNotEmpty);
+    // Widget lần uống (đặc tả home-widget): luôn gửi, không phụ thuộc nhắc giờ.
+    await _applyWidget(day.value, reminderDay, upcoming.value.isNotEmpty, catalog.value);
     if (_forceSync) _syncedLowKey = null;
     if (_forceSync || enabled != _syncedEnabled || !_sameSlots(slots, _syncedSlots)) {
       // Xóa cờ trước khi chờ: yêu cầu đồng bộ mới đến trong lúc chờ không bị xóa theo. Lỗi thì đặt lại cờ để lần sau
@@ -672,19 +677,35 @@ class AppCoordinator {
     }
   }
 
-  Future<void> _applyWidget(ScheduleDay data, String day, bool hasSchedule) async {
+  Future<void> _applyWidget(ScheduleDay data, String day, bool hasSchedule, SupplementCatalog catalog) async {
     final widget = _homeWidget;
     if (widget == null || _session.status != DataStatus.ready || _journalDb.journal == null) return;
+    final productsById = {for (final p in catalog.products) p.product.id: p.product};
+    final l10n = lookupAppLocalizations(const Locale('vi'));
     final slots = <int, Map<int, List<int>>>{};
+    final details = <String, Map<String, Object?>>{};
     for (final schedule in data.schedules) {
       if (schedule.anytime && !schedule.remind) continue;
       final products = slots.putIfAbsent(schedule.timeOfDay, () => {});
       products.putIfAbsent(schedule.productId, () => []).add(schedule.id);
+      details['${schedule.id}'] = _widgetScheduleDetail(
+        schedule,
+        product: productsById[schedule.productId],
+        ingredients: catalog.ingredients[schedule.productId] ?? const [],
+        l10n: l10n,
+      );
     }
-    // Một nhóm mã lịch cho mỗi sản phẩm cùng giờ. Không lưu tên, mã sản phẩm hay liều.
+    // Một nhóm mã lịch cho mỗi sản phẩm cùng giờ kèm tên, lượng uống và chất đã xác nhận.
     final slotsJson = jsonEncode({for (final slot in slots.entries) slot.key.toString(): slot.value.values.toList()});
+    final detailsJson = jsonEncode(details);
     final handled = ReminderSyncUseCase.handledIds(data.occurrences);
-    final key = (slotsJson: slotsJson, day: day, hasSchedule: hasSchedule, handled: handled.join(','));
+    final key = (
+      slotsJson: slotsJson,
+      day: day,
+      hasSchedule: hasSchedule,
+      handled: handled.join(','),
+      detailsJson: detailsJson,
+    );
     if (key == _sentWidget) return;
     _sentWidget = key;
     await _send(
@@ -693,9 +714,44 @@ class AppCoordinator {
         day: day,
         hasSchedule: hasSchedule,
         handledScheduleIds: handled,
+        detailsJson: detailsJson,
       )),
       forget: () => _sentWidget = null,
     );
+  }
+
+  Map<String, Object?> _widgetScheduleDetail(
+    Schedule schedule, {
+    required Product? product,
+    required List<ProductIngredient> ingredients,
+    required AppLocalizations l10n,
+  }) {
+    final rawName = product?.name.trim().replaceAll(RegExp(r'\s+'), ' ') ?? '';
+    final name = rawName.isEmpty ? l10n.doseProductFallback('${schedule.id}') : rawName;
+    final amount = l10n.doseAmount(schedule.servings, productId: schedule.productId, product: product);
+    final title = amount == null || amount.isEmpty ? name : '$name · $amount';
+    final parts = <String>[];
+    for (final ing in ingredients) {
+      if (!ing.confirmed) continue;
+      final nutName = switch (ing.nutrientId) {
+        final id? => (_pack == null ? id : l10n.ingredientNutrientName(_pack, id)).trim(),
+        null => ing.freeName?.trim().replaceAll(RegExp(r'\s+'), ' ') ?? '',
+      };
+      if (nutName.isEmpty) continue;
+      final rawAmt = ing.labelAmount ?? ing.amountPerServing;
+      final rawUnit = ing.labelUnit ?? ing.unit;
+      final String part;
+      if (rawAmt != null && rawAmt > 0) {
+        final val = fmtGrouped(rawAmt * schedule.servings);
+        part = rawUnit != null && rawUnit.trim().isNotEmpty
+            ? '$nutName $val ${unitLabel(rawUnit.trim())}'
+            : '$nutName $val';
+      } else {
+        part = nutName;
+      }
+      if (!parts.contains(part)) parts.add(part);
+    }
+    return {'name': name, 'title': title, 'parts': parts};
   }
 
   /// Gửi một lệnh xuống phần native. Lỗi thì [forget] (bỏ ghi nhớ "đã gửi") để lần đồng bộ sau gửi lại, và không chặn

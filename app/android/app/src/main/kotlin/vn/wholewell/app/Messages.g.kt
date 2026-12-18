@@ -1544,12 +1544,12 @@ class SpeechFlutterApi(private val binaryMessenger: BinaryMessenger, private val
   }
 }
 /**
- * Bản chụp lịch hôm nay, chỉ mang giờ và nhóm mã lịch.
+ * Bản chụp lịch hôm nay cho widget 4×1: giờ, nhóm mã lịch và mô tả sản phẩm, thành phần chất đã xác nhận.
  *
  * Generated interface from Pigeon that represents a handler of messages from Flutter.
  */
 interface HomeWidgetHostApi {
-  fun updateDoseWidget(slotsJson: String, day: String, hasSchedule: Boolean, handledScheduleIds: List<Long>)
+  fun updateDoseWidget(slotsJson: String, day: String, hasSchedule: Boolean, handledScheduleIds: List<Long>, detailsJson: String)
   /** Xóa toàn bộ dữ liệu, rút đồng ý: widget về "Chưa có lịch". */
   fun clearDoseWidget()
 
@@ -1571,8 +1571,9 @@ interface HomeWidgetHostApi {
             val dayArg = args[1] as String
             val hasScheduleArg = args[2] as Boolean
             val handledScheduleIdsArg = args[3] as List<Long>
+            val detailsJsonArg = args[4] as String
             val wrapped: List<Any?> = try {
-              api.updateDoseWidget(slotsJsonArg, dayArg, hasScheduleArg, handledScheduleIdsArg)
+              api.updateDoseWidget(slotsJsonArg, dayArg, hasScheduleArg, handledScheduleIdsArg, detailsJsonArg)
               listOf(null)
             } catch (exception: Throwable) {
               MessagesPigeonUtils.wrapError(exception)

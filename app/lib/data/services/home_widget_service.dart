@@ -1,9 +1,15 @@
-/// Bản chụp widget ngoài CSDL. Mỗi giờ có một nhóm mã lịch cho từng sản phẩm.
+/// Bản chụp widget ngoài CSDL: giờ, nhóm mã lịch và chi tiết hiển thị sản phẩm, thành phần chất đã xác nhận.
 library;
 
 import '../../platform/messages.g.dart';
 
-typedef DoseWidgetUpdate = ({String slotsJson, String day, bool hasSchedule, List<int> handledScheduleIds});
+typedef DoseWidgetUpdate = ({
+  String slotsJson,
+  String day,
+  bool hasSchedule,
+  List<int> handledScheduleIds,
+  String detailsJson,
+});
 
 abstract interface class HomeWidgetService {
   Future<void> updateDoseWidget(DoseWidgetUpdate snapshot);
@@ -14,8 +20,13 @@ class PigeonHomeWidgetService implements HomeWidgetService {
   final _api = HomeWidgetHostApi();
 
   @override
-  Future<void> updateDoseWidget(DoseWidgetUpdate snapshot) =>
-      _api.updateDoseWidget(snapshot.slotsJson, snapshot.day, snapshot.hasSchedule, snapshot.handledScheduleIds);
+  Future<void> updateDoseWidget(DoseWidgetUpdate snapshot) => _api.updateDoseWidget(
+    snapshot.slotsJson,
+    snapshot.day,
+    snapshot.hasSchedule,
+    snapshot.handledScheduleIds,
+    snapshot.detailsJson,
+  );
 
   @override
   Future<void> clearDoseWidget() => _api.clearDoseWidget();

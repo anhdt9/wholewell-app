@@ -1339,7 +1339,7 @@ abstract class SpeechFlutterApi {
   }
 }
 
-/// Bản chụp lịch hôm nay, chỉ mang giờ và nhóm mã lịch.
+/// Bản chụp lịch hôm nay cho widget 4×1: giờ, nhóm mã lịch và mô tả sản phẩm, thành phần chất đã xác nhận.
 class HomeWidgetHostApi {
   /// Constructor for [HomeWidgetHostApi]. The [binaryMessenger] named argument is
   /// available for dependency injection. If it is left null, the default
@@ -1353,7 +1353,13 @@ class HomeWidgetHostApi {
 
   final String pigeonVar_messageChannelSuffix;
 
-  Future<void> updateDoseWidget(String slotsJson, String day, bool hasSchedule, List<int> handledScheduleIds) async {
+  Future<void> updateDoseWidget(
+    String slotsJson,
+    String day,
+    bool hasSchedule,
+    List<int> handledScheduleIds,
+    String detailsJson,
+  ) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.wholewell.HomeWidgetHostApi.updateDoseWidget$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -1366,6 +1372,7 @@ class HomeWidgetHostApi {
       day,
       hasSchedule,
       handledScheduleIds,
+      detailsJson,
     ]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Widget lần uống (đặc tả home-widget): tên và mô tả trong danh sách widget của máy. -->
-    <string name="dose_widget_label">Lần uống hôm nay</string>
-    <string name="dose_widget_description">Lần uống bổ sung kế tiếp và nút Đã uống. Không hiện tên sản phẩm.</string>
+    <string name="dose_widget_label">Hôm nay</string>
+    <string name="dose_widget_description">Giờ, sản phẩm, thành phần chất của lần uống kế tiếp và nút Đã uống.</string>
     <string name="dose_widget_initial_detail">Mở app để xem lịch hôm nay</string>
 </resources>
