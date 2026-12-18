@@ -7,6 +7,7 @@ import io.flutter.embedding.engine.FlutterEngine
 class MainActivity : FlutterActivity() {
     private var reminderScheduler: ReminderScheduler? = null
     private var reminderApi: ReminderFlutterApi? = null
+    private var speechHost: SpeechHost? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -14,6 +15,10 @@ class MainActivity : FlutterActivity() {
         // Kênh riêng của app qua Pigeon (pigeons/messages.dart, PR 4b).
         AppInfoHostApi.setUp(messenger, AppInfoHost(applicationContext))
         LabelImageHostApi.setUp(messenger, LabelImageHost())
+        // Giọng nói chỉ nhận dạng trên máy (đặc tả voice-input).
+        val speech = SpeechHost(applicationContext, this, SpeechFlutterApi(messenger))
+        speechHost = speech
+        SpeechHostApi.setUp(messenger, speech)
         val api = ReminderFlutterApi(messenger)
         val scheduler = ReminderScheduler(applicationContext, this, api)
         reminderScheduler = scheduler
@@ -28,6 +33,8 @@ class MainActivity : FlutterActivity() {
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         reminderApi?.let { ReminderLogRunner.detachApp(applicationContext, it) }
         reminderApi = null
+        speechHost?.dispose()
+        speechHost = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
@@ -43,6 +50,7 @@ class MainActivity : FlutterActivity() {
         grantResults: IntArray,
     ) {
         if (reminderScheduler?.onRequestPermissionsResult(requestCode, grantResults) == true) return
+        if (speechHost?.onRequestPermissionsResult(requestCode, grantResults) == true) return
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
     }
 

@@ -769,6 +769,27 @@ class AppLocalizationsVi extends AppLocalizations {
   String get addFoodEmptyHint => 'Gõ tên món để tìm trong thư viện hoặc tự nhập từ nhãn.';
 
   @override
+  String get voiceSearchTooltip => 'Nói tên món';
+
+  @override
+  String get voiceListeningTitle => 'Đang nghe';
+
+  @override
+  String get voiceListeningHint => 'Nói tên món, ví dụ “phở bò”.';
+
+  @override
+  String get voiceDone => 'Xong';
+
+  @override
+  String get voiceNoMatch => 'Không nghe rõ. Thử lại hoặc gõ tên món.';
+
+  @override
+  String get voiceFailed => 'Chưa nghe được. Thử lại hoặc gõ tên món.';
+
+  @override
+  String get voicePermissionDenied => 'Chưa có quyền micro. Bạn vẫn gõ tên món được.';
+
+  @override
   String get addFoodRecent => 'Gần đây';
 
   @override

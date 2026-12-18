@@ -1,7 +1,7 @@
 # Đặc tả: Nhập bằng giọng nói (trên máy)
 
-Trạng thái: Nháp
-Thiết kế UX: chưa làm (làm sau khi đặc tả được duyệt)
+Trạng thái: Nháp, duyệt khi gộp
+Thiết kế UX: [docs/design/voice-input.md](../design/voice-input.md)
 Thứ tự MVP: giai đoạn 1 theo [plan](../plan.md) (bảng tính năng, dòng "Nhật ký ăn": "giọng nói (trên máy)"); rủi ro "Giọng nói tiếng Việt trên máy", phương án dự phòng "Ẩn tính năng"; chủ dự án giao làm 18/12/2026
 
 ## Mục tiêu
@@ -14,10 +14,10 @@ Thứ tự MVP: giai đoạn 1 theo [plan](../plan.md) (bảng tính năng, dòn
 
 ## Ràng buộc
 
-- **Chỉ nhận dạng trên máy.** Dùng `SpeechRecognizer.createOnDeviceSpeechRecognizer` (Android 12, API 31 trở lên). **Không** dùng `SpeechRecognizer.createSpeechRecognizer` mặc định hay `RecognizerIntent` (có thể gửi âm thanh lên máy chủ của Google). Không dùng plugin `speech_to_text` nếu không ép được bộ nhận dạng trên máy.
+- **Chỉ nhận dạng trên máy.** Dùng `SpeechRecognizer.createOnDeviceSpeechRecognizer`, chỉ từ **Android 13 (API 33)** vì từ bản này mới hỏi được máy đã có gói tiếng Việt chưa (`checkRecognitionSupport`); Android 12 chỉ biết khi đã nghe xong mà báo lỗi ngôn ngữ (chốt 18/12/2026 khi code). **Không** dùng `SpeechRecognizer.createSpeechRecognizer` mặc định hay `RecognizerIntent` (có thể gửi âm thanh lên máy chủ của Google). Không dùng plugin `speech_to_text` nếu không ép được bộ nhận dạng trên máy.
 - **Không AI tạo sinh** (quyết 12/12/2026): không dùng chế độ Advanced của ML Kit GenAI Speech Recognition (chạy Gemini). Chế độ Basic là mô hình nhận dạng truyền thống; chỉ cân nhắc nếu `SpeechRecognizer` trên máy không có tiếng Việt (câu hỏi 2).
 - Chỉ điền chữ vào ô tìm. **Không** tách số lượng, khẩu phần, bữa từ câu nói; không tự ghi món. Người dùng vẫn chọn món và lượng như khi gõ.
-- Máy không có bộ nhận dạng trên máy, không có gói tiếng Việt, hoặc Android dưới 12: **ẩn nút micro** (phương án dự phòng của plan). Gói tiếng Việt có nhưng chưa tải: xem câu hỏi 3.
+- Máy không có bộ nhận dạng trên máy, không có gói tiếng Việt, hoặc Android dưới 13: **ẩn nút micro** (phương án dự phòng của plan). Gói tiếng Việt có nhưng chưa tải: cũng ẩn nút; app không tự tải (câu hỏi 3, theo đề xuất).
 - Quyền micro: xin lúc bấm micro lần đầu, từ chối thì giữ ô tìm như cũ, có dòng giải thích; không xin lúc mở app.
 - App không ghi, không lưu âm thanh.
 
@@ -29,8 +29,8 @@ Không có con số hay quy tắc dinh dưỡng mới. Nền tảng: [SpeechReco
 
 ## Thiết kế kỹ thuật
 
-- **Interface:** `SpeechInput` (service trong `app/lib/data/services/`, kèm `FakeSpeechInput`): `Future<SpeechAvailability> availability()` (`ready`, `needsDownload`, `unavailable`), `Stream<SpeechEvent> listen()` (chữ tạm, chữ cuối, lỗi), `cancel()`. Kênh Pigeon trong `app/pigeons/messages.dart`; phần Kotlin chỉ gọi `createOnDeviceSpeechRecognizer` với `EXTRA_LANGUAGE = "vi-VN"`.
-- **Luồng:** mở Ghi món → ViewModel hỏi `availability()` một lần → `ready` thì ô tìm có nút micro → bấm → (xin quyền nếu cần) → đang nghe (chữ tạm hiện mờ trong ô) → chữ cuối điền vào ô, chạy tìm như gõ → người dùng chọn món.
+- **Interface:** `SpeechInputService` (`app/lib/data/services/speech_input_service.dart`, kèm `FakeSpeechInputService`): `Future<bool> isAvailable()` (đã có gói tiếng Việt trên máy), `Future<bool> ensurePermission()`, `Stream<SpeechEvent> listen()` (chữ tạm, chữ cuối, lỗi; đóng sau chữ cuối hay lỗi), `stop()`, `cancel()`. Kênh Pigeon trong `app/pigeons/messages.dart`; phần Kotlin chỉ gọi `createOnDeviceSpeechRecognizer` với `EXTRA_LANGUAGE = "vi-VN"`.
+- **Luồng:** mở Ghi món → ViewModel hỏi `isAvailable()` một lần → có thì ô tìm có nút micro → bấm → (xin quyền nếu cần) → đang nghe (chữ tạm hiện mờ trong ô) → chữ cuối điền vào ô, chạy tìm như gõ → người dùng chọn món.
 - **Dữ liệu:** không có bảng mới, không lưu gì.
 - **Lỗi và biên:** không nghe thấy gì sau vài giây, lỗi nhận dạng, bị gọi đến giữa chừng → dừng, ô giữ chữ cũ, báo ngắn "Không nghe rõ, thử lại hoặc gõ tên món". Rời màn → `cancel()`.
 

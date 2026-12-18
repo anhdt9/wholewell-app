@@ -89,6 +89,53 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     unawaited(_vm.clearSearch());
   }
 
+  /// Nói tên món (đặc tả voice-input): xin quyền micro, mở bảng "Đang nghe" tới khi có chữ; chữ điền vào ô tìm và mở
+  /// màn tìm như khi gõ.
+  Future<void> _listenVoice() async {
+    final vm = _vm;
+    if (vm.listening) return;
+    final l10n = AppLocalizations.of(context);
+    if (!await vm.ensureVoicePermission()) {
+      if (mounted) AppFeedback.showSnack(context, l10n.voicePermissionDenied);
+      return;
+    }
+    if (!mounted) return;
+    final result = vm.listenVoice();
+    var sheetOpen = true;
+    unawaited(
+      showDsBottomSheet<void>(
+        context: context,
+        header: (ctx) => SheetTitle(AppLocalizations.of(ctx).voiceListeningTitle),
+        builder: (ctx) => _VoiceListeningBody(viewModel: vm),
+        actions: (ctx) => SheetActions(
+          primary: FilledButton(onPressed: vm.stopVoice, child: Text(AppLocalizations.of(ctx).voiceDone)),
+          secondary: TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(AppLocalizations.of(ctx).cancelAction),
+          ),
+        ),
+      ).then((_) {
+        sheetOpen = false;
+        vm.cancelVoice();
+      }),
+    );
+    final r = await result;
+    if (!mounted) return;
+    if (sheetOpen) Navigator.of(context).pop();
+    switch (r.outcome) {
+      case VoiceOutcome.text:
+        _search.text = r.text;
+        _search.openView();
+        vm.search(r.text);
+      case VoiceOutcome.noMatch:
+        AppFeedback.showSnack(context, l10n.voiceNoMatch);
+      case VoiceOutcome.failed:
+        AppFeedback.showSnack(context, l10n.voiceFailed);
+      case VoiceOutcome.cancelled:
+        break;
+    }
+  }
+
   /// Ghi xong từ màn tìm, màn khẩu phần hay Nhập theo nhãn: đóng màn tìm, cuộn về đầu để thấy món trong "Vừa ghi".
   Future<void> _afterLogElsewhere(FoodLogFeedback fb) async {
     _closeSearch();
@@ -393,6 +440,13 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
               onQueryChanged: vm.search,
               onClose: _onSearchClosed,
               results: _searchResults,
+              trailing: vm.voiceAvailable
+                  ? IconButton(
+                      tooltip: l10n.voiceSearchTooltip,
+                      onPressed: vm.listening ? null : () => unawaited(_listenVoice()),
+                      icon: const Icon(AppIcons.microphone),
+                    )
+                  : null,
             ),
           ),
           Expanded(
@@ -695,5 +749,39 @@ class _SearchSpinner extends StatelessWidget {
   Widget build(BuildContext context) => const Padding(
     padding: EdgeInsets.only(top: AppSpacing.md),
     child: Center(child: CircularProgressIndicator()),
+  );
+}
+
+/// Nội dung bảng "Đang nghe": chữ tạm, hay lời mời nói khi chưa nghe ra chữ.
+class _VoiceListeningBody extends StatelessWidget {
+  const _VoiceListeningBody({required this.viewModel});
+
+  final AddFoodViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: viewModel,
+    builder: (context, _) {
+      final l10n = AppLocalizations.of(context);
+      final partial = viewModel.voicePartial;
+      return Semantics(
+        liveRegion: true,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          child: Row(
+            children: [
+              Icon(AppIcons.microphone, color: context.dsColors.brand.color),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  partial.isEmpty ? l10n.voiceListeningHint : partial,
+                  style: partial.isEmpty ? null : Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
   );
 }

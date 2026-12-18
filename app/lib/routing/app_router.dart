@@ -32,6 +32,7 @@ import '../data/services/barcode_service.dart';
 import '../data/services/ocr_service.dart';
 import '../data/services/notification_service.dart';
 import '../data/services/screen_privacy_service.dart';
+import '../data/services/speech_input_service.dart';
 import '../data/services/web_link_service.dart';
 import '../domain/models/food_data_coverage.dart';
 import '../ui/activity/view_models/activity_weekly_view_model.dart';
@@ -808,6 +809,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                 viewedDay: context.read<ViewedDayRepository>(),
                 journalDay: context.read<JournalDayRepository>(),
                 pack: context.read<ReferencePack>(),
+                speech: context.read<SpeechInputService>(),
               ),
               builder: (context, _) => AddFoodScreen(viewModel: context.read<AddFoodViewModel>()),
             ),

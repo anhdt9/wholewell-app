@@ -17,6 +17,7 @@ import '../../../data/repositories/journal_day_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../data/repositories/viewed_day_repository.dart';
+import '../../../data/services/speech_input_service.dart';
 import '../../../domain/meal_times.dart';
 import 'edit_food_view_model.dart';
 import 'food_portion_view_model.dart';
@@ -26,6 +27,11 @@ import 'label_food_view_model.dart';
 export '../../../data/repositories/food_repository.dart'
     show FoodDetail, FoodLogFeedback, FoodSummary, HomeRecipeFood, PreviousMeal, TextSummary;
 
+/// Kết quả một lần nghe tên món.
+enum VoiceOutcome { text, noMatch, failed, cancelled }
+
+typedef VoiceResult = ({VoiceOutcome outcome, String text});
+
 class AddFoodViewModel extends ChangeNotifier {
   AddFoodViewModel({
     required FoodRepository food,
@@ -33,7 +39,9 @@ class AddFoodViewModel extends ChangeNotifier {
     required ViewedDayRepository viewedDay,
     required JournalDayRepository journalDay,
     required this.pack,
-  }) : _food = food,
+    SpeechInputService? speech,
+  }) : _speech = speech,
+       _food = food,
        _journalDay = journalDay,
        _settingsRepo = settings,
        _viewedDay = viewedDay {
@@ -42,6 +50,7 @@ class AddFoodViewModel extends ChangeNotifier {
     // Mục "Vừa ghi" đọc món của ngày đang xem từ cache chung với Hôm nay: sửa, xóa, hoàn tác ở đâu thì mục cũng tự cập
     // nhật (đặc tả food-multi-log).
     _dayData = journalDay.watchDay(viewedDay.day, _onDayData);
+    if (speech != null) unawaited(_checkVoice(speech));
     logRecent = Command1(
       (e) => _food.logRecentFood(
         e,
@@ -451,9 +460,74 @@ class AddFoodViewModel extends ChangeNotifier {
     return r;
   }
 
+  // ---- Giọng nói (đặc tả voice-input) ----
+
+  final SpeechInputService? _speech;
+  bool _voiceAvailable = false;
+  bool _listening = false;
+  String _voicePartial = '';
+
+  /// Có nút micro ở ô tìm: máy nhận được tiếng Việt trên máy.
+  bool get voiceAvailable => _voiceAvailable;
+
+  /// Đang nghe.
+  bool get listening => _listening;
+
+  /// Chữ tạm khi đang nghe.
+  String get voicePartial => _voicePartial;
+
+  Future<void> _checkVoice(SpeechInputService speech) async {
+    final ok = await speech.isAvailable();
+    if (_disposed || !ok) return;
+    _voiceAvailable = true;
+    notifyListeners();
+  }
+
+  /// Có quyền micro (chưa có thì hỏi). Gọi trước [listenVoice].
+  Future<bool> ensureVoicePermission() async => await _speech?.ensurePermission() ?? false;
+
+  /// Nghe tên món tới khi có chữ cuối, lỗi hay bị hủy. Chữ nhận được do màn điền vào ô tìm; app không lưu âm thanh.
+  Future<VoiceResult> listenVoice() async {
+    final speech = _speech;
+    if (speech == null || !_voiceAvailable || _listening || _disposed) {
+      return const (outcome: VoiceOutcome.cancelled, text: '');
+    }
+    _listening = true;
+    _voicePartial = '';
+    notifyListeners();
+    VoiceResult result = const (outcome: VoiceOutcome.cancelled, text: '');
+    await for (final e in speech.listen()) {
+      switch (e) {
+        case SpeechPartial(:final text):
+          _voicePartial = text;
+          if (!_disposed) notifyListeners();
+        case SpeechFinal(:final text):
+          final t = text.trim();
+          result = t.isEmpty ? const (outcome: VoiceOutcome.noMatch, text: '') : (outcome: VoiceOutcome.text, text: t);
+        case SpeechFailed(:final kind):
+          result = (outcome: kind == SpeechErrorKind.noMatch ? VoiceOutcome.noMatch : VoiceOutcome.failed, text: '');
+      }
+    }
+    _listening = false;
+    _voicePartial = '';
+    if (!_disposed) notifyListeners();
+    return result;
+  }
+
+  /// Thôi nghe, lấy chữ đã nghe được.
+  void stopVoice() {
+    if (_listening) unawaited(_speech?.stop());
+  }
+
+  /// Hủy nghe, không điền chữ.
+  void cancelVoice() {
+    if (_listening) unawaited(_speech?.cancel());
+  }
+
   @override
   void dispose() {
     _disposed = true;
+    if (_listening) unawaited(_speech?.cancel());
     _debounce?.cancel();
     _spinnerDelay?.cancel();
     _settings.cancel();
