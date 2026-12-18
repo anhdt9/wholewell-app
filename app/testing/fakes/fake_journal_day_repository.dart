@@ -407,8 +407,12 @@ class FakeJournalDayRepository implements JournalDayRepository {
   }
 
   @override
-  Future<Result<void>> addWorkout(DateTime startAt, WorkoutEntry workout, {WorkoutPlanSession? plan}) async =>
-      _write('workout:add:${workout.activityCode}:${workout.minutes}@${_hhmm(startAt)}', null);
+  Future<Result<int>> addWorkout(DateTime startAt, WorkoutEntry workout, {WorkoutPlanSession? plan}) async => _write(
+    'workout:add:${workout.activityCode}:${workout.minutes}@${_hhmm(startAt)}${plan == null ? '' : ':plan${plan.planId}'}',
+    _nextWorkoutId++,
+  );
+
+  int _nextWorkoutId = 1;
 
   @override
   Future<Result<void>> updateWorkout(int id, DateTime startAt, WorkoutEntry workout) async =>

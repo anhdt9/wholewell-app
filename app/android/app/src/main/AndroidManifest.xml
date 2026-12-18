@@ -2,6 +2,8 @@
     <!-- Sao lưu Google Drive (tùy chọn). Khai rõ, không dựa vào plugin gộp vào (rà soát sâu 09/12/2026, P2-6). -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Nhập bằng giọng nói, chỉ nhận dạng trên máy (đặc tả voice-input). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -77,6 +79,10 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- Thấy dịch vụ nhận giọng nói của hệ thống (Android 11+), cho bộ nhận dạng trên máy (đặc tả voice-input). -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
         </intent>
     </queries>
 </manifest>

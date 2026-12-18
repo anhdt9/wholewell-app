@@ -27,14 +27,11 @@ Không có con số hay quy tắc dinh dưỡng mới. Hành vi nền tảng: [A
 
 ## Thiết kế kỹ thuật
 
-- **Dữ liệu cho widget (bản chụp):** app ghi một bản chụp nhỏ vào `SharedPreferences` riêng của widget (bộ nhớ riêng của app, đã loại khỏi sao lưu hệ điều hành) mỗi khi lịch hoặc lần uống đổi và mỗi lần app về nền:
-  `{ngày: "YYYY-MM-DD", giờ: [{giờ: "08:00", số_sản_phẩm: 3, mã_khung: "...", đã_đánh_dấu: false}], có_lịch: bool}`.
-  Bản chụp chỉ chứa ngày, giờ, số đếm, mã khung và trạng thái cần cho thao tác. Không lưu tên chất, liều hay tên sản phẩm.
-- **Widget (Kotlin, `RemoteViews`):** tự chọn khung giờ kế tiếp từ bản chụp theo giờ máy; đổi ngày mà bản chụp cũ thì hiện "Mở app để xem lịch hôm nay". Tự làm mới lúc tới giờ của khung kế tiếp bằng báo thức không chính xác (`AlarmManager.set`, không cần quyền báo thức chính xác) và lúc nửa đêm.
-- **Nút "Đã uống":** `PendingIntent` broadcast tới `ReminderReceiver` với cùng yêu cầu như nút trên thông báo (mã khung giờ, ngày). Ghi xong thì engine nền hoặc app ghi lại bản chụp và gọi cập nhật widget.
-- **Interface:** `HomeWidgetBridge` (service trong `app/lib/data/services/`, kèm `FakeHomeWidgetBridge`): `publish(WidgetSnapshot)`, `clear()`. Kênh Pigeon trong `app/pigeons/messages.dart`. Phần Android dùng widget native.
-- **Luồng:** đổi lịch, ghi, hoàn tác, xóa dữ liệu, khôi phục → repository phát sự kiện đổi dữ liệu → use case dựng `WidgetSnapshot` từ `buildTimetable` của hôm nay → `HomeWidgetBridge.publish`.
-- **Lỗi và biên:** xóa toàn bộ dữ liệu hoặc rút đồng ý → `clear()`, widget về trạng thái "Mở app". Khôi phục bản sao lưu → dựng lại bản chụp. Khung có sản phẩm chỉ còn hộp hết hạn: engine nền đã có cách xử lý (không ghi, thông báo mời mở app), widget theo cùng kết quả.
+- **Bản chụp:** chỉ lưu ngày, cờ có lịch, các mã lịch đã đánh dấu và mã lịch của từng khung giờ hôm nay trong SharedPreferences riêng. Các mã lịch cùng sản phẩm nằm trong một nhóm để đếm đúng số sản phẩm. Không lưu mã sản phẩm, tên hay liều.
+- **Đồng bộ:** AppCoordinator nghe lịch và lần uống hôm nay qua ScheduleRepository. Khi dữ liệu đổi, mở lại app hoặc khôi phục, gửi bản chụp qua HomeWidgetService và kênh Pigeon. Ghi trong engine nền cập nhật danh sách đã đánh dấu. Xóa dữ liệu hoặc rút đồng ý sẽ xóa bản chụp.
+- **Hiển thị:** RemoteViews chọn khung sớm nhất còn chờ. Báo thức một lần đổi nhãn sau phút của khung hoặc làm mới lúc nửa đêm. Nếu đổi ngày khi app đã đóng, widget mời mở app để tải lịch mới.
+- **Thao tác:** mỗi nút gắn với ngày, giờ và danh sách mã lịch được vẽ. Activity không giao diện kiểm tra lại khung và trạng thái khóa lúc bấm. Android 12+ đã mở khóa chuyển việc cho ReminderReceiver và đường ghi của ADR 0016. Máy khóa hoặc phiên bản cũ mở bảng xác nhận. Khi lịch đã đổi, bỏ lần bấm cũ và vẽ lại.
+- **Lỗi và biên:** engine kiểm tra lại những lần chưa đánh dấu, trừ kho và xử lý trường hợp chỉ còn hộp hết hạn như khi ghi từ thông báo.
 
 ## Tiêu chí đạt
 
@@ -50,4 +47,4 @@ Không có con số hay quy tắc dinh dưỡng mới. Hành vi nền tảng: [A
 
 - Widget nước, buổi tập, tổng chất trong ngày (có thể làm sau nếu chủ dự án muốn).
 - Widget màn hình khóa, iOS, Wear OS.
-- Cấu hình nhiều cỡ widget phức tạp: bản đầu một cỡ 4×1 hoặc 2×2 (chốt ở thiết kế).
+- Cấu hình nhiều cỡ widget phức tạp: bản đầu 4×1, cho phép kéo cao khi dùng chữ lớn.

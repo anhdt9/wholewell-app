@@ -1477,6 +1477,48 @@ abstract class AppLocalizations {
   /// **'Gõ tên món để tìm trong thư viện hoặc tự nhập từ nhãn.'**
   String get addFoodEmptyHint;
 
+  /// Ghi món: nút micro cạnh ô tìm (voice-input).
+  ///
+  /// In vi, this message translates to:
+  /// **'Nói tên món'**
+  String get voiceSearchTooltip;
+
+  /// Bảng nghe tên món: tiêu đề.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang nghe'**
+  String get voiceListeningTitle;
+
+  /// Bảng nghe tên món: khi chưa nghe ra chữ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nói tên món, ví dụ “phở bò”.'**
+  String get voiceListeningHint;
+
+  /// Bảng nghe tên món: thôi nghe, dùng chữ đã nghe.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xong'**
+  String get voiceDone;
+
+  /// Ghi món: không nhận ra chữ nào.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không nghe rõ. Thử lại hoặc gõ tên món.'**
+  String get voiceNoMatch;
+
+  /// Ghi món: bộ nhận dạng giọng nói báo lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa nghe được. Thử lại hoặc gõ tên món.'**
+  String get voiceFailed;
+
+  /// Ghi món: người dùng từ chối quyền micro.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có quyền micro. Bạn vẫn gõ tên món được.'**
+  String get voicePermissionDenied;
+
   /// Ghi món: tiêu đề nhóm.
   ///
   /// In vi, this message translates to:
@@ -2970,6 +3012,36 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Có nguyên liệu không còn trong thư viện. Xóa nguyên liệu đó rồi lưu.'**
   String get homeRecipeRemoveMissing;
+
+  /// Nút ghi nhanh trên dòng Gần đây ở Thêm buổi tập (workout-quick-log).
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi'**
+  String get workoutQuickLog;
+
+  /// Trình đọc màn hình: nút ghi nhanh buổi tập.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi {name} {minutes} phút'**
+  String workoutQuickLogSemantics(String name, String minutes);
+
+  /// Dòng phụ của dòng Gần đây có nút ghi nhanh: số phút lần trước.
+  ///
+  /// In vi, this message translates to:
+  /// **'{minutes} phút'**
+  String workoutQuickMinutes(String minutes);
+
+  /// Dòng phụ của dòng Gần đây có nút ghi nhanh: số phút lần trước và calo của số phút đó.
+  ///
+  /// In vi, this message translates to:
+  /// **'{minutes} phút · {kcal} kcal'**
+  String workoutQuickMinutesKcal(String minutes, int kcal);
+
+  /// Sau khi ghi nhanh buổi tập (kèm Hoàn tác).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghi {name} · {minutes} phút'**
+  String workoutQuickLoggedSnack(String name, String minutes);
 
   /// Sau khi ghi buổi tập.
   ///

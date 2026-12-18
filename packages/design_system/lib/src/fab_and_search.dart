@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'ds_colors.dart';
 import 'icons.dart';
+import 'tokens.dart';
 
 /// Trạng thái mở rộng của nút nổi theo hướng cuộn: cuộn xuống thu thành nút tròn, cuộn lên mở lại.
 class FabExtension extends ValueNotifier<bool> {
@@ -65,10 +66,14 @@ class SearchViewBar extends StatelessWidget {
     required this.onQueryChanged,
     this.onOpen,
     this.onClose,
+    this.trailing,
   });
 
   final SearchController controller;
   final String hint;
+
+  /// Nút cạnh thanh tìm, bên phải (vd. micro nói tên món). Nằm ngoài thanh để trình đọc màn hình đọc riêng.
+  final Widget? trailing;
   final String clearTooltip;
   final WidgetBuilder results;
   final ValueChanged<String> onQueryChanged;
@@ -76,7 +81,20 @@ class SearchViewBar extends StatelessWidget {
   final VoidCallback? onClose;
 
   @override
-  Widget build(BuildContext context) => SearchAnchor(
+  Widget build(BuildContext context) {
+    final bar = _anchor();
+    final trailing = this.trailing;
+    if (trailing == null) return bar;
+    return Row(
+      children: [
+        Expanded(child: bar),
+        const SizedBox(width: AppSpacing.xs),
+        trailing,
+      ],
+    );
+  }
+
+  Widget _anchor() => SearchAnchor(
     searchController: controller,
     isFullScreen: true,
     // Thanh tìm tự nhận chạm; không bọc thêm vùng chạm không tên.

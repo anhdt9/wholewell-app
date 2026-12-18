@@ -769,6 +769,27 @@ class AppLocalizationsVi extends AppLocalizations {
   String get addFoodEmptyHint => 'Gõ tên món để tìm trong thư viện hoặc tự nhập từ nhãn.';
 
   @override
+  String get voiceSearchTooltip => 'Nói tên món';
+
+  @override
+  String get voiceListeningTitle => 'Đang nghe';
+
+  @override
+  String get voiceListeningHint => 'Nói tên món, ví dụ “phở bò”.';
+
+  @override
+  String get voiceDone => 'Xong';
+
+  @override
+  String get voiceNoMatch => 'Không nghe rõ. Thử lại hoặc gõ tên món.';
+
+  @override
+  String get voiceFailed => 'Chưa nghe được. Thử lại hoặc gõ tên món.';
+
+  @override
+  String get voicePermissionDenied => 'Chưa có quyền micro. Bạn vẫn gõ tên món được.';
+
+  @override
   String get addFoodRecent => 'Gần đây';
 
   @override
@@ -1631,6 +1652,29 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get homeRecipeRemoveMissing => 'Có nguyên liệu không còn trong thư viện. Xóa nguyên liệu đó rồi lưu.';
+
+  @override
+  String get workoutQuickLog => 'Ghi';
+
+  @override
+  String workoutQuickLogSemantics(String name, String minutes) {
+    return 'Ghi $name $minutes phút';
+  }
+
+  @override
+  String workoutQuickMinutes(String minutes) {
+    return '$minutes phút';
+  }
+
+  @override
+  String workoutQuickMinutesKcal(String minutes, int kcal) {
+    return '$minutes phút · $kcal kcal';
+  }
+
+  @override
+  String workoutQuickLoggedSnack(String name, String minutes) {
+    return 'Đã ghi $name · $minutes phút';
+  }
 
   @override
   String workoutLoggedSnack(String name) {

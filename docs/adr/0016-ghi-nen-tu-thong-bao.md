@@ -10,6 +10,8 @@ Chạy nền **chỉ cho việc này**. Việc chạy nền khác (`BackgroundJo
 
 **Mở rộng cho uống nước (10/12/2026, đặc tả [water-schedule](../specs/water-schedule.md) đã duyệt):** nút "Đã uống" trên thông báo "Đến giờ uống nước" đi cùng một hàng chờ, cùng engine nền, cùng hạn 8 giây; yêu cầu mang mã giờ uống nước (`waterSlotId`) và phần Dart ghi bằng `LogReminderWaterUseCase` (lần nước và dấu trong một giao dịch). Không thêm việc chạy nền định kỳ nào.
 
+Widget lần uống (18/12/2026) dùng cùng hàng chờ, engine và giao dịch ghi. Widget kiểm tra ngày, khung giờ và khóa máy trước khi chuyển yêu cầu.
+
 ## Không chọn
 
 - Ghi CSDL từ Kotlin: phải viết lại khớp lịch, trừ kho, kiểm giới hạn an toàn và mã hóa SQLite; hai đường ghi dễ lệch nhau.

@@ -1040,6 +1040,34 @@
   "@addFoodEmptyHint": {
     "description": "Ghi món: chưa có món gần đây."
   },
+  "voiceSearchTooltip": "Nói tên món",
+  "@voiceSearchTooltip": {
+    "description": "Ghi món: nút micro cạnh ô tìm (voice-input)."
+  },
+  "voiceListeningTitle": "Đang nghe",
+  "@voiceListeningTitle": {
+    "description": "Bảng nghe tên món: tiêu đề."
+  },
+  "voiceListeningHint": "Nói tên món, ví dụ “phở bò”.",
+  "@voiceListeningHint": {
+    "description": "Bảng nghe tên món: khi chưa nghe ra chữ."
+  },
+  "voiceDone": "Xong",
+  "@voiceDone": {
+    "description": "Bảng nghe tên món: thôi nghe, dùng chữ đã nghe."
+  },
+  "voiceNoMatch": "Không nghe rõ. Thử lại hoặc gõ tên món.",
+  "@voiceNoMatch": {
+    "description": "Ghi món: không nhận ra chữ nào."
+  },
+  "voiceFailed": "Chưa nghe được. Thử lại hoặc gõ tên món.",
+  "@voiceFailed": {
+    "description": "Ghi món: bộ nhận dạng giọng nói báo lỗi."
+  },
+  "voicePermissionDenied": "Chưa có quyền micro. Bạn vẫn gõ tên món được.",
+  "@voicePermissionDenied": {
+    "description": "Ghi món: người dùng từ chối quyền micro."
+  },
   "addFoodRecent": "Gần đây",
   "@addFoodRecent": {
     "description": "Ghi món: tiêu đề nhóm."
@@ -2347,6 +2375,30 @@
   "homeRecipeRemoveMissing": "Có nguyên liệu không còn trong thư viện. Xóa nguyên liệu đó rồi lưu.",
   "@homeRecipeRemoveMissing": {
     "description": "Món nhà nấu: bấm Lưu khi còn nguyên liệu không tìm thấy."
+  },
+  "workoutQuickLog": "Ghi",
+  "@workoutQuickLog": {
+    "description": "Nút ghi nhanh trên dòng Gần đây ở Thêm buổi tập (workout-quick-log)."
+  },
+  "workoutQuickLogSemantics": "Ghi {name} {minutes} phút",
+  "@workoutQuickLogSemantics": {
+    "description": "Trình đọc màn hình: nút ghi nhanh buổi tập.",
+    "placeholders": {"name": {"type": "String"}, "minutes": {"type": "String"}}
+  },
+  "workoutQuickMinutes": "{minutes} phút",
+  "@workoutQuickMinutes": {
+    "description": "Dòng phụ của dòng Gần đây có nút ghi nhanh: số phút lần trước.",
+    "placeholders": {"minutes": {"type": "String"}}
+  },
+  "workoutQuickMinutesKcal": "{minutes} phút · {kcal} kcal",
+  "@workoutQuickMinutesKcal": {
+    "description": "Dòng phụ của dòng Gần đây có nút ghi nhanh: số phút lần trước và calo của số phút đó.",
+    "placeholders": {"minutes": {"type": "String"}, "kcal": {"type": "int"}}
+  },
+  "workoutQuickLoggedSnack": "Đã ghi {name} · {minutes} phút",
+  "@workoutQuickLoggedSnack": {
+    "description": "Sau khi ghi nhanh buổi tập (kèm Hoàn tác).",
+    "placeholders": {"name": {"type": "String"}, "minutes": {"type": "String"}}
   },
   "workoutLoggedSnack": "Đã ghi {name}",
   "@workoutLoggedSnack": {
