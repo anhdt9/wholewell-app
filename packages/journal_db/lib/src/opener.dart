@@ -405,9 +405,12 @@ class DbOpener {
     final plain = hasTmp && looksLikePlainSqlite(tmp);
     final keepEncrypted = keepEncryptedRestore && hasTmp && !files.restoreTmpJournal.existsSync() && !plain;
     final keepPlain = keepPendingKeySwap && plain;
+    final copy = files.restorePlainCopy;
+    final keepCopy = keepPendingKeySwap && copy.existsSync() && copy.lengthSync() >= 16 && looksLikePlainSqlite(copy);
     for (final f in files.backupRestoreTempFiles()) {
       if ((keepEncrypted || keepPlain) && f.path == tmp.path) continue;
       if (keepPlain && f.path == files.restoreTmpJournal.path) continue;
+      if (keepCopy && f.path == copy.path) continue;
       DbFiles.deleteIfExists(f);
     }
   }
@@ -420,6 +423,15 @@ class DbOpener {
     var result = key;
     final tmp = files.restoreTmp;
     try {
+      // Bị ngắt giữa lúc mã hóa tại chỗ: đầu tệp đã mã hóa, bản tạm không dùng được. Làm lại từ bản sao chữ rõ.
+      final copy = files.restorePlainCopy;
+      final tmpPlain = tmp.existsSync() && tmp.lengthSync() >= 16 && looksLikePlainSqlite(tmp);
+      if (!tmpPlain && copy.existsSync() && copy.lengthSync() >= 16 && looksLikePlainSqlite(copy)) {
+        for (final f in [tmp, files.restoreTmpJournal, File('${tmp.path}-wal'), File('${tmp.path}-shm')]) {
+          DbFiles.deleteIfExists(f);
+        }
+        copy.copySync(tmp.path);
+      }
       if (tmp.existsSync() && tmp.lengthSync() >= 16 && looksLikePlainSqlite(tmp)) {
         if (result is! KeyPresent) {
           try {
@@ -431,6 +443,7 @@ class DbOpener {
         }
         await _resumePlainRestoreInIsolate(tmp.path, result.key);
       }
+      DbFiles.deleteIfExists(files.restorePlainCopy);
     } on Object {
       _deleteBackupRestoreTempFiles();
     }
@@ -658,7 +671,9 @@ class DbOpener {
         } else {
           // Nhánh B: Chào mừng / KeyLost / KeyStuck / CannotOpen -> chỉ xóa khóa/cờ cũ sau khi bản tạm đã hợp lệ.
           // Ghi dấu trước khi đổi khóa: bị ngắt từ đây tới khi bản tạm thành `restore-ready` thì lần mở sau làm nốt bằng
-          // khóa đang có, không xóa bản tạm (CSDL cũ có thể đã không mở được bằng khóa mới).
+          // khóa đang có, không xóa bản tạm (CSDL cũ có thể đã không mở được bằng khóa mới). Bản sao chữ rõ ghi trước dấu:
+          // bị ngắt giữa lúc mã hóa tại chỗ thì lần mở sau làm lại từ bản sao (C2).
+          files.restorePlainCopy.writeAsBytesSync(files.restoreTmp.readAsBytesSync(), flush: true);
           files.restoreKeySwapMarker.writeAsBytesSync(const [], flush: true);
           try {
             await keys.deleteDbKey();

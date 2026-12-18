@@ -8785,6 +8785,18 @@ abstract class AppLocalizations {
   /// **'Thêm nguyên liệu'**
   String get homeRecipeAddIngredient;
 
+  /// Món nhà nấu: mục menu đổi chỗ nguyên liệu với dòng trên
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển lên'**
+  String get homeRecipeMoveUp;
+
+  /// Món nhà nấu: mục menu đổi chỗ nguyên liệu với dòng dưới
+  ///
+  /// In vi, this message translates to:
+  /// **'Chuyển xuống'**
+  String get homeRecipeMoveDown;
+
   /// Món nhà nấu (đặc tả home-recipes): chưa có nguyên liệu
   ///
   /// In vi, this message translates to:

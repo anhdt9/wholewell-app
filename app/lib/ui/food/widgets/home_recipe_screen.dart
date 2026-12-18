@@ -131,6 +131,18 @@ class _HomeRecipeScreenState extends State<HomeRecipeScreen> {
                               RowMenuButton(
                                 tooltip: l10n.addFoodOptions,
                                 items: [
+                                  if (i > 0)
+                                    RowMenuItem(
+                                      icon: AppIcons.arrowUp,
+                                      label: l10n.homeRecipeMoveUp,
+                                      onPressed: () => vm.move(i, -1),
+                                    ),
+                                  if (i < rows.length - 1)
+                                    RowMenuItem(
+                                      icon: AppIcons.arrowDown,
+                                      label: l10n.homeRecipeMoveDown,
+                                      onPressed: () => vm.move(i, 1),
+                                    ),
                                   RowMenuItem(
                                     icon: AppIcons.delete,
                                     label: l10n.deleteAction,

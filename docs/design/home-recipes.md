@@ -59,7 +59,7 @@ flowchart LR
 ```
 
 - **Lưu** bật khi có tên, ít nhất 1 nguyên liệu và số phần > 0. Không làm mờ các ô khác trong lúc lưu.
-- **Thứ tự nguyên liệu** theo thứ tự thêm; nhấn giữ kéo để đổi chỗ (tùy chọn, không bắt buộc ở bản đầu nếu phức tạp).
+- **Thứ tự nguyên liệu** theo thứ tự thêm; đổi chỗ bằng mục **Chuyển lên**, **Chuyển xuống** trong menu ⋮ của dòng (dòng đầu không có Chuyển lên, dòng cuối không có Chuyển xuống). Chọn menu thay cho nhấn giữ kéo: dùng được với trình đọc màn hình, không cần thành phần kéo thả mới (18/12/2026).
 - **Xem trước** cập nhật ngay khi đổi gam hoặc số phần.
 - **Đóng khi có thay đổi chưa lưu:** hỏi bỏ thay đổi (`UnsavedChangesScope` có sẵn).
 

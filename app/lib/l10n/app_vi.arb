@@ -7939,6 +7939,14 @@
   "@homeRecipeAddIngredient": {
     "description": "Món nhà nấu (đặc tả home-recipes): dòng thêm nguyên liệu"
   },
+  "homeRecipeMoveUp": "Chuyển lên",
+  "@homeRecipeMoveUp": {
+    "description": "Món nhà nấu: mục menu đổi chỗ nguyên liệu với dòng trên"
+  },
+  "homeRecipeMoveDown": "Chuyển xuống",
+  "@homeRecipeMoveDown": {
+    "description": "Món nhà nấu: mục menu đổi chỗ nguyên liệu với dòng dưới"
+  },
   "homeRecipeNeedIngredient": "Thêm ít nhất một nguyên liệu.",
   "@homeRecipeNeedIngredient": {
     "description": "Món nhà nấu (đặc tả home-recipes): chưa có nguyên liệu"
