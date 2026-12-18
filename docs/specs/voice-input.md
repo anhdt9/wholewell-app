@@ -25,7 +25,7 @@ Thứ tự MVP: giai đoạn 1 theo [plan](../plan.md) (bảng tính năng, dòn
 
 Không có con số hay quy tắc dinh dưỡng mới. Nền tảng: [SpeechRecognizer](https://developer.android.com/reference/android/speech/SpeechRecognizer) (`createOnDeviceSpeechRecognizer`, `isOnDeviceRecognitionAvailable`, `checkRecognitionSupport`), [RecognitionSupport](https://developer.android.com/reference/android/speech/RecognitionSupport) (`getInstalledOnDeviceLanguages`, `getSupportedOnDeviceLanguages`).
 
-**Chưa xác minh:** máy Android (S24) có gói nhận dạng tiếng Việt trên máy hay không. Tài liệu không có danh sách ngôn ngữ cố định; phải hỏi máy lúc chạy. Việc đầu tiên khi được duyệt là bản thử nhỏ trên S24 đọc `checkRecognitionSupport("vi-VN")` và thử 20 tên món.
+**Thử ngày 18/12/2026:** S24 Ultra (SM-S928B, API 37), dùng bộ nhận dạng trên máy và hỏi `checkRecognitionSupport` cho `vi-VN`. Tiếng Việt có trong danh sách có thể tải, chưa có trong danh sách đã cài hoặc đang chờ tải. Trạng thái trên máy này là `needsDownload`. Còn thử 20 tên món khi gói đã cài. App phải hỏi từng máy lúc chạy.
 
 ## Thiết kế kỹ thuật
 

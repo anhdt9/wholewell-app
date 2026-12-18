@@ -26,4 +26,6 @@ Chạy nền **chỉ cho việc này**. Việc chạy nền khác (`BackgroundJo
 
 ## Thực hiện
 
+Ngày 18/12/2026 đã rà các nhu cầu chạy định kỳ. Nhắc theo lịch, sắp hết và hết hạn dùng báo thức đặt trước. Bản này không thêm dịch vụ chạy định kỳ. Xem [đặc tả việc nền](../specs/background-jobs.md).
+
 PR của [đặc tả notification-log-dose](../specs/notification-log-dose.md) (04/12/2026): `ReminderReceiver`, `ReminderLogRunner`, `ReminderLogQueue` (Kotlin); `runBackgroundReminderLog`, `runReminderLogWorker`, `LogReminderDosesUseCase` (Dart).

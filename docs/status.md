@@ -1375,3 +1375,9 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Đổi chỗ nguyên liệu trong Món nhà nấu:** menu ⋮ của dòng có "Chuyển lên", "Chuyển xuống" (dòng đầu, dòng cuối bỏ mục không dùng được); thay cho nhấn giữ kéo trong [thiết kế](design/home-recipes.md) (tùy chọn ở bản đầu) để dùng được với trình đọc màn hình. Test trong `test/ui/food/home_recipe_test.dart`.
     - **Ghi buổi tập một chạm từ "Gần đây"** (ngoài phạm vi của [đặc tả 18/12](specs/ux-thao-tac-2026-12-18.md)): chưa làm. Hiện chọn dòng Gần đây rồi Lưu là 2 chạm (phút điền sẵn từ lần trước, PR #302); một chạm chỉ bớt 1 chạm mà dễ ghi nhầm, và buổi tập lặp lại đã có "Đã tập" một chạm ở Hôm nay. Đề xuất không làm, chờ chủ dự án quyết.
     - **Đặc tả nháp, chờ duyệt:** [widget màn hình chính](specs/home-widget.md) (widget lần uống kế tiếp, mặc định không tên sản phẩm, "Đã uống" qua đường ghi nền có sẵn), [nhập bằng giọng nói](specs/voice-input.md) (chỉ `createOnDeviceSpeechRecognizer`, chỉ điền ô tìm Ghi món, chưa xác minh máy có tiếng Việt trên máy), [việc nền định kỳ](specs/background-jobs.md) (rà lại: nhắc, sắp hết, hết hạn đã đặt báo thức trước; đề xuất không thêm việc nền).
+
+276. **Widget, thử giọng nói và hai quyết định về phạm vi** (18/12/2026, nhánh `feat/widget`).
+    - Làm widget lần uống ngay trong MVP, chỉ hiện giờ và số sản phẩm. [Đặc tả](specs/home-widget.md) đã duyệt, [thiết kế UX](design/home-widget.md) chờ duyệt. Code local từ phiên trước chưa được nghiệm thu.
+    - S24 Ultra (SM-S928B, API 37): bản thử riêng gọi `createOnDeviceSpeechRecognizer` và `checkRecognitionSupport` với `vi-VN`. Tiếng Việt có thể tải, chưa cài và chưa chờ tải. Đã gỡ bản thử. Còn thử 20 tên món sau khi chủ máy tải gói.
+    - Đã rà [việc nền định kỳ](specs/background-jobs.md). Bản này dùng các báo thức hiện có.
+    - Ghi buổi tập từ “Gần đây” giữ hai bước chọn buổi và Lưu để người dùng kiểm tra số phút.

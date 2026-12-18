@@ -1,7 +1,7 @@
 # Đặc tả: Việc nền định kỳ
 
-Trạng thái: Nháp
-Thiết kế UX: không cần nếu chọn phương án đề xuất (không có màn mới)
+Trạng thái: Đã duyệt
+Thiết kế UX: không cần. Bản này giữ các báo thức hiện có.
 Thứ tự MVP: giai đoạn sau theo [ADR 0016](../adr/0016-ghi-nen-tu-thong-bao.md) ("Việc chạy nền khác (`BackgroundJobs`) … cần quyết định riêng"); chủ dự án giao làm 18/12/2026
 
 ## Mục tiêu
@@ -29,19 +29,14 @@ Những việc thường cần việc nền định kỳ thì app đã làm bằ
 | Tính lại ngày sắp hết khi người dùng không ghi | Ngày sắp hết sát thực tế hơn | Ngày đã tính theo lịch; không ghi thì cũng không có dữ liệu mới để tính lại | Không cần |
 | Dọn tệp tạm | Gọn bộ nhớ | Tệp tạm của sao lưu, khôi phục đã dọn khi mở CSDL | Không cần |
 
-## Đề xuất
+## Quyết định ngày 18/12/2026
 
 **Không thêm việc nền định kỳ** ở bản này: không thêm `workmanager`, không thêm dịch vụ chạy nền. Giữ ADR 0016 nguyên văn ("chạy nền chỉ cho việc ghi từ thông báo"). Interface `BackgroundJobs` trong AGENTS.md vẫn để giai đoạn sau, khi có việc cụ thể cần nó.
 
 ## Tiêu chí đạt
 
-- [ ] Chủ dự án chọn phương án ở câu 1. Nếu chọn "không thêm": cập nhật ADR 0016 và `docs/status.md` ghi đã rà và quyết không thêm; không có code.
+- [x] Đã ghi quyết định vào ADR 0016 và nhật ký dự án.
 
 ## Ngoài phạm vi
 
 - Đồng bộ nhiều máy, máy chủ.
-
-## Câu hỏi còn mở
-
-1. Đồng ý **không thêm việc nền định kỳ** (đề xuất)? Hay có việc cụ thể anh muốn chạy định kỳ mà bảng trên chưa có?
-2. Có muốn đặc tả riêng cho dòng nhắc trong app "Đã {n} ngày chưa sao lưu" (chạy khi mở app, không chạy nền)?

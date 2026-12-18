@@ -1,8 +1,8 @@
 # Đặc tả: Widget màn hình chính
 
-Trạng thái: Nháp
-Thiết kế UX: chưa làm (làm sau khi đặc tả được duyệt)
-Thứ tự MVP: giai đoạn 2 theo [plan](../plan.md) (bảng tính năng, dòng "Widget lần uống"); chủ dự án giao làm 18/12/2026
+Trạng thái: Đã duyệt
+Thiết kế UX: [Widget màn hình chính](../design/home-widget.md) (chờ duyệt)
+Thứ tự MVP: làm ngay theo yêu cầu ngày 18/12/2026.
 
 ## Mục tiêu
 
@@ -16,8 +16,8 @@ Người dùng thấy lần uống bổ sung kế tiếp ngay trên màn hình c
 ## Ràng buộc
 
 - Quy tắc AGENTS.md: dữ liệu ở máy, **không bao giờ có quảng cáo trên widget**, không gợi ý liều, không gợi ý nhãn hàng.
-- Màn hình chính ai cầm máy cũng thấy (không cần mở khóa ở một số máy, ví dụ màn hình chờ, chia sẻ màn hình). Widget **mặc định không hiện tên sản phẩm** (xem Câu hỏi còn mở 1).
-- Phần Android **không đọc, ghi CSDL** (giữ nguyên ADR 0016). Ghi "Đã uống" đi qua đường có sẵn: `ReminderReceiver` → hàng chờ → app hoặc engine nền `reminderLogMain`, đòi mở khóa máy (Android 12 trở lên, `setAuthenticationRequired`). Android 9–11: nút mở app tới bảng "Đến giờ uống".
+- Widget chỉ hiện giờ và số sản phẩm của khung. Tùy chọn hiện tên trên thông báo chỉ áp dụng cho thông báo.
+- Phần Android **không đọc, ghi CSDL**. Khi máy đã mở khóa, nút ghi trên Android 12 trở lên dùng hàng chờ và đường ghi của ADR 0016. Phải kiểm tra trạng thái khóa khi xử lý thao tác từ widget. Khi máy khóa hoặc trên Android 9–11, mở app để người dùng xác nhận.
 - Không thêm chạy nền định kỳ (xem [background-jobs](background-jobs.md)).
 - Chỉ Android (MVP chỉ Android).
 
@@ -29,10 +29,10 @@ Không có con số hay quy tắc dinh dưỡng mới. Hành vi nền tảng: [A
 
 - **Dữ liệu cho widget (bản chụp):** app ghi một bản chụp nhỏ vào `SharedPreferences` riêng của widget (bộ nhớ riêng của app, đã loại khỏi sao lưu hệ điều hành) mỗi khi lịch hoặc lần uống đổi và mỗi lần app về nền:
   `{ngày: "YYYY-MM-DD", giờ: [{giờ: "08:00", số_sản_phẩm: 3, mã_khung: "...", đã_đánh_dấu: false}], có_lịch: bool}`.
-  Không có tên chất, liều, tên sản phẩm (trừ khi chủ dự án chọn khác ở câu 1). Bản chụp là dữ liệu chữ rõ ngoài CSDL mã hóa: chỉ giờ và số đếm.
+  Bản chụp chỉ chứa ngày, giờ, số đếm, mã khung và trạng thái cần cho thao tác. Không lưu tên chất, liều hay tên sản phẩm.
 - **Widget (Kotlin, `RemoteViews`):** tự chọn khung giờ kế tiếp từ bản chụp theo giờ máy; đổi ngày mà bản chụp cũ thì hiện "Mở app để xem lịch hôm nay". Tự làm mới lúc tới giờ của khung kế tiếp bằng báo thức không chính xác (`AlarmManager.set`, không cần quyền báo thức chính xác) và lúc nửa đêm.
 - **Nút "Đã uống":** `PendingIntent` broadcast tới `ReminderReceiver` với cùng yêu cầu như nút trên thông báo (mã khung giờ, ngày). Ghi xong thì engine nền hoặc app ghi lại bản chụp và gọi cập nhật widget.
-- **Interface:** `HomeWidgetBridge` (service trong `app/lib/data/services/`, kèm `FakeHomeWidgetBridge`): `publish(WidgetSnapshot)`, `clear()`. Kênh Pigeon trong `app/pigeons/messages.dart`. Không dùng plugin `home_widget` (thêm phụ thuộc cho một việc nhỏ; câu hỏi 3).
+- **Interface:** `HomeWidgetBridge` (service trong `app/lib/data/services/`, kèm `FakeHomeWidgetBridge`): `publish(WidgetSnapshot)`, `clear()`. Kênh Pigeon trong `app/pigeons/messages.dart`. Phần Android dùng widget native.
 - **Luồng:** đổi lịch, ghi, hoàn tác, xóa dữ liệu, khôi phục → repository phát sự kiện đổi dữ liệu → use case dựng `WidgetSnapshot` từ `buildTimetable` của hôm nay → `HomeWidgetBridge.publish`.
 - **Lỗi và biên:** xóa toàn bộ dữ liệu hoặc rút đồng ý → `clear()`, widget về trạng thái "Mở app". Khôi phục bản sao lưu → dựng lại bản chụp. Khung có sản phẩm chỉ còn hộp hết hạn: engine nền đã có cách xử lý (không ghi, thông báo mời mở app), widget theo cùng kết quả.
 
@@ -51,9 +51,3 @@ Không có con số hay quy tắc dinh dưỡng mới. Hành vi nền tảng: [A
 - Widget nước, buổi tập, tổng chất trong ngày (có thể làm sau nếu chủ dự án muốn).
 - Widget màn hình khóa, iOS, Wear OS.
 - Cấu hình nhiều cỡ widget phức tạp: bản đầu một cỡ 4×1 hoặc 2×2 (chốt ở thiết kế).
-
-## Câu hỏi còn mở
-
-1. **Hiện tên sản phẩm trên widget?** Thông báo đã hiện tên sản phẩm (quyết 11/12/2026). Đề xuất: widget **không** hiện tên (màn hình chính lộ hơn thông báo vì luôn hiện), chỉ giờ và số sản phẩm.
-2. **Có làm ngay không**, khi plan xếp widget ở giai đoạn 2? Đề xuất: làm sau khi MVP ra thử nội bộ; nếu làm ngay thì chỉ widget lần uống bổ sung.
-3. Viết native thuần (đề xuất, theo plan "Viết native: widget") hay dùng plugin `home_widget`?
