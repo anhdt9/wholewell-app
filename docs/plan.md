@@ -39,7 +39,7 @@ WholeWell giúp người Việt (hướng tới người khỏe mạnh, MVP từ
 | Sao lưu | Tệp mã hóa, Google Drive; khôi phục chéo nền tảng ở giai đoạn 2 | 1–2 |
 | Gia đình | Một hộp nhiều người (1); nhiều hồ sơ trên một máy (2); kho chung nhiều tài khoản (3) | 1–3 |
 | Mọi nhóm NASEM | Trẻ em từ 1 tuổi (hồ sơ do phụ huynh quản lý, cùng nhiều hồ sơ trên một máy), mang thai, cho con bú (chế độ thận trọng) | 2 |
-| Widget | Widget lần uống | 2 |
+| Widget | Widget lần uống trên Android, chỉ hiện giờ và số sản phẩm | 1 |
 | ODA tham khảo | Mức của LPI cạnh mức khuyến nghị, không vượt giới hạn | 3 |
 | Quảng cáo | Theo quyết định ở mục 1 | Sau khi có người dùng |
 

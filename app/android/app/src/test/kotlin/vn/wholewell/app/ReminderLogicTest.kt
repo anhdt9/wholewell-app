@@ -377,4 +377,13 @@ class ReminderLogicTest {
         val bad = ReminderLogic.decodeSlots("480,7,2026-11-01,,,0")
         assertEquals(ReminderLogic.ALL_WEEKDAYS, bad.single().entries.single().weekdays)
     }
+
+    @Test
+    fun fallbackToToastKhiTatThongBaoHoacWidgetKhongCoThongBaoDangMo() {
+        assertTrue(ReminderLogic.shouldFallbackToToast(notificationsEnabled = false, channelMuted = false, fromWidget = false, hasActiveNotice = true))
+        assertTrue(ReminderLogic.shouldFallbackToToast(notificationsEnabled = true, channelMuted = true, fromWidget = false, hasActiveNotice = true))
+        assertTrue(ReminderLogic.shouldFallbackToToast(notificationsEnabled = true, channelMuted = false, fromWidget = true, hasActiveNotice = false))
+        assertFalse(ReminderLogic.shouldFallbackToToast(notificationsEnabled = true, channelMuted = false, fromWidget = true, hasActiveNotice = true))
+        assertFalse(ReminderLogic.shouldFallbackToToast(notificationsEnabled = true, channelMuted = false, fromWidget = false, hasActiveNotice = false))
+    }
 }

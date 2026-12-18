@@ -23,6 +23,8 @@ void main() {
       expect(kPrivacyPolicyMarkdown, contains('Đặng Thế Anh'));
       expect(kPrivacyPolicyMarkdown, contains('wholewell.apps@gmail.com'));
       expect(kPrivacyPolicyMarkdown, contains('drive.appdata'));
+      expect(kPrivacyPolicyMarkdown, contains('widget lần uống'));
+      expect(kPrivacyPolicyMarkdown, contains('thành phần chất đã xác nhận'));
     });
 
     test('pubspec.yaml không chứa SDK quảng cáo, phân tích hành vi hay báo lỗi bên thứ ba', () {
@@ -92,6 +94,11 @@ void main() {
           'ReminderLogRunner.kt',
           'ReminderLogQueue.kt',
           'ScreenPrivacyHost.kt',
+          // Widget lần uống trên màn hình chính Android (đặc tả home-widget, 18/12/2026).
+          'DoseWidgetProvider.kt',
+          'DoseWidgetActionActivity.kt',
+          'DoseWidgetLogic.kt',
+          'HomeWidgetHost.kt',
         ]),
       );
 
@@ -140,6 +147,13 @@ void main() {
       expect(reminderLogic, contains('Đến giờ uống'));
       expect(reminderLogic.toLowerCase(), isNot(contains('productname')));
       expect(reminderLogic.toLowerCase(), isNot(contains('nutrient')));
+
+      for (final name in ['DoseWidgetLogic.kt', 'DoseWidgetProvider.kt', 'HomeWidgetHost.kt']) {
+        final widgetCode = File('android/app/src/main/kotlin/vn/wholewell/app/$name').readAsStringSync().toLowerCase();
+        expect(widgetCode, isNot(contains('productid')), reason: '$name không được lưu mã sản phẩm');
+        expect(widgetCode, isNot(contains('sqlite')), reason: '$name không được đọc CSDL');
+        expect(widgetCode, isNot(contains('sqlcipher')), reason: '$name không được chạm CSDL mã hóa');
+      }
 
       final dbKeyStore = File(
         '../packages/platform_bridge/android/src/main/kotlin/dev/platformbridge/platform_bridge/SecureKeyHost.kt',

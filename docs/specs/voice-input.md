@@ -25,7 +25,9 @@ Thứ tự MVP: giai đoạn 1 theo [plan](../plan.md) (bảng tính năng, dòn
 
 Không có con số hay quy tắc dinh dưỡng mới. Nền tảng: [SpeechRecognizer](https://developer.android.com/reference/android/speech/SpeechRecognizer) (`createOnDeviceSpeechRecognizer`, `isOnDeviceRecognitionAvailable`, `checkRecognitionSupport`), [RecognitionSupport](https://developer.android.com/reference/android/speech/RecognitionSupport) (`getInstalledOnDeviceLanguages`, `getSupportedOnDeviceLanguages`).
 
-**Chưa xác minh:** máy Android (S24) có gói nhận dạng tiếng Việt trên máy hay không. Tài liệu không có danh sách ngôn ngữ cố định; phải hỏi máy lúc chạy. Việc đầu tiên khi được duyệt là bản thử nhỏ trên S24 đọc `checkRecognitionSupport("vi-VN")` và thử 20 tên món.
+**Thử ngày 18/12/2026:** Trên S24 Ultra (SM-S928B, API 37), ứng dụng thử hỏi `checkRecognitionSupport` cho `vi-VN`. Ban đầu tiếng Việt chỉ có trong danh sách có thể tải. Sau khi yêu cầu hệ thống tải và nhận kết quả thành công, kiểm tra lại thấy tiếng Việt trong danh sách đã cài. App phải hỏi từng máy lúc chạy.
+
+Ứng dụng thử dùng `createOnDeviceSpeechRecognizer`, nhận âm thanh PCM đơn kênh 16 kHz qua `EXTRA_AUDIO_SOURCE`, không khai quyền micro hay Internet. Với cùng 20 tên món phát theo nhịp thời gian thực, giọng tổng hợp eSpeak NG khớp 4/20, giọng Piper vais1000 khớp 12/20 (bỏ qua hoa thường và dấu câu cuối, giữ dấu tiếng Việt). Ở lượt Piper, 5 tên ra chữ khác, 3 tên không có kết quả. Ví dụ “xôi đậu xanh” ra “sôi đậu xanh”, “phở bò” không có kết quả. Thử nghiệm xác nhận đường nhận dạng trên máy hoạt động. Còn kiểm tra người nói thật qua micro trong luồng Ghi món.
 
 ## Thiết kế kỹ thuật
 

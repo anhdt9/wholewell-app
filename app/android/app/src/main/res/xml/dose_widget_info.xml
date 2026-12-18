@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget lần uống (đặc tả home-widget). Không tự làm mới theo chu kỳ: app và báo thức vẽ lại khi cần. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/dose_widget_description"
+    android:initialLayout="@layout/widget_dose"
+    android:minWidth="250dp"
+    android:minHeight="48dp"
+    android:previewLayout="@layout/widget_dose"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="4"
+    android:targetCellHeight="1"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen" />

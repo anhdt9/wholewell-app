@@ -433,6 +433,10 @@ class ReminderScheduler(
             notificationManager(ctx).notify(notificationIdForTime(tod), notif)
         }
 
+        /** Hiện có thông báo nhắc giờ [tod] đang mở trên thanh thông báo không. */
+        fun hasActiveNotice(ctx: Context, tod: Int): Boolean =
+            notificationManager(ctx).activeNotifications.any { it.id == notificationIdForTime(tod) }
+
         /** Ngay sau khi bấm "Đã uống": bỏ hai nút, không kêu lại; ở lại tới khi có kết quả. */
         fun showLoggingNotice(ctx: Context, tod: Int, ids: List<Int>, day: String) {
             ensureChannels(ctx)
@@ -460,13 +464,28 @@ class ReminderScheduler(
         fun showNotLoggedNotice(ctx: Context, job: ReminderLogJob, expiredBox: Boolean) {
             ensureChannels(ctx)
             val tod = job.timeOfDayMinutes
+            val nm = notificationManager(ctx)
+            val channelMuted =
+                nm.getNotificationChannel(NOTIF_CHANNEL_ID)?.importance == NotificationManager.IMPORTANCE_NONE
+            if (ReminderLogic.shouldFallbackToToast(
+                    nm.areNotificationsEnabled(),
+                    channelMuted,
+                    job.fromWidget,
+                    hasActiveNotice(ctx, tod),
+                )
+            ) {
+                // Widget (khi chưa bật thông báo cho giờ đó) hoặc khi thông báo/kênh đang tắt: chỉ hiện Toast.
+                val message =
+                    if (expiredBox) "Có hộp hết hạn. Mở app để chọn cách ghi." else "Chưa ghi được lần uống. Mở app để thử lại."
+                Toast.makeText(ctx.applicationContext, message, Toast.LENGTH_LONG).show()
+                return
+            }
             val text = if (expiredBox) ReminderLogic.TEXT_EXPIRED_BOX else ReminderLogic.TEXT_LOG_FAILED
             val notif = slotNotification(ctx, tod)
                 .setContentText(text)
                 .setStyle(Notification.BigTextStyle().bigText(text))
                 .setContentIntent(markTakenIntent(ctx, tod, job.scheduleIds, job.day))
                 .build()
-            val nm = notificationManager(ctx)
             // Gỡ trước để thông báo mới kêu và hiện nổi như thông báo nhắc.
             nm.cancel(notificationIdForTime(tod))
             nm.notify(notificationIdForTime(tod), notif)
@@ -535,7 +554,6 @@ class ReminderScheduler(
             )
         }
 
-        /** Ghi ngay, không mở app. */
         private fun logDoseIntent(ctx: Context, tod: Int, ids: List<Int>, day: String): PendingIntent {
             val intent = Intent(ctx, ReminderReceiver::class.java).apply {
                 action = ReminderReceiver.ACTION_LOG_DOSE
@@ -548,6 +566,23 @@ class ReminderScheduler(
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
         }
+
+        /** Widget (đặc tả home-widget): chạm thân mở app ([kind]: "openTodayDoses" hay "openSupplements"). */
+        fun widgetOpenIntent(ctx: Context, kind: String, tod: Int, ids: List<Int>, day: String): PendingIntent =
+            activityIntent(ctx, kind, NotificationIds.WIDGET_REQUEST, tod, ids, day)
+
+        /** Widget: nút "Đã uống" ghi cả khung như nút trên thông báo, không mở app. */
+        fun widgetLogIntent(ctx: Context, tod: Int, ids: List<Int>, day: String): PendingIntent =
+            PendingIntent.getActivity(
+                ctx,
+                NotificationIds.WIDGET_REQUEST + 1,
+                Intent(ctx, DoseWidgetActionActivity::class.java).apply {
+                    // Android bỏ qua extras khi so PendingIntent. Nút cũ phải giữ đúng ngày và khung cũ.
+                    data = android.net.Uri.Builder().scheme("wholewell-widget").authority("dose")
+                        .appendPath(day).appendPath(tod.toString()).appendPath(ids.joinToString(",")).build()
+                }.putSlotExtras(tod, ids, day),
+                PendingIntent.FLAG_IMMUTABLE,
+            )
     }
 
     private var pendingPermResult: CompletableDeferred<Boolean>? = null
@@ -761,9 +796,12 @@ class ReminderScheduler(
     }
 
     override fun markHandled(day: String, scheduleIds: List<Long>) {
+        val handled = HandledDay(day, scheduleIds.map { it.toInt() }.toSet())
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
-            .putString(KEY_HANDLED, ReminderLogic.encodeHandled(HandledDay(day, scheduleIds.map { it.toInt() }.toSet())))
+            .putString(KEY_HANDLED, ReminderLogic.encodeHandled(handled))
             .apply()
+        // Ghi từ nút "Đã uống" (cả khi app đã đóng) cũng đi qua đây: widget chuyển sang khung kế tiếp.
+        DoseWidgetProvider.markHandled(context, handled)
     }
 
     override fun cancelWindow(timeOfDayMinutes: Long) {

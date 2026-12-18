@@ -1543,3 +1543,63 @@ class SpeechFlutterApi(private val binaryMessenger: BinaryMessenger, private val
     }
   }
 }
+/**
+ * Bản chụp lịch hôm nay cho widget 4×1: giờ, nhóm mã lịch và mô tả sản phẩm, thành phần chất đã xác nhận.
+ *
+ * Generated interface from Pigeon that represents a handler of messages from Flutter.
+ */
+interface HomeWidgetHostApi {
+  fun updateDoseWidget(slotsJson: String, day: String, hasSchedule: Boolean, handledScheduleIds: List<Long>, detailsJson: String)
+  /** Xóa toàn bộ dữ liệu, rút đồng ý: widget về "Chưa có lịch". */
+  fun clearDoseWidget()
+
+  companion object {
+    /** The codec used by HomeWidgetHostApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      MessagesPigeonCodec()
+    }
+    /** Sets up an instance of `HomeWidgetHostApi` to handle messages through the `binaryMessenger`. */
+    @JvmOverloads
+    fun setUp(binaryMessenger: BinaryMessenger, api: HomeWidgetHostApi?, messageChannelSuffix: String = "") {
+      val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.wholewell.HomeWidgetHostApi.updateDoseWidget$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val slotsJsonArg = args[0] as String
+            val dayArg = args[1] as String
+            val hasScheduleArg = args[2] as Boolean
+            val handledScheduleIdsArg = args[3] as List<Long>
+            val detailsJsonArg = args[4] as String
+            val wrapped: List<Any?> = try {
+              api.updateDoseWidget(slotsJsonArg, dayArg, hasScheduleArg, handledScheduleIdsArg, detailsJsonArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.wholewell.HomeWidgetHostApi.clearDoseWidget$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.clearDoseWidget()
+              listOf(null)
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+    }
+  }
+}

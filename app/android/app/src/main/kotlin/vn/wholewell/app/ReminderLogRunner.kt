@@ -39,10 +39,11 @@ object ReminderLogRunner {
         timeOfDayMinutes: Int,
         scheduleIds: List<Int>,
         water: WaterLogTarget? = null,
+        fromWidget: Boolean = false,
         finish: () -> Unit,
     ) {
         val ctx = context.applicationContext
-        val job = queue.add(day, timeOfDayMinutes, scheduleIds, System.currentTimeMillis(), water)
+        val job = queue.add(day, timeOfDayMinutes, scheduleIds, System.currentTimeMillis(), water, fromWidget)
         finishers[job.id] = finish
         handler.postDelayed({ expire(ctx, job.id) }, ReminderLogic.LOG_TIMEOUT_MILLIS)
         dispatch(ctx)

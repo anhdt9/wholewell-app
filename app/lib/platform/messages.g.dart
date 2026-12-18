@@ -1338,3 +1338,57 @@ abstract class SpeechFlutterApi {
     }
   }
 }
+
+/// Bản chụp lịch hôm nay cho widget 4×1: giờ, nhóm mã lịch và mô tả sản phẩm, thành phần chất đã xác nhận.
+class HomeWidgetHostApi {
+  /// Constructor for [HomeWidgetHostApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  HomeWidgetHostApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  Future<void> updateDoseWidget(
+    String slotsJson,
+    String day,
+    bool hasSchedule,
+    List<int> handledScheduleIds,
+    String detailsJson,
+  ) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.wholewell.HomeWidgetHostApi.updateDoseWidget$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[
+      slotsJson,
+      day,
+      hasSchedule,
+      handledScheduleIds,
+      detailsJson,
+    ]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// Xóa toàn bộ dữ liệu, rút đồng ý: widget về "Chưa có lịch".
+  Future<void> clearDoseWidget() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.wholewell.HomeWidgetHostApi.clearDoseWidget$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+}

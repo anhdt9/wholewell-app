@@ -1,6 +1,7 @@
 package vn.wholewell.app
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -80,5 +81,16 @@ class ReminderLogQueueTest {
             assertNull(queue.expire(job.id))
             assertEquals(job to notice, queue.complete(job.id, result, count))
         }
+    }
+
+    @Test
+    fun yeuCauTuWidgetGiuCoFromWidgetQuaQueue() {
+        val fromNotif = add()
+        assertFalse(fromNotif.fromWidget)
+        val fromWidget = queue.add("2026-12-04", 480, listOf(3), 2_000L, fromWidget = true)
+        assertTrue(fromWidget.fromWidget)
+        assertEquals(fromNotif, queue.take())
+        assertEquals(fromWidget, queue.take())
+        assertEquals(fromWidget to LogNotice.NOT_LOGGED, queue.complete(fromWidget.id, PbReminderLogResult.FAILED, 0))
     }
 }

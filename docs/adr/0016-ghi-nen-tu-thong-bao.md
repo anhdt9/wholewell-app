@@ -10,6 +10,8 @@ Chạy nền **chỉ cho việc này**. Việc chạy nền khác (`BackgroundJo
 
 **Mở rộng cho uống nước (10/12/2026, đặc tả [water-schedule](../specs/water-schedule.md) đã duyệt):** nút "Đã uống" trên thông báo "Đến giờ uống nước" đi cùng một hàng chờ, cùng engine nền, cùng hạn 8 giây; yêu cầu mang mã giờ uống nước (`waterSlotId`) và phần Dart ghi bằng `LogReminderWaterUseCase` (lần nước và dấu trong một giao dịch). Không thêm việc chạy nền định kỳ nào.
 
+Widget lần uống (18/12/2026) dùng cùng hàng chờ, engine và giao dịch ghi. Widget kiểm tra ngày, khung giờ và khóa máy trước khi chuyển yêu cầu.
+
 ## Không chọn
 
 - Ghi CSDL từ Kotlin: phải viết lại khớp lịch, trừ kho, kiểm giới hạn an toàn và mã hóa SQLite; hai đường ghi dễ lệch nhau.
@@ -25,5 +27,7 @@ Chạy nền **chỉ cho việc này**. Việc chạy nền khác (`BackgroundJo
 - Engine nền tự đăng ký plugin; mã chạy trong đó không được cần `Activity`.
 
 ## Thực hiện
+
+Ngày 18/12/2026 đã rà các nhu cầu chạy định kỳ. Nhắc theo lịch, sắp hết và hết hạn dùng báo thức đặt trước. Bản này không thêm dịch vụ chạy định kỳ. Xem [đặc tả việc nền](../specs/background-jobs.md).
 
 PR của [đặc tả notification-log-dose](../specs/notification-log-dose.md) (04/12/2026): `ReminderReceiver`, `ReminderLogRunner`, `ReminderLogQueue` (Kotlin); `runBackgroundReminderLog`, `runReminderLogWorker`, `LogReminderDosesUseCase` (Dart).

@@ -34,6 +34,7 @@ import '../data/repositories/water_schedule_repository.dart';
 import '../data/repositories/viewed_day_repository.dart';
 import '../data/repositories/workout_plan_repository.dart';
 import '../data/services/app_info_service.dart';
+import '../data/services/home_widget_service.dart';
 import '../data/services/speech_input_service.dart';
 import '../data/services/backup_file_service.dart';
 import '../data/services/barcode_service.dart';
@@ -94,6 +95,7 @@ Future<AppBootstrap> bootstrap() async {
     screenPrivacy: const PlatformBridgeScreenPrivacyService(),
     errorLog: FileErrorLog.inSupportDir(dir),
     appInfo: PigeonAppInfoService(),
+    homeWidget: PigeonHomeWidgetService(),
     speech: PigeonSpeechInputService(),
     notifications: PigeonNotificationService(),
     backupFiles: const PlatformBridgeBackupFileService(),
@@ -142,11 +144,13 @@ class AppBootstrap implements SessionLifecycle {
     ScreenPrivacyService? screenPrivacy,
     ErrorLogService? errorLog,
     AppInfoService? appInfo,
+    HomeWidgetService? homeWidget,
     SpeechInputService? speech,
   }) : webLinks = webLinks ?? FakeWebLinkService(),
        screenPrivacy = screenPrivacy ?? FakeScreenPrivacyService(),
        errorLog = errorLog ?? FakeErrorLogService(),
        appInfo = appInfo ?? FakeAppInfoService(),
+       homeWidget = homeWidget ?? FakeHomeWidgetService(),
        speech = speech ?? FakeSpeechInputService(),
        _openFoodLibrary = openFoodLibrary,
        _openDsldLibrary = openDsldLibrary,
@@ -236,6 +240,9 @@ class AppBootstrap implements SessionLifecycle {
 
   /// Phiên bản app và Android cho đầu tệp nhật ký lỗi; bản giả khi không truyền.
   final AppInfoService appInfo;
+
+  /// Widget lần uống trên màn hình chính (đặc tả home-widget); bản giả khi không truyền.
+  final HomeWidgetService homeWidget;
 
   /// Nhận giọng nói tiếng Việt trên máy (đặc tả voice-input); bản giả (không có micro) khi không truyền.
   final SpeechInputService speech;
@@ -411,6 +418,7 @@ class AppBootstrap implements SessionLifecycle {
     // Nhật ký lỗi cũng nằm ngoài CSDL (đặc tả error-log-export).
     await errorLog.clear();
     await sessionRepository.startOver(onCleared: () {});
+    await homeWidget.clearDoseWidget();
   }
 
   /// Nhật ký vừa gắn (mở app, đồng ý lần đầu, nâng cấp, khôi phục): tự tăng tuổi, mở thư viện ở isolate nền (màn

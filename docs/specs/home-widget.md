@@ -1,25 +1,27 @@
 # Đặc tả: Widget màn hình chính
 
-Trạng thái: Nháp
-Thiết kế UX: chưa làm (làm sau khi đặc tả được duyệt)
-Thứ tự MVP: giai đoạn 2 theo [plan](../plan.md) (bảng tính năng, dòng "Widget lần uống"); chủ dự án giao làm 18/12/2026
+Trạng thái: Đã duyệt
+Thiết kế UX: [Widget màn hình chính](../design/home-widget.md)
+Thứ tự MVP: làm ngay theo yêu cầu ngày 18/12/2026 (mục 278 trong [status.md](../status.md), mở rộng sau rà soát S24).
 
 ## Mục tiêu
 
-Người dùng thấy lần uống bổ sung kế tiếp ngay trên màn hình chính và đánh dấu "Đã uống" mà không mở app.
+Người dùng nhìn thấy ngay trên màn hình chính Android lần uống kế tiếp gồm **giờ, tên sản phẩm, số lượng uống và các thành phần chất** trong bố cục 4×1 gọn, cân đối, đồng thời đánh dấu "Đã uống" mà không mở app.
 
 ## Người dùng và tình huống
 
-- Người có lịch uống bổ sung hằng ngày, đặt widget ở màn hình chính Android. Sáng mở máy thấy "08:00 · 3 sản phẩm", uống xong bấm "Đã uống".
-- Người không có lịch nào: widget mời mở app để đặt lịch.
+- Người có lịch uống một sản phẩm chứa 1–3 chất (vd. D3 + K2): mở màn hình chính thấy ngay chip giờ `07:00`, tên & liều dùng `Vitamin D3 + K2 · 1 viên`, bên dưới là `Vitamin D 2.000 IU · Vitamin K2 100 µg`, kèm nút `Đã uống`.
+- Người uống viên tổng hợp nhiều chất hoặc nhiều sản phẩm cùng giờ (vd. 07:00 gồm Sắt và Vitamin C): widget tóm tắt các sản phẩm và các chất chính kèm phần dư (`+N chất` / `+N loại`) vừa khít 4×1; chạm vùng chữ mở màn Lần uống hôm nay để xem chi tiết từng sản phẩm và mọi cảnh báo.
+- Người đang quá giờ (`Chưa đánh dấu`), đã hết khung trong ngày (`Đã xong hôm nay`), chỉ có lịch không giờ cố định / hôm nay nghỉ, hoặc chưa có lịch nào: vẫn giữ trạng thái rõ ràng như hiện tại.
 
 ## Ràng buộc
 
-- Quy tắc AGENTS.md: dữ liệu ở máy, **không bao giờ có quảng cáo trên widget**, không gợi ý liều, không gợi ý nhãn hàng.
-- Màn hình chính ai cầm máy cũng thấy (không cần mở khóa ở một số máy, ví dụ màn hình chờ, chia sẻ màn hình). Widget **mặc định không hiện tên sản phẩm** (xem Câu hỏi còn mở 1).
-- Phần Android **không đọc, ghi CSDL** (giữ nguyên ADR 0016). Ghi "Đã uống" đi qua đường có sẵn: `ReminderReceiver` → hàng chờ → app hoặc engine nền `reminderLogMain`, đòi mở khóa máy (Android 12 trở lên, `setAuthenticationRequired`). Android 9–11: nút mở app tới bảng "Đến giờ uống".
+- Quy tắc AGENTS.md: dữ liệu ở máy, **không AI tạo sinh**, **không bao giờ có quảng cáo trên widget**, không gợi ý liều dùng ngoài lịch người dùng tự đặt, không gợi ý nhãn hàng.
+- Phần Android **không đọc, ghi CSDL** và **không tính toán quy đổi đơn vị dinh dưỡng**: toàn bộ chuỗi tên sản phẩm, số lượng (`viên`, `ml`…) và danh sách chất kèm hàm lượng đã được tầng Dart tạo sẵn từ thành phần đã xác nhận (`confirmed == true`) và gói dữ liệu tiếng Việt (`ReferencePack`).
+- Khi máy đã mở khóa, nút ghi trên Android 12 trở lên dùng hàng chờ và đường ghi của ADR 0016; luôn kiểm tra trạng thái khóa trước khi ghi. Khi máy khóa hoặc trên Android 9–11, mở app để người dùng xác nhận.
 - Không thêm chạy nền định kỳ (xem [background-jobs](background-jobs.md)).
 - Chỉ Android (MVP chỉ Android).
+- **Quyền riêng tư (thay đổi so với bản đã duyệt ngày 18/12/2026):** vì dữ liệu hiển thị tên sản phẩm, lượng dùng và chất nằm trong bản chụp `SharedPreferences` (`wholewell_dose_widget`, không mã hóa) và hiện trực tiếp trên màn hình chính, phải cập nhật [privacy-policy.md](../privacy-policy.md), [privacy_policy_text.dart](../../app/lib/ui/privacy_policy_text.dart) và kiểm toán [privacy_rules_test.dart](../../app/test/app_wide/privacy_rules_test.dart) trước khi phát hành. Vẫn không lưu tên sản phẩm hay chất vào nhật ký hệ thống (`Log`), không gửi ra mạng.
 
 ## Nguồn
 
@@ -27,33 +29,52 @@ Không có con số hay quy tắc dinh dưỡng mới. Hành vi nền tảng: [A
 
 ## Thiết kế kỹ thuật
 
-- **Dữ liệu cho widget (bản chụp):** app ghi một bản chụp nhỏ vào `SharedPreferences` riêng của widget (bộ nhớ riêng của app, đã loại khỏi sao lưu hệ điều hành) mỗi khi lịch hoặc lần uống đổi và mỗi lần app về nền:
-  `{ngày: "YYYY-MM-DD", giờ: [{giờ: "08:00", số_sản_phẩm: 3, mã_khung: "...", đã_đánh_dấu: false}], có_lịch: bool}`.
-  Không có tên chất, liều, tên sản phẩm (trừ khi chủ dự án chọn khác ở câu 1). Bản chụp là dữ liệu chữ rõ ngoài CSDL mã hóa: chỉ giờ và số đếm.
-- **Widget (Kotlin, `RemoteViews`):** tự chọn khung giờ kế tiếp từ bản chụp theo giờ máy; đổi ngày mà bản chụp cũ thì hiện "Mở app để xem lịch hôm nay". Tự làm mới lúc tới giờ của khung kế tiếp bằng báo thức không chính xác (`AlarmManager.set`, không cần quyền báo thức chính xác) và lúc nửa đêm.
-- **Nút "Đã uống":** `PendingIntent` broadcast tới `ReminderReceiver` với cùng yêu cầu như nút trên thông báo (mã khung giờ, ngày). Ghi xong thì engine nền hoặc app ghi lại bản chụp và gọi cập nhật widget.
-- **Interface:** `HomeWidgetBridge` (service trong `app/lib/data/services/`, kèm `FakeHomeWidgetBridge`): `publish(WidgetSnapshot)`, `clear()`. Kênh Pigeon trong `app/pigeons/messages.dart`. Không dùng plugin `home_widget` (thêm phụ thuộc cho một việc nhỏ; câu hỏi 3).
-- **Luồng:** đổi lịch, ghi, hoàn tác, xóa dữ liệu, khôi phục → repository phát sự kiện đổi dữ liệu → use case dựng `WidgetSnapshot` từ `buildTimetable` của hôm nay → `HomeWidgetBridge.publish`.
-- **Lỗi và biên:** xóa toàn bộ dữ liệu hoặc rút đồng ý → `clear()`, widget về trạng thái "Mở app". Khôi phục bản sao lưu → dựng lại bản chụp. Khung có sản phẩm chỉ còn hộp hết hạn: engine nền đã có cách xử lý (không ghi, thông báo mời mở app), widget theo cùng kết quả.
+- **Dữ liệu & Bản chụp (`wholewell_dose_widget`):**
+  - Ngoài `day`, `has_schedule`, `handled` và các khung giờ `slots`, bản chụp lưu thêm thông tin hiển thị theo từng `scheduleId` trong ngày (dưới dạng JSON nhẹ) để Android luôn ghép đúng phần còn lại khi một khung có nhiều sản phẩm:
+    - Tên sản phẩm + số đơn vị của lần uống đó (vd. `Vitamin D3 + K2 · 1 viên`, dùng `doseUnits(servings, unitsPerServing)` + `countUnit`).
+    - Danh sách chất đã xác nhận (`confirmed == true`) của lần uống đó: tên chất tiếng Việt (`ReferencePack.nutrients[id].nameVi` hoặc `freeName`) và hàm lượng nhân theo `servings` (ưu tiên `labelAmount`/`labelUnit`, thiếu thì `amountPerServing`/`unit`, định dạng qua `fmt` và `unitLabel`).
+  - Các mã lịch cùng sản phẩm trong một khung vẫn nhóm để đếm đúng số sản phẩm và tránh trùng tên khi có hai lịch trùng sản phẩm. Không lưu mã sản phẩm; xóa dữ liệu hoặc rút đồng ý sẽ xóa toàn bộ bản chụp.
+- **Interface & Thuần logic:**
+  - Mở rộng `HomeWidgetSnapshot` và kênh Pigeon `HomeWidgetHost` để nhận dữ liệu mô tả từng lần uống (hoặc giữ tương thích ngược nếu đọc bản chụp cũ chưa có trường mới thì rơi về hiển thị giờ + số sản phẩm).
+  - Trong `DoseWidgetLogic` (thuần Kotlin, có test JVM): dựa trên các `scheduleId` chưa nằm trong `handled` của khung kế tiếp, tạo ra 3 chuỗi có sẵn cho UI:
+    1. Nhãn trạng thái + giờ (`07:00 · Tiếp theo` hoặc `07:00 · Chưa đánh dấu` khi quá giờ).
+    2. Dòng sản phẩm (`Vitamin D3 + K2 · 1 viên`, hoặc nhiều sản phẩm ghép gọn với phần dư).
+    3. Dòng thành phần chất (ghép các chất từ các lần còn chờ trong khung, loại trùng tên hiển thị nếu cần hoặc giữ đủ liều, cắt gọn với `+N chất` nếu vượt ngưỡng chữ; rỗng nếu sản phẩm chưa có thành phần).
+    4. Nhãn TalkBack cho vùng nội dung và nút ghi (đọc đủ giờ, trạng thái, sản phẩm, chất và số lần nút sẽ đánh dấu).
+- **Bố cục 4×1 (sẽ chốt chi tiết ở Thiết kế UX):**
+  - Thẻ nền bo 20 dp có viền mảnh `1dp` màu `borderSubtle` (đồng bộ `AppCard` sáng/tối).
+  - Vùng trái chiếm toàn bộ bề rộng tới sát nút:
+    - Hàng đầu: chip giờ (`07:00`, chữ số thẳng hàng, nền `series2.container` / chữ `series2.text` hoặc chuyển tông `warning` khi `Chưa đánh dấu`) đứng cạnh nhãn trạng thái/số loại.
+    - Dòng chính: tên sản phẩm và lượng uống (đậm vừa, tối đa 1–2 dòng khi nhiều sản phẩm hoặc chữ 200%).
+    - Dòng phụ: danh sách chất và hàm lượng (chữ nhỏ hơn màu `textSecondary`, tối đa 1–2 dòng, tự ẩn khi sản phẩm chưa có thành phần).
+  - Bên phải: nút pill `Đã uống` / `Đã uống cả N` nhỏ gọn hơn, căn giữa dọc, tương phản WCAG AA ở cả sáng (`#047857`) và tối (`#34D399`).
+- **Luồng xử lý:**
+  - `AppCoordinator` nghe lịch, lần uống hôm nay, danh mục sản phẩm và thành phần (`SupplementCatalog` đã sẵn có cả `products` lẫn `ingredients`) cùng `ReferencePack` để đẩy bản chụp mỗi khi một trong các dữ liệu này đổi.
+  - Khi bấm `Đã uống` trên Android 12+ đã mở khóa, luồng ghi nền ADR 0016 vẫn giữ nguyên; khi khung đang xem ghi xong một phần hoặc toàn bộ, `DoseWidgetProvider` chọn khung/sản phẩm còn chờ kế tiếp để vẽ lại ngay.
+- **Lỗi và biên:**
+  - Sản phẩm chưa nhập thành phần (hoặc chỉ có dòng chưa `confirmed`): chỉ hiện giờ + tên sản phẩm · lượng uống, ẩn dòng chất để không thừa dòng trống.
+  - Sản phẩm đa vi chất (10–20 chất) hoặc khung có 3+ sản phẩm: giới hạn số chất hiển thị trong chuỗi tóm tắt + `+N chất`, bật `ellipsize="end"`, chạm vùng chữ để mở `Lần uống hôm nay` xem đầy đủ.
+  - Bản chụp cũ chưa có trường chi tiết (khi nâng cấp app từ bản trước): hiển thị an toàn như bản cũ (`07:00 · N sản phẩm`) tới lần mở app kế tiếp.
+  - JSON hỏng: `runCatching` rơi về rỗng an toàn, không crash launcher widget.
 
 ## Tiêu chí đạt
 
-- [ ] Có lịch: widget hiện khung giờ kế tiếp chưa đánh dấu (giờ, số sản phẩm), không có tên chất hay liều.
-- [ ] Bấm "Đã uống" (Android 12+, đã mở khóa): ghi cả khung đúng như nút trên thông báo, kho trừ đúng, widget chuyển sang khung kế tiếp; bấm hai lần không ghi đôi.
-- [ ] Hết khung trong ngày: widget hiện "Đã xong hôm nay" (chữ chốt ở thiết kế).
-- [ ] Không có lịch: widget mời mở app.
-- [ ] Xóa toàn bộ dữ liệu: bản chụp bị xóa, widget về trạng thái trống.
-- [ ] Bản chụp không chứa tên chất, liều (test đọc bản chụp).
-- [ ] Không có mã quảng cáo hay chỗ chừa quảng cáo (luật kiểm toán).
+- [x] Khung có 1 sản phẩm đã có thành phần: widget 4×1 hiện chip giờ, tên sản phẩm + lượng uống, và tên/hàm lượng các chất đã xác nhận.
+- [ ] Khung có nhiều sản phẩm hoặc sản phẩm nhiều chất: hiển thị tóm tắt gọn (kèm `+N chất` nếu quá dài), không tràn, đọc được ở cỡ chữ 200%; chưa có thành phần thì không chừa dòng trống _(logic và JSON đã qua test JVM/Dart; cần kiểm tra hiển thị thực tế chữ 200% trên máy)_.
+- [x] Quá giờ: chip giờ và nhãn chuyển trạng thái `Chưa đánh dấu` (có cả chữ và tông màu cảnh báo, không dựa chỉ màu); đạt tương phản AA sáng/tối.
+- [ ] Bấm `Đã uống` (Android 12+, đã mở khóa): ghi đúng các mã lịch còn chờ của khung đang xem như ADR 0016, kho trừ đúng, bấm hai lần không ghi đôi, không tạo thông báo thừa khi chưa tới giờ nhắc hoặc tắt thông báo _(hàng đợi/quy tắc đã qua test JVM; cần thử bấm thực tế trên máy Android)_.
+- [x] Hết khung trong ngày hiện `Đã xong hôm nay`; không có lịch mời mở app; xóa toàn bộ dữ liệu hoặc rút đồng ý xóa sạch bản chụp (gồm cả tên sản phẩm và chất).
+- [x] Chính sách quyền riêng tư (`docs/privacy-policy.md`, `privacy_policy_text.dart`) mô tả khớp 100% nội dung bản chụp mới; `privacy_rules_test.dart` xác nhận dữ liệu chỉ ở máy, không rò ra Log/mạng/quảng cáo.
 
 ## Ngoài phạm vi
 
-- Widget nước, buổi tập, tổng chất trong ngày (có thể làm sau nếu chủ dự án muốn).
+- Widget cỡ lớn 4×2 / danh sách cuộn nhiều khung giờ cùng lúc.
+- Cảnh báo vượt giới hạn an toàn (UL) hoặc tổng chất cả ngày ngay trên widget.
+- Widget nước, buổi tập.
 - Widget màn hình khóa, iOS, Wear OS.
-- Cấu hình nhiều cỡ widget phức tạp: bản đầu một cỡ 4×1 hoặc 2×2 (chốt ở thiết kế).
 
-## Câu hỏi còn mở
+## Quyết định đã chốt (18/12/2026)
 
-1. **Hiện tên sản phẩm trên widget?** Thông báo đã hiện tên sản phẩm (quyết 11/12/2026). Đề xuất: widget **không** hiện tên (màn hình chính lộ hơn thông báo vì luôn hiện), chỉ giờ và số sản phẩm.
-2. **Có làm ngay không**, khi plan xếp widget ở giai đoạn 2? Đề xuất: làm sau khi MVP ra thử nội bộ; nếu làm ngay thì chỉ widget lần uống bổ sung.
-3. Viết native thuần (đề xuất, theo plan "Viết native: widget") hay dùng plugin `home_widget`?
+1. **Quyền riêng tư (1A):** Widget luôn hiện tên sản phẩm, lượng uống và thành phần chất (vì người dùng chủ động đặt widget ra màn hình chính); sẽ cập nhật [privacy-policy.md](../privacy-policy.md), [privacy_policy_text.dart](../../app/lib/ui/privacy_policy_text.dart) và [privacy_rules_test.dart](../../app/test/app_wide/privacy_rules_test.dart) nói rõ điều này kể cả khi tắt nhắc giờ.
+2. **Định dạng chất (2A):** Hiện cả **tên chất + hàm lượng theo lần uống** (`Vitamin D 2.000 IU · Vitamin K2 100 µg`, tối đa 3 chất + `+N chất`).
+3. **Nhiều sản phẩm cùng khung giờ (3A):** Gộp tên sản phẩm ở dòng trên (`Sắt, Vitamin C · 2 loại`) và gộp các chất ở dòng dưới (`Sắt 30 mg · Vitamin C 500 mg`).

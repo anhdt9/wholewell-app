@@ -2,4 +2,17 @@
 <resources>
     <!-- Màu nền của app, chế độ tối (scaffoldBackground trong ui/design_system/tokens.dart). -->
     <color name="ww_background">#FF111413</color>
+    <!-- Widget lần uống, chế độ tối. -->
+    <color name="ww_widget_card">#FF151B19</color>
+    <color name="ww_widget_border">#12FFFFFF</color>
+    <color name="ww_widget_text">#FFF2F5F3</color>
+    <color name="ww_widget_text_secondary">#FF96A39D</color>
+    <color name="ww_widget_brand">#FF34D399</color>
+    <color name="ww_widget_brand_bg">#FF19352B</color>
+    <color name="ww_widget_on_brand">#FF0B0E0D</color>
+    <color name="ww_widget_series2_bg">#FF202E38</color>
+    <color name="ww_widget_series2_text">#FF60A5FA</color>
+    <color name="ww_widget_warning_bg">#FF35321B</color>
+    <color name="ww_widget_warning_text">#FFFBBF24</color>
+    <color name="ww_widget_neutral_bg">#FF262C2A</color>
 </resources>

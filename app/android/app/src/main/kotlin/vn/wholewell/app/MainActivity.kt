@@ -15,6 +15,8 @@ class MainActivity : FlutterActivity() {
         // Kênh riêng của app qua Pigeon (pigeons/messages.dart, PR 4b).
         AppInfoHostApi.setUp(messenger, AppInfoHost(applicationContext))
         LabelImageHostApi.setUp(messenger, LabelImageHost())
+        // Widget lần uống (đặc tả home-widget).
+        HomeWidgetHostApi.setUp(messenger, HomeWidgetHost(applicationContext))
         // Giọng nói chỉ nhận dạng trên máy (đặc tả voice-input).
         val speech = SpeechHost(applicationContext, this, SpeechFlutterApi(messenger))
         speechHost = speech

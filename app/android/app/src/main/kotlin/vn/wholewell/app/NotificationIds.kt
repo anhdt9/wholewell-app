@@ -18,9 +18,10 @@ object NotificationIds {
     const val WATER_REQUEST = 410_000
     const val WORKOUT_REQUEST = 420_000
     const val EXPIRY_REQUEST = 430_000
+    const val WIDGET_REQUEST = 440_000
 
     /** Số gốc mã yêu cầu; mỗi phần dùng vài số liền sau số gốc của mình. */
-    val requestBases = listOf(LOW_STOCK_REQUEST, WATER_REQUEST, WORKOUT_REQUEST, EXPIRY_REQUEST)
+    val requestBases = listOf(LOW_STOCK_REQUEST, WATER_REQUEST, WORKOUT_REQUEST, EXPIRY_REQUEST, WIDGET_REQUEST)
 
     /** Thông báo của một giờ nhắc uống bổ sung. */
     fun forDoseTime(minutesOfDay: Int): Int = 1000 + (minutesOfDay and 0x7FFF)

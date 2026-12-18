@@ -448,6 +448,14 @@ object ReminderLogic {
         return out
     }
 
+    /** Bấm từ widget khi chưa có thông báo đang mở (hoặc tắt/tắt tiếng kênh thông báo): báo bằng Toast, không bật thông báo mới. */
+    fun shouldFallbackToToast(
+        notificationsEnabled: Boolean,
+        channelMuted: Boolean,
+        fromWidget: Boolean,
+        hasActiveNotice: Boolean,
+    ): Boolean = !notificationsEnabled || channelMuted || (fromWidget && !hasActiveNotice)
+
     /** Dạng lưu: `ngày,mã;mã`. */
     fun encodeHandled(handled: HandledDay): String =
         "${handled.day},${handled.scheduleIds.sorted().joinToString(";")}"
