@@ -1,6 +1,6 @@
 # Đặc tả: Rút ngắn thao tác (rà soát 18/12/2026)
 
-Trạng thái: Nháp (chủ dự án đồng ý làm 18/12/2026: đặc tả, thiết kế và code cùng một PR; duyệt khi gộp)  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án gộp PR #302 ngày 18/12/2026)  <!-- Nháp | Đã duyệt -->
 Thiết kế UX: [docs/design/ux-thao-tac-2026-12-18.md](../design/ux-thao-tac-2026-12-18.md)
 Nguồn: [rà soát trải nghiệm 18/12/2026](../audit-ux-thao-tac-2026-12-18.md)
 
@@ -36,13 +36,13 @@ Bớt chạm ở bốn luồng còn dài: đánh dấu bù nhiều lần uống,
    - Ở màn Kho, dòng nhóm "Sắp hết" mở danh sách hộp. Nhóm "Đủ dùng" vẫn mở Chi tiết sản phẩm.
 5. **Ghi buổi tập**: khi thêm buổi tập, chọn một hoạt động mà người dùng chưa gõ ô phút thì điền số phút của lần ghi gần nhất của hoạt động đó.
    - Truy vấn mới: `lastWorkoutMinutes(code)`, lấy lần có giờ bắt đầu muộn nhất.
-   - Chưa ghi lần nào thì giữ số đang có.
+   - Chưa ghi lần nào: nếu số trong ô do người dùng gõ thì giữ, còn do app tự điền thì đưa về 30 (chủ dự án duyệt 18/12/2026).
    - Sửa buổi tập đã ghi thì không điền.
 6. **Số viên của hộp đầu từ thư viện nhãn**: thư viện DSLD thêm `products.net_qty` và `net_unit_id` (bảng `net_units`), lấy từ dòng `netContents` đầu tiên có số dương.
    - Thêm sản phẩm từ thư viện thì điền sẵn ô "Số còn lại" khi đơn vị là viên (viên nén, viên nang, viên nang mềm) và đơn vị đếm gợi ý cũng là viên, hoặc hai đơn vị trùng nhau (gói).
    - mL, g, oz, lb, "ct" thì để trống.
    - Người dùng vẫn sửa được. Thư viện lên bản `2026.01.16-4`; tệp nén tăng khoảng 0,26 MB.
-7. **Lần quá giờ ở thẻ Hôm nay**: "Đánh dấu" mở thẳng bộ chọn giờ trên thẻ, rồi ghi cả khung giờ như nút nhóm của Lần uống hôm nay.
+7. **Lần quá giờ ở thẻ Hôm nay**: "Đánh dấu" (1 lần) hoặc "Đánh dấu cả {n}" (từ 2 lần) mở thẳng bộ chọn giờ trên thẻ, rồi ghi cả khung giờ như nút nhóm của Lần uống hôm nay.
    - Giờ mặc định là lúc chạm (rà soát 03/12 đã chốt). Giờ chưa tới thì báo, không ghi.
    - Lần của ngày trước, hoặc đã được đánh dấu ở nơi khác, thì mở Lần uống hôm nay như trước.
 
@@ -52,9 +52,9 @@ Bớt chạm ở bốn luồng còn dài: đánh dấu bù nhiều lần uống,
 - [x] Ngày chỉ có 1 lần: không có nút ngày.
 - [x] Sản phẩm chưa có lịch: nút chính "Đặt lịch", "Ghi lần uống" là nút phụ. Có lịch: nút chính "Ghi lần uống".
 - [x] Thêm hộp mở thẳng biểu mẫu; Lưu thì đóng và báo "Đã thêm hộp.".
-- [x] Đi bộ ghi 45 phút: lần sau chọn Đi bộ, ô phút là 45. Đã gõ 20 thì giữ 20. Hoạt động chưa ghi lần nào thì giữ 30.
+- [x] Đi bộ ghi 45 phút: lần sau chọn Đi bộ, ô phút là 45; đổi sang hoạt động chưa ghi lần nào thì về 30. Đã gõ 20 thì giữ 20. Hoạt động chưa ghi lần nào thì giữ 30.
 - [x] "60 Tablet(s)" với đơn vị gợi ý là viên: điền 60. "30 mL", "8 fl. Oz.", "1 lbs": để trống.
-- [x] Thẻ có lần quá giờ: "Đánh dấu" mở bộ chọn giờ; OK ghi đúng giờ chọn, không mở màn khác; Huỷ thì không ghi.
+- [x] Thẻ có lần quá giờ: 1 lần hiện "Đánh dấu", 2 lần cùng giờ hiện "Đánh dấu cả 2"; bấm mở bộ chọn giờ; OK ghi đúng giờ chọn cho cả khung giờ, không mở màn khác; Huỷ thì không ghi.
 
 ## Ngoài phạm vi
 

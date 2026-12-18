@@ -1,6 +1,6 @@
 # Thiết kế UX: Rút ngắn thao tác (rà soát 18/12/2026)
 
-Trạng thái: Nháp (làm cùng code theo yêu cầu của chủ dự án 18/12/2026; duyệt khi gộp PR)  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án gộp PR #302 ngày 18/12/2026)  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/ux-thao-tac-2026-12-18.md](../specs/ux-thao-tac-2026-12-18.md)
 
 ## Luồng người dùng
@@ -23,7 +23,7 @@ flowchart LR
 | Kho | Dòng nhóm "Sắp hết" mở Quản lý hộp | Như cũ | Quản lý hộp |
 | Thêm buổi tập | Ô phút đổi theo lần ghi trước của hoạt động vừa chọn | Như cũ | Như cũ |
 | Xác nhận thành phần → Thông tin sản phẩm | Sản phẩm từ thư viện: ô "Số còn lại" điền sẵn | Thêm sản phẩm | Như cũ |
-| Thẻ Lần uống ở Hôm nay | Quá giờ: "Đánh dấu" mở bộ chọn giờ ngay | Hôm nay | Hôm nay |
+| Thẻ Lần uống ở Hôm nay | Quá giờ: "Đánh dấu" / "Đánh dấu cả {n}" mở bộ chọn giờ ngay | Hôm nay | Hôm nay |
 
 ## Wireframe
 
@@ -75,6 +75,7 @@ flowchart LR
 | Trợ năng nút ngày | Đánh dấu đã uống cả {n} lần của {ngày} |
 | Chi tiết sản phẩm chưa có lịch | Đặt lịch · Ghi lần uống |
 | Phản hồi sau khi ghi cả ngày | Đã ghi {n} lần uống (như nút nhóm hiện có) |
+| Nút quá giờ ở thẻ Lần uống | Đánh dấu (1 sản phẩm) · Đánh dấu cả {n} (từ 2 sản phẩm) |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
 
