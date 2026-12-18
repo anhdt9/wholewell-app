@@ -5631,6 +5631,11 @@
   "@unmarkedEmpty": {
     "description": "Màn Chưa đánh dấu khi trống."
   },
+  "unmarkedTakeDaySemantics": "Đánh dấu đã uống cả {count} lần của {day}",
+  "@unmarkedTakeDaySemantics": {
+    "description": "Nhãn trợ năng của nút Đã uống cả N dưới tiêu đề một ngày ở màn Chưa đánh dấu.",
+    "placeholders": {"count": {"type": "int"}, "day": {"type": "String"}}
+  },
   "unmarkedSkipped": "Đã bỏ qua lần {time}",
   "@unmarkedSkipped": {
     "description": "Thông báo nhỏ sau khi bỏ qua một lần của ngày trước.",

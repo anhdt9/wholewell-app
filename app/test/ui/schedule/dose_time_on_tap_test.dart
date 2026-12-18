@@ -177,9 +177,8 @@ void main() {
       });
     });
 
-    testWidgets('thẻ lần uống quá giờ ở Hôm nay: Đánh dấu mở Lần uống hôm nay ở đúng giờ đó (rà soát UX 09/12, U2)', (
-      tester,
-    ) async {
+    testWidgets('thẻ lần uống quá giờ ở Hôm nay: chạm thẻ mở Lần uống hôm nay ở đúng giờ đó (rà soát UX 09/12, U2); '
+        '"Đánh dấu" hỏi giờ ngay trên thẻ (ux-thao-tac-2026-12-18, mục 7)', (tester) async {
       await withClock(Clock.fixed(DateTime(2026, 11, 29, 10, 30)), () async {
         final state = await _readyState(pack);
         addTearDown(state.dispose);
@@ -205,6 +204,13 @@ void main() {
         await tester.pumpAndSettle();
 
         await tester.tap(find.widgetWithText(OutlinedButton, 'Đánh dấu'));
+        await tester.pumpAndSettle();
+        expect(find.byType(TodayDosesScreen), findsNothing);
+        expect(find.text('OK'), findsOneWidget, reason: 'bộ chọn giờ mở ngay trên Hôm nay');
+        await tester.tap(find.text('Huỷ'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Lần uống 08:00'));
         await tester.pumpAndSettle();
         expect(tester.widget<TodayDosesScreen>(find.byType(TodayDosesScreen)).initialTime, 8 * 60);
       });

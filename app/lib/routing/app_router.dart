@@ -202,6 +202,9 @@ abstract final class AppRoutes {
   static String product(int id) => '/product/$id';
   static String productBoxes(int id) => '/product/$id/boxes';
 
+  /// Mở thẳng biểu mẫu Thêm hộp của sản phẩm [id] (đặc tả ux-thao-tac-2026-12-18, mục 4).
+  static String productBoxAdd(int id) => '/product/$id/add-box';
+
   /// Hộp đã dùng hết của sản phẩm (đặc tả stock-overview-expiry).
   static String finishedBoxes(int id) => '/product/$id/finished-boxes';
 
@@ -737,6 +740,18 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                     create: (context) =>
                         ProductBoxesViewModel(supplements: context.read<SupplementRepository>(), productId: id),
                     builder: (context, _) => ProductBoxesScreen(viewModel: context.read<ProductBoxesViewModel>()),
+                  );
+                },
+              ),
+              GoRoute(
+                path: 'add-box',
+                builder: (_, state) {
+                  final id = int.parse(state.pathParameters['id']!);
+                  return ChangeNotifierProvider(
+                    key: ValueKey(id),
+                    create: (context) =>
+                        ProductBoxesViewModel(supplements: context.read<SupplementRepository>(), productId: id),
+                    builder: (context, _) => ProductBoxAddScreen(viewModel: context.read<ProductBoxesViewModel>()),
                   );
                 },
               ),

@@ -2643,6 +2643,15 @@ class DriftJournalRepository implements JournalRepository {
     ],
   );
 
+  @override
+  Future<double?> lastWorkoutMinutes(String activityCode) => _guard(() async {
+    final rows = await _select(
+      'SELECT minutes FROM workout_entries WHERE activity_code = ? ORDER BY start_at DESC, id DESC LIMIT 1',
+      [activityCode],
+    );
+    return rows.isEmpty ? null : _d(rows.first['minutes']);
+  });
+
   // ---------------------------------------------------------------- lịch tập (đặc tả planner, đợt 4)
 
   Future<List<WorkoutPlan>> _plansWhere(String where, List<Object?> args) async {

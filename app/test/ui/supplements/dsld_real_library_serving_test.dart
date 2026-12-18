@@ -49,6 +49,16 @@ void main() {
     return (d.servingSize, m.suggestedCountUnit, m.suggestedUnitsPerServing);
   }
 
+  // Đặc tả ux-thao-tac-2026-12-18, mục 6.
+  test('số lượng tịnh: 150 viên nang chay điền sẵn hộp đầu; chai 2.5 fl. Oz. thì để trống', () async {
+    final pill = (await lib.getDetail(337165))!;
+    expect((pill.netQuantity, pill.netUnit), (150, 'Veggie Capsule(s)'));
+    expect((await mapped(337165)).suggestedBoxRemaining, 150);
+    final liquid = (await lib.getDetail(550))!;
+    expect(liquid.netUnit, 'fl. Oz.');
+    expect((await mapped(550)).suggestedBoxRemaining, isNull);
+  });
+
   group('A6 khẩu phần từ bản ghi thật', () {
     test('số thập phân thiếu số 0 (`.46 g`, `.75 g`): đọc đúng phần thập phân', () async {
       expect(await serving(4518), ('0.25 tsp [.46 g]', CountUnit.g, 0.46));

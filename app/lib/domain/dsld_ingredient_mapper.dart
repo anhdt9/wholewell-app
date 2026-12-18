@@ -17,6 +17,10 @@ class DsldMappedProduct {
 
   /// Null khi nhãn ghi khẩu phần theo thìa hoặc muỗng mà không ghi số gam: người dùng tự nhập.
   final double? suggestedUnitsPerServing;
+
+  /// Số còn lại gợi ý cho hộp đầu: số lượng tịnh trên nhãn khi đơn vị của nó là viên như đơn vị đếm gợi ý (đặc tả
+  /// ux-thao-tac-2026-12-18, mục 6); null khi không khớp (mL, g, oz…) hay nhãn không ghi.
+  final double? suggestedBoxRemaining;
   final List<EditableIngredient> ingredients;
 
   /// Khẩu phần theo thìa hoặc muỗng, không ghi số gam.
@@ -28,6 +32,7 @@ class DsldMappedProduct {
     required this.suggestedCountUnit,
     required this.suggestedUnitsPerServing,
     required this.ingredients,
+    this.suggestedBoxRemaining,
   });
 }
 
@@ -83,6 +88,7 @@ class DsldIngredientMapper {
       barcode: detail.barcode,
       suggestedCountUnit: servingInfo.$1,
       suggestedUnitsPerServing: servingInfo.$2,
+      suggestedBoxRemaining: boxCountFromNetContents(detail.netQuantity, detail.netUnit, servingInfo.$1),
       ingredients: lines,
     );
   }
@@ -171,6 +177,17 @@ class DsldIngredientMapper {
   }
 
   /// Đơn vị đếm theo chữ đứng đầu khẩu phần; null khi chữ đó không phải đơn vị đếm (thìa, ounce, `mg`, chữ lạ).
+  /// Số viên của một hộp mới từ số lượng tịnh [quantity] [unit] của nhãn, khi đơn vị là viên (viên nén, viên nang, viên
+  /// nang mềm) và đơn vị đếm gợi ý [countUnit] cũng là viên, hoặc khi hai đơn vị trùng (gói). Đơn vị đo (mL, g, oz, lb)
+  /// hay chữ lạ thì null: để người dùng nhập.
+  static double? boxCountFromNetContents(double? quantity, String? unit, CountUnit countUnit) {
+    if (quantity == null || quantity <= 0 || unit == null) return null;
+    final u = _leadUnit(unit.toLowerCase());
+    if (u == null || u == CountUnit.g || u == CountUnit.ml || u == CountUnit.drop) return null;
+    if (u == countUnit || (_pillUnits.contains(u) && _pillUnits.contains(countUnit))) return quantity;
+    return null;
+  }
+
   static CountUnit? _leadUnit(String word) {
     final w = word.trim();
     if (w.isEmpty) return null;

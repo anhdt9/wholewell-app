@@ -141,6 +141,38 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  // Đặc tả ux-thao-tac-2026-12-18, mục 7.
+  testWidgets('quá giờ: "Đánh dấu" hỏi giờ ngay trên thẻ rồi ghi, không mở Lần uống hôm nay; Huỷ thì không ghi', (
+    tester,
+  ) async {
+    await withClock(Clock.fixed(DateTime(2026, 12, 5, 15)), () async {
+      final state = await _state(pack);
+      addTearDown(state.dispose);
+      await _scheduleAt(state, 11 * 60);
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+      final mark = find.widgetWithText(OutlinedButton, 'Đánh dấu');
+      expect(mark, findsOneWidget);
+
+      await tester.tap(mark);
+      await tester.pumpAndSettle();
+      expect(find.byType(TodayDosesScreen), findsNothing);
+      await tester.tap(find.text('Huỷ'));
+      await tester.pumpAndSettle();
+      expect((await state.dayData()).doses, isEmpty);
+
+      await tester.tap(mark);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      final doses = (await state.dayData()).doses;
+      expect(doses, hasLength(1));
+      expect((doses.single.at.hour, doses.single.at.minute), (15, 0));
+      expect(find.byType(TodayDosesScreen), findsNothing);
+      expect(find.text('Đã hoàn tất các lần uống theo lịch hôm nay.'), findsOneWidget);
+    });
+  });
+
   testWidgets('rộng 360 dp, cỡ chữ 200%: không tràn', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3;

@@ -3693,6 +3693,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get unmarkedEmpty => 'Không còn lần nào chưa đánh dấu.';
 
   @override
+  String unmarkedTakeDaySemantics(int count, String day) {
+    return 'Đánh dấu đã uống cả $count lần của $day';
+  }
+
+  @override
   String unmarkedSkipped(String time) {
     return 'Đã bỏ qua lần $time';
   }

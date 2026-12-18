@@ -111,6 +111,30 @@ class _ProductBoxesScreenState extends State<ProductBoxesScreen> {
   );
 }
 
+/// Thêm hộp mở thẳng từ nơi khác (nút "Thêm hộp" sau khi ghi; đặc tả ux-thao-tac-2026-12-18, mục 4): đợi đọc xong sản
+/// phẩm rồi hiện biểu mẫu; Lưu hay đóng đều về lại màn trước.
+class ProductBoxAddScreen extends StatelessWidget {
+  const ProductBoxAddScreen({super.key, required this.viewModel});
+
+  final ProductBoxesViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: viewModel,
+    builder: (context, _) {
+      final product = viewModel.product;
+      if (viewModel.loaded && product != null) return _BoxForm(viewModel: viewModel, product: product);
+      final l10n = AppLocalizations.of(context);
+      return Scaffold(
+        appBar: DsAppBar(title: Text(l10n.boxAdd)),
+        body: viewModel.failed || viewModel.missing
+            ? ErrorState(message: l10n.boxesLoadFailed, actionLabel: l10n.retryAction, onAction: viewModel.retry)
+            : const DelayedProgress(),
+      );
+    },
+  );
+}
+
 /// Hộp thoại toàn màn hình Thêm hộp, Sửa hộp (K3).
 class _BoxForm extends StatefulWidget {
   const _BoxForm({required this.viewModel, required this.product, this.box});

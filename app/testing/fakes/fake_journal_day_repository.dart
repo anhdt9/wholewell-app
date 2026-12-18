@@ -365,6 +365,12 @@ class FakeJournalDayRepository implements JournalDayRepository {
   /// Mã hoạt động ghi gần nhất trả cho [watchRecentActivities].
   List<String> recentActivities = const [];
 
+  /// Số phút lần ghi gần nhất theo mã hoạt động, trả cho [lastWorkoutMinutes].
+  Map<String, double> lastMinutes = const {};
+
+  @override
+  Future<double?> lastWorkoutMinutes(String activityCode) async => lastMinutes[activityCode];
+
   /// Danh sách gần đây chưa đọc xong, tới khi [finishRecentActivitiesLoading].
   bool recentActivitiesLoading = false;
   final _recentHandles = <_FakeHandle<List<String>>>[];

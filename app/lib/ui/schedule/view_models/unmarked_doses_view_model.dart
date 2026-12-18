@@ -20,6 +20,7 @@ import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import 'scheduled_dose_actions.dart';
 import '../../core/midnight_timer.dart';
+import '../../../domain/schedule_phase.dart';
 
 export '../../../data/repositories/supplement_dose_repository.dart' show DosePrefill;
 export 'scheduled_dose_actions.dart';
@@ -46,6 +47,7 @@ class UnmarkedDosesViewModel extends ChangeNotifier {
     _midnight = MidnightTimer(_rollDay);
     _catalog = supplements.watchCatalog(notifyListeners);
     actions.take.addListener(notifyListeners);
+    actions.takeGroup.addListener(notifyListeners);
     skip.addListener(notifyListeners);
   }
 
@@ -76,6 +78,7 @@ class UnmarkedDosesViewModel extends ChangeNotifier {
 
   late final CacheHandle<SupplementCatalog> _catalog;
   UnmarkedDose? _writing;
+  String? _writingDay;
 
   bool get loaded => _unmarked.loaded && _catalog.loaded;
 
@@ -109,21 +112,31 @@ class UnmarkedDosesViewModel extends ChangeNotifier {
   /// Dòng đang ghi hoặc bỏ qua (vòng quay, nút của dòng tắt); null khi không.
   UnmarkedDose? get writing => actions.take.running || skip.running ? _writing : null;
 
+  /// Ngày đang ghi cả ("Đã uống cả N"): nút của ngày quay, các nút khác của ngày đó tắt; null khi không.
+  String? get writingDay => actions.takeGroup.running ? _writingDay : null;
+
+  /// Đang ghi một dòng hay cả một ngày: lần chạm khác bỏ qua.
+  bool get busy => writing != null || writingDay != null;
+
+  /// Bắt đầu ghi cả ngày [day]; false khi đang ghi (bỏ qua lần chạm).
+  bool startWritingDay(String day) {
+    if (busy) return false;
+    _writingDay = day;
+    return true;
+  }
+
   /// Đang bỏ qua (vòng quay nằm ở nút Bỏ qua, không phải "Đã uống").
   bool get skipping => skip.running;
 
   /// Bắt đầu ghi [dose]; false khi một dòng khác đang ghi (bỏ qua lần chạm).
   bool startWriting(UnmarkedDose dose) {
-    if (writing != null) return false;
+    if (busy) return false;
     _writing = dose;
     return true;
   }
 
   /// Đúng ngày và giờ của lần theo lịch.
-  static DateTime atOf(UnmarkedDose d) {
-    final day = DateTime.parse(d.day);
-    return DateTime(day.year, day.month, day.day, d.schedule.timeOfDay ~/ 60, d.schedule.timeOfDay % 60);
-  }
+  static DateTime atOf(UnmarkedDose d) => scheduledAt(d.day, d.schedule.timeOfDay);
 
   static OccurrenceRef refOf(UnmarkedDose d) => OccurrenceRef(d.schedule.id, d.day);
 
@@ -141,6 +154,7 @@ class UnmarkedDosesViewModel extends ChangeNotifier {
     _unmarked.cancel();
     _catalog.cancel();
     actions.take.removeListener(notifyListeners);
+    actions.takeGroup.removeListener(notifyListeners);
     skip.removeListener(notifyListeners);
     actions.dispose();
     skip.dispose();

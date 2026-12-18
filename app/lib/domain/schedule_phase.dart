@@ -5,6 +5,12 @@ library;
 
 import 'package:journal_db/models.dart';
 
+/// Giờ của lần theo lịch: ngày [day] (`YYYY-MM-DD`) lúc [timeOfDay] (phút trong ngày).
+DateTime scheduledAt(String day, int timeOfDay) {
+  final d = DateTime.parse(day);
+  return DateTime(d.year, d.month, d.day, timeOfDay ~/ 60, timeOfDay % 60);
+}
+
 enum ScheduleWindowPhase { early, inWindow, overdue, taken, skipped }
 
 /// Trạng thái chung của một giờ uống, cho dấu trên dòng thời gian: [due] có lần đang đến giờ hoặc quá giờ chưa đánh

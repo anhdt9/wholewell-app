@@ -529,7 +529,14 @@ class ProductDetailScreen extends StatelessWidget {
                     : Text(l10n.productUnarchive),
               ),
             )
-          else
+          // Chưa có lịch: việc chính là đặt lịch, "Ghi lần uống" là nút phụ (đặc tả ux-thao-tac-2026-12-18, mục 3).
+          else if (schedules.isEmpty) ...[
+            FilledButton(onPressed: () => _openSchedule(context), child: Text(l10n.productSetSchedule)),
+            TextButton(
+              onPressed: () => context.pushOnce<void>(AppRoutes.logSupplementFor(p.id)),
+              child: Text(l10n.productLogDose),
+            ),
+          ] else
             FilledButton(
               onPressed: () => context.pushOnce<void>(AppRoutes.logSupplementFor(p.id)),
               child: Text(l10n.productLogDose),

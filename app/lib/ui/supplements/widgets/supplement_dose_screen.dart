@@ -179,7 +179,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
       onUndo: undo,
       onAddBox: product == null || router == null
           ? null
-          : () => unawaited(router.push<void>(AppRoutes.productBoxes(product.id))),
+          : () => unawaited(router.push<void>(AppRoutes.productBoxAdd(product.id))),
     );
   }
 
@@ -269,7 +269,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
               final dose = await load();
               if (dose != null) unawaited(router.push<void>(AppRoutes.logSupplement, extra: dose));
             },
-      onAddBox: router == null ? null : () => unawaited(router.push<void>(AppRoutes.productBoxes(productId))),
+      onAddBox: router == null ? null : () => unawaited(router.push<void>(AppRoutes.productBoxAdd(productId))),
     );
   }
 

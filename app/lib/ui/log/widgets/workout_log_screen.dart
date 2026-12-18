@@ -43,6 +43,9 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   /// Lỗi chỉ hiện sau khi bấm Lưu; sửa ô thì hết.
   bool _minutesError = false;
 
+  /// Người dùng đã gõ vào ô phút: chọn hoạt động không ghi đè số đã gõ.
+  bool _minutesTouched = false;
+
   /// Có buổi theo lịch cùng hoạt động: true là "Thay cho buổi theo lịch" (chọn sẵn), false là "Ghi thêm".
   bool _replacePlan = true;
   bool _pickError = false;
@@ -124,6 +127,18 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
       _code = code;
       _pickError = false;
       _replacePlan = true;
+    });
+    if (!_vm.isEditing) unawaited(_prefillMinutes(code));
+  }
+
+  /// Thêm buổi tập: chọn hoạt động mà chưa gõ ô phút thì điền số phút lần trước của hoạt động đó (đặc tả
+  /// ux-thao-tac-2026-12-18, mục 5). Chưa ghi lần nào thì giữ số đang có.
+  Future<void> _prefillMinutes(String code) async {
+    final last = await _vm.lastMinutesOf(code);
+    if (last == null || !mounted || _minutesTouched || _code != code) return;
+    setState(() {
+      _minutes.text = fmt(last);
+      _minutesError = false;
     });
   }
 
@@ -218,7 +233,10 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
             ? l10n.planMinutesError
             : l10n.labelInvalidPos,
       ),
-      onChanged: (_) => setState(() => _minutesError = false),
+      onChanged: (_) => setState(() {
+        _minutesError = false;
+        _minutesTouched = true;
+      }),
     ),
   );
 

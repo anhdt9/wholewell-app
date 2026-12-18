@@ -484,8 +484,11 @@ class FakeSupplementDoseRepository implements SupplementDoseRepository {
     required DateTime at,
     ExpiredBoxChoice expiredBoxes = ExpiredBoxChoice.ask,
     bool feedbackShown = true,
+    bool atScheduleTime = false,
   }) async {
-    final hhmm = '${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}';
+    final hhmm = atScheduleTime
+        ? 'giờ lịch'
+        : '${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}';
     calls.add('takeAll:${[for (final it in items) it.schedule.id].join(',')}:$hhmm:${expiredBoxes.name}');
     await gate;
     if (outcomes.isNotEmpty) return outcomes.removeAt(0);
