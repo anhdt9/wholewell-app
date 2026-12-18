@@ -5216,6 +5216,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeRecipeAddIngredient => 'Thêm nguyên liệu';
 
   @override
+  String get homeRecipeMoveUp => 'Chuyển lên';
+
+  @override
+  String get homeRecipeMoveDown => 'Chuyển xuống';
+
+  @override
   String get homeRecipeNeedIngredient => 'Thêm ít nhất một nguyên liệu.';
 
   @override

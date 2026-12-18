@@ -161,6 +161,61 @@ void main() {
       expect(find.text('Năng lượng'), findsNothing);
     });
 
+    testWidgets('đổi chỗ nguyên liệu bằng menu Chuyển lên, Chuyển xuống; lưu theo thứ tự mới', (tester) async {
+      const egg = FoodDetail(
+        id: 'usda:egg',
+        kind: FoodKind.usdaSr,
+        nameVi: 'Trứng',
+        isEstimate: false,
+        addedSugarKnown: true,
+        niacinFortifiedUnseparated: false,
+        folateUnseparated: false,
+        defaultPortionId: 'g',
+        portions: [FoodPortion(id: 'g', labelVi: 'g', grams: 1)],
+        nutrientsPer100g: [],
+      );
+      final food = FakeFoodRepository();
+      final vm = _editor(food)
+        ..setName('Cơm trứng')
+        ..addIngredient(_rice, 200)
+        ..addIngredient(egg, 50);
+      await pumpScreen(tester, HomeRecipeScreen(viewModel: vm));
+      double top(String name) => tester.getTopLeft(find.text(name)).dy;
+      expect(top('Gạo'), lessThan(top('Trứng')));
+
+      // Dòng đầu: không có Chuyển lên.
+      await tester.tap(find.byTooltip('Tùy chọn').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Chuyển lên'), findsNothing);
+      expect(find.text('Chuyển xuống'), findsOneWidget);
+      await tester.tapAt(Offset.zero);
+      await tester.pumpAndSettle();
+
+      // Dòng cuối: không có Chuyển xuống; Chuyển lên đổi chỗ.
+      await tester.tap(find.byTooltip('Tùy chọn').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Chuyển xuống'), findsNothing);
+      await tester.tap(find.text('Chuyển lên'));
+      await tester.pumpAndSettle();
+      expect(top('Trứng'), lessThan(top('Gạo')));
+      expect(vm.hasChanges, isTrue);
+
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      expect([for (final i in food.savedHomes.single.$2.items) i.foodRef], ['usda:egg', 'usda:rice']);
+    });
+
+    test('move ra ngoài danh sách thì bỏ qua', () {
+      final vm = _editor(FakeFoodRepository())..addIngredient(_rice, 100);
+      var notified = 0;
+      vm
+        ..addListener(() => notified++)
+        ..move(0, -1)
+        ..move(0, 1);
+      expect(notified, 0);
+      expect(vm.rows.single.foodRef, 'usda:rice');
+    });
+
     test('số phần ngoài 0,5–50 thì không lưu được; lượng nguyên liệu từ 1 g', () {
       final vm = _editor(FakeFoodRepository())
         ..setName('Cơm')

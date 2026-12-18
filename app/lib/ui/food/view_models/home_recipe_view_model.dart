@@ -190,6 +190,17 @@ class HomeRecipeViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Đổi chỗ nguyên liệu [index] với dòng kề trên ([by] = -1) hoặc dưới ([by] = 1); ra ngoài danh sách thì bỏ qua.
+  void move(int index, int by) {
+    final to = index + by;
+    if (index < 0 || index >= _rows.length || to < 0 || to >= _rows.length) return;
+    final next = [..._rows];
+    final r = next.removeAt(index);
+    next.insert(to, r);
+    _rows = next;
+    notifyListeners();
+  }
+
   void removeAt(int index) {
     _rows = [..._rows]..removeAt(index);
     notifyListeners();
