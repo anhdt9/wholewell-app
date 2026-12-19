@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -30,6 +32,7 @@ class WelcomeView extends StatelessWidget {
     ];
 
     return StepScaffold(
+      ambientGlow: true,
       primaryLabel: l10n.onbStart,
       onPrimary: onStart,
       secondaryLabel: onRestore == null ? null : l10n.restoreDataAction,
@@ -41,13 +44,16 @@ class WelcomeView extends StatelessWidget {
             top: AppSpacing.md,
             child: Align(
               alignment: AlignmentDirectional.centerStart,
-              child: SizedBox.square(
-                dimension: 64,
-                child: CustomPaint(
-                  painter: _WelcomeEmblemPainter(
-                    dropColor: cs.primaryContainer,
-                    leafColor: ww.foodSource,
-                    accentColor: cs.primary,
+              child: SizedBox(
+                width: 88,
+                height: 72,
+                child: ExcludeSemantics(
+                  child: CustomPaint(
+                    painter: _WelcomeEmblemPainter(
+                      dropColor: cs.primaryContainer,
+                      leafColor: ww.foodSource,
+                      accentColor: cs.primary,
+                    ),
                   ),
                 ),
               ),
@@ -89,11 +95,42 @@ class _WelcomeEmblemPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
+    final badge = math.min(size.width * 0.72, size.height * 0.88);
+    final h = badge;
+    final w = badge;
+
+    // Quầng hào quang vector nhẹ và vài điểm nhấn quanh biểu trưng chính.
+    final haloCenter = Offset(size.width * 0.50, size.height * 0.50);
+    canvas
+      ..drawCircle(haloCenter, badge * 0.56, Paint()..color = dropColor.withValues(alpha: 0.42))
+      ..drawCircle(
+        haloCenter,
+        badge * 0.62,
+        Paint()
+          ..color = accentColor.withValues(alpha: 0.16)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1,
+      )
+      ..drawCircle(
+        Offset(size.width * 0.86, size.height * 0.22),
+        3.2,
+        Paint()..color = accentColor.withValues(alpha: 0.28),
+      )
+      ..drawCircle(
+        Offset(size.width * 0.90, size.height * 0.72),
+        2.4,
+        Paint()..color = leafColor.withValues(alpha: 0.35),
+      )
+      ..drawCircle(Offset(size.width * 0.74, size.height * 0.12), 2.0, Paint()..color = dropColor);
 
     final bgPaint = Paint()..color = dropColor;
-    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(0, 0, w, h), const Radius.circular(18)), bgPaint);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromLTWH(0, (size.height - badge) / 2, w, h), const Radius.circular(18)),
+      bgPaint,
+    );
+
+    canvas.save();
+    canvas.translate(0, (size.height - badge) / 2);
 
     // Hình giọt mềm phía trái.
     final dropPath = Path()
@@ -123,6 +160,7 @@ class _WelcomeEmblemPainter extends CustomPainter {
         ..quadraticBezierTo(w * 0.58, h * 0.50, w * 0.72, h * 0.32),
       veinPaint,
     );
+    canvas.restore();
   }
 
   @override

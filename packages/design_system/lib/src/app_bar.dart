@@ -15,17 +15,27 @@ class DsAppBar extends StatefulWidget implements PreferredSizeWidget {
     this.titleSpacing,
     this.actions = const [],
     this.actionsPadding,
+    this.transparentWhenAtTop = false,
   }) : tab = false,
        excludeHeaderSemantics = false;
 
-  const DsAppBar.tab({super.key, this.title, this.titleSpacing, this.excludeHeaderSemantics = false})
-    : tab = true,
-      leading = null,
-      automaticallyImplyLeading = false,
-      actions = const [],
-      actionsPadding = null;
+  const DsAppBar.tab({
+    super.key,
+    this.title,
+    this.titleSpacing,
+    this.transparentWhenAtTop = false,
+    this.excludeHeaderSemantics = false,
+  }) : tab = true,
+       leading = null,
+       automaticallyImplyLeading = false,
+       actions = const [],
+       actionsPadding = null;
 
   final bool tab;
+
+  /// Để nền trong suốt khi chưa cuộn (nối liền với `AmbientTopGlow` phía dưới); vừa cuộn xuống thì trở lại nền đặc
+  /// kèm vạch viền mờ [DsColors.borderSubtle].
+  final bool transparentWhenAtTop;
   final Widget? leading;
   final bool automaticallyImplyLeading;
   final Widget? title;
@@ -76,6 +86,7 @@ class _DsAppBarState extends State<DsAppBar> {
   Widget build(BuildContext context) {
     final ds = context.dsColors;
     return AppBar(
+      backgroundColor: widget.transparentWhenAtTop && !_scrolledUnder ? Colors.transparent : null,
       toolbarHeight: widget.preferredSize.height,
       leading: widget.leading,
       automaticallyImplyLeading: widget.automaticallyImplyLeading,

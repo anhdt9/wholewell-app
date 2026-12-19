@@ -306,12 +306,12 @@ void main() {
       });
     });
 
-    testWidgets('màn: thẻ Nước: tên và mũi tên, rồi lượng và hai nút cùng một hàng, dòng tham chiếu dưới cùng', (
+    testWidgets('màn: thẻ Nước: tên và mũi tên, rồi lượng và hai nút cách 30 dp, dòng tham chiếu dưới cùng', (
       tester,
     ) async {
       await withClock(Clock.fixed(_now), () async {
-        // Phông của test rộng hơn phông thật: 360 dp kiểm bằng phông thật ở today_density_test.
-        usePhoneViewport(tester, size: const Size(520, 800));
+        // Phông của test rộng hơn phông thật: 360 dp và 412 dp kiểm bằng phông thật ở today_density_test.
+        usePhoneViewport(tester, size: const Size(560, 800));
         final f = _Fakes();
         f.journal.setWater(_now, [WaterRecord(1, _now, 300)]);
         await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: f.vm())));
@@ -331,6 +331,7 @@ void main() {
           expect(button.center.dy, closeTo(total.center.dy, 1), reason: 'nút cùng hàng với lượng');
           expect(button.left, greaterThan(total.right), reason: 'nút bên phải lượng');
         }
+        expect(other.right, lessThan(chevron.left), reason: 'nút không dồn sát mép phải dưới mũi tên');
         expect(reference.top, greaterThanOrEqualTo(quick.bottom - 1), reason: 'tham chiếu dưới hàng chính');
         expect(reference.left, closeTo(title.left, 0.5), reason: 'tham chiếu thẳng lề chữ Nước uống');
       });

@@ -51,32 +51,32 @@ flowchart LR
 ### Thẻ Nước ở Hôm nay
 
 ```
-Thời gian biểu tắt hoặc chưa có: như hiện nay
+Thời gian biểu tắt hoặc chưa có:
 ┌────────────────────────────────────────┐
-│ 💧 Nước uống                          › │
-│    600 ml             (+50 ml) (Khác…)  │
-│    Tham chiếu 3,7 L/ngày (cả thức ăn)   │
+│ 💧 Nước uống                         › │
+│    600 ml      (+50 ml) (Khác…)        │
+│    Tham chiếu 3,7 L/ngày (cả thức ăn)  │
 └────────────────────────────────────────┘
 
 Đang bật, chưa tới giờ
 ┌────────────────────────────────────────┐
 │ 💧 Nước uống           Lần tới 13:00 › │
-│    600 ml             (+50 ml) (Khác…)  │
-│    Tham chiếu 3,7 L/ngày (cả thức ăn)   │
+│    600 ml      (+50 ml) (Khác…)        │
+│    Tham chiếu 3,7 L/ngày (cả thức ăn)  │
 └────────────────────────────────────────┘
 
 Tới giờ: từ đúng giờ tới 2 giờ sau, chưa đánh dấu
 ┌────────────────────────────────────────┐
 │ 💧 Nước uống           Lần tới 13:00 › │
-│    600 ml             (+50 ml) (Khác…)  │
-│    Đến giờ 11:00 · 200 ml   [Đã uống]   │
+│    600 ml      (+50 ml) (Khác…)        │
+│    Đến giờ 11:00 · 200 ml   [Đã uống]  │
 └────────────────────────────────────────┘
 
 Hết các giờ của hôm nay
 ┌────────────────────────────────────────┐
-│ 💧 Nước uống            Đã uống 7/8 › │
-│    1.850 ml           (+50 ml) (Khác…)  │
-│    Tham chiếu 3,7 L/ngày (cả thức ăn)   │
+│ 💧 Nước uống            Đã uống 7/8 ›  │
+│    1.850 ml    (+50 ml) (Khác…)        │
+│    Tham chiếu 3,7 L/ngày (cả thức ăn)  │
 └────────────────────────────────────────┘
 ```
 

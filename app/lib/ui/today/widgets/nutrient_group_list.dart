@@ -27,24 +27,35 @@ class _NutrientRowFrame extends StatelessWidget {
   final bool? expanded;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    child: Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(
-        inset ? ListSubRow.nestedIndent : GroupCard.textRowTextInset,
-        AppSpacing.xs,
-        AppSpacing.md,
-        AppSpacing.xs,
+  Widget build(BuildContext context) {
+    final open = expanded == true;
+    final ds = context.dsColors;
+    final chevron = expanded == null ? const Chevron() : Chevron.expand(expanded: open);
+    final ink = InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: EdgeInsetsDirectional.fromSTEB(
+          inset ? ListSubRow.nestedIndent : GroupCard.textRowTextInset,
+          AppSpacing.xs,
+          AppSpacing.md,
+          AppSpacing.xs,
+        ),
+        child: Row(
+          children: [
+            Expanded(child: child),
+            const SizedBox(width: AppSpacing.sm),
+            open
+                ? IconTheme.merge(
+                    data: IconThemeData(color: ds.brand.text),
+                    child: chevron,
+                  )
+                : chevron,
+          ],
+        ),
       ),
-      child: Row(
-        children: [
-          Expanded(child: child),
-          const SizedBox(width: AppSpacing.sm),
-          expanded == null ? const Chevron() : Chevron.expand(expanded: expanded!),
-        ],
-      ),
-    ),
-  );
+    );
+    return open ? Ink(color: ds.selected, child: ink) : ink;
+  }
 }
 
 /// Một dòng chất: tên, lượng so mức khuyến nghị (phần đã đạt đậm), thanh hai đoạn (thực phẩm, bổ sung); vượt giới hạn thì
@@ -92,7 +103,10 @@ class NutrientRow extends StatelessWidget {
         : l10n.todayNutrientValue(amount, u);
     final t = Theme.of(context).textTheme;
     final ds = context.dsColors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final open = expanded;
+    final isOpen = open == true;
+    final subColor = isOpen && dark ? ds.textPrimary : ds.textSecondary;
     // Một nhãn trợ năng cho cả dòng (như dòng nhóm): trước đây chữ trên dòng và nhãn của thanh tiến độ cùng được đọc,
     // nên tên và số đọc hai lần (thử trên S24 11/12/2026).
     final spokenValue = overLimit ? '$valueText, ${l10n.todayNutrientOverTag}' : valueText;
@@ -115,7 +129,12 @@ class NutrientRow extends StatelessWidget {
                 spacing: AppSpacing.sm,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Text(name, style: inset ? ListSubRow.titleStyle(context) : ListRow.titleStyle(context)),
+                  Text(
+                    name,
+                    style: (inset ? ListSubRow.titleStyle(context) : ListRow.titleStyle(context)).copyWith(
+                      color: isOpen ? ds.brand.text : null,
+                    ),
+                  ),
                   if (overLimit) StatusTag(l10n.todayNutrientOverTag, tone: NoticeTone.error),
                 ],
               ),
@@ -132,7 +151,7 @@ class NutrientRow extends StatelessWidget {
                     TextSpan(text: valueText.substring(amount.length)),
                   ],
                 ),
-                style: tabularNumberStyle(t.bodyMedium?.copyWith(color: ds.textSecondary)),
+                style: tabularNumberStyle(t.bodyMedium?.copyWith(color: subColor)),
               ),
             ),
             TwoSegmentProgressBar(
@@ -302,6 +321,8 @@ class _MultiGroupRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
     final ds = context.dsColors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final subColor = open && dark ? ds.textPrimary : ds.textSecondary;
     final g = group;
     final summary = g.nothingYet && !g.overLimit
         ? l10n.todayGroupNothingYet
@@ -321,13 +342,11 @@ class _MultiGroupRow extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(g.def.titleVi, style: ListRow.titleStyle(context)),
+            Text(g.def.titleVi, style: ListRow.titleStyle(context).copyWith(color: open ? ds.brand.text : null)),
             Text(
               summary,
               style: tabularNumberStyle(
-                g.overLimit
-                    ? t.labelMedium?.copyWith(color: ds.danger.text)
-                    : t.bodyMedium?.copyWith(color: ds.textSecondary),
+                g.overLimit ? t.labelMedium?.copyWith(color: ds.danger.text) : t.bodyMedium?.copyWith(color: subColor),
               ),
             ),
             if (g.total > 0)
@@ -457,6 +476,8 @@ class _NoTargetGroupRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
     final ds = context.dsColors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final subColor = open && dark ? ds.textPrimary : ds.textSecondary;
     final title = l10n.todayNoTargetTitle(items.length);
     final summary = [for (final i in items) l10n.todayNoTargetItem(i.name, i.value)].join(' · ');
     return _NutrientRowFrame(
@@ -476,7 +497,7 @@ class _NoTargetGroupRow extends StatelessWidget {
               spacing: AppSpacing.sm,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(title, style: ListRow.titleStyle(context)),
+                Text(title, style: ListRow.titleStyle(context).copyWith(color: open ? ds.brand.text : null)),
                 if (overLimit) StatusTag(l10n.todayNutrientOverTag, tone: NoticeTone.error),
               ],
             ),
@@ -486,7 +507,7 @@ class _NoTargetGroupRow extends StatelessWidget {
                 summary,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: tabularNumberStyle(t.bodyMedium?.copyWith(color: ds.textSecondary)),
+                style: tabularNumberStyle(t.bodyMedium?.copyWith(color: subColor)),
               ),
             ),
           ],

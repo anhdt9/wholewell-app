@@ -650,6 +650,9 @@ class StepScaffold extends StatelessWidget {
   /// Nút phụ là việc phá hủy (xóa dữ liệu): chữ màu lỗi.
   final bool secondaryDestructive;
 
+  /// Đặt vầng sắc nhẹ ở vùng đỉnh màn hình (dùng ở màn Chào mừng).
+  final bool ambientGlow;
+
   const StepScaffold({
     super.key,
     this.stepLabel,
@@ -662,6 +665,7 @@ class StepScaffold extends StatelessWidget {
     this.secondaryLabel,
     this.onSecondary,
     this.secondaryDestructive = false,
+    this.ambientGlow = false,
   });
 
   static ({int current, int total})? _parseStepProgress(String? label) {
@@ -678,8 +682,10 @@ class StepScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final progress = _parseStepProgress(stepLabel);
-    return Scaffold(
+    return AmbientScaffold(
+      glowVisible: ambientGlow,
       appBar: DsAppBar(
+        transparentWhenAtTop: ambientGlow,
         automaticallyImplyLeading: false,
         leading: onBack == null
             ? null

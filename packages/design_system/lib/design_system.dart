@@ -3,6 +3,7 @@
 /// `DsPalette` và chuỗi vào.
 library;
 
+export 'src/ambient_glow.dart';
 export 'src/app_bar.dart';
 export 'src/cards.dart';
 export 'src/content_width.dart';

@@ -230,11 +230,17 @@ class MacroShareBar extends StatelessWidget {
           child: SizedBox(
             height: height,
             width: double.infinity,
-            child: CustomPaint(
-              painter: _ShareBarPainter(
-                segments: segments,
-                trackColor: ww.scheme.surfaceContainerHighest,
-                inkColor: _patternInk(ww.scheme),
+            child: AnimatedNumericValues(
+              values: [for (final s in segments) s.fraction.isFinite ? math.max(0, s.fraction) : 0],
+              builder: (context, animated) => CustomPaint(
+                painter: _ShareBarPainter(
+                  segments: [
+                    for (var i = 0; i < segments.length; i++)
+                      ShareSegment(fraction: animated[i], color: segments[i].color, pattern: segments[i].pattern),
+                  ],
+                  trackColor: ww.scheme.surfaceContainerHighest,
+                  inkColor: _patternInk(ww.scheme),
+                ),
               ),
             ),
           ),

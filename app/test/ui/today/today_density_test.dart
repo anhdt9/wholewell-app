@@ -131,7 +131,6 @@ void main() {
     final other = find.widgetWithText(OutlinedButton, 'Khác…');
     final (height, at) = (tester.getSize(card).height, tester.getRect(quick));
     expect(height, lessThanOrEqualTo(104), reason: 'ba hàng sát nhau trong đệm 12');
-    expect(tester.getRect(other).right, 360 - 16 - 12, reason: 'sát đệm phải của thẻ, thẳng mũi tên');
     // 950 ml rồi thêm 300 ml: qua mốc 1.000 ml, nút không được nhảy xuống hàng dưới.
     for (final (added, total) in [(950.0, '950 ml'), (300.0, '1.250 ml')]) {
       await state.addWater(clock.now(), added);
@@ -142,6 +141,23 @@ void main() {
       expect(tester.getRect(quick), at, reason: total);
       expect(tester.getSize(card).height, height, reason: total);
     }
+  });
+
+  testWidgets('thẻ Nước ở 412 dp: hai nút cách khối lượng ít nhất 30 dp và không sát mép phải dưới mũi tên', (
+    tester,
+  ) async {
+    usePhoneViewport(tester, size: const Size(412, 4000));
+    final state = await _state();
+    await state.addWater(clock.now(), 1250);
+    await pumpApp(tester, state, testTodayScreen(state));
+    final card = cardOf(find.text('Nước uống'));
+    final amount = tester.getRect(find.text('1.250 ml'));
+    final quick = tester.getRect(find.widgetWithText(FilledButton, '+50 ml'));
+    final other = tester.getRect(find.widgetWithText(OutlinedButton, 'Khác…'));
+    final chevron = tester.getRect(find.descendant(of: card, matching: find.byIcon(AppIcons.chevronRight)));
+    expect(quick.center.dy, moreOrLessEquals(amount.center.dy, epsilon: 1));
+    expect(quick.left - amount.right, greaterThanOrEqualTo(30));
+    expect(other.right, lessThan(chevron.left));
   });
 
   testWidgets('D4: mọi dòng trong một thẻ, chữ cách mép thẻ 12; hai dòng chất cách nhau 12', (tester) async {

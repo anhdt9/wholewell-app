@@ -186,6 +186,37 @@ void main() {
     expect(find.textContaining('Xem thêm'), findsNothing);
   });
 
+  testWidgets('MacroShareBar giữ ngay tỷ lệ đầu và trượt mượt khi cập nhật tỷ lệ mới', (tester) async {
+    Widget bar(double p, double f, double c, {bool disableAnimations = false}) => _wrap(
+      MediaQuery(
+        data: MediaQueryData(disableAnimations: disableAnimations),
+        child: SizedBox(
+          width: 300,
+          child: MacroShareBar(
+            segments: [
+              ShareSegment(fraction: p, color: Colors.green, pattern: BarPattern.solid),
+              ShareSegment(fraction: f, color: Colors.orange, pattern: BarPattern.stripes),
+              ShareSegment(fraction: c, color: Colors.blue, pattern: BarPattern.dots),
+            ],
+            semanticsLabel: 'Tỷ lệ đa lượng',
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(bar(0.2, 0.3, 0.5));
+    expect(find.byType(AnimatedNumericValues), findsOneWidget);
+    expect(find.bySemanticsLabel('Tỷ lệ đa lượng'), findsOneWidget);
+
+    await tester.pumpWidget(bar(0.4, 0.3, 0.3));
+    await tester.pump(const Duration(milliseconds: 120));
+    await tester.pumpAndSettle();
+
+    await tester.pumpWidget(bar(0.5, 0.25, 0.25, disableAnimations: true));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+
   test('ARB không còn chữ "bột đường" (đổi thành Carb)', () {
     final arb = File('lib/l10n/app_vi.arb').readAsStringSync().toLowerCase();
     expect(arb.contains('bột đường'), isFalse);

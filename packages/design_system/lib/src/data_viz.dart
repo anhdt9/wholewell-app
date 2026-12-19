@@ -2,7 +2,9 @@
 library;
 
 import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
 import 'ds_colors.dart';
@@ -58,6 +60,80 @@ class Legend extends StatelessWidget {
   Widget build(BuildContext context) => Wrap(spacing: AppSpacing.lg, runSpacing: AppSpacing.xs, children: items);
 }
 
+/// Nội suy danh sách số [values] khi cập nhật; giữ nguyên ở lần dựng đầu và nhảy tức thì khi hệ thống tắt hiệu ứng
+/// động (`MediaQuery.disableAnimationsOf`). Dùng chung cho thanh tiến độ trong `design_system` và `app`.
+class AnimatedNumericValues extends StatefulWidget {
+  const AnimatedNumericValues({
+    super.key,
+    required this.values,
+    required this.builder,
+    this.duration = const Duration(milliseconds: 240),
+    this.curve = Curves.easeOutCubic,
+  });
+
+  final List<double> values;
+  final Duration duration;
+  final Curve curve;
+  final Widget Function(BuildContext context, List<double> values) builder;
+
+  @override
+  State<AnimatedNumericValues> createState() => _AnimatedNumericValuesState();
+}
+
+class _AnimatedNumericValuesState extends State<AnimatedNumericValues> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(vsync: this, duration: widget.duration);
+  late List<double> _from = List<double>.of(widget.values);
+  late List<double> _to = List<double>.of(widget.values);
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.value = 1;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if ((MediaQuery.maybeDisableAnimationsOf(context) ?? false) && _controller.isAnimating) {
+      _from = List<double>.of(_to);
+      _controller.value = 1;
+    }
+  }
+
+  @override
+  void didUpdateWidget(AnimatedNumericValues oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.duration != widget.duration) _controller.duration = widget.duration;
+    if (listEquals(_to, widget.values)) return;
+    final current = _current();
+    _from = [for (var i = 0; i < widget.values.length; i++) i < current.length ? current[i] : 0.0];
+    _to = List<double>.of(widget.values);
+    final disabled = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (disabled || widget.duration <= Duration.zero) {
+      _from = List<double>.of(_to);
+      _controller.value = 1;
+    } else {
+      _controller.forward(from: 0);
+    }
+  }
+
+  List<double> _current() {
+    if (!_controller.isAnimating) return _to;
+    final t = widget.curve.transform(_controller.value);
+    return [for (var i = 0; i < _to.length; i++) lerpDouble(_from[i], _to[i], t) ?? _to[i]];
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      AnimatedBuilder(animation: _controller, builder: (context, _) => widget.builder(context, _current()));
+}
+
 /// Thanh tiến độ hai đoạn (Thực phẩm vs Bổ sung) vẽ bằng [CustomPainter]. Hai đoạn liền nhau, chỉ đổi màu; khi tổng
 /// vượt [targetAmount], vạch mốc 100% nhô lên và xuống [markerOverhang] để không lẫn với chỗ đổi màu (đặc tả
 /// ui-fixes-batch-1, mục 2).
@@ -86,23 +162,29 @@ class TwoSegmentProgressBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final ds = context.dsColors;
+    final safeFood = foodAmount.isFinite ? math.max(0.0, foodAmount) : 0.0;
+    final safeSupp = supplementAmount.isFinite ? math.max(0.0, supplementAmount) : 0.0;
+    final safeTarget = targetAmount.isFinite ? math.max(0.0, targetAmount) : 0.0;
     final bar = SizedBox(
       width: double.infinity,
       height: height + 2 * markerOverhang,
-      child: CustomPaint(
-        painter: _TwoSegmentPainter(
-          foodAmount: foodAmount.isFinite ? math.max(0, foodAmount) : 0,
-          supplementAmount: supplementAmount.isFinite ? math.max(0, supplementAmount) : 0,
-          targetAmount: targetAmount.isFinite ? math.max(0, targetAmount) : 0,
-          overLimit: overLimit,
-          trackColor: cs.surfaceContainerHighest,
-          foodColor: ds.brand.color,
-          supplementColor: ds.series2.color,
-          // Vạch mốc: màu chữ trên nền, viền màu nền để tách khỏi đoạn tô ở cả sáng và tối.
-          markerColor: cs.onSurface,
-          markerOutlineColor: cs.surface,
-          overLimitBorderColor: cs.error,
-          outlineColor: cs.outlineVariant,
+      child: AnimatedNumericValues(
+        values: [safeFood, safeSupp],
+        builder: (context, values) => CustomPaint(
+          painter: _TwoSegmentPainter(
+            foodAmount: values[0],
+            supplementAmount: values[1],
+            targetAmount: safeTarget,
+            overLimit: overLimit,
+            trackColor: cs.surfaceContainerHighest,
+            foodColor: ds.brand.color,
+            supplementColor: ds.series2.color,
+            // Vạch mốc: màu chữ trên nền, viền màu nền để tách khỏi đoạn tô ở cả sáng và tối.
+            markerColor: cs.onSurface,
+            markerOutlineColor: cs.surface,
+            overLimitBorderColor: cs.error,
+            outlineColor: cs.outlineVariant,
+          ),
         ),
       ),
     );
@@ -679,16 +761,19 @@ class RangeProgressBar extends StatelessWidget {
     final bar = SizedBox(
       width: double.infinity,
       height: height + 2 * _overhang,
-      child: CustomPaint(
-        painter: _RangeProgressPainter(
-          fraction: fractionOf(value, high),
-          lowMark: lowF,
-          highMark: highF,
-          barHeight: height,
-          trackColor: cs.surfaceContainerHighest,
-          fillColor: ds.brand.color,
-          markColor: cs.onSurface,
-          markOutlineColor: cs.surface,
+      child: AnimatedNumericValues(
+        values: [fractionOf(value, high)],
+        builder: (context, values) => CustomPaint(
+          painter: _RangeProgressPainter(
+            fraction: values[0],
+            lowMark: lowF,
+            highMark: highF,
+            barHeight: height,
+            trackColor: cs.surfaceContainerHighest,
+            fillColor: ds.brand.color,
+            markColor: cs.onSurface,
+            markOutlineColor: cs.surface,
+          ),
         ),
       ),
     );
