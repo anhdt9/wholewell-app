@@ -1,8 +1,8 @@
 # Đặc tả lối vào Nhập theo nhãn và Tạo món nhà nấu
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 
-Thiết kế UX: Chờ duyệt đặc tả.
+Thiết kế UX: [Lối vào Nhập theo nhãn và Tạo món nhà nấu](../design/food-entry-shortcuts.md)
 
 Thứ tự MVP: Mục 283 trong [trạng thái dự án](../status.md), sau đợt tối ưu màn Ghi món.
 
@@ -62,4 +62,4 @@ Không đổi cách xếp kết quả, nhận giọng nói, biểu mẫu nhập 
 
 ## Câu hỏi còn mở
 
-Có áp dụng vị trí mới cho cả màn tìm khi ô còn trống không? Đề xuất áp dụng cho cả hai màn để người đã mở ô tìm vẫn tạo món được ngay. Khi có từ khóa, ưu tiên kết quả như hiện nay.
+Không còn. Chủ dự án duyệt ngày 19/12/2026. Áp dụng vị trí mới ở cả Ghi món và màn tìm khi ô còn trống. Khi có từ khóa, ưu tiên kết quả như hiện nay.
