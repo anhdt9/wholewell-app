@@ -120,7 +120,7 @@ void main() {
     });
   });
 
-  testWidgets('thẻ Nước ở 360 dp: hai nút ghi nhanh cùng hàng với lượng và đứng yên khi lượng thêm chữ số', (
+  testWidgets('thẻ Nước ở 360 dp: hai nút ghi nhanh cùng hàng với lượng và không rớt hàng khi lượng thêm chữ số', (
     tester,
   ) async {
     usePhoneViewport(tester, size: const Size(360, 4000));
@@ -129,35 +129,42 @@ void main() {
     final card = cardOf(find.text('Nước uống'));
     final quick = find.widgetWithText(FilledButton, '+50 ml');
     final other = find.widgetWithText(OutlinedButton, 'Khác…');
-    final (height, at) = (tester.getSize(card).height, tester.getRect(quick));
+    final height = tester.getSize(card).height;
     expect(height, lessThanOrEqualTo(104), reason: 'ba hàng sát nhau trong đệm 12');
-    // 950 ml rồi thêm 300 ml: qua mốc 1.000 ml, nút không được nhảy xuống hàng dưới.
-    for (final (added, total) in [(950.0, '950 ml'), (300.0, '1.250 ml')]) {
+    // 100 ml -> 950 ml -> qua mốc 1.000 ml (1.250 ml), nút luôn cùng hàng với lượng và không nhảy xuống hàng dưới.
+    for (final (added, total) in [(100.0, '100 ml'), (850.0, '950 ml'), (300.0, '1.250 ml')]) {
       await state.addWater(clock.now(), added);
       await tester.pumpAndSettle();
       final amount = tester.getRect(find.text(total));
-      expect(amount.right, lessThan(tester.getRect(quick).left), reason: total);
+      final quickRect = tester.getRect(quick);
+      expect(amount.right, lessThan(quickRect.left), reason: total);
+      expect(quickRect.center.dy, moreOrLessEquals(amount.center.dy, epsilon: 1), reason: total);
       expect(tester.getRect(other).center.dy, moreOrLessEquals(amount.center.dy, epsilon: 1), reason: total);
-      expect(tester.getRect(quick), at, reason: total);
       expect(tester.getSize(card).height, height, reason: total);
     }
   });
 
-  testWidgets('thẻ Nước ở 412 dp: hai nút cách khối lượng ít nhất 30 dp và không sát mép phải dưới mũi tên', (
+  testWidgets('thẻ Nước ở 412 dp: hai nút cách khối lượng đúng 30 dp và vừa 1 hàng kể cả ở cỡ chữ 115%', (
     tester,
   ) async {
-    usePhoneViewport(tester, size: const Size(412, 4000));
-    final state = await _state();
-    await state.addWater(clock.now(), 1250);
-    await pumpApp(tester, state, testTodayScreen(state));
-    final card = cardOf(find.text('Nước uống'));
-    final amount = tester.getRect(find.text('1.250 ml'));
-    final quick = tester.getRect(find.widgetWithText(FilledButton, '+50 ml'));
-    final other = tester.getRect(find.widgetWithText(OutlinedButton, 'Khác…'));
-    final chevron = tester.getRect(find.descendant(of: card, matching: find.byIcon(AppIcons.chevronRight)));
-    expect(quick.center.dy, moreOrLessEquals(amount.center.dy, epsilon: 1));
-    expect(quick.left - amount.right, greaterThanOrEqualTo(30));
-    expect(other.right, lessThan(chevron.left));
+    for (final scale in [1.0, 1.15]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      usePhoneViewport(tester, size: const Size(412, 4000));
+      final state = await _state();
+      await state.addWater(clock.now(), 100);
+      await pumpApp(tester, state, testTodayScreen(state));
+      final card = cardOf(find.text('Nước uống'));
+      final amount = tester.getRect(find.text('100 ml'));
+      final quick = tester.getRect(find.widgetWithText(FilledButton, '+50 ml'));
+      final other = tester.getRect(find.widgetWithText(OutlinedButton, 'Khác…'));
+      final chevron = tester.getRect(find.descendant(of: card, matching: find.byIcon(AppIcons.chevronRight)));
+      expect(quick.center.dy, moreOrLessEquals(amount.center.dy, epsilon: 1), reason: 'scale=$scale');
+      expect(other.center.dy, moreOrLessEquals(amount.center.dy, epsilon: 1), reason: 'scale=$scale');
+      expect(quick.left - amount.right, lessThanOrEqualTo(30.5), reason: 'scale=$scale');
+      expect(quick.left - amount.right, greaterThanOrEqualTo(scale == 1.0 ? 29.5 : 20), reason: 'scale=$scale');
+      expect(other.right, lessThan(chevron.left), reason: 'scale=$scale');
+    }
   });
 
   testWidgets('D4: mọi dòng trong một thẻ, chữ cách mép thẻ 12; hai dòng chất cách nhau 12', (tester) async {
