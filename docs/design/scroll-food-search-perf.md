@@ -1,6 +1,6 @@
 # Thiết kế UX khi tối ưu cuộn Hôm nay và tìm món
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 
 Đặc tả: [Độ mượt khi cuộn Hôm nay và tìm món](../specs/scroll-food-search-perf.md), đã duyệt ngày 19/12/2026.
 

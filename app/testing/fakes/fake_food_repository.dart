@@ -55,8 +55,10 @@ class FakeFoodRepository extends ChangeNotifier implements FoodRepository {
   Map<String, FoodDetail?> details = {};
 
   @override
-  Future<Result<FoodDetail?>> libraryFood(String foodRef) async =>
-      Result.ok(details.containsKey(foodRef) ? details[foodRef] : detail);
+  Future<Result<FoodDetail?>> libraryFood(String foodRef) async {
+    calls.add('detail:$foodRef');
+    return Result.ok(details.containsKey(foodRef) ? details[foodRef] : detail);
+  }
 
   /// Nguyên liệu món mẫu trả cho [recipeTemplateItems]; [templateError] khác null thì trả lỗi.
   List<HomeRecipeItem> templateItems = const [];

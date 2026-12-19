@@ -1,0 +1,403 @@
+{
+  "date": "2026-12-19",
+  "branch": "perf/cuon-va-tim-mon-120hz",
+  "base_commit": "f021e74",
+  "device": {
+    "model": "SM-S928B",
+    "sdk": "37",
+    "emulator": false,
+    "refresh_hz": 120
+  },
+  "build": "profile arm64, flavor dev, dữ liệu giả",
+  "method": "Xen kẽ B V V B B V; mỗi lần cài: 2 lượt cuộn Hôm nay (khởi động nguội, 8 lần vuốt 250 ms) và 2 lượt gõ tìm món (chỉ đếm từ chữ đầu). Khung chậm: build hoặc raster > 8.000 µs (WW_PERF slow). typed_to_shown_ms: từ lần gõ cuối trước khi nghỉ tới khung đầu tiên sau khi có kết quả, gồm 120 ms chờ gõ (log đo tạm, không commit).",
+  "variant": "AmbientTopGlow giữ lớp gradient và đổi Opacity; danh sách tìm món scrollCacheExtent 0 và tắt keep-alive khi có từ khóa",
+  "base": {
+    "scroll": {
+      "rounds": [
+        {
+          "n": 628,
+          "build_p50": 928,
+          "build_p90": 1199,
+          "build_p99": 3283,
+          "raster_p50": 3525,
+          "raster_p90": 4550,
+          "raster_p99": 13613,
+          "slow_build": 0,
+          "slow_raster": 14,
+          "slow_any": 14
+        },
+        {
+          "n": 635,
+          "build_p50": 466,
+          "build_p90": 951,
+          "build_p99": 2289,
+          "raster_p50": 1524,
+          "raster_p90": 3708,
+          "raster_p99": 8246,
+          "slow_build": 0,
+          "slow_raster": 8,
+          "slow_any": 8
+        },
+        {
+          "n": 627,
+          "build_p50": 933,
+          "build_p90": 1193,
+          "build_p99": 2612,
+          "raster_p50": 3553,
+          "raster_p90": 4565,
+          "raster_p99": 14254,
+          "slow_build": 0,
+          "slow_raster": 13,
+          "slow_any": 13
+        },
+        {
+          "n": 631,
+          "build_p50": 831,
+          "build_p90": 1136,
+          "build_p99": 3047,
+          "raster_p50": 2900,
+          "raster_p90": 4433,
+          "raster_p99": 12929,
+          "slow_build": 0,
+          "slow_raster": 13,
+          "slow_any": 13
+        },
+        {
+          "n": 627,
+          "build_p50": 864,
+          "build_p90": 1125,
+          "build_p99": 2755,
+          "raster_p50": 3603,
+          "raster_p90": 4986,
+          "raster_p99": 13492,
+          "slow_build": 0,
+          "slow_raster": 13,
+          "slow_any": 13
+        },
+        {
+          "n": 625,
+          "build_p50": 951,
+          "build_p90": 1229,
+          "build_p99": 3264,
+          "raster_p50": 3667,
+          "raster_p90": 4678,
+          "raster_p99": 14504,
+          "slow_build": 0,
+          "slow_raster": 17,
+          "slow_any": 17
+        }
+      ],
+      "median": {
+        "n": 627.5,
+        "build_p50": 896.0,
+        "build_p90": 1164.5,
+        "build_p99": 2901.0,
+        "raster_p50": 3539.0,
+        "raster_p90": 4557.5,
+        "raster_p99": 13552.5
+      },
+      "total": {
+        "frames": 3773,
+        "slow_build": 0,
+        "slow_raster": 78,
+        "slow_any": 78
+      }
+    },
+    "typing": {
+      "rounds": [
+        {
+          "n": 162,
+          "build_p50": 1529,
+          "build_p90": 4131,
+          "build_p99": 6795,
+          "raster_p50": 1747,
+          "raster_p90": 3941,
+          "raster_p99": 7878,
+          "slow_build": 2,
+          "slow_raster": 1,
+          "slow_any": 2
+        },
+        {
+          "n": 164,
+          "build_p50": 1419,
+          "build_p90": 4435,
+          "build_p99": 13188,
+          "raster_p50": 1786,
+          "raster_p90": 4251,
+          "raster_p99": 5366,
+          "slow_build": 4,
+          "slow_raster": 0,
+          "slow_any": 4
+        },
+        {
+          "n": 164,
+          "build_p50": 1602,
+          "build_p90": 5184,
+          "build_p99": 8444,
+          "raster_p50": 1950,
+          "raster_p90": 4096,
+          "raster_p99": 7544,
+          "slow_build": 4,
+          "slow_raster": 0,
+          "slow_any": 4
+        },
+        {
+          "n": 168,
+          "build_p50": 1285,
+          "build_p90": 3504,
+          "build_p99": 6734,
+          "raster_p50": 1509,
+          "raster_p90": 3482,
+          "raster_p99": 6347,
+          "slow_build": 1,
+          "slow_raster": 0,
+          "slow_any": 1
+        },
+        {
+          "n": 155,
+          "build_p50": 1495,
+          "build_p90": 3906,
+          "build_p99": 5779,
+          "raster_p50": 1507,
+          "raster_p90": 4010,
+          "raster_p99": 8100,
+          "slow_build": 0,
+          "slow_raster": 0,
+          "slow_any": 0
+        },
+        {
+          "n": 162,
+          "build_p50": 1517,
+          "build_p90": 4517,
+          "build_p99": 7832,
+          "raster_p50": 1734,
+          "raster_p90": 4305,
+          "raster_p99": 5749,
+          "slow_build": 2,
+          "slow_raster": 0,
+          "slow_any": 2
+        }
+      ],
+      "median": {
+        "n": 163.0,
+        "build_p50": 1506.0,
+        "build_p90": 4283.0,
+        "build_p99": 7313.5,
+        "raster_p50": 1740.5,
+        "raster_p90": 4053.0,
+        "raster_p99": 6945.5
+      },
+      "total": {
+        "frames": 975,
+        "slow_build": 13,
+        "slow_raster": 1,
+        "slow_any": 13
+      },
+      "typed_to_shown_ms": {
+        "n": 155,
+        "median": 139.4,
+        "p90": 148.8,
+        "max": 178.5
+      }
+    }
+  },
+  "var": {
+    "scroll": {
+      "rounds": [
+        {
+          "n": 627,
+          "build_p50": 959,
+          "build_p90": 1184,
+          "build_p99": 3069,
+          "raster_p50": 3791,
+          "raster_p90": 4918,
+          "raster_p99": 14697,
+          "slow_build": 0,
+          "slow_raster": 17,
+          "slow_any": 17
+        },
+        {
+          "n": 629,
+          "build_p50": 926,
+          "build_p90": 1210,
+          "build_p99": 2988,
+          "raster_p50": 3458,
+          "raster_p90": 4470,
+          "raster_p99": 12582,
+          "slow_build": 0,
+          "slow_raster": 14,
+          "slow_any": 14
+        },
+        {
+          "n": 628,
+          "build_p50": 951,
+          "build_p90": 1205,
+          "build_p99": 3235,
+          "raster_p50": 3519,
+          "raster_p90": 4583,
+          "raster_p99": 13531,
+          "slow_build": 0,
+          "slow_raster": 14,
+          "slow_any": 14
+        },
+        {
+          "n": 633,
+          "build_p50": 783,
+          "build_p90": 1145,
+          "build_p99": 2361,
+          "raster_p50": 3224,
+          "raster_p90": 4586,
+          "raster_p99": 10544,
+          "slow_build": 0,
+          "slow_raster": 15,
+          "slow_any": 15
+        },
+        {
+          "n": 620,
+          "build_p50": 864,
+          "build_p90": 1137,
+          "build_p99": 2791,
+          "raster_p50": 3348,
+          "raster_p90": 4511,
+          "raster_p99": 14614,
+          "slow_build": 0,
+          "slow_raster": 13,
+          "slow_any": 13
+        },
+        {
+          "n": 627,
+          "build_p50": 977,
+          "build_p90": 1217,
+          "build_p99": 3217,
+          "raster_p50": 3715,
+          "raster_p90": 4567,
+          "raster_p99": 16246,
+          "slow_build": 0,
+          "slow_raster": 15,
+          "slow_any": 15
+        }
+      ],
+      "median": {
+        "n": 627.5,
+        "build_p50": 938.5,
+        "build_p90": 1194.5,
+        "build_p99": 3028.5,
+        "raster_p50": 3488.5,
+        "raster_p90": 4575.0,
+        "raster_p99": 14072.5
+      },
+      "total": {
+        "frames": 3764,
+        "slow_build": 0,
+        "slow_raster": 88,
+        "slow_any": 88
+      }
+    },
+    "typing": {
+      "rounds": [
+        {
+          "n": 162,
+          "build_p50": 1465,
+          "build_p90": 4450,
+          "build_p99": 10234,
+          "raster_p50": 1698,
+          "raster_p90": 4066,
+          "raster_p99": 7552,
+          "slow_build": 4,
+          "slow_raster": 1,
+          "slow_any": 5
+        },
+        {
+          "n": 162,
+          "build_p50": 1477,
+          "build_p90": 4380,
+          "build_p99": 8522,
+          "raster_p50": 1818,
+          "raster_p90": 4260,
+          "raster_p99": 7178,
+          "slow_build": 3,
+          "slow_raster": 1,
+          "slow_any": 3
+        },
+        {
+          "n": 163,
+          "build_p50": 1496,
+          "build_p90": 4041,
+          "build_p99": 7975,
+          "raster_p50": 1720,
+          "raster_p90": 4124,
+          "raster_p99": 6910,
+          "slow_build": 2,
+          "slow_raster": 0,
+          "slow_any": 2
+        },
+        {
+          "n": 163,
+          "build_p50": 1534,
+          "build_p90": 4726,
+          "build_p99": 12908,
+          "raster_p50": 1735,
+          "raster_p90": 4113,
+          "raster_p99": 9350,
+          "slow_build": 4,
+          "slow_raster": 2,
+          "slow_any": 5
+        },
+        {
+          "n": 164,
+          "build_p50": 1476,
+          "build_p90": 4448,
+          "build_p99": 9219,
+          "raster_p50": 1804,
+          "raster_p90": 4294,
+          "raster_p99": 7006,
+          "slow_build": 4,
+          "slow_raster": 0,
+          "slow_any": 4
+        },
+        {
+          "n": 163,
+          "build_p50": 1433,
+          "build_p90": 3880,
+          "build_p99": 7626,
+          "raster_p50": 1743,
+          "raster_p90": 4132,
+          "raster_p99": 8983,
+          "slow_build": 2,
+          "slow_raster": 1,
+          "slow_any": 2
+        }
+      ],
+      "median": {
+        "n": 163.0,
+        "build_p50": 1476.5,
+        "build_p90": 4414.0,
+        "build_p99": 8870.5,
+        "raster_p50": 1739.0,
+        "raster_p90": 4128.0,
+        "raster_p99": 7365.0
+      },
+      "total": {
+        "frames": 977,
+        "slow_build": 19,
+        "slow_raster": 5,
+        "slow_any": 21
+      },
+      "typed_to_shown_ms": {
+        "n": 156,
+        "median": 141.8,
+        "p90": 150.4,
+        "max": 169.4
+      }
+    }
+  },
+  "verdict": "Không giữ bản thử: cuộn và gõ đều không giảm p99 hay tỷ lệ khung chậm.",
+  "diagnosis_scroll": {
+    "method": "Bản gốc, 3 lượt x 8 lần vuốt, ghi mốc logcat trước mỗi lần vuốt; thời điểm khung chậm tính từ mốc.",
+    "baseline_250ms": "Mỗi lần vuốt có 1 khung raster 13–21 ms ở khoảng +500 ms (lúc nhấc tay) và 0–2 khung 8–14 ms ở khoảng +290 ms (lúc bắt đầu kéo).",
+    "swipe_800ms": "Khung 12–19 ms dời tới khoảng +1.060 ms: bám theo lúc nhấc tay, không theo hướng vuốt.",
+    "tab_bar_always_visible": "Vẫn còn khung 14–22 ms lúc nhấc tay: không do thanh tab trượt.",
+    "tab_toi": "Tab Tôi (không có vầng sắc, không đổi nền thanh ngày): không có khung chậm lúc nhấc tay, còn khung 8–16 ms lúc bắt đầu kéo.",
+    "overscroll_off": "Tắt hiệu ứng kéo giãn khi chạm mép ở tab Hôm nay: hết khung chậm lúc nhấc tay; còn 5–8 khung chậm mỗi lượt (trước đó 13–15), chủ yếu 8–14 ms lúc bắt đầu kéo khi rời đầu trang."
+  }
+}
