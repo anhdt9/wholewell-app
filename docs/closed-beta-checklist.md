@@ -1,13 +1,13 @@
 # Checklist kiểm thử máy thật & Thử nghiệm kín 12 người × 14 ngày (Cổng 2)
 
-Cập nhật: 26/11/2026 · Tổng hợp từ `docs/plan.md` mục 6–7 và `docs/status.md`
+Cập nhật: 19/12/2026 · Tổng hợp từ `docs/plan.md` mục 6–7 và `docs/status.md` · Các bước làm tay: [kịch bản thử trên máy thật](device-test-script.md)
 
 ## 1. Bài kiểm thử thủ công trên máy thật Android (trước khi mở thử nghiệm kín)
 
 ### CSDL mã hóa & Khóa màn hình
 - [ ] **BFU (Before First Unlock):** Khởi động lại máy, mở app **trước** khi mở khóa màn hình lần đầu hoặc ngay lúc khóa → không crash, chờ người dùng mở khóa rồi mở bình thường.
 - [ ] **Đổi / xóa khóa màn hình:** Thử đổi PIN/mật khẩu màn hình, và thử trường hợp máy tắt khóa màn hình → quan sát `AndroidDbKeyStore` (`KeyLost` / `KeyUnavailable` vs giữ nguyên dữ liệu).
-- [ ] **Hiệu năng truy vấn:** Nạp dữ liệu giả lập 2 năm, đo thời gian truy vấn báo cáo 1 ngày < 50 ms.
+- [ ] **Hiệu năng truy vấn:** Nạp dữ liệu giả lập 2 năm, đo thời gian truy vấn báo cáo 1 ngày < 50 ms. *Máy tính dev (19/12/2026, `packages/journal_db/test/two_year_query_test.dart`, chạy tay): một ngày trung vị 2,5–2,9 ms, lớn nhất 8,2–9,9 ms; 7 ngày trung vị 9,5–11,8 ms, lớn nhất 29,7–34,4 ms. Còn đo trên máy tầm trung.*
 
 ### Thực phẩm, Nhãn bổ sung (OCR & Mã vạch)
 - [ ] **30 ảnh nhãn thật (Việt Nam + hàng nhập):** Chụp/chọn ảnh thật, kiểm tra tốc độ nhận diện ML Kit, kiểm tỷ lệ nhận đúng đơn vị (`IU`, `mg`, `µg`, `DFE`, `NE`, `RAE`) và hợp chất (`carbonate`, `citrate`, `fumarate`, `sulfate`, `gluconate`), bảo đảm **0 dòng chưa xác nhận** lọt vào DB.

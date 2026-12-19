@@ -1,0 +1,5 @@
+# Tag của test journal_db.
+tags:
+  perf:
+    # Đo truy vấn với 2 năm dữ liệu giả lập (nạp mất vài chục giây): chạy tay với --run-skipped -t perf.
+    skip: 'Đo hiệu năng, chạy tay: dart test --run-skipped -t perf'
