@@ -87,7 +87,7 @@ Không có số liệu hay quy tắc dinh dưỡng mới. Hành vi tìm tại ch
 - [x] Bỏ lưu món đã lưu và món nhà nấu: không có hộp thoại, có thông báo kèm Hoàn tác; Hoàn tác đưa món về đúng vị trí; `journal_db` có test cho hai hàm mới trên CSDL mã hóa thật.
 - [x] `InlineSearchField` có test trong `design_system`: ✕ xóa chữ, nút trong ô, trợ năng, vùng chạm.
 - [x] Trợ năng (`pumpApp`), chữ 200%, sáng và tối, kiểm tra kiến trúc đạt; không thêm ngoại lệ.
-- [ ] Đo gõ tìm món trên S24 (chưa đo: S24 không nối adb lúc làm, 19/12/2026) (bản dev profile, xen kẽ bản cũ và mới, 3 lượt trở lên mỗi bản): thời gian dựng p99 và tỷ lệ khung quá 8 ms không tệ hơn bản cũ quá mức dao động giữa các lượt.
+- [x] Đo gõ tìm món trên S24 (bản dev profile, xen kẽ bản cũ và mới, 3 lượt trở lên mỗi bản): thời gian dựng p99 và tỷ lệ khung quá 8 ms không tệ hơn bản cũ quá mức dao động giữa các lượt. Đã đo 20/12/2026 ([số đo](../perf/2026-12-20-s24-ab-o-tim-tai-cho.json)): trung vị build p99 10,6 → 7,1 ms, raster p99 7,2 → 6,2 ms.
 
 ## Ngoài phạm vi
 

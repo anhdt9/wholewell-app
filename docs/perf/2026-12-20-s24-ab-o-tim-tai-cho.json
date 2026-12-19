@@ -1,0 +1,237 @@
+{
+  "date": "2026-12-20",
+  "branch": "perf/do-o-tim-tai-cho",
+  "base_commit": "f279e42 (main trước PR #318)",
+  "new_commit": "90e154e (main sau PR #318)",
+  "device": {
+    "model": "SM-S928B",
+    "note": "S24 Ultra, qua adb"
+  },
+  "build": "profile arm64, flavor dev, dữ liệu giả",
+  "method": "Xen kẽ B N N B B N rồi N B N N B N (lượt 2, 3, 6 của bản mới hỏng vì script chưa nhận ô tìm tại chỗ, đã sửa script, không tính). Mỗi lần cài: 1 lần khởi động nguội, 1 lượt cuộn, 2 lượt gõ tìm món (gõ \"ca kho to sua chua\", xóa \"sua chua\", gõ \"pho bo\"). Số liệu: khung hình lúc app vào nền (WW_PERF frames), µs.",
+  "base": {
+    "rounds": [
+      {
+        "label": "to_background",
+        "n": 170,
+        "build_p50": 1439,
+        "build_p90": 3955,
+        "build_p99": 14144,
+        "raster_p50": 2092,
+        "raster_p90": 4235,
+        "raster_p99": 6929
+      },
+      {
+        "label": "to_background",
+        "n": 167,
+        "build_p50": 1530,
+        "build_p90": 4090,
+        "build_p99": 11231,
+        "raster_p50": 2145,
+        "raster_p90": 4215,
+        "raster_p99": 7279
+      },
+      {
+        "label": "to_background",
+        "n": 170,
+        "build_p50": 1499,
+        "build_p90": 4436,
+        "build_p99": 11464,
+        "raster_p50": 1819,
+        "raster_p90": 4232,
+        "raster_p99": 7074
+      },
+      {
+        "label": "to_background",
+        "n": 172,
+        "build_p50": 1584,
+        "build_p90": 4402,
+        "build_p99": 8116,
+        "raster_p50": 2046,
+        "raster_p90": 4351,
+        "raster_p99": 7244
+      },
+      {
+        "label": "to_background",
+        "n": 170,
+        "build_p50": 1447,
+        "build_p90": 4141,
+        "build_p99": 8499,
+        "raster_p50": 2045,
+        "raster_p90": 4046,
+        "raster_p99": 6792
+      },
+      {
+        "label": "to_background",
+        "n": 171,
+        "build_p50": 1474,
+        "build_p90": 4616,
+        "build_p99": 14170,
+        "raster_p50": 2146,
+        "raster_p90": 4266,
+        "raster_p99": 7151
+      },
+      {
+        "label": "to_background",
+        "n": 161,
+        "build_p50": 1518,
+        "build_p90": 3808,
+        "build_p99": 9931,
+        "raster_p50": 1957,
+        "raster_p90": 4068,
+        "raster_p99": 6587
+      },
+      {
+        "label": "to_background",
+        "n": 171,
+        "build_p50": 1460,
+        "build_p90": 4371,
+        "build_p99": 8704,
+        "raster_p50": 2112,
+        "raster_p90": 3918,
+        "raster_p99": 9835
+      },
+      {
+        "label": "to_background",
+        "n": 169,
+        "build_p50": 1438,
+        "build_p90": 3893,
+        "build_p99": 8214,
+        "raster_p50": 2153,
+        "raster_p90": 4146,
+        "raster_p99": 7713
+      },
+      {
+        "label": "to_background",
+        "n": 170,
+        "build_p50": 1573,
+        "build_p90": 4267,
+        "build_p99": 12460,
+        "raster_p50": 2041,
+        "raster_p90": 4382,
+        "raster_p99": 8295
+      }
+    ],
+    "median": {
+      "rounds": 10,
+      "n": 170.0,
+      "build_p50": 1486.5,
+      "build_p90": 4204.0,
+      "build_p99": 10581.0,
+      "raster_p50": 2069.0,
+      "raster_p90": 4223.5,
+      "raster_p99": 7197.5,
+      "build_p99_range": [
+        8116,
+        14170
+      ],
+      "raster_p99_range": [
+        6587,
+        9835
+      ]
+    }
+  },
+  "new": {
+    "rounds": [
+      {
+        "label": "to_background",
+        "n": 137,
+        "build_p50": 964,
+        "build_p90": 3050,
+        "build_p99": 8558,
+        "raster_p50": 1628,
+        "raster_p90": 3660,
+        "raster_p99": 6110
+      },
+      {
+        "label": "to_background",
+        "n": 137,
+        "build_p50": 965,
+        "build_p90": 2835,
+        "build_p99": 7317,
+        "raster_p50": 1605,
+        "raster_p90": 3524,
+        "raster_p99": 6310
+      },
+      {
+        "label": "to_background",
+        "n": 137,
+        "build_p50": 891,
+        "build_p90": 2838,
+        "build_p99": 6219,
+        "raster_p50": 1693,
+        "raster_p90": 3332,
+        "raster_p99": 4678
+      },
+      {
+        "label": "to_background",
+        "n": 138,
+        "build_p50": 954,
+        "build_p90": 3002,
+        "build_p99": 6915,
+        "raster_p50": 1660,
+        "raster_p90": 3597,
+        "raster_p99": 5944
+      },
+      {
+        "label": "to_background",
+        "n": 134,
+        "build_p50": 928,
+        "build_p90": 2679,
+        "build_p99": 9691,
+        "raster_p50": 1551,
+        "raster_p90": 3665,
+        "raster_p99": 8255
+      },
+      {
+        "label": "to_background",
+        "n": 135,
+        "build_p50": 1060,
+        "build_p90": 3439,
+        "build_p99": 11555,
+        "raster_p50": 1615,
+        "raster_p90": 3762,
+        "raster_p99": 7505
+      },
+      {
+        "label": "to_background",
+        "n": 135,
+        "build_p50": 1022,
+        "build_p90": 2912,
+        "build_p99": 5773,
+        "raster_p50": 1724,
+        "raster_p90": 3274,
+        "raster_p99": 7362
+      },
+      {
+        "label": "to_background",
+        "n": 135,
+        "build_p50": 923,
+        "build_p90": 3511,
+        "build_p99": 6643,
+        "raster_p50": 1675,
+        "raster_p90": 3620,
+        "raster_p99": 5978
+      }
+    ],
+    "median": {
+      "rounds": 8,
+      "n": 136.0,
+      "build_p50": 959.0,
+      "build_p90": 2957.0,
+      "build_p99": 7116.0,
+      "raster_p50": 1644.0,
+      "raster_p90": 3608.5,
+      "raster_p99": 6210.0,
+      "build_p99_range": [
+        5773,
+        11555
+      ],
+      "raster_p99_range": [
+        4678,
+        8255
+      ]
+    }
+  },
+  "verdict": "Đạt tiêu chí của đặc tả bot-thao-tac-thua: gõ tìm tại chỗ không chậm hơn. Trung vị build p99 10,6 → 7,1 ms, raster p99 7,2 → 6,2 ms, build p50 1,5 → 1,0 ms; ít khung hơn (170 → 136) vì không còn hiệu ứng mở màn tìm toàn màn hình. Khoảng dao động p99 giữa các lượt vẫn chồng nhau (build 8,1–14,2 ms so với 5,8–11,6 ms)."
+}

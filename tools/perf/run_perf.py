@@ -318,12 +318,13 @@ def type_search(adb: Adb, rounds: int) -> dict:
         # Nút tròn "+" của màn Hôm nay: nhãn trợ năng (tooltip) là "Ghi".
         _tap(adb, 'nút Ghi', text='Ghi')
         _tap(adb, 'mục Món ăn', text='Món ăn')
-        wait_until('màn Ghi món', lambda: _ui_center(adb, text='Tìm món'), timeout=15.0, interval=0.5)
+        # Ô tìm tại chỗ (từ PR #318) là ô nhập có gợi ý "Tìm món"; bản cũ là nút "Tìm món" mở màn tìm. Nhận cả hai để
+        # đo được bản cũ khi so sánh.
+        wait_until('màn Ghi món', lambda: _ui_center(adb, text='Tìm món', hint='Tìm món'), timeout=15.0, interval=0.5)
         # Vào nền để xóa khung hình lúc khởi động và chuyển màn, rồi quay lại màn Ghi món.
         to_background(adb)
         bring_to_front(adb)
-        # "Tìm món" là nút mở ô nhập (thanh tìm), không phải ô nhập.
-        _tap(adb, 'nút Tìm món', text='Tìm món')
+        _tap(adb, 'ô Tìm món', text='Tìm món', hint='Tìm món')
         wait_until('ô tìm món nhận chữ', lambda: _has_focused_edit(adb), timeout=10.0, interval=0.5)
         for ch in SEARCH_TYPED:
             adb.shell(f'input text {"%s" if ch == " " else ch}')
