@@ -1,0 +1,96 @@
+# Kịch bản thử trên máy thật (Cổng 2)
+
+Cập nhật 19/12/2026. Đây là các bước làm tay cho những mục còn mở trong [checklist thử nghiệm kín](closed-beta-checklist.md), mục 1. Máy chính là Galaxy S24 Ultra, cài bản prod `vn.wholewell.app` với dữ liệu thử.
+
+Mỗi bài ghi: ngày, phiên bản app (Cài đặt Android → Ứng dụng → WholeWell, số phiên bản ở cuối trang), đạt hay không, và điều thấy khác với "Kết quả đúng". Gửi kết quả cho agent để cập nhật checklist và `status.md`. Có lỗi thì xuất nhật ký lỗi (Tôi → Quyền riêng tư → Xuất nhật ký lỗi) gửi kèm.
+
+## 0. Chuẩn bị (làm một lần, trước mọi bài)
+
+1. **Sao lưu tệp trước.** Vào Tôi → Sao lưu và khôi phục → Tạo tệp sao lưu, lưu vào Downloads, chép mã khôi phục ra giấy. Bài 4 và bài 5 có thể làm mất dữ liệu trên máy, tệp này dùng để lấy lại.
+2. Tôi → Nhắc giờ → bật, chọn Cho phép khi Android hỏi. Nếu có thẻ "Cho phép nhắc đúng giờ" thì bấm và cấp quyền.
+3. Có sẵn một sản phẩm còn hộp chưa hết hạn ở tab Bổ sung. Đặt một lịch uống vào **1 phút sau giờ hiện tại** (sản phẩm → Đặt lịch uống). Mỗi bài cần chuông thì đặt lại lịch như vậy.
+
+## 1. "Đã uống" khi app đã đóng hẳn
+
+1. Đặt lịch 1 phút tới. Vuốt app khỏi danh sách ứng dụng gần đây. Khóa màn hình.
+2. Khi thông báo tới, bấm "Đã uống" ngay trên màn hình khóa.
+
+Kết quả đúng: Android đòi mở khóa; sau khi mở khóa có thông báo "Đang ghi lần uống…" rồi tự đóng, app không bật lên. Mở app: lần uống ghi đúng giờ bấm, số còn lại trong hộp giảm đúng một khẩu phần. Thông báo trên màn hình khóa không hiện tên chất hay liều lượng.
+
+Thử thêm khi có thời gian:
+- Bấm "Đã uống" lúc app đang ở nền (không vuốt đi).
+- Sản phẩm chỉ còn hộp hết hạn: thông báo mời mở app, chạm vào thì app hỏi có trừ hộp hết hạn không.
+- Lần uống làm vượt giới hạn an toàn: có thông báo "Có thông tin mới cần xem".
+
+## 2. Khởi động lại máy
+
+1. Đặt lịch vào **5 phút sau**. Khởi động lại máy. **Chưa mở khóa.**
+2. Ngay ở màn hình khóa, chờ chuông tới (nếu Android cho hiện thông báo trước lần mở khóa đầu).
+3. Vẫn chưa mở khóa: mở app từ thông báo hoặc phím tắt nếu máy cho.
+4. Mở khóa máy, mở app.
+
+Kết quả đúng: không có hộp thoại "đã dừng". Trước khi mở khóa, app không đọc dữ liệu (có thể chỉ hiện màn chờ hoặc không mở). Sau khi mở khóa, app vào thẳng Hôm nay, dữ liệu còn nguyên, **không** hiện "Không mở được dữ liệu đã lưu trên máy." Chuông của lịch vẫn tới sau khi khởi động lại (nếu tới trước lúc mở khóa thì ghi lại).
+
+## 3. Đổi múi giờ
+
+1. Đặt lịch vào 3 phút sau. Cài đặt → Quản lý chung → Ngày và giờ: tắt tự động, đổi múi giờ sang Bangkok (cùng giờ) rồi sang Tokyo (+2 giờ).
+2. Đổi lại về tự động.
+
+Kết quả đúng: lịch nhắc vẫn theo giờ trên đồng hồ của máy sau khi đổi, không mất lịch, không kêu hai lần. Ghi lại giờ chuông thực tế ở từng múi.
+
+## 4. Đổi và xóa khóa màn hình (làm sau bài 1–3)
+
+Bài này có thể làm app không đọc được dữ liệu. Phải có tệp sao lưu ở bước 0.
+
+1. Đổi mã PIN màn hình sang mã khác. Mở app.
+2. Chuyển khóa màn hình sang "Không" (hoặc Vuốt). Mở app.
+3. Đặt lại mã PIN như cũ. Mở app.
+
+Kết quả đúng ở mỗi bước: hoặc app mở bình thường, dữ liệu còn nguyên; hoặc app hiện "Không mở được dữ liệu đã lưu trên máy." kèm nút khôi phục và "Bắt đầu lại", **không** tự tạo dữ liệu mới. Ghi lại bước nào ra kết quả nào. Nếu ra "Không mở được", khôi phục từ tệp ở bước 0 rồi làm tiếp.
+
+## 5. Sao lưu tệp và khôi phục
+
+1. Tôi → Sao lưu và khôi phục → Tạo tệp sao lưu, lưu vào Google Drive (app Drive) thay vì Downloads.
+2. Tôi → Quyền riêng tư → Xóa toàn bộ dữ liệu → xác nhận.
+3. Ở màn Chào mừng chọn Khôi phục dữ liệu → từ tệp, chọn tệp trên Drive, nhập **sai** mã một lần, sau đó nhập đúng.
+
+Kết quả đúng: nhập sai mã thì báo sai mã hoặc tệp hỏng, không mất gì. Nhập đúng thì dữ liệu về như trước khi xóa: món ăn, lần uống, lịch, hộp, nhắc giờ.
+
+## 6. Google Drive với đăng nhập thật
+
+Cần làm trước (chủ dự án, trên Google Cloud Console, **một dự án duy nhất** cho mọi client): tạo OAuth client Android cho `vn.wholewell.app` với SHA-1 của khóa đang ký bản cài trên máy. Bản build tại máy hiện ký bằng khóa debug; agent in SHA-1 khi cần (`keytool -list -v -keystore ~/.android/debug.keystore`). Khi có khóa tải lên thì thêm cả SHA-1 của khóa đó và của khóa ký ứng dụng trên Play.
+
+1. Tôi → Sao lưu và khôi phục → Kết nối Drive → đăng nhập → Sao lưu lên Drive. Làm 4 lần, cách nhau vài phút.
+2. Khôi phục từ Drive: danh sách còn đúng 3 bản mới nhất.
+3. Nếu có máy thứ hai: cài app, ở Chào mừng chọn Khôi phục dữ liệu → từ Drive bằng cùng tài khoản.
+4. Bật chế độ máy bay. Tôi → Quyền riêng tư → Rút đồng ý. Tắt chế độ máy bay, mở app, làm theo lời nhắc "Đăng nhập để xóa".
+
+Kết quả đúng: bước 4 xong thì thư mục ẩn của app trên Drive không còn bản nào (agent kiểm được qua tài khoản nếu được cấp quyền), quyền đăng nhập Google của app bị thu hồi.
+
+## 7. Ảnh nhãn và mã vạch thật
+
+- **30 ảnh nhãn**: chụp mặt bảng thành phần của sản phẩm bổ sung (hàng Việt và hàng nhập, có cả nhãn ghi IU, mg, µg, DFE, NE, RAE và các dạng carbonate, citrate, fumarate, sulfate, gluconate). Tải ảnh gốc lên Drive `wholewell-nhan`. Agent chạy bộ đọc nhãn trên ảnh và báo tỷ lệ đọc đúng.
+- Trên máy, thử thêm 5 sản phẩm bằng Thêm sản phẩm → chụp nhãn: ghi thời gian từ lúc chụp tới lúc thấy danh sách dòng, và dòng nào đọc sai. Không lưu dòng nào chưa xác nhận.
+- **50 mã vạch**: Thêm sản phẩm → Quét mã vạch với 50 sản phẩm mua tại Việt Nam. Ghi mã vạch và kết quả: tìm thấy, không thấy (chuyển sang chụp nhãn), hay thấy sai sản phẩm.
+
+## 8. Nhập bằng giọng nói
+
+Ghi món → bấm micro → nói 10 tên món (vd. "phở bò", "cơm tấm", "sữa chua"). Ghi lại chữ app nghe được và món đầu tiên trong kết quả. Thử một lần ở chỗ ồn.
+
+## 9. Máy Android tầm trung 60 Hz và Android 9–11
+
+Cần máy khác S24. Nối máy qua adb vào máy tính dev rồi báo agent: agent chạy `tools/perf/run_perf.py` với bản dev (không đụng bản prod) và thử bấm widget 4×1 mở app trên Android 9–11.
+
+## Bảng ghi kết quả
+
+| Bài | Ngày | Phiên bản | Đạt? | Ghi chú |
+|---|---|---|---|---|
+| 1. Đã uống khi app đóng | | | | |
+| 2. Khởi động lại | | | | |
+| 3. Đổi múi giờ | | | | |
+| 4. Khóa màn hình | | | | |
+| 5. Tệp sao lưu | | | | |
+| 6. Google Drive | | | | |
+| 7. Nhãn và mã vạch | | | | |
+| 8. Giọng nói | | | | |
+| 9. Máy 60 Hz, Android 9–11 | | | | |

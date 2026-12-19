@@ -71,3 +71,5 @@ Loại lượt mất kết nối, app mất tiêu điểm ngoài kịch bản, t
 ## Câu hỏi còn mở
 
 Không còn. Chủ dự án duyệt ngày 19/12/2026. Ưu tiên bước vẽ khi cuộn trước, sau đó đến bước dựng kết quả tìm món. Giữ nguyên giao diện ở cả hai phần.
+
+Kết quả (PR #315, [trạng thái dự án](../status.md) mục 285 và 286): khung vẽ chậm khi cuộn Hôm nay đến từ hiệu ứng kéo giãn khi chạm mép của Android. Chủ dự án chọn giữ hiệu ứng ngày 19/12/2026 và ghi là giới hạn đã biết.
