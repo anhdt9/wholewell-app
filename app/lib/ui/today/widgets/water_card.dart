@@ -62,8 +62,8 @@ class WaterCard extends StatelessWidget {
 
     final longest = BigNumber.sizeOf(context, fmtWaterMl(8888), unit: unit);
     final amount = ConstrainedBox(
-      // Chừa chỗ cho bốn chữ số kể cả khi chưa ghi: chạm ghi nhanh liền tay thì nút và cỡ thẻ vẫn như cũ.
-      constraints: BoxConstraints(minWidth: longest.width, minHeight: longest.height),
+      // Giữ chiều cao tối thiểu bằng số lớn để đổi giữa "Chưa ghi" và số ml không làm giật chiều cao thẻ.
+      constraints: BoxConstraints(minHeight: longest.height),
       child: AnimatedSwitcher(
         duration: Durations.short4,
         layoutBuilder: (current, previous) =>
