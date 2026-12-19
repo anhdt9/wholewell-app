@@ -1,6 +1,6 @@
 # Thiết kế UX: Ghi nhanh buổi tập từ "Gần đây"
 
-Trạng thái: Nháp, duyệt khi gộp
+Trạng thái: Đã duyệt (chủ dự án gộp PR #306 ngày 18/12/2026)
 Đặc tả: [docs/specs/workout-quick-log.md](../specs/workout-quick-log.md)
 
 ## Luồng người dùng
