@@ -707,7 +707,7 @@ void main() {
     expect(queries.last, '');
   });
 
-  testWidgets('thanh tìm có nút bên phải: nút riêng, bấm nút không mở màn tìm', (tester) async {
+  testWidgets('thanh tìm có nút trong thanh, mép phải: nút riêng, bấm nút không mở màn tìm', (tester) async {
     _phone(tester);
     final handle = tester.ensureSemantics();
     final controller = SearchController();
@@ -724,10 +724,21 @@ void main() {
         trailing: IconButton(tooltip: 'Nói tên món', onPressed: () => mic++, icon: const Icon(AppIcons.microphone)),
       ),
     );
-    expect(
-      tester.getCenter(find.byTooltip('Nói tên món')).dx,
-      greaterThan(tester.getRect(find.byType(SearchBar)).right),
+    // Nút nằm trong thanh, sát mép phải; thanh rộng hết hàng; chữ gợi ý không chạy dưới nút.
+    final bar = tester.getRect(find.byType(SearchBar));
+    final button = tester.getRect(find.byTooltip('Nói tên món'));
+    expect(bar.width, tester.getSize(find.byType(SearchViewBar)).width);
+    // Vùng chạm 48 dp sát mép phải thanh, giữa theo chiều dọc.
+    expect(button.size, const Size.square(kMinInteractiveDimension));
+    expect(button.right, closeTo(bar.right, 0.01));
+    expect(button.center.dy, closeTo(bar.center.dy, 0.01));
+    expect(tester.getRect(find.text('Tìm món')).right, lessThanOrEqualTo(bar.right - kMinInteractiveDimension));
+    final icon = tester.widget<RichText>(
+      find.descendant(of: find.byTooltip('Nói tên món'), matching: find.byType(RichText)),
     );
+    final context = tester.element(find.byType(SearchBar));
+    expect(icon.text.style?.color, context.dsColors.textSecondary);
+    expect(find.byType(SearchViewBar), findsOneWidget);
     await tester.tap(find.byTooltip('Nói tên món'));
     await tester.pumpAndSettle();
     expect(mic, 1);

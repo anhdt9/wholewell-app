@@ -72,7 +72,9 @@ class SearchViewBar extends StatelessWidget {
   final SearchController controller;
   final String hint;
 
-  /// Nút cạnh thanh tìm, bên phải (vd. micro nói tên món). Nằm ngoài thanh để trình đọc màn hình đọc riêng.
+  /// Nút trong thanh tìm, ở mép phải (vd. micro nói tên món; thiết kế voice-input, đổi 19/12/2026). Vùng chạm 48 dp,
+  /// cùng màu chữ phụ với kính lúp; chữ trong thanh không chạy dưới nút. Trình đọc màn hình đọc nút riêng với thanh, chạm
+  /// nút không mở màn tìm.
   final Widget? trailing;
   final String clearTooltip;
   final WidgetBuilder results;
@@ -82,19 +84,35 @@ class SearchViewBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bar = _anchor();
     final trailing = this.trailing;
-    if (trailing == null) return bar;
-    return Row(
+    if (trailing == null) return _anchor(endPadding: null);
+    // Vùng chạm 48 dp cao hơn thanh 44 dp: nút tràn đều lên trên và xuống dưới, không cắt.
+    const overflow = (kMinInteractiveDimension - AppSize.field) / 2;
+    return Stack(
+      clipBehavior: Clip.none,
       children: [
-        Expanded(child: bar),
-        const SizedBox(width: AppSpacing.xs),
-        trailing,
+        _anchor(endPadding: kMinInteractiveDimension),
+        PositionedDirectional(
+          end: 0,
+          top: -overflow,
+          bottom: -overflow,
+          // Giữ cỡ biểu tượng của theme; màu giống kính lúp, vùng chạm 48 dp (thiết kế voice-input).
+          child: IconButtonTheme(
+            data: IconButtonThemeData(
+              style: IconButton.styleFrom(
+                foregroundColor: context.dsColors.textSecondary,
+                minimumSize: const Size.square(kMinInteractiveDimension),
+              ).merge(IconButtonTheme.of(context).style),
+            ),
+            child: trailing,
+          ),
+        ),
       ],
     );
   }
 
-  Widget _anchor() => SearchAnchor(
+  /// [endPadding] khác null: chừa chỗ cho nút trong thanh ở mép phải.
+  Widget _anchor({required double? endPadding}) => SearchAnchor(
     searchController: controller,
     isFullScreen: true,
     // Thanh tìm tự nhận chạm; không bọc thêm vùng chạm không tên.
@@ -117,6 +135,9 @@ class SearchViewBar extends StatelessWidget {
         child: SearchBar(
           controller: c,
           hintText: hint,
+          padding: endPadding == null
+              ? null
+              : WidgetStatePropertyAll(EdgeInsetsDirectional.only(start: AppSpacing.md, end: endPadding)),
           leading: Icon(AppIcons.search, size: 18, color: context.dsColors.textSecondary),
           onTap: c.openView,
           onChanged: (text) {

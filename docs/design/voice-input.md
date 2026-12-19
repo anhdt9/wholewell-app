@@ -1,6 +1,6 @@
 # Thiết kế UX: Nhập bằng giọng nói (trên máy)
 
-Trạng thái: Đã duyệt (chủ dự án gộp PR #307 ngày 18/12/2026)
+Trạng thái: Đã duyệt (chủ dự án gộp PR #307 ngày 18/12/2026; đổi vị trí nút micro duyệt 19/12/2026)
 Đặc tả: [docs/specs/voice-input.md](../specs/voice-input.md)
 
 ## Luồng người dùng
@@ -20,7 +20,7 @@ flowchart LR
 
 | Màn | Thay đổi |
 |---|---|
-| Ghi món | Nút micro bên phải ô tìm (chỉ khi máy nhận được tiếng Việt trên máy) |
+| Ghi món | Nút micro nằm trong ô tìm, ở mép phải (chỉ khi máy nhận được tiếng Việt trên máy) |
 | Bảng Đang nghe (mới) | Chữ tạm khi đang nghe, nút Xong, Hủy |
 
 ## Wireframe
@@ -32,16 +32,17 @@ flowchart LR
 │ ←  Ghi món                     │
 ├────────────────────────────────┤
 │ (Sáng) (Trưa) (Tối) (Phụ)      │
-│ ┌──────────────────────┐  🎙   │  ← nút micro 48 dp, "Nói tên món"
-│ │ 🔍 Tìm món           │       │
-│ └──────────────────────┘       │
+│ ┌────────────────────────────┐ │
+│ │ 🔍 Tìm món              🎙 │ │  ← nút micro trong ô, vùng chạm 48 dp, "Nói tên món"
+│ └────────────────────────────┘ │
 │ Gần đây                        │
 │ …                              │
 └────────────────────────────────┘
 ```
 
 - Máy dưới Android 13, không có bộ nhận dạng trên máy, hay chưa cài gói tiếng Việt: **không có nút**, ô tìm như cũ. App không nhắc tải gói.
-- Trình đọc màn hình đọc nút "Nói tên món", riêng với ô tìm.
+- Đổi 19/12/2026 (chủ dự án đề xuất): nút micro vào trong ô tìm, ở mép phải, cùng màu chữ phụ với kính lúp, để ô tìm rộng hết hàng và cân hai bên. Chữ gợi ý và chữ đã tìm không chạy dưới nút. Màn tìm toàn màn hình (←, ô gõ, ✕) không đổi.
+- Trình đọc màn hình vẫn đọc hai mục riêng: ô "Tìm món" rồi nút "Nói tên món". Chạm vào micro chỉ mở bảng Đang nghe, không mở màn tìm.
 
 ### Bảng Đang nghe
 
@@ -79,4 +80,4 @@ flowchart LR
 
 - **Đang tải:** chưa biết máy có tiếng Việt hay không thì chưa có nút (không chừa chỗ, nút hiện sau khi biết).
 - **Lỗi:** như bảng chữ trên; ô tìm giữ nguyên chữ cũ.
-- **Chữ 200%, màn 320 dp:** ô tìm co lại, nút micro giữ 48 dp.
+- **Chữ 200%, màn 320 dp:** chữ gợi ý trong ô rút gọn, nút micro trong ô giữ vùng chạm 48 dp.
