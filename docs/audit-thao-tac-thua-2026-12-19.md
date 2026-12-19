@@ -38,7 +38,7 @@ Mục 1 và 2 không bớt số chạm (vẫn phải chạm ô để gõ). Chún
 **Đề xuất:**
 
 - Chạm ô tìm: ở lại Ghi món, bàn phím bật, hàng chọn bữa giữ trên cùng.
-- Chưa gõ: danh sách như hiện nay. Đang gõ: phần dưới ô tìm thay bằng kết quả (thư viện, món đã lưu, món gần đây khớp chữ), cuối danh sách là hai lối tạo món như màn tìm hiện nay. Xóa hết chữ hoặc bấm ← của hệ thống: về danh sách cũ, bàn phím đóng.
+- Chưa gõ: danh sách như hiện nay. Đang gõ: phần dưới ô tìm thay bằng kết quả như màn tìm hiện nay (món nhà nấu, món đã lưu, thư viện), cuối danh sách là hai lối tạo món. Xóa hết chữ hoặc bấm ← của hệ thống: về danh sách cũ, bàn phím đóng.
 - Ghi xong một món từ kết quả: về Ghi món, xóa chữ, món vào "Vừa ghi" như hiện nay.
 - Micro trong ô tìm ([PR #317](https://github.com/anhdt9/wholewell-app/pull/317)): chữ nghe được điền vào ô, kết quả hiện tại chỗ.
 - Giữ nguyên cách tìm, thứ tự kết quả, khẩu phần, nhãn "ước tính", ẩn số calo, đo hiệu năng ([đặc tả scroll-food-search-perf](specs/scroll-food-search-perf.md)).
