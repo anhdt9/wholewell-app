@@ -86,31 +86,36 @@ Future<void> _hideSnack(WidgetTester tester) async {
 void main() {
   testWidgets('320 dp, chữ 200%: hai lối tạo món có tên riêng và chạm được cả khi mở bàn phím', (tester) async {
     usePhoneViewport(tester, size: const Size(320, 800));
+    // Luôn có dòng ghi lại bữa trưa, không phụ thuộc giờ chạy test.
     final state = await _state();
     await pumpApp(
       tester,
       state,
-      AddFoodScreen(viewModel: testAddFoodViewModel(state)),
+      AddFoodScreen(viewModel: testAddFoodViewModel(state)..setMeal(Meal.lunch)),
       textScale: 2,
       brightness: Brightness.dark,
     );
-    for (final searching in [false, true]) {
-      if (searching) {
-        await tester.tap(find.byType(SearchBar));
-        await tester.pumpAndSettle();
-        tester.view.viewInsets = const FakeViewPadding(bottom: 300);
-        addTearDown(tester.view.resetViewInsets);
-        await tester.pumpAndSettle();
-      }
+    Future<void> checkEntries() async {
+      // Màn tìm phủ lên Ghi món. Chỉ cuộn danh sách trên cùng, kể cả khi dòng chưa được dựng.
+      final list = find.byType(ListView).last;
+      final scrollable = find.descendant(of: list, matching: find.byType(Scrollable)).first;
       for (final name in ['Tạo món nhà nấu', 'Nhập theo nhãn']) {
-        final row = find.text(name).last;
-        await tester.ensureVisible(row);
+        final row = find.descendant(of: list, matching: find.text(name));
+        await tester.scrollUntilVisible(row, 100, scrollable: scrollable);
         await tester.pumpAndSettle();
         expect(row.hitTestable(), findsOneWidget);
         expect(tester.getSemantics(row).label, contains(name));
       }
       await expectA11yGuidelines(tester);
     }
+
+    await checkEntries();
+    await tester.tap(find.byType(SearchBar));
+    await tester.pumpAndSettle();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+    await checkEntries();
   });
 
   testWidgets('lưu công thức chưa ghi vào bữa, chọn khẩu phần rồi ghi và hoàn tác đúng món', (tester) async {
