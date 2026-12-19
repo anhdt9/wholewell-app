@@ -1416,4 +1416,4 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 
 284. **Đo lại cuộn Hôm nay và gõ tìm món sau khi gộp PR #314** (19/12/2026, [số đo S24 Ultra](perf/2026-12-19-s24-main-314.json), `main` tại `ac456ef`, bản dev profile, 3 lượt mỗi thao tác).
     - Cuộn có 45/1.880 khung mất hơn 8 ms ở bước vẽ, không có khung nào quá 8 ms ở bước dựng. Trung vị thời gian vẽ p99 là 14,15 ms. Khi gõ, 11/513 khung vượt ngưỡng ở bước dựng và 3/513 ở bước vẽ. Trung vị thời gian dựng p99 là 8,91 ms.
-    - [Đặc tả nháp](specs/scroll-food-search-perf.md) đề xuất ưu tiên bước vẽ khi cuộn, sau đó đến bước dựng khi tìm món. Giữ giao diện đã duyệt. **Chờ duyệt đặc tả**, chưa sửa mã ứng dụng.
+    - Chủ dự án duyệt [đặc tả](specs/scroll-food-search-perf.md) ngày 19/12/2026. Ưu tiên bước vẽ khi cuộn, sau đó đến bước dựng khi tìm món. [Thiết kế UX nháp](design/scroll-food-search-perf.md) giữ nguyên giao diện và hành vi. **Chờ duyệt thiết kế UX** trước khi viết test và sửa mã ứng dụng.

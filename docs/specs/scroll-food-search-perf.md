@@ -1,8 +1,8 @@
 # Đặc tả độ mượt khi cuộn Hôm nay và tìm món
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 
-Thiết kế UX: Chờ duyệt đặc tả. Đề xuất giữ [thanh tab nổi](../design/floating-nav.md), [vầng sắc đầu trang](../design/giao-dien-sinh-dong.md) và [hai lối tạo món](../design/food-entry-shortcuts.md).
+Thiết kế UX: [Cuộn Hôm nay và tìm món](../design/scroll-food-search-perf.md)
 
 Thứ tự MVP: Mục 284 trong [trạng thái dự án](../status.md), tiếp nối PR #313 và #314.
 
@@ -70,4 +70,4 @@ Loại lượt mất kết nối, app mất tiêu điểm ngoài kịch bản, t
 
 ## Câu hỏi còn mở
 
-Có duyệt ưu tiên tối ưu bước vẽ khi cuộn trước, sau đó mới tối ưu bước dựng kết quả tìm món, giữ nguyên giao diện ở cả hai phần không?
+Không còn. Chủ dự án duyệt ngày 19/12/2026. Ưu tiên bước vẽ khi cuộn trước, sau đó đến bước dựng kết quả tìm món. Giữ nguyên giao diện ở cả hai phần.
