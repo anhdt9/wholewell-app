@@ -95,8 +95,6 @@ class TodayViewModel extends ChangeNotifier {
     _catalog = supplements.watchCatalog(notifyListeners);
     _backup.addListener(notifyListeners);
     _viewedDay.addListener(_onDayChanged);
-    // Đọc sẵn hoạt động ghi gần đây cho màn buổi tập; Hôm nay không hiện.
-    _recentActivities = journalDay.watchRecentActivities(() {});
     _watchDay();
     _syncActivity();
     unawaited(_loadJournalDays());
@@ -143,7 +141,6 @@ class TodayViewModel extends ChangeNotifier {
   late final MidnightTimer _midnight;
   late final CacheHandle<SettingsData> _settings;
   late final CacheHandle<SupplementCatalog> _catalog;
-  late final CacheHandle<List<String>> _recentActivities;
   CacheHandle<DayJournalData>? _journal;
   CacheHandle<List<WaterRecord>>? _water;
   CacheHandle<ScheduleDay>? _schedules;
@@ -583,21 +580,48 @@ class TodayViewModel extends ChangeNotifier {
   /// Lịch của ngày đang xem (rỗng khi không phải hôm nay).
   List<Schedule> get todaySchedules => viewingToday ? _daySchedules : const [];
 
+  bool? _pendingIsToday;
+  List<Schedule>? _pendingSchedulesSrc;
+  List<Occurrence>? _pendingOccurrencesSrc;
+  List<Schedule> _pendingSchedules = const [];
+  List<Schedule> _pendingAnytime = const [];
+
+  void _syncPending() {
+    final isToday = viewingToday;
+    final list = isToday ? _daySchedules : const <Schedule>[];
+    final occ = isToday ? _schedules?.value.occurrences : null;
+    if (_pendingIsToday == isToday && identical(list, _pendingSchedulesSrc) && identical(occ, _pendingOccurrencesSrc)) {
+      return;
+    }
+    _pendingIsToday = isToday;
+    _pendingSchedulesSrc = list;
+    _pendingOccurrencesSrc = occ;
+    if (!isToday || list.isEmpty) {
+      _pendingSchedules = const [];
+      _pendingAnytime = const [];
+      return;
+    }
+    final marked = {for (final o in occ ?? const <Occurrence>[]) o.scheduleId};
+    final timed = <Schedule>[];
+    final anytime = <Schedule>[];
+    for (final s in list) {
+      if (marked.contains(s.id)) continue;
+      (s.anytime ? anytime : timed).add(s);
+    }
+    _pendingSchedules = List<Schedule>.unmodifiable(timed);
+    _pendingAnytime = List<Schedule>.unmodifiable(anytime);
+  }
+
   /// Lịch hôm nay có giờ cố định chưa đánh dấu (đã uống hoặc bỏ qua), theo giờ.
-  List<Schedule> get pendingSchedules => [
-    for (final s in _pendingToday)
-      if (!s.anytime) s,
-  ];
+  List<Schedule> get pendingSchedules {
+    _syncPending();
+    return _pendingSchedules;
+  }
 
   /// Lịch không giờ cố định hôm nay chưa đánh dấu (đặc tả planner, đợt 3).
-  List<Schedule> get pendingAnytime => [
-    for (final s in _pendingToday)
-      if (s.anytime) s,
-  ];
-
-  Iterable<Schedule> get _pendingToday {
-    final marked = {for (final o in _schedules?.value.occurrences ?? const <Occurrence>[]) o.scheduleId};
-    return todaySchedules.where((s) => !marked.contains(s.id));
+  List<Schedule> get pendingAnytime {
+    _syncPending();
+    return _pendingAnytime;
   }
 
   /// Khi chưa tới giờ, thẻ của lần uống lúc [timeOfDay] ngày [day] đang ẩn: đã tắt "Lần uống sắp tới" ở Tôi → Hiển
@@ -799,13 +823,33 @@ class TodayViewModel extends ChangeNotifier {
   Set<String> get _seenUl =>
       viewingToday ? seenUlIdsFor(_s.uiState[UiStateKeys.seenUlNutrients], dayKey(clock.now())) : const {};
 
+  bool? _unseenIsToday;
+  String? _unseenToday;
+  List<UlFlag>? _unseenSrcFlags;
+  String? _unseenSeenKey;
+  List<UlFlag> _unseenUlFlags = const [];
+
   /// Cờ vượt giới hạn trong ngày mà người dùng chưa đọc.
   List<UlFlag> get unseenUlFlags {
-    final seen = _seenUl;
-    return [
-      for (final f in ulFlags)
+    final isToday = viewingToday;
+    final flags = ulFlags;
+    final today = isToday ? dayKey(clock.now()) : null;
+    final rawSeen = isToday ? _s.uiState[UiStateKeys.seenUlNutrients] : null;
+    if (_unseenIsToday == isToday &&
+        _unseenToday == today &&
+        identical(flags, _unseenSrcFlags) &&
+        _unseenSeenKey == rawSeen) {
+      return _unseenUlFlags;
+    }
+    _unseenIsToday = isToday;
+    _unseenToday = today;
+    _unseenSrcFlags = flags;
+    _unseenSeenKey = rawSeen;
+    final seen = isToday ? seenUlIdsFor(rawSeen, today!) : const <String>{};
+    return _unseenUlFlags = List<UlFlag>.unmodifiable([
+      for (final f in flags)
         if (!seen.contains(f.nutrientId)) f,
-    ];
+    ]);
   }
 
   DailyReport? _latestFor;
@@ -872,22 +916,50 @@ class TodayViewModel extends ChangeNotifier {
   DayTimesSettings? _noticesDayTimes;
   List<ScheduleNotice>? _notices;
 
+  bool? _filteredNoticesIsToday;
+  List<ScheduleNotice>? _filteredNoticesSrc;
+  List<ScheduleNotice> _scheduleNotices = const [];
+  List<GroupedScheduleNotice>? _groupedNoticesSrcCache;
+  List<ScheduleNotice>? _unackNoticesSrc;
+  String? _unackDismissedSig;
+  List<GroupedScheduleNotice> _unackNotices = const [];
+
   /// Câu nhắc lịch (mức "notice") khi xem hôm nay.
-  List<ScheduleNotice> get scheduleNotices => viewingToday
-      ? [
-          for (final n in _allNotices)
-            if (n.severity == 'notice') n,
-        ]
-      : const [];
+  List<ScheduleNotice> get scheduleNotices {
+    final isToday = viewingToday;
+    final all = isToday ? _allNotices : const <ScheduleNotice>[];
+    if (_filteredNoticesIsToday == isToday && identical(all, _filteredNoticesSrc)) {
+      return _scheduleNotices;
+    }
+    _filteredNoticesIsToday = isToday;
+    _filteredNoticesSrc = all;
+    _groupedNoticesSrcCache = null;
+    return _scheduleNotices = isToday
+        ? List<ScheduleNotice>.unmodifiable([
+            for (final n in all)
+              if (n.severity == 'notice') n,
+          ])
+        : const [];
+  }
 
   /// Câu nhắc lịch đã gộp theo quy tắc (mỗi quy tắc một mục, kèm giờ các lịch liên quan).
-  List<GroupedScheduleNotice> get groupedScheduleNotices => ScheduleSafetyUseCase.group(scheduleNotices);
+  List<GroupedScheduleNotice> get groupedScheduleNotices {
+    final n = scheduleNotices;
+    if (_groupedNoticesSrcCache != null) return _groupedNoticesSrcCache!;
+    return _groupedNoticesSrcCache = List<GroupedScheduleNotice>.unmodifiable(ScheduleSafetyUseCase.group(n));
+  }
 
   /// Lưu ý lịch hôm nay chưa bấm "Đã hiểu" (đã gộp); rỗng khi đã hiểu hoặc không có.
   List<GroupedScheduleNotice> get unacknowledgedNotices {
     final n = scheduleNotices;
-    if (n.isEmpty || noticesCollapsed(n)) return const [];
-    return ScheduleSafetyUseCase.group(n);
+    final sig = _s.uiState[UiStateKeys.dismissedScheduleNoticeSig];
+    if (identical(n, _unackNoticesSrc) && sig == _unackDismissedSig) {
+      return _unackNotices;
+    }
+    _unackNoticesSrc = n;
+    _unackDismissedSig = sig;
+    if (n.isEmpty || noticesCollapsed(n)) return _unackNotices = const [];
+    return _unackNotices = groupedScheduleNotices;
   }
 
   /// Đã đọc xong cài đặt, nhật ký, lịch và kho: chuông không chớp lúc mở app.
@@ -904,16 +976,25 @@ class TodayViewModel extends ChangeNotifier {
   /// Cảnh báo đường hôm nay chưa đọc (chưa bấm ✕ hay "Đánh dấu đã đọc"); ngày khác luôn false.
   bool get sugarAlertUnseen => viewingToday && sugarOverLimit && !_seenUl.contains(addedSugarId);
 
+  List<UlFlag>? _warningSrcUnseen;
+  UlFlag? _warningSrcLatest;
+  List<UlFlag> _warningUlFlags = const [];
+
   /// Chất vượt chưa đọc cho khung "Cảnh báo hôm nay": chất vừa vượt gần nhất trước, rồi theo % vượt.
   List<UlFlag> get warningUlFlags {
     final latest = latestUlFlag;
     final unseen = unseenUlFlags;
-    if (latest == null) return unseen;
-    return [
+    if (identical(unseen, _warningSrcUnseen) && identical(latest, _warningSrcLatest)) {
+      return _warningUlFlags;
+    }
+    _warningSrcUnseen = unseen;
+    _warningSrcLatest = latest;
+    if (latest == null) return _warningUlFlags = unseen;
+    return _warningUlFlags = List<UlFlag>.unmodifiable([
       latest,
       for (final f in unseen)
         if (f.nutrientId != latest.nutrientId) f,
-    ];
+    ]);
   }
 
   /// Khung cảnh báo có mục chưa đọc (chỉ hôm nay).
@@ -952,17 +1033,54 @@ class TodayViewModel extends ChangeNotifier {
   /// mục C).
   List<ScheduleNoticePart> noticeDetail(GroupedScheduleNotice notice) => notice.parts((id) => productOf(id)?.name);
 
+  String? _tipDayKey;
+  bool? _tipIsToday;
+  DayTimesSettings? _tipDayTimes;
+  bool? _tipHasUl;
+  bool? _tipHidden;
+  List<ScheduleNotice>? _tipNotices;
+  List<ProductSummary>? _tipProducts;
+  Map<int, List<ProductIngredient>>? _tipIngredients;
+  ScheduleRule? _tipRule;
+
   /// Câu "Bạn có biết" của ngày; null khi không hiện.
-  ScheduleRule? tipRule({required bool hasUlWarnings}) => _safety.tipRule(
-    day: _viewedDay.day,
-    isViewingToday: viewingToday,
-    dayTimes: _s.dayTimes,
-    hasUlWarnings: hasUlWarnings,
-    tipHidden: _s.uiState[UiStateKeys.hiddenTipDay] == dayKey(_viewedDay.day),
-    notices: _allNotices,
-    products: _catalog.value.products,
-    ingredients: _catalog.value.ingredients,
-  );
+  ScheduleRule? tipRule({required bool hasUlWarnings}) {
+    final key = dayKey(_viewedDay.day);
+    final isToday = viewingToday;
+    final dayTimes = _s.dayTimes;
+    final hidden = _s.uiState[UiStateKeys.hiddenTipDay] == key;
+    final notices = _allNotices;
+    final prods = _catalog.value.products;
+    final ingredients = _catalog.value.ingredients;
+    if (_tipDayKey == key &&
+        _tipIsToday == isToday &&
+        identical(_tipDayTimes, dayTimes) &&
+        _tipHasUl == hasUlWarnings &&
+        _tipHidden == hidden &&
+        identical(_tipNotices, notices) &&
+        identical(_tipProducts, prods) &&
+        identical(_tipIngredients, ingredients)) {
+      return _tipRule;
+    }
+    _tipDayKey = key;
+    _tipIsToday = isToday;
+    _tipDayTimes = dayTimes;
+    _tipHasUl = hasUlWarnings;
+    _tipHidden = hidden;
+    _tipNotices = notices;
+    _tipProducts = prods;
+    _tipIngredients = ingredients;
+    return _tipRule = _safety.tipRule(
+      day: _viewedDay.day,
+      isViewingToday: isToday,
+      dayTimes: dayTimes,
+      hasUlWarnings: hasUlWarnings,
+      tipHidden: hidden,
+      notices: notices,
+      products: prods,
+      ingredients: ingredients,
+    );
+  }
 
   // Trạng thái giao diện: ghi lỗi thì bỏ qua như trước (lần sau vẫn hiện lại).
 
@@ -979,7 +1097,6 @@ class TodayViewModel extends ChangeNotifier {
     _midnight.cancel();
     _settings.cancel();
     _catalog.cancel();
-    _recentActivities.cancel();
     _journal?.cancel();
     _water?.cancel();
     _schedules?.cancel();

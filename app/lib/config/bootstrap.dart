@@ -90,7 +90,7 @@ Future<AppBootstrap> bootstrap() async {
       expectedSha256: dsldManifest['dbSha256'] as String,
     ),
     ocr: MlKitOcrService(),
-    barcodeService: const MobileScannerBarcodeService(),
+    barcodeService: MobileScannerBarcodeService(),
     webLinks: const PlatformBridgeWebLinkService(),
     screenPrivacy: const PlatformBridgeScreenPrivacyService(),
     errorLog: FileErrorLog.inSupportDir(dir),
@@ -452,6 +452,7 @@ class AppBootstrap implements SessionLifecycle {
     drive.dispose();
     foodLibraryService.dispose();
     unawaited(ocr.dispose());
+    unawaited(barcodeService.dispose());
     unawaited(notifications.dispose());
     sessionRepository.dispose();
     viewedDay.dispose();

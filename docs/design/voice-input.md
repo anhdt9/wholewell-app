@@ -1,6 +1,6 @@
 # Thiết kế UX: Nhập bằng giọng nói (trên máy)
 
-Trạng thái: Nháp, duyệt khi gộp
+Trạng thái: Đã duyệt (chủ dự án gộp PR #307 ngày 18/12/2026)
 Đặc tả: [docs/specs/voice-input.md](../specs/voice-input.md)
 
 ## Luồng người dùng

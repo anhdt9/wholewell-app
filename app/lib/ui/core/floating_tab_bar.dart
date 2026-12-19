@@ -121,7 +121,12 @@ class FloatingTabBar extends StatelessWidget {
           offset: visible ? Offset.zero : const Offset(0, 1),
           duration: duration,
           curve: Easing.standard,
-          child: AnimatedOpacity(opacity: visible ? 1 : 0, duration: duration, curve: Easing.standard, child: row),
+          child: AnimatedOpacity(
+            opacity: visible ? 1 : 0,
+            duration: duration,
+            curve: Easing.standard,
+            child: RepaintBoundary(child: row),
+          ),
         ),
       ),
     );

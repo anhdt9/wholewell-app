@@ -1,6 +1,6 @@
 # Đặc tả: Nhập bằng giọng nói (trên máy)
 
-Trạng thái: Nháp, duyệt khi gộp
+Trạng thái: Đã duyệt (chủ dự án gộp PR #307 ngày 18/12/2026)
 Thiết kế UX: [docs/design/voice-input.md](../design/voice-input.md)
 Thứ tự MVP: giai đoạn 1 theo [plan](../plan.md) (bảng tính năng, dòng "Nhật ký ăn": "giọng nói (trên máy)"); rủi ro "Giọng nói tiếng Việt trên máy", phương án dự phòng "Ẩn tính năng"; chủ dự án giao làm 18/12/2026
 

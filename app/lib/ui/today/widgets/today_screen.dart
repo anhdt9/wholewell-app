@@ -263,20 +263,19 @@ class _TodayScreenState extends State<TodayScreen> {
     final combinedFlags = vm.ulFlags;
     final activeNotices = vm.scheduleNotices;
     final tipRule = vm.tipRule(hasUlWarnings: combinedFlags.isNotEmpty);
+    final planCard = isToday && vm.showPlanCard ? vm.planCard : null;
 
     Widget gutter(Widget child) => Gutter(bottom: AppSpacing.md, child: child);
-    return ListView(
-      // Danh sách vi chất trải hết bề ngang; thẻ có lề 16. Đầu danh sách 8 như tab Bổ sung (rà mật độ 09/12/2026, D1).
-      // Đáy chừa thanh tab nổi của màn chính (tính trong MediaQuery, thiết kế floating-nav); nút tròn cùng hàng với thanh.
-      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg).withSystemBottom(context),
-      children: [
-        // Ba phần (chủ dự án chọn 08/12/2026). TOP: cảnh báo, nhắc, lần uống kế tiếp. Ngày chưa ghi gì không có thẻ gợi
-        // ý riêng, ghi bằng nút Ghi (chủ dự án bỏ thẻ "Chưa có mục nào hôm nay" 09/12/2026).
-        // Khung "Cảnh báo hôm nay" luôn trên cùng (chủ dự án chọn 08/12/2026): mọi cảnh báo chưa đọc (mỗi chất vượt giới
-        // hạn an toàn, chất vừa vượt gần nhất trước; đường bổ sung quá mức mỗi bữa). ✕ đóng cả khung, xem lại ở chuông;
-        // có cảnh báo mới thì khung hiện lại với mục đó. Chỉ khi xem hôm nay (ui-fixes-batch-1, mục 7).
-        if (isToday && vm.hasTodayWarnings)
-          gutter(
+    final rows = <(Key, Widget Function())>[
+      // Ba phần (chủ dự án chọn 08/12/2026). TOP: cảnh báo, nhắc, lần uống kế tiếp. Ngày chưa ghi gì không có thẻ gợi
+      // ý riêng, ghi bằng nút Ghi (chủ dự án bỏ thẻ "Chưa có mục nào hôm nay" 09/12/2026).
+      // Khung "Cảnh báo hôm nay" luôn trên cùng (chủ dự án chọn 08/12/2026): mọi cảnh báo chưa đọc (mỗi chất vượt giới
+      // hạn an toàn, chất vừa vượt gần nhất trước; đường bổ sung quá mức mỗi bữa). ✕ đóng cả khung, xem lại ở chuông;
+      // có cảnh báo mới thì khung hiện lại với mục đó. Chỉ khi xem hôm nay (ui-fixes-batch-1, mục 7).
+      if (isToday && vm.hasTodayWarnings)
+        (
+          const ValueKey('today-row-warnings'),
+          () => gutter(
             WarningsBox(
               title: l10n.todayWarningsTitle(vm.warningUlFlags.length + (vm.sugarAlertUnseen ? 1 : 0)),
               danger: vm.warningUlFlags.isNotEmpty,
@@ -307,9 +306,12 @@ class _TodayScreenState extends State<TodayScreen> {
               ],
             ),
           ),
-        if (vm.caution) gutter(SafetyNote(message: l10n.cautionBanner)),
-        if (vm.pendingDriveDelete)
-          gutter(
+        ),
+      if (vm.caution) (const ValueKey('today-row-caution'), () => gutter(SafetyNote(message: l10n.cautionBanner))),
+      if (vm.pendingDriveDelete)
+        (
+          const ValueKey('today-row-drive-delete'),
+          () => gutter(
             PendingDriveDeleteCard(
               needsReauth: vm.pendingDriveDeleteNeedsReauth,
               wrongAccount: vm.pendingDriveDeleteWrongAccount,
@@ -318,9 +320,12 @@ class _TodayScreenState extends State<TodayScreen> {
               onDismiss: () => vm.resolvePendingDriveDelete.execute(false),
             ),
           ),
-        // "Đã hiểu" thì ẩn hẳn thẻ; xem lại qua chuông (đặc tả alerts-improve-1, mục D).
-        if (activeNotices.isNotEmpty && !vm.noticesCollapsed(activeNotices))
-          gutter(
+        ),
+      // "Đã hiểu" thì ẩn hẳn thẻ; xem lại qua chuông (đặc tả alerts-improve-1, mục D).
+      if (activeNotices.isNotEmpty && !vm.noticesCollapsed(activeNotices))
+        (
+          const ValueKey('today-row-schedule-notes'),
+          () => gutter(
             CollapsibleScheduleNote(
               items: [
                 for (final g in vm.groupedScheduleNotices)
@@ -332,8 +337,11 @@ class _TodayScreenState extends State<TodayScreen> {
               onAcknowledge: () => vm.dismissScheduleNotices(activeNotices),
             ),
           ),
-        if (bumpedAge != null)
-          gutter(
+        ),
+      if (bumpedAge != null)
+        (
+          const ValueKey('today-row-age-bumped'),
+          () => gutter(
             AgeBumpedBanner(
               age: bumpedAge,
               onEdit: () async {
@@ -343,23 +351,37 @@ class _TodayScreenState extends State<TodayScreen> {
               onDismiss: vm.dismissAgeBumpedNotice,
             ),
           ),
-        if (vm.showLateReminderNotice)
-          gutter(
+        ),
+      if (vm.showLateReminderNotice)
+        (
+          const ValueKey('today-row-late-reminder'),
+          () => gutter(
             LateReminderCard(
               onAllow: () => unawaited(vm.openExactAlarmSettings()),
               onLater: () => unawaited(_hideLateReminderNotice()),
             ),
           ),
-        // Thẻ tự thêm lề: khi ẩn (chưa tới giờ) thì không chừa chỗ.
-        if (isToday && vm.todaySchedules.isNotEmpty) NextDoseCard(viewModel: vm),
-        // Buổi tập theo lịch (thiết kế planner, đợt 4): chỉ hôm nay, còn buổi chưa đánh dấu; tắt ở Tôi → Hiển thị.
-        if (isToday && vm.showPlanCard)
-          if (vm.planCard case final card?)
-            WorkoutPlanCard(key: ValueKey(card.session.ref), viewModel: vm, session: card.session, others: card.others),
-        // CONTENT: nước uống, vitamin và khoáng chất, năng lượng, các lần ghi mới nhất. Thẻ Nước và thẻ Năng lượng tắt
-        // được ở Tôi → Hiển thị (đặc tả today-compact, phần 4).
-        if (vm.showWaterCard)
-          gutter(
+        ),
+      // Thẻ tự thêm lề: khi ẩn (chưa tới giờ) thì không chừa chỗ.
+      if (isToday && vm.todaySchedules.isNotEmpty)
+        (const ValueKey('today-row-next-dose'), () => NextDoseCard(viewModel: vm)),
+      // Buổi tập theo lịch (thiết kế planner, đợt 4): chỉ hôm nay, còn buổi chưa đánh dấu; tắt ở Tôi → Hiển thị.
+      if (planCard != null)
+        (
+          ValueKey(('today-row-plan', planCard.session.ref)),
+          () => WorkoutPlanCard(
+            key: ValueKey(planCard.session.ref),
+            viewModel: vm,
+            session: planCard.session,
+            others: planCard.others,
+          ),
+        ),
+      // CONTENT: nước uống, vitamin và khoáng chất, năng lượng, các lần ghi mới nhất. Thẻ Nước và thẻ Năng lượng tắt
+      // được ở Tôi → Hiển thị (đặc tả today-compact, phần 4).
+      if (vm.showWaterCard)
+        (
+          const ValueKey('today-row-water'),
+          () => gutter(
             _WaterCardTicker(
               viewModel: vm,
               enabled: isToday,
@@ -395,14 +417,21 @@ class _TodayScreenState extends State<TodayScreen> {
               },
             ),
           ),
-        // Vi chất: bộ lọc và nhóm mở là trạng thái riêng của phần này (đặc tả today-screen-refactor).
-        // Key cố định: thẻ phía trên ẩn hay hiện làm đổi vị trí; không có key thì bộ lọc, nhóm mở bị đặt lại.
-        TodayNutrientSection(key: const ValueKey('today-nutrients'), viewModel: vm),
-        const SizedBox(height: AppSpacing.md),
-        if (vm.showEnergyCard) _energyCard(context, r, cl, hasFood: hasFood, isToday: isToday),
-        // Vận động tuần này (đặc tả activity-weekly): mặc định tắt với người đã cài; đọc lỗi thì ẩn thẻ.
-        if (vm.showActivityCard && (vm.activityLoading || vm.activityWeek != null))
-          Gutter(
+        ),
+      // Vi chất: bộ lọc và nhóm mở là trạng thái riêng của phần này (đặc tả today-screen-refactor).
+      // Key cố định + findChildIndexCallback: thẻ phía trên ẩn hay hiện làm đổi vị trí; giữ nguyên bộ lọc, nhóm mở.
+      (
+        const ValueKey('today-row-nutrients'),
+        () => TodayNutrientSection(key: const ValueKey('today-nutrients'), viewModel: vm),
+      ),
+      (const ValueKey('today-row-energy-gap'), () => const SizedBox(height: AppSpacing.md)),
+      if (vm.showEnergyCard)
+        (const ValueKey('today-row-energy'), () => _energyCard(context, r, cl, hasFood: hasFood, isToday: isToday)),
+      // Vận động tuần này (đặc tả activity-weekly): mặc định tắt với người đã cài; đọc lỗi thì ẩn thẻ.
+      if (vm.showActivityCard && (vm.activityLoading || vm.activityWeek != null))
+        (
+          const ValueKey('today-row-activity'),
+          () => Gutter(
             bottom: AppSpacing.md,
             child: ActivityWeekCard(
               week: vm.activityWeek,
@@ -410,33 +439,57 @@ class _TodayScreenState extends State<TodayScreen> {
               onOpen: () => context.pushOnce<void>(AppRoutes.activity),
             ),
           ),
-        // Các lần ghi mới nhất của ngày, cuối phần nội dung (đặc tả today-diary-merge); tự ẩn khi ngày chưa ghi gì.
-        ?widget.recentEntries,
-        // BOTTOM: "Bạn có biết", nhắc sao lưu, lưu ý cuối trang.
-        if (tipRule != null)
-          gutter(
+        ),
+      // Các lần ghi mới nhất của ngày, cuối phần nội dung (đặc tả today-diary-merge); tự ẩn khi ngày chưa ghi gì.
+      if (widget.recentEntries case final recent?) (const ValueKey('today-row-recent'), () => recent),
+      // BOTTOM: "Bạn có biết", nhắc sao lưu, lưu ý cuối trang.
+      if (tipRule != null)
+        (
+          const ValueKey('today-row-tip'),
+          () => gutter(
             TipCard(
               text: tipRule.tipVi,
               onViewSource: () => context.pushOnce<void>(AppRoutes.sources(highlightRuleId: tipRule.id)),
               onHide: vm.hideTipForToday,
             ),
           ),
-        // Nhắc sao lưu ở cuối trang, dưới các thẻ số liệu (đặc tả audit-decisions-2026-12, T1).
-        if (vm.showBackupReminder)
-          gutter(
+        ),
+      // Nhắc sao lưu ở cuối trang, dưới các thẻ số liệu (đặc tả audit-decisions-2026-12, T1).
+      if (vm.showBackupReminder)
+        (
+          const ValueKey('today-row-backup'),
+          () => gutter(
             BackupReminderCard(
               daysSince: vm.backupStatus.daysSince,
               onBackup: () => context.pushOnce<void>(AppRoutes.backup),
               onLater: () => unawaited(vm.snoozeBackupReminder()),
             ),
           ),
-        // Lưu ý cuối trang hai dòng, tên nguồn đầy đủ ở màn Nguồn số liệu (rà mật độ 09/12/2026, D6).
-        _Disclaimer(
+        ),
+      // Lưu ý cuối trang hai dòng, tên nguồn đầy đủ ở màn Nguồn số liệu (rà mật độ 09/12/2026, D6).
+      (
+        const ValueKey('today-row-disclaimer'),
+        () => _Disclaimer(
           text: l10n.todayDisclaimer,
           sourcesLabel: l10n.todayDisclaimerSources,
           onOpenSources: () => context.pushOnce<void>(AppRoutes.sources()),
         ),
-      ],
+      ),
+    ];
+    final rowIndex = {for (var i = 0; i < rows.length; i++) rows[i].$1: i};
+
+    return ListView.custom(
+      // Danh sách vi chất trải hết bề ngang; thẻ có lề 16. Đầu danh sách 8 như tab Bổ sung (rà mật độ 09/12/2026, D1).
+      // Đáy chừa thanh tab nổi của màn chính (tính trong MediaQuery, thiết kế floating-nav); nút tròn cùng hàng với thanh.
+      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg).withSystemBottom(context),
+      childrenDelegate: SliverChildBuilderDelegate(
+        (context, i) {
+          final (key, build) = rows[i];
+          return KeyedSubtree(key: key, child: build());
+        },
+        childCount: rows.length,
+        findChildIndexCallback: (key) => rowIndex[key],
+      ),
     );
   }
 }

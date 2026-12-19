@@ -106,15 +106,12 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
     }
 
     final withNotice = vm.noticeProducts;
-
-    // Không lồng Scaffold trong thân của màn chính: nút Thêm sản phẩm là [SupplementsAddProductFab] (rà soát P2-3).
-    return ListView(
-      // Đáy chừa nút tròn và thanh tab nổi của màn chính (thanh tính trong MediaQuery, thiết kế floating-nav).
-      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg).withSystemBottom(context),
-      children: [
-        Gutter(child: _TodayPlanCard(vm)),
-        if (vm.unmarkedCount > 0)
-          Gutter(
+    final rows = <(Key, Widget Function())>[
+      (const ValueKey('supp-row-today-plan'), () => Gutter(child: _TodayPlanCard(vm))),
+      if (vm.unmarkedCount > 0)
+        (
+          const ValueKey('supp-row-unmarked'),
+          () => Gutter(
             top: AppSpacing.md,
             child: GroupCard(
               children: [
@@ -128,8 +125,11 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
               ],
             ),
           ),
-        // Lối vào màn Kho; phần đếm chỉ khi có (đặc tả stock-overview-expiry).
-        Gutter(
+        ),
+      // Lối vào màn Kho; phần đếm chỉ khi có (đặc tả stock-overview-expiry).
+      (
+        const ValueKey('supp-row-stock'),
+        () => Gutter(
           top: AppSpacing.md,
           child: GroupCard(
             children: [
@@ -144,16 +144,22 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
             ],
           ),
         ),
-        SectionHeader.aboveCard(l10n.supplementsProductsHeader),
-        // Mỗi sản phẩm một thẻ, cách nhau 8: dòng sát nhau thì không thấy ranh giữa các sản phẩm (chủ dự án góp ý
-        // 06/12/2026).
-        for (final (i, s) in items.indexed)
-          Gutter(
+      ),
+      (const ValueKey('supp-row-products-header'), () => SectionHeader.aboveCard(l10n.supplementsProductsHeader)),
+      // Mỗi sản phẩm một thẻ, cách nhau 8: dòng sát nhau thì không thấy ranh giữa các sản phẩm (chủ dự án góp ý
+      // 06/12/2026).
+      for (final (i, s) in items.indexed)
+        (
+          ValueKey(('supp-row-product', s.product.id)),
+          () => Gutter(
             top: i == 0 ? 0 : AppSpacing.sm,
             child: _ProductCard(summary: s, hasNotice: withNotice.contains(s.product.id), ratio: _stockBarRatio(s)),
           ),
-        if (archived > 0)
-          Gutter(
+        ),
+      if (archived > 0)
+        (
+          const ValueKey('supp-row-archived'),
+          () => Gutter(
             top: AppSpacing.md,
             child: GroupCard(
               children: [
@@ -166,7 +172,22 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
               ],
             ),
           ),
-      ],
+        ),
+    ];
+    final rowIndex = {for (var i = 0; i < rows.length; i++) rows[i].$1: i};
+
+    // Không lồng Scaffold trong thân của màn chính: nút Thêm sản phẩm là [SupplementsAddProductFab] (rà soát P2-3).
+    return ListView.custom(
+      // Đáy chừa nút tròn và thanh tab nổi của màn chính (thanh tính trong MediaQuery, thiết kế floating-nav).
+      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg).withSystemBottom(context),
+      childrenDelegate: SliverChildBuilderDelegate(
+        (context, i) {
+          final (key, build) = rows[i];
+          return KeyedSubtree(key: key, child: build());
+        },
+        childCount: rows.length,
+        findChildIndexCallback: (key) => rowIndex[key],
+      ),
     );
   }
 }

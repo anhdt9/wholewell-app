@@ -5,12 +5,13 @@
 /// của gói dữ liệu. Không có cột tên bệnh, tên thuốc; thai kỳ thêm ở giai đoạn 2.
 library;
 
+import 'package:health_engine/health_engine.dart' show normalizeSearchAscii;
 import 'package:sqlite3/sqlite3.dart' show Database;
 
 import 'models.dart' show defaultScheduleSetName;
 
 /// Phiên bản lược đồ bản app này biết.
-const currentSchemaVersion = 15;
+const currentSchemaVersion = 16;
 
 /// Các bước di chuyển lược đồ mặc định (từ phiên bản n lên n + 1).
 final Map<int, void Function(Database db)> defaultDbMigrations = {
@@ -80,7 +81,35 @@ final Map<int, void Function(Database db)> defaultDbMigrations = {
       db.execute(sql);
     }
   },
+  15: _migrateFoodSearchAscii,
 };
+
+/// Cột tìm kiếm không dấu `name_ascii` và index cho món tự tạo / món nhà nấu (v16): lọc bằng SQLite thay vì đọc toàn
+/// bảng về Dart rồi mới bỏ dấu mỗi lần gõ tìm.
+const foodSearchAsciiSchema = <String>[
+  "ALTER TABLE custom_foods ADD COLUMN name_ascii TEXT NOT NULL DEFAULT ''",
+  'CREATE INDEX IF NOT EXISTS custom_foods_active ON custom_foods (archived, created_at DESC, id DESC)',
+  "ALTER TABLE home_recipes ADD COLUMN name_ascii TEXT NOT NULL DEFAULT ''",
+  'CREATE INDEX IF NOT EXISTS home_recipes_active ON home_recipes (archived, updated_at DESC, id DESC)',
+];
+
+void _migrateFoodSearchAscii(Database db) {
+  for (final sql in foodSearchAsciiSchema) {
+    db.execute(sql);
+  }
+  for (final table in const ['custom_foods', 'home_recipes']) {
+    final rows = db.select('SELECT id, name FROM $table');
+    if (rows.isEmpty) continue;
+    final stmt = db.prepare('UPDATE $table SET name_ascii = ? WHERE id = ?');
+    try {
+      for (final r in rows) {
+        stmt.execute([normalizeSearchAscii(r['name']! as String), r['id']]);
+      }
+    } finally {
+      stmt.close();
+    }
+  }
+}
 
 /// Cân nặng lúc ghi buổi tập (v15; đặc tả workout-weight): cân nặng của hồ sơ lúc ghi, để calo buổi đã ghi không đổi khi
 /// sửa hồ sơ; sửa buổi tập giữ số này. Buổi đã có nhận cân nặng hiện tại của hồ sơ, nên số không đổi khi nâng cấp.
@@ -314,6 +343,7 @@ CREATE TABLE settings (
   ...workoutPlansSchema,
   workoutPlansReplacedColumn,
   ...workoutWeightSchema,
+  ...foodSearchAsciiSchema,
 ];
 
 /// Các câu tạo lược đồ v1, chạy trong một giao dịch.

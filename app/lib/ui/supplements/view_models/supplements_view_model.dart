@@ -108,15 +108,19 @@ class SupplementsViewModel extends ChangeNotifier {
   List<ProductSummary> get products => _catalog?.value.products ?? const [];
 
   List<ProductSummary>? _overviewOf;
+  String? _overviewDay;
   StockOverview _overview = StockOverview.empty;
 
   /// Nhóm của màn Kho, cho dòng "Kho · 2 sắp hết · 1 sắp hết hạn" (đặc tả stock-overview-expiry); tính lại khi danh sách
-  /// sản phẩm đổi.
+  /// sản phẩm hoặc ngày đổi.
   StockOverview get stockOverviewSummary {
     final list = products;
-    if (!identical(list, _overviewOf)) {
+    final now = clock.now();
+    final today = dayKey(now);
+    if (!identical(list, _overviewOf) || _overviewDay != today) {
       _overviewOf = list;
-      _overview = stockOverview(list, clock.now());
+      _overviewDay = today;
+      _overview = stockOverview(list, now);
     }
     return _overview;
   }
@@ -127,12 +131,23 @@ class SupplementsViewModel extends ChangeNotifier {
   /// Lịch hôm nay của mọi sản phẩm.
   List<Schedule> get schedules => _today?.value.schedules ?? const [];
 
+  List<ScheduleSet>? _runningSetOf;
+  ScheduleSet? _runningSet;
+
   /// Thời gian biểu đang chạy: tại một thời điểm chỉ một cái chạy, hoặc không cái nào (null).
   ScheduleSet? get runningSet {
-    for (final s in _sets?.value.sets ?? const <ScheduleSet>[]) {
-      if (s.enabled) return s;
+    final sets = _sets?.value.sets;
+    if (!identical(sets, _runningSetOf)) {
+      _runningSetOf = sets;
+      _runningSet = null;
+      for (final s in sets ?? const <ScheduleSet>[]) {
+        if (s.enabled) {
+          _runningSet = s;
+          break;
+        }
+      }
     }
-    return null;
+    return _runningSet;
   }
 
   /// Đã có ít nhất một thời gian biểu (đang chạy hoặc đang tắt).
@@ -141,32 +156,90 @@ class SupplementsViewModel extends ChangeNotifier {
   /// Số lần theo lịch của các ngày trước chưa đánh dấu.
   int get unmarkedCount => _unmarked?.value.length ?? 0;
 
-  OccurrenceStatus? statusOf(Schedule s) {
-    for (final o in _today?.value.occurrences ?? const <Occurrence>[]) {
-      if (o.scheduleId == s.id) return o.status;
+  List<Occurrence>? _statusOfSource;
+  Map<int, OccurrenceStatus> _statusById = const {};
+
+  Map<int, OccurrenceStatus> get _statusMap {
+    final occurrences = _today?.value.occurrences;
+    if (!identical(occurrences, _statusOfSource)) {
+      _statusOfSource = occurrences;
+      final map = <int, OccurrenceStatus>{};
+      for (final o in occurrences ?? const <Occurrence>[]) {
+        map.putIfAbsent(o.scheduleId, () => o.status);
+      }
+      _statusById = map;
     }
-    return null;
+    return _statusById;
+  }
+
+  OccurrenceStatus? statusOf(Schedule s) => _statusMap[s.id];
+
+  List<Schedule>? _countsSchedules;
+  List<Occurrence>? _countsOccurrences;
+  int _takenToday = 0;
+  int _plannedToday = 0;
+
+  void _syncCounts() {
+    final list = schedules;
+    final occ = _today?.value.occurrences;
+    if (identical(list, _countsSchedules) && identical(occ, _countsOccurrences)) return;
+    _countsSchedules = list;
+    _countsOccurrences = occ;
+    final statuses = _statusMap;
+    var taken = 0;
+    var planned = 0;
+    for (final s in list) {
+      final st = statuses[s.id];
+      if (st == OccurrenceStatus.taken) taken++;
+      if (st != OccurrenceStatus.skipped) planned++;
+    }
+    _takenToday = taken;
+    _plannedToday = planned;
   }
 
   /// Số lần theo lịch hôm nay đã uống, và số lần theo lịch không tính lần đã bỏ qua.
-  int get takenToday => schedules.where((s) => statusOf(s) == OccurrenceStatus.taken).length;
-  int get plannedToday => schedules.where((s) => statusOf(s) != OccurrenceStatus.skipped).length;
+  int get takenToday {
+    _syncCounts();
+    return _takenToday;
+  }
+
+  int get plannedToday {
+    _syncCounts();
+    return _plannedToday;
+  }
+
+  List<Schedule>? _previewSchedules;
+  List<Occurrence>? _previewOccurrences;
+  List<ProductSummary>? _previewProducts;
+  ({TodayPreviewLine? taken, TodayPreviewLine? next}) _todayPreview = (taken: null, next: null);
 
   /// Xem trước hai dòng trên thẻ lịch uống (chủ dự án 07/12/2026): `taken` là giờ đã uống gần nhất hôm nay (theo thứ tự
   /// giờ) kèm tên các sản phẩm đã uống ở giờ đó; `next` là giờ chưa uống đầu tiên kèm tên các sản phẩm còn chưa uống
   /// (kể cả giờ đã qua mà chưa đánh dấu). Lần bỏ qua không tính; lịch không giờ cố định ("Trong ngày", giờ null) xếp
   /// cuối. Dòng nào không có thì null.
   ({TodayPreviewLine? taken, TodayPreviewLine? next}) get todayPreview {
+    final list = schedules;
+    final occ = _today?.value.occurrences;
+    final prods = products;
+    if (identical(list, _previewSchedules) &&
+        identical(occ, _previewOccurrences) &&
+        identical(prods, _previewProducts)) {
+      return _todayPreview;
+    }
+    _previewSchedules = list;
+    _previewOccurrences = occ;
+    _previewProducts = prods;
+    final statuses = _statusMap;
     final byTime = <int?, List<Schedule>>{};
-    for (final s in schedules) {
+    for (final s in list) {
       byTime.putIfAbsent(s.anytime ? null : s.timeOfDay, () => []).add(s);
     }
     final order = <int?>[...byTime.keys.whereType<int>().toList()..sort(), if (byTime.containsKey(null)) null];
-    final nameOf = {for (final p in products) p.product.id: p.product.name};
+    final nameOf = {for (final p in prods) p.product.id: p.product.name};
     TodayPreviewLine? line(int? time, OccurrenceStatus? status) {
       final ids = <int>{
         for (final s in byTime[time]!)
-          if (statusOf(s) == status) s.productId,
+          if (statuses[s.id] == status) s.productId,
       };
       if (ids.isEmpty) return null;
       return (timeOfDay: time, names: [for (final id in ids) ?nameOf[id]].join(', '));
@@ -178,35 +251,83 @@ class SupplementsViewModel extends ChangeNotifier {
       taken = line(time, OccurrenceStatus.taken) ?? taken;
       next ??= line(time, null);
     }
-    return (taken: taken, next: next);
+    return _todayPreview = (taken: taken, next: next);
   }
+
+  Profile? _overProfile;
+  List<Schedule>? _overSchedules;
+  List<Occurrence>? _overOccurrences;
+  List<DoseEntry>? _overDoses;
+  List<ProductSummary>? _overProducts;
+  Map<int, List<ProductIngredient>>? _overIngredients;
+  String? _overDay;
+  List<String> _overLimitNutrients = const [];
 
   /// Tên các chất vượt giới hạn an toàn trong ngày hôm nay (các lần bổ sung đã ghi hôm nay, của mọi thời gian biểu, cộng
   /// phần chưa uống của lịch đang chạy; không tính thức ăn), chất vượt nhiều nhất trước; rỗng khi không có chất nào vượt
   /// hoặc chưa có hồ sơ.
-  List<String> get overLimitNutrients => [
-    for (final f in _safety.todayUlFlags(
-      profile: _settings?.value.profile,
-      pending: [
-        for (final s in schedules)
-          if (statusOf(s) == null) s,
-      ],
-      taken: _journal?.value.doses ?? const [],
-      products: products,
-      ingredients: _catalog?.value.ingredients ?? const {},
-    ))
-      _pack.nutrients[f.nutrientId]?.nameVi ?? f.nutrientId,
-  ];
+  List<String> get overLimitNutrients {
+    final profile = _settings?.value.profile;
+    final list = schedules;
+    final occ = _today?.value.occurrences;
+    final doses = _journal?.value.doses ?? const <DoseEntry>[];
+    final prods = products;
+    final ingredients = _catalog?.value.ingredients ?? const <int, List<ProductIngredient>>{};
+    if (identical(profile, _overProfile) &&
+        identical(list, _overSchedules) &&
+        identical(occ, _overOccurrences) &&
+        identical(doses, _overDoses) &&
+        identical(prods, _overProducts) &&
+        identical(ingredients, _overIngredients) &&
+        _overDay == _day) {
+      return _overLimitNutrients;
+    }
+    _overProfile = profile;
+    _overSchedules = list;
+    _overOccurrences = occ;
+    _overDoses = doses;
+    _overProducts = prods;
+    _overIngredients = ingredients;
+    _overDay = _day;
+    final statuses = _statusMap;
+    return _overLimitNutrients = List<String>.unmodifiable([
+      for (final f in _safety.todayUlFlags(
+        profile: profile,
+        pending: [
+          for (final s in list)
+            if (statuses[s.id] == null) s,
+        ],
+        taken: doses,
+        products: prods,
+        ingredients: ingredients,
+      ))
+        _pack.nutrients[f.nutrientId]?.nameVi ?? f.nutrientId,
+    ]);
+  }
+
+  List<Schedule>? _noticeSchedules;
+  Map<int, List<ProductIngredient>>? _noticeIngredients;
+  DayTimesSettings? _noticeDayTimes;
+  Set<int> _noticeProducts = const {};
 
   /// Sản phẩm có lưu ý theo lịch hôm nay (không gồm gợi ý).
-  Set<int> get noticeProducts => {
-    for (final n in _safety.notices(
-      schedules: schedules,
-      ingredients: _catalog?.value.ingredients ?? const {},
-      dayTimes: _settings?.value.dayTimes ?? const DayTimesSettings(),
-    ))
-      if (n.severity == 'notice') ...n.productIds,
-  };
+  Set<int> get noticeProducts {
+    final list = schedules;
+    final ingredients = _catalog?.value.ingredients ?? const <int, List<ProductIngredient>>{};
+    final dayTimes = _settings?.value.dayTimes ?? const DayTimesSettings();
+    if (identical(list, _noticeSchedules) &&
+        identical(ingredients, _noticeIngredients) &&
+        identical(dayTimes, _noticeDayTimes)) {
+      return _noticeProducts;
+    }
+    _noticeSchedules = list;
+    _noticeIngredients = ingredients;
+    _noticeDayTimes = dayTimes;
+    return _noticeProducts = Set<int>.unmodifiable({
+      for (final n in _safety.notices(schedules: list, ingredients: ingredients, dayTimes: dayTimes))
+        if (n.severity == 'notice') ...n.productIds,
+    });
+  }
 
   /// Đọc lại danh sách sau khi lỗi.
   Future<void> retry() async {

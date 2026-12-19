@@ -1,0 +1,185 @@
+{
+  "date": "2026-12-19",
+  "branch": "perf/toi-uu-hieu-nang-va-don-tai-lieu",
+  "commit": "665cbb8",
+  "device": {
+    "model": "SM-S928B",
+    "sdk": "37",
+    "emulator": false
+  },
+  "build": "profile arm64, flavor dev",
+  "cold_start": {
+    "total_time_ms": {
+      "n": 5,
+      "min": 359,
+      "median": 383,
+      "p90": 406,
+      "max": 406
+    },
+    "to_today_ms": {
+      "n": 5,
+      "min": 458,
+      "median": 494,
+      "p90": 511,
+      "max": 511
+    },
+    "ui_lag_max_ms": {
+      "n": 5,
+      "min": 14,
+      "median": 16,
+      "p90": 33,
+      "max": 33
+    },
+    "ui_blocked_over_50ms_total_ms": {
+      "n": 5,
+      "min": 0,
+      "median": 0,
+      "p90": 0,
+      "max": 0
+    },
+    "steps_ms": {
+      "session_start": {
+        "n": 5,
+        "min": 82,
+        "median": 96,
+        "p90": 121,
+        "max": 121
+      },
+      "food_library": {
+        "n": 5,
+        "min": 21,
+        "median": 28,
+        "p90": 55,
+        "max": 55
+      },
+      "dsld_library": {
+        "n": 5,
+        "min": 21,
+        "median": 28,
+        "p90": 55,
+        "max": 55
+      }
+    },
+    "marks_ms": {
+      "main_start": {
+        "n": 5,
+        "min": 0,
+        "median": 0,
+        "p90": 0,
+        "max": 0
+      },
+      "run_app": {
+        "n": 5,
+        "min": 31,
+        "median": 33,
+        "p90": 50,
+        "max": 50
+      },
+      "db_open": {
+        "n": 5,
+        "min": 141,
+        "median": 146,
+        "p90": 173,
+        "max": 173
+      },
+      "today_ready": {
+        "n": 5,
+        "min": 185,
+        "median": 196,
+        "p90": 209,
+        "max": 209
+      }
+    },
+    "raw": {
+      "total_time_ms": [
+        403,
+        359,
+        361,
+        406,
+        383
+      ],
+      "to_today_ms": [
+        503,
+        458,
+        483,
+        511,
+        494
+      ],
+      "ui_lag_max_ms": [
+        33,
+        20,
+        15,
+        14,
+        16
+      ]
+    }
+  },
+  "startup_5s_frames_us": {
+    "label": "to_background",
+    "n": 28,
+    "build_p50": 204,
+    "build_p90": 332,
+    "build_p99": 7466,
+    "raster_p50": 1659,
+    "raster_p90": 4536,
+    "raster_p99": 11534
+  },
+  "scroll_today_frames_us": {
+    "label": "to_background",
+    "n": 633,
+    "build_p50": 996,
+    "build_p90": 1238,
+    "build_p99": 3799,
+    "raster_p50": 3740,
+    "raster_p90": 4805,
+    "raster_p99": 14291
+  },
+  "type_search_frames_us": {
+    "rounds": [
+      {
+        "label": "to_background",
+        "n": 172,
+        "build_p50": 1675,
+        "build_p90": 4444,
+        "build_p99": 10011,
+        "raster_p50": 2036,
+        "raster_p90": 4161,
+        "raster_p99": 7034
+      },
+      {
+        "label": "to_background",
+        "n": 169,
+        "build_p50": 1734,
+        "build_p90": 4137,
+        "build_p99": 9502,
+        "raster_p50": 2108,
+        "raster_p90": 4077,
+        "raster_p99": 6511
+      },
+      {
+        "label": "to_background",
+        "n": 170,
+        "build_p50": 1503,
+        "build_p90": 4074,
+        "build_p99": 9422,
+        "raster_p50": 2132,
+        "raster_p90": 3987,
+        "raster_p99": 7758
+      }
+    ],
+    "median": {
+      "n": 170,
+      "build_p50": 1675,
+      "build_p90": 4137,
+      "build_p99": 9502,
+      "raster_p50": 2108,
+      "raster_p90": 4077,
+      "raster_p99": 7034
+    }
+  },
+  "write_today_frames_us": {},
+  "apk_bytes": {
+    "profile_arm64": 118207070,
+    "release_arm64": 74196994
+  }
+}

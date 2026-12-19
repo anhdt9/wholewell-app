@@ -1,6 +1,6 @@
 # Đặc tả: Ghi nhanh buổi tập từ "Gần đây"
 
-Trạng thái: Nháp, duyệt khi gộp
+Trạng thái: Đã duyệt (chủ dự án gộp PR #306 ngày 18/12/2026)
 Thiết kế UX: [docs/design/workout-quick-log.md](../design/workout-quick-log.md)
 Thứ tự MVP: chủ dự án giao 18/12/2026 ("tôi muốn làm tất cả mọi thứ ở MVP luôn"); trước đó là ngoài phạm vi của [ux-thao-tac-2026-12-18](ux-thao-tac-2026-12-18.md)
 

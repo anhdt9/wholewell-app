@@ -243,6 +243,117 @@ class ListRow extends StatelessWidget {
   }
 }
 
+/// Dòng kết quả tìm kiếm gọn nhẹ: giữ mật độ, khoảng đệm và kiểu chữ của [ListRow] trải ngang nhưng không dựng
+/// `ListTile`, `AnimatedDefaultTextStyle` hay `Wrap`, để danh sách tìm dài vẫn mượt ở 120 Hz.
+class SearchResultRow extends StatelessWidget {
+  const SearchResultRow({
+    super.key,
+    required this.title,
+    this.tagLabel,
+    this.stackTag = false,
+    this.subtitle,
+    this.subtitleMaxLines = 2,
+    this.trailingText,
+    this.trailingIcon = const Chevron(),
+    this.titleStyle,
+    this.subtitleStyle,
+    this.trailingStyle,
+    this.tagStyle,
+    this.tagBgColor,
+    this.onTap,
+  });
+
+  final String title;
+  final String? tagLabel;
+
+  /// Xếp nhãn xuống dưới tên (chữ lớn ≥ 130%) để tên món không bị bó hẹp.
+  final bool stackTag;
+  final String? subtitle;
+  final int? subtitleMaxLines;
+  final String? trailingText;
+  final Widget trailingIcon;
+  final TextStyle? titleStyle;
+  final TextStyle? subtitleStyle;
+  final TextStyle? trailingStyle;
+  final TextStyle? tagStyle;
+  final Color? tagBgColor;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tag = tagLabel == null
+        ? null
+        : DecoratedBox(
+            decoration: BoxDecoration(color: tagBgColor, borderRadius: AppRadius.pillRadius),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
+              child: Text(tagLabel!, style: tagStyle),
+            ),
+          );
+    final Widget titleWidget = tag == null
+        ? Text(title, style: titleStyle)
+        : stackTag
+        ? Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: titleStyle),
+              const SizedBox(height: AppSpacing.xs),
+              tag,
+            ],
+          )
+        : Row(
+            children: [
+              Flexible(child: Text(title, style: titleStyle)),
+              const SizedBox(width: AppSpacing.sm),
+              tag,
+            ],
+          );
+    final hasTrailingText = trailingText != null;
+    final trailing = hasTrailingText
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(trailingText!, style: trailingStyle),
+              const SizedBox(width: AppSpacing.sm),
+              trailingIcon,
+            ],
+          )
+        : trailingIcon;
+    return InkWell(
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: subtitle == null ? 40 : 56),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: ListRow.verticalPadding),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    titleWidget,
+                    if (subtitle != null)
+                      Text(
+                        subtitle!,
+                        style: subtitleStyle,
+                        maxLines: subtitleMaxLines,
+                        overflow: subtitleMaxLines == null ? null : TextOverflow.ellipsis,
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSize.rowGap),
+              trailing,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 extension on ListRow {
   Widget _subtitle() {
     final text = Text(

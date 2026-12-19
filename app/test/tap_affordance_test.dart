@@ -14,7 +14,8 @@ import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/domain/label_food_builder.dart';
 import 'package:wholewell/domain/models/food_log_feedback.dart';
 import 'package:wholewell/ui/common/food_feedback_sheet.dart';
-import 'package:wholewell/ui/design_system/tokens.dart' show AppCard, AppDuotone, AppIcons, AppSize, AppSpacing;
+import 'package:wholewell/ui/design_system/tokens.dart'
+    show AppCard, AppDuotone, AppIcons, AppSize, AppSpacing, SearchResultRow;
 import 'package:wholewell/ui/food/widgets/add_food_screen.dart';
 import 'package:wholewell/ui/me/widgets/sources_screen.dart';
 
@@ -55,7 +56,8 @@ Future<int> _product(AppBootstrap state, String name) => state.createProductWith
   initialBoxRemaining: 30,
 );
 
-Finder _tileOf(Finder text) => find.ancestor(of: text, matching: find.byType(ListTile)).first;
+Finder _tileOf(Finder text) =>
+    find.ancestor(of: text, matching: find.byWidgetPredicate((w) => w is ListTile || w is SearchResultRow)).first;
 
 Finder _iconIn(Finder of, IconData icon) => find.descendant(of: of, matching: find.byIcon(icon));
 

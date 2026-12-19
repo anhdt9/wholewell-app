@@ -317,5 +317,21 @@ void main() {
       expect(find.textContaining('(50 g) (50 g)'), findsNothing);
       expect(find.textContaining('Phần (2 quả) (110 g)'), findsOneWidget);
     });
+
+    testWidgets('gõ dấu cách cuối trùng từ khóa đã tìm không gọi lại truy vấn', (tester) async {
+      final food = FakeFoodRepository();
+      final vm = _vm(food);
+      await pumpScreen(tester, AddFoodScreen(viewModel: vm));
+      await tester.tap(find.byType(SearchBar));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, 'ca');
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pumpAndSettle();
+      final callsAfterCa = food.calls.where((c) => c.startsWith('library:')).length;
+      await tester.enterText(find.byType(TextField).last, 'ca ');
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pumpAndSettle();
+      expect(food.calls.where((c) => c.startsWith('library:')).length, callsAfterCa);
+    });
   });
 }
