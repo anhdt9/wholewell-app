@@ -124,8 +124,15 @@ void main() {
       );
       expect(_semantics('Vitamin tổng hợp, ${RegExp.escape(summary)}, đang đóng'), findsOneWidget);
       expect(find.text('Vitamin B1 (thiamin)'), findsNothing);
+      expect(find.ancestor(of: find.text('Vitamin tổng hợp'), matching: find.byType(Ink)), findsNothing);
 
       await _tapVisible(tester, find.text('Vitamin tổng hợp'));
+      final ds = tester.element(find.text('Vitamin tổng hợp')).dsColors;
+      final openDecoration =
+          tester.widget<Ink>(find.ancestor(of: find.text('Vitamin tổng hợp'), matching: find.byType(Ink))).decoration!
+              as BoxDecoration;
+      expect(openDecoration.color, ds.selected, reason: 'nhóm đang mở được highlight giống Các chất khác');
+      expect(tester.widget<Text>(find.text('Vitamin tổng hợp')).style?.color, ds.brand.text);
       double top(String text) => tester.getTopLeft(find.text(text)).dy;
       expect(top('Vitamin B1 (thiamin)'), lessThan(top('Vitamin A')));
       expect(top('Choline · ước tính'), lessThan(top('Vitamin A')));

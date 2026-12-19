@@ -120,13 +120,8 @@ class WaterCard extends StatelessWidget {
                     if (isToday) ...[const SizedBox(width: AppSpacing.xs), const Chevron()],
                   ],
                 ),
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: AppSpacing.xs,
-                  runSpacing: AppSpacing.xs,
-                  children: [amount, ?buttons],
-                ),
+                const SizedBox(height: AppSpacing.xs),
+                Align(alignment: AlignmentDirectional.centerStart, child: amount),
                 // Chỉ tham khảo: không thanh, không phần trăm. Nước đã uống từ 90% mức tham chiếu thì dấu tích xanh ở đầu
                 // dòng, chữ cùng màu (chủ dự án 09/12/2026). Mức gồm cả nước trong thức ăn, nên riêng nước uống đã tới
                 // 90% thì tổng đã đủ; không có cảnh báo khi uống nhiều vì NASEM không đặt giới hạn cho nước.
@@ -166,6 +161,11 @@ class WaterCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: AppSpacing.xs),
                     child: _ReferenceLine(text: l10n.todayWaterReference(fmt(l)), near: nearReference(totalMl, l)),
+                  ),
+                if (buttons != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.sm),
+                    child: buttons,
                   ),
               ],
             ),

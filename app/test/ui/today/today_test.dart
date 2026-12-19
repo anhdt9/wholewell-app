@@ -327,12 +327,13 @@ void main() {
         final other = tester.getRect(find.widgetWithText(OutlinedButton, 'Khác…'));
         final reference = tester.getRect(find.textContaining('Tham chiếu'));
         expect(total.top, greaterThanOrEqualTo(title.bottom), reason: 'lượng dưới chữ Nước uống');
-        for (final button in [quick, other]) {
-          expect(button.center.dy, closeTo(total.center.dy, 1), reason: 'nút cùng hàng với lượng');
-          expect(button.left, greaterThan(total.right), reason: 'nút bên phải lượng');
-        }
-        expect(reference.top, greaterThanOrEqualTo(quick.bottom - 1), reason: 'tham chiếu dưới hàng chính');
+        expect(reference.top, greaterThanOrEqualTo(total.bottom), reason: 'tham chiếu dưới lượng nước');
         expect(reference.left, closeTo(title.left, 0.5), reason: 'tham chiếu thẳng lề chữ Nước uống');
+        expect(quick.center.dy, closeTo(other.center.dy, 1), reason: 'hai nút cùng hàng');
+        expect(quick.left, closeTo(title.left, 0.5), reason: 'nút đầu thẳng lề chữ Nước uống');
+        expect(other.left, greaterThan(quick.right), reason: 'Khác… bên phải +50 ml');
+        expect(quick.top, greaterThanOrEqualTo(reference.bottom), reason: 'hàng nút dưới dòng tham chiếu, tách hẳn >');
+        expect(quick.top, greaterThan(chevron.bottom + 8));
       });
     });
 

@@ -55,7 +55,7 @@ Vitamin và khoáng chất
 │ Các chất khác (11)               ⌄│  ← dòng gập mở như "Thành phần mỗi khẩu phần"
 ```
 
-- **Dòng nhóm** là dòng chất hiện nay (tên, lượng/mức, thanh, cờ vượt giới hạn) cộng mũi tên mở/đóng ở cuối; chạm cả dòng để mở hoặc đóng. Chạm **tên chất** (nhóm một chất) mở Chi tiết chất qua một dòng "Xem chi tiết" ở cuối phần mở, để vùng chạm của dòng nhóm dành cho mở/đóng.
+- **Dòng nhóm** là dòng chất hiện nay (tên, lượng/mức, thanh, cờ vượt giới hạn) cộng mũi tên mở/đóng ở cuối; chạm cả dòng để mở hoặc đóng. Khi mở, hàng tiêu đề nhóm (cả `Vitamin tổng hợp`, `Omega-3`, nhóm một chất nhiều nguồn và `Không có mức khuyến nghị`) tô nền chọn nhạt kèm chữ/mũi tên màu thương hiệu đồng bộ với `Các chất khác ({n})` (chủ dự án duyệt 19/12/2026). Chạm **tên chất** (nhóm một chất) mở Chi tiết chất qua một dòng "Xem chi tiết" ở cuối phần mở, để vùng chạm của dòng nhóm dành cho mở/đóng.
 - **Hàng nguồn** (tầng con) thụt vào, chữ nhỏ hơn: "Từ thực phẩm" rồi **mỗi sản phẩm một hàng** (khi làm 07/12/2026: app không lưu dạng của magie, nên hai dạng magie là hai hàng theo tên sản phẩm), lượng bên phải; dạng có tên trong gói (canxi, sắt) hoặc "Dạng chưa rõ" ở dòng phụ, một dòng, cắt "…". Chỉ một nguồn thì dòng nhóm không mở, chạm sang Chi tiết chất như trước (mũi tên sang phải).
 - **Vitamin tổng hợp** mở ra từng chất, nhóm B trước: B1, B2, B3, B5, B6, B7, B9, B12, choline, rồi A, retinol, E, K. Mỗi chất một dòng như dòng chất hiện nay, chạm mở Chi tiết chất.
 - **Omega-3** mở ra: ALA (có thanh) và dòng "EPA + DHA {lượng} · chưa có mức tham chiếu" (không thanh).
