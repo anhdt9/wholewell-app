@@ -190,6 +190,9 @@ abstract interface class FoodJournal {
   Future<List<CustomFood>> searchCustomFoods(String query, {int limit = 30});
   Future<void> archiveCustomFood(int id);
 
+  /// Lưu lại món tự tạo đã bỏ lưu (Hoàn tác); món về đúng chỗ cũ vì bỏ lưu không đổi ngày tạo.
+  Future<void> unarchiveCustomFood(int id);
+
   /// Tạo món nhà nấu ([id] null) hoặc sửa món [id] (thay tên, số phần và toàn bộ nguyên liệu); trả id.
   Future<int> saveHomeRecipe(HomeRecipeInput input, {int? id});
 
@@ -201,6 +204,9 @@ abstract interface class FoodJournal {
 
   /// Bỏ lưu món nhà nấu (ẩn khỏi danh sách, lần ghi cũ giữ nguyên).
   Future<void> archiveHomeRecipe(int id);
+
+  /// Lưu lại món nhà nấu đã bỏ lưu (Hoàn tác); món về đúng chỗ cũ vì bỏ lưu không đổi ngày sửa.
+  Future<void> unarchiveHomeRecipe(int id);
 }
 
 /// Sản phẩm bổ sung, hộp trong kho và lần uống.

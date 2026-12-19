@@ -142,10 +142,14 @@ abstract final class JournalWrites {
   /// Ghi, sửa, dời, xóa món (xóa món xóa dòng chất theo khóa ngoại).
   static const food = _foodWithLines;
   static const saveCustomFood = {JournalTables.customFoods, JournalTables.customFoodLines};
+
+  /// Bỏ lưu và lưu lại (Hoàn tác) món tự tạo.
   static const archiveCustomFood = {JournalTables.customFoods};
 
   /// Tạo, sửa món nhà nấu (sửa thay toàn bộ nguyên liệu).
   static const saveHomeRecipe = {JournalTables.homeRecipes, JournalTables.homeRecipeItems};
+
+  /// Bỏ lưu và lưu lại (Hoàn tác) món nhà nấu.
   static const archiveHomeRecipe = {JournalTables.homeRecipes};
 
   static const product = {JournalTables.products};

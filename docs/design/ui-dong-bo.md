@@ -25,7 +25,7 @@ Trạng thái: Đã duyệt (03/12/2026: chủ dự án yêu cầu "làm full lu
 | C4 | Biểu mẫu thành **hộp thoại toàn màn hình**: ✕ và "Lưu" trên thanh. "Lưu" luôn bấm được; thiếu hay sai thì báo lỗi dưới ô. Đóng khi đã sửa thì hỏi "Bỏ thay đổi?"; lưu hỏng thì hộp thoại "Chưa lưu được". Riêng Giờ trong ngày mở từ Tôi: "Lưu" chỉ hiện khi đã đổi (chủ dự án yêu cầu 04/12/2026) | Nút "Lưu" ở đáy, trong thân hoặc trên thanh; có màn khóa nút |
 | C5 | Bỏ menu ⋮ ở Chi tiết sản phẩm; hai mục trong đó thành nhóm "Quản lý" cuối trang | Menu ⋮ |
 | C6 | Chọn bữa thành **thẻ lọc chọn một** (thanh chia ô không giữ được một dòng ở chữ lớn) | Thanh chia bốn ô |
-| C7 | Chạm ô tìm mở **màn tìm toàn màn hình** (Ghi món, Buổi tập, Vi chất trên nhãn, Ghi một lần, Thư viện bổ sung) | Kết quả ngay trên màn |
+| C7 | Hai cách tìm ([bot-thao-tac-thua](bot-thao-tac-thua.md), chủ dự án duyệt 19/12/2026, thay quy tắc cũ "mọi ô tìm mở màn tìm toàn màn hình"). **Tìm tại chỗ** (`InlineSearchField`) khi màn đã có danh sách để chọn và người dùng chọn liên tiếp trên đó: Ghi món, Thêm buổi tập, Chọn hoạt động cho lịch tập; tìm nguyên liệu Món nhà nấu cũng dùng ô này trên màn riêng. **Màn tìm toàn màn hình (K7)** khi chọn một mục rồi đi tiếp hay quay về, màn gốc không có danh sách đó: Vi chất trên nhãn, Ghi một lần, Thư viện bổ sung, đổi hoạt động khi sửa buổi tập | Mọi ô tìm mở màn tìm toàn màn hình |
 | C8 | Chọn ngày bằng **màn chọn ngày toàn màn hình** (✕, "Lưu", đổi sang gõ) | Hộp thoại lịch |
 | C9 | "Uống sớm?" thành **bảng đáy hai lựa chọn** | Hộp thoại hai nút |
 | C10 | Nhãn nút ngắn, **không xuống dòng kể cả chữ 200%** | Có nút xuống dòng |
@@ -60,7 +60,7 @@ Dòng danh sách đệm **16 hai đầu** (theme `ListTileThemeData`, dòng ch�
 | K4 Bảng đáy | Chọn nhanh, cảnh báo, xác nhận lần uống | Tay kéo (chạm để mở hết hoặc thu); cao theo nội dung, tối đa nửa màn lúc mở; kéo lên mở hết màn, khi đó có ✕; nội dung cuộn trong bảng; nút chính ghim đáy bảng; cảnh báo lên đầu |
 | K5 Hộp thoại cơ bản | Xác nhận, câu hỏi ngắn | Tiêu đề nói rõ việc; tối đa hai nút chữ, xác nhận ở cuối; việc phá hủy dùng màu lỗi; nút xác nhận được khóa tới khi chọn hoặc gõ đủ |
 | K6 Thông báo nhỏ | Kết quả vừa làm | Nổi trên thanh điều hướng và nút nổi; một lần một thông báo; tối đa hai câu; tối đa một nút hành động kèm ✕, tự đóng sau 3 giây (ở lại khi bật trình đọc màn hình hoặc nút "Thử lại"); không nút thì tự đóng sau 4 giây; không biểu tượng |
-| K7 Màn tìm | Mọi ô tìm | Toàn màn hình: ←, ô gõ tự bật bàn phím, ✕ xóa chữ; chưa gõ thì gợi ý (gần đây, đã lưu) |
+| K7 Màn tìm | Ô tìm chọn một mục rồi đi tiếp (C7) | Toàn màn hình: ←, ô gõ tự bật bàn phím, ✕ xóa chữ; chưa gõ thì gợi ý (gần đây, đã lưu) |
 | K8 Chọn ngày | Đổi ngày ghi, đổi ngày đang xem | Toàn màn hình: ✕, "Lưu"; ngày đang chọn ở đầu, nút đổi giữa lịch và gõ ngày; lỗi dưới ô |
 
 Đang lưu ở K3: "Lưu" đổi thành vòng quay nhỏ, ✕ tắt. Lưu hỏng: hộp thoại "Chưa lưu được" (một nút "Đóng"), giữ nguyên biểu mẫu.
@@ -112,7 +112,7 @@ Một hạt màu cho cả sáng và tối (`ColorScheme.fromSeed`). Màu riêng 
 |---|---|
 | Nút | Mỗi màn tối đa một `FilledButton` (việc chính). Phụ: `FilledButton.tonal`. Bậc ba: `TextButton` kèm biểu tượng đầu nút (trừ chỗ giữ nút chữ ở "Nhận ra chỗ bấm được"). `OutlinedButton` chỉ khi không cạnh thẻ chọn, gồm nút trong thẻ cảnh báo, lỗi. Xóa: dòng danh sách màu lỗi có biểu tượng, cuối trang. Nhãn 1–3 từ, **một dòng** kể cả chữ 200% ở 360 dp; không vừa thì viết ngắn hơn hoặc đổi thành dòng chạm được |
 | Ô nhập | `OutlinedTextField`, nhãn ngắn một dòng, đơn vị ở đuôi (`suffixText`), giải thích ở `helperText`, lỗi ở `errorText` kèm biểu tượng. Bỏ dấu "*"; ô tùy chọn ghi "(tùy chọn)" trong nhãn |
-| Ô tìm | `SearchBar` dưới app bar; chạm mở màn tìm (K7) |
+| Ô tìm | Tìm tại chỗ: `InlineSearchField` (gõ ngay, danh sách thay bằng kết quả; quay lại khi có chữ thì xóa chữ). Màn tìm: `SearchViewBar`, chạm mở K7. Chọn theo C7 |
 | Danh sách thả | `DropdownMenu` (thay `DropdownButtonFormField`) |
 | Chọn 2–3 mục ngắn | `SegmentedButton` có dấu chọn; chỉ dùng khi mọi ô giữ một dòng ở 200% (Hôm nay · 7 ngày, µg · IU, Nam · Nữ, Có · Không). Nhiều mục hơn (bữa ăn) dùng `FilterChip` chọn một |
 | Lọc, khẩu phần, bữa | `FilterChip`; nhãn dài quá 20 ký tự thì chuyển danh sách nút tròn; chỉ có một lựa chọn thì không hiện thẻ |
@@ -210,8 +210,8 @@ flowchart LR
 | Màn | Khung | Vào từ | Ra tới |
 |---|---|---|---|
 | Hôm nay | K1 (thanh ngày) | Tab | Ghi, Cảnh báo, Chi tiết chất, Lần uống hôm nay, Ghi nước |
-| Ghi món | K2 | Bảng Ghi | Tìm món, Khẩu phần, Nhập theo nhãn |
-| Tìm món, Tìm hoạt động, Chọn vi chất | K7 | Ghi món, Buổi tập, Nhập theo nhãn, Ghi một lần | Màn gọi |
+| Ghi món | K2, tìm tại chỗ | Bảng Ghi | Khẩu phần, Nhập theo nhãn |
+| Chọn vi chất, đổi hoạt động khi sửa buổi tập | K7 | Nhập theo nhãn, Ghi một lần, Sửa buổi tập | Màn gọi |
 | Chọn ngày | K8 | Thanh ngày, Sửa món | Màn gọi |
 | Uống sớm | K4 | Hôm nay, Lần uống hôm nay | Ghi |
 | Chi tiết sản phẩm ("Sản phẩm") | K2 | Bổ sung | Hộp, Đặt lịch, Ghi lần uống, Sửa thông tin, Xác nhận thành phần |
@@ -339,20 +339,7 @@ Ngày chưa có gì: không có thẻ riêng, các thẻ số liệu hiện như
 
 Chưa có gì: "Gõ tên món để tìm trong thư viện hoặc tự nhập từ nhãn." Thư viện hỏng: `NoticeCard` cảnh báo trên ô tìm.
 
-Màn tìm món (K7):
-
-```
-┌────────────────────────────────────┐
-│ ←  Tìm món█                       ✕ │ chạm ô tìm; bàn phím tự bật
-├────────────────────────────────────┤
-│ Gần đây                            │ chưa gõ: như màn Ghi món
-│ ⊕ Phở bò · 1 Bát [ước tính] 354 kcal│
-│ ─ sau khi gõ "pho" ─               │
-│ Phở bò [ước tính]       354 kcal ▸ │ chạm: Khẩu phần
-│    Vietnamese beef noodle soup…    │
-│ Không thấy “…”                     │ khi rỗng
-└────────────────────────────────────┘
-```
+Tìm món ngay trên màn Ghi món (từ 19/12/2026, wireframe ở [bot-thao-tac-thua](bot-thao-tac-thua.md#ghi-món-đang-gõ-có-kết-quả)): gõ chữ thì danh sách thay bằng kết quả, hàng chọn bữa và ô tìm đứng yên.
 
 Đang tìm: vòng quay mảnh dưới ô tìm sau 200 ms.
 

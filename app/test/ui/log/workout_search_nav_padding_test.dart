@@ -30,11 +30,11 @@ void main() {
     );
     addTearDown(vm.dispose);
     await pumpScreen(tester, WorkoutLogScreen(viewModel: vm));
-    await tester.tap(find.byType(SearchViewBar));
-    await tester.pumpAndSettle();
+    // Lọc tại chỗ (đặc tả bot-thao-tac-thua, mục B): kết quả nằm trong thân biểu mẫu, phía trên thanh điều hướng.
+    await searchFor(tester, 'di bo');
     final bar = 144 / tester.view.devicePixelRatio;
-    expect([
-      for (final l in tester.widgetList<ListView>(find.byType(ListView))) l.padding,
-    ], contains(EdgeInsets.only(bottom: bar)));
+    final screen = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    expect(find.byType(InlineSearchField), findsOneWidget);
+    expect(tester.getBottomLeft(find.byType(ListView)).dy, lessThanOrEqualTo(screen - bar));
   });
 }

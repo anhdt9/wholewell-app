@@ -200,6 +200,7 @@ Future<void> _scenario(_Recorder r) async {
     ),
   );
   await r.step('archiveCustomFood', () => repo.archiveCustomFood(custom));
+  await r.step('unarchiveCustomFood', () => repo.unarchiveCustomFood(custom));
   const soup = HomeRecipeInput(
     name: 'Canh',
     servings: 2,
@@ -208,6 +209,7 @@ Future<void> _scenario(_Recorder r) async {
   final home = await r.step('saveHomeRecipe', () => repo.saveHomeRecipe(soup));
   await r.step('saveHomeRecipe:sửa', () => repo.saveHomeRecipe(soup, id: home));
   await r.step('archiveHomeRecipe', () => repo.archiveHomeRecipe(home));
+  await r.step('unarchiveHomeRecipe', () => repo.unarchiveHomeRecipe(home));
 
   // Sản phẩm, kho, lịch.
   final product = await r.step('addProduct', () => repo.addProduct('Vitamin D', CountUnit.tablet, 1));
@@ -414,8 +416,8 @@ void main() {
     // `deleteEntry(food)`, `deleteEntry(water)`… là một hàm ghi, báo bảng theo loại mục.
     expect(
       {for (final k in r.reportedByMethod.keys) k.split('(').first},
-      hasLength(78),
-      reason: 'đủ 78 hàm ghi của JournalRepository',
+      hasLength(80),
+      reason: 'đủ 80 hàm ghi của JournalRepository',
     );
   });
 

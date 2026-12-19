@@ -20,6 +20,7 @@ class FullScreenDialogScaffold extends StatelessWidget {
     required this.body,
     this.busy = false,
     this.busyLabel,
+    this.onClose,
   });
 
   final String title;
@@ -33,6 +34,9 @@ class FullScreenDialogScaffold extends StatelessWidget {
   /// Nhãn trợ năng của vòng quay khi [busy].
   final String? busyLabel;
 
+  /// Việc của ✕ thay cho `Navigator.maybePop` (vd. biểu mẫu xử lý riêng nút Quay lại của hệ thống).
+  final VoidCallback? onClose;
+
   /// Đệm cuối thanh khi nút cuối là nút chữ: chữ (nút tự đệm 12) thẳng lề 16.
   static const textActionPadding = EdgeInsetsDirectional.only(end: AppSpacing.xs);
 
@@ -43,7 +47,7 @@ class FullScreenDialogScaffold extends StatelessWidget {
       leading: IconButton(
         tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
         icon: const Icon(AppIcons.close),
-        onPressed: busy ? null : () => Navigator.maybePop(context),
+        onPressed: busy ? null : (onClose ?? () => Navigator.maybePop(context)),
       ),
       title: Text(title),
       actionsPadding: textActionPadding,

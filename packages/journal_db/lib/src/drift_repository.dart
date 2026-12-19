@@ -1044,9 +1044,21 @@ class DriftJournalRepository implements JournalRepository {
   );
 
   @override
+  Future<void> unarchiveHomeRecipe(int id) => _guard(
+    writes: JournalWrites.archiveHomeRecipe,
+    () => _update('UPDATE home_recipes SET archived = 0 WHERE id = ?', [id]),
+  );
+
+  @override
   Future<void> archiveCustomFood(int id) => _guard(
     writes: JournalWrites.archiveCustomFood,
     () => _update('UPDATE custom_foods SET archived = 1 WHERE id = ?', [id]),
+  );
+
+  @override
+  Future<void> unarchiveCustomFood(int id) => _guard(
+    writes: JournalWrites.archiveCustomFood,
+    () => _update('UPDATE custom_foods SET archived = 0 WHERE id = ?', [id]),
   );
 
   /// Số món "chưa rõ đường bổ sung" trong ngày.

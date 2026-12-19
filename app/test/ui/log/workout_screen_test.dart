@@ -170,6 +170,97 @@ void main() {
       expect(find.textContaining('kcal'), findsNothing);
     });
 
+    testWidgets('lọc tại chỗ: ô phút và dòng tóm tắt vẫn thấy; chọn kết quả thì chọn và xóa chữ (bot-thao-tac-thua)', (
+      tester,
+    ) async {
+      final repo = FakeJournalDayRepository();
+      await pumpScreen(tester, WorkoutLogScreen(viewModel: _workoutVm(repo)));
+      final first = _acts.first;
+      final target = _acts.firstWhere((a) => a.code != first.code && _name(a).length > 3);
+      await tester.tap(_radio(first));
+      await tester.pumpAndSettle();
+      final summary = find.textContaining('${_name(first)}: ');
+      expect(summary, findsOneWidget);
+
+      await tester.tap(find.byType(SearchBar));
+      await tester.pumpAndSettle();
+      expect(find.byType(ModalRoute<Object?>), findsNothing);
+      await searchFor(tester, target.nameVi.split(' (').first);
+      expect(find.text('Thời lượng'), findsOneWidget, reason: 'ô phút vẫn thấy');
+      expect(summary, findsOneWidget, reason: 'dòng tóm tắt vẫn thấy');
+      expect(find.text('Giờ'), findsNothing, reason: 'phần dưới chỉ còn kết quả');
+      await tester.tap(find.descendant(of: find.byType(ListView), matching: find.text(_name(target))).first);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('${_name(target)}: '), findsOneWidget, reason: 'đã chọn hoạt động mới');
+      final field = tester.widget<EditableText>(find.byType(EditableText).last);
+      expect(field.controller.text, '');
+      expect(field.focusNode.hasFocus, isFalse);
+      expect(find.text('Giờ'), findsOneWidget, reason: 'danh sách trở lại');
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      expect(repo.writes.single, startsWith('workout:add:${target.code}:'));
+    });
+
+    testWidgets('lọc tại chỗ: không khớp thì có "Thêm “chữ”"; quay lại khi có chữ chỉ xóa chữ; ✕ đóng màn', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.of(context).push<void>(
+                MaterialPageRoute(builder: (_) => WorkoutLogScreen(viewModel: _workoutVm(FakeJournalDayRepository()))),
+              ),
+              child: const Text('Mở'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Mở'));
+      await tester.pumpAndSettle();
+      await searchFor(tester, 'zzqx');
+      expect(find.text('Thêm “zzqx”'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(WorkoutLogScreen), findsOneWidget, reason: 'quay lại đầu chỉ xóa chữ');
+      expect(tester.widget<EditableText>(find.byType(EditableText).last).controller.text, '');
+      expect(find.text('Thêm “zzqx”'), findsNothing);
+
+      await searchFor(tester, 'zzqx');
+      await closeDialog(tester);
+      await tester.pumpAndSettle();
+      expect(find.byType(WorkoutLogScreen), findsNothing, reason: '✕ đóng màn cả khi ô có chữ');
+    });
+
+    testWidgets('chọn hoạt động cho lịch tập: lọc tại chỗ, chạm kết quả là chọn xong', (tester) async {
+      String? picked;
+      final target = _acts.firstWhere((a) => _name(a).length > 3);
+      await pumpScreen(
+        tester,
+        Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async => picked = await Navigator.of(context).push<String>(
+                MaterialPageRoute(
+                  builder: (_) => WorkoutLogScreen(viewModel: _workoutVm(FakeJournalDayRepository(), pickOnly: true)),
+                ),
+              ),
+              child: const Text('Mở'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Mở'));
+      await tester.pumpAndSettle();
+      await searchFor(tester, target.nameVi.split(' (').first);
+      await tester.tap(find.descendant(of: find.byType(ListView), matching: find.text(_name(target))).first);
+      await tester.pumpAndSettle();
+      expect(picked, target.code);
+      expect(find.byType(WorkoutLogScreen), findsNothing);
+    });
+
     testWidgets('Thêm: giờ mặc định là giờ hiện tại trên ngày đang xem; giờ chưa tới không lưu', (tester) async {
       await withClock(Clock.fixed(_now), () async {
         final repo = FakeJournalDayRepository();

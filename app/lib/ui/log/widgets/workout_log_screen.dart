@@ -20,7 +20,6 @@ import '../../common/delete_undo.dart';
 import '../../common/form_dialog.dart';
 import '../../core/activity_icon.dart';
 import '../../core/date_time_format.dart';
-import '../../core/system_bar_padding.dart';
 import '../../labels.dart';
 import '../view_models/workout_log_view_model.dart';
 import 'custom_activity_form_screen.dart';
@@ -42,7 +41,10 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   late final _minutes = TextEditingController(
     text: _vm.editing == null ? _defaultMinutes : fmt(_vm.editing!.workout.minutes),
   );
-  final _search = SearchController();
+
+  /// Ô lọc tại chỗ (đặc tả bot-thao-tac-thua, mục B): có chữ thì phần dưới thay bằng hoạt động khớp.
+  final _search = TextEditingController();
+  final _searchFocus = FocusNode();
   final _scroll = ScrollController();
 
   /// Lỗi chỉ hiện sau khi bấm Lưu; sửa ô thì hết.
@@ -64,9 +66,6 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   /// Gộp theo nguồn: không tạo lại mỗi lần dựng, đổi ViewModel thì gộp lại (rà soát 09/12/2026, mục 9.1).
   final _changes = ListenableMemo();
 
-  /// Gộp theo nguồn: không tạo lại mỗi lần dựng, đổi ViewModel thì gộp lại (rà soát 09/12/2026, mục 9.1).
-  final _searchChanges = ListenableMemo();
-
   (String?, String, DateTime) get _current => (_code, _minutes.text, _vm.at);
 
   @override
@@ -79,6 +78,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   void dispose() {
     _minutes.dispose();
     _search.dispose();
+    _searchFocus.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -121,6 +121,27 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     final result = _vm.deleteActivity.result;
     _vm.deleteActivity.clearResult();
     if (result != null) showDeleteResult(messenger, l10n, c.name, result);
+  }
+
+  /// Xóa chữ lọc, đóng bàn phím, danh sách trở lại và về đầu.
+  void _clearSearch() {
+    _searchFocus.unfocus();
+    if (_search.text.isEmpty) return;
+    _search.clear();
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  /// Quay lại của hệ thống khi ô lọc có chữ: chỉ xóa chữ, ở lại màn.
+  bool _onBack() {
+    if (_search.text.isEmpty) return false;
+    _clearSearch();
+    return true;
+  }
+
+  /// Chạm một kết quả lọc: chọn hoạt động đó, xóa chữ.
+  void _pickFromSearch(String code) {
+    _clearSearch();
+    _select(code);
   }
 
   void _select(String code) {
@@ -227,6 +248,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
       confirmEnabled: !_readingMinutes,
       busy: _vm.save.running || _vm.delete.running,
       hasChanges: () => _current != _initial,
+      onBack: _vm.isEditing ? null : _onBack,
       body: _vm.isEditing ? _editForm(context) : _addList(context),
     ),
   );
@@ -322,13 +344,13 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
       Gutter(
         top: AppSpacing.md,
         bottom: AppSpacing.sm,
-        child: SearchViewBar(
+        child: InlineSearchField(
           controller: _search,
+          focusNode: _searchFocus,
           hint: l10n.workoutSearch,
           clearTooltip: l10n.searchClearTooltip,
-          onQueryChanged: (_) {},
-          onClose: _search.clear,
-          results: _searchResults,
+          // Lọc trên máy: danh sách bên dưới tự nghe chữ trong ô.
+          onChanged: (_) {},
         ),
       ),
       // Hoạt động đang chọn: calo rồi MET (danh sách bên dưới chỉ có calo).
@@ -357,37 +379,52 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                 child: _PinnedHeader(list: _scroll, children: header),
               ),
             Expanded(
-              child: ListView(
-                controller: _scroll,
-                padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-                children: [
-                  if (unpinned) ...[const SizedBox(height: AppSpacing.sm), ...header],
-                  if (!vm.pickOnly) Gutter(child: GroupCard(children: [_timeTile(l10n), ..._planRows(l10n)])),
-                  // Chờ nhóm "Gần đây" rồi mới dựng danh sách, để không chèn dòng vào giữa lúc đang xem.
-                  if (!vm.recentLoaded)
-                    const DelayedProgress()
-                  else ...[
-                    if (vm.recent.isNotEmpty) ...[
-                      SectionHeader.aboveCard(l10n.workoutRecent),
-                      ..._radioCard(l10n, vm.recent, quick: true),
+              // Chỉ danh sách dựng lại theo chữ lọc; phần ghim (ô phút, ô tìm) giữ nguyên.
+              child: ValueListenableBuilder<TextEditingValue>(
+                valueListenable: _search,
+                builder: (context, value, _) {
+                  final query = value.text.trim();
+                  return ListView(
+                    controller: _scroll,
+                    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+                    children: [
+                      if (unpinned) ...[const SizedBox(height: AppSpacing.sm), ...header],
+                      if (query.isNotEmpty)
+                        ..._resultTiles(context, query, _pickFromSearch, (name) {
+                          _clearSearch();
+                          unawaited(_openActivityForm(name: name));
+                        })
+                      else ...[
+                        if (!vm.pickOnly) Gutter(child: GroupCard(children: [_timeTile(l10n), ..._planRows(l10n)])),
+                        // Chờ nhóm "Gần đây" rồi mới dựng danh sách, để không chèn dòng vào giữa lúc đang xem.
+                        if (!vm.recentLoaded)
+                          const DelayedProgress()
+                        else ...[
+                          if (vm.recent.isNotEmpty) ...[
+                            SectionHeader.aboveCard(l10n.workoutRecent),
+                            ..._radioCard(l10n, vm.recent, quick: true),
+                          ],
+                          // Luôn hiện, kể cả khi chưa có hoạt động nào: dòng cuối là "Thêm hoạt động" (thiết kế
+                          // custom-activity, khác đặc tả 1).
+                          SectionHeader.aboveCard(l10n.workoutMine),
+                          ...GroupCardSlice.of([
+                            for (final a in vm.mine) _mineRow(l10n, a),
+                            ListRow(
+                              leading: IconBadge(AppDuotone.add, tone: context.dsColors.series5),
+                              title: l10n.workoutAddActivity,
+                              subtitle: l10n.workoutAddActivityHint,
+                              trailing: const Chevron(),
+                              onTap: _openActivityForm,
+                            ),
+                          ]),
+                          SectionHeader.aboveCard(l10n.workoutOthers),
+                          ..._radioCard(l10n, vm.others),
+                        ],
+                      ],
                     ],
-                    // Luôn hiện, kể cả khi chưa có hoạt động nào: dòng cuối là "Thêm hoạt động" (thiết kế
-                    // custom-activity, khác đặc tả 1).
-                    SectionHeader.aboveCard(l10n.workoutMine),
-                    ...GroupCardSlice.of([
-                      for (final a in vm.mine) _mineRow(l10n, a),
-                      ListRow(
-                        leading: IconBadge(AppDuotone.add, tone: context.dsColors.series5),
-                        title: l10n.workoutAddActivity,
-                        subtitle: l10n.workoutAddActivityHint,
-                        trailing: const Chevron(),
-                        onTap: _openActivityForm,
-                      ),
-                    ]),
-                    SectionHeader.aboveCard(l10n.workoutOthers),
-                    ..._radioCard(l10n, vm.others),
-                  ],
-                ],
+                  );
+                },
               ),
             ),
           ],
@@ -600,8 +637,9 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     return a.custom!.kcalPerHour == null ? l10n.workoutNoKcal : null;
   }
 
-  /// Kết quả trong màn tìm: chưa gõ thì chia "Gần đây", "Hoạt động của bạn" và "Hoạt động khác"; đang gõ thì một danh
-  /// sách. Chạm một dòng là chọn ([onPick]); không có kết quả thì có nút thêm hoạt động mang chữ đang gõ ([onAdd]).
+  /// Kết quả tìm (lọc tại chỗ ở màn Thêm, màn tìm khi sửa): chưa gõ thì chia "Gần đây", "Hoạt động của bạn" và "Hoạt
+  /// động khác"; đang gõ thì một danh sách. Chạm một dòng là chọn ([onPick]); không có kết quả thì có nút thêm hoạt
+  /// động mang chữ đang gõ ([onAdd]).
   List<Widget> _resultTiles(
     BuildContext context,
     String query,
@@ -652,27 +690,6 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     }
     return [for (final a in acts) tile(a)];
   }
-
-  /// Thân màn tìm của ô tìm trên màn Thêm.
-  Widget _searchResults(BuildContext context) => ListenableBuilder(
-    listenable: _searchChanges([_search, _vm]),
-    builder: (context, _) => ListView(
-      // Bàn phím ẩn thì chừa thanh điều hướng (Android 15+ vẽ app dưới thanh; rà soát 09/12/2026, mục 9.1).
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom).withSystemBottom(context),
-      children: _resultTiles(
-        context,
-        _search.text,
-        (code) {
-          _search.closeView(null);
-          _select(code);
-        },
-        (name) {
-          _search.closeView(null);
-          unawaited(_openActivityForm(name: name));
-        },
-      ),
-    ),
-  );
 }
 
 /// Phần ghim dưới thanh tiêu đề: khi danh sách [list] cuộn bên dưới thì đổi sang nền nổi cùng thanh tiêu đề.

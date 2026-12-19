@@ -1,5 +1,6 @@
 /// Tìm nguyên liệu cho món nhà nấu (thiết kế home-recipes): chỉ món trong thư viện; chọn rồi nhập gam (hoặc chọn khẩu
-/// phần của nguyên liệu, đổi ra gam) ở bảng đáy. Trả về nguyên liệu đã chọn.
+/// phần của nguyên liệu, đổi ra gam) ở bảng đáy. "Thêm" đưa nguyên liệu vào món ngay và ở lại để thêm tiếp; "Xong", ←
+/// hay Quay lại về Món nhà nấu, giữ mọi nguyên liệu đã thêm (đặc tả bot-thao-tac-thua, mục C).
 library;
 
 import 'dart:async';
@@ -23,27 +24,40 @@ class HomeIngredientPickerScreen extends StatefulWidget {
 
 class _HomeIngredientPickerScreenState extends State<HomeIngredientPickerScreen> {
   final _ctrl = TextEditingController();
+  final _focus = FocusNode();
   bool _opening = false;
+
+  /// Tên các nguyên liệu đã thêm trong lượt này, theo thứ tự thêm.
+  final _added = <String>[];
 
   HomeRecipeViewModel get _vm => widget.viewModel;
 
   @override
   void initState() {
     super.initState();
-    _vm.search('');
+    // Xóa lần tìm trước sau khung hình đầu: ViewModel dùng chung với màn Món nhà nấu, báo đổi trong lúc dựng route
+    // mới thì màn đó bị đánh dấu dựng lại giữa lúc dựng.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _vm.search('');
+    });
   }
 
   @override
   void dispose() {
     _ctrl.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
   Future<void> _pick(FoodSummary s) async {
     if (_opening) return;
+    final l10n = AppLocalizations.of(context);
+    if (!_vm.canAddMore) {
+      AppFeedback.showSnack(context, l10n.homeRecipeTooMany);
+      return;
+    }
     _opening = true;
     try {
-      final l10n = AppLocalizations.of(context);
       final food = await _vm.detailOf(s);
       if (!mounted) return;
       if (food == null) {
@@ -51,7 +65,19 @@ class _HomeIngredientPickerScreenState extends State<HomeIngredientPickerScreen>
         return;
       }
       final grams = await showIngredientAmountSheet(context, food: food, initialGrams: null);
-      if (grams != null && mounted) Navigator.of(context).pop<HomeIngredient>((food: food, grams: grams));
+      if (grams == null || !mounted) return;
+      _vm.addIngredient(food, grams);
+      // Đủ 40 nguyên liệu: tự về Món nhà nấu và báo ở đó.
+      if (!_vm.canAddMore) {
+        final messenger = ScaffoldMessenger.of(context);
+        Navigator.of(context).pop();
+        AppFeedback.show(messenger, l10n.homeRecipeTooMany);
+        return;
+      }
+      setState(() => _added.add(food.nameVi));
+      _ctrl.clear();
+      _vm.search('');
+      _focus.requestFocus();
     } finally {
       _opening = false;
     }
@@ -61,7 +87,14 @@ class _HomeIngredientPickerScreenState extends State<HomeIngredientPickerScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: DsAppBar(title: Text(l10n.homeRecipeAddIngredient)),
+      appBar: DsAppBar(
+        title: Text(l10n.homeRecipeAddIngredient),
+        actionsPadding: FullScreenDialogScaffold.textActionPadding,
+        actions: [
+          if (_added.isNotEmpty)
+            TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.addFoodDone)),
+        ],
+      ),
       body: ListenableBuilder(
         listenable: _vm,
         builder: (context, _) {
@@ -72,34 +105,20 @@ class _HomeIngredientPickerScreenState extends State<HomeIngredientPickerScreen>
               Gutter(
                 top: AppSpacing.sm,
                 bottom: AppSpacing.sm,
-                child: TextField(
+                child: InlineSearchField(
                   controller: _ctrl,
+                  focusNode: _focus,
                   autofocus: true,
-                  textInputAction: TextInputAction.search,
-                  decoration: InputDecoration(
-                    hintText: l10n.homeRecipeSearchHint,
-                    prefixIcon: const Icon(AppIcons.search),
-                    suffixIcon: _ctrl.text.isEmpty
-                        ? null
-                        : IconButton(
-                            tooltip: l10n.searchClearTooltip,
-                            icon: const Icon(AppIcons.close),
-                            onPressed: () {
-                              _ctrl.clear();
-                              vm.search('');
-                              setState(() {});
-                            },
-                          ),
-                  ),
-                  onChanged: (v) {
-                    setState(() {});
-                    vm.search(v);
-                  },
+                  hint: l10n.homeRecipeSearchHint,
+                  clearTooltip: l10n.searchClearTooltip,
+                  onChanged: vm.search,
                 ),
               ),
               Expanded(
                 child: ListView(
+                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                   children: [
+                    if (_added.isNotEmpty) _AddedLine(names: _added),
                     if (vm.searching)
                       const Center(
                         child: Padding(padding: EdgeInsets.all(AppSpacing.md), child: CircularProgressIndicator()),
@@ -121,6 +140,43 @@ class _HomeIngredientPickerScreenState extends State<HomeIngredientPickerScreen>
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// "Đã thêm {n}: …": tên các nguyên liệu đã thêm trong lượt, tối đa hai dòng; trình đọc màn hình đọc đủ tên.
+class _AddedLine extends StatelessWidget {
+  const _AddedLine({required this.names});
+
+  final List<String> names;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = AppLocalizations.of(context).homeRecipeAddedLine(names.length, names.join(', '));
+    final ds = context.dsColors;
+    return Semantics(
+      label: text,
+      liveRegion: true,
+      excludeSemantics: true,
+      child: Gutter(
+        top: AppSpacing.sm,
+        bottom: AppSpacing.sm,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(AppIcons.check, color: ds.brand.text, size: 18),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Text(
+                text,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: ds.textSecondary),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

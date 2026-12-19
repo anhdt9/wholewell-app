@@ -131,6 +131,118 @@ class SearchViewBar extends StatelessWidget {
   );
 }
 
+/// Ô tìm tại chỗ (đặc tả bot-thao-tac-thua): gõ ngay trên màn đang làm, màn tự thay danh sách bằng kết quả. Cùng
+/// dáng thanh tìm: kính lúp đầu ô, ✕ [clearTooltip] khi có chữ, nút [trailing] (vd. micro) trong ô ở mép phải. Vùng
+/// chạm của ✕ và [trailing] là 48 dp, phần thừa ra ngoài ô không làm ô cao thêm. Chỉ dựng lại khi ô chuyển giữa trống
+/// và có chữ, để gõ không làm chậm khung hình.
+class InlineSearchField extends StatefulWidget {
+  const InlineSearchField({
+    super.key,
+    required this.controller,
+    required this.hint,
+    required this.clearTooltip,
+    required this.onChanged,
+    this.focusNode,
+    this.trailing,
+    this.autofocus = false,
+  });
+
+  final TextEditingController controller;
+  final String hint;
+  final String clearTooltip;
+
+  /// Gọi khi gõ và khi bấm ✕ (với chữ trống).
+  final ValueChanged<String> onChanged;
+  final FocusNode? focusNode;
+  final Widget? trailing;
+  final bool autofocus;
+
+  @override
+  State<InlineSearchField> createState() => _InlineSearchFieldState();
+}
+
+class _InlineSearchFieldState extends State<InlineSearchField> {
+  late bool _hasText = widget.controller.text.isNotEmpty;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_onText);
+  }
+
+  @override
+  void didUpdateWidget(InlineSearchField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.controller, widget.controller)) {
+      oldWidget.controller.removeListener(_onText);
+      widget.controller.addListener(_onText);
+      _hasText = widget.controller.text.isNotEmpty;
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onText);
+    super.dispose();
+  }
+
+  void _onText() {
+    final next = widget.controller.text.isNotEmpty;
+    if (next != _hasText) setState(() => _hasText = next);
+  }
+
+  void _clear() {
+    widget.controller.clear();
+    widget.onChanged('');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final trailing = widget.trailing;
+    final buttons = <Widget>[
+      if (_hasText) IconButton(tooltip: widget.clearTooltip, icon: const Icon(AppIcons.close), onPressed: _clear),
+      ?trailing,
+    ];
+    // SearchBar đặt cùng lề cho cả hàng và ô gõ: chừa chỗ cho các nút bằng một khoảng trống cuối hàng.
+    final reserved = buttons.length * kMinInteractiveDimension - 2 * AppSpacing.md;
+    final bar = SearchBar(
+      controller: widget.controller,
+      focusNode: widget.focusNode,
+      autoFocus: widget.autofocus,
+      hintText: widget.hint,
+      textInputAction: TextInputAction.search,
+      leading: Icon(AppIcons.search, size: 18, color: context.dsColors.textSecondary),
+      trailing: [if (buttons.isNotEmpty) SizedBox(width: reserved)],
+      onChanged: widget.onChanged,
+    );
+    if (buttons.isEmpty) return bar;
+    const overflow = (kMinInteractiveDimension - AppSize.field) / 2;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        bar,
+        PositionedDirectional(
+          end: 0,
+          top: -overflow,
+          bottom: -overflow,
+          // Thuộc vùng chạm của ô gõ: chạm ✕ hay micro bằng bút không làm mất bàn phím.
+          child: TextFieldTapRegion(
+            child: IconButtonTheme(
+              data: IconButtonThemeData(
+                style: IconButton.styleFrom(
+                  foregroundColor: context.dsColors.textSecondary,
+                  minimumSize: const Size.square(kMinInteractiveDimension),
+                ).merge(IconButtonTheme.of(context).style),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: buttons),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// Mở màn tìm toàn màn hình (K7) từ một nút để chọn một mục trong danh sách có sẵn: ←, ô gõ tự bật bàn phím, ✕ xóa
 /// chữ; mỗi lần mở bắt đầu với ô trống. [anchor] dựng nút mở; [results] dựng các dòng theo chữ đang gõ, chọn xong
 /// thì gọi `close`.

@@ -746,12 +746,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get addFoodReadFailed => 'Chưa đọc được món này. Thử lại';
 
   @override
-  String addFoodArchiveTitle(String name) {
-    return 'Bỏ lưu “$name” khỏi danh sách?';
+  String addFoodUnsavedSnack(String name) {
+    return 'Đã bỏ lưu “$name”.';
   }
-
-  @override
-  String get addFoodArchive => 'Bỏ lưu';
 
   @override
   String get addFoodLibraryBroken => 'Không đọc được thư viện món ăn. Hãy cài lại WholeWell từ cửa hàng ứng dụng.';
@@ -5294,6 +5291,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get homeRecipeTooMany => 'Tối đa 40 nguyên liệu.';
+
+  @override
+  String homeRecipeAddedLine(int count, String names) {
+    return 'Đã thêm $count: $names';
+  }
 
   @override
   String homeRecipePreviewHeader(String grams) {

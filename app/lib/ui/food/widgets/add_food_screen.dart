@@ -1,5 +1,5 @@
-/// Màn Ghi món: chọn bữa, món vừa ghi, món gần đây, món đã lưu, tìm trong thư viện (màn tìm toàn màn hình) và chuyển
-/// sang Nhập theo nhãn (route `/add-food`). Ghi xong một món thì ở lại để ghi tiếp; phản hồi hiện trên màn này, món vào
+/// Màn Ghi món: chọn bữa, món vừa ghi, món gần đây, món đã lưu, tìm trong thư viện ngay trên màn (gõ chữ thì kết quả
+/// thay danh sách, đặc tả bot-thao-tac-thua) và chuyển sang Nhập theo nhãn (route `/add-food`). Ghi xong một món thì ở lại để ghi tiếp; phản hồi hiện trên màn này, món vào
 /// mục "Vừa ghi" (đặc tả food-multi-log). Dòng "Ghi lại bữa …" ghi cả bữa cùng loại gần nhất trong 7 ngày trước bằng
 /// một chạm (đặc tả food-repeat-meal).
 library;
@@ -39,10 +39,13 @@ class AddFoodScreen extends StatefulWidget {
 }
 
 class _AddFoodScreenState extends State<AddFoodScreen> {
-  final _search = SearchController();
+  /// Chữ trong ô tìm tại chỗ; có chữ (bỏ khoảng trắng hai đầu) thì danh sách thay bằng kết quả.
+  final _search = TextEditingController();
+  final _searchFocus = FocusNode();
 
-  /// Danh sách chính: ghi xong từ màn khác (màn tìm, khẩu phần, nhãn) thì cuộn về đầu để thấy mục "Vừa ghi".
-  final _list = ScrollController();
+  /// Danh sách chính: ghi xong từ màn khác (khẩu phần, nhãn) thì cuộn về đầu để thấy mục "Vừa ghi". Không giữ vị trí
+  /// cuộn khi danh sách dựng lại sau lúc tìm: xóa chữ thì về đầu.
+  final _list = ScrollController(keepScrollOffset: false);
 
   /// Món gần đây đang ghi: mọi dòng tắt, dòng này có vòng xoay (rà soát 03/12, T4).
   int? _loggingRecentId;
@@ -67,6 +70,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     _vm.archiveCustom.removeListener(_onWriteResult);
     _vm.archiveHome.removeListener(_onWriteResult);
     _search.dispose();
+    _searchFocus.dispose();
     _list.dispose();
     super.dispose();
   }
@@ -79,18 +83,16 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     AppFeedback.showSnack(context, AppLocalizations.of(context).saveFailedSnack);
   }
 
-  /// Đóng màn tìm nếu đang mở (để thấy báo lỗi, phản hồi và mục "Vừa ghi" trên màn này). Đóng thì xóa chữ đã gõ.
-  void _closeSearch() {
-    if (_search.isOpen) _search.closeView(null);
-  }
-
-  void _onSearchClosed() {
+  /// Xóa chữ trong ô tìm, đóng bàn phím, danh sách trở lại (ghi xong từ kết quả, quay lại khi ô có chữ).
+  void _clearSearch() {
+    _searchFocus.unfocus();
+    if (_search.text.isEmpty) return;
     _search.clear();
     unawaited(_vm.clearSearch());
   }
 
-  /// Nói tên món (đặc tả voice-input): xin quyền micro, mở bảng "Đang nghe" tới khi có chữ; chữ điền vào ô tìm và mở
-  /// màn tìm như khi gõ.
+  /// Nói tên món (đặc tả voice-input): xin quyền micro, mở bảng "Đang nghe" tới khi có chữ; chữ điền vào ô tìm và tìm
+  /// ngay trên màn, không bật bàn phím.
   Future<void> _listenVoice() async {
     final vm = _vm;
     if (vm.listening) return;
@@ -124,8 +126,10 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     if (sheetOpen) Navigator.of(context).pop();
     switch (r.outcome) {
       case VoiceOutcome.text:
-        _search.text = r.text;
-        _search.openView();
+        _search.value = TextEditingValue(
+          text: r.text,
+          selection: TextSelection.collapsed(offset: r.text.length),
+        );
         vm.search(r.text);
       case VoiceOutcome.noMatch:
         AppFeedback.showSnack(context, l10n.voiceNoMatch);
@@ -136,9 +140,9 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     }
   }
 
-  /// Ghi xong từ màn tìm, màn khẩu phần hay Nhập theo nhãn: đóng màn tìm, cuộn về đầu để thấy món trong "Vừa ghi".
+  /// Ghi xong từ màn khẩu phần hay Nhập theo nhãn: xóa chữ tìm, cuộn về đầu để thấy món trong "Vừa ghi".
   Future<void> _afterLogElsewhere(FoodLogFeedback fb) async {
-    _closeSearch();
+    _clearSearch();
     await _vm.addLogged(fb);
     if (!mounted) return;
     if (_list.hasClients) _list.jumpTo(0);
@@ -208,7 +212,6 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
 
   Future<void> _tapRecent(FoodEntry e) async {
     if (_busy) return;
-    final fromSearch = _search.isOpen;
     setState(() => _loggingRecentId = e.id);
     final failedText = AppLocalizations.of(context).saveFailedSnack;
     late final FoodLogFeedback fb;
@@ -219,15 +222,11 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         _ => FoodLogFeedback(summary: TextSummary(failedText), failed: true),
       };
       if (!fb.failed) unawaited(HapticFeedback.lightImpact());
-      if (fromSearch) {
-        _closeSearch();
-      }
       // Các dòng chỉ bật lại khi mục "Vừa ghi" đã có món, để lần chạm sau không trúng dòng đang dịch chỗ.
       await _vm.addLogged(fb);
     } finally {
       if (mounted) setState(() => _loggingRecentId = null);
     }
-    if (fromSearch && mounted && _list.hasClients) _list.jumpTo(0);
     await _presentFeedback(fb);
   }
 
@@ -240,7 +239,6 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       _ => null,
     };
     if (detail == null) {
-      _closeSearch();
       AppFeedback.showSnack(context, l10n.addFoodReadFailed);
       return;
     }
@@ -293,8 +291,8 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     await _openPortion(_vm.createCustomPortion(c));
   }
 
-  /// Màn Chọn khẩu phần dùng ViewModel riêng, hủy khi màn đóng. Mở trên màn tìm (nếu đang mở): quay lại thì còn kết
-  /// quả, ghi xong thì đóng cả màn tìm và ở lại Ghi món.
+  /// Màn Chọn khẩu phần dùng ViewModel riêng, hủy khi màn đóng. Quay lại thì còn chữ và kết quả; ghi xong thì xóa chữ
+  /// và ở lại Ghi món.
   Future<void> _openPortion(FoodPortionViewModel portionVm, {VoidCallback? onCustomizeRecipe}) async {
     final FoodLogFeedback? fb;
     try {
@@ -339,7 +337,6 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     };
     final food = loaded?.food;
     if (loaded == null || (food == null && loaded.missing.isEmpty)) {
-      _closeSearch();
       AppFeedback.showSnack(context, l10n.addFoodReadFailed);
       return;
     }
@@ -382,32 +379,32 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     if (id != null && mounted) await _vm.refresh(_vm.query);
   }
 
-  Future<void> _confirmArchiveHome(HomeRecipe h) async {
+  /// Bỏ lưu ngay, không hỏi; "Đã bỏ lưu …" kèm Hoàn tác (đặc tả bot-thao-tac-thua, mục D). Lỗi thì [_onWriteResult]
+  /// báo.
+  Future<void> _archive(String name, Command1<void, int> command, int id, Future<Result<void>> Function() undo) async {
+    if (command.running) return;
+    final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
-    final ok = await showConfirmDialog(
-      context,
-      title: l10n.addFoodArchiveTitle(h.name),
-      confirmLabel: l10n.addFoodArchive,
+    await command.execute(id);
+    if (command.result is! Ok) return;
+    command.clearResult();
+    if (!messenger.mounted) return;
+    AppFeedback.show(
+      messenger,
+      l10n.addFoodUnsavedSnack(name),
+      action: SnackBarAction(label: l10n.undoAction, onPressed: undoReporting(messenger, l10n, undo)),
     );
-    if (!ok || !mounted) return;
-    await _vm.archiveHome.execute(h.id);
   }
 
-  Future<void> _confirmArchiveCustom(CustomFood c) async {
-    final l10n = AppLocalizations.of(context);
-    final ok = await showConfirmDialog(
-      context,
-      title: l10n.addFoodArchiveTitle(c.name),
-      confirmLabel: l10n.addFoodArchive,
-    );
-    if (!ok || !mounted) return;
-    await _vm.archiveCustom.execute(c.id);
-  }
+  void _archiveHome(HomeRecipe h) => unawaited(_archive(h.name, _vm.archiveHome, h.id, _vm.undoArchiveHome(h.id)));
+
+  void _archiveCustom(CustomFood c) =>
+      unawaited(_archive(c.name, _vm.archiveCustom, c.id, _vm.undoArchiveCustom(c.id)));
 
   @override
   Widget build(BuildContext context) {
     final vm = _vm;
-    return Scaffold(
+    final scaffold = Scaffold(
       appBar: PreferredSize(
         preferredSize: const DsAppBar().preferredSize,
         child: _VmSlice<(bool, DateTime, bool)>(
@@ -420,8 +417,9 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
               title: Text(title),
               actionsPadding: FullScreenDialogScaffold.textActionPadding,
               actions: [
-                // Mọi món đã lưu khi ghi: "Xong" chỉ là lối thoát rõ ràng, làm như nút quay lại (đặc tả food-multi-log).
-                if (s.$3) TextButton(onPressed: () => Navigator.of(context).maybePop(), child: Text(l10n.addFoodDone)),
+                // Mọi món đã lưu khi ghi: "Xong" là lối thoát rõ ràng, rời màn cả khi ô tìm còn chữ (đặc tả
+                // food-multi-log).
+                if (s.$3) TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.addFoodDone)),
               ],
             );
           },
@@ -438,11 +436,11 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
               child: MealChips(selected: s.$1, settings: s.$2, alwaysInclude: s.$1, onSelected: vm.setMeal),
             ),
           ),
-          _VmSlice<bool>(
+          _VmSlice<(bool, bool)>(
             listenable: vm,
-            select: () => vm.libraryBroken,
-            builder: (context, broken) =>
-                broken ? _libraryBrokenNotice(AppLocalizations.of(context)) : const SizedBox.shrink(),
+            select: () => (vm.libraryBroken, vm.query.isEmpty),
+            builder: (context, s) =>
+                s.$1 && s.$2 ? _libraryBrokenNotice(AppLocalizations.of(context)) : const SizedBox.shrink(),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
@@ -451,13 +449,12 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
               select: () => (vm.voiceAvailable, vm.listening),
               builder: (context, s) {
                 final l10n = AppLocalizations.of(context);
-                return SearchViewBar(
+                return InlineSearchField(
                   controller: _search,
+                  focusNode: _searchFocus,
                   hint: l10n.addFoodSearchHint,
                   clearTooltip: l10n.searchClearTooltip,
-                  onQueryChanged: vm.search,
-                  onClose: _onSearchClosed,
-                  results: _searchResults,
+                  onChanged: vm.search,
                   trailing: s.$1
                       ? IconButton(
                           tooltip: l10n.voiceSearchTooltip,
@@ -470,51 +467,63 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
             ),
           ),
           Expanded(
-            child: _VmSlice<_MainListSlice>(
+            child: _VmSlice<bool>(
               listenable: vm,
-              invalidateOnParentBuild: true,
-              select: () => (
-                logged: vm.sessionLogged,
-                prevMeal: vm.previousMeal,
-                meal: vm.meal,
-                recentsLoaded: vm.recentsLoaded,
-                recents: vm.recents,
-                customs: vm.customs,
-                homes: vm.homes,
-                searchFailed: vm.searchFailed && !vm.loading,
-                hideCalories: vm.hideCalories,
-                failedDeletes: vm.failedDeletes,
-              ),
-              builder: (context, s) {
-                final l10n = AppLocalizations.of(context);
-                return _LazyList(
-                  controller: _list,
-                  rows: [
-                    if (s.logged.isNotEmpty) ...[
-                      () => SectionHeader.aboveCard(l10n.addFoodSessionHeader(s.logged.length)),
-                      ..._card([for (final f in s.logged) () => _buildLoggedTile(l10n, f)]),
-                    ],
-                    if (s.prevMeal case final source?) ...[
-                      () => const SizedBox(height: AppSpacing.md),
-                      ..._card([() => _buildRepeatMealTile(l10n, source)]),
-                    ],
-                    if (s.recentsLoaded && s.recents.isEmpty && s.customs.isEmpty && s.homes.isEmpty)
-                      () => Gutter(top: AppSpacing.sm, child: Text(l10n.addFoodEmptyHint)),
-                    () => const SizedBox(height: AppSpacing.md),
-                    ..._card([() => _homeCreateEntry(l10n), () => _labelEntry(l10n)]),
-                    ..._recentAndSavedRows(l10n, inCards: true),
-                    if (s.searchFailed) () => _searchFailedNotice(l10n, ''),
-                  ],
-                );
-              },
+              select: () => vm.query.isEmpty,
+              builder: (context, empty) => empty ? _mainList() : _searchResults(context),
             ),
           ),
         ],
       ),
     );
+    return _BackClearsSearch(controller: _search, onClear: _clearSearch, child: scaffold);
   }
 
-  /// Khi chưa gõ, hai lối tạo món đứng trước lịch sử. Có từ khóa thì ưu tiên kết quả.
+  /// Ô tìm trống: "Vừa ghi", "Ghi lại bữa …", hai lối tạo món, "Gần đây", "Món bạn đã lưu".
+  Widget _mainList() {
+    final vm = _vm;
+    return _VmSlice<_MainListSlice>(
+      listenable: vm,
+      invalidateOnParentBuild: true,
+      select: () => (
+        logged: vm.sessionLogged,
+        prevMeal: vm.previousMeal,
+        meal: vm.meal,
+        recentsLoaded: vm.recentsLoaded,
+        recents: vm.recents,
+        customs: vm.customs,
+        homes: vm.homes,
+        searchFailed: vm.searchFailed && !vm.loading,
+        hideCalories: vm.hideCalories,
+        failedDeletes: vm.failedDeletes,
+      ),
+      builder: (context, s) {
+        final l10n = AppLocalizations.of(context);
+        return _LazyList(
+          key: const ValueKey('add-food-main-list'),
+          controller: _list,
+          rows: [
+            if (s.logged.isNotEmpty) ...[
+              () => SectionHeader.aboveCard(l10n.addFoodSessionHeader(s.logged.length)),
+              ..._card([for (final f in s.logged) () => _buildLoggedTile(l10n, f)]),
+            ],
+            if (s.prevMeal case final source?) ...[
+              () => const SizedBox(height: AppSpacing.md),
+              ..._card([() => _buildRepeatMealTile(l10n, source)]),
+            ],
+            if (s.recentsLoaded && s.recents.isEmpty && s.customs.isEmpty && s.homes.isEmpty)
+              () => Gutter(top: AppSpacing.sm, child: Text(l10n.addFoodEmptyHint)),
+            () => const SizedBox(height: AppSpacing.md),
+            ..._card([() => _homeCreateEntry(l10n), () => _labelEntry(l10n)]),
+            ..._recentAndSavedRows(l10n),
+            if (s.searchFailed) () => _searchFailedNotice(l10n, ''),
+          ],
+        );
+      },
+    );
+  }
+
+  /// Ô tìm có chữ: nhóm Món nhà nấu, món đã lưu, kết quả thư viện, dòng không thấy, dải lỗi, rồi hai lối tạo món.
   Widget _searchResults(BuildContext context) {
     final vm = _vm;
     return _VmSlice<_SearchSlice>(
@@ -522,7 +531,6 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       select: () => (
         query: vm.query,
         showSpinner: vm.showSpinner,
-        recents: vm.recents,
         homes: vm.homes,
         customs: vm.customs,
         libraryHits: vm.libraryHits,
@@ -545,50 +553,40 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
           tagBgColor: tagColors.container,
         );
         final query = s.query;
-        final entryRows = <(Key, Widget Function())>[
+        final keyed = <(Key, Widget Function())>[
+          if (s.showSpinner) (const ValueKey('search-spinner'), () => const _SearchSpinner()),
+          // Món nhà nấu khớp: nhóm riêng đứng đầu (thiết kế home-recipes).
+          if (s.homes.isNotEmpty) ...[
+            (const ValueKey('search-home-header'), () => SectionHeader(l10n.homeRecipeGroup)),
+            for (final h in s.homes) (ValueKey(('home', h.id)), () => _buildHomeTile(l10n, h, showMenu: true)),
+            if (s.customs.isNotEmpty || s.libraryHits.isNotEmpty)
+              (const ValueKey('search-lib-header'), () => SectionHeader(l10n.homeRecipeLibraryGroup)),
+          ],
+          for (final c in s.customs) (ValueKey(('custom', c.id)), () => _buildCustomTile(l10n, c, showMenu: true)),
+          // Thư viện món hỏng: món tự tạo, Nhập theo nhãn vẫn dùng được; chỗ kết quả thư viện là dải báo lỗi (đặc tả
+          // audit-ux-2026-12, mục D).
+          if (s.libraryBroken)
+            (const ValueKey('search-lib-broken'), () => _libraryBrokenNotice(l10n))
+          else
+            for (final hit in s.libraryHits) (ValueKey(('lib', hit.id)), () => _buildSummaryTile(l10n, hit, hitStyles)),
+          if (!s.searchFailed &&
+              !s.libraryBroken &&
+              s.homes.isEmpty &&
+              s.customs.isEmpty &&
+              s.libraryHits.isEmpty &&
+              !s.loading)
+            (
+              const ValueKey('search-not-found'),
+              () => Gutter(top: AppSpacing.lg, bottom: AppSpacing.lg, child: Text(l10n.addFoodNotFound(query))),
+            ),
+          if (s.searchFailed && !s.loading) (const ValueKey('search-failed'), () => _searchFailedNotice(l10n, query)),
           (const ValueKey('search-create-home'), () => _homeCreateEntry(l10n)),
           (const ValueKey('search-label-entry'), () => _labelEntry(l10n)),
         ];
-        final keyed = <(Key, Widget Function())>[
-          if (s.showSpinner) (const ValueKey('search-spinner'), () => const _SearchSpinner()),
-          if (query.isEmpty) ...[
-            ...entryRows,
-            for (final (i, build) in _recentAndSavedRows(l10n, inCards: false).indexed)
-              (ValueKey(('empty-row', i)), build),
-          ] else ...[
-            // Món nhà nấu khớp: nhóm riêng đứng đầu (thiết kế home-recipes).
-            if (s.homes.isNotEmpty) ...[
-              (const ValueKey('search-home-header'), () => SectionHeader(l10n.homeRecipeGroup)),
-              for (final h in s.homes) (ValueKey(('home', h.id)), () => _buildHomeTile(l10n, h, showMenu: true)),
-              if (s.customs.isNotEmpty || s.libraryHits.isNotEmpty)
-                (const ValueKey('search-lib-header'), () => SectionHeader(l10n.homeRecipeLibraryGroup)),
-            ],
-            for (final c in s.customs) (ValueKey(('custom', c.id)), () => _buildCustomTile(l10n, c, showMenu: true)),
-            // Thư viện món hỏng: món tự tạo, Nhập theo nhãn vẫn dùng được; chỗ kết quả thư viện là dải báo lỗi (đặc tả
-            // audit-ux-2026-12, mục D).
-            if (s.libraryBroken)
-              (const ValueKey('search-lib-broken'), () => _libraryBrokenNotice(l10n))
-            else
-              for (final hit in s.libraryHits)
-                (ValueKey(('lib', hit.id)), () => _buildSummaryTile(l10n, hit, hitStyles)),
-            if (!s.searchFailed &&
-                !s.libraryBroken &&
-                s.homes.isEmpty &&
-                s.customs.isEmpty &&
-                s.libraryHits.isEmpty &&
-                !s.loading)
-              (
-                const ValueKey('search-not-found'),
-                () => Gutter(top: AppSpacing.lg, bottom: AppSpacing.lg, child: Text(l10n.addFoodNotFound(query))),
-              ),
-          ],
-          if (s.searchFailed && !s.loading) (const ValueKey('search-failed'), () => _searchFailedNotice(l10n, query)),
-          if (query.isNotEmpty) ...entryRows,
-        ];
         final keyIndex = {for (var i = 0; i < keyed.length; i++) keyed[i].$1: i};
         return ListView.custom(
-          // Đổi giữa lịch sử và kết quả thì về đầu, kể cả khi vừa xóa chữ sau khi cuộn xa.
-          key: ValueKey(query.isEmpty),
+          key: const ValueKey('add-food-search-results'),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           scrollCacheExtent: const ScrollCacheExtent.pixels(100),
           padding: const EdgeInsets.only(bottom: AppSpacing.lg).withSystemBottom(context),
           childrenDelegate: SliverChildBuilderDelegate(
@@ -609,22 +607,18 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     for (final (i, row) in rows.indexed) () => GroupCardSlice(first: i == 0, last: i == rows.length - 1, child: row()),
   ];
 
-  /// "Gần đây" và "Món bạn đã lưu": ở màn chính mỗi nhóm một thẻ, món đã lưu có nút ba chấm; trong màn tìm là dòng trải
-  /// ngang.
-  List<Widget Function()> _recentAndSavedRows(AppLocalizations l10n, {required bool inCards}) {
+  /// "Gần đây" và "Món bạn đã lưu": mỗi nhóm một thẻ, món đã lưu có nút ba chấm.
+  List<Widget Function()> _recentAndSavedRows(AppLocalizations l10n) {
     final vm = _vm;
     List<Widget Function()> group(String title, List<Widget Function()> rows) => [
-      if (rows.isNotEmpty) ...[
-        () => inCards ? SectionHeader.aboveCard(title) : SectionHeader(title),
-        ...inCards ? _card(rows) : rows,
-      ],
+      if (rows.isNotEmpty) ...[() => SectionHeader.aboveCard(title), ..._card(rows)],
     ];
     return [
       ...group(l10n.addFoodRecent, [for (final r in vm.recents) () => _buildRecentTile(l10n, r)]),
       // Món nhà nấu đứng trước món tự nhập trong "Món bạn đã lưu" (thiết kế home-recipes).
       ...group(l10n.addFoodSavedFoods, [
-        for (final h in vm.homes) () => _buildHomeTile(l10n, h, showMenu: inCards),
-        for (final c in vm.customs) () => _buildCustomTile(l10n, c, showMenu: inCards),
+        for (final h in vm.homes) () => _buildHomeTile(l10n, h, showMenu: true),
+        for (final c in vm.customs) () => _buildCustomTile(l10n, c, showMenu: true),
       ]),
     ];
   }
@@ -673,7 +667,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                 label: l10n.homeRecipeDuplicate,
                 onPressed: () => unawaited(_duplicateHome(h)),
               ),
-              RowMenuItem(icon: AppIcons.unsave, label: l10n.addFoodUnsave, onPressed: () => _confirmArchiveHome(h)),
+              RowMenuItem(icon: AppIcons.unsave, label: l10n.addFoodUnsave, onPressed: () => _archiveHome(h)),
             ],
           ),
         const Chevron(),
@@ -769,9 +763,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         if (showMenu)
           RowMenuButton(
             tooltip: l10n.addFoodOptions,
-            items: [
-              RowMenuItem(icon: AppIcons.unsave, label: l10n.addFoodUnsave, onPressed: () => _confirmArchiveCustom(c)),
-            ],
+            items: [RowMenuItem(icon: AppIcons.unsave, label: l10n.addFoodUnsave, onPressed: () => _archiveCustom(c))],
           ),
         const Chevron(),
       ],
@@ -820,7 +812,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
 
 /// Danh sách chỉ dựng các dòng đang hiện (cộng vùng đệm cuộn); mỗi dòng là một hàm dựng.
 class _LazyList extends StatelessWidget {
-  const _LazyList({required this.rows, this.controller});
+  const _LazyList({super.key, required this.rows, this.controller});
 
   final List<Widget Function()> rows;
   final ScrollController? controller;
@@ -828,9 +820,53 @@ class _LazyList extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListView.builder(
     controller: controller,
+    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
     padding: const EdgeInsets.only(bottom: AppSpacing.lg).withSystemBottom(context),
     itemCount: rows.length,
     itemBuilder: (context, i) => rows[i](),
+  );
+}
+
+/// Quay lại khi ô tìm có chữ: xóa chữ, ở lại màn; ô trống thì rời màn như thường (đặc tả bot-thao-tac-thua). Chỉ dựng
+/// lại khi ô chuyển giữa trống và có chữ.
+class _BackClearsSearch extends StatefulWidget {
+  const _BackClearsSearch({required this.controller, required this.onClear, required this.child});
+
+  final TextEditingController controller;
+  final VoidCallback onClear;
+  final Widget child;
+
+  @override
+  State<_BackClearsSearch> createState() => _BackClearsSearchState();
+}
+
+class _BackClearsSearchState extends State<_BackClearsSearch> {
+  late bool _hasText = widget.controller.text.isNotEmpty;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_onText);
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onText);
+    super.dispose();
+  }
+
+  void _onText() {
+    final next = widget.controller.text.isNotEmpty;
+    if (next != _hasText) setState(() => _hasText = next);
+  }
+
+  @override
+  Widget build(BuildContext context) => PopScope<Object?>(
+    canPop: !_hasText,
+    onPopInvokedWithResult: (didPop, _) {
+      if (!didPop) widget.onClear();
+    },
+    child: widget.child,
   );
 }
 
@@ -895,7 +931,6 @@ typedef _MainListSlice = ({
 typedef _SearchSlice = ({
   String query,
   bool showSpinner,
-  List<FoodEntry> recents,
   List<HomeRecipe> homes,
   List<CustomFood> customs,
   List<FoodSummary> libraryHits,
