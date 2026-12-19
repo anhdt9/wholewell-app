@@ -414,6 +414,7 @@ class EmptyState extends StatelessWidget {
   Widget build(BuildContext context) => _CenteredState(
     icon: icon,
     tone: tone,
+    illustration: true,
     title: title,
     message: message,
     actions: [
@@ -463,6 +464,7 @@ class _CenteredState extends StatelessWidget {
   const _CenteredState({
     required this.icon,
     required this.tone,
+    this.illustration = false,
     required this.title,
     required this.message,
     required this.actions,
@@ -470,6 +472,7 @@ class _CenteredState extends StatelessWidget {
 
   final DuotoneIconData icon;
   final DsTone? tone;
+  final bool illustration;
   final String? title;
   final String message;
   final List<Widget> actions;
@@ -478,13 +481,14 @@ class _CenteredState extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
+    final badge = IconBadge(icon, tone: tone, large: true);
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            IconBadge(icon, tone: tone, large: true),
+            illustration ? _EmptyHaloIllustration(tone: tone, child: badge) : badge,
             const SizedBox(height: AppSpacing.md),
             if (title != null) ...[
               Text(title!, style: t.titleMedium, textAlign: TextAlign.center),
@@ -502,6 +506,78 @@ class _CenteredState extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Cụm nền vector nhẹ quanh [IconBadge] cho [EmptyState] (thiết kế giao-dien-sinh-dong): vòng hào quang, viền mảnh
+/// và vài chấm điểm nhấn theo tông trụ cột, bỏ qua với trình đọc màn hình.
+class _EmptyHaloIllustration extends StatelessWidget {
+  const _EmptyHaloIllustration({required this.tone, required this.child});
+
+  final DsTone? tone;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final active = tone ?? context.dsColors.brand;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        ExcludeSemantics(
+          child: SizedBox(
+            width: 112,
+            height: 80,
+            child: CustomPaint(
+              painter: _EmptyHaloPainter(
+                haloColor: active.color.withValues(alpha: isDark ? 0.12 : 0.08),
+                ringColor: active.color.withValues(alpha: isDark ? 0.22 : 0.14),
+                dotColor: active.color.withValues(alpha: isDark ? 0.28 : 0.20),
+              ),
+            ),
+          ),
+        ),
+        child,
+      ],
+    );
+  }
+}
+
+class _EmptyHaloPainter extends CustomPainter {
+  const _EmptyHaloPainter({required this.haloColor, required this.ringColor, required this.dotColor});
+
+  final Color haloColor;
+  final Color ringColor;
+  final Color dotColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    canvas
+      ..drawCircle(center, 34, Paint()..color = haloColor)
+      ..drawCircle(
+        center,
+        38,
+        Paint()
+          ..color = ringColor
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1,
+      )
+      ..drawCircle(Offset(center.dx - 40, center.dy - 18), 3.5, Paint()..color = dotColor)
+      ..drawCircle(Offset(center.dx + 40, center.dy - 20), 2.5, Paint()..color = dotColor)
+      ..drawCircle(Offset(center.dx + 43, center.dy + 16), 4, Paint()..color = haloColor)
+      ..drawCircle(
+        Offset(center.dx - 42, center.dy + 18),
+        3,
+        Paint()
+          ..color = ringColor
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2,
+      );
+  }
+
+  @override
+  bool shouldRepaint(covariant _EmptyHaloPainter oldDelegate) =>
+      haloColor != oldDelegate.haloColor || ringColor != oldDelegate.ringColor || dotColor != oldDelegate.dotColor;
 }
 
 /// Vòng quay khi tải: chỉ hiện sau [delay], tải nhanh thì không nháy.

@@ -65,22 +65,32 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// Thanh cuộn của từng tab: chạm lại tab đang mở thì cuộn lên đầu.
   final _scrolls = List.generate(3, (_) => ScrollController());
+  final _todayGlowOpacity = ValueNotifier<double>(1);
 
   @override
   void initState() {
     super.initState();
     widget.ulAlertRequests?.addListener(_onUlAlertRequest);
     widget.supplementsRequests?.addListener(_onSupplementsRequest);
-    widget.todayViewModel.addListener(_onFabSide);
+    widget.todayViewModel.addListener(_onTodayMeta);
     _fabLeft = widget.todayViewModel.fabLeft;
+    _viewingToday = widget.todayViewModel.viewingToday;
   }
 
-  /// Nút tròn ở bên trái (Tôi → Hiển thị). Chỉ dựng lại màn khi giá trị đổi, không theo mọi thay đổi của Hôm nay.
+  /// Nút tròn ở bên trái (Tôi → Hiển thị) và trạng thái đang xem hôm nay (đổi tông vầng đầu trang). Chỉ dựng lại màn
+  /// khi hai giá trị này đổi, không theo mọi thay đổi của Hôm nay.
   bool _fabLeft = false;
+  bool _viewingToday = true;
 
-  void _onFabSide() {
+  void _onTodayMeta() {
     final left = widget.todayViewModel.fabLeft;
-    if (left != _fabLeft && mounted) setState(() => _fabLeft = left);
+    final today = widget.todayViewModel.viewingToday;
+    if ((left != _fabLeft || today != _viewingToday) && mounted) {
+      setState(() {
+        _fabLeft = left;
+        _viewingToday = today;
+      });
+    }
   }
 
   void _onSupplementsRequest() {
@@ -99,9 +109,10 @@ class _HomeScreenState extends State<HomeScreen> {
       widget.ulAlertRequests?.addListener(_onUlAlertRequest);
     }
     if (!identical(old.todayViewModel, widget.todayViewModel)) {
-      old.todayViewModel.removeListener(_onFabSide);
-      widget.todayViewModel.addListener(_onFabSide);
+      old.todayViewModel.removeListener(_onTodayMeta);
+      widget.todayViewModel.addListener(_onTodayMeta);
       _fabLeft = widget.todayViewModel.fabLeft;
+      _viewingToday = widget.todayViewModel.viewingToday;
     }
   }
 
@@ -139,10 +150,20 @@ class _HomeScreenState extends State<HomeScreen> {
   void _selectTab(int i) {
     if (i == _tab) return;
     widget.todayViewModel.resetToToday();
+    _syncTodayGlow(tab: i);
     setState(() {
       _tab = i;
       _navVisible = true;
     });
+  }
+
+  void _syncTodayGlow({int? tab, double? pixels}) {
+    if ((tab ?? _tab) != 0) {
+      _todayGlowOpacity.value = 0;
+      return;
+    }
+    final offset = pixels ?? (_scrolls[0].hasClients ? _scrolls[0].offset : 0.0);
+    _todayGlowOpacity.value = (1 - offset / 120).clamp(0.0, 1.0);
   }
 
   /// Thanh tab và nút tròn đang hiện; cuộn xuống thì ẩn, cuộn lên thì hiện (thiết kế floating-nav, đổi 12/12/2026).
@@ -156,6 +177,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _onScroll(ScrollNotification n) {
     if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
     final m = n.metrics;
+    if (_tab == 0 && n is ScrollUpdateNotification) _syncTodayGlow(pixels: m.pixels);
     if (m.maxScrollExtent <= m.minScrollExtent) {
       _setNavVisible(true);
     } else if (n is UserScrollNotification) {
@@ -172,6 +194,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _onScrollMetrics(ScrollMetricsNotification n) {
     if (n.depth == 0 && n.metrics.axis == Axis.vertical && n.metrics.maxScrollExtent <= n.metrics.minScrollExtent) {
       _setNavVisible(true);
+      if (_tab == 0) _todayGlowOpacity.value = 1;
     }
     return false;
   }
@@ -200,7 +223,8 @@ class _HomeScreenState extends State<HomeScreen> {
     widget.ulAlertRequests?.removeListener(_onUlAlertRequest);
     widget.supplementsRequests?.removeListener(_onSupplementsRequest);
     widget.todayViewModel.removeListener(_openPendingAlerts);
-    widget.todayViewModel.removeListener(_onFabSide);
+    widget.todayViewModel.removeListener(_onTodayMeta);
+    _todayGlowOpacity.dispose();
     for (final c in _scrolls) {
       c.dispose();
     }
@@ -240,9 +264,14 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _scaffold(BuildContext context, AppLocalizations l10n, TodayViewModel today) {
-    return Scaffold(
-      // Nội dung chạy sau thanh tab nổi; danh sách các tab chừa đáy theo MediaQuery (thiết kế floating-nav).
+    final ds = context.dsColors;
+    return AmbientScaffold(
+      // Nội dung chạy sau thanh tab nổi; danh sách các tab chừa đáy theo MediaQuery (thiết kế floating-nav). Vầng sắc
+      // nhẹ trên đỉnh tab Hôm nay (thiết kế giao-dien-sinh-dong) hòa vào nền phẳng khi cuộn xuống.
       extendBody: true,
+      glowVisible: _tab == 0,
+      glowColor: _viewingToday ? ds.brand.color : ds.sectionTitle,
+      glowOpacityListenable: _todayGlowOpacity,
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(kToolbarHeight),
         child: _tab == 0
@@ -321,6 +350,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final canPrev = day.isAfter(DateTime(2020, 1, 2));
     return DsAppBar.tab(
       key: ValueKey(_tab),
+      transparentWhenAtTop: true,
       // Chỉ tên ngày là tiêu đề; các nút trong cụm giữa không nằm trong nút tiêu đề.
       excludeHeaderSemantics: true,
       titleSpacing: 0,

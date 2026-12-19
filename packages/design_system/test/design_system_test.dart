@@ -1937,6 +1937,148 @@ void main() {
     });
   });
 
+  group('Nâng cấp sắc thái sinh động (giao-dien-sinh-dong)', () {
+    testWidgets('AnimatedNumericValues giữ ngay giá trị đầu, trượt mượt khi đổi, tôn trọng disableAnimations', (
+      tester,
+    ) async {
+      List<double>? latest;
+      Widget buildAt(double a, double b, {bool disableAnimations = false}) => MaterialApp(
+        theme: _theme(),
+        home: MediaQuery(
+          data: MediaQueryData(disableAnimations: disableAnimations),
+          child: Scaffold(
+            body: AnimatedNumericValues(
+              values: [a, b],
+              builder: (_, v) {
+                latest = v;
+                return SizedBox(width: v[0] + v[1]);
+              },
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(buildAt(10, 20));
+      expect(latest, [10, 20], reason: 'lần dựng đầu không chạy từ 0');
+
+      await tester.pumpWidget(buildAt(50, 100));
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(latest![0], inExclusiveRange(10, 50));
+      expect(latest![1], inExclusiveRange(20, 100));
+
+      await tester.pumpAndSettle();
+      expect(latest, [50, 100]);
+
+      await tester.pumpWidget(buildAt(80, 140, disableAnimations: true));
+      await tester.pump();
+      expect(latest, [80, 140], reason: 'tắt hiệu ứng động thì nhảy tức thì');
+    });
+
+    testWidgets('TwoSegmentProgressBar và RangeProgressBar dựng ổn định và cập nhật mượt', (tester) async {
+      Widget bars(double food, double act) => MaterialApp(
+        theme: _theme(),
+        home: Scaffold(
+          body: Column(
+            children: [
+              TwoSegmentProgressBar(foodAmount: food, supplementAmount: 20, targetAmount: 100),
+              RangeProgressBar(value: act, low: 150, high: 300, semanticsLabel: 'Vận động'),
+            ],
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(bars(30, 120));
+      await tester.pumpWidget(bars(70, 240));
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(find.byType(TwoSegmentProgressBar), findsOneWidget);
+      expect(find.byType(RangeProgressBar), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('AmbientTopGlow và AmbientScaffold ẩn/hiện vầng theo glowVisible và opacityListenable', (tester) async {
+      final opacity = ValueNotifier<double>(1);
+      addTearDown(opacity.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: _theme(),
+          home: AmbientScaffold(
+            glowOpacityListenable: opacity,
+            appBar: const DsAppBar.tab(title: Text('Hôm nay'), transparentWhenAtTop: true),
+            body: ListView(children: const [SizedBox(height: 1200)]),
+          ),
+        ),
+      );
+      AppBar bar() => tester.widget<AppBar>(find.byType(AppBar));
+      Color? barBg() => bar().backgroundColor;
+      expect(barBg(), Colors.transparent);
+      expect(
+        find.descendant(
+          of: find.byType(AmbientTopGlow),
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is DecoratedBox && w.decoration is BoxDecoration && (w.decoration as BoxDecoration).gradient != null,
+          ),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.drag(find.byType(ListView), const Offset(0, -300));
+      await tester.pumpAndSettle();
+      expect(barBg(), isNull, reason: 'cuộn xuống thì AppBar quay về nền đặc kèm viền');
+      expect((bar().shape! as Border).bottom.color, testPalette.light.borderSubtle);
+
+      opacity.value = 0;
+      await tester.pump();
+      expect(
+        find.descendant(
+          of: find.byType(AmbientTopGlow),
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is DecoratedBox && w.decoration is BoxDecoration && (w.decoration as BoxDecoration).gradient != null,
+          ),
+        ),
+        findsNothing,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: _theme(),
+          home: const AmbientScaffold(
+            glowVisible: false,
+            appBar: DsAppBar.tab(title: Text('Tôi')),
+            body: SizedBox.expand(),
+          ),
+        ),
+      );
+      expect(
+        find.descendant(
+          of: find.byType(AmbientTopGlow),
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is DecoratedBox && w.decoration is BoxDecoration && (w.decoration as BoxDecoration).gradient != null,
+          ),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('EmptyState dựng cụm minh họa vector ẩn với Semantics và giữ đủ thành phần', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: _theme(),
+          home: const Scaffold(
+            body: EmptyState(title: 'Chưa có dữ liệu', message: 'Hãy thêm mục đầu tiên.'),
+          ),
+        ),
+      );
+      expect(find.byType(IconBadge), findsOneWidget);
+      expect(find.descendant(of: find.byType(EmptyState), matching: find.byType(CustomPaint)), findsOneWidget);
+      expect(find.text('Chưa có dữ liệu'), findsOneWidget);
+      expect(find.text('Hãy thêm mục đầu tiên.'), findsOneWidget);
+    });
+  });
+
   group('golden', () {
     for (final b in Brightness.values) {
       for (final scale in [1.0, 2.0]) {
