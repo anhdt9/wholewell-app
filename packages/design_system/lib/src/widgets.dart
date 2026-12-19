@@ -655,3 +655,84 @@ class ButtonSpinner extends StatelessWidget {
     ),
   );
 }
+
+/// Hiện hoặc gập phần [child] bằng chuyển động co giãn chiều cao (200 ms, `Curves.easeOutCubic`); giữ tức thì khi hệ
+/// thống tắt hiệu ứng động (`MediaQuery.disableAnimationsOf`). Khi gập xong ([expanded] là false), [child] được gỡ khỏi
+/// cây widget.
+class AnimatedExpand extends StatefulWidget {
+  const AnimatedExpand({
+    super.key,
+    required this.expanded,
+    required this.child,
+    this.duration = const Duration(milliseconds: 200),
+    this.curve = Curves.easeOutCubic,
+  });
+
+  final bool expanded;
+  final Widget child;
+  final Duration duration;
+  final Curve curve;
+
+  @override
+  State<AnimatedExpand> createState() => _AnimatedExpandState();
+}
+
+class _AnimatedExpandState extends State<AnimatedExpand> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: widget.duration,
+    value: widget.expanded ? 1 : 0,
+  );
+  late final CurvedAnimation _curved = CurvedAnimation(parent: _controller, curve: widget.curve);
+  late bool _keepChild = widget.expanded;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addStatusListener((status) {
+      final keep = status != AnimationStatus.dismissed;
+      if (keep != _keepChild && mounted) setState(() => _keepChild = keep);
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if ((MediaQuery.maybeDisableAnimationsOf(context) ?? false) && _controller.isAnimating) {
+      _controller.value = widget.expanded ? 1 : 0;
+      _keepChild = widget.expanded;
+    }
+  }
+
+  @override
+  void didUpdateWidget(AnimatedExpand oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.duration != oldWidget.duration) _controller.duration = widget.duration;
+    if (widget.curve != oldWidget.curve) _curved.curve = widget.curve;
+    if (widget.expanded == oldWidget.expanded) return;
+    final disabled = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (disabled) {
+      _controller.value = widget.expanded ? 1 : 0;
+      _keepChild = widget.expanded;
+    } else if (widget.expanded) {
+      _keepChild = true;
+      _controller.forward();
+    } else {
+      _controller.reverse();
+    }
+  }
+
+  @override
+  void dispose() {
+    _curved.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_keepChild) return const SizedBox.shrink();
+    if (_controller.isCompleted) return widget.child;
+    return SizeTransition(sizeFactor: _curved, alignment: AlignmentDirectional.topStart, child: widget.child);
+  }
+}

@@ -2,6 +2,8 @@
 /// tượng của một việc thì chỉ sửa tệp này; màn không dùng thẳng tên của Phosphor.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
@@ -216,23 +218,94 @@ class DuotoneIcon extends StatelessWidget {
   }
 }
 
-/// Mũi tên ở đuôi dòng, đuôi thẻ: 16 dp, chữ phụ. › khi chạm mở màn hay bảng khác; [Chevron.expand]: lên khi phần bên dưới
-/// đang mở, xuống khi đang gập.
+/// Mũi tên ở đuôi dòng, đuôi thẻ: 16 dp, chữ phụ (hoặc [color] khi truyền). › khi chạm mở màn hay bảng khác;
+/// [Chevron.expand]: lên khi phần bên dưới đang mở, xuống khi đang gập, xoay mượt 180° khi đổi trạng thái và tôn trọng
+/// `disableAnimationsOf`.
 class Chevron extends StatelessWidget {
-  const Chevron({super.key}) : expanded = null;
+  const Chevron({super.key, this.color}) : expanded = null;
 
-  const Chevron.expand({super.key, required bool this.expanded});
+  const Chevron.expand({super.key, required bool this.expanded, this.color});
 
   final bool? expanded;
+  final Color? color;
 
   @override
-  Widget build(BuildContext context) => Icon(
-    switch (expanded) {
-      null => AppIcons.chevronRight,
-      true => AppIcons.chevronUp,
-      false => AppIcons.chevronDown,
-    },
-    size: AppSize.chevron,
-    color: context.dsColors.textSecondary,
+  Widget build(BuildContext context) {
+    final effectiveColor = color ?? context.dsColors.textSecondary;
+    final state = expanded;
+    if (state == null) return Icon(AppIcons.chevronRight, size: AppSize.chevron, color: effectiveColor);
+    return _ExpandChevron(expanded: state, color: effectiveColor);
+  }
+}
+
+class _ExpandChevron extends StatefulWidget {
+  const _ExpandChevron({required this.expanded, required this.color});
+
+  final bool expanded;
+  final Color color;
+
+  @override
+  State<_ExpandChevron> createState() => _ExpandChevronState();
+}
+
+class _ExpandChevronState extends State<_ExpandChevron> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 200),
   );
+  late bool _target = widget.expanded;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.value = 1;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if ((MediaQuery.maybeDisableAnimationsOf(context) ?? false) && _controller.isAnimating) {
+      _controller.value = 1;
+    }
+  }
+
+  @override
+  void didUpdateWidget(_ExpandChevron oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.expanded == oldWidget.expanded) return;
+    _target = widget.expanded;
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      _controller.value = 1;
+    } else {
+      _controller.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        final raw = _controller.value;
+        final t = Curves.easeOutCubic.transform(raw);
+        final pastHalf = raw >= 1 || t >= 0.5;
+        final showUp = pastHalf ? _target : !_target;
+        final icon = Icon(
+          showUp ? AppIcons.chevronUp : AppIcons.chevronDown,
+          size: AppSize.chevron,
+          color: widget.color,
+        );
+        if (raw >= 1) return icon;
+        // Xoay liên tục 180° từ icon cũ sang icon mới qua nửa hành trình để lúc dừng luôn thẳng đứng với đúng IconData.
+        final turns = _target ? (pastHalf ? 0.5 * (t - 1) : 0.5 * t) : (pastHalf ? 0.5 * (1 - t) : -0.5 * t);
+        return Transform.rotate(angle: turns * 2 * math.pi, child: icon);
+      },
+    );
+  }
 }

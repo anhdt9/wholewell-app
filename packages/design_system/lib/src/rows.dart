@@ -393,14 +393,12 @@ class _ExpandRowState extends State<ExpandRow> {
   Widget build(BuildContext context) {
     final leading = widget.leading;
     final horizontal = GroupCard.contains(context) ? AppSpacing.md : AppSpacing.lg;
+    final ds = context.dsColors;
     // Nền của dòng tên đi qua theme của `ListTile` bên trong `ExpansionTile`; dòng con đặt lại nền trong suốt.
-    return ListTileTheme.merge(
-      tileColor: _expanded ? context.dsColors.selected : null,
-      child: _tile(leading, horizontal),
-    );
+    return ListTileTheme.merge(tileColor: _expanded ? ds.selected : null, child: _tile(leading, horizontal, ds));
   }
 
-  Widget _tile(Widget? leading, double horizontal) => ExpansionTile(
+  Widget _tile(Widget? leading, double horizontal, DsColors ds) => ExpansionTile(
     tilePadding: EdgeInsetsDirectional.symmetric(horizontal: horizontal),
     minTileHeight: leading == null ? null : AppSize.iconBadge + 2 * ListRow.verticalPadding,
     visualDensity: const VisualDensity(vertical: VisualDensity.minimumDensity),
@@ -410,9 +408,9 @@ class _ExpandRowState extends State<ExpandRow> {
             width: AppSize.iconBadge,
             child: Center(child: leading),
           ),
-    title: Text(widget.title, style: tabularNumberStyle(null)),
-    // Cùng mũi tên với tiêu đề nhóm gập mở (`SectionHeader`).
-    trailing: Chevron.expand(expanded: _expanded),
+    title: Text(widget.title, style: tabularNumberStyle(_expanded ? TextStyle(color: ds.brand.text) : null)),
+    // Cùng mũi tên với tiêu đề nhóm gập mở (`SectionHeader`), tô màu nhấn khi đang mở đồng bộ với nhóm vi chất.
+    trailing: Chevron.expand(expanded: _expanded, color: _expanded ? ds.brand.text : null),
     // Không kẻ đường trên, dưới khi mở: vạch chia do thẻ nhóm kẻ giữa các dòng.
     shape: const Border(),
     collapsedShape: const Border(),

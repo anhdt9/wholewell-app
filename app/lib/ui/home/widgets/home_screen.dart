@@ -65,7 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// Thanh cuộn của từng tab: chạm lại tab đang mở thì cuộn lên đầu.
   final _scrolls = List.generate(3, (_) => ScrollController());
-  final _todayGlowOpacity = ValueNotifier<double>(1);
+  final _glowOpacity = ValueNotifier<double>(1);
 
   @override
   void initState() {
@@ -150,20 +150,21 @@ class _HomeScreenState extends State<HomeScreen> {
   void _selectTab(int i) {
     if (i == _tab) return;
     widget.todayViewModel.resetToToday();
-    _syncTodayGlow(tab: i);
+    _syncGlow(tab: i);
     setState(() {
       _tab = i;
       _navVisible = true;
     });
   }
 
-  void _syncTodayGlow({int? tab, double? pixels}) {
-    if ((tab ?? _tab) != 0) {
-      _todayGlowOpacity.value = 0;
+  void _syncGlow({int? tab, double? pixels}) {
+    final active = tab ?? _tab;
+    if (active >= 2) {
+      _glowOpacity.value = 0;
       return;
     }
-    final offset = pixels ?? (_scrolls[0].hasClients ? _scrolls[0].offset : 0.0);
-    _todayGlowOpacity.value = (1 - offset / 120).clamp(0.0, 1.0);
+    final offset = pixels ?? (_scrolls[active].hasClients ? _scrolls[active].offset : 0.0);
+    _glowOpacity.value = ambientScrollOpacity(offset);
   }
 
   /// Thanh tab và nút tròn đang hiện; cuộn xuống thì ẩn, cuộn lên thì hiện (thiết kế floating-nav, đổi 12/12/2026).
@@ -177,7 +178,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _onScroll(ScrollNotification n) {
     if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
     final m = n.metrics;
-    if (_tab == 0 && n is ScrollUpdateNotification) _syncTodayGlow(pixels: m.pixels);
+    if (_tab < 2 && n is ScrollUpdateNotification) _syncGlow(pixels: m.pixels);
     if (m.maxScrollExtent <= m.minScrollExtent) {
       _setNavVisible(true);
     } else if (n is UserScrollNotification) {
@@ -194,7 +195,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _onScrollMetrics(ScrollMetricsNotification n) {
     if (n.depth == 0 && n.metrics.axis == Axis.vertical && n.metrics.maxScrollExtent <= n.metrics.minScrollExtent) {
       _setNavVisible(true);
-      if (_tab == 0) _todayGlowOpacity.value = 1;
+      if (_tab < 2) _glowOpacity.value = 1;
     }
     return false;
   }
@@ -224,7 +225,7 @@ class _HomeScreenState extends State<HomeScreen> {
     widget.supplementsRequests?.removeListener(_onSupplementsRequest);
     widget.todayViewModel.removeListener(_openPendingAlerts);
     widget.todayViewModel.removeListener(_onTodayMeta);
-    _todayGlowOpacity.dispose();
+    _glowOpacity.dispose();
     for (final c in _scrolls) {
       c.dispose();
     }
@@ -269,14 +270,19 @@ class _HomeScreenState extends State<HomeScreen> {
       // Nội dung chạy sau thanh tab nổi; danh sách các tab chừa đáy theo MediaQuery (thiết kế floating-nav). Vầng sắc
       // nhẹ trên đỉnh tab Hôm nay (thiết kế giao-dien-sinh-dong) hòa vào nền phẳng khi cuộn xuống.
       extendBody: true,
-      glowVisible: _tab == 0,
-      glowColor: _viewingToday ? ds.brand.color : ds.sectionTitle,
-      glowOpacityListenable: _todayGlowOpacity,
+      glowVisible: _tab < 2,
+      glowColor: _tab == 1 ? ds.series2.color : (_viewingToday ? ds.brand.color : ds.sectionTitle),
+      glowOpacity: _tab == 1 ? 0.8 : 1,
+      glowOpacityListenable: _glowOpacity,
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(kToolbarHeight),
         child: _tab == 0
             ? ListenableBuilder(listenable: today, builder: (context, _) => _dateBar(context, today))
-            : DsAppBar.tab(key: ValueKey(_tab), title: Text(_tab == 1 ? l10n.homeTabSupplements : l10n.homeTabMe)),
+            : DsAppBar.tab(
+                key: ValueKey(_tab),
+                transparentWhenAtTop: _tab == 1,
+                title: Text(_tab == 1 ? l10n.homeTabSupplements : l10n.homeTabMe),
+              ),
       ),
       body: Stack(
         fit: StackFit.expand,
@@ -369,7 +375,12 @@ class _HomeScreenState extends State<HomeScreen> {
               iconSize: AppSize.barIcon,
               tooltip: l10n.homePrevDay,
               icon: const Icon(AppIcons.chevronLeft),
-              onPressed: canPrev ? () => today.setDay(day.subtract(const Duration(days: 1))) : null,
+              onPressed: canPrev
+                  ? () {
+                      unawaited(HapticFeedback.selectionClick());
+                      today.setDay(day.subtract(const Duration(days: 1)));
+                    }
+                  : null,
             ),
           ),
           LayoutId(
@@ -378,7 +389,12 @@ class _HomeScreenState extends State<HomeScreen> {
               iconSize: AppSize.barIcon,
               tooltip: l10n.homeNextDay,
               icon: const Icon(AppIcons.chevronRight),
-              onPressed: isToday ? null : () => today.setDay(day.add(const Duration(days: 1))),
+              onPressed: isToday
+                  ? null
+                  : () {
+                      unawaited(HapticFeedback.selectionClick());
+                      today.setDay(day.add(const Duration(days: 1)));
+                    },
             ),
           ),
           LayoutId(
@@ -392,7 +408,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       iconSize: AppSize.barIcon,
                       tooltip: l10n.homeBackToToday,
                       icon: const Icon(AppIcons.chevronDoubleRight),
-                      onPressed: today.resetToToday,
+                      onPressed: () {
+                        unawaited(HapticFeedback.selectionClick());
+                        today.resetToToday();
+                      },
                     )
                   : today.showAlertsBell
                   ? TodayAlertsBell(viewModel: today)

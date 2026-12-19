@@ -279,8 +279,12 @@ class _WaterScheduleScreenState extends State<WaterScheduleScreen> {
     } else {
       body = _list(context, l10n, schedule);
     }
-    return Scaffold(
-      appBar: DsAppBar(title: Text(l10n.waterScheduleTitle)),
+    return AmbientScaffold(
+      fadeOnScroll: true,
+      glowVisible: vm.loaded && !vm.failed,
+      glowColor: context.dsColors.series4.color,
+      glowOpacity: 0.8,
+      appBar: DsAppBar(title: Text(l10n.waterScheduleTitle), transparentWhenAtTop: true),
       body: body,
     );
   }

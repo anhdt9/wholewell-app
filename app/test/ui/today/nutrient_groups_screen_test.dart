@@ -133,6 +133,7 @@ void main() {
               as BoxDecoration;
       expect(openDecoration.color, ds.selected, reason: 'nhóm đang mở được highlight giống Các chất khác');
       expect(tester.widget<Text>(find.text('Vitamin tổng hợp')).style?.color, ds.brand.text);
+      expect(tester.widget<Icon>(find.byIcon(AppIcons.chevronUp)).color, ds.brand.text);
       double top(String text) => tester.getTopLeft(find.text(text)).dy;
       expect(top('Vitamin B1 (thiamin)'), lessThan(top('Vitamin A')));
       expect(top('Choline · ước tính'), lessThan(top('Vitamin A')));
@@ -164,6 +165,9 @@ void main() {
     expect(tile, findsOneWidget);
     expect(find.ancestor(of: tile, matching: find.byType(GroupCard)), findsOneWidget);
     await _tapVisible(tester, find.text('Các chất khác ($others)'));
+    final ds = tester.element(find.text('Các chất khác ($others)')).dsColors;
+    expect(tester.widget<Text>(find.text('Các chất khác ($others)')).style?.color, ds.brand.text);
+    expect(tester.widget<Icon>(find.byIcon(AppIcons.chevronUp)).color, ds.brand.text);
     expect(find.text('Sắt'), findsOneWidget);
     expect(find.text('Thu gọn'), findsNothing);
     await _tapVisible(tester, find.text('Các chất khác ($others)'));

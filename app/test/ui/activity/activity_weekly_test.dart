@@ -10,6 +10,7 @@ import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/domain/activity_weeks.dart';
 import 'package:wholewell/ui/activity/view_models/activity_weekly_view_model.dart';
 import 'package:wholewell/ui/activity/widgets/activity_weekly_screen.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/today/widgets/activity_week_card.dart';
 
 import '../../../testing/fakes/fake_journal_day_repository.dart';
@@ -107,9 +108,15 @@ void main() {
         expect(find.text('Không có buổi tập'), findsNWidgets(3));
         expect(find.textContaining('T4 09/12'), findsNothing);
         await tester.tap(find.text('07/12–13/12'));
+        await tester.pump(const Duration(milliseconds: 80));
+        expect(find.byType(AnimatedExpand), findsWidgets);
         await tester.pumpAndSettle();
         expect(find.textContaining('T4 09/12 · 90 phút · vừa'), findsOneWidget);
         expect(find.textContaining('CN 13/12 · 60 phút · mạnh'), findsOneWidget);
+        expect(
+          tester.widget<AmbientTopGlow>(find.byType(AmbientTopGlow)).color,
+          tester.element(find.byType(AmbientTopGlow)).dsColors.series5.color,
+        );
       });
     });
 

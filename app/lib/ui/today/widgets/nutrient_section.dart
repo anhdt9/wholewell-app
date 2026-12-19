@@ -6,6 +6,9 @@
 /// today-screen-refactor).
 library;
 
+import 'dart:async' show unawaited;
+
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -48,16 +51,20 @@ class _TodayNutrientSectionState extends State<TodayNutrientSection> with Automa
   TodayViewModel get _vm => widget.viewModel;
 
   /// Đổi bộ lọc: không lọc thì mọi nhóm đóng; lọc thì nhóm nhiều chất tự mở, chỉ hiện chất khớp.
-  void _setFilter(NutrientListFilter filter) => setState(() {
-    _filter = filter;
-    _openGroups = filter == NutrientListFilter.all
-        ? const {}
-        : {
-            for (final g in _vm.nutrientGroupDefs)
-              if (g.isMulti) g.id,
-            noTargetGroupId,
-          };
-  });
+  void _setFilter(NutrientListFilter filter) {
+    if (filter == _filter) return;
+    unawaited(HapticFeedback.selectionClick());
+    setState(() {
+      _filter = filter;
+      _openGroups = filter == NutrientListFilter.all
+          ? const {}
+          : {
+              for (final g in _vm.nutrientGroupDefs)
+                if (g.isMulti) g.id,
+              noTargetGroupId,
+            };
+    });
+  }
 
   void _toggleGroup(String id) => setState(() {
     _openGroups = _openGroups.contains(id) ? ({..._openGroups}..remove(id)) : {..._openGroups, id};

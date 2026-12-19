@@ -406,13 +406,16 @@ class _ProductCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.sm),
                 // Thanh kho chỉ để nhìn: số còn lại đã có chữ ở dòng trên. Đây là mức, không phải tiến trình đang chạy.
                 ExcludeSemantics(
-                  child: LinearProgressIndicator(
-                    value: ratio,
-                    minHeight: _stockBarHeight,
-                    trackGap: 0,
-                    stopIndicatorRadius: 0,
-                    color: s.isLowStock || empty ? ww.warning : ww.supplementSource,
-                    borderRadius: AppRadius.pillRadius,
+                  child: AnimatedNumericValues(
+                    values: [ratio],
+                    builder: (context, values) => LinearProgressIndicator(
+                      value: values[0],
+                      minHeight: _stockBarHeight,
+                      trackGap: 0,
+                      stopIndicatorRadius: 0,
+                      color: s.isLowStock || empty ? ww.warning : ww.supplementSource,
+                      borderRadius: AppRadius.pillRadius,
+                    ),
                   ),
                 ),
               ],
