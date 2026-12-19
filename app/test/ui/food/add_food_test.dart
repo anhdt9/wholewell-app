@@ -1,4 +1,6 @@
 // Ghi món (PR 6.5a): AddFoodViewModel và màn, dùng bản giả repository.
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
@@ -12,6 +14,8 @@ import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/repositories/viewed_day_repository.dart';
 import 'package:wholewell/ui/food/view_models/add_food_view_model.dart';
 import 'package:wholewell/ui/food/widgets/add_food_screen.dart';
+import 'package:wholewell/ui/food/widgets/home_recipe_screen.dart';
+import 'package:wholewell/ui/food/widgets/label_food_screen.dart';
 
 import '../../../testing/fakes/fake_journal_day_repository.dart';
 import '../../../testing/fakes/fake_food_repository.dart';
@@ -19,6 +23,13 @@ import '../../../testing/fakes/fake_settings_repository.dart';
 import '../../helpers/pump_app.dart';
 
 final _noon = DateTime(2026, 11, 29, 12, 10);
+
+class _PendingRecents extends FakeFoodRepository {
+  final pending = Completer<Result<List<FoodEntry>>>();
+
+  @override
+  Future<Result<List<FoodEntry>>> recentFoods({int limit = 10}) => pending.future;
+}
 
 FoodEntry _recent(int id, String name, {List<IntakeLine> lines = const []}) => FoodEntry(
   id: id,
@@ -190,6 +201,126 @@ void main() {
   });
 
   group('AddFoodScreen', () {
+    testWidgets('360 × 800: chạm cả hai lối tạo món và món gần đây đầu tiên dù lịch sử đầy, không cuộn', (
+      tester,
+    ) async {
+      usePhoneViewport(tester);
+      final food = FakeFoodRepository()
+        ..previousMeals[Meal.lunch] = (day: _noon.subtract(const Duration(days: 1)), foods: [_recent(1, 'Cơm')])
+        ..recents = [for (var i = 1; i <= 8; i++) _recent(i, 'Món $i')]
+        ..customs = [for (var i = 1; i <= 20; i++) _custom(i, 'Nhãn $i')]
+        ..homes = [
+          for (var i = 1; i <= 20; i++)
+            HomeRecipe(
+              id: i,
+              name: 'Công thức $i',
+              servings: 2,
+              createdAt: _noon,
+              updatedAt: _noon,
+              archived: false,
+              items: const [HomeRecipeItem(foodRef: 'usda:rice', nameSnapshot: 'Gạo', grams: 200)],
+            ),
+        ];
+      final vm = _vm(food)..setMeal(Meal.lunch);
+      await pumpScreen(tester, AddFoodScreen(viewModel: vm));
+      final home = find.text('Tạo món nhà nấu').hitTestable();
+      final label = find.text('Nhập theo nhãn').hitTestable();
+      final recent = find.text('Món 1 · 1 bát').hitTestable();
+      final repeat = find.textContaining('Ghi lại bữa trưa');
+      expect(tester.getBottomLeft(repeat).dy, lessThan(tester.getTopLeft(home).dy));
+      expect(tester.getBottomLeft(home).dy, lessThan(tester.getTopLeft(label).dy));
+      expect(tester.getBottomLeft(label).dy, lessThan(tester.getTopLeft(recent).dy));
+      await tester.tap(home);
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeRecipeScreen), findsOneWidget);
+      await closeDialog(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(label);
+      await tester.pumpAndSettle();
+      expect(find.byType(LabelFoodScreen), findsOneWidget);
+      await closeDialog(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(recent);
+      await tester.pumpAndSettle();
+      expect(food.calls.where((c) => c.startsWith('log:')), ['log:1:lunch']);
+      expect(food.savedHomes, isEmpty);
+      expect(food.calls.where((c) => c.startsWith('record')), isEmpty);
+    });
+
+    testWidgets('màn tìm: hai dòng trước lịch sử khi trống, sau kết quả khi gõ, trở về trên khi xóa', (tester) async {
+      usePhoneViewport(tester);
+      final food = FakeFoodRepository()
+        ..recents = [_recent(1, 'Cơm')]
+        ..customs = [_custom(2, 'Bánh')];
+      await pumpScreen(tester, AddFoodScreen(viewModel: _vm(food)));
+      await tester.tap(find.byType(SearchBar));
+      await tester.pumpAndSettle();
+      // Màn tìm phủ lên Ghi món. Chỉ xét danh sách của màn đang mở.
+      Finder row(String name) => find.descendant(of: find.byType(ListView).last, matching: find.text(name));
+      final home = row('Tạo món nhà nấu');
+      final label = row('Nhập theo nhãn');
+      void checkEmpty() {
+        expect(home, findsOneWidget);
+        expect(label, findsOneWidget);
+        expect(tester.getTopLeft(home).dy, lessThan(tester.getTopLeft(label).dy));
+        expect(tester.getTopLeft(label).dy, lessThan(tester.getTopLeft(row('Gần đây')).dy));
+      }
+
+      checkEmpty();
+      await searchFor(tester, '   ');
+      checkEmpty();
+      await searchFor(tester, 'Bánh');
+      expect(tester.getTopLeft(row('Bánh (100 g)')).dy, lessThan(tester.getTopLeft(home).dy));
+      expect(tester.getTopLeft(home).dy, lessThan(tester.getTopLeft(label).dy));
+      await tester.tap(find.byTooltip('Xóa tìm kiếm'));
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pumpAndSettle();
+      checkEmpty();
+      food.customs = const [];
+      await searchFor(tester, '  Sữa hạt  ');
+      final noMatch = row('Không thấy “Sữa hạt”. Thử tên khác hoặc nhập theo nhãn.');
+      expect(tester.getTopLeft(noMatch).dy, lessThan(tester.getTopLeft(home).dy));
+      await tester.tap(label);
+      await tester.pumpAndSettle();
+      expect(tester.widget<LabelFoodScreen>(find.byType(LabelFoodScreen)).viewModel.initialName, 'Sữa hạt');
+      await closeDialog(tester);
+      await tester.pumpAndSettle();
+      expect(noMatch, findsOneWidget);
+      expect(food.calls.where((c) => c.startsWith('record')), isEmpty);
+    });
+
+    testWidgets('xóa từ khóa sau khi cuộn xa trong kết quả: chạm được cả hai lối ngay', (tester) async {
+      usePhoneViewport(tester);
+      final food = FakeFoodRepository()
+        ..recents = [for (var i = 1; i <= 8; i++) _recent(i, 'Cơm $i')]
+        ..customs = [for (var i = 1; i <= 20; i++) _custom(i, 'Bánh $i')];
+      await pumpScreen(tester, AddFoodScreen(viewModel: _vm(food)));
+      await searchFor(tester, 'Bánh');
+      await tester.drag(find.byType(ListView).last, const Offset(0, -600));
+      await tester.pumpAndSettle();
+      expect(find.text('Bánh 1 (100 g)').hitTestable(), findsNothing);
+      await tester.tap(find.byTooltip('Xóa tìm kiếm'));
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pumpAndSettle();
+      expect(find.text('Tạo món nhà nấu').hitTestable(), findsOneWidget);
+      expect(find.text('Nhập theo nhãn').hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('đang đọc hoặc lỗi lịch sử: cả hai lối tạo món vẫn dùng được', (tester) async {
+      final food = _PendingRecents();
+      await pumpScreen(tester, AddFoodScreen(viewModel: _vm(food)));
+      void checkEntries() {
+        expect(find.text('Tạo món nhà nấu').hitTestable(), findsOneWidget);
+        expect(find.text('Nhập theo nhãn').hitTestable(), findsOneWidget);
+      }
+
+      checkEntries();
+      food.pending.complete(const Result.error(StorageException('lỗi đọc')));
+      await tester.pumpAndSettle();
+      expect(find.text('Thử lại'), findsOneWidget);
+      checkEntries();
+    });
+
     testWidgets('món gần đây có năng lượng ghi kèm đơn vị kcal (rà soát UX 04/12, mục 22)', (tester) async {
       final food = FakeFoodRepository()
         ..recents = [
