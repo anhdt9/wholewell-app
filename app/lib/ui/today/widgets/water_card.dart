@@ -1,19 +1,24 @@
 /// Thẻ Nước uống ở Hôm nay (đặc tả water-quick-add).
 library;
 
-import 'dart:math' as math;
-
+import 'package:flutter/rendering.dart'
+    show
+        BoxHitTestResult,
+        ContainerBoxParentData,
+        ContainerRenderObjectMixin,
+        PaintingContext,
+        RenderBox,
+        RenderBoxContainerDefaultsMixin;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
-import '../../core/text_measure.dart';
 import '../../labels.dart';
 import '../view_models/today_view_model.dart';
 
-/// Ô biểu tượng nước, tên cùng hàng với lượng đã uống ở giữa và mũi tên ở góc trên phải; hàng giữa là hai nút ghi
-/// nhanh (+50 ml, Khác…) kèm nhãn lịch bên phải khi bật; hàng cuối là dòng tham chiếu hoặc giờ uống đang tới. Chật
-/// (chữ 200%) thì lượng tự xuống dưới tên để không tràn (đặc tả water-quick-add, water-reference).
+/// Ô biểu tượng nước, tên cùng đuôi lịch và mũi tên; lượng đã uống và hai nút ghi nhanh (+50 ml, Khác…) nằm chung hàng
+/// thứ 2 (cách nhau 30 dp, chật thì nút xuống dưới số); dòng tham chiếu hoặc giờ uống đang tới ở hàng cuối (đặc tả
+/// water-quick-add, water-reference).
 class WaterCard extends StatelessWidget {
   final double totalMl;
   final bool hasEntries;
@@ -57,23 +62,19 @@ class WaterCard extends StatelessWidget {
 
     final longest = BigNumber.sizeOf(context, fmtWaterMl(8888), unit: unit);
     final amount = ConstrainedBox(
-      // Chừa chỗ cho bốn chữ số kể cả khi chưa ghi: chạm ghi nhanh liền tay thì số và cỡ thẻ vẫn đứng yên.
+      // Chừa chỗ cho bốn chữ số kể cả khi chưa ghi: chạm ghi nhanh liền tay thì nút và cỡ thẻ vẫn như cũ.
       constraints: BoxConstraints(minWidth: longest.width, minHeight: longest.height),
-      child: Align(
-        alignment: AlignmentDirectional.center,
-        widthFactor: 1,
-        child: AnimatedSwitcher(
-          duration: Durations.short4,
-          layoutBuilder: (current, previous) =>
-              Stack(alignment: AlignmentDirectional.center, children: [...previous, ?current]),
-          child: hasEntries
-              ? BigNumber(fmtWaterMl(totalMl), unit: unit, key: ValueKey(totalMl.round()))
-              : Text(
-                  l10n.todayWaterNone,
-                  key: const ValueKey('none'),
-                  style: t.bodyLarge?.copyWith(color: ds.textSecondary),
-                ),
-        ),
+      child: AnimatedSwitcher(
+        duration: Durations.short4,
+        layoutBuilder: (current, previous) =>
+            Stack(alignment: AlignmentDirectional.centerStart, children: [...previous, ?current]),
+        child: hasEntries
+            ? BigNumber(fmtWaterMl(totalMl), unit: unit, key: ValueKey(totalMl.round()))
+            : Text(
+                l10n.todayWaterNone,
+                key: const ValueKey('none'),
+                style: t.bodyLarge?.copyWith(color: ds.textSecondary),
+              ),
       ),
     );
     // Ghi nhanh: một chạm 50 ml (chạm nhiều lần thì cộng dồn), hoặc một lượng khác (đặc tả water-quick-add).
@@ -98,12 +99,6 @@ class WaterCard extends StatelessWidget {
     final grey = tabularNumberStyle(t.bodyMedium?.copyWith(color: ds.textSecondary));
     final tail = this.tail;
     final due = this.due;
-    final scaler = MediaQuery.textScalerOf(context);
-    final direction = Directionality.of(context);
-    final titleWidth = measureTextWidth(l10n.todayWaterTitle, t.titleSmall, scaler: scaler, direction: direction);
-    final noneWidth = measureTextWidth(l10n.todayWaterNone, t.bodyLarge, scaler: scaler, direction: direction);
-    final amountReserveWidth = math.max(longest.width, noneWidth);
-    final chevronReserve = isToday ? AppSpacing.sm + AppSize.chevron : 0.0;
     // Hôm nay chạm thân thẻ mở thời gian biểu uống nước (đặc tả water-schedule; Ghi nước có chọn giờ vào bằng ＋ → Nước).
     // Ngày khác hôm nay: không chạm được, ghi nước qua nút Sửa (ui-fixes-batch-2, mục 2).
     return AppCard(
@@ -117,53 +112,34 @@ class WaterCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Hàng 1: Nước uống (trái) · lượng đã uống (giữa) · mũi tên › (góc trên phải). Chật thì lượng xuống hàng.
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final inlineAmount =
-                        titleWidth + AppSpacing.sm + amountReserveWidth + chevronReserve <= constraints.maxWidth;
-                    if (inlineAmount) {
-                      return Row(
+                // Đuôi cạnh mũi tên; chữ lớn không đủ chỗ thì đuôi xuống dòng dưới tên, tên không bị bẻ giữa từ.
+                Row(
+                  children: [
+                    Expanded(
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: AppSpacing.sm,
                         children: [
                           Text(l10n.todayWaterTitle, style: t.titleSmall),
-                          const SizedBox(width: AppSpacing.sm),
-                          Expanded(child: Center(child: amount)),
-                          if (isToday) ...[const SizedBox(width: AppSpacing.sm), const Chevron()],
+                          if (tail != null) Text(tail, style: grey),
                         ],
-                      );
-                    }
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(child: Text(l10n.todayWaterTitle, style: t.titleSmall)),
-                            if (isToday) ...[const SizedBox(width: AppSpacing.xs), const Chevron()],
-                          ],
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        amount,
-                      ],
-                    );
-                  },
-                ),
-                // Hàng 2: nút ghi nhanh (+50 ml, Khác…) và đuôi lịch ("Lần tới …", "Đã uống x/y") tận dụng khoảng trống.
-                if (buttons != null || tail != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.xs),
-                    child: Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: AppSpacing.sm,
-                      runSpacing: AppSpacing.xs,
-                      children: [
-                        ?buttons,
-                        if (tail != null) Text(tail, style: grey),
-                      ],
+                      ),
                     ),
-                  ),
-                // Hàng 3: giờ uống đang tới hoặc dòng tham chiếu. Chỉ tham khảo: không thanh, không phần trăm. Nước đã uống
-                // từ 90% mức tham chiếu thì dấu tích xanh ở đầu dòng, chữ cùng màu (chủ dự án 09/12/2026).
+                    if (isToday) ...[const SizedBox(width: AppSpacing.xs), const Chevron()],
+                  ],
+                ),
+                // Nút ghi nhanh cách lượng tối đa 30 dp (chủ dự án yêu cầu 19/12/2026); tự co nhẹ khoảng cách khi màn hẹp để vẫn giữ một hàng.
+                _WaterAmountActionsRow(
+                  amount: amount,
+                  actions: buttons,
+                  preferredSpacing: _waterQuickAddGap,
+                  minSpacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                ),
+                // Chỉ tham khảo: không thanh, không phần trăm. Nước đã uống từ 90% mức tham chiếu thì dấu tích xanh ở đầu
+                // dòng, chữ cùng màu (chủ dự án 09/12/2026). Mức gồm cả nước trong thức ăn, nên riêng nước uống đã tới
+                // 90% thì tổng đã đủ; không có cảnh báo khi uống nhiều vì NASEM không đặt giới hạn cho nước.
                 if (due != null)
                   Padding(
                     padding: const EdgeInsets.only(top: AppSpacing.xs),
@@ -208,6 +184,222 @@ class WaterCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Khoảng cách từ khối lượng nước tới cặp nút ghi nhanh (+50 ml, Khác…).
+const double _waterQuickAddGap = 30;
+
+/// Đặt lượng nước và cụm nút ghi nhanh trên cùng một hàng với khoảng cách [preferredSpacing]; tự thu khoảng cách về tới
+/// [minSpacing] trên màn hẹp (như 360 dp) và chỉ xuống hàng khi thực sự không đủ chỗ (như cỡ chữ 200%).
+class _WaterAmountActionsRow extends MultiChildRenderObjectWidget {
+  _WaterAmountActionsRow({
+    required Widget amount,
+    Widget? actions,
+    required this.preferredSpacing,
+    required this.minSpacing,
+    required this.runSpacing,
+  }) : super(children: [amount, ?actions]);
+
+  final double preferredSpacing;
+  final double minSpacing;
+  final double runSpacing;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderWaterAmountActionsRow(
+    preferredSpacing: preferredSpacing,
+    minSpacing: minSpacing,
+    runSpacing: runSpacing,
+    textDirection: Directionality.maybeOf(context) ?? TextDirection.ltr,
+  );
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderWaterAmountActionsRow renderObject) {
+    renderObject
+      ..preferredSpacing = preferredSpacing
+      ..minSpacing = minSpacing
+      ..runSpacing = runSpacing
+      ..textDirection = Directionality.maybeOf(context) ?? TextDirection.ltr;
+  }
+}
+
+class _WaterRowParentData extends ContainerBoxParentData<RenderBox>;
+
+class _RenderWaterAmountActionsRow extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _WaterRowParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _WaterRowParentData> {
+  _RenderWaterAmountActionsRow({
+    required double preferredSpacing,
+    required double minSpacing,
+    required double runSpacing,
+    required TextDirection textDirection,
+  }) : _preferredSpacing = preferredSpacing,
+       _minSpacing = minSpacing,
+       _runSpacing = runSpacing,
+       _textDirection = textDirection;
+
+  double _preferredSpacing;
+  double get preferredSpacing => _preferredSpacing;
+  set preferredSpacing(double value) {
+    if (_preferredSpacing == value) return;
+    _preferredSpacing = value;
+    markNeedsLayout();
+  }
+
+  double _minSpacing;
+  double get minSpacing => _minSpacing;
+  set minSpacing(double value) {
+    if (_minSpacing == value) return;
+    _minSpacing = value;
+    markNeedsLayout();
+  }
+
+  double _runSpacing;
+  double get runSpacing => _runSpacing;
+  set runSpacing(double value) {
+    if (_runSpacing == value) return;
+    _runSpacing = value;
+    markNeedsLayout();
+  }
+
+  TextDirection _textDirection;
+  TextDirection get textDirection => _textDirection;
+  set textDirection(TextDirection value) {
+    if (_textDirection == value) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _WaterRowParentData) {
+      child.parentData = _WaterRowParentData();
+    }
+  }
+
+  double? _singleLineGap(double maxWidth, double amountWidth, double actionsWidth) {
+    if (!maxWidth.isFinite) return _preferredSpacing;
+    final available = maxWidth - amountWidth - actionsWidth;
+    if (available < _minSpacing) return null;
+    return available.clamp(_minSpacing, _preferredSpacing);
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final amount = firstChild;
+    if (amount == null) return constraints.constrain(Size.zero);
+    final childConstraints = BoxConstraints(maxWidth: constraints.maxWidth, maxHeight: constraints.maxHeight);
+    final amountSize = amount.getDryLayout(childConstraints);
+    final actions = childAfter(amount);
+    if (actions == null) return constraints.constrain(amountSize);
+    final actionsSize = actions.getDryLayout(childConstraints);
+    final gap = _singleLineGap(constraints.maxWidth, amountSize.width, actionsSize.width);
+    if (gap != null) {
+      final height = amountSize.height > actionsSize.height ? amountSize.height : actionsSize.height;
+      return constraints.constrain(Size(amountSize.width + gap + actionsSize.width, height));
+    }
+    final width = amountSize.width > actionsSize.width ? amountSize.width : actionsSize.width;
+    return constraints.constrain(Size(width, amountSize.height + _runSpacing + actionsSize.height));
+  }
+
+  @override
+  void performLayout() {
+    final amount = firstChild;
+    if (amount == null) {
+      size = constraints.constrain(Size.zero);
+      return;
+    }
+    final childConstraints = BoxConstraints(maxWidth: constraints.maxWidth, maxHeight: constraints.maxHeight);
+    amount.layout(childConstraints, parentUsesSize: true);
+    final amountSize = amount.size;
+    final amountData = amount.parentData! as _WaterRowParentData;
+    final actions = childAfter(amount);
+    if (actions == null) {
+      size = constraints.constrain(amountSize);
+      amountData.offset = _textDirection == TextDirection.rtl ? Offset(size.width - amountSize.width, 0) : Offset.zero;
+      return;
+    }
+    actions.layout(childConstraints, parentUsesSize: true);
+    final actionsSize = actions.size;
+    final actionsData = actions.parentData! as _WaterRowParentData;
+    final gap = _singleLineGap(constraints.maxWidth, amountSize.width, actionsSize.width);
+    if (gap != null) {
+      final height = amountSize.height > actionsSize.height ? amountSize.height : actionsSize.height;
+      size = constraints.constrain(Size(amountSize.width + gap + actionsSize.width, height));
+      final amountY = (size.height - amountSize.height) / 2;
+      final actionsY = (size.height - actionsSize.height) / 2;
+      if (_textDirection == TextDirection.rtl) {
+        amountData.offset = Offset(size.width - amountSize.width, amountY);
+        actionsData.offset = Offset(size.width - amountSize.width - gap - actionsSize.width, actionsY);
+      } else {
+        amountData.offset = Offset(0, amountY);
+        actionsData.offset = Offset(amountSize.width + gap, actionsY);
+      }
+      return;
+    }
+    final width = amountSize.width > actionsSize.width ? amountSize.width : actionsSize.width;
+    size = constraints.constrain(Size(width, amountSize.height + _runSpacing + actionsSize.height));
+    if (_textDirection == TextDirection.rtl) {
+      amountData.offset = Offset(size.width - amountSize.width, 0);
+      actionsData.offset = Offset(size.width - actionsSize.width, amountSize.height + _runSpacing);
+    } else {
+      amountData.offset = Offset.zero;
+      actionsData.offset = Offset(0, amountSize.height + _runSpacing);
+    }
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) {
+    final amount = firstChild;
+    if (amount == null) return 0;
+    final amountW = amount.getMinIntrinsicWidth(height);
+    final actions = childAfter(amount);
+    if (actions == null) return amountW;
+    final actionsW = actions.getMinIntrinsicWidth(height);
+    return amountW > actionsW ? amountW : actionsW;
+  }
+
+  @override
+  double computeMaxIntrinsicWidth(double height) {
+    final amount = firstChild;
+    if (amount == null) return 0;
+    final amountW = amount.getMaxIntrinsicWidth(height);
+    final actions = childAfter(amount);
+    if (actions == null) return amountW;
+    return amountW + _preferredSpacing + actions.getMaxIntrinsicWidth(height);
+  }
+
+  double _intrinsicHeight(double width, {required bool max}) {
+    final amount = firstChild;
+    if (amount == null) return 0;
+    double heightOf(RenderBox box) => max ? box.getMaxIntrinsicHeight(width) : box.getMinIntrinsicHeight(width);
+    final amountH = heightOf(amount);
+    final actions = childAfter(amount);
+    if (actions == null) return amountH;
+    final actionsH = heightOf(actions);
+    final singleLine =
+        _singleLineGap(
+          width,
+          amount.getMaxIntrinsicWidth(double.infinity),
+          actions.getMaxIntrinsicWidth(double.infinity),
+        ) !=
+        null;
+    if (singleLine) return amountH > actionsH ? amountH : actionsH;
+    return amountH + _runSpacing + actionsH;
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) => _intrinsicHeight(width, max: false);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => _intrinsicHeight(width, max: true);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+
+  @override
+  void paint(PaintingContext context, Offset offset) => defaultPaint(context, offset);
 }
 
 /// Nước đã uống [totalMl] đạt từ 90% mức tham chiếu [referenceLiters] (L/ngày).

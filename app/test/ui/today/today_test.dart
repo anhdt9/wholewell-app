@@ -306,12 +306,12 @@ void main() {
       });
     });
 
-    testWidgets('màn: thẻ Nước: tên, lượng ở giữa, mũi tên góc phải; hàng nút ở giữa; tham chiếu dưới cùng', (
+    testWidgets('màn: thẻ Nước: tên và mũi tên, rồi lượng và hai nút cách 30 dp, dòng tham chiếu dưới cùng', (
       tester,
     ) async {
       await withClock(Clock.fixed(_now), () async {
-        // Phông của test rộng hơn phông thật: 360 dp kiểm bằng phông thật ở today_density_test.
-        usePhoneViewport(tester, size: const Size(520, 800));
+        // Phông của test rộng hơn phông thật: 360 dp và 412 dp kiểm bằng phông thật ở today_density_test.
+        usePhoneViewport(tester, size: const Size(560, 800));
         final f = _Fakes();
         f.journal.setWater(_now, [WaterRecord(1, _now, 300)]);
         await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: f.vm())));
@@ -326,14 +326,13 @@ void main() {
         final quick = tester.getRect(find.widgetWithText(FilledButton, '+50 ml'));
         final other = tester.getRect(find.widgetWithText(OutlinedButton, 'Khác…'));
         final reference = tester.getRect(find.textContaining('Tham chiếu'));
-        expect(total.center.dy, closeTo(title.center.dy, 2), reason: 'lượng cùng hàng tên và mũi tên');
-        expect(total.left, greaterThan(title.right), reason: 'lượng ở giữa hàng 1');
-        expect(total.right, lessThan(chevron.left), reason: 'lượng trước mũi tên');
-        expect(quick.center.dy, closeTo(other.center.dy, 1), reason: 'hai nút cùng hàng');
-        expect(quick.left, closeTo(title.left, 0.5), reason: 'nút đầu thẳng lề chữ Nước uống');
-        expect(other.left, greaterThan(quick.right), reason: 'Khác… bên phải +50 ml');
-        expect(quick.top, greaterThanOrEqualTo(total.bottom), reason: 'hàng nút là hàng giữa');
-        expect(reference.top, greaterThanOrEqualTo(quick.bottom), reason: 'tham chiếu là hàng cuối');
+        expect(total.top, greaterThanOrEqualTo(title.bottom), reason: 'lượng dưới chữ Nước uống');
+        for (final button in [quick, other]) {
+          expect(button.center.dy, closeTo(total.center.dy, 1), reason: 'nút cùng hàng với lượng');
+          expect(button.left, greaterThan(total.right), reason: 'nút bên phải lượng');
+        }
+        expect(other.right, lessThan(chevron.left), reason: 'nút không dồn sát mép phải dưới mũi tên');
+        expect(reference.top, greaterThanOrEqualTo(quick.bottom - 1), reason: 'tham chiếu dưới hàng chính');
         expect(reference.left, closeTo(title.left, 0.5), reason: 'tham chiếu thẳng lề chữ Nước uống');
       });
     });
