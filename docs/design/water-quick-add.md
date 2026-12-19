@@ -27,14 +27,13 @@ flowchart LR
 
 ```
 ┌───────────────────────────────────────────┐
-│ (💧) Nước uống                          › │
-│      300 ml                               │
-│      Tham chiếu 3,7 L/ngày (cả thức ăn)   │
+│ (💧) Nước uống     300 ml               › │
 │      [+50 ml]  [Khác…]                    │
+│      Tham chiếu 3,7 L/ngày (cả thức ăn)   │
 └───────────────────────────────────────────┘
 ```
 
-- **Cập nhật 19/12/2026 (chủ dự án duyệt):** tách hàng nút `+50 ml` và `Khác…` xuống dưới dòng tham chiếu/đến giờ (thẳng lề chữ, cách ≥ 8 dp) để không đứng sát dưới mũi tên `>` ở góc trên phải khi mở thời gian biểu uống nước. Chạm thân thẻ vẫn mở Thời gian biểu uống nước; ngày khác hôm nay không có nút và không chạm được.
+- **Cập nhật 19/12/2026 (chủ dự án chốt):** hàng 1 gồm `Nước uống` (trái), lượng đã uống ở giữa và mũi tên `>` ở góc trên lề phải; hàng 2 là nút `+50 ml` và `Khác…` (cùng nhãn lịch bên phải nếu bật); hàng 3 là dòng tham chiếu. Ở chữ lớn (200%) không đủ chỗ trên một hàng thì lượng xuống dưới tên. Chạm thân thẻ vẫn mở Thời gian biểu uống nước; ngày khác hôm nay không có nút và không chạm được.
 - Nút gọn: "+ 50 ml" (tonal, lề trong 12 dp) và "Khác…" (nút chữ); vùng chạm vẫn 48 dp. Chữ từ 130% thì hai nút xuống hàng riêng dưới tên, không ép chữ.
 - Chạm thân thẻ (hôm nay) vẫn mở Ghi nước đầy đủ. Ngày khác hôm nay: không nút, không chạm được, chỉ "Nước uống" và lượng của ngày đó.
 - "+50 ml" là nút chính, chạm một lần ghi một lần. Tổng trên thẻ tăng ngay (hiệu ứng chuyển số như hiện nay).

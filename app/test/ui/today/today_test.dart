@@ -306,7 +306,7 @@ void main() {
       });
     });
 
-    testWidgets('màn: thẻ Nước: tên và mũi tên, rồi lượng và hai nút cùng một hàng, dòng tham chiếu dưới cùng', (
+    testWidgets('màn: thẻ Nước: tên, lượng ở giữa, mũi tên góc phải; hàng nút ở giữa; tham chiếu dưới cùng', (
       tester,
     ) async {
       await withClock(Clock.fixed(_now), () async {
@@ -326,14 +326,15 @@ void main() {
         final quick = tester.getRect(find.widgetWithText(FilledButton, '+50 ml'));
         final other = tester.getRect(find.widgetWithText(OutlinedButton, 'Khác…'));
         final reference = tester.getRect(find.textContaining('Tham chiếu'));
-        expect(total.top, greaterThanOrEqualTo(title.bottom), reason: 'lượng dưới chữ Nước uống');
-        expect(reference.top, greaterThanOrEqualTo(total.bottom), reason: 'tham chiếu dưới lượng nước');
-        expect(reference.left, closeTo(title.left, 0.5), reason: 'tham chiếu thẳng lề chữ Nước uống');
+        expect(total.center.dy, closeTo(title.center.dy, 2), reason: 'lượng cùng hàng tên và mũi tên');
+        expect(total.left, greaterThan(title.right), reason: 'lượng ở giữa hàng 1');
+        expect(total.right, lessThan(chevron.left), reason: 'lượng trước mũi tên');
         expect(quick.center.dy, closeTo(other.center.dy, 1), reason: 'hai nút cùng hàng');
         expect(quick.left, closeTo(title.left, 0.5), reason: 'nút đầu thẳng lề chữ Nước uống');
         expect(other.left, greaterThan(quick.right), reason: 'Khác… bên phải +50 ml');
-        expect(quick.top, greaterThanOrEqualTo(reference.bottom), reason: 'hàng nút dưới dòng tham chiếu, tách hẳn >');
-        expect(quick.top, greaterThan(chevron.bottom + 8));
+        expect(quick.top, greaterThanOrEqualTo(total.bottom), reason: 'hàng nút là hàng giữa');
+        expect(reference.top, greaterThanOrEqualTo(quick.bottom), reason: 'tham chiếu là hàng cuối');
+        expect(reference.left, closeTo(title.left, 0.5), reason: 'tham chiếu thẳng lề chữ Nước uống');
       });
     });
 

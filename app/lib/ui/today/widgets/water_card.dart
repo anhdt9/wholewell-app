@@ -1,15 +1,19 @@
 /// Thẻ Nước uống ở Hôm nay (đặc tả water-quick-add).
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
+import '../../core/text_measure.dart';
 import '../../labels.dart';
 import '../view_models/today_view_model.dart';
 
-/// Ô biểu tượng nước, tên, lượng đã uống (số 28/34) và hai nút ghi nhanh cùng hàng với số; chật thì nút xuống dưới số,
-/// số không bao giờ bị cắt. Dòng tham chiếu nhỏ ở cuối, thẳng cột tên (đặc tả water-reference).
+/// Ô biểu tượng nước, tên cùng hàng với lượng đã uống ở giữa và mũi tên ở góc trên phải; hàng giữa là hai nút ghi
+/// nhanh (+50 ml, Khác…) kèm nhãn lịch bên phải khi bật; hàng cuối là dòng tham chiếu hoặc giờ uống đang tới. Chật
+/// (chữ 200%) thì lượng tự xuống dưới tên để không tràn (đặc tả water-quick-add, water-reference).
 class WaterCard extends StatelessWidget {
   final double totalMl;
   final bool hasEntries;
@@ -53,19 +57,23 @@ class WaterCard extends StatelessWidget {
 
     final longest = BigNumber.sizeOf(context, fmtWaterMl(8888), unit: unit);
     final amount = ConstrainedBox(
-      // Chừa chỗ cho bốn chữ số kể cả khi chưa ghi: chạm ghi nhanh liền tay thì nút và cỡ thẻ vẫn như cũ.
+      // Chừa chỗ cho bốn chữ số kể cả khi chưa ghi: chạm ghi nhanh liền tay thì số và cỡ thẻ vẫn đứng yên.
       constraints: BoxConstraints(minWidth: longest.width, minHeight: longest.height),
-      child: AnimatedSwitcher(
-        duration: Durations.short4,
-        layoutBuilder: (current, previous) =>
-            Stack(alignment: AlignmentDirectional.centerStart, children: [...previous, ?current]),
-        child: hasEntries
-            ? BigNumber(fmtWaterMl(totalMl), unit: unit, key: ValueKey(totalMl.round()))
-            : Text(
-                l10n.todayWaterNone,
-                key: const ValueKey('none'),
-                style: t.bodyLarge?.copyWith(color: ds.textSecondary),
-              ),
+      child: Align(
+        alignment: AlignmentDirectional.center,
+        widthFactor: 1,
+        child: AnimatedSwitcher(
+          duration: Durations.short4,
+          layoutBuilder: (current, previous) =>
+              Stack(alignment: AlignmentDirectional.center, children: [...previous, ?current]),
+          child: hasEntries
+              ? BigNumber(fmtWaterMl(totalMl), unit: unit, key: ValueKey(totalMl.round()))
+              : Text(
+                  l10n.todayWaterNone,
+                  key: const ValueKey('none'),
+                  style: t.bodyLarge?.copyWith(color: ds.textSecondary),
+                ),
+        ),
       ),
     );
     // Ghi nhanh: một chạm 50 ml (chạm nhiều lần thì cộng dồn), hoặc một lượng khác (đặc tả water-quick-add).
@@ -90,6 +98,12 @@ class WaterCard extends StatelessWidget {
     final grey = tabularNumberStyle(t.bodyMedium?.copyWith(color: ds.textSecondary));
     final tail = this.tail;
     final due = this.due;
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    final titleWidth = measureTextWidth(l10n.todayWaterTitle, t.titleSmall, scaler: scaler, direction: direction);
+    final noneWidth = measureTextWidth(l10n.todayWaterNone, t.bodyLarge, scaler: scaler, direction: direction);
+    final amountReserveWidth = math.max(longest.width, noneWidth);
+    final chevronReserve = isToday ? AppSpacing.sm + AppSize.chevron : 0.0;
     // Hôm nay chạm thân thẻ mở thời gian biểu uống nước (đặc tả water-schedule; Ghi nước có chọn giờ vào bằng ＋ → Nước).
     // Ngày khác hôm nay: không chạm được, ghi nước qua nút Sửa (ui-fixes-batch-2, mục 2).
     return AppCard(
@@ -103,28 +117,53 @@ class WaterCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Đuôi cạnh mũi tên; chữ lớn không đủ chỗ thì đuôi xuống dòng dưới tên, tên không bị bẻ giữa từ.
-                Row(
-                  children: [
-                    Expanded(
-                      child: Wrap(
-                        alignment: WrapAlignment.spaceBetween,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: AppSpacing.sm,
+                // Hàng 1: Nước uống (trái) · lượng đã uống (giữa) · mũi tên › (góc trên phải). Chật thì lượng xuống hàng.
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final inlineAmount =
+                        titleWidth + AppSpacing.sm + amountReserveWidth + chevronReserve <= constraints.maxWidth;
+                    if (inlineAmount) {
+                      return Row(
                         children: [
                           Text(l10n.todayWaterTitle, style: t.titleSmall),
-                          if (tail != null) Text(tail, style: grey),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(child: Center(child: amount)),
+                          if (isToday) ...[const SizedBox(width: AppSpacing.sm), const Chevron()],
                         ],
-                      ),
-                    ),
-                    if (isToday) ...[const SizedBox(width: AppSpacing.xs), const Chevron()],
-                  ],
+                      );
+                    }
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(child: Text(l10n.todayWaterTitle, style: t.titleSmall)),
+                            if (isToday) ...[const SizedBox(width: AppSpacing.xs), const Chevron()],
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        amount,
+                      ],
+                    );
+                  },
                 ),
-                const SizedBox(height: AppSpacing.xs),
-                Align(alignment: AlignmentDirectional.centerStart, child: amount),
-                // Chỉ tham khảo: không thanh, không phần trăm. Nước đã uống từ 90% mức tham chiếu thì dấu tích xanh ở đầu
-                // dòng, chữ cùng màu (chủ dự án 09/12/2026). Mức gồm cả nước trong thức ăn, nên riêng nước uống đã tới
-                // 90% thì tổng đã đủ; không có cảnh báo khi uống nhiều vì NASEM không đặt giới hạn cho nước.
+                // Hàng 2: nút ghi nhanh (+50 ml, Khác…) và đuôi lịch ("Lần tới …", "Đã uống x/y") tận dụng khoảng trống.
+                if (buttons != null || tail != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        ?buttons,
+                        if (tail != null) Text(tail, style: grey),
+                      ],
+                    ),
+                  ),
+                // Hàng 3: giờ uống đang tới hoặc dòng tham chiếu. Chỉ tham khảo: không thanh, không phần trăm. Nước đã uống
+                // từ 90% mức tham chiếu thì dấu tích xanh ở đầu dòng, chữ cùng màu (chủ dự án 09/12/2026).
                 if (due != null)
                   Padding(
                     padding: const EdgeInsets.only(top: AppSpacing.xs),
@@ -161,11 +200,6 @@ class WaterCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: AppSpacing.xs),
                     child: _ReferenceLine(text: l10n.todayWaterReference(fmt(l)), near: nearReference(totalMl, l)),
-                  ),
-                if (buttons != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.sm),
-                    child: buttons,
                   ),
               ],
             ),

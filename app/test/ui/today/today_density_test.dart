@@ -120,7 +120,7 @@ void main() {
     });
   });
 
-  testWidgets('thẻ Nước ở 360 dp: hai nút ghi nhanh ở hàng dưới tách khỏi mũi tên và đứng yên khi lượng thêm chữ số', (
+  testWidgets('thẻ Nước ở 360 dp: lượng cùng hàng 1 ở giữa tên và mũi tên, nút hàng 2 đứng yên khi thêm chữ số', (
     tester,
   ) async {
     usePhoneViewport(tester, size: const Size(360, 4000));
@@ -132,14 +132,19 @@ void main() {
     final title = tester.getRect(find.text('Nước uống'));
     final chevron = tester.getRect(find.descendant(of: card, matching: find.byIcon(AppIcons.chevronRight)));
     final (height, at) = (tester.getSize(card).height, tester.getRect(quick));
+    expect(height, lessThanOrEqualTo(116), reason: 'ba hàng gọn trong đệm 12');
+    expect(chevron.right, closeTo(360 - 16 - 12, 0.5), reason: 'mũi tên ở góc trên lề phải');
     expect(tester.getRect(quick).left, closeTo(title.left, 0.5), reason: 'hàng nút thẳng lề chữ Nước uống');
-    expect(tester.getRect(other).top, greaterThan(chevron.bottom + 8), reason: 'nút tách khỏi mũi tên góc trên phải');
-    // 950 ml rồi thêm 300 ml: qua mốc 1.000 ml, nút vẫn đứng yên một chỗ.
+    // 950 ml rồi thêm 300 ml: qua mốc 1.000 ml, lượng ở giữa hàng 1 và nút hàng 2 đứng yên một chỗ.
     for (final (added, total) in [(950.0, '950 ml'), (300.0, '1.250 ml')]) {
       await state.addWater(clock.now(), added);
       await tester.pumpAndSettle();
       final amount = tester.getRect(find.text(total));
-      expect(tester.getRect(quick).top, greaterThan(amount.bottom), reason: total);
+      expect(amount.center.dy, moreOrLessEquals(title.center.dy, epsilon: 2), reason: total);
+      expect(amount.left, greaterThan(title.right), reason: total);
+      expect(amount.right, lessThan(chevron.left), reason: total);
+      expect(tester.getRect(quick).top, greaterThanOrEqualTo(amount.bottom), reason: total);
+      expect(tester.getRect(other).right, lessThan(chevron.left), reason: 'nút tránh góc mũi tên');
       expect(tester.getRect(quick), at, reason: total);
       expect(tester.getSize(card).height, height, reason: total);
     }
