@@ -218,21 +218,23 @@ class DuotoneIcon extends StatelessWidget {
   }
 }
 
-/// Mũi tên ở đuôi dòng, đuôi thẻ: 16 dp, chữ phụ. › khi chạm mở màn hay bảng khác; [Chevron.expand]: lên khi phần bên dưới
-/// đang mở, xuống khi đang gập, xoay mượt 180° khi đổi trạng thái và tôn trọng `disableAnimationsOf`.
+/// Mũi tên ở đuôi dòng, đuôi thẻ: 16 dp, chữ phụ (hoặc [color] khi truyền). › khi chạm mở màn hay bảng khác;
+/// [Chevron.expand]: lên khi phần bên dưới đang mở, xuống khi đang gập, xoay mượt 180° khi đổi trạng thái và tôn trọng
+/// `disableAnimationsOf`.
 class Chevron extends StatelessWidget {
-  const Chevron({super.key}) : expanded = null;
+  const Chevron({super.key, this.color}) : expanded = null;
 
-  const Chevron.expand({super.key, required bool this.expanded});
+  const Chevron.expand({super.key, required bool this.expanded, this.color});
 
   final bool? expanded;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
-    final color = context.dsColors.textSecondary;
+    final effectiveColor = color ?? context.dsColors.textSecondary;
     final state = expanded;
-    if (state == null) return Icon(AppIcons.chevronRight, size: AppSize.chevron, color: color);
-    return _ExpandChevron(expanded: state, color: color);
+    if (state == null) return Icon(AppIcons.chevronRight, size: AppSize.chevron, color: effectiveColor);
+    return _ExpandChevron(expanded: state, color: effectiveColor);
   }
 }
 

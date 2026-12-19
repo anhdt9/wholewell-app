@@ -30,7 +30,9 @@ class _NutrientRowFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final open = expanded == true;
     final ds = context.dsColors;
-    final chevron = expanded == null ? const Chevron() : Chevron.expand(expanded: open);
+    final chevron = expanded == null
+        ? const Chevron()
+        : Chevron.expand(expanded: open, color: open ? ds.brand.text : null);
     final ink = InkWell(
       onTap: onTap,
       child: Padding(
@@ -44,12 +46,7 @@ class _NutrientRowFrame extends StatelessWidget {
           children: [
             Expanded(child: child),
             const SizedBox(width: AppSpacing.sm),
-            open
-                ? IconTheme.merge(
-                    data: IconThemeData(color: ds.brand.text),
-                    child: chevron,
-                  )
-                : chevron,
+            chevron,
           ],
         ),
       ),

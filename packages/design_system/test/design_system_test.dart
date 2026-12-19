@@ -1113,11 +1113,15 @@ void main() {
         tester.element(find.descendant(of: find.byType(ExpandRow), matching: find.byType(ListTile)).first),
       ).tileColor;
       final selected = tester.element(find.byType(ExpandRow)).dsColors.selected;
+      final brandText = tester.element(find.byType(ExpandRow)).dsColors.brand.text;
       expect(headerFill(), isNot(selected), reason: 'đóng: không tô nền');
+      expect(tester.widget<Text>(find.text('Thành phần')).style?.color, isNull);
       await tester.tap(find.text('Thành phần'));
       await tester.pumpAndSettle();
       expect(find.byIcon(AppIcons.chevronUp), findsOneWidget);
       expect(headerFill(), selected, reason: 'mở: dòng tên có nền chọn nhạt');
+      expect(tester.widget<Text>(find.text('Thành phần')).style?.color, brandText, reason: 'mở: chữ tô màu nhấn');
+      expect(tester.widget<Icon>(find.byIcon(AppIcons.chevronUp)).color, brandText);
       expect(
         ListTileTheme.of(tester.element(find.text('Kẽm'))).tileColor,
         const Color(0x00000000),
