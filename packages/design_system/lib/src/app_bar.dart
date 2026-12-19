@@ -15,8 +15,8 @@ class DsAppBar extends StatefulWidget implements PreferredSizeWidget {
     this.titleSpacing,
     this.actions = const [],
     this.actionsPadding,
+    this.transparentWhenAtTop = false,
   }) : tab = false,
-       transparentWhenAtTop = false,
        excludeHeaderSemantics = false;
 
   const DsAppBar.tab({

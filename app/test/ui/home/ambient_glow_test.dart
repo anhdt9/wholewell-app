@@ -5,7 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/config/app_locale.dart';
 import 'package:wholewell/config/bootstrap.dart';
+import 'package:wholewell/ui/onboarding/widgets/welcome_view.dart';
 import 'package:wholewell/ui/design_system/tokens.dart';
 
 import '../../helpers/pump_app.dart';
@@ -68,5 +70,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(glow().opacity, 0.0);
     expect(gradientLayer(), findsNothing);
+  });
+
+  testWidgets('WelcomeView: có vầng sáng đầu trang và AppBar trong suốt ở đỉnh', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: appLocale,
+        supportedLocales: appSupportedLocales,
+        localizationsDelegates: appLocalizationsDelegates,
+        theme: buildWholeWellTheme(Brightness.dark),
+        home: WelcomeView(onStart: () {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(AmbientTopGlow), findsOneWidget);
+    expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, Colors.transparent);
   });
 }

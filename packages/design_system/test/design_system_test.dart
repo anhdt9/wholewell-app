@@ -2077,6 +2077,19 @@ void main() {
       expect(find.text('Chưa có dữ liệu'), findsOneWidget);
       expect(find.text('Hãy thêm mục đầu tiên.'), findsOneWidget);
     });
+
+    testWidgets('DsAppBar thường hỗ trợ transparentWhenAtTop khi ở đỉnh trang', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: _theme(),
+          home: const AmbientScaffold(
+            appBar: DsAppBar(title: Text('Chào mừng'), transparentWhenAtTop: true),
+            body: SizedBox.expand(),
+          ),
+        ),
+      );
+      expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, Colors.transparent);
+    });
   });
 
   group('golden', () {

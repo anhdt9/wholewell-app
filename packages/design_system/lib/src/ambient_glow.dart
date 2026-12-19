@@ -10,7 +10,7 @@ class AmbientTopGlow extends StatelessWidget {
     super.key,
     required this.child,
     this.color,
-    this.height = 180,
+    this.height = 260,
     this.opacity = 1,
     this.opacityListenable,
   });
@@ -34,7 +34,7 @@ class AmbientTopGlow extends StatelessWidget {
     final ds = context.dsColors;
     final glowColor = color ?? ds.brand.color;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final baseAlpha = isDark ? 0.09 : 0.07;
+    final baseAlpha = isDark ? 0.18 : 0.14;
     final glowHeight = MediaQuery.paddingOf(context).top + height;
 
     Widget buildLayer(double factor) {
@@ -44,14 +44,14 @@ class AmbientTopGlow extends StatelessWidget {
       return DecoratedBox(
         decoration: BoxDecoration(
           gradient: RadialGradient(
-            center: const Alignment(-0.6, -1.0),
-            radius: 1.25,
+            center: const Alignment(-0.55, -1.0),
+            radius: 1.85,
             colors: [
               glowColor.withValues(alpha: alpha),
-              glowColor.withValues(alpha: alpha * 0.35),
+              glowColor.withValues(alpha: alpha * 0.42),
               glowColor.withValues(alpha: 0),
             ],
-            stops: const [0.0, 0.55, 1.0],
+            stops: const [0.0, 0.52, 1.0],
           ),
         ),
       );
@@ -94,7 +94,7 @@ class AmbientScaffold extends StatelessWidget {
     this.extendBody = false,
     this.glowVisible = true,
     this.glowColor,
-    this.glowHeight = 180,
+    this.glowHeight = 260,
     this.glowOpacity = 1,
     this.glowOpacityListenable,
   });

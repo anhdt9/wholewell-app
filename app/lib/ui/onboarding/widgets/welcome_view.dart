@@ -32,6 +32,7 @@ class WelcomeView extends StatelessWidget {
     ];
 
     return StepScaffold(
+      ambientGlow: true,
       primaryLabel: l10n.onbStart,
       onPrimary: onStart,
       secondaryLabel: onRestore == null ? null : l10n.restoreDataAction,

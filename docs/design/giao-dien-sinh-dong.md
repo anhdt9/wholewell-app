@@ -34,15 +34,15 @@ flowchart LR
 
 ## Thiết kế chi tiết từng hạng mục
 
-### 1. Vầng sắc nhẹ đầu màn `Hôm nay`
+### 1. Vầng sắc nhẹ đầu màn `Hôm nay` & màn `Chào mừng`
 
 ```
 ┌──────────────────────────────────┐  ─┐
-│░░░░░ (vầng mint 5–7% mờ dần) ░░░░│   │ AppBar vẫn chữ rõ, không viền đè
-│ Hôm nay          ‹ 19/12 ▾ › 🔔 │   │ khi chưa cuộn; cuộn xuống hiện vạch 1px
+│░░░░░ (vầng mint 14–18% mờ dần) ░░│   │ AppBar trong suốt khi ở đỉnh
+│ Hôm nay          ‹ 19/12 ▾ › 🔔 │   │ cuộn xuống -> nền đặc + vạch 1px
 ├──────────────────────────────────┤   │
-│  ┌────────────────────────────┐  │   ▼ vầng mờ dần về 0% (ds.canvas)
-│  │ Lần uống / Cảnh báo / Kcal │  │     trước phần vi chất bên dưới
+│  ┌────────────────────────────┐  │   │ phủ dịu tới vùng thẻ đầu (~260 dp)
+│  │ Lần uống / Cảnh báo / Kcal │  │   ▼ mờ dần về 0% (ds.canvas)
 │  └────────────────────────────┘  │
 │  ── Nền phẳng hoàn toàn ───────  │
 │  Vitamin & khoáng chất (nền phẳng)│
@@ -50,12 +50,16 @@ flowchart LR
 ```
 
 - **Màu & độ mờ (từ token `DsColors.brand.color`):**
-  - Chế độ sáng (`#059669` trên `#F4F6F5`): `RadialGradient` tâm trên-trái (`Alignment(-0.65, -1.0)`), bán kính rộng vừa vùng đỉnh, alpha **`0.07` -> `0.03` -> `0.00`** vào `ds.canvas`. Khi xem ngày quá khứ (`!today.viewingToday`), dùng tông trung tính `ds.sectionTitle` nhẹ (`0.05` -> `0.00`) hoặc ẩn để phân biệt tinh tế với hôm nay.
-  - Chế độ tối (`#34D399` trên `#0B0E0D`): alpha **`0.09` -> `0.03` -> `0.00`**.
-  - Kiểm tra tương phản: thay đổi sắc nền đỉnh dưới ~8% trên `#F4F6F5` / `#0B0E0D` vẫn giữ tương phản chữ `#111815` / `#F2F5F3` > 14:1 và chữ phụ `#52605B` / `#96A39D` > 5,4:1 (vượt WCAG AA 4,5:1).
+  - `RadialGradient` tâm trên-trái (`Alignment(-0.55, -1.0)`), bán kính `1.85` trong khung cao `status bar + 260 dp` (`stops: [0.0, 0.52, 1.0]`).
+  - Chế độ sáng (`#059669` trên `#F4F6F5`): alpha **`0.14` -> `0.059` -> `0.00`** vào `ds.canvas`. Khi xem ngày quá khứ (`!today.viewingToday`), dùng tông trung tính `ds.sectionTitle` để phân biệt tinh tế với hôm nay.
+  - Chế độ tối (`#34D399` trên `#0B0E0D`): alpha **`0.18` -> `0.076` -> `0.00`**.
+  - Kiểm tra tương phản tại vùng đỉnh: chữ chính (`#111815` / `#F2F5F3`) > 12:1 và chữ phụ (`#52605B` / `#96A39D`) > 5,0:1 (đạt WCAG AA 4,5:1).
+- **Áp dụng:**
+  - Tab `Hôm nay` (`HomeScreen`): hiện khi ở đỉnh danh sách và mờ dần về `0` khi cuộn qua `120 dp` (giữ nguyên cấu trúc cây `AmbientScaffold` để không mất vị trí cuộn giữa các tab).
+  - Màn `Chào mừng` (`WelcomeView` via `StepScaffold(ambientGlow: true)`): đặt vầng mint ở đỉnh màn để ngay lần mở app đầu tiên đã thấy điểm nhấn đồng bộ với biểu trưng halo.
+  - Các màn danh sách và biểu mẫu khác giữ nguyên nền phẳng.
 - **Cuộn & hiệu năng:**
-  - Đặt trong `IgnorePointer` dưới thân tab `Hôm nay` (và chỉ để `Scaffold` trong suốt ở vùng đầu khi ở tab 0 chưa cuộn nếu cần nối mượt sau `DsAppBar.tab`, còn lúc `extentBefore > 0` thanh `DsAppBar` giữ nền `ds.canvas` và vạch `borderSubtle` như hiện nay).
-  - Không dùng `BackdropFilter` / blur.
+  - Đặt trong `IgnorePointer` dưới `Scaffold` trong suốt, không dùng `BackdropFilter` / blur; lúc `extentBefore > 0`, `DsAppBar` bật lại nền `ds.canvas` và viền `borderSubtle`.
 
 ### 2. Minh họa vector `EmptyState` & `WelcomeView`
 
