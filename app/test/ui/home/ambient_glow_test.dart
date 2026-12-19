@@ -41,6 +41,15 @@ void main() {
     expect(glow().opacityListenable!.value, 1.0);
     expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, Colors.transparent);
 
+    // Đảo hướng trước khi vầng tắt hẳn. Nền phải bám đúng vị trí cuộn, không chạy theo bộ đếm giờ.
+    final scroll = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+    for (final offset in [60.0, 90.0, 30.0, 0.0]) {
+      scroll.jumpTo(offset);
+      await tester.pumpAndSettle();
+      expect(glow().opacityListenable!.value, closeTo(1 - offset / 120, 0.001));
+      expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, offset == 0 ? Colors.transparent : null);
+    }
+
     // Cuộn xuống quá 120 dp: vầng mờ dần về 0, nền dưới hoàn toàn phẳng.
     await tester.drag(find.byType(ListView).first, const Offset(0, -240));
     await tester.pumpAndSettle();

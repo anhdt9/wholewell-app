@@ -1,0 +1,133 @@
+{
+  "date": "2026-12-19",
+  "branch": "main",
+  "commit": "ac456ef",
+  "device": {
+    "model": "SM-S928B",
+    "sdk": "37",
+    "emulator": false
+  },
+  "build": "profile arm64, flavor dev",
+  "scroll_today_frames_us": {
+    "rounds": [
+      {
+        "label": "to_background",
+        "n": 629,
+        "build_p50": 997,
+        "build_p90": 1265,
+        "build_p99": 3325,
+        "raster_p50": 3702,
+        "raster_p90": 4565,
+        "raster_p99": 14148,
+        "build_over_8ms": 0,
+        "raster_over_8ms": 14,
+        "either_over_8ms": 14
+      },
+      {
+        "label": "to_background",
+        "n": 624,
+        "build_p50": 874,
+        "build_p90": 1165,
+        "build_p99": 2832,
+        "raster_p50": 3404,
+        "raster_p90": 4542,
+        "raster_p99": 17597,
+        "build_over_8ms": 0,
+        "raster_over_8ms": 16,
+        "either_over_8ms": 16
+      },
+      {
+        "label": "to_background",
+        "n": 627,
+        "build_p50": 1002,
+        "build_p90": 1248,
+        "build_p99": 3436,
+        "raster_p50": 3739,
+        "raster_p90": 4609,
+        "raster_p99": 13690,
+        "build_over_8ms": 0,
+        "raster_over_8ms": 15,
+        "either_over_8ms": 15
+      }
+    ],
+    "median": {
+      "n": 627,
+      "build_p50": 997,
+      "build_p90": 1248,
+      "build_p99": 3325,
+      "raster_p50": 3702,
+      "raster_p90": 4565,
+      "raster_p99": 14148,
+      "build_over_8ms": 0,
+      "raster_over_8ms": 15,
+      "either_over_8ms": 15
+    }
+  },
+  "type_search_frames_us": {
+    "rounds": [
+      {
+        "label": "to_background",
+        "n": 168,
+        "build_p50": 1483,
+        "build_p90": 4508,
+        "build_p99": 8912,
+        "raster_p50": 1977,
+        "raster_p90": 4191,
+        "raster_p99": 5771,
+        "build_over_8ms": 4,
+        "raster_over_8ms": 1,
+        "either_over_8ms": 5
+      },
+      {
+        "label": "to_background",
+        "n": 172,
+        "build_p50": 1527,
+        "build_p90": 4199,
+        "build_p99": 7730,
+        "raster_p50": 2038,
+        "raster_p90": 4241,
+        "raster_p99": 6469,
+        "build_over_8ms": 2,
+        "raster_over_8ms": 1,
+        "either_over_8ms": 3
+      },
+      {
+        "label": "to_background",
+        "n": 173,
+        "build_p50": 1595,
+        "build_p90": 4821,
+        "build_p99": 14221,
+        "raster_p50": 2025,
+        "raster_p90": 4212,
+        "raster_p99": 6895,
+        "build_over_8ms": 5,
+        "raster_over_8ms": 1,
+        "either_over_8ms": 6
+      }
+    ],
+    "median": {
+      "n": 172,
+      "build_p50": 1527,
+      "build_p90": 4508,
+      "build_p99": 8912,
+      "raster_p50": 2025,
+      "raster_p90": 4212,
+      "raster_p99": 6469,
+      "build_over_8ms": 4,
+      "raster_over_8ms": 1,
+      "either_over_8ms": 5
+    }
+  },
+  "protocol": {
+    "script": "tools/perf/run_perf.py",
+    "screen_hz": 120,
+    "swipes_per_round": 8,
+    "scroll": "startup_frames then scroll_today",
+    "typing": "type_search, 1 round per call",
+    "foreground_check_before_input": true,
+    "logcat": "WW_PERF, time filtered, without clearing device logs",
+    "excluded_incomplete_typing_rounds": 1,
+    "slow_frame_threshold_us": 8000,
+    "counts": "WW_PERF slow since preceding frames marker; either_over_8ms counts each frame once"
+  }
+}

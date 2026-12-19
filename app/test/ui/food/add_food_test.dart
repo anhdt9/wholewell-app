@@ -201,6 +201,28 @@ void main() {
   });
 
   group('AddFoodScreen', () {
+    testWidgets('đổi từ khóa: chạm cùng vị trí phải mở đúng món mới, không giữ nhãn cũ', (tester) async {
+      FoodSummary hit(String id, String name, {required bool estimate}) => FoodSummary(
+        id: id,
+        kind: estimate ? FoodKind.recipe : FoodKind.usdaSr,
+        nameVi: name,
+        isEstimate: estimate,
+        addedSugarKnown: true,
+        energyKcalPer100g: 100,
+      );
+      final food = FakeFoodRepository()..libraryHits = [hit('recipe:1', 'Cá kho', estimate: true)];
+      await pumpScreen(tester, AddFoodScreen(viewModel: _vm(food)));
+      await searchFor(tester, 'ca');
+      expect(find.text('ước tính'), findsOneWidget);
+      food.libraryHits = [hit('usda:2', 'Gạo', estimate: false)];
+      await searchFor(tester, 'gao');
+      expect(find.text('ước tính'), findsNothing);
+      expect(find.text('Cá kho'), findsNothing);
+      await tester.tap(find.text('Gạo'));
+      await tester.pumpAndSettle();
+      expect(food.calls.where((call) => call.startsWith('detail:')), ['detail:usda:2']);
+    });
+
     testWidgets('360 × 800: chạm cả hai lối tạo món và món gần đây đầu tiên dù lịch sử đầy, không cuộn', (
       tester,
     ) async {
