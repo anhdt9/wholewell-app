@@ -1413,3 +1413,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 283. **Lối vào “Nhập theo nhãn” và “Tạo món nhà nấu”** (19/12/2026, mục 9.3 của [rà soát Flutter](audit-flutter-best-practices-2026-12-08.md), [đặc tả](specs/food-entry-shortcuts.md) và [thiết kế UX](design/food-entry-shortcuts.md) đã duyệt, nhánh `feat/loi-vao-ghi-mon`).
     - Ở Ghi món, hai dòng nằm sau “Vừa ghi” và “Ghi lại bữa…” nếu có, trước “Gần đây” và “Món bạn đã lưu”. Ở màn tìm, hai dòng đứng trước lịch sử khi ô trống và sau kết quả khi có từ khóa. Chuyển giữa hai trạng thái thì danh sách về đầu để người dùng thấy ngay hai dòng khi xóa chữ sau khi cuộn xa.
     - Kiểm thử với 8 món gần đây và 40 món đã lưu trên khung 360 × 800 dp, khung rộng 320 dp ở chữ 200% có bàn phím, đọc lịch sử chậm hoặc lỗi, thư viện hỏng, điền sẵn tên từ khóa, lưu công thức, ghi nhiều món và hoàn tác. Giữ nguyên cách tính, cảnh báo và dữ liệu.
+
+284. **Đo lại cuộn Hôm nay và gõ tìm món sau khi gộp PR #314** (19/12/2026, [số đo S24 Ultra](perf/2026-12-19-s24-main-314.json), `main` tại `ac456ef`, bản dev profile, 3 lượt mỗi thao tác).
+    - Cuộn có 45/1.880 khung mất hơn 8 ms ở bước vẽ, không có khung nào quá 8 ms ở bước dựng. Trung vị thời gian vẽ p99 là 14,15 ms. Khi gõ, 11/513 khung vượt ngưỡng ở bước dựng và 3/513 ở bước vẽ. Trung vị thời gian dựng p99 là 8,91 ms.
+    - [Đặc tả nháp](specs/scroll-food-search-perf.md) đề xuất ưu tiên bước vẽ khi cuộn, sau đó đến bước dựng khi tìm món. Giữ giao diện đã duyệt. **Chờ duyệt đặc tả**, chưa sửa mã ứng dụng.
