@@ -102,20 +102,21 @@ class AppCard extends StatelessWidget {
         if (child != null) Padding(padding: hasHeader ? inner.copyWith(top: 0) : inner, child: child),
       ],
     );
+    const shape = RoundedRectangleBorder(borderRadius: AppRadius.cardRadius);
     return Material(
       color: color ?? ds.card,
       shape: RoundedRectangleBorder(
         borderRadius: AppRadius.cardRadius,
         side: BorderSide(color: ds.borderSubtle),
       ),
-      clipBehavior: Clip.antiAlias,
-      // Cả thẻ là một nút cho trình đọc màn hình, nhãn gồm chữ trong thẻ.
+      // Cả thẻ là một nút cho trình đọc màn hình, nhãn gồm chữ trong thẻ. Chỉ cắt hiệu ứng chạm theo góc bo thay vì
+      // `Clip.antiAlias` trên cả thẻ mỗi khung hình cuộn.
       child: onTap == null
           ? body
           : Semantics(
               container: true,
               button: true,
-              child: InkWell(onTap: onTap, child: body),
+              child: InkWell(customBorder: shape, onTap: onTap, child: body),
             ),
     );
   }

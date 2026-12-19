@@ -151,10 +151,8 @@ class _HomeScreenState extends State<HomeScreen> {
     if (i == _tab) return;
     widget.todayViewModel.resetToToday();
     _syncGlow(tab: i);
-    setState(() {
-      _tab = i;
-      _navVisible = true;
-    });
+    _navVisible.value = true;
+    setState(() => _tab = i);
   }
 
   void _syncGlow({int? tab, double? pixels}) {
@@ -168,10 +166,11 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// Thanh tab và nút tròn đang hiện; cuộn xuống thì ẩn, cuộn lên thì hiện (thiết kế floating-nav, đổi 12/12/2026).
-  bool _navVisible = true;
+  /// Dùng ValueNotifier để ẩn/hiện không dựng lại cả màn chính và danh sách đang cuộn.
+  final _navVisible = ValueNotifier<bool>(true);
 
   void _setNavVisible(bool v) {
-    if (v != _navVisible && mounted) setState(() => _navVisible = v);
+    if (v != _navVisible.value && mounted) _navVisible.value = v;
   }
 
   /// Chỉ thanh cuộn dọc chính của tab (độ sâu 0) và chỉ khi nội dung dài hơn màn; về đầu danh sách thì hiện lại.
@@ -226,6 +225,7 @@ class _HomeScreenState extends State<HomeScreen> {
     widget.todayViewModel.removeListener(_openPendingAlerts);
     widget.todayViewModel.removeListener(_onTodayMeta);
     _glowOpacity.dispose();
+    _navVisible.dispose();
     for (final c in _scrolls) {
       c.dispose();
     }
@@ -284,44 +284,50 @@ class _HomeScreenState extends State<HomeScreen> {
                 title: Text(_tab == 1 ? l10n.homeTabSupplements : l10n.homeTabMe),
               ),
       ),
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          for (var i = 0; i < 3; i++)
-            if (_visited.contains(i))
-              Offstage(
-                key: ValueKey(i),
-                offstage: i != _tab,
-                child: TickerMode(
-                  enabled: i == _tab,
-                  child: NotificationListener<ScrollMetricsNotification>(
-                    onNotification: _onScrollMetrics,
-                    child: NotificationListener<ScrollNotification>(
-                      onNotification: _onScroll,
-                      child: PrimaryScrollController(controller: _scrolls[i], child: _page(i)),
+      body: RepaintBoundary(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            for (var i = 0; i < 3; i++)
+              if (_visited.contains(i))
+                Offstage(
+                  key: ValueKey(i),
+                  offstage: i != _tab,
+                  child: TickerMode(
+                    enabled: i == _tab,
+                    child: NotificationListener<ScrollMetricsNotification>(
+                      onNotification: _onScrollMetrics,
+                      child: NotificationListener<ScrollNotification>(
+                        onNotification: _onScroll,
+                        child: PrimaryScrollController(controller: _scrolls[i], child: _page(i)),
+                      ),
                     ),
                   ),
                 ),
-              ),
-        ],
+          ],
+        ),
       ),
       // Nút tròn cùng hàng với thanh, bên phải hoặc trái theo Tôi → Hiển thị; tab Tôi không có nút. TalkBack bật thì
       // không ẩn khi cuộn (thiết kế floating-nav, đổi 12/12/2026).
-      bottomNavigationBar: FloatingTabBar(
-        selectedIndex: _tab,
-        onSelected: _onDestination,
-        actionOnStart: _fabLeft,
-        visible: _navVisible || MediaQuery.accessibleNavigationOf(context),
-        action: _action(l10n, today),
-        items: [
-          FloatingTabItem(icon: AppIcons.tabToday, selectedIcon: AppIcons.tabTodaySelected, label: l10n.homeTabToday),
-          FloatingTabItem(
-            icon: AppIcons.tabSupplements,
-            selectedIcon: AppIcons.tabSupplementsSelected,
-            label: l10n.homeTabSupplements,
-          ),
-          FloatingTabItem(icon: AppIcons.tabMe, selectedIcon: AppIcons.tabMeSelected, label: l10n.homeTabMe),
-        ],
+      bottomNavigationBar: ValueListenableBuilder<bool>(
+        valueListenable: _navVisible,
+        child: _action(l10n, today),
+        builder: (context, navVisible, action) => FloatingTabBar(
+          selectedIndex: _tab,
+          onSelected: _onDestination,
+          actionOnStart: _fabLeft,
+          visible: navVisible || MediaQuery.accessibleNavigationOf(context),
+          action: action,
+          items: [
+            FloatingTabItem(icon: AppIcons.tabToday, selectedIcon: AppIcons.tabTodaySelected, label: l10n.homeTabToday),
+            FloatingTabItem(
+              icon: AppIcons.tabSupplements,
+              selectedIcon: AppIcons.tabSupplementsSelected,
+              label: l10n.homeTabSupplements,
+            ),
+            FloatingTabItem(icon: AppIcons.tabMe, selectedIcon: AppIcons.tabMeSelected, label: l10n.homeTabMe),
+          ],
+        ),
       ),
     );
   }

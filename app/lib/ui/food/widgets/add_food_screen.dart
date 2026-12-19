@@ -533,37 +533,66 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       ),
       builder: (context, s) {
         final l10n = AppLocalizations.of(context);
+        final theme = Theme.of(context);
+        final tagColors = noticeColors(context, NoticeTone.info);
+        final hitStyles = (
+          estimateLabel: l10n.estimateChip,
+          stackTag: MediaQuery.textScalerOf(context).scale(1) >= 1.3,
+          titleStyle: tabularNumberStyle(ListRow.titleStyle(context)),
+          subtitleStyle: tabularNumberStyle(theme.listTileTheme.subtitleTextStyle),
+          trailingStyle: tabularNumberStyle(theme.textTheme.bodyMedium),
+          tagStyle: theme.textTheme.labelSmall?.copyWith(color: tagColors.onContainer),
+          tagBgColor: tagColors.container,
+        );
         final query = s.query;
-        return _LazyList(
-          rows: [
-            if (s.showSpinner) () => const _SearchSpinner(),
-            if (query.isEmpty) ..._recentAndSavedRows(l10n, inCards: false),
-            if (query.isNotEmpty) ...[
-              // Món nhà nấu khớp: nhóm riêng đứng đầu (thiết kế home-recipes).
-              if (s.homes.isNotEmpty) ...[
-                () => SectionHeader(l10n.homeRecipeGroup),
-                for (final h in s.homes) () => _buildHomeTile(l10n, h, showMenu: true),
-                if (s.customs.isNotEmpty || s.libraryHits.isNotEmpty) () => SectionHeader(l10n.homeRecipeLibraryGroup),
-              ],
-              for (final c in s.customs) () => _buildCustomTile(l10n, c, showMenu: true),
-              // Thư viện món hỏng: món tự tạo, Nhập theo nhãn vẫn dùng được; chỗ kết quả thư viện là dải báo lỗi (đặc tả
-              // audit-ux-2026-12, mục D).
-              if (s.libraryBroken)
-                () => _libraryBrokenNotice(l10n)
-              else
-                for (final hit in s.libraryHits) () => _buildSummaryTile(l10n, hit),
-              if (!s.searchFailed &&
-                  !s.libraryBroken &&
-                  s.homes.isEmpty &&
-                  s.customs.isEmpty &&
-                  s.libraryHits.isEmpty &&
-                  !s.loading)
-                () => Gutter(top: AppSpacing.lg, bottom: AppSpacing.lg, child: Text(l10n.addFoodNotFound(query))),
+        final keyed = <(Key, Widget Function())>[
+          if (s.showSpinner) (const ValueKey('search-spinner'), () => const _SearchSpinner()),
+          if (query.isEmpty)
+            for (final (i, build) in _recentAndSavedRows(l10n, inCards: false).indexed)
+              (ValueKey(('empty-row', i)), build),
+          if (query.isNotEmpty) ...[
+            // Món nhà nấu khớp: nhóm riêng đứng đầu (thiết kế home-recipes).
+            if (s.homes.isNotEmpty) ...[
+              (const ValueKey('search-home-header'), () => SectionHeader(l10n.homeRecipeGroup)),
+              for (final h in s.homes) (ValueKey(('home', h.id)), () => _buildHomeTile(l10n, h, showMenu: true)),
+              if (s.customs.isNotEmpty || s.libraryHits.isNotEmpty)
+                (const ValueKey('search-lib-header'), () => SectionHeader(l10n.homeRecipeLibraryGroup)),
             ],
-            if (s.searchFailed && !s.loading) () => _searchFailedNotice(l10n, query),
-            () => _homeCreateEntry(l10n),
-            () => _labelEntry(l10n),
+            for (final c in s.customs) (ValueKey(('custom', c.id)), () => _buildCustomTile(l10n, c, showMenu: true)),
+            // Thư viện món hỏng: món tự tạo, Nhập theo nhãn vẫn dùng được; chỗ kết quả thư viện là dải báo lỗi (đặc tả
+            // audit-ux-2026-12, mục D).
+            if (s.libraryBroken)
+              (const ValueKey('search-lib-broken'), () => _libraryBrokenNotice(l10n))
+            else
+              for (final hit in s.libraryHits)
+                (ValueKey(('lib', hit.id)), () => _buildSummaryTile(l10n, hit, hitStyles)),
+            if (!s.searchFailed &&
+                !s.libraryBroken &&
+                s.homes.isEmpty &&
+                s.customs.isEmpty &&
+                s.libraryHits.isEmpty &&
+                !s.loading)
+              (
+                const ValueKey('search-not-found'),
+                () => Gutter(top: AppSpacing.lg, bottom: AppSpacing.lg, child: Text(l10n.addFoodNotFound(query))),
+              ),
           ],
+          if (s.searchFailed && !s.loading) (const ValueKey('search-failed'), () => _searchFailedNotice(l10n, query)),
+          (const ValueKey('search-create-home'), () => _homeCreateEntry(l10n)),
+          (const ValueKey('search-label-entry'), () => _labelEntry(l10n)),
+        ];
+        final keyIndex = {for (var i = 0; i < keyed.length; i++) keyed[i].$1: i};
+        return ListView.custom(
+          scrollCacheExtent: const ScrollCacheExtent.pixels(100),
+          padding: const EdgeInsets.only(bottom: AppSpacing.lg).withSystemBottom(context),
+          childrenDelegate: SliverChildBuilderDelegate(
+            (context, i) {
+              final (key, build) = keyed[i];
+              return KeyedSubtree(key: key, child: build());
+            },
+            childCount: keyed.length,
+            findChildIndexCallback: (key) => keyIndex[key],
+          ),
         );
       },
     );
@@ -744,32 +773,40 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     onTap: () => _openCustomPortion(c),
   );
 
-  Widget _buildSummaryTile(AppLocalizations l10n, FoodSummary s) {
+  Widget _buildSummaryTile(
+    AppLocalizations l10n,
+    FoodSummary s,
+    ({
+      String estimateLabel,
+      bool stackTag,
+      TextStyle titleStyle,
+      TextStyle subtitleStyle,
+      TextStyle trailingStyle,
+      TextStyle? tagStyle,
+      Color tagBgColor,
+    })
+    styles,
+  ) {
     final label = s.defaultPortionLabel;
-    final portionText = label != null && s.defaultPortionGrams != null
-        ? (portionLabelHasGrams(label) ? label : l10n.addFoodPortion(label, fmt(s.defaultPortionGrams!)))
+    final grams = s.defaultPortionGrams;
+    final portionText = label != null && grams != null
+        ? (portionLabelHasGrams(label) ? label : l10n.addFoodPortion(label, fmt(grams)))
         : l10n.addFoodPer100g;
-    final displayKcal = s.defaultPortionGrams != null
-        ? s.energyKcalPer100g * (s.defaultPortionGrams! / 100.0)
-        : s.energyKcalPer100g;
+    final displayKcal = grams != null ? s.energyKcalPer100g * (grams / 100.0) : s.energyKcalPer100g;
 
-    return ListRow(
+    return SearchResultRow(
       title: s.nameVi,
-      tags: [if (s.isEstimate) const EstimateChip()],
+      tagLabel: s.isEstimate ? styles.estimateLabel : null,
+      stackTag: styles.stackTag,
       subtitle: s.nameEn != null && s.nameEn != s.nameVi
           ? l10n.addFoodLibrarySubtitle(s.nameEn!, portionText)
           : portionText,
-      subtitleMaxLines: null,
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (displayKcal > 0 && !_vm.hideCalories) ...[
-            CalorieText(displayKcal, hide: _vm.hideCalories),
-            const SizedBox(width: AppSpacing.sm),
-          ],
-          const Chevron(),
-        ],
-      ),
+      trailingText: displayKcal > 0 && !_vm.hideCalories ? '${displayKcal.round()} kcal' : null,
+      titleStyle: styles.titleStyle,
+      subtitleStyle: styles.subtitleStyle,
+      trailingStyle: styles.trailingStyle,
+      tagStyle: styles.tagStyle,
+      tagBgColor: styles.tagBgColor,
       onTap: () => _openLibraryDetail(s),
     );
   }

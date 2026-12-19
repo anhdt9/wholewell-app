@@ -41,17 +41,19 @@ class AmbientTopGlow extends StatelessWidget {
       final clamped = factor.clamp(0.0, 1.0);
       final alpha = baseAlpha * clamped;
       if (alpha <= 0 || glowColor.a <= 0) return const SizedBox.shrink();
-      return DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: RadialGradient(
-            center: const Alignment(-0.55, -1.0),
-            radius: 1.85,
-            colors: [
-              glowColor.withValues(alpha: alpha),
-              glowColor.withValues(alpha: alpha * 0.42),
-              glowColor.withValues(alpha: 0),
-            ],
-            stops: const [0.0, 0.52, 1.0],
+      return RepaintBoundary(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: const Alignment(-0.55, -1.0),
+              radius: 1.85,
+              colors: [
+                glowColor.withValues(alpha: alpha),
+                glowColor.withValues(alpha: alpha * 0.42),
+                glowColor.withValues(alpha: 0),
+              ],
+              stops: const [0.0, 0.52, 1.0],
+            ),
           ),
         ),
       );

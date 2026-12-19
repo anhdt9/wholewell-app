@@ -2218,6 +2218,43 @@ void main() {
       expect(find.text('Nội dung con'), findsNothing);
       expect(tester.getSize(find.byType(AnimatedExpand)).height, 0);
     });
+
+    testWidgets('SearchResultRow giữ chiều cao tối thiểu, hiện nhãn và nhận chạm cả ở chữ 200%', (tester) async {
+      var tapped = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: _theme(),
+          home: Scaffold(
+            body: Column(
+              children: [
+                SearchResultRow(
+                  title: 'Phở bò tái chín',
+                  tagLabel: 'ước tính',
+                  subtitle: 'Beef noodle soup · 1 tô (450 g)',
+                  trailingText: '380 kcal',
+                  tagBgColor: testPalette.light.brand.container,
+                  onTap: () => tapped++,
+                ),
+                SearchResultRow(
+                  title: 'Cơm trắng dài để kiểm tra xuống dòng khi chữ phóng to 200%',
+                  tagLabel: 'ước tính',
+                  stackTag: true,
+                  subtitle: 'Cooked white rice',
+                  tagBgColor: testPalette.light.brand.container,
+                  onTap: () {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.byType(ListTile), findsNothing);
+      expect(tester.getSize(find.byType(SearchResultRow).first).height, greaterThanOrEqualTo(56));
+      await tester.tap(find.text('Phở bò tái chín'));
+      expect(tapped, 1);
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('golden', () {

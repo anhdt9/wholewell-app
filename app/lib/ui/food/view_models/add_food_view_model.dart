@@ -101,6 +101,7 @@ class AddFoodViewModel extends ChangeNotifier {
   bool _mealChosen = false;
 
   String _query = '';
+  String? _lastDoneQuery;
   List<FoodEntry> _recents = const [];
   List<CustomFood> _customs = const [];
   List<HomeRecipe> _homes = const [];
@@ -381,8 +382,10 @@ class AddFoodViewModel extends ChangeNotifier {
   /// Chỉ báo dựng lại màn khi ô tìm chuyển giữa trống và có chữ (đổi bố cục danh sách, nút xóa); các lần gõ khác
   /// đợi kết quả về rồi mới dựng lại (PR 7b: dựng lại mỗi lần gõ làm trễ khung hình trên S24).
   void search(String value) {
+    final trimmed = value.trim();
+    if (trimmed == _query && (_loading || trimmed == _lastDoneQuery)) return;
     final wasSearching = _query.isNotEmpty;
-    _query = value.trim();
+    _query = trimmed;
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 120), () => unawaited(refresh(value)));
     if (wasSearching != _query.isNotEmpty) notifyListeners();
@@ -439,6 +442,7 @@ class AddFoodViewModel extends ChangeNotifier {
     _loading = false;
     _showSpinner = false;
     _spinnerDelay?.cancel();
+    _lastDoneQuery = _searchFailed ? null : q;
     notifyListeners();
   }
 
