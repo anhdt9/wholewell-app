@@ -52,6 +52,9 @@ abstract interface class BarcodeService {
 
   /// Mã vạch đầu tiên (đã bỏ khoảng trắng) tìm thấy trong các ảnh, hoặc null.
   Future<String?> detectFromImages(List<String> imagePaths);
+
+  /// Giải phóng bộ điều khiển quét ảnh nếu đã khởi tạo.
+  Future<void> dispose();
 }
 
 /// Loại mã trên bao bì sản phẩm (GTIN): bỏ qua QR và mã khác (rà soát 03/12, T5).
@@ -69,7 +72,8 @@ String? firstProductCode(Iterable<Barcode> barcodes) {
 
 /// Bản thật dùng `mobile_scanner`. Trên nền tảng không có camera quét thì không có khung, không có nút.
 class MobileScannerBarcodeService implements BarcodeService {
-  const MobileScannerBarcodeService();
+  MobileScannerController? _imageController;
+  bool _disposed = false;
 
   @override
   bool get hasLivePreview =>
@@ -90,18 +94,25 @@ class MobileScannerBarcodeService implements BarcodeService {
 
   @override
   Future<String?> detectFromImages(List<String> imagePaths) async {
-    if (!hasLivePreview) return null;
-    final ctrl = MobileScannerController();
-    try {
-      for (final p in imagePaths) {
-        final capture = await ctrl.analyzeImage(p);
-        final code = firstProductCode(capture?.barcodes ?? const []);
-        if (code != null) return code;
-      }
-    } finally {
-      await ctrl.dispose();
+    if (!hasLivePreview || imagePaths.isEmpty || _disposed) return null;
+    final ctrl = _imageController ??= MobileScannerController(
+      autoStart: false,
+      formats: productBarcodeFormats.toList(),
+    );
+    for (final p in imagePaths) {
+      final capture = await ctrl.analyzeImage(p);
+      final code = firstProductCode(capture?.barcodes ?? const []);
+      if (code != null) return code;
     }
     return null;
+  }
+
+  @override
+  Future<void> dispose() async {
+    _disposed = true;
+    final ctrl = _imageController;
+    _imageController = null;
+    if (ctrl != null) await ctrl.dispose();
   }
 }
 
@@ -149,6 +160,9 @@ class FakeBarcodeService implements BarcodeService {
     final code = nextBarcodeFromImage?.trim();
     return imagePaths.isEmpty || code == null || code.isEmpty ? null : code;
   }
+
+  @override
+  Future<void> dispose() async {}
 }
 
 /// Đèn pin giả cho test.

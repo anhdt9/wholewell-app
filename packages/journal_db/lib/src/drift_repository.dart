@@ -20,6 +20,12 @@ import 'schema.dart';
 import 'stock_forecast.dart';
 import 'stock_plan.dart';
 
+/// Mẫu `LIKE` khớp chuỗi con cho giá trị đã qua `normalizeSearchAscii` (thoát ký tự đại diện phòng khi hàm đổi).
+String _likeContainsPattern(String ascii) {
+  final escaped = ascii.replaceAll(r'\', r'\\').replaceAll('%', r'\%').replaceAll('_', r'\_');
+  return '%$escaped%';
+}
+
 /// SQLITE_FULL.
 const _sqliteFull = 13;
 
@@ -875,9 +881,16 @@ class DriftJournalRepository implements JournalRepository {
     writes: JournalWrites.saveCustomFood,
     () => db.transaction(() async {
       final id = await _insert(
-        'INSERT INTO custom_foods (name, portion_unit, label_basis_qty, label_basis_unit, created_at) '
-        'VALUES (?, ?, ?, ?, ?)',
-        [input.name, input.portionUnit, input.labelBasisQty, input.labelBasisUnit, _nowMs],
+        'INSERT INTO custom_foods (name, name_ascii, portion_unit, label_basis_qty, label_basis_unit, created_at) '
+        'VALUES (?, ?, ?, ?, ?, ?)',
+        [
+          input.name,
+          normalizeSearchAscii(input.name),
+          input.portionUnit,
+          input.labelBasisQty,
+          input.labelBasisUnit,
+          _nowMs,
+        ],
       );
       for (final l in input.lines) {
         if (l.source == IntakeSource.supplement) {
@@ -896,15 +909,15 @@ class DriftJournalRepository implements JournalRepository {
   @override
   Future<List<CustomFood>> searchCustomFoods(String query, {int limit = 30}) => _guard(() async {
     final q = normalizeSearchAscii(query);
-    final rows = await _select('SELECT * FROM custom_foods WHERE archived = 0 ORDER BY created_at DESC, id DESC');
-    final matched = <Map<String, Object?>>[];
-    for (final r in rows) {
-      final name = r['name']! as String;
-      if (q.isEmpty || normalizeSearchAscii(name).contains(q)) {
-        matched.add(r);
-        if (matched.length >= limit) break;
-      }
-    }
+    final matched = q.isEmpty
+        ? await _select('SELECT * FROM custom_foods WHERE archived = 0 ORDER BY created_at DESC, id DESC LIMIT ?', [
+            limit,
+          ])
+        : await _select(
+            r"SELECT * FROM custom_foods WHERE archived = 0 AND name_ascii LIKE ? ESCAPE '\' "
+            'ORDER BY created_at DESC, id DESC LIMIT ?',
+            [_likeContainsPattern(q), limit],
+          );
     if (matched.isEmpty) return const [];
     final ids = [for (final r in matched) r['id']! as int];
     final marks = List.filled(ids.length, '?').join(',');
@@ -945,21 +958,18 @@ class DriftJournalRepository implements JournalRepository {
     () => db.transaction(() async {
       final now = _nowMs;
       final int rid;
+      final nameAscii = normalizeSearchAscii(input.name);
       if (id == null) {
-        rid = await _insert('INSERT INTO home_recipes (name, servings, created_at, updated_at) VALUES (?, ?, ?, ?)', [
-          input.name,
-          input.servings,
-          now,
-          now,
-        ]);
+        rid = await _insert(
+          'INSERT INTO home_recipes (name, name_ascii, servings, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
+          [input.name, nameAscii, input.servings, now, now],
+        );
       } else {
         rid = id;
-        final n = await _update('UPDATE home_recipes SET name = ?, servings = ?, updated_at = ? WHERE id = ?', [
-          input.name,
-          input.servings,
-          now,
-          id,
-        ]);
+        final n = await _update(
+          'UPDATE home_recipes SET name = ?, name_ascii = ?, servings = ?, updated_at = ? WHERE id = ?',
+          [input.name, nameAscii, input.servings, now, id],
+        );
         if (n == 0) throw StateError('Không có món nhà nấu $id');
         await _update('DELETE FROM home_recipe_items WHERE recipe_id = ?', [id]);
       }
@@ -977,11 +987,15 @@ class DriftJournalRepository implements JournalRepository {
   @override
   Future<List<HomeRecipe>> homeRecipes({String query = '', int limit = 30}) => _guard(() async {
     final q = normalizeSearchAscii(query);
-    final rows = await _select('SELECT * FROM home_recipes WHERE archived = 0 ORDER BY updated_at DESC, id DESC');
-    final matched = [
-      for (final r in rows)
-        if (q.isEmpty || normalizeSearchAscii(r['name']! as String).contains(q)) r,
-    ].take(limit).toList();
+    final matched = q.isEmpty
+        ? await _select('SELECT * FROM home_recipes WHERE archived = 0 ORDER BY updated_at DESC, id DESC LIMIT ?', [
+            limit,
+          ])
+        : await _select(
+            r"SELECT * FROM home_recipes WHERE archived = 0 AND name_ascii LIKE ? ESCAPE '\' "
+            'ORDER BY updated_at DESC, id DESC LIMIT ?',
+            [_likeContainsPattern(q), limit],
+          );
     return _homeRecipesOf(matched);
   });
 

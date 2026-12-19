@@ -405,69 +405,108 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(listenable: _vm, builder: (context, _) => _build(context));
-
-  Widget _build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+  Widget build(BuildContext context) {
     final vm = _vm;
-    final title = vm.isToday ? l10n.addFoodTitle : l10n.addFoodTitleDay(vm.day.day, vm.day.month);
-    final logged = vm.sessionLogged;
-
     return Scaffold(
-      appBar: DsAppBar(
-        title: Text(title),
-        actionsPadding: FullScreenDialogScaffold.textActionPadding,
-        actions: [
-          // Mọi món đã lưu khi ghi: "Xong" chỉ là lối thoát rõ ràng, làm như nút quay lại (đặc tả food-multi-log).
-          if (logged.isNotEmpty)
-            TextButton(onPressed: () => Navigator.of(context).maybePop(), child: Text(l10n.addFoodDone)),
-        ],
+      appBar: PreferredSize(
+        preferredSize: const DsAppBar().preferredSize,
+        child: _VmSlice<(bool, DateTime, bool)>(
+          listenable: vm,
+          select: () => (vm.isToday, vm.day, vm.sessionLogged.isNotEmpty),
+          builder: (context, s) {
+            final l10n = AppLocalizations.of(context);
+            final title = s.$1 ? l10n.addFoodTitle : l10n.addFoodTitleDay(s.$2.day, s.$2.month);
+            return DsAppBar(
+              title: Text(title),
+              actionsPadding: FullScreenDialogScaffold.textActionPadding,
+              actions: [
+                // Mọi món đã lưu khi ghi: "Xong" chỉ là lối thoát rõ ràng, làm như nút quay lại (đặc tả food-multi-log).
+                if (s.$3) TextButton(onPressed: () => Navigator.of(context).maybePop(), child: Text(l10n.addFoodDone)),
+              ],
+            );
+          },
+        ),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Gutter(
-            top: AppSpacing.sm,
-            child: MealChips(selected: vm.meal, settings: vm.dayTimes, alwaysInclude: vm.meal, onSelected: vm.setMeal),
+          _VmSlice<(Meal, DayTimesSettings)>(
+            listenable: vm,
+            select: () => (vm.meal, vm.dayTimes),
+            builder: (context, s) => Gutter(
+              top: AppSpacing.sm,
+              child: MealChips(selected: s.$1, settings: s.$2, alwaysInclude: s.$1, onSelected: vm.setMeal),
+            ),
           ),
-          if (vm.libraryBroken) _libraryBrokenNotice(l10n),
+          _VmSlice<bool>(
+            listenable: vm,
+            select: () => vm.libraryBroken,
+            builder: (context, broken) =>
+                broken ? _libraryBrokenNotice(AppLocalizations.of(context)) : const SizedBox.shrink(),
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
-            child: SearchViewBar(
-              controller: _search,
-              hint: l10n.addFoodSearchHint,
-              clearTooltip: l10n.searchClearTooltip,
-              onQueryChanged: vm.search,
-              onClose: _onSearchClosed,
-              results: _searchResults,
-              trailing: vm.voiceAvailable
-                  ? IconButton(
-                      tooltip: l10n.voiceSearchTooltip,
-                      onPressed: vm.listening ? null : () => unawaited(_listenVoice()),
-                      icon: const Icon(AppIcons.microphone),
-                    )
-                  : null,
+            child: _VmSlice<(bool, bool)>(
+              listenable: vm,
+              select: () => (vm.voiceAvailable, vm.listening),
+              builder: (context, s) {
+                final l10n = AppLocalizations.of(context);
+                return SearchViewBar(
+                  controller: _search,
+                  hint: l10n.addFoodSearchHint,
+                  clearTooltip: l10n.searchClearTooltip,
+                  onQueryChanged: vm.search,
+                  onClose: _onSearchClosed,
+                  results: _searchResults,
+                  trailing: s.$1
+                      ? IconButton(
+                          tooltip: l10n.voiceSearchTooltip,
+                          onPressed: s.$2 ? null : () => unawaited(_listenVoice()),
+                          icon: const Icon(AppIcons.microphone),
+                        )
+                      : null,
+                );
+              },
             ),
           ),
           Expanded(
-            child: _LazyList(
-              controller: _list,
-              rows: [
-                if (logged.isNotEmpty) ...[
-                  () => SectionHeader.aboveCard(l10n.addFoodSessionHeader(logged.length)),
-                  ..._card([for (final f in logged) () => _buildLoggedTile(l10n, f)]),
-                ],
-                if (vm.previousMeal case final source?) ...[
-                  () => const SizedBox(height: AppSpacing.md),
-                  ..._card([() => _buildRepeatMealTile(l10n, source)]),
-                ],
-                if (vm.recentsLoaded && vm.recents.isEmpty && vm.customs.isEmpty && vm.homes.isEmpty)
-                  () => Gutter(top: AppSpacing.sm, child: Text(l10n.addFoodEmptyHint)),
-                ..._recentAndSavedRows(l10n, inCards: true),
-                () => const SizedBox(height: AppSpacing.md),
-                if (vm.searchFailed && !vm.loading) () => _searchFailedNotice(l10n, ''),
-                ..._card([() => _homeCreateEntry(l10n), () => _labelEntry(l10n)]),
-              ],
+            child: _VmSlice<_MainListSlice>(
+              listenable: vm,
+              invalidateOnParentBuild: true,
+              select: () => (
+                logged: vm.sessionLogged,
+                prevMeal: vm.previousMeal,
+                meal: vm.meal,
+                recentsLoaded: vm.recentsLoaded,
+                recents: vm.recents,
+                customs: vm.customs,
+                homes: vm.homes,
+                searchFailed: vm.searchFailed && !vm.loading,
+                hideCalories: vm.hideCalories,
+                failedDeletes: vm.failedDeletes,
+              ),
+              builder: (context, s) {
+                final l10n = AppLocalizations.of(context);
+                return _LazyList(
+                  controller: _list,
+                  rows: [
+                    if (s.logged.isNotEmpty) ...[
+                      () => SectionHeader.aboveCard(l10n.addFoodSessionHeader(s.logged.length)),
+                      ..._card([for (final f in s.logged) () => _buildLoggedTile(l10n, f)]),
+                    ],
+                    if (s.prevMeal case final source?) ...[
+                      () => const SizedBox(height: AppSpacing.md),
+                      ..._card([() => _buildRepeatMealTile(l10n, source)]),
+                    ],
+                    if (s.recentsLoaded && s.recents.isEmpty && s.customs.isEmpty && s.homes.isEmpty)
+                      () => Gutter(top: AppSpacing.sm, child: Text(l10n.addFoodEmptyHint)),
+                    ..._recentAndSavedRows(l10n, inCards: true),
+                    () => const SizedBox(height: AppSpacing.md),
+                    if (s.searchFailed) () => _searchFailedNotice(l10n, ''),
+                    ..._card([() => _homeCreateEntry(l10n), () => _labelEntry(l10n)]),
+                  ],
+                );
+              },
             ),
           ),
         ],
@@ -477,40 +516,51 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
 
   /// Thân màn tìm: chưa gõ thì món gần đây và món đã lưu; gõ rồi thì món đã lưu và kết quả thư viện.
   Widget _searchResults(BuildContext context) {
-    return ListenableBuilder(
-      listenable: _vm,
-      builder: (context, _) {
+    final vm = _vm;
+    return _VmSlice<_SearchSlice>(
+      listenable: vm,
+      select: () => (
+        query: vm.query,
+        showSpinner: vm.showSpinner,
+        recents: vm.recents,
+        homes: vm.homes,
+        customs: vm.customs,
+        libraryHits: vm.libraryHits,
+        libraryBroken: vm.libraryBroken,
+        searchFailed: vm.searchFailed,
+        loading: vm.loading,
+        hideCalories: vm.hideCalories,
+      ),
+      builder: (context, s) {
         final l10n = AppLocalizations.of(context);
-        final vm = _vm;
-        final query = vm.query;
+        final query = s.query;
         return _LazyList(
           rows: [
-            if (vm.showSpinner) () => const _SearchSpinner(),
+            if (s.showSpinner) () => const _SearchSpinner(),
             if (query.isEmpty) ..._recentAndSavedRows(l10n, inCards: false),
             if (query.isNotEmpty) ...[
               // Món nhà nấu khớp: nhóm riêng đứng đầu (thiết kế home-recipes).
-              if (vm.homes.isNotEmpty) ...[
+              if (s.homes.isNotEmpty) ...[
                 () => SectionHeader(l10n.homeRecipeGroup),
-                for (final h in vm.homes) () => _buildHomeTile(l10n, h, showMenu: true),
-                if (vm.customs.isNotEmpty || vm.libraryHits.isNotEmpty)
-                  () => SectionHeader(l10n.homeRecipeLibraryGroup),
+                for (final h in s.homes) () => _buildHomeTile(l10n, h, showMenu: true),
+                if (s.customs.isNotEmpty || s.libraryHits.isNotEmpty) () => SectionHeader(l10n.homeRecipeLibraryGroup),
               ],
-              for (final c in vm.customs) () => _buildCustomTile(l10n, c, showMenu: true),
+              for (final c in s.customs) () => _buildCustomTile(l10n, c, showMenu: true),
               // Thư viện món hỏng: món tự tạo, Nhập theo nhãn vẫn dùng được; chỗ kết quả thư viện là dải báo lỗi (đặc tả
               // audit-ux-2026-12, mục D).
-              if (vm.libraryBroken)
+              if (s.libraryBroken)
                 () => _libraryBrokenNotice(l10n)
               else
-                for (final s in vm.libraryHits) () => _buildSummaryTile(l10n, s),
-              if (!vm.searchFailed &&
-                  !vm.libraryBroken &&
-                  vm.homes.isEmpty &&
-                  vm.customs.isEmpty &&
-                  vm.libraryHits.isEmpty &&
-                  !vm.loading)
+                for (final hit in s.libraryHits) () => _buildSummaryTile(l10n, hit),
+              if (!s.searchFailed &&
+                  !s.libraryBroken &&
+                  s.homes.isEmpty &&
+                  s.customs.isEmpty &&
+                  s.libraryHits.isEmpty &&
+                  !s.loading)
                 () => Gutter(top: AppSpacing.lg, bottom: AppSpacing.lg, child: Text(l10n.addFoodNotFound(query))),
             ],
-            if (vm.searchFailed && !vm.loading) () => _searchFailedNotice(l10n, query),
+            if (s.searchFailed && !s.loading) () => _searchFailedNotice(l10n, query),
             () => _homeCreateEntry(l10n),
             () => _labelEntry(l10n),
           ],
@@ -784,4 +834,98 @@ class _VoiceListeningBody extends StatelessWidget {
       );
     },
   );
+}
+
+typedef _MainListSlice = ({
+  List<FoodEntry> logged,
+  PreviousMeal? prevMeal,
+  Meal meal,
+  bool recentsLoaded,
+  List<FoodEntry> recents,
+  List<CustomFood> customs,
+  List<HomeRecipe> homes,
+  bool searchFailed,
+  bool hideCalories,
+  int failedDeletes,
+});
+
+typedef _SearchSlice = ({
+  String query,
+  bool showSpinner,
+  List<FoodEntry> recents,
+  List<HomeRecipe> homes,
+  List<CustomFood> customs,
+  List<FoodSummary> libraryHits,
+  bool libraryBroken,
+  bool searchFailed,
+  bool loading,
+  bool hideCalories,
+});
+
+/// Chỉ dựng lại nhánh con khi lát dữ liệu [select] đổi, hoặc khi phụ thuộc giao diện (`Theme`/`AppLocalizations`) đổi.
+class _VmSlice<T> extends StatefulWidget {
+  const _VmSlice({
+    required this.listenable,
+    required this.select,
+    required this.builder,
+    this.invalidateOnParentBuild = false,
+  });
+
+  final Listenable listenable;
+  final T Function() select;
+  final Widget Function(BuildContext context, T value) builder;
+  final bool invalidateOnParentBuild;
+
+  @override
+  State<_VmSlice<T>> createState() => _VmSliceState<T>();
+}
+
+class _VmSliceState<T> extends State<_VmSlice<T>> {
+  late T _value;
+  Widget? _cached;
+
+  @override
+  void initState() {
+    super.initState();
+    _value = widget.select();
+    widget.listenable.addListener(_onChanged);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _cached = null;
+  }
+
+  @override
+  void didUpdateWidget(_VmSlice<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.listenable, widget.listenable)) {
+      oldWidget.listenable.removeListener(_onChanged);
+      widget.listenable.addListener(_onChanged);
+    }
+    final next = widget.select();
+    if (next != _value || widget.invalidateOnParentBuild) {
+      _value = next;
+      _cached = null;
+    }
+  }
+
+  void _onChanged() {
+    final next = widget.select();
+    if (next == _value) return;
+    setState(() {
+      _value = next;
+      _cached = null;
+    });
+  }
+
+  @override
+  void dispose() {
+    widget.listenable.removeListener(_onChanged);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _cached ??= widget.builder(context, _value);
 }
