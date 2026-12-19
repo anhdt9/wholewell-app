@@ -1,6 +1,6 @@
 # Thiết kế UX cho hai lối vào tạo món trên màn Ghi món
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 
 Đặc tả: [Lối vào Nhập theo nhãn và Tạo món nhà nấu](../specs/food-entry-shortcuts.md) (đã duyệt ngày 19/12/2026)
 
@@ -144,7 +144,7 @@ Dùng lại [chuỗi tiếng Việt hiện có](../../app/lib/l10n/app_vi.arb).
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
 
-Các mục dưới đây cần kiểm trên bản triển khai sau khi duyệt thiết kế.
+Chủ dự án duyệt thiết kế ngày 19/12/2026. Các mục dưới đây cần kiểm trên bản triển khai.
 
 - [ ] Lời lẽ dùng tiếng Việt, không có tên viết tắt chuẩn. Mỗi dòng có tên riêng, biểu tượng và mũi tên cùng thuộc một vùng chạm. Trình đọc màn hình chỉ đọc các dòng của màn đang mở.
 - [ ] Tắt “Hiện số calo” thì dòng ghi lại bữa và món gần đây đều ẩn số calo. Hai lối vào luôn giữ đủ tên.

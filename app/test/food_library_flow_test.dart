@@ -204,7 +204,7 @@ void main() {
   });
 
   group('Widget flow Ghi món & Ẩn số calo', () {
-    testWidgets('Ghi món ẩn kcal khi bật hideCalories và hiện màn chặn khi thư viện hỏng', (tester) async {
+    testWidgets('Ghi món ẩn kcal khi bật hideCalories và vẫn nhập theo nhãn khi thư viện hỏng', (tester) async {
       final repo = memoryJournalRepository();
       final lib = FakeFoodLibraryRepository([
         const FoodDetail(
@@ -225,11 +225,15 @@ void main() {
         ),
       ]);
       final state = testApp(pack: pack, repo: repo, foodLibrary: lib);
+      addTearDown(state.dispose);
       await state.start();
       await state.saveProfile(profile);
       await state.setHideCalories(true);
 
       await pumpApp(tester, state, AddFoodScreen(viewModel: testAddFoodViewModel(state)));
+      expect(find.text('Gõ tên món để tìm trong thư viện hoặc tự nhập từ nhãn.'), findsOneWidget);
+      expect(find.text('Tạo món nhà nấu').hitTestable(), findsOneWidget);
+      expect(find.text('Nhập theo nhãn').hitTestable(), findsOneWidget);
 
       await searchFor(tester, 'pho bo');
 
@@ -257,6 +261,10 @@ void main() {
       await tester.tap(find.text('Nhập theo nhãn'));
       await tester.pumpAndSettle();
       expect(find.byType(LabelFoodScreen), findsOneWidget);
+      await tester.enterText(find.widgetWithText(TextFormField, 'Tên món'), 'Sữa chua');
+      await tester.tap(find.widgetWithText(TextButton, 'Lưu'));
+      await tester.pumpAndSettle();
+      expect((await state.dayData()).foods.single.name, 'Sữa chua');
     });
   });
 

@@ -11,6 +11,7 @@ import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/food/widgets/add_food_screen.dart';
 import 'package:wholewell/ui/food/widgets/edit_food_screen.dart';
 import 'package:wholewell/ui/food/widgets/food_portion_screen.dart';
+import 'package:wholewell/ui/food/widgets/home_recipe_screen.dart';
 import 'package:wholewell/ui/food/widgets/label_food_screen.dart';
 
 import '../../helpers/pump_app.dart';
@@ -83,6 +84,64 @@ Future<void> _hideSnack(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('320 dp, chữ 200%: hai lối tạo món có tên riêng và chạm được cả khi mở bàn phím', (tester) async {
+    usePhoneViewport(tester, size: const Size(320, 800));
+    final state = await _state();
+    await pumpApp(
+      tester,
+      state,
+      AddFoodScreen(viewModel: testAddFoodViewModel(state)),
+      textScale: 2,
+      brightness: Brightness.dark,
+    );
+    for (final searching in [false, true]) {
+      if (searching) {
+        await tester.tap(find.byType(SearchBar));
+        await tester.pumpAndSettle();
+        tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+        addTearDown(tester.view.resetViewInsets);
+        await tester.pumpAndSettle();
+      }
+      for (final name in ['Tạo món nhà nấu', 'Nhập theo nhãn']) {
+        final row = find.text(name).last;
+        await tester.ensureVisible(row);
+        await tester.pumpAndSettle();
+        expect(row.hitTestable(), findsOneWidget);
+        expect(tester.getSemantics(row).label, contains(name));
+      }
+      await expectA11yGuidelines(tester);
+    }
+  });
+
+  testWidgets('lưu công thức chưa ghi vào bữa, chọn khẩu phần rồi ghi và hoàn tác đúng món', (tester) async {
+    usePhoneViewport(tester);
+    final state = await _state(library: FakeFoodLibraryRepository([_pho]));
+    await _pumpAddFood(tester, state);
+    await tester.tap(find.text('Tạo món nhà nấu'));
+    await tester.pumpAndSettle();
+    final editor = tester.widget<HomeRecipeScreen>(find.byType(HomeRecipeScreen)).viewModel;
+    editor.addIngredient(_pho, 500);
+    await tester.enterText(find.byType(TextField).first, 'Phở nhà');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FoodPortionScreen), findsOneWidget);
+    await closeDialog(tester);
+    await tester.pumpAndSettle();
+    expect((await state.dayData()).foods, isEmpty);
+    expect(find.text('Phở nhà'), findsOneWidget);
+    await tester.tap(find.text('Phở nhà'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    final logged = (await state.dayData()).foods.single;
+    expect((logged.name, logged.meal, logged.day), ('Phở nhà', Meal.lunch, dayKey(state.day)));
+    await tester.tap(find.widgetWithText(SnackBarAction, 'Hoàn tác'));
+    await tester.pumpAndSettle();
+    expect((await state.dayData()).foods, isEmpty);
+    expect(find.text('Phở nhà'), findsOneWidget);
+  });
+
   testWidgets('ghi món Gần đây: ở lại màn, thông báo có Hoàn tác trên màn này, "Vừa ghi" một dòng, có "Xong"', (
     tester,
   ) async {
@@ -121,8 +180,13 @@ void main() {
       expect(find.text('Vừa ghi (2)'), findsOneWidget, reason: 'màn tìm đã đóng, về danh sách của Ghi món');
       expect(find.byType(SearchBar).hitTestable(), findsOneWidget);
 
-      // Thông báo nhỏ tự đóng sau 3 giây; đóng ngay để không che dòng cuối danh sách.
+      // Hai dòng tạo món theo sau Vừa ghi và Ghi lại bữa, trước Gần đây.
       await _hideSnack(tester);
+      final order = [
+        for (final title in ['Vừa ghi (2)', 'Ghi lại bữa trưa hôm qua', 'Tạo món nhà nấu', 'Nhập theo nhãn', 'Gần đây'])
+          tester.getTopLeft(find.text(title)).dy,
+      ];
+      expect(order, orderedEquals([...order]..sort()));
       await tester.ensureVisible(find.text('Nhập theo nhãn'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Nhập theo nhãn'));
@@ -142,6 +206,9 @@ void main() {
         for (final n in ['Bánh quy', 'Phở bò', 'Cơm trắng']) tester.getTopLeft(_loggedRow(n)).dy,
       ];
       expect(y, orderedEquals([...y]..sort()), reason: 'món mới nhất ở trên');
+      await tester.tap(find.widgetWithText(SnackBarAction, 'Hoàn tác'));
+      await tester.pumpAndSettle();
+      expect((await state.dayData()).foods.map((f) => f.name), unorderedEquals(['Cơm trắng', 'Phở bò']));
     },
   );
 
@@ -161,6 +228,8 @@ void main() {
   });
 
   testWidgets('Gần đây giữ thứ tự khi ghi liên tiếp; chạm lại món là ghi thêm một phần', (tester) async {
+    // Khung điện thoại đủ chỗ để chạm món thứ hai khi thông báo của lần ghi đầu còn hiện.
+    usePhoneViewport(tester);
     final state = await _state();
     final yesterday = clock.now().subtract(const Duration(days: 1));
     await state.journal.addFood(

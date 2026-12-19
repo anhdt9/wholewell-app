@@ -500,10 +500,10 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
                     ],
                     if (s.recentsLoaded && s.recents.isEmpty && s.customs.isEmpty && s.homes.isEmpty)
                       () => Gutter(top: AppSpacing.sm, child: Text(l10n.addFoodEmptyHint)),
-                    ..._recentAndSavedRows(l10n, inCards: true),
                     () => const SizedBox(height: AppSpacing.md),
-                    if (s.searchFailed) () => _searchFailedNotice(l10n, ''),
                     ..._card([() => _homeCreateEntry(l10n), () => _labelEntry(l10n)]),
+                    ..._recentAndSavedRows(l10n, inCards: true),
+                    if (s.searchFailed) () => _searchFailedNotice(l10n, ''),
                   ],
                 );
               },
@@ -514,7 +514,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     );
   }
 
-  /// Thân màn tìm: chưa gõ thì món gần đây và món đã lưu; gõ rồi thì món đã lưu và kết quả thư viện.
+  /// Khi chưa gõ, hai lối tạo món đứng trước lịch sử. Có từ khóa thì ưu tiên kết quả.
   Widget _searchResults(BuildContext context) {
     final vm = _vm;
     return _VmSlice<_SearchSlice>(
@@ -545,12 +545,17 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
           tagBgColor: tagColors.container,
         );
         final query = s.query;
+        final entryRows = <(Key, Widget Function())>[
+          (const ValueKey('search-create-home'), () => _homeCreateEntry(l10n)),
+          (const ValueKey('search-label-entry'), () => _labelEntry(l10n)),
+        ];
         final keyed = <(Key, Widget Function())>[
           if (s.showSpinner) (const ValueKey('search-spinner'), () => const _SearchSpinner()),
-          if (query.isEmpty)
+          if (query.isEmpty) ...[
+            ...entryRows,
             for (final (i, build) in _recentAndSavedRows(l10n, inCards: false).indexed)
               (ValueKey(('empty-row', i)), build),
-          if (query.isNotEmpty) ...[
+          ] else ...[
             // Món nhà nấu khớp: nhóm riêng đứng đầu (thiết kế home-recipes).
             if (s.homes.isNotEmpty) ...[
               (const ValueKey('search-home-header'), () => SectionHeader(l10n.homeRecipeGroup)),
@@ -578,11 +583,12 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
               ),
           ],
           if (s.searchFailed && !s.loading) (const ValueKey('search-failed'), () => _searchFailedNotice(l10n, query)),
-          (const ValueKey('search-create-home'), () => _homeCreateEntry(l10n)),
-          (const ValueKey('search-label-entry'), () => _labelEntry(l10n)),
+          if (query.isNotEmpty) ...entryRows,
         ];
         final keyIndex = {for (var i = 0; i < keyed.length; i++) keyed[i].$1: i};
         return ListView.custom(
+          // Đổi giữa lịch sử và kết quả thì về đầu, kể cả khi vừa xóa chữ sau khi cuộn xa.
+          key: ValueKey(query.isEmpty),
           scrollCacheExtent: const ScrollCacheExtent.pixels(100),
           padding: const EdgeInsets.only(bottom: AppSpacing.lg).withSystemBottom(context),
           childrenDelegate: SliverChildBuilderDelegate(
