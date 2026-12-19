@@ -10,6 +10,7 @@ import 'package:wholewell/data/repositories/journal_day_repository.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/repositories/water_schedule_repository.dart';
 import 'package:wholewell/data/services/journal_db_service.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/water/view_models/water_create_view_model.dart';
 import 'package:wholewell/ui/water/view_models/water_schedule_view_model.dart';
 import 'package:wholewell/ui/water/view_models/water_slot_view_model.dart';
@@ -82,6 +83,9 @@ void main() {
       final vm = env.scheduleVm();
       addTearDown(vm.dispose);
       await pumpScreen(tester, WaterScheduleScreen(viewModel: vm));
+      final glow = tester.widget<AmbientTopGlow>(find.byType(AmbientTopGlow));
+      expect(glow.color, tester.element(find.byType(AmbientTopGlow)).dsColors.series4.color);
+      expect(glow.opacity, 0.8);
 
       expect(find.text('8 giờ · 2.000 ml/ngày'), findsOneWidget);
       expect(find.text('Không có thông báo'), findsOneWidget, reason: 'nhắc giờ ở tab Tôi chưa bật');
@@ -117,6 +121,9 @@ void main() {
       final vm = env.scheduleVm();
       addTearDown(vm.dispose);
       await pumpScreen(tester, WaterScheduleScreen(viewModel: vm));
+      final glow = tester.widget<AmbientTopGlow>(find.byType(AmbientTopGlow));
+      expect(glow.color, tester.element(find.byType(AmbientTopGlow)).dsColors.series4.color);
+      expect(glow.opacity, 0.8);
       expect(find.text('Đã uống hôm nay: 300 ml'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('Ngoài thời gian biểu'),

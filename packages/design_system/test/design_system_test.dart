@@ -2090,6 +2090,130 @@ void main() {
       );
       expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, Colors.transparent);
     });
+
+    testWidgets('AmbientScaffold với fadeOnScroll tự mờ vầng sáng khi cuộn xuống', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: _theme(),
+          home: AmbientScaffold(
+            fadeOnScroll: true,
+            glowColor: testPalette.light.series2.color,
+            glowOpacity: 0.8,
+            appBar: const DsAppBar(title: Text('Bổ sung'), transparentWhenAtTop: true),
+            body: ListView(children: const [SizedBox(height: 1200)]),
+          ),
+        ),
+      );
+      Finder glowBox() => find.descendant(
+        of: find.byType(AmbientTopGlow),
+        matching: find.byWidgetPredicate(
+          (w) => w is DecoratedBox && w.decoration is BoxDecoration && (w.decoration as BoxDecoration).gradient != null,
+        ),
+      );
+      expect(glowBox(), findsOneWidget);
+
+      await tester.drag(find.byType(ListView), const Offset(0, -300));
+      await tester.pumpAndSettle();
+      expect(glowBox(), findsNothing);
+    });
+
+    testWidgets('TargetRangeBar trượt mượt và tôn trọng disableAnimations', (tester) async {
+      Widget bar(double pct, {bool disable = false}) => MaterialApp(
+        theme: _theme(),
+        home: MediaQuery(
+          data: MediaQueryData(disableAnimations: disable),
+          child: Scaffold(body: TargetRangeBar(percent: pct, minPercent: 20, maxPercent: 35)),
+        ),
+      );
+
+      await tester.pumpWidget(bar(15));
+      await tester.pumpWidget(bar(30));
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(find.byType(TargetRangeBar), findsOneWidget);
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(bar(45, disable: true));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Chevron.expand xoay mượt khi đổi trạng thái và kết thúc đúng icon', (tester) async {
+      Widget buildChevron(bool expanded, {bool disable = false}) => MaterialApp(
+        theme: _theme(),
+        home: MediaQuery(
+          data: MediaQueryData(disableAnimations: disable),
+          child: Scaffold(body: Chevron.expand(expanded: expanded)),
+        ),
+      );
+
+      Finder chevronTransform() => find.descendant(of: find.byType(Chevron), matching: find.byType(Transform));
+
+      await tester.pumpWidget(buildChevron(false));
+      expect(find.byIcon(AppIcons.chevronDown), findsOneWidget);
+      expect(chevronTransform(), findsNothing);
+
+      await tester.pumpWidget(buildChevron(true));
+      await tester.pump(const Duration(milliseconds: 80));
+      expect(chevronTransform(), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.byIcon(AppIcons.chevronUp), findsOneWidget);
+      expect(chevronTransform(), findsNothing);
+
+      await tester.pumpWidget(buildChevron(false, disable: true));
+      await tester.pump();
+      expect(find.byIcon(AppIcons.chevronDown), findsOneWidget);
+      expect(chevronTransform(), findsNothing);
+    });
+
+    testWidgets('AnimatedExpand mở đóng mượt và tôn trọng disableAnimations', (tester) async {
+      Widget buildExpand(bool expanded, {bool disable = false}) => MaterialApp(
+        theme: _theme(),
+        home: MediaQuery(
+          data: MediaQueryData(disableAnimations: disable),
+          child: Scaffold(
+            body: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AnimatedExpand(
+                  expanded: expanded,
+                  child: const SizedBox(height: 80, child: Text('Nội dung con')),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(buildExpand(false));
+      expect(find.text('Nội dung con'), findsNothing);
+      expect(tester.getSize(find.byType(AnimatedExpand)).height, 0);
+
+      await tester.pumpWidget(buildExpand(true));
+      expect(find.text('Nội dung con'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 80));
+      final midHeight = tester.getSize(find.byType(AnimatedExpand)).height;
+      expect(midHeight, greaterThan(0));
+      expect(midHeight, lessThan(80));
+
+      await tester.pumpAndSettle();
+      expect(tester.getSize(find.byType(AnimatedExpand)).height, 80);
+
+      await tester.pumpWidget(buildExpand(false));
+      await tester.pump(const Duration(milliseconds: 80));
+      final closingHeight = tester.getSize(find.byType(AnimatedExpand)).height;
+      expect(closingHeight, greaterThan(0));
+      expect(closingHeight, lessThan(80));
+      await tester.pumpAndSettle();
+      expect(find.text('Nội dung con'), findsNothing);
+
+      await tester.pumpWidget(buildExpand(true));
+      await tester.pumpAndSettle();
+      expect(tester.getSize(find.byType(AnimatedExpand)).height, 80);
+
+      await tester.pumpWidget(buildExpand(false, disable: true));
+      await tester.pump();
+      expect(find.text('Nội dung con'), findsNothing);
+      expect(tester.getSize(find.byType(AnimatedExpand)).height, 0);
+    });
   });
 
   group('golden', () {

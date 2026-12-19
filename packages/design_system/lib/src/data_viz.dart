@@ -338,16 +338,19 @@ class TargetRangeBar extends StatelessWidget {
     final bar = SizedBox(
       width: double.infinity,
       height: height,
-      child: CustomPaint(
-        painter: _TargetRangePainter(
-          percent: safePct,
-          minPercent: safeMin,
-          maxPercent: safeMax,
-          trackColor: cs.surfaceContainerHighest,
-          bandColor: baseAccent.withValues(alpha: 0.24),
-          bandTickColor: baseAccent.withValues(alpha: 0.7),
-          dotColor: dotColor,
-          dotHaloColor: cs.surface,
+      child: AnimatedNumericValues(
+        values: [safePct, safeMin, safeMax],
+        builder: (context, values) => CustomPaint(
+          painter: _TargetRangePainter(
+            percent: values[0],
+            minPercent: values[1],
+            maxPercent: values[2],
+            trackColor: cs.surfaceContainerHighest,
+            bandColor: baseAccent.withValues(alpha: 0.24),
+            bandTickColor: baseAccent.withValues(alpha: 0.7),
+            dotColor: dotColor,
+            dotHaloColor: cs.surface,
+          ),
         ),
       ),
     );

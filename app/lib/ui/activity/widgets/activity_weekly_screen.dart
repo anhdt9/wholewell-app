@@ -27,8 +27,12 @@ class ActivityWeeklyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: DsAppBar(title: Text(l10n.activityScreenTitle)),
+    return AmbientScaffold(
+      fadeOnScroll: true,
+      glowVisible: viewModel.loaded && !viewModel.failed,
+      glowColor: context.dsColors.series5.color,
+      glowOpacity: 0.8,
+      appBar: DsAppBar(title: Text(l10n.activityScreenTitle), transparentWhenAtTop: true),
       body: ListenableBuilder(
         listenable: viewModel,
         builder: (context, _) {
@@ -105,14 +109,14 @@ class ActivityWeeklyScreen extends StatelessWidget {
         SectionHeader.aboveCard(l10n.activityPastWeeks(ActivityWeeklyViewModel.weekCount - 1)),
         Gutter(
           child: GroupCard(
-            children: [for (final (i, w) in vm.pastWeeks.indexed) ..._pastWeek(context, l10n, vm, i, w, now)],
+            children: [for (final (i, w) in vm.pastWeeks.indexed) _pastWeek(context, l10n, vm, i, w, now)],
           ),
         ),
       ],
     );
   }
 
-  List<Widget> _pastWeek(
+  Widget _pastWeek(
     BuildContext context,
     AppLocalizations l10n,
     ActivityWeeklyViewModel vm,
@@ -125,36 +129,46 @@ class ActivityWeeklyScreen extends StatelessWidget {
     final eq = fmt(s.moderateEquivalentMinutes);
     final low = fmt(s.weeklyModerateMinRange.min);
     final high = fmt(s.weeklyModerateMinRange.max);
-    return [
-      ListRow(
-        key: ValueKey('activity-week-$index'),
-        title: activityRangeLabel(w.start, w.end, now),
-        subtitle: w.isEmpty ? l10n.activityPastWeekNone : null,
-        // Tóm tắt và thanh nhỏ không nhãn số (số có trong câu của trình đọc màn hình).
-        subtitleWidget: w.isEmpty
-            ? null
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(l10n.activityPastWeekSummary(eq, '${s.strengthDays}'), style: tabularNumberStyle(null)),
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.xs),
-                    child: RangeProgressBar(
-                      value: s.moderateEquivalentMinutes,
-                      low: s.weeklyModerateMinRange.min,
-                      high: s.weeklyModerateMinRange.max,
-                      height: 6,
-                      semanticsLabel: l10n.activityBarSemantics(eq, low, high),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ListRow(
+          key: ValueKey('activity-week-$index'),
+          title: activityRangeLabel(w.start, w.end, now),
+          subtitle: w.isEmpty ? l10n.activityPastWeekNone : null,
+          // Tóm tắt và thanh nhỏ không nhãn số (số có trong câu của trình đọc màn hình).
+          subtitleWidget: w.isEmpty
+              ? null
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(l10n.activityPastWeekSummary(eq, '${s.strengthDays}'), style: tabularNumberStyle(null)),
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.xs),
+                      child: RangeProgressBar(
+                        value: s.moderateEquivalentMinutes,
+                        low: s.weeklyModerateMinRange.min,
+                        high: s.weeklyModerateMinRange.max,
+                        height: 6,
+                        semanticsLabel: l10n.activityBarSemantics(eq, low, high),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-        trailing: w.isEmpty ? null : Chevron.expand(expanded: expanded),
-        onTap: w.isEmpty ? null : () => vm.toggle(index),
-      ),
-      if (expanded)
-        for (final r in w.workouts.reversed) _workoutRow(context, l10n, vm, r, now, sub: true),
-    ];
+                  ],
+                ),
+          trailing: w.isEmpty ? null : Chevron.expand(expanded: expanded),
+          onTap: w.isEmpty ? null : () => vm.toggle(index),
+        ),
+        if (!w.isEmpty)
+          AnimatedExpand(
+            key: ValueKey('activity-week-expand-$index'),
+            expanded: expanded,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (final r in w.workouts.reversed) _workoutRow(context, l10n, vm, r, now, sub: true)],
+            ),
+          ),
+      ],
+    );
   }
 
   Widget _workoutRow(

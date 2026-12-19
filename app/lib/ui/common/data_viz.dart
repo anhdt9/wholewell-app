@@ -49,12 +49,12 @@ class EnergyArcGauge extends StatelessWidget {
     final overKcal = safeTarget > 0 ? (safeConsumed - safeTarget).round() : 0;
     final l10n = AppLocalizations.of(context);
 
-    final innerContent =
+    Widget innerFor(int kcal) =>
         centerChild ??
         Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('${safeConsumed.round()}', style: tabularNumberStyle(t.displaySmall)),
+            Text('$kcal', style: tabularNumberStyle(t.displaySmall)),
             Text(
               !showTarget
                   ? l10n.energyConsumedUnit
@@ -75,28 +75,25 @@ class EnergyArcGauge extends StatelessWidget {
       child: SizedBox(
         width: size,
         height: size,
-        child: TweenAnimationBuilder<double>(
-          tween: Tween<double>(begin: 0, end: rawRatio),
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeOutCubic,
-          builder: (context, animatedRatio, child) {
+        child: AnimatedNumericValues(
+          values: [rawRatio, safeConsumed],
+          builder: (context, values) {
             return CustomPaint(
               painter: _EnergyArcPainter(
-                progress: animatedRatio,
+                progress: values[0],
                 strokeWidth: strokeWidth,
                 trackColor: ww.scheme.surfaceContainerHighest,
                 activeColor: ww.energy.color,
                 overColor: ww.warning,
               ),
-              child: child,
+              child: Padding(
+                padding: EdgeInsets.all(strokeWidth + AppSpacing.sm),
+                child: Center(
+                  child: FittedBox(fit: BoxFit.scaleDown, child: innerFor(values[1].round())),
+                ),
+              ),
             );
           },
-          child: Padding(
-            padding: EdgeInsets.all(strokeWidth + AppSpacing.sm),
-            child: Center(
-              child: FittedBox(fit: BoxFit.scaleDown, child: innerContent),
-            ),
-          ),
         ),
       ),
     );

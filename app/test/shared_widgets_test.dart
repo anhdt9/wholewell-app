@@ -217,6 +217,35 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('EnergyArcGauge giữ ngay số đầu, đếm số kcal khớp khi đổi và tôn trọng disableAnimations', (
+    tester,
+  ) async {
+    Widget gaugeAt(double kcal, {bool disableAnimations = false}) => MaterialApp(
+      locale: appLocale,
+      supportedLocales: appSupportedLocales,
+      localizationsDelegates: appLocalizationsDelegates,
+      theme: buildWholeWellTheme(Brightness.light),
+      home: MediaQuery(
+        data: MediaQueryData(disableAnimations: disableAnimations),
+        child: Scaffold(body: EnergyArcGauge(consumedKcal: kcal, targetKcal: 2000, hideCaloriesOverride: false)),
+      ),
+    );
+
+    await tester.pumpWidget(gaugeAt(500));
+    expect(find.text('500'), findsOneWidget, reason: 'dựng lần đầu hiện ngay giá trị thật, không chạy từ 0');
+
+    await tester.pumpWidget(gaugeAt(900));
+    await tester.pump(const Duration(milliseconds: 120));
+    expect(find.text('500'), findsNothing);
+    expect(find.text('900'), findsNothing);
+    await tester.pumpAndSettle();
+    expect(find.text('900'), findsOneWidget);
+
+    await tester.pumpWidget(gaugeAt(1250, disableAnimations: true));
+    await tester.pump();
+    expect(find.text('1250'), findsOneWidget);
+  });
+
   test('ARB không còn chữ "bột đường" (đổi thành Carb)', () {
     final arb = File('lib/l10n/app_vi.arb').readAsStringSync().toLowerCase();
     expect(arb.contains('bột đường'), isFalse);

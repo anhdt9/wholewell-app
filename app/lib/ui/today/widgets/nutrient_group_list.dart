@@ -230,30 +230,43 @@ class NutrientGroupList extends StatelessWidget {
               onTap: g.expandable ? () => onToggleGroup(g.def.id) : () => onOpenNutrient(id),
             ),
           );
-          if (open) {
-            for (final s in g.sources) {
-              rows.add(_SourceRow(source: s, def: def));
-            }
-            rows.add(_ViewDetailRow(onTap: () => onOpenNutrient(id)));
+          if (g.expandable) {
+            rows.add(
+              AnimatedExpand(
+                key: ValueKey('expand-${g.def.id}'),
+                expanded: open,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final s in g.sources) _SourceRow(source: s, def: def),
+                    _ViewDetailRow(onTap: () => onOpenNutrient(id)),
+                  ],
+                ),
+              ),
+            );
           }
         case MultiNutrientGroupView(:final shown, :final epaDhaMg):
           final open = openGroups.contains(g.def.id);
           rows.add(_MultiGroupRow(group: g, open: open, onTap: () => onToggleGroup(g.def.id)));
-          if (open) {
-            for (final m in shown) {
-              rows.add(row(m, inset: true));
-            }
-            if (epaDhaMg != null) {
-              // Chỉ lượng, không thanh, không cờ (chuẩn Mỹ chưa có mức tham chiếu).
-              rows.add(
-                ListSubRow(
-                  indent: ListSubRow.nestedIndent,
-                  title: l10n.todayEpaDhaName,
-                  subtitle: l10n.todayEpaDhaValue(fmtGrouped(epaDhaMg)),
-                ),
-              );
-            }
-          }
+          rows.add(
+            AnimatedExpand(
+              key: ValueKey('expand-${g.def.id}'),
+              expanded: open,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final m in shown) row(m, inset: true),
+                  if (epaDhaMg != null)
+                    // Chỉ lượng, không thanh, không cờ (chuẩn Mỹ chưa có mức tham chiếu).
+                    ListSubRow(
+                      indent: ListSubRow.nestedIndent,
+                      title: l10n.todayEpaDhaName,
+                      subtitle: l10n.todayEpaDhaValue(fmtGrouped(epaDhaMg)),
+                    ),
+                ],
+              ),
+            ),
+          );
       }
     }
 
@@ -271,11 +284,16 @@ class NutrientGroupList extends StatelessWidget {
           onTap: () => onToggleGroup(noTargetGroupId),
         ),
       );
-      if (open) {
-        for (final i in items) {
-          rows.add(_NoTargetRow(item: i));
-        }
-      }
+      rows.add(
+        AnimatedExpand(
+          key: const ValueKey('expand-$noTargetGroupId'),
+          expanded: open,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [for (final i in items) _NoTargetRow(item: i)],
+          ),
+        ),
+      );
     }
 
     restCount += view.others.length;

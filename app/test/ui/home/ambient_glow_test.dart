@@ -54,7 +54,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(glow().color, ds.sectionTitle);
 
-    // Sang tab Bổ sung / Tôi: tắt vầng sáng trên nền phẳng (opacity = 0, không vẽ gradient).
+    // Sang tab Bổ sung: vầng sáng dịu tông xanh dương series2; sang tab Tôi: tắt vầng sáng trên nền phẳng.
     Finder gradientLayer() => find.descendant(
       of: find.byType(AmbientTopGlow),
       matching: find.byWidgetPredicate(
@@ -64,12 +64,16 @@ void main() {
     expect(gradientLayer(), findsOneWidget);
     await tester.tap(tabItem('Bổ sung'));
     await tester.pumpAndSettle();
-    expect(glow().opacity, 0.0);
-    expect(gradientLayer(), findsNothing);
+    expect(glow().color, ds.series2.color);
+    expect(glow().opacity, 0.8);
+    expect(glow().opacityListenable!.value, 1.0);
+    expect(gradientLayer(), findsOneWidget);
+    expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, Colors.transparent);
     await tester.tap(tabItem('Tôi'));
     await tester.pumpAndSettle();
     expect(glow().opacity, 0.0);
     expect(gradientLayer(), findsNothing);
+    expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, isNull);
   });
 
   testWidgets('WelcomeView: có vầng sáng đầu trang và AppBar trong suốt ở đỉnh', (tester) async {

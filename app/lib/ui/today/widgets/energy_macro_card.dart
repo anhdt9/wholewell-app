@@ -243,15 +243,36 @@ class _MacroShareSection extends StatelessWidget {
         if (!allWithin)
           MacroTable(shares: sorted, swatch: style, fiber: fiber)
         else ...[
-          if (!expanded) _MacroLegend(shares: sorted, swatch: style),
+          AnimatedExpand(
+            expanded: !expanded,
+            child: _MacroLegend(shares: sorted, swatch: style),
+          ),
           _AllWithinToggle(
             expanded: expanded,
             semanticsLabel: l10n.todayMacroAllWithinSemantics(pctOf('protein'), pctOf('fat'), pctOf('carbohydrate')),
             onTap: onToggle,
           ),
           // Thu gọn: bảng chỉ còn dòng chất xơ (không có hàng tiêu đề "Khuyến nghị").
-          if (expanded || fiber != null)
-            MacroTable(shares: expanded ? sorted : const [], swatch: style, fiber: fiber, showHeader: expanded),
+          if (fiber == null)
+            AnimatedExpand(
+              expanded: expanded,
+              child: MacroTable(shares: sorted, swatch: style, fiber: null, showHeader: true),
+            )
+          else
+            AnimatedSize(
+              duration: (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 200),
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.topCenter,
+              clipBehavior: Clip.hardEdge,
+              child: MacroTable(
+                shares: expanded ? sorted : const [],
+                swatch: style,
+                fiber: fiber,
+                showHeader: expanded,
+              ),
+            ),
         ],
       ],
     );

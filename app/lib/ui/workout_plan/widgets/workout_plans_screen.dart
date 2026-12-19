@@ -168,8 +168,12 @@ class _WorkoutPlansScreenState extends State<WorkoutPlansScreen> {
     } else {
       body = _list(context, l10n);
     }
-    return Scaffold(
-      appBar: DsAppBar(title: Text(l10n.planListTitle)),
+    return AmbientScaffold(
+      fadeOnScroll: true,
+      glowVisible: ready,
+      glowColor: context.dsColors.series5.color,
+      glowOpacity: 0.8,
+      appBar: DsAppBar(title: Text(l10n.planListTitle), transparentWhenAtTop: true),
       body: body,
       floatingActionButton: ready && (vm.plans.isNotEmpty || vm.unmarked.isNotEmpty || vm.todaySessions.isNotEmpty)
           ? ExtendedFab(
