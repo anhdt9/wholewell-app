@@ -235,63 +235,65 @@ void main() {
   testWidgets('Cold start từ nút Đã uống trên thông báo -> Sheet xác nhận -> Hỏi hộp hết hạn -> Báo UL', (
     tester,
   ) async {
-    final repo = memoryJournalRepository();
-    final scheduler = FakeNotificationService(
-      pendingAction: const NotificationAction(
+    await withClock(Clock.fixed(DateTime(2026, 12, 19, 8, 5)), () async {
+      final repo = memoryJournalRepository();
+      final scheduler = FakeNotificationService(
+        pendingAction: const NotificationAction(
+          kind: NotificationActionKind.markTaken,
+          timeOfDayMinutes: 480,
+          scheduleIds: [4],
+        ),
+      );
+      final state = testApp(pack: pack, repo: repo, notifications: scheduler);
+      await state.start();
+      await state.completeFirstConsent(ageYears: 30, caution: false);
+      await state.saveOnboardingBodyProfile(
+        const Profile(ageYears: 30, sex: Sex.male, heightCm: 170, weightKg: 65, activityLevel: ActivityLevel.active),
+      );
+
+      // Sản phẩm chỉ còn hộp ĐÃ HẾT HẠN và vượt UL Magie (400 mg > 350 mg).
+      final createdPid = await repo.addProduct('Magie Hết Hạn', CountUnit.tablet, 1);
+      expect(createdPid, isPositive);
+      await repo.saveProductIngredients(createdPid, const [
+        IngredientDraft(
+          nutrientId: 'magnesium',
+          form: 'unknown',
+          amountPerServing: 400,
+          unit: 'mg',
+          labelAmount: 400,
+          labelUnit: 'mg',
+          origin: IngredientOrigin.manual,
+          confirmed: true,
+        ),
+      ]);
+      await repo.addBox(createdPid, 10, expiryMonth: '2020-01');
+      final sid = await repo.addSchedule(createdPid, 480, 1, validFrom: '2026-11-01');
+      // Thông báo mang ngày của lần nhắc; không mang thì chạy test trước 08:00 sẽ tính cho hôm qua.
+      scheduler.pendingAction = NotificationAction(
         kind: NotificationActionKind.markTaken,
         timeOfDayMinutes: 480,
-        scheduleIds: [4],
-      ),
-    );
-    final state = testApp(pack: pack, repo: repo, notifications: scheduler);
-    await state.start();
-    await state.completeFirstConsent(ageYears: 30, caution: false);
-    await state.saveOnboardingBodyProfile(
-      const Profile(ageYears: 30, sex: Sex.male, heightCm: 170, weightKg: 65, activityLevel: ActivityLevel.active),
-    );
+        scheduleIds: [sid],
+        day: dayKey(clock.now()),
+      );
 
-    // Sản phẩm chỉ còn hộp ĐÃ HẾT HẠN và vượt UL Magie (400 mg > 350 mg).
-    final createdPid = await repo.addProduct('Magie Hết Hạn', CountUnit.tablet, 1);
-    expect(createdPid, isPositive);
-    await repo.saveProductIngredients(createdPid, const [
-      IngredientDraft(
-        nutrientId: 'magnesium',
-        form: 'unknown',
-        amountPerServing: 400,
-        unit: 'mg',
-        labelAmount: 400,
-        labelUnit: 'mg',
-        origin: IngredientOrigin.manual,
-        confirmed: true,
-      ),
-    ]);
-    await repo.addBox(createdPid, 10, expiryMonth: '2020-01');
-    final sid = await repo.addSchedule(createdPid, 480, 1, validFrom: '2026-11-01');
-    // Thông báo mang ngày của lần nhắc; không mang thì chạy test trước 08:00 sẽ tính cho hôm qua.
-    scheduler.pendingAction = NotificationAction(
-      kind: NotificationActionKind.markTaken,
-      timeOfDayMinutes: 480,
-      scheduleIds: [sid],
-      day: dayKey(clock.now()),
-    );
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
 
-    await pumpWholeWellApp(tester, state);
-    await tester.pumpAndSettle();
+      // Sheet Xác nhận lần nhắc tự mở ngay khi vào app (cold start).
+      expect(find.text('Đến giờ uống · 08:00'), findsOneWidget);
+      await tester.tap(find.text('Ghi đã chọn (1)'));
+      await tester.pumpAndSettle();
 
-    // Sheet Xác nhận lần nhắc tự mở ngay khi vào app (cold start).
-    expect(find.text('Đến giờ uống · 08:00'), findsOneWidget);
-    await tester.tap(find.text('Ghi đã chọn (1)'));
-    await tester.pumpAndSettle();
+      // Hỏi Trừ vào hộp đã hết hạn?
+      expect(find.text('Trừ vào hộp đã hết hạn?'), findsOneWidget);
+      await tester.tap(find.text('Không trừ'));
+      await tester.pumpAndSettle();
 
-    // Hỏi Trừ vào hộp đã hết hạn?
-    expect(find.text('Trừ vào hộp đã hết hạn?'), findsOneWidget);
-    await tester.tap(find.text('Không trừ'));
-    await tester.pumpAndSettle();
-
-    // Ghi trong app, vượt giới hạn: hiện Bảng cảnh báo, không bắn thêm thông báo hệ thống; gỡ thông báo của giờ đó.
-    expect(find.text('Vừa vượt giới hạn an toàn'), findsOneWidget);
-    expect(scheduler.ulAlertCount, 0);
-    expect(scheduler.canceledWindows, [480]);
+      // Ghi trong app, vượt giới hạn: hiện Bảng cảnh báo, không bắn thêm thông báo hệ thống; gỡ thông báo của giờ đó.
+      expect(find.text('Vừa vượt giới hạn an toàn'), findsOneWidget);
+      expect(scheduler.ulAlertCount, 0);
+      expect(scheduler.canceledWindows, [480]);
+    });
   });
 
   testWidgets('startOver, archiveProduct xóa/đồng bộ lịch nhắc và xem ngày hôm qua vẫn ghi đúng hôm nay', (

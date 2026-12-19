@@ -1742,6 +1742,24 @@
       }
     }
   },
+  "reminderSheetEarlyTitle": "Uống sớm · {time}",
+  "@reminderSheetEarlyTitle": {
+    "description": "Sheet xác nhận khi bấm Uống sớm trước giờ uống.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderSheetOverdueTitle": "Chưa đánh dấu · {time}",
+  "@reminderSheetOverdueTitle": {
+    "description": "Sheet xác nhận khi đánh dấu lần uống quá giờ.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "reminderUnitFallback": "đơn vị",
   "@reminderUnitFallback": {
     "description": "Sheet Đến giờ uống: đơn vị khi sản phẩm không còn."
@@ -8366,6 +8384,8 @@
   "@planCountLine": {"description": "Số hoạt động và tổng phút của lịch hay buổi theo lịch; cũng là dòng dưới của thông báo Đến giờ tập.", "placeholders": {"count": {"type": "int"}, "minutes": {"type": "int"}}},
   "planDoneAction": "Đã tập",
   "@planDoneAction": {"description": "Nút ghi buổi theo lịch đúng dự kiến."},
+  "planEarlyAction": "Tập sớm?",
+  "@planEarlyAction": {"description": "Nút ghi buổi theo lịch khi chưa tới giờ buổi tập."},
   "planLogDifferent": "Ghi khác dự kiến…",
   "@planLogDifferent": {"description": "Menu của buổi theo lịch: mở bảng Ghi buổi tập."},
   "planSkipAction": "Bỏ qua",

@@ -30,7 +30,15 @@ Future<void> showReminderConfirmSheet(BuildContext context, ReminderConfirmViewM
   final confirmed = await showDsBottomSheet<bool>(
     context: context,
     padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-    header: (_) => listening((_, l10n) => SheetTitle(l10n.reminderSheetTitle(formatMinutesHhMm(vm.timeOfDay)))),
+    header: (_) => listening((_, l10n) {
+      final time = formatMinutesHhMm(vm.timeOfDay);
+      final title = vm.isEarly
+          ? l10n.reminderSheetEarlyTitle(time)
+          : vm.isOverdue
+          ? l10n.reminderSheetOverdueTitle(time)
+          : l10n.reminderSheetTitle(time);
+      return SheetTitle(title);
+    }),
     builder: (_) => listening(
       (context, l10n) => Column(
         children: [

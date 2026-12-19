@@ -2,6 +2,8 @@
 /// đánh dấu của 7 ngày trước, các lịch, tổng theo lịch của tuần; đánh dấu, bỏ qua, ghi khác dự kiến và Hoàn tác.
 library;
 
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
@@ -13,7 +15,8 @@ import '../../../data/repositories/table_cache.dart';
 import '../../../data/repositories/workout_plan_repository.dart';
 import '../../../domain/workout_plans.dart';
 
-export '../../../domain/workout_plans.dart' show PlanSession, PlanSessionLog, PlanSessionStatus, planLogTime, shiftDay;
+export '../../../domain/workout_plans.dart'
+    show PlanSession, PlanSessionLog, PlanSessionStatus, isWorkoutSessionEarly, planLogTime, shiftDay;
 
 class WorkoutPlansViewModel extends ChangeNotifier {
   WorkoutPlansViewModel({
@@ -22,12 +25,13 @@ class WorkoutPlansViewModel extends ChangeNotifier {
     required this.pack,
   }) : _repo = plans,
        _now = clock.now() {
-    _settings = settings.watch(notifyListeners);
-    _data = plans.watch(today, notifyListeners);
+    _settings = settings.watch(_onUpdate);
+    _data = plans.watch(today, _onUpdate);
     take = Command1(_take);
     logDifferent = Command1(_logDifferent);
     skip = Command1((s) => _repo.skip(s.ref));
     clearSkip = Command1((s) => _repo.clearSkip(s.ref));
+    _armTick();
   }
 
   final WorkoutPlanRepository _repo;
@@ -35,7 +39,26 @@ class WorkoutPlansViewModel extends ChangeNotifier {
   late final CacheHandle<SettingsData> _settings;
   late CacheHandle<WorkoutPlanData> _data;
   DateTime _now;
+  Timer? _tick;
   bool _disposed = false;
+
+  void _onUpdate() {
+    _armTick();
+    notifyListeners();
+  }
+
+  void _armTick() {
+    _tick?.cancel();
+    if (_disposed || !_data.loaded) return;
+    DateTime? next = DateTime(_now.year, _now.month, _now.day + 1);
+    for (final s in todaySessions) {
+      if (s.status == PlanSessionStatus.pending && s.scheduledAt.isAfter(_now) && s.scheduledAt.isBefore(next!)) {
+        next = s.scheduledAt;
+      }
+    }
+    final wait = next!.difference(_now);
+    _tick = Timer(wait.isNegative ? Duration.zero : wait, tick);
+  }
 
   /// "Đã tập": ghi đúng dự kiến; kết quả là mã các buổi tập vừa ghi (để Hoàn tác), null khi buổi đó đã tập.
   late final Command1<List<int>?, PlanSession> take;
@@ -56,8 +79,9 @@ class WorkoutPlansViewModel extends ChangeNotifier {
     _now = clock.now();
     if (today != before) {
       _data.cancel();
-      _data = _repo.watch(today, notifyListeners);
+      _data = _repo.watch(today, _onUpdate);
     }
+    _armTick();
     notifyListeners();
   }
 
@@ -105,6 +129,7 @@ class WorkoutPlansViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _tick?.cancel();
     _settings.cancel();
     _data.cancel();
     take.dispose();

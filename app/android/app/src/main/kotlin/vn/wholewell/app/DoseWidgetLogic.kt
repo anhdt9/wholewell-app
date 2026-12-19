@@ -11,12 +11,22 @@ data class DoseItemDetail(
 
 enum class WidgetTone { SERIES2, WARNING, BRAND, NEUTRAL }
 
+enum class WidgetDosePhase { EARLY_HIDDEN, EARLY_OFFER, IN_WINDOW, OVERDUE }
+
+enum class WidgetButtonStyle { NONE, EARLY, PRIMARY, WARNING }
+
+enum class WidgetActionMode { NONE, DIRECT_LOG, OPEN_CONFIRM }
+
 data class DoseWidgetDisplay(
     val chipText: String,
     val statusText: String,
     val titleText: String,
     val detailText: String?,
     val tone: WidgetTone,
+    val buttonText: String? = null,
+    val buttonDescription: String? = null,
+    val buttonStyle: WidgetButtonStyle = WidgetButtonStyle.NONE,
+    val actionMode: WidgetActionMode = WidgetActionMode.NONE,
 )
 
 sealed class DoseWidgetState {
@@ -28,15 +38,26 @@ sealed class DoseWidgetState {
         val minutes: Int,
         val ids: List<Int>,
         val count: Int,
-        val overdue: Boolean,
+        val phase: WidgetDosePhase,
         val productLine: String? = null,
         val detailLine: String? = null,
-    ) : DoseWidgetState()
+    ) : DoseWidgetState() {
+        val overdue: Boolean get() = phase == WidgetDosePhase.OVERDUE
+    }
 }
 
 /** Mỗi nhóm trong khung là các mã lịch của một sản phẩm. */
 object DoseWidgetLogic {
     private const val MAX_DETAIL_PARTS = 3
+    const val EARLY_OFFER_MINUTES = 60
+    const val WINDOW_MINUTES = 120
+
+    fun phase(timeMinutes: Int, nowMinutes: Int): WidgetDosePhase = when {
+        nowMinutes < timeMinutes - EARLY_OFFER_MINUTES -> WidgetDosePhase.EARLY_HIDDEN
+        nowMinutes < timeMinutes -> WidgetDosePhase.EARLY_OFFER
+        nowMinutes <= timeMinutes + WINDOW_MINUTES -> WidgetDosePhase.IN_WINDOW
+        else -> WidgetDosePhase.OVERDUE
+    }
 
     fun state(
         slots: Map<Int, List<List<Int>>>,
@@ -54,7 +75,7 @@ object DoseWidgetLogic {
             val pending = groups.map { group -> group.filterNot(handled::contains) }.filter { it.isNotEmpty() }
             if (pending.isNotEmpty()) {
                 val (productLine, detailLine) = formatPendingLines(pending, pending.size, details)
-                return DoseWidgetState.Next(time, pending.flatten(), pending.size, minutes > time, productLine, detailLine)
+                return DoseWidgetState.Next(time, pending.flatten(), pending.size, phase(time, minutes), productLine, detailLine)
             }
         }
         return DoseWidgetState.DoneToday
@@ -87,18 +108,45 @@ object DoseWidgetLogic {
     }
 
     fun present(state: DoseWidgetState): DoseWidgetDisplay = when (state) {
-        is DoseWidgetState.Next -> DoseWidgetDisplay(
-            chipText = ReminderLogic.formatHhMm(state.minutes),
-            statusText = when {
-                state.overdue && state.count > 1 -> "Chưa đánh dấu · ${state.count} loại"
-                state.overdue -> "Chưa đánh dấu"
-                state.count > 1 -> "Tiếp theo · ${state.count} loại"
-                else -> "Tiếp theo"
-            },
-            titleText = state.productLine ?: if (state.count == 1) "1 sản phẩm" else "${state.count} sản phẩm",
-            detailText = state.detailLine,
-            tone = if (state.overdue) WidgetTone.WARNING else WidgetTone.SERIES2,
-        )
+        is DoseWidgetState.Next -> {
+            val (statusText, tone, btnStyle, actionMode) = when (state.phase) {
+                WidgetDosePhase.EARLY_HIDDEN -> Quadruple(
+                    if (state.count > 1) "Sắp tới · ${state.count} loại" else "Sắp tới",
+                    WidgetTone.SERIES2,
+                    WidgetButtonStyle.NONE,
+                    WidgetActionMode.NONE,
+                )
+                WidgetDosePhase.EARLY_OFFER -> Quadruple(
+                    if (state.count > 1) "Sắp tới · ${state.count} loại" else "Sắp tới",
+                    WidgetTone.SERIES2,
+                    WidgetButtonStyle.EARLY,
+                    WidgetActionMode.DIRECT_LOG,
+                )
+                WidgetDosePhase.IN_WINDOW -> Quadruple(
+                    if (state.count > 1) "Đến giờ · ${state.count} loại" else "Đến giờ",
+                    WidgetTone.SERIES2,
+                    WidgetButtonStyle.PRIMARY,
+                    WidgetActionMode.DIRECT_LOG,
+                )
+                WidgetDosePhase.OVERDUE -> Quadruple(
+                    if (state.count > 1) "Chưa đánh dấu · ${state.count} loại" else "Chưa đánh dấu",
+                    WidgetTone.WARNING,
+                    WidgetButtonStyle.WARNING,
+                    WidgetActionMode.OPEN_CONFIRM,
+                )
+            }
+            DoseWidgetDisplay(
+                chipText = ReminderLogic.formatHhMm(state.minutes),
+                statusText = statusText,
+                titleText = state.productLine ?: if (state.count == 1) "1 sản phẩm" else "${state.count} sản phẩm",
+                detailText = state.detailLine,
+                tone = tone,
+                buttonText = actionButtonText(state.phase, state.count),
+                buttonDescription = actionButtonDescription(state.phase, state.minutes, state.count),
+                buttonStyle = btnStyle,
+                actionMode = actionMode,
+            )
+        }
         DoseWidgetState.DoneToday -> DoseWidgetDisplay(
             chipText = "Hôm nay",
             statusText = "✓ Đã xong",
@@ -129,6 +177,8 @@ object DoseWidgetLogic {
         )
     }
 
+    private data class Quadruple<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
+
     fun contentDescription(display: DoseWidgetDisplay): String =
         listOfNotNull("${display.chipText}, ${display.statusText}", display.titleText, display.detailText).joinToString(", ")
 
@@ -140,10 +190,19 @@ object DoseWidgetLogic {
             set(Calendar.MINUTE, 0)
             set(Calendar.SECOND, 0)
             set(Calendar.MILLISECOND, 0)
-            if (state is DoseWidgetState.Next && !state.overdue) {
-                set(Calendar.HOUR_OF_DAY, state.minutes / 60)
-                set(Calendar.MINUTE, state.minutes % 60)
-                add(Calendar.MINUTE, 1)
+            if (state is DoseWidgetState.Next) {
+                val targetMinutes = when (state.phase) {
+                    WidgetDosePhase.EARLY_HIDDEN -> state.minutes - EARLY_OFFER_MINUTES
+                    WidgetDosePhase.EARLY_OFFER -> state.minutes
+                    WidgetDosePhase.IN_WINDOW -> state.minutes + WINDOW_MINUTES + 1
+                    WidgetDosePhase.OVERDUE -> 1440
+                }
+                if (targetMinutes in 1 until 1440) {
+                    set(Calendar.HOUR_OF_DAY, targetMinutes / 60)
+                    set(Calendar.MINUTE, targetMinutes % 60)
+                } else {
+                    add(Calendar.DAY_OF_YEAR, 1)
+                }
             } else {
                 add(Calendar.DAY_OF_YEAR, 1)
             }
@@ -151,9 +210,26 @@ object DoseWidgetLogic {
         return next.timeInMillis
     }
 
+    fun actionButtonText(phase: WidgetDosePhase, count: Int): String? = when (phase) {
+        WidgetDosePhase.EARLY_HIDDEN -> null
+        WidgetDosePhase.EARLY_OFFER -> "Uống sớm?"
+        WidgetDosePhase.IN_WINDOW -> if (count == 1) "Đã uống" else "Đã uống cả $count"
+        WidgetDosePhase.OVERDUE -> if (count == 1) "Đánh dấu" else "Đánh dấu cả $count"
+    }
+
+    /** Nhãn TalkBack cho nút ghi nhanh trên widget, nêu rõ hành động và giờ uống. */
+    fun actionButtonDescription(phase: WidgetDosePhase, minutes: Int, count: Int): String? {
+        val label = actionButtonText(phase, count) ?: return null
+        val hhMm = ReminderLogic.formatHhMm(minutes)
+        return if (phase == WidgetDosePhase.EARLY_OFFER && count > 1) {
+            "$label ($count loại), lần $hhMm"
+        } else {
+            "$label, lần $hhMm"
+        }
+    }
+
     fun actionButtonText(count: Int): String = if (count == 1) "Đã uống" else "Đã uống cả $count"
 
-    /** Nhãn TalkBack cho nút ghi nhanh trên widget, nêu rõ giờ uống. */
     fun actionButtonDescription(minutes: Int, count: Int): String =
         "${actionButtonText(count)}, lần ${ReminderLogic.formatHhMm(minutes)}"
 

@@ -27,7 +27,7 @@ class ReminderReceiver : BroadcastReceiver() {
             ACTION_LOG_DOSE -> logDose(context, intent)
             ACTION_WIDGET_LOG -> {
                 if (!context.getSystemService(android.app.KeyguardManager::class.java).isKeyguardLocked &&
-                    DoseWidgetProvider.isCurrent(context, intent)) {
+                    DoseWidgetProvider.canDirectLog(context, intent)) {
                     logDose(context, intent, fromWidget = true)
                 } else {
                     DoseWidgetProvider.refresh(context)

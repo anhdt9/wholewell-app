@@ -9,10 +9,12 @@
     <color name="ww_widget_text_secondary">#FF96A39D</color>
     <color name="ww_widget_brand">#FF34D399</color>
     <color name="ww_widget_brand_bg">#FF19352B</color>
+    <color name="ww_widget_brand_border">#2634D399</color>
     <color name="ww_widget_on_brand">#FF0B0E0D</color>
     <color name="ww_widget_series2_bg">#FF202E38</color>
     <color name="ww_widget_series2_text">#FF60A5FA</color>
     <color name="ww_widget_warning_bg">#FF35321B</color>
+    <color name="ww_widget_warning_border">#26FBBF24</color>
     <color name="ww_widget_warning_text">#FFFBBF24</color>
     <color name="ww_widget_neutral_bg">#FF262C2A</color>
 </resources>

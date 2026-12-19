@@ -134,8 +134,10 @@ void main() {
       expect(plannedWeek(testPack, _today, plans: [unknown], custom: const []).unknown, 7);
     });
 
-    test('"Đã tập" chưa tới giờ thì ghi giờ hiện tại; quá giờ thì giờ lịch', () {
+    test('"Đã tập" / "Tập sớm?": chưa tới giờ thì ghi giờ hiện tại; tới giờ thì giờ lịch', () {
       final s = planSessionsOn(_today, plans: [_plan()], skips: const [], logged: const []).single;
+      expect(isWorkoutSessionEarly(s, _now), isTrue);
+      expect(isWorkoutSessionEarly(s, DateTime(2026, 12, 14, 18)), isFalse);
       expect(planLogTime(s, _now), DateTime(2026, 12, 14, 17, 30));
       expect(planLogTime(s, DateTime(2026, 12, 14, 19)), DateTime(2026, 12, 14, 18));
     });
@@ -180,7 +182,7 @@ void main() {
     });
   });
 
-  testWidgets('Lịch tập: "Đã tập" ghi cả hai hoạt động một lần, Hoàn tác bỏ cả hai; Bỏ qua rồi Đánh dấu lại', (
+  testWidgets('Lịch tập: chưa tới giờ hiện "Tập sớm?", ghi một lần, Hoàn tác bỏ; tới giờ hiện "Đã tập"', (
     tester,
   ) async {
     await withClock(Clock.fixed(_now), () async {
@@ -193,7 +195,7 @@ void main() {
       expect(find.text('18:00 · Gym'), findsOneWidget);
       expect(find.text('Chưa đánh dấu'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Đã tập').first);
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Tập sớm?').first);
       await _settle(tester);
       await tester.pumpAndSettle();
       final logged = await state.journal.workoutsOn(_today);
@@ -209,7 +211,28 @@ void main() {
       await tester.pumpAndSettle();
       expect(await state.journal.workoutsOn(_today), isEmpty);
 
-      final week = find.text('60 phút vận động vừa (tương đương) · Tập tăng cơ 3 ngày');
+      // Buổi 17:00 đã qua (lúc 17:30) hiện "Đã tập".
+      await state.journal.addWorkoutPlan(
+        const WorkoutPlanInput(
+          name: 'Chiều',
+          timeOfDay: 17 * 60,
+          weekdays: allWeekdays,
+          validFrom: _today,
+          items: [_bike],
+        ),
+      );
+      await _settle(tester);
+      await tester.pumpAndSettle();
+      final afternoonCard = find.ancestor(of: find.text('17:00 · Chiều'), matching: find.byType(GroupCard));
+      final gymTodayCard = find.ancestor(of: find.text('18:00 · Gym'), matching: find.byType(GroupCard));
+      expect(find.descendant(of: afternoonCard, matching: find.widgetWithText(FilledButton, 'Đã tập')), findsOneWidget);
+      expect(
+        find.descendant(of: gymTodayCard, matching: find.widgetWithText(OutlinedButton, 'Tập sớm?')),
+        findsOneWidget,
+      );
+
+      // Cả tuần: _gym (20 phút vừa x 3 + tập tạ 3 ngày) + Chiều (20 phút vừa x 7 ngày).
+      final week = find.text('200 phút vận động vừa (tương đương) · Tập tăng cơ 3 ngày');
       await tester.scrollUntilVisible(week, 300);
       expect(week, findsOneWidget);
     });
@@ -263,7 +286,7 @@ void main() {
     });
   });
 
-  testWidgets('Hôm nay: thẻ "Buổi tập theo lịch" có nút Đã tập; ghi xong thẻ mất; tắt ở Hiển thị thì không có thẻ', (
+  testWidgets('Hôm nay: thẻ "Buổi tập theo lịch" hiện "Tập sớm?" trước giờ, "Đã tập" khi tới giờ; tắt thì ẩn', (
     tester,
   ) async {
     await withClock(Clock.fixed(_now), () async {
@@ -275,18 +298,20 @@ void main() {
       expect(find.text('Buổi tập theo lịch'), findsOneWidget);
       expect(find.text('2 hoạt động · 60 phút'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Đã tập'));
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Tập sớm?'));
       await _settle(tester);
       await tester.pumpAndSettle();
       expect(await state.journal.workoutsOn(_today), hasLength(2));
       expect(find.text('Buổi tập theo lịch'), findsNothing);
 
+      // Buổi 17:00 đã tới giờ lúc 17:30 hiện nút "Đã tập".
       await state.journal.addWorkoutPlan(
-        const WorkoutPlanInput(timeOfDay: 20 * 60, validFrom: _today, validTo: '2026-12-15', items: [_bike]),
+        const WorkoutPlanInput(timeOfDay: 17 * 60, validFrom: _today, validTo: '2026-12-15', items: [_bike]),
       );
       await _settle(tester);
       await tester.pumpAndSettle();
-      expect(find.text('20:00 · Buổi tập'), findsOneWidget);
+      expect(find.text('17:00 · Buổi tập'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Đã tập'), findsOneWidget);
       await state.settingsRepository.setShowPlanCard(false);
       await _settle(tester);
       await tester.pumpAndSettle();
