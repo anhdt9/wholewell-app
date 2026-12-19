@@ -1,6 +1,8 @@
 /// Hộp thoại toàn màn hình cho biểu mẫu của app (K3) và các hộp thoại đi kèm (đặc tả ui-dong-bo).
 library;
 
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -22,6 +24,7 @@ class FormDialog extends StatelessWidget {
     this.busy = false,
     this.busyMessage,
     this.onClose,
+    this.onBack,
     required this.body,
   });
 
@@ -36,6 +39,10 @@ class FormDialog extends StatelessWidget {
 
   /// Đóng biểu mẫu bằng lời gọi này thay cho đóng màn (biểu mẫu mở trong cùng màn với bước trước).
   final VoidCallback? onClose;
+
+  /// Quay lại của hệ thống (không phải ✕): trả true khi đã xử lý (vd. xóa chữ trong ô tìm), biểu mẫu không đóng. Có
+  /// [onBack] thì ✕ đóng thẳng (vẫn hỏi "Bỏ thay đổi?"), không đi qua [onBack].
+  final bool Function()? onBack;
   final Widget body;
 
   @override
@@ -46,6 +53,7 @@ class FormDialog extends StatelessWidget {
       hasChanges: hasChanges,
       busy: () => busy,
       onClose: onClose,
+      onBack: onBack,
       child: FullScreenDialogScaffold(
         title: title,
         confirmLabel: confirmLabel ?? l10n.saveAction,
@@ -54,6 +62,9 @@ class FormDialog extends StatelessWidget {
         onConfirm: onConfirm,
         busy: busy,
         busyLabel: message ?? title,
+        onClose: onBack == null
+            ? null
+            : () => unawaited(UnsavedChangesScope.close(context, hasChanges: hasChanges, onClose: onClose)),
         body: Stack(
           children: [
             ExcludeFocus(

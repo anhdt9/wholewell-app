@@ -1435,17 +1435,11 @@ abstract class AppLocalizations {
   /// **'Chưa đọc được món này. Thử lại'**
   String get addFoodReadFailed;
 
-  /// Ghi món: hỏi bỏ lưu món tự tạo.
+  /// Ghi món: thông báo sau khi bỏ lưu một món, kèm Hoàn tác (đặc tả bot-thao-tac-thua, mục D).
   ///
   /// In vi, this message translates to:
-  /// **'Bỏ lưu “{name}” khỏi danh sách?'**
-  String addFoodArchiveTitle(String name);
-
-  /// Ghi món: nút bỏ lưu.
-  ///
-  /// In vi, this message translates to:
-  /// **'Bỏ lưu'**
-  String get addFoodArchive;
+  /// **'Đã bỏ lưu “{name}”.'**
+  String addFoodUnsavedSnack(String name);
 
   /// Ghi món: thư viện hỏng.
   ///
@@ -8916,6 +8910,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Tối đa 40 nguyên liệu.'**
   String get homeRecipeTooMany;
+
+  /// Tìm nguyên liệu: dòng đầu danh sách, các nguyên liệu đã thêm trong lượt này theo thứ tự thêm (đặc tả bot-thao-tac-thua, mục C).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã thêm {count}: {names}'**
+  String homeRecipeAddedLine(int count, String names);
 
   /// Món nhà nấu (đặc tả home-recipes): tiêu đề xem trước một phần
   ///

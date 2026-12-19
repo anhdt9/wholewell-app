@@ -1,6 +1,6 @@
 # Thiết kế UX: Bớt lớp màn và thao tác thừa
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/bot-thao-tac-thua.md](../specs/bot-thao-tac-thua.md)
 Rà soát gốc: [audit-thao-tac-thua-2026-12-19.md](../audit-thao-tac-thua-2026-12-19.md)
 
@@ -108,7 +108,7 @@ Màn tìm riêng giữ nguyên: Thêm sản phẩm (thư viện bổ sung), ch�
 └──────────────────────────────┘
 ```
 
-- Mở màn: chưa bật bàn phím (câu hỏi mở 2) để thấy "Gần đây" và ghi bằng một chạm.
+- Mở màn: chưa bật bàn phím (đã chốt) để thấy "Gần đây" và ghi bằng một chạm.
 - Chạm ô: bàn phím mở, danh sách không đổi, không chuyển màn.
 - Kéo danh sách: bàn phím đóng, chữ giữ nguyên.
 
@@ -238,13 +238,13 @@ Màn tìm riêng giữ nguyên: Thêm sản phẩm (thư viện bổ sung), ch�
 - Lần đầu vào màn: như hiện nay, không có dòng "Đã thêm", không có "Xong".
 - Chạm kết quả: mở bảng nhập gam như hiện nay. "Thêm" trong bảng: thêm nguyên liệu vào món, đóng bảng, ở lại màn này; chữ bị xóa, bàn phím mở để gõ tiếp, dòng "Đã thêm" cập nhật, "Xong" hiện.
 - Dòng "Đã thêm" liệt kê tên theo thứ tự thêm; dài quá thì cắt ở cuối dòng thứ hai bằng "…". Trình đọc màn hình đọc đủ tên. Dòng này không chạm được.
-- "Xong", ← hay cử chỉ quay lại: về Món nhà nấu, giữ mọi nguyên liệu đã thêm, không hỏi lại (câu hỏi mở 3).
+- "Xong", ← hay cử chỉ quay lại: về Món nhà nấu, giữ mọi nguyên liệu đã thêm, không hỏi lại (đã chốt).
 - Thêm xong nguyên liệu thứ 40: tự về Món nhà nấu và báo "Tối đa 40 nguyên liệu.".
 
 ### Bỏ lưu món
 
 ```
- ⋮ → Bỏ lưu                     ngay sau đó
+ ⋮ → Bỏ lưu món này             ngay sau đó
 ┌──────────────────────────────┐     ┌──────────────────────────────┐
 │ Món bạn đã lưu               │     │ Món bạn đã lưu               │
 │  Sữa chua nhà làm      ⋮     │     │  Bánh flan             ⋮     │
@@ -267,8 +267,8 @@ Màn tìm riêng giữ nguyên: Thêm sản phẩm (thư viện bổ sung), ch�
 | Ghi món, ô trống | Chưa có món nào: các lối tạo món như hiện nay | Danh sách đang đọc: như hiện nay | Đọc danh sách lỗi: như hiện nay | Phản hồi và cảnh báo sau khi ghi như hiện nay |
 | Ghi món, có chữ | "Không thấy “{chữ}”…" kèm hai lối tạo món | Kết quả cũ giữ đến khi kết quả mới tới; không có vòng xoay | Dải "Chưa đọc được một phần kết quả…" kèm "Thử lại"; thư viện hỏng như hiện nay | Không có |
 | Thêm buổi tập, có chữ | Chỉ còn dòng "Thêm “{chữ}”" | Lọc ngay trên máy, không có trạng thái chờ | Như hiện nay | Không có |
-| Tìm nguyên liệu | "Không thấy nguyên liệu nào khớp." như hiện nay; dòng "Đã thêm" vẫn ở trên | Như hiện nay | Thêm lỗi: "Chưa lưu được. Thử lại", ở lại màn, không tính vào "Đã thêm" | Đủ 40: tự về, báo "Tối đa 40 nguyên liệu." |
-| Bỏ lưu món | Bỏ món cuối cùng: nhóm "Món bạn đã lưu" ẩn như khi không có món | Món rời danh sách ngay | Bỏ lưu hoặc Hoàn tác lỗi: "Chưa lưu được. Thử lại", danh sách theo CSDL | Không có |
+| Tìm nguyên liệu | "Không thấy nguyên liệu nào khớp." như hiện nay; dòng "Đã thêm" vẫn ở trên | Như hiện nay | Đọc nguyên liệu lỗi: "Chưa đọc được món này. Thử lại" như hiện nay (thêm vào món chỉ ở bộ nhớ, lưu khi bấm Lưu ở Món nhà nấu) | Đủ 40: tự về, báo "Tối đa 40 nguyên liệu." |
+| Bỏ lưu món | Bỏ món cuối cùng: nhóm "Món bạn đã lưu" ẩn như khi không có món | Món rời danh sách ngay | Bỏ lưu lỗi: "Chưa lưu được. Thử lại"; Hoàn tác lỗi: "Chưa hoàn tác được." như mọi nút Hoàn tác; danh sách theo CSDL | Không có |
 
 ### Chữ 200% và màn hẹp
 
@@ -295,8 +295,9 @@ Không thêm màu: ô tìm dùng màu thanh tìm hiện nay, dòng "Đã thêm" 
 | Đủ 40 nguyên liệu | Tối đa 40 nguyên liệu. | Có sẵn |
 | Thông báo bỏ lưu | Đã bỏ lưu “{tên}”. | Mới |
 | Nút trong thông báo | Hoàn tác | Có sẵn `undoAction` |
-| Bỏ lưu hoặc Hoàn tác lỗi | Chưa lưu được. Thử lại | Có sẵn `saveFailedSnack` |
-| Hộp thoại bỏ lưu cũ | (bỏ) | Xóa `addFoodArchiveTitle` |
+| Bỏ lưu lỗi | Chưa lưu được. Thử lại | Có sẵn `saveFailedSnack` |
+| Hoàn tác lỗi | Chưa hoàn tác được. | Có sẵn `undoFailedSnack` |
+| Hộp thoại bỏ lưu cũ | (bỏ) | Xóa `addFoodArchiveTitle`, `addFoodArchive` |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
 

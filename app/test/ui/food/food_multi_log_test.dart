@@ -96,9 +96,12 @@ void main() {
       brightness: Brightness.dark,
     );
     Future<void> checkEntries() async {
-      // Màn tìm phủ lên Ghi món. Chỉ cuộn danh sách trên cùng, kể cả khi dòng chưa được dựng.
+      // Bắt đầu từ đầu danh sách (chạm ô tìm không đổi danh sách nên vị trí cuộn còn từ lần trước), kể cả khi dòng
+      // chưa được dựng.
       final list = find.byType(ListView).last;
       final scrollable = find.descendant(of: list, matching: find.byType(Scrollable)).first;
+      tester.state<ScrollableState>(scrollable).position.jumpTo(0);
+      await tester.pumpAndSettle();
       for (final name in ['Tạo món nhà nấu', 'Nhập theo nhãn']) {
         final row = find.descendant(of: list, matching: find.text(name));
         await tester.scrollUntilVisible(row, 100, scrollable: scrollable);

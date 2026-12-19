@@ -67,8 +67,8 @@ class _HomeRecipeScreenState extends State<HomeRecipeScreen> {
       AppFeedback.showSnack(context, l10n.homeRecipeTooMany);
       return;
     }
-    final picked = await context.pushScreenOnce<HomeIngredient>((_) => HomeIngredientPickerScreen(viewModel: _vm));
-    if (picked != null) _vm.addIngredient(picked.food, picked.grams);
+    // Màn tìm thêm thẳng vào món (thêm nhiều nguyên liệu một lượt, đặc tả bot-thao-tac-thua, mục C).
+    await context.pushScreenOnce<void>((_) => HomeIngredientPickerScreen(viewModel: _vm));
   }
 
   Future<void> _editGrams(int index) async {

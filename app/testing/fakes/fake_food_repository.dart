@@ -111,6 +111,9 @@ class FakeFoodRepository extends ChangeNotifier implements FoodRepository {
   @override
   Future<Result<void>> archiveCustomFood(int id) async => _write('archive:$id');
 
+  @override
+  Future<Result<void>> unarchiveCustomFood(int id) async => _write('unarchive:$id');
+
   /// Món nhà nấu đã lưu (lọc theo tên chứa [homeRecipes] query, không phân biệt hoa thường).
   List<HomeRecipe> homes = [];
 
@@ -147,6 +150,9 @@ class FakeFoodRepository extends ChangeNotifier implements FoodRepository {
 
   @override
   Future<Result<void>> archiveHomeRecipe(int id) async => _write('archiveHome:$id');
+
+  @override
+  Future<Result<void>> unarchiveHomeRecipe(int id) async => _write('unarchiveHome:$id');
 
   /// Xem trước món thư viện (bản giả: kcal theo gam, không dòng chất).
   /// Dòng chất của món thư viện theo gam (mặc định không có dòng nào).

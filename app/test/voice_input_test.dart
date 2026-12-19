@@ -57,9 +57,14 @@ void main() {
     speech.emit(const SpeechFinal('phở bò'));
     await tester.pumpAndSettle();
     expect(find.text('Đang nghe'), findsNothing);
-    // Màn tìm mở với chữ đã nghe.
-    expect(find.widgetWithText(TextField, 'phở bò'), findsWidgets);
+    // Chữ đã nghe điền vào ô tìm, kết quả hiện ngay trên màn.
+    expect(
+      find.widgetWithText(TextField, 'phở bò'),
+      findsOneWidget,
+      reason: 'điền vào ô tìm tại chỗ, không mở màn tìm',
+    );
     expect(vm.query, 'phở bò');
+    expect(tester.testTextInput.isVisible, isFalse, reason: 'không bật bàn phím');
   });
 
   testWidgets('không nghe rõ: báo, không điền chữ', (tester) async {

@@ -249,12 +249,14 @@ void main() {
       // Món Việt theo công thức: cỡ bát do app đặt (chủ dự án duyệt 17/12/2026).
       expect(find.text('= 500 g (khối lượng ước tính)'), findsOneWidget);
 
-      // Đóng Khẩu phần: màn tìm còn kết quả; quay lại nữa về Ghi món, thử trạng thái thư viện hỏng.
+      // Đóng Khẩu phần: ô tìm còn chữ và kết quả; quay lại thì xóa chữ, ở lại Ghi món; thử trạng thái thư viện hỏng.
       await closeDialog(tester);
       await tester.pumpAndSettle();
       expect(find.text('Phở bò'), findsOneWidget);
-      await pageBack(tester);
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
+      expect(find.text('Phở bò'), findsNothing);
+      expect(find.byType(AddFoodScreen), findsOneWidget);
       state.setFoodLibrary(repository: null, broken: true);
       await tester.pumpAndSettle();
       expect(find.text('Không đọc được thư viện món ăn. Hãy cài lại WholeWell từ cửa hàng ứng dụng.'), findsOneWidget);

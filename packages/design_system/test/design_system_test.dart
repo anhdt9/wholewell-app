@@ -737,6 +737,77 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('ô tìm tại chỗ: gõ ngay trong ô, ✕ xóa chữ giữ bàn phím, nút micro trong ô, vùng chạm 48 dp', (
+    tester,
+  ) async {
+    _phone(tester);
+    final handle = tester.ensureSemantics();
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    final queries = <String>[];
+    var mic = 0;
+    await _pumpHome(
+      tester,
+      (context) => Padding(
+        padding: const EdgeInsets.all(16),
+        child: InlineSearchField(
+          controller: controller,
+          hint: 'Tìm món',
+          clearTooltip: 'Xóa chữ',
+          onChanged: queries.add,
+          trailing: IconButton(tooltip: 'Nói tên món', onPressed: () => mic++, icon: const Icon(AppIcons.microphone)),
+        ),
+      ),
+    );
+    final bar = tester.getRect(find.byType(SearchBar));
+    expect(bar.height, AppSize.field);
+    expect(find.byTooltip('Xóa chữ'), findsNothing);
+    // Micro nằm trong ô, sát mép phải; vùng chạm 48 dp.
+    final micRect = tester.getRect(find.byTooltip('Nói tên món'));
+    expect(micRect.right, moreOrLessEquals(bar.right));
+    expect(micRect.size, const Size.square(48));
+    expect(tester.getSemantics(find.byType(EditableText)), isSemantics(label: 'Tìm món', isTextField: true));
+
+    for (final kind in [PointerDeviceKind.touch, PointerDeviceKind.stylus]) {
+      await tester.tap(find.byType(SearchBar));
+      await tester.enterText(find.byType(EditableText), 'com ga');
+      await tester.pump();
+      expect(queries.last, 'com ga');
+      expect(find.byTooltip('Xóa chữ'), findsOneWidget);
+      // Có chữ: ✕ đứng trước micro, ô không cao thêm.
+      expect(tester.getRect(find.byTooltip('Xóa chữ')).right, lessThanOrEqualTo(micRect.left + 0.01));
+      expect(tester.getRect(find.byType(SearchBar)).height, AppSize.field);
+      await tester.tap(find.byTooltip('Xóa chữ'), kind: kind);
+      await tester.pump();
+      expect(controller.text, '');
+      expect(queries.last, '');
+      expect(tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus, isTrue, reason: kind.name);
+      expect(find.byTooltip('Xóa chữ'), findsNothing);
+    }
+
+    await tester.tap(find.byTooltip('Nói tên món'));
+    await tester.pump();
+    expect(mic, 1);
+    await expectLater(tester, meetsGuideline(_tapTarget));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    handle.dispose();
+  });
+
+  testWidgets('ô tìm tại chỗ không có nút: ô trống không chừa chỗ, gõ thì có ✕', (tester) async {
+    _phone(tester);
+    final controller = TextEditingController(text: 'bơi');
+    addTearDown(controller.dispose);
+    await _pumpHome(
+      tester,
+      (context) =>
+          InlineSearchField(controller: controller, hint: 'Tìm hoạt động', clearTooltip: 'Xóa chữ', onChanged: (_) {}),
+    );
+    expect(find.byTooltip('Xóa chữ'), findsOneWidget);
+    controller.clear();
+    await tester.pump();
+    expect(find.byType(IconButton), findsNothing);
+  });
+
   testWidgets('chọn ngày toàn màn hình: chọn trên lịch hoặc gõ rồi Lưu; ✕ trả null', (tester) async {
     _phone(tester);
     DateTime? picked;

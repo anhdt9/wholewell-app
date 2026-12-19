@@ -464,6 +464,21 @@ class AddFoodViewModel extends ChangeNotifier {
     return r;
   }
 
+  /// Hoàn tác bỏ lưu món tự tạo [id]: lưu lại, còn ở màn thì tải lại danh sách. Chỉ cần repository, nên chạy được cả
+  /// sau khi rời màn (thông báo còn hiện ở màn trước).
+  Future<Result<void>> Function() undoArchiveCustom(int id) => () async {
+    final r = await _food.unarchiveCustomFood(id);
+    if (r is Ok<void> && !_disposed) await refresh(_query);
+    return r;
+  };
+
+  /// Hoàn tác bỏ lưu món nhà nấu [id], như [undoArchiveCustom].
+  Future<Result<void>> Function() undoArchiveHome(int id) => () async {
+    final r = await _food.unarchiveHomeRecipe(id);
+    if (r is Ok<void> && !_disposed) await refresh(_query);
+    return r;
+  };
+
   // ---- Giọng nói (đặc tả voice-input) ----
 
   final SpeechInputService? _speech;

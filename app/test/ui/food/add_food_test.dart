@@ -14,6 +14,7 @@ import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/repositories/viewed_day_repository.dart';
 import 'package:wholewell/ui/food/view_models/add_food_view_model.dart';
 import 'package:wholewell/ui/food/widgets/add_food_screen.dart';
+import 'package:wholewell/ui/food/widgets/food_portion_screen.dart';
 import 'package:wholewell/ui/food/widgets/home_recipe_screen.dart';
 import 'package:wholewell/ui/food/widgets/label_food_screen.dart';
 
@@ -198,6 +199,27 @@ void main() {
       await vm.archiveCustom.execute(8);
       expect(vm.archiveCustom.error, isTrue);
     });
+
+    test('hoàn tác bỏ lưu: lưu lại món, tải lại danh sách; chạy được cả sau khi ViewModel đã hủy', () async {
+      final food = FakeFoodRepository();
+      final vm = AddFoodViewModel(
+        food: food,
+        settings: FakeSettingsRepository(SettingsData.empty),
+        viewedDay: InMemoryViewedDayRepository(initialDay: _noon),
+        journalDay: FakeJournalDayRepository(),
+        pack: testPack,
+      );
+      await pumpEventQueue();
+      final reads = food.calls.where((c) => c == 'custom:').length;
+      expect(await vm.undoArchiveCustom(7)(), isA<Ok<void>>());
+      expect(await vm.undoArchiveHome(9)(), isA<Ok<void>>());
+      expect(food.calls, containsAll(['unarchive:7', 'unarchiveHome:9']));
+      expect(food.calls.where((c) => c == 'custom:').length, reads + 2, reason: 'còn ở màn thì tải lại');
+      final undo = vm.undoArchiveCustom(8);
+      vm.dispose();
+      expect(await undo(), isA<Ok<void>>());
+      expect(food.calls, contains('unarchive:8'));
+    });
   });
 
   group('AddFoodScreen', () {
@@ -269,7 +291,7 @@ void main() {
       expect(food.calls.where((c) => c.startsWith('record')), isEmpty);
     });
 
-    testWidgets('màn tìm: hai dòng trước lịch sử khi trống, sau kết quả khi gõ, trở về trên khi xóa', (tester) async {
+    testWidgets('ô tìm: hai dòng trước lịch sử khi trống, sau kết quả khi gõ, trở về trên khi xóa', (tester) async {
       usePhoneViewport(tester);
       final food = FakeFoodRepository()
         ..recents = [_recent(1, 'Cơm')]
@@ -277,7 +299,6 @@ void main() {
       await pumpScreen(tester, AddFoodScreen(viewModel: _vm(food)));
       await tester.tap(find.byType(SearchBar));
       await tester.pumpAndSettle();
-      // Màn tìm phủ lên Ghi món. Chỉ xét danh sách của màn đang mở.
       Finder row(String name) => find.descendant(of: find.byType(ListView).last, matching: find.text(name));
       final home = row('Tạo món nhà nấu');
       final label = row('Nhập theo nhãn');
@@ -372,16 +393,17 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Bỏ lưu món này'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Bỏ lưu'));
-      await tester.pumpAndSettle();
+      // Bỏ lưu ngay, không hỏi lại (đặc tả bot-thao-tac-thua, mục D).
+      expect(find.byType(AlertDialog), findsNothing);
       expect(find.text('Chưa lưu được. Thử lại'), findsOneWidget);
+      expect(find.text('Đã bỏ lưu “Bánh tự nhập”.'), findsNothing);
 
       food.customs = const [];
       await searchFor(tester, 'xyz');
       expect(find.text('Không thấy “xyz”. Thử tên khác hoặc nhập theo nhãn.'), findsOneWidget);
 
-      // Đóng màn tìm: về món gần đây.
-      await pageBack(tester);
+      // Quay lại khi ô có chữ: xóa chữ, về món gần đây.
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text('Không thấy “xyz”. Thử tên khác hoặc nhập theo nhãn.'), findsNothing);
       expect(find.text('Gần đây'), findsOneWidget);
@@ -398,16 +420,22 @@ void main() {
       expect(find.textContaining('Phở bò'), findsOneWidget);
       expect(find.widgetWithText(ListTile, 'Nhập theo nhãn'), findsOneWidget);
 
-      // Màn tìm phủ lên màn Ghi món: dải báo và Nhập theo nhãn có ở cả hai.
+      // Tìm ngay trên màn: dải báo đứng ở chỗ kết quả thư viện, Nhập theo nhãn ở cuối kết quả.
       await searchFor(tester, 'phở');
-      expect(find.text(broken), findsNWidgets(2));
-      expect(find.widgetWithText(ListTile, 'Nhập theo nhãn'), findsNWidgets(2));
+      expect(find.text(broken), findsOneWidget);
+      expect(find.widgetWithText(ListTile, 'Nhập theo nhãn'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text(broken)).dy,
+        lessThan(tester.getTopLeft(find.widgetWithText(ListTile, 'Nhập theo nhãn')).dy),
+      );
     });
 
-    testWidgets('chọn món gần đây trong màn tìm: đóng màn tìm, ghi ngay, ở lại Ghi món (đặc tả food-multi-log)', (
+    testWidgets('tìm tại chỗ: chạm ô không mở màn mới, bữa vẫn thấy; quay lại xóa chữ trước rồi mới rời màn', (
       tester,
     ) async {
-      final food = FakeFoodRepository()..recents = [_recent(1, 'Phở')];
+      final food = FakeFoodRepository()
+        ..recents = [_recent(1, 'Phở')]
+        ..customs = [_custom(7, 'Bánh tự nhập')];
       await pumpScreen(
         tester,
         Scaffold(
@@ -423,14 +451,91 @@ void main() {
       );
       await tester.tap(find.text('Mở'));
       await tester.pumpAndSettle();
+      // Mở màn: chưa bật bàn phím.
+      expect(tester.testTextInput.isVisible, isFalse);
       await tester.tap(find.byType(SearchBar));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Phở · 1 bát').last);
+      expect(find.byType(ModalRoute<Object?>), findsNothing);
+      expect(find.byType(AddFoodScreen).hitTestable(), findsOneWidget, reason: 'không có màn nào phủ lên');
+      expect(tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus, isTrue);
+      expect(find.text('Gần đây'), findsOneWidget, reason: 'chạm ô không đổi danh sách');
+      expect(find.text('Trưa'), findsOneWidget, reason: 'hàng chọn bữa vẫn thấy');
+
+      await searchFor(tester, 'Bánh');
+      expect(find.text('Gần đây'), findsNothing);
+      expect(find.text('Bánh tự nhập (100 g)'), findsOneWidget);
+      expect(find.text('Trưa'), findsOneWidget);
+      expect(find.text('Tạo món nhà nấu'), findsOneWidget);
+      expect(find.text('Nhập theo nhãn'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(food.calls.where((c) => c.startsWith('log:1:')), hasLength(1));
-      expect(find.byType(AddFoodScreen), findsOneWidget);
-      expect(find.byType(SearchBar).hitTestable(), findsOneWidget, reason: 'màn tìm đã đóng');
-      expect(find.text('Đã ghi.'), findsOneWidget);
+      expect(find.byType(AddFoodScreen), findsOneWidget, reason: 'lần quay lại đầu chỉ xóa chữ');
+      expect(tester.widget<EditableText>(find.byType(EditableText)).controller.text, '');
+      expect(tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus, isFalse);
+      expect(find.text('Gần đây'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(AddFoodScreen), findsNothing);
+    });
+
+    testWidgets('ghi món từ kết quả: Lưu ở Chọn khẩu phần thì xóa chữ, đóng bàn phím, danh sách trở lại', (
+      tester,
+    ) async {
+      final food = FakeFoodRepository()
+        ..recents = [_recent(1, 'Phở')]
+        ..customs = [_custom(7, 'Bánh tự nhập')];
+      await pumpScreen(tester, AddFoodScreen(viewModel: _vm(food)));
+      await searchFor(tester, 'Bánh');
+      expect(find.text('Gần đây'), findsNothing);
+      await tester.tap(find.text('Bánh tự nhập (100 g)'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FoodPortionScreen), findsOneWidget);
+      await tester.tap(find.widgetWithText(TextButton, 'Lưu'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FoodPortionScreen), findsNothing);
+      final field = tester.widget<EditableText>(find.byType(EditableText));
+      expect(field.controller.text, '');
+      expect(field.focusNode.hasFocus, isFalse);
+      expect(find.text('Gần đây'), findsOneWidget);
+    });
+
+    testWidgets('bỏ lưu món đã lưu: không hỏi, có Hoàn tác; Hoàn tác lưu lại món', (tester) async {
+      final food = FakeFoodRepository()
+        ..customs = [_custom(7, 'Bánh tự nhập')]
+        ..homes = [
+          HomeRecipe(
+            id: 9,
+            name: 'Canh chua',
+            servings: 2,
+            createdAt: _noon,
+            updatedAt: _noon,
+            archived: false,
+            items: const [HomeRecipeItem(foodRef: 'usda:rice', nameSnapshot: 'Gạo', grams: 200)],
+          ),
+        ];
+      await pumpScreen(tester, AddFoodScreen(viewModel: _vm(food)));
+      await tester.tap(find.byTooltip('Tùy chọn').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bỏ lưu món này'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(food.calls, contains('archive:7'));
+      expect(find.text('Đã bỏ lưu “Bánh tự nhập”.'), findsOneWidget);
+      await tester.tap(find.text('Hoàn tác'));
+      await tester.pumpAndSettle();
+      expect(food.calls, contains('unarchive:7'));
+
+      await tester.tap(find.byTooltip('Tùy chọn').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bỏ lưu món này'));
+      await tester.pumpAndSettle();
+      expect(food.calls, contains('archiveHome:9'));
+      expect(find.text('Đã bỏ lưu “Canh chua”.'), findsOneWidget);
+      await tester.tap(find.text('Hoàn tác'));
+      await tester.pumpAndSettle();
+      expect(food.calls, contains('unarchiveHome:9'));
     });
 
     testWidgets('tên khẩu phần đã có số gam thì kết quả tìm không ghi số gam lần nữa (U4)', (tester) async {
@@ -461,8 +566,6 @@ void main() {
           ),
         ];
       await pumpScreen(tester, AddFoodScreen(viewModel: _vm(food)));
-      await tester.tap(find.byType(SearchBar));
-      await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).last, 'trung');
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
@@ -475,8 +578,6 @@ void main() {
       final food = FakeFoodRepository();
       final vm = _vm(food);
       await pumpScreen(tester, AddFoodScreen(viewModel: vm));
-      await tester.tap(find.byType(SearchBar));
-      await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).last, 'ca');
       await tester.pump(const Duration(milliseconds: 250));
       await tester.pumpAndSettle();

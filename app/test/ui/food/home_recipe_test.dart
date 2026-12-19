@@ -80,9 +80,8 @@ void main() {
       expect(find.text('Sửa món'), findsOneWidget);
       await tester.tap(find.text('Bỏ lưu món này'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Bỏ lưu'));
-      await tester.pumpAndSettle();
       expect(food.calls, contains('archiveHome:5'));
+      expect(find.text('Đã bỏ lưu “Canh chua”.'), findsOneWidget);
     });
 
     testWidgets('tìm: nhóm "Món nhà nấu" rồi "Thư viện"', (tester) async {
@@ -122,6 +121,106 @@ void main() {
       expect(find.text('Có nguyên liệu không còn trong thư viện: Gạo. Sửa món để ghi tiếp.'), findsOneWidget);
       expect(find.text('Sửa món'), findsOneWidget);
       expect(food.calls.where((c) => c.startsWith('record')), isEmpty);
+    });
+  });
+
+  group('Tìm nguyên liệu: thêm nhiều một lượt (bot-thao-tac-thua, mục C)', () {
+    FoodDetail detail(String id, String name) => FoodDetail(
+      id: id,
+      kind: FoodKind.usdaSr,
+      nameVi: name,
+      isEstimate: false,
+      addedSugarKnown: true,
+      niacinFortifiedUnseparated: false,
+      folateUnseparated: false,
+      defaultPortionId: 'g',
+      portions: const [],
+      nutrientsPer100g: const [
+        FoodNutrientPer100g(nutrientId: 'energyKcal', source: IntakeSource.food, amount: 100, unit: 'kcal'),
+      ],
+    );
+    FoodSummary summary(FoodDetail d) => FoodSummary(
+      id: d.id,
+      kind: d.kind,
+      nameVi: d.nameVi,
+      isEstimate: false,
+      addedSugarKnown: true,
+      energyKcalPer100g: 100,
+    );
+    final foods = [
+      detail('usda:pork', 'Thịt ba chỉ'),
+      detail('usda:egg', 'Trứng gà'),
+      detail('usda:sauce', 'Nước mắm'),
+    ];
+    FakeFoodRepository library() => FakeFoodRepository()
+      ..libraryHits = [for (final d in foods) summary(d)]
+      ..details.addAll({for (final d in foods) d.id: d});
+
+    Future<void> addOne(WidgetTester tester, String name, String grams) async {
+      await searchFor(tester, name);
+      await tester.tap(find.descendant(of: find.byType(ListView), matching: find.text(name)));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).last, grams);
+      await tester.tap(find.widgetWithText(FilledButton, 'Thêm'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('thêm 3 nguyên liệu liên tiếp không rời màn tìm; "Xong" về món với đủ 3 dòng đúng gam', (tester) async {
+      final vm = _editor(library());
+      await pumpScreen(tester, HomeRecipeScreen(viewModel: vm));
+      await tester.tap(find.text('Thêm nguyên liệu'));
+      await tester.pumpAndSettle();
+      expect(find.text('Xong'), findsNothing, reason: 'chưa thêm gì thì chưa có Xong');
+
+      await addOne(tester, 'Thịt ba chỉ', '300');
+      expect(find.byType(HomeRecipeScreen).hitTestable(), findsNothing, reason: 'vẫn ở màn tìm');
+      expect(find.text('Đã thêm 1: Thịt ba chỉ'), findsOneWidget);
+      expect(find.text('Xong'), findsOneWidget);
+      final field = tester.widget<EditableText>(find.byType(EditableText).first);
+      expect(field.controller.text, '', reason: 'chữ đã xóa để gõ tiếp');
+      expect(field.focusNode.hasFocus, isTrue, reason: 'bàn phím giữ để gõ tiếp');
+
+      await addOne(tester, 'Trứng gà', '100');
+      await addOne(tester, 'Nước mắm', '15');
+      expect(find.text('Đã thêm 3: Thịt ba chỉ, Trứng gà, Nước mắm'), findsOneWidget);
+
+      await tester.tap(find.text('Xong'));
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeRecipeScreen).hitTestable(), findsOneWidget);
+      expect(find.text('Nguyên liệu (3)'), findsOneWidget);
+      expect(
+        [for (final r in vm.rows) (r.name, r.grams)],
+        [('Thịt ba chỉ', 300.0), ('Trứng gà', 100.0), ('Nước mắm', 15.0)],
+      );
+    });
+
+    testWidgets('quay lại sau khi thêm: giữ nguyên liệu đã thêm, không hỏi lại', (tester) async {
+      final vm = _editor(library());
+      await pumpScreen(tester, HomeRecipeScreen(viewModel: vm));
+      await tester.tap(find.text('Thêm nguyên liệu'));
+      await tester.pumpAndSettle();
+      await addOne(tester, 'Trứng gà', '50');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(HomeRecipeScreen).hitTestable(), findsOneWidget);
+      expect(vm.rows.single.name, 'Trứng gà');
+    });
+
+    testWidgets('thêm nguyên liệu thứ 40 thì tự về món và báo "Tối đa 40 nguyên liệu."', (tester) async {
+      final vm = _editor(library());
+      for (var i = 0; i < 39; i++) {
+        vm.addIngredient(_rice, 10);
+      }
+      await pumpScreen(tester, HomeRecipeScreen(viewModel: vm));
+      await tester.ensureVisible(find.text('Thêm nguyên liệu'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Thêm nguyên liệu'));
+      await tester.pumpAndSettle();
+      await addOne(tester, 'Nước mắm', '15');
+      expect(find.byType(HomeRecipeScreen).hitTestable(), findsOneWidget);
+      expect(vm.rows, hasLength(40));
+      expect(find.text('Tối đa 40 nguyên liệu.'), findsOneWidget);
     });
   });
 

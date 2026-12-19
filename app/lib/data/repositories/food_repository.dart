@@ -69,6 +69,9 @@ abstract interface class FoodRepository implements Listenable {
   /// Bỏ lưu món tự tạo khỏi danh sách (món đã ghi giữ nguyên).
   Future<Result<void>> archiveCustomFood(int id);
 
+  /// Lưu lại món tự tạo vừa bỏ lưu (Hoàn tác); món về đúng chỗ cũ.
+  Future<Result<void>> unarchiveCustomFood(int id);
+
   /// Món nhà nấu chưa bỏ lưu, mới sửa trước; [query] lọc theo tên (không dấu).
   Future<Result<List<HomeRecipe>>> homeRecipes(String query, {int limit = 30});
 
@@ -81,6 +84,9 @@ abstract interface class FoodRepository implements Listenable {
 
   /// Bỏ lưu món nhà nấu (ẩn khỏi danh sách, lần ghi cũ giữ nguyên).
   Future<Result<void>> archiveHomeRecipe(int id);
+
+  /// Lưu lại món nhà nấu vừa bỏ lưu (Hoàn tác); món về đúng chỗ cũ.
+  Future<Result<void>> unarchiveHomeRecipe(int id);
 
   /// Dinh dưỡng xem trước của [grams] gam món thư viện (cùng cách tính với lúc ghi).
   FoodPortionPreview previewLibraryFood(FoodDetail food, {required double grams});
@@ -192,6 +198,9 @@ class JournalFoodRepository implements FoodRepository {
   Future<Result<void>> archiveCustomFood(int id) => writeJournal(_db, (j) => j.archiveCustomFood(id));
 
   @override
+  Future<Result<void>> unarchiveCustomFood(int id) => writeJournal(_db, (j) => j.unarchiveCustomFood(id));
+
+  @override
   Future<Result<List<HomeRecipe>>> homeRecipes(String query, {int limit = 30}) =>
       _read(const [], (j) => j.homeRecipes(query: query, limit: limit));
 
@@ -228,6 +237,9 @@ class JournalFoodRepository implements FoodRepository {
 
   @override
   Future<Result<void>> archiveHomeRecipe(int id) => writeJournal(_db, (j) => j.archiveHomeRecipe(id));
+
+  @override
+  Future<Result<void>> unarchiveHomeRecipe(int id) => writeJournal(_db, (j) => j.unarchiveHomeRecipe(id));
 
   @override
   Future<Result<List<UlFlag>>> previewUl({required DateTime at, required List<IntakeLine> lines}) async {
