@@ -9,6 +9,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/workout_plans.dart' show isWorkoutSessionEarly;
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
@@ -32,8 +33,45 @@ class WorkoutPlanCard extends StatefulWidget {
 
 class _WorkoutPlanCardState extends State<WorkoutPlanCard> {
   bool _busy = false;
+  Timer? _tick;
+  DateTime? _tickAt;
+  late final AppLifecycleListener _lifecycle;
 
   TodayViewModel get _vm => widget.viewModel;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _resync);
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  void _resync() {
+    _tickAt = null;
+    if (mounted) setState(() {});
+  }
+
+  void _armTick(DateTime now) {
+    final target = widget.session.scheduledAt;
+    if (!target.isAfter(now)) {
+      _tick?.cancel();
+      _tickAt = null;
+      return;
+    }
+    if (target == _tickAt && (_tick?.isActive ?? false)) return;
+    _tick?.cancel();
+    _tickAt = target;
+    final wait = target.difference(now);
+    _tick = Timer(wait.isNegative ? Duration.zero : wait, () {
+      if (mounted) setState(() {});
+    });
+  }
 
   String _title(AppLocalizations l10n) => widget.session.plan.name ?? l10n.planDefaultName;
 
@@ -106,6 +144,9 @@ class _WorkoutPlanCardState extends State<WorkoutPlanCard> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final plan = widget.session.plan;
+    final now = clock.now();
+    _armTick(now);
+    final early = isWorkoutSessionEarly(widget.session, now);
     final time = formatMinutesHhMm(plan.timeOfDay);
     return Gutter(
       bottom: AppSpacing.md,
@@ -122,10 +163,16 @@ class _WorkoutPlanCardState extends State<WorkoutPlanCard> {
                 if (widget.others > 0) Text(l10n.planCardMore(widget.others)),
                 RowActions(
                   children: [
-                    FilledButton.tonal(
-                      onPressed: () => unawaited(_take()),
-                      child: BusyLabel(l10n.planDoneAction, busy: _busy),
-                    ),
+                    if (early)
+                      OutlinedButton(
+                        onPressed: () => unawaited(_take()),
+                        child: BusyLabel(l10n.planEarlyAction, busy: _busy),
+                      )
+                    else
+                      FilledButton.tonal(
+                        onPressed: () => unawaited(_take()),
+                        child: BusyLabel(l10n.planDoneAction, busy: _busy),
+                      ),
                   ],
                 ),
               ],

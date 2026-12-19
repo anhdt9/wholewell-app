@@ -128,7 +128,7 @@ Mỗi lần đến hạn đánh dấu riêng: đã làm thì ghi vào nhật ký
 ### Đợt 4. Lịch tập
 
 - Đặt: một hoặc nhiều hoạt động (màn tìm hiện có), số phút mỗi hoạt động, giờ, hằng ngày hoặc theo thứ, bật hay tắt nhắc. Ở màn ghi buổi tập, chọn giờ chưa tới thì đặt lịch một lần (hôm nay).
-- "Đã tập" ghi đúng dự kiến (chưa tới giờ thì lấy giờ hiện tại); sửa, "Bỏ qua".
+- "Đã tập" khi đã tới giờ buổi tập (ghi đúng giờ lịch), hoặc "Tập sớm?" khi chưa tới giờ buổi tập hôm nay (ghi giờ hiện tại); sửa, "Bỏ qua".
 - Nhắc: thông báo "Đến giờ tập · {giờ}", mặc định không hiện tên hoạt động; chạm mở app.
 - Tổng lịch tuần: phút vận động vừa quy đổi và số ngày tăng cơ đặt cạnh khuyến nghị (150–300 phút, ít nhất 2 ngày), dùng hàm `activitySummary` có sẵn. Chỉ để biết.
 

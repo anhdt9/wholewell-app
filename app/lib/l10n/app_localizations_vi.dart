@@ -1234,6 +1234,16 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String reminderSheetEarlyTitle(String time) {
+    return 'Uống sớm · $time';
+  }
+
+  @override
+  String reminderSheetOverdueTitle(String time) {
+    return 'Chưa đánh dấu · $time';
+  }
+
+  @override
   String get reminderUnitFallback => 'đơn vị';
 
   @override
@@ -5513,6 +5523,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get planDoneAction => 'Đã tập';
+
+  @override
+  String get planEarlyAction => 'Tập sớm?';
 
   @override
   String get planLogDifferent => 'Ghi khác dự kiến…';

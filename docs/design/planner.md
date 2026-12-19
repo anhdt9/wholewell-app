@@ -916,7 +916,7 @@ flowchart LR
 └──────────────────────────────────┘
 ```
 
-- **Hôm nay:** mọi buổi của hôm nay theo giờ, kể cả buổi một lần. Buổi chưa đánh dấu có nút "Đã tập" và menu ⋮ ("Ghi khác dự kiến…", "Bỏ qua"). Buổi đã tập ghi "Đã tập lúc {giờ} · {n} hoạt động · {phút} phút"; chạm mở danh sách buổi đã ghi của lần đó (chạm một buổi mở Sửa buổi tập). Buổi đã bỏ qua ghi "Đã bỏ qua", có nút "Đánh dấu lại" (trở về chưa đánh dấu).
+- **Hôm nay:** mọi buổi của hôm nay theo giờ, kể cả buổi một lần. Buổi chưa đánh dấu có nút "Tập sớm?" (nút viền, khi chưa tới giờ buổi tập hôm nay) hoặc "Đã tập" (khi đã tới giờ) và menu ⋮ ("Ghi khác dự kiến…", "Bỏ qua"). Buổi đã tập ghi "Đã tập lúc {giờ} · {n} hoạt động · {phút} phút"; chạm mở danh sách buổi đã ghi của lần đó (chạm một buổi mở Sửa buổi tập). Buổi đã bỏ qua ghi "Đã bỏ qua", có nút "Đánh dấu lại" (trở về chưa đánh dấu).
 - **Chưa đánh dấu:** buổi của 7 ngày trước chưa đánh dấu, mới nhất trước, mỗi buổi một thẻ như trên. "Đã tập" ghi đúng ngày giờ của lịch. Không có buổi nào thì không hiện nhóm.
 - **Các lịch:** mỗi lịch một dòng: tên (trống thì "Buổi tập"), kiểu lặp và giờ (cách ghi như lịch uống: "Mỗi ngày", "Thứ 2, 4, 6", "Chỉ hôm nay"), biểu tượng chuông khi có nhắc, số hoạt động và tổng phút, "Đến hết {ngày}" nếu có. Chạm mở Sửa lịch tập. Lịch đã hết hạn không hiện.
 - **Theo lịch tuần này:** từ thứ hai tới chủ nhật của tuần này, cộng mọi buổi theo lịch (cả ngày đã qua, không xét đã tập hay chưa) bằng cách tính của màn Vận động (`activitySummary`): phút vận động vừa quy đổi và số ngày tập tăng cơ, đặt cạnh khuyến nghị. Chỉ để biết: không thanh tiến độ, không màu, không khen chê. Hoạt động người dùng tự thêm mà chưa rõ mức gắng sức thì không vào tổng, ghi thêm "Chưa tính {n} hoạt động chưa rõ mức gắng sức".
@@ -1059,7 +1059,7 @@ Cùng danh sách và ô tìm của "Thêm buổi tập" (Gần đây, Hoạt đ�
 | Tiêu đề màn | Lịch tập · Thêm lịch tập · Sửa lịch tập · Chọn hoạt động |
 | Nhóm ở Lịch tập | Hôm nay · Chưa đánh dấu · Các lịch · Theo lịch tuần này (dự kiến) |
 | Thẻ buổi | {giờ} · {tên} · {thứ} {ngày} · {giờ} · {tên} · {n} hoạt động · {phút} phút · {hoạt động} · {phút} phút |
-| Nút, menu của buổi | Đã tập · Ghi khác dự kiến… · Bỏ qua · Đánh dấu lại |
+| Nút, menu của buổi | Tập sớm? · Đã tập · Ghi khác dự kiến… · Bỏ qua · Đánh dấu lại |
 | Trạng thái buổi | Đã tập lúc {giờ} · {n} hoạt động · {phút} phút · Đã bỏ qua |
 | Dòng lịch | {tên} · {kiểu lặp} · {giờ} · Chỉ hôm nay · Đến hết {ngày} · Buổi tập (tên trống) |
 | Tổng tuần | {phút} phút vận động vừa (tương đương) · Tập tăng cơ {n} ngày · Khuyến nghị cho người lớn: 150–300 phút mỗi tuần, tập tăng cơ từ 2 ngày. Số ở màn Vận động chỉ tính buổi đã ghi. · Chưa tính {n} hoạt động chưa rõ mức gắng sức |

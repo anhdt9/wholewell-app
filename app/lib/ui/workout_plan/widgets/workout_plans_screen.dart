@@ -256,8 +256,14 @@ class _WorkoutPlansScreenState extends State<WorkoutPlansScreen> {
       else
         l10n.planCountLine(plan.items.length, plan.totalMinutes),
     ];
+    final early = today && isWorkoutSessionEarly(s, vm.now);
     final actions = switch (s.status) {
-      PlanSessionStatus.pending => [button(l10n.planDoneAction, #take, () => unawaited(_take(s)), main: true)],
+      PlanSessionStatus.pending => [
+        if (early)
+          button(l10n.planEarlyAction, #take, () => unawaited(_take(s)), main: false)
+        else
+          button(l10n.planDoneAction, #take, () => unawaited(_take(s)), main: true),
+      ],
       PlanSessionStatus.skipped => [
         button(l10n.planUnskipAction, #unskip, () => unawaited(_mark(vm.clearSkip, s, #unskip))),
       ],

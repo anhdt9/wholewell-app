@@ -2293,6 +2293,18 @@ abstract class AppLocalizations {
   /// **'Đến giờ uống · {time}'**
   String reminderSheetTitle(String time);
 
+  /// Sheet xác nhận khi bấm Uống sớm trước giờ uống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Uống sớm · {time}'**
+  String reminderSheetEarlyTitle(String time);
+
+  /// Sheet xác nhận khi đánh dấu lần uống quá giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa đánh dấu · {time}'**
+  String reminderSheetOverdueTitle(String time);
+
   /// Sheet Đến giờ uống: đơn vị khi sản phẩm không còn.
   ///
   /// In vi, this message translates to:
@@ -9264,6 +9276,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã tập'**
   String get planDoneAction;
+
+  /// Nút ghi buổi theo lịch khi chưa tới giờ buổi tập.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tập sớm?'**
+  String get planEarlyAction;
 
   /// Menu của buổi theo lịch: mở bảng Ghi buổi tập.
   ///

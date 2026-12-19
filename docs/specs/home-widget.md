@@ -36,21 +36,22 @@ Không có con số hay quy tắc dinh dưỡng mới. Hành vi nền tảng: [A
   - Các mã lịch cùng sản phẩm trong một khung vẫn nhóm để đếm đúng số sản phẩm và tránh trùng tên khi có hai lịch trùng sản phẩm. Không lưu mã sản phẩm; xóa dữ liệu hoặc rút đồng ý sẽ xóa toàn bộ bản chụp.
 - **Interface & Thuần logic:**
   - Mở rộng `HomeWidgetSnapshot` và kênh Pigeon `HomeWidgetHost` để nhận dữ liệu mô tả từng lần uống (hoặc giữ tương thích ngược nếu đọc bản chụp cũ chưa có trường mới thì rơi về hiển thị giờ + số sản phẩm).
-  - Trong `DoseWidgetLogic` (thuần Kotlin, có test JVM): dựa trên các `scheduleId` chưa nằm trong `handled` của khung kế tiếp, tạo ra 3 chuỗi có sẵn cho UI:
-    1. Nhãn trạng thái + giờ (`07:00 · Tiếp theo` hoặc `07:00 · Chưa đánh dấu` khi quá giờ).
-    2. Dòng sản phẩm (`Vitamin D3 + K2 · 1 viên`, hoặc nhiều sản phẩm ghép gọn với phần dư).
-    3. Dòng thành phần chất (ghép các chất từ các lần còn chờ trong khung, loại trùng tên hiển thị nếu cần hoặc giữ đủ liều, cắt gọn với `+N chất` nếu vượt ngưỡng chữ; rỗng nếu sản phẩm chưa có thành phần).
-    4. Nhãn TalkBack cho vùng nội dung và nút ghi (đọc đủ giờ, trạng thái, sản phẩm, chất và số lần nút sẽ đánh dấu).
-- **Bố cục 4×1 (sẽ chốt chi tiết ở Thiết kế UX):**
+  - Trong `DoseWidgetLogic` (thuần Kotlin, có test JVM): dựa trên các `scheduleId` chưa nằm trong `handled` của khung kế tiếp và đủ 4 pha theo giờ hiện tại (khớp `schedule_phase.dart`), tạo dữ liệu hiển thị:
+    1. Chip giờ + trạng thái (`Sắp tới` trước giờ uống, `Đến giờ` từ đúng giờ tới +2 giờ, `Chưa đánh dấu` khi quá +2 giờ).
+    2. Nút thao tác theo pha: sớm hơn 1 giờ ẩn nút; trong 1 giờ trước giờ uống là `Uống sớm?` (ghi ngay qua ADR 0016 trên Android 12+ đã mở khóa); trong khung +2 giờ là `Đã uống` / `Đã uống cả N`; quá +2 giờ là `Đánh dấu` / `Đánh dấu cả N` (mở app bảng xác nhận để chọn giờ đã uống).
+    3. Dòng sản phẩm (`Vitamin D3 + K2 · 1 viên`, hoặc nhiều sản phẩm ghép gọn với phần dư) và dòng thành phần chất (tối đa 3 chất + `+N chất`; rỗng nếu sản phẩm chưa có thành phần).
+    4. Nhãn TalkBack cho vùng nội dung và nút ghi (đọc đủ giờ, trạng thái, sản phẩm, chất và hành động nút).
+- **Bố cục 4×1 (chi tiết ở Thiết kế UX):**
   - Thẻ nền bo 20 dp có viền mảnh `1dp` màu `borderSubtle` (đồng bộ `AppCard` sáng/tối).
   - Vùng trái chiếm toàn bộ bề rộng tới sát nút:
-    - Hàng đầu: chip giờ (`07:00`, chữ số thẳng hàng, nền `series2.container` / chữ `series2.text` hoặc chuyển tông `warning` khi `Chưa đánh dấu`) đứng cạnh nhãn trạng thái/số loại.
+    - Hàng đầu: chip giờ (`07:00`, chữ số thẳng hàng, nền `series2.container` / chữ `series2.text` hoặc chuyển tông `warning` khi quá +2 giờ) đứng cạnh nhãn trạng thái/số loại.
     - Dòng chính: tên sản phẩm và lượng uống (đậm vừa, tối đa 1–2 dòng khi nhiều sản phẩm hoặc chữ 200%).
     - Dòng phụ: danh sách chất và hàm lượng (chữ nhỏ hơn màu `textSecondary`, tối đa 1–2 dòng, tự ẩn khi sản phẩm chưa có thành phần).
-  - Bên phải: nút pill `Đã uống` / `Đã uống cả N` nhỏ gọn hơn, căn giữa dọc, tương phản WCAG AA ở cả sáng (`#047857`) và tối (`#34D399`).
-- **Luồng xử lý:**
+  - Bên phải: nút pill theo pha (`Uống sớm?`, `Đã uống` / `Đã uống cả N`, `Đánh dấu` / `Đánh dấu cả N`, hoặc ẩn khi sớm hơn 1 giờ), căn giữa dọc, tương phản WCAG AA sáng/tối.
+- **Luồng xử lý & Làm mới:**
   - `AppCoordinator` nghe lịch, lần uống hôm nay, danh mục sản phẩm và thành phần (`SupplementCatalog` đã sẵn có cả `products` lẫn `ingredients`) cùng `ReferencePack` để đẩy bản chụp mỗi khi một trong các dữ liệu này đổi.
-  - Khi bấm `Đã uống` trên Android 12+ đã mở khóa, luồng ghi nền ADR 0016 vẫn giữ nguyên; khi khung đang xem ghi xong một phần hoặc toàn bộ, `DoseWidgetProvider` chọn khung/sản phẩm còn chờ kế tiếp để vẽ lại ngay.
+  - Báo thức một lần (`AlarmManager.RTC`) đặt đúng mốc chuyển pha (`time - 60` để hiện `Uống sớm?`, `time` đổi sang `Đã uống`, `time + 121` chuyển `Chưa đánh dấu` + `Đánh dấu`, hoặc nửa đêm).
+  - Khi bấm `Uống sớm?` / `Đã uống` trên Android 12+ đã mở khóa, `DoseWidgetActionActivity` kiểm lại pha hiện tại rồi đi qua đường ghi ADR 0016; quá +2 giờ, máy khóa hoặc Android 9–11 mở bảng xác nhận (tiêu đề `Uống sớm · HH:mm`, `Đến giờ uống · HH:mm` hoặc `Chưa đánh dấu · HH:mm`). Khi khung đang xem ghi xong một phần hoặc toàn bộ, `DoseWidgetProvider` vẽ lại ngay khung kế tiếp.
 - **Lỗi và biên:**
   - Sản phẩm chưa nhập thành phần (hoặc chỉ có dòng chưa `confirmed`): chỉ hiện giờ + tên sản phẩm · lượng uống, ẩn dòng chất để không thừa dòng trống.
   - Sản phẩm đa vi chất (10–20 chất) hoặc khung có 3+ sản phẩm: giới hạn số chất hiển thị trong chuỗi tóm tắt + `+N chất`, bật `ellipsize="end"`, chạm vùng chữ để mở `Lần uống hôm nay` xem đầy đủ.

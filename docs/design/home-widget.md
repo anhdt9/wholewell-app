@@ -24,31 +24,43 @@ flowchart LR
 
 ## Wireframe
 
-### 1. Sắp tới (1 sản phẩm có thành phần)
+### 1. Sắp tới (trong 1 giờ trước giờ uống, 1 sản phẩm có thành phần)
 
 ```text
 ┌──────────────────────────────────────────────────────────┐
-│ [ 07:00 ]  Tiếp theo                          ┌────────┐ │
+│ [ 07:00 ]  Sắp tới                            ┌──────────┐
+│ Vitamin D3 + K2 · 1 viên                      │Uống sớm? │
+│ Vitamin D 2.000 IU · Vitamin K2 100 µg        └──────────┘
+└──────────────────────────────────────────────────────────┘
+```
+
+_(Sớm hơn 1 giờ trước giờ uống: giữ `[ 07:00 ] Sắp tới`, ẩn nút ghi để tránh bấm nhầm uống sớm cả buổi; tới giờ tự hiện `Uống sớm?`.)_
+
+### 1b. Đến giờ (trong khung +2 giờ)
+
+```text
+┌──────────────────────────────────────────────────────────┐
+│ [ 07:00 ]  Đến giờ                            ┌────────┐ │
 │ Vitamin D3 + K2 · 1 viên                      │Đã uống │ │
 │ Vitamin D 2.000 IU · Vitamin K2 100 µg        └────────┘ │
 └──────────────────────────────────────────────────────────┘
 ```
 
-### 2. Quá giờ (`Chưa đánh dấu`)
+### 2. Quá giờ (> +2 giờ, `Chưa đánh dấu`)
 
 ```text
 ┌──────────────────────────────────────────────────────────┐
-│ [ 07:00 ]  Chưa đánh dấu                      ┌────────┐ │
-│ Vitamin D3 + K2 · 1 viên                      │Đã uống │ │
-│ Vitamin D 2.000 IU · Vitamin K2 100 µg        └────────┘ │
+│ [ 07:00 ]  Chưa đánh dấu                      ┌──────────┐
+│ Vitamin D3 + K2 · 1 viên                      │Đánh dấu  │
+│ Vitamin D 2.000 IU · Vitamin K2 100 µg        └──────────┘
 └──────────────────────────────────────────────────────────┘
 ```
 
-### 3. Nhiều sản phẩm cùng khung & nhiều chất
+### 3. Nhiều sản phẩm cùng khung & nhiều chất (trong khung)
 
 ```text
 ┌────────────────────────────────────────────────────────────┐
-│ [ 07:00 ]  Tiếp theo · 2 loại               ┌────────────┐ │
+│ [ 07:00 ]  Đến giờ · 2 loại                 ┌────────────┐ │
 │ Sắt, Vitamin C · 2 loại                     │Đã uống cả 2│ │
 │ Sắt 30 mg · Vitamin C 500 mg · +2 chất      └────────────┘ │
 └────────────────────────────────────────────────────────────┘
@@ -58,7 +70,7 @@ flowchart LR
 
 ```text
 ┌──────────────────────────────────────────────────────────┐
-│ [ 07:00 ]  Tiếp theo                          ┌────────┐ │
+│ [ 07:00 ]  Đến giờ                            ┌────────┐ │
 │ Omega 3 · 1 viên                              │Đã uống │ │
 └──────────────────────────────────────────────────────────┘
 ```
@@ -106,14 +118,14 @@ Hôm nay không có / Chưa có lịch / Sang ngày mới:
 | Vị trí | Chữ hiển thị |
 |---|---|
 | Chip giờ (`Next`) | `07:00` (giờ khung kế tiếp) |
-| Nhãn hàng 1 (`Next`, 1 sản phẩm, đúng giờ) | `Tiếp theo` |
-| Nhãn hàng 1 (`Next`, 2+ sản phẩm, đúng giờ) | `Tiếp theo · {N} loại` |
-| Nhãn hàng 1 (`Next`, quá giờ) | `Chưa đánh dấu` (1 loại) / `Chưa đánh dấu · {N} loại` |
+| Nhãn hàng 1 (`Next`, 1 / 2+ sản phẩm, trước giờ) | `Sắp tới` / `Sắp tới · {N} loại` |
+| Nhãn hàng 1 (`Next`, 1 / 2+ sản phẩm, trong khung) | `Đến giờ` / `Đến giờ · {N} loại` |
+| Nhãn hàng 1 (`Next`, quá giờ >2h) | `Chưa đánh dấu` (1 loại) / `Chưa đánh dấu · {N} loại` |
 | Dòng sản phẩm (1 sản phẩm) | `{Tên sản phẩm} · {Số đơn vị}` (vd. `Vitamin D3 + K2 · 1 viên`) |
 | Dòng sản phẩm (2+ sản phẩm) | `{Tên 1}, {Tên 2} · {N} loại` |
 | Dòng chất (tối đa 3 chất) | `{Chất 1} {Hàm lượng}, {Chất 2} {Hàm lượng}` (thêm `+{k} chất` nếu >3) |
-| Nút ghi (1 / nhiều loại) | `Đã uống` / `Đã uống cả {N}` |
-| TalkBack nút ghi | `Đã uống, lần {HH:mm}` / `Đã uống cả {N}, lần {HH:mm}` |
+| Nút ghi theo pha | Trong 1h trước giờ: `Uống sớm?` · Trong khung: `Đã uống` / `Đã uống cả {N}` · Quá 2h: `Đánh dấu` / `Đánh dấu cả {N}` · Sớm hơn 1h: ẩn nút |
+| TalkBack nút ghi | `Uống sớm?, lần {HH:mm}` / `Đã uống, lần {HH:mm}` / `Đánh dấu, lần {HH:mm}` |
 | Chip & chữ `DoneToday` | Chip: `Hôm nay` · Nhãn: `Đã xong` · Chính: `Đã hoàn thành hôm nay` · Phụ: `Chạm để xem lịch uống` |
 | Chip & chữ `NothingToday` | Chip: `Hôm nay` · Nhãn: `Nghỉ` · Chính: `Hôm nay không có lần uống` · Phụ: `Chạm để xem lịch uống` |
 | Chip & chữ `NoSchedule` | Chip: `Lịch uống` · Nhãn: `Trống` · Chính: `Chưa có lịch uống` · Phụ: `Chạm để đặt lịch bổ sung` |

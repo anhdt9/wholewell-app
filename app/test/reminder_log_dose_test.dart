@@ -377,5 +377,36 @@ void main() {
 
       expect(keys.reads, greaterThan(reads));
     });
+
+    test('ReminderConfirmViewModel phân biệt đúng Uống sớm, Đến giờ uống và Chưa đánh dấu', () {
+      final n = FakeNotificationService();
+      final s = testApp(notifications: n);
+      addTearDown(s.dispose);
+      ReminderConfirmViewModel makeAt(DateTime at) => ReminderConfirmViewModel(
+        schedules: s.scheduleRepository,
+        supplements: s.supplementRepository,
+        journalDay: s.journalDayRepository,
+        doses: s.supplementDoseRepository,
+        pack: testPack,
+        timeOfDay: 7 * 60,
+        day: '2026-12-19',
+        now: () => at,
+      );
+      final early = makeAt(DateTime(2026, 12, 19, 6, 59));
+      addTearDown(early.dispose);
+      expect((early.isEarly, early.isOverdue), (true, false));
+
+      final due = makeAt(DateTime(2026, 12, 19, 7, 0));
+      addTearDown(due.dispose);
+      expect((due.isEarly, due.isOverdue), (false, false));
+
+      final stillDue = makeAt(DateTime(2026, 12, 19, 9, 0));
+      addTearDown(stillDue.dispose);
+      expect((stillDue.isEarly, stillDue.isOverdue), (false, false));
+
+      final overdue = makeAt(DateTime(2026, 12, 19, 9, 1));
+      addTearDown(overdue.dispose);
+      expect((overdue.isEarly, overdue.isOverdue), (false, true));
+    });
   });
 }

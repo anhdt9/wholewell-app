@@ -571,6 +571,10 @@ class ReminderScheduler(
         fun widgetOpenIntent(ctx: Context, kind: String, tod: Int, ids: List<Int>, day: String): PendingIntent =
             activityIntent(ctx, kind, NotificationIds.WIDGET_REQUEST, tod, ids, day)
 
+        /** Widget quá giờ ("Đánh dấu"): mở app và bảng xác nhận để chọn giờ đã uống. */
+        fun widgetMarkTakenIntent(ctx: Context, tod: Int, ids: List<Int>, day: String): PendingIntent =
+            activityIntent(ctx, "markTaken", NotificationIds.WIDGET_REQUEST + 3, tod, ids, day)
+
         /** Widget: nút "Đã uống" ghi cả khung như nút trên thông báo, không mở app. */
         fun widgetLogIntent(ctx: Context, tod: Int, ids: List<Int>, day: String): PendingIntent =
             PendingIntent.getActivity(

@@ -11,11 +11,18 @@ class DoseWidgetActionActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         try {
-            if (!DoseWidgetProvider.isCurrent(this, intent)) {
+            val mode = DoseWidgetProvider.tapAction(this, intent)
+            if (mode == WidgetActionMode.NONE) {
                 DoseWidgetProvider.refresh(this)
                 return
             }
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || getSystemService(KeyguardManager::class.java).isKeyguardLocked) {
+            if (mode == WidgetActionMode.OPEN_CONFIRM) {
+                DoseWidgetProvider.refresh(this)
+            }
+            if (mode == WidgetActionMode.OPEN_CONFIRM ||
+                Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+                getSystemService(KeyguardManager::class.java).isKeyguardLocked
+            ) {
                 startActivity(Intent(this, MainActivity::class.java).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
                     putExtras(this@DoseWidgetActionActivity.intent)

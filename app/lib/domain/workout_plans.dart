@@ -119,11 +119,14 @@ List<WorkoutPlan> listedPlans(List<WorkoutPlan> plans, String today) => [
     if (p.replacedBy == null && (p.validTo == null || p.validTo!.compareTo(today) > 0)) p,
 ];
 
-/// Giờ ghi khi bấm "Đã tập": đã tới giờ của buổi thì theo giờ lịch, chưa tới (chỉ hôm nay) thì giờ hiện tại.
+/// Giờ ghi khi bấm "Đã tập" / "Tập sớm?": đã tới giờ của buổi thì theo giờ lịch, chưa tới (chỉ hôm nay) thì giờ hiện tại.
 DateTime planLogTime(PlanSession s, DateTime now) {
   final at = s.scheduledAt;
   return at.isAfter(now) ? DateTime(now.year, now.month, now.day, now.hour, now.minute) : at;
 }
+
+/// Buổi tập theo lịch chưa đến giờ bắt đầu tại thời điểm [now].
+bool isWorkoutSessionEarly(PlanSession s, DateTime now) => s.scheduledAt.isAfter(now);
 
 /// Buổi tập của một hoạt động trong lịch, để tính calo hay tổng vận động; [custom] để lấy số của hoạt động tự thêm.
 WorkoutEntry planItemEntry(WorkoutPlanItem item, String day, Map<int, CustomActivity> custom) {
