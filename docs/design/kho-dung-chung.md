@@ -173,38 +173,41 @@ flowchart LR
 
 ### Thời gian biểu người nhà (quản lý tập trung)
 
+Mỗi người nhà một thẻ (chủ dự án 20/12/2026): tên, cảnh báo, các giờ và nút Thêm giờ nằm chung một thẻ; các giờ xếp liền
+nhau, không có tiêu đề nhóm.
+
 ```
 ┌───────────────────────────────────────┐
 │ ‹  Thời gian biểu người nhà           │
 ├───────────────────────────────────────┤
-│ ● Mẹ · Nữ 66                       ›  │  ← dòng đầu khối; chạm mở Màn một người nhà
-│ 2 giờ · 2 sản phẩm                    │
-│ ⚠ Lịch vượt giới hạn: Vitamin D     › │  ← chỉ khi có; chạm mở bảng cảnh báo lịch
-│ Mỗi ngày                              │  ← nhóm giờ, cùng widget màn chủ máy
-│ │ 08:00                            ✎  │  ← chạm mở Sửa giờ cho Mẹ
-│ │ Canxi D3 · 1 viên · Vitamin D3 · 1… │
-│ │ 20:00                            ✎  │
-│ │ Canxi D3 · 1 viên                   │
-│ [ ＋ Thêm giờ cho Mẹ ]                 │
-│ ───────────────────────────────────── │
-│ ● Anh Minh · Nam 38                ›  │
-│ 1 giờ · 1 sản phẩm                    │
-│ Mỗi ngày                              │
-│ │ 12:00                            ✎  │
-│ │ Omega-3 · 2 viên                    │
-│ [ ＋ Thêm giờ cho Anh Minh ]           │
-│ ───────────────────────────────────── │
-│ ● Bé Na · Nữ 20                    ›  │
-│ 1 giờ · 1 sản phẩm                    │
-│ Theo thứ                              │
-│ │ 07:30 · T2, T4, T6               ✎  │
-│ │ Sắt · 1 viên                        │
-│ [ ＋ Thêm giờ cho Bé Na ]              │
+│ ┌───────────────────────────────────┐ │
+│ │ ● Mẹ · Nữ 66                    › │ │  ← chạm mở Màn một người nhà
+│ │   2 giờ · 2 sản phẩm              │ │
+│ │ ───────────────────────────────── │ │
+│ │ ⚠ Lịch vượt giới hạn: Vitamin D › │ │  ← chỉ khi có; chạm mở bảng cảnh báo lịch
+│ │ ───────────────────────────────── │ │
+│ │ 08:00                           › │ │  ← chạm mở Sửa giờ cho Mẹ
+│ │ Canxi D3 · 1 viên · Vitamin D3 …  │ │
+│ │ ───────────────────────────────── │ │
+│ │ 20:30 · Thứ 2, 4, 6             › │ │  ← giờ theo thứ ghi kèm các thứ
+│ │ Canxi D3 · 1 viên                 │ │
+│ │ ───────────────────────────────── │ │
+│ │ ＋ Thêm giờ cho Mẹ              › │ │
+│ └───────────────────────────────────┘ │
+│ ┌───────────────────────────────────┐ │
+│ │ ● Bố · Nam 67                   › │ │
+│ │   Chưa có giờ uống nào.           │ │
+│ │ ───────────────────────────────── │ │
+│ │ ＋ Thêm giờ cho Bố              › │ │
+│ └───────────────────────────────────┘ │
 └───────────────────────────────────────┘
 ```
 
+- **Thứ tự các giờ trong thẻ:** mỗi ngày, theo thứ ("{giờ} · Thứ 2, 4, 6"), không giờ cố định (sản phẩm, dòng phụ
+  "Trong ngày · {các thứ}"), chỉ hôm nay ("{giờ} · Chỉ hôm nay"). Dòng giờ dùng chung với màn Thời gian biểu uống của chủ
+  máy; màn của chủ máy giữ tiêu đề nhóm và gập được.
 - **Không có công tắc từng khối:** lịch người nhà luôn chạy khi tính năng bật. Muốn ngừng một sản phẩm thì sửa giờ hoặc bỏ tích sản phẩm đó.
-- **Người chưa có giờ nào:** khối ghi "Chưa có giờ uống nào." cùng nút "Thêm giờ cho {tên}".
+- **Người chưa có giờ nào:** thẻ ghi "Chưa có giờ uống nào." cùng nút "Thêm giờ cho {tên}".
 - **Chưa có người nhà:** "Chưa có người nhà." kèm nút "Thêm người nhà".
 - **Tạm dừng theo sản phẩm** của chủ máy không áp vào lịch người nhà.
 

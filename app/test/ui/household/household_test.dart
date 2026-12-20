@@ -12,6 +12,7 @@ import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/domain/household.dart';
 import 'package:wholewell/routing/app_router.dart';
 import 'package:wholewell/ui/core/floating_tab_bar.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/household/widgets/member_form_screen.dart';
 
 import '../../helpers/pump_app.dart';
@@ -239,6 +240,45 @@ void main() {
       expect(await state.journal.schedulesOn(_today), isEmpty, reason: 'lịch của người nhà không vào lịch chủ máy');
       final own = await state.journal.forMember(id).schedulesOn(_today);
       expect([for (final s in own) (s.servings, s.setId)], [(2.0, member.setId)]);
+    });
+  });
+
+  testWidgets('Thời gian biểu người nhà: mỗi người một thẻ gồm tên, các giờ liền nhau và nút Thêm giờ', (tester) async {
+    usePhoneViewport(tester, size: const Size(412, 1400));
+    await withClock(Clock.fixed(_now), () async {
+      final state = await _state();
+      addTearDown(state.dispose);
+      final pid = await _product(state);
+      await state.journal.setHouseholdEnabled(true);
+      final mom = await state.journal.addHouseholdMember(_mom);
+      await state.journal.addHouseholdMember(const HouseholdMemberInput(name: 'Bố', color: 1, profile: null));
+      await state.journal.forMember(mom).addSchedule(pid, 480, 1, validFrom: _today);
+      await state.journal.forMember(mom).addSchedule(pid, 1230, 1, validFrom: _today, weekdays: 0x15);
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+
+      unawaited(_router(tester).push(AppRoutes.householdTimetable));
+      await tester.pumpAndSettle();
+      Finder cardOf(String text) => find.ancestor(of: find.text(text), matching: find.byType(GroupCard));
+      final momCard = cardOf('Thêm giờ cho Mẹ');
+      expect(momCard, findsOneWidget);
+      for (final t in ['08:00', '20:30 · Thứ 2, 4, 6']) {
+        expect(
+          find.descendant(of: momCard, matching: find.text(t)),
+          findsOneWidget,
+          reason: t,
+        );
+      }
+      expect(find.descendant(of: momCard, matching: find.textContaining('Mẹ ·')), findsOneWidget);
+      // Không có tiêu đề nhóm giữa các giờ.
+      expect(find.text('Mỗi ngày'), findsNothing);
+      expect(find.text('Theo thứ'), findsNothing);
+      // Người chưa có giờ: thẻ riêng, có dòng trống và nút.
+      final dadCard = cardOf('Thêm giờ cho Bố');
+      expect(dadCard, findsOneWidget);
+      expect(find.descendant(of: dadCard, matching: find.text('Chưa có giờ uống nào.')), findsOneWidget);
+      expect(find.byType(GroupCard), findsNWidgets(2));
+      await expectA11yGuidelines(tester);
     });
   });
 
