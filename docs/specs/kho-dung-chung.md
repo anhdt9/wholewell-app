@@ -2,7 +2,10 @@
 
 Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Thiết kế UX: [docs/design/kho-dung-chung.md](../design/kho-dung-chung.md)
-Thứ tự: [plan](../plan.md) mục 2, dòng "Gia đình", giai đoạn 1. [Rà soát tính năng 11/12/2026](../audit-tinh-nang-2026-12-11.md) từng dời "một hộp nhiều người" sang làm cùng nhiều hồ sơ. Ngày 20/12/2026 chủ dự án chốt lại: đây là một tính năng tùy chọn, bật ở tab Tôi, để xem tình trạng dùng chung kho vi chất trên một điện thoại. Không làm nhiều hồ sơ đầy đủ, không đồng bộ giữa nhiều máy. Cùng ngày chủ dự án thêm: người nhà có hồ sơ vắn tắt (tên, tuổi, giới) để cảnh báo lịch vượt giới hạn an toàn.
+Thứ tự: [plan](../plan.md) mục 2, dòng "Gia đình", giai đoạn 1. [Rà soát tính năng 11/12/2026](../audit-tinh-nang-2026-12-11.md) từng dời "một hộp nhiều người" sang làm cùng nhiều hồ sơ. Ngày 20/12/2026 chủ dự án chốt lại: đây là một tính năng tùy chọn, bật ở tab Tôi, để xem tình trạng dùng chung kho vi chất trên một điện thoại. Không làm nhiều hồ sơ đầy đủ, không đồng bộ giữa nhiều máy. Cùng ngày chủ dự án thêm:
+- Người nhà có hồ sơ vắn tắt (tên, tuổi, giới), nhập nhanh, để cảnh báo lịch vượt giới hạn an toàn.
+- Thời gian biểu của người nhà quản lý tập trung ở một chỗ, tách khỏi thời gian biểu của chủ máy. Code dùng lại widget đang có.
+- Chủ máy sửa được lịch sử uống ngày cũ của người nhà.
 
 ## Mục tiêu
 
@@ -21,7 +24,7 @@ Người am hiểu vi chất trong nhà mua thuốc bổ về cho cả nhà, nh�
   - Chị: vitamin D 1 viên lúc 07:00.
 - Mở tab Kho, chị thấy hộp canxi còn 38 viên, chỉ Mẹ dùng, 2 viên mỗi ngày, hết khoảng 19 ngày nữa. Hộp vitamin D còn đủ hơn 2 tháng.
 - Chị thêm cho Mẹ viên vitamin D 4.000 IU lúc 08:00, cộng với viên canxi có vitamin D. App báo lịch của Mẹ vượt giới hạn an toàn vitamin D, trước khi lưu (giống bảng cảnh báo khi chị đặt lịch cho mình).
-- Hôm nay Mẹ quên uống liều tối. Sáng hôm sau chị mở màn của Mẹ và đánh dấu "Không uống" cho liều đó, hộp canxi được cộng lại 1 viên.
+- Mặc định ai cũng uống đúng lịch. Cuối tuần Mẹ nhắc: thứ ba không uống canxi tối, thứ năm không uống cả ngày. Chị mở lịch sử uống của Mẹ, chọn thứ ba, đánh dấu liều 20:00 là "Không uống". Rồi chọn thứ năm, chọn "Cả ngày không uống". Hộp canxi được cộng lại 3 viên.
 - Chị tắt "Kho dùng chung": app trở lại như hiện nay. Người nhà và lịch được giữ nguyên, nhưng ngừng trừ kho cho tới khi bật lại.
 
 ## Ràng buộc
@@ -109,7 +112,8 @@ Người am hiểu vi chất trong nhà mua thuốc bổ về cho cả nhà, nh�
   - Lần uống của người nhà:
     - `memberDoses(memberId, day)`;
     - `autoDeductDue(now)`: trừ các lần đã tới giờ mà chưa trừ, chạy một lần mỗi khi mở hoặc quay lại app;
-    - `skipMemberDose(...)`, `undoSkipMemberDose(...)`.
+    - `setMemberDoseTaken(scheduleId, day, taken)`: đổi một lần của bất kỳ ngày nào từ `household_since` tới hôm nay; trả lại kho qua đường xóa lần uống hiện có, trừ lại qua đường ghi lần uống hiện có;
+    - `setMemberDayTaken(memberId, day, taken)`: đổi mọi lần của một ngày trong một giao dịch.
   - Các hàm đọc lịch, lần uống hiện có của chủ máy thêm điều kiện `member_id IS NULL`. Hàm cho kho thì đọc mọi người.
 - **`ScheduleSafetyUseCase`:** `ulFlags`, `worstUlFlags`, `worstUlReport` nhận `DriSubject` thay vì `Profile`, nên dùng được cho chủ máy lẫn người nhà. Người nhà có `limits_checked = 0` thì không gọi, không có cờ.
 - **`stock_forecast`:** không đổi cách tính. Chỗ gọi truyền lịch của mọi người đang bật thay vì chỉ của chủ máy; hàm hiện có đã cộng mọi lịch của một sản phẩm.
@@ -120,17 +124,28 @@ Người am hiểu vi chất trong nhà mua thuốc bổ về cho cả nhà, nh�
 ### Luồng xử lý
 
 1. **Bật** (Tôi → Hồ sơ và lịch sinh hoạt → Kho dùng chung): màn giải thích, bật công tắc.
-2. **Thêm người nhà:** tên gọi, màu, tuổi, giới, câu mang thai hoặc cho con bú (nữ), câu thận trọng, ô đồng ý.
+2. **Thêm người nhà**, nhập nhanh trên một màn:
+   - Tên gọi, tuổi và giới trên cùng một hàng.
+   - Hai câu có/không (mang thai hoặc cho con bú, chỉ khi là nữ; thận trọng) là nút chọn nhỏ.
+   - Ô đồng ý.
+   - Màu tự chọn màu chưa ai dùng, đổi được.
    - Dưới 18 tuổi, hoặc trả lời có ở câu mang thai, cho con bú: hiện dòng "Không so giới hạn an toàn cho {tên}: bản này chỉ so cho người lớn từ 18 tuổi, không mang thai, không cho con bú. {tên} vẫn dùng kho chung được."
    - Lưu: chỉ tên, màu, ngày đồng ý, `limits_checked = 0`.
-3. **Đặt lịch cho người nhà:**
-   - Dùng màn Thêm giờ, Sửa giờ hiện có, không có phần nhắc giờ.
+3. **Đặt lịch cho người nhà, quản lý tập trung** ở màn "Thời gian biểu người nhà":
+   - Màn riêng, tách khỏi "Thời gian biểu uống" của chủ máy. Mỗi người nhà một khối: các giờ của họ và nút Thêm giờ.
+   - Code dùng lại widget khối thời gian biểu, nhóm giờ, dòng giờ của màn chủ máy.
+   - Thêm giờ, Sửa giờ dùng màn hiện có, không có phần nhắc giờ.
    - Lưu mà lịch vượt giới hạn của người đó thì hiện bảng cảnh báo hiện có, với tên người nhà ở tiêu đề. Vẫn lưu được, như với lịch của chủ máy.
 4. **Xem tình trạng** ở màn "Kho dùng chung":
    - Mỗi người một thẻ: lịch hôm nay, dòng "Lịch vượt giới hạn: {chất}" nếu có.
    - Phần sản phẩm: số còn, người dùng, ngày dự kiến hết.
    - Tab Kho hiện như cũ, nhưng ngày dự kiến hết đã tính cả người nhà.
-5. **Không uống:** chạm một lần "Đã trừ", chọn "Không uống". Hộp được cộng lại, có Hoàn tác.
+5. **Sửa lịch sử uống** (màn một người nhà → Lịch sử uống):
+   - Chọn được mọi ngày từ lúc bật tính năng tới hôm nay. Mặc định ai cũng uống đúng lịch, nên mỗi lần đã qua giờ là "Đã uống".
+   - Đổi một lần sang "Không uống": trả lại đúng hộp đã trừ, như khi xóa lần uống của chủ máy hiện nay. Hộp đã dùng hết thì mở lại.
+   - "Cả ngày không uống": đổi mọi lần của ngày đó.
+   - Đổi "Không uống" về "Đã uống": trừ lại theo quy tắc trừ kho hiện có, tính trên các hộp lúc sửa.
+   - Mỗi lần đổi có Hoàn tác.
 6. **Sửa hồ sơ người nhà** (menu ⋮ → Sửa thông tin):
    - Đổi được tên, màu, tuổi, giới, các câu hỏi. Không phải tích lại ô đồng ý.
    - Thành không đủ điều kiện thì xóa tuổi, giới, câu trả lời; đủ điều kiện lại thì nhập lại.
@@ -148,6 +163,8 @@ Người am hiểu vi chất trong nhà mua thuốc bổ về cho cả nhà, nh�
 
 ### Lỗi và biên
 
+- **Trả lại vào hộp đã bị xóa:** không còn hộp để trả, nên đổi trạng thái mà không đổi kho. Dòng phụ ghi "Hộp đã xóa, không trả lại kho".
+- **Sửa ngày cũ có lịch đã sửa sau đó:** lịch sử theo lịch đang có hiệu lực vào ngày đó (`valid_from`, `valid_to`), như lịch của chủ máy.
 - **Hộp hết khi tới lần trừ:** lấy hộp kế tiếp. Không còn hộp thì ghi lần uống không trừ kho, như quy tắc hiện có, và kho báo hết.
 - **Sản phẩm bị ẩn hoặc xóa khi người nhà còn lịch:** dùng đúng quy tắc hiện có cho lịch của chủ máy.
 - **Đổi múi giờ, đổi giờ máy:** ngày và giờ tới hạn tính như lịch của chủ máy hiện nay.
@@ -167,7 +184,12 @@ Người am hiểu vi chất trong nhà mua thuốc bổ về cho cả nhà, nh�
 - [ ] Mở app sau 3 ngày không mở: trừ bù đúng 6 lần. Không trừ quãng trước khi bật hay quãng đã tắt.
 - [ ] Lần uống và cảnh báo của người nhà không làm đổi lượng nạp, cảnh báo, chuông, lịch sử 30 ngày, báo cáo hay widget của chủ máy.
 - [ ] Ngày dự kiến hết tính cả lịch của mọi người đang dùng sản phẩm. Ví dụ: chủ máy 1 viên mỗi ngày, Mẹ 1 viên mỗi ngày, hộp 40 viên thì hết sau 20 ngày.
-- [ ] "Không uống" cộng lại đúng lượng vào đúng hộp; Hoàn tác trừ lại.
+- [ ] Sửa lịch sử ngày cũ:
+  - Thứ ba tuần trước đổi liều 20:00 sang "Không uống" thì cộng lại đúng lượng vào đúng hộp đã trừ hôm đó; Hoàn tác trừ lại.
+  - "Cả ngày không uống" đổi mọi lần của ngày đó.
+  - Không chọn được ngày trước lúc bật tính năng hay ngày mai.
+  - Hộp đã dùng hết thì mở lại; hộp đã xóa thì không đổi kho.
+- [ ] Thời gian biểu người nhà không hiện ở màn "Thời gian biểu uống" của chủ máy; lịch của chủ máy không hiện ở màn "Thời gian biểu người nhà". Bật, tắt thời gian biểu của chủ máy không đổi lịch người nhà.
 - [ ] Xóa người nhà: xóa hồ sơ, lịch, lần uống; số còn trong hộp giữ nguyên; ngày dự kiến hết tính lại. Tối đa 5 người nhà, tên gọi không trùng.
 - [ ] Không có thông báo hay báo thức nào cho người nhà. Kiểm toán quyền riêng tư hiện có không thêm ngoại lệ.
 - [ ] Sao lưu rồi khôi phục giữ đủ người nhà, lịch và lần trừ.
@@ -201,3 +223,9 @@ Lần 2, sau khi chủ dự án yêu cầu người nhà có hồ sơ vắn tắ
 7. Không hỏi chiều cao, cân nặng.
 8. Khi thêm người nhà phải tích ô "đã được người nhà đồng ý", ô không tích sẵn, app lưu ngày.
 9. Người nhà qua điều kiện vắn tắt (từ 18 tuổi, không mang thai, không cho con bú, câu thận trọng). Chưa đủ điều kiện thì vẫn dùng kho chung, không cảnh báo, không lưu tuổi, giới.
+
+Lần 3, chủ dự án yêu cầu:
+
+10. Thông tin người nhà nhập nhanh trên một màn.
+11. Thời gian biểu của người nhà quản lý tập trung ở một màn riêng, tách khỏi của chủ máy; code dùng lại widget.
+12. Sửa được lịch sử uống ngày cũ: mặc định uống đúng lịch, người nhà nhắc hôm nào không uống thì chủ máy sửa.
