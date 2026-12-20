@@ -176,51 +176,62 @@ class _MemberPanelState extends State<MemberPanel> {
             child: Text(l10n.householdCautionNote(member.name), style: muted),
           ),
         SectionHeader.aboveCard(l10n.householdHistory),
+        // Một hàng: nút cả ngày ở trái; cụm ‹ ngày › ở phải, rộng vừa chữ (chủ dự án 21/12/2026).
         Gutter(
           child: Row(
             children: [
-              IconButton(
-                tooltip: l10n.householdPrevDay,
-                icon: const Icon(AppIcons.chevronLeft),
-                onPressed: vm.canPrev ? vm.prevDay : null,
-              ),
-              Expanded(
-                child: Center(
-                  child: TextButton(
-                    onPressed: _pickDay,
-                    child: Text(dayWithWeekdayTitle(l10n, vm.day, now), maxLines: 1, overflow: TextOverflow.ellipsis),
-                  ),
+              if (dayLoaded && vm.hasPast)
+                OutlinedButton(
+                  key: const ValueKey('member-day-toggle'),
+                  onPressed: vm.setTaken.running || !vm.dayReady ? null : () => unawaited(_toggleDay(l10n)),
+                  child: Text(vm.allSkipped ? l10n.householdDayTake : l10n.householdDaySkip),
                 ),
-              ),
-              IconButton(
-                tooltip: l10n.householdNextDay,
-                icon: const Icon(AppIcons.chevronRight),
-                onPressed: vm.canNext ? vm.nextDay : null,
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    IconButton(
+                      tooltip: l10n.householdPrevDay,
+                      icon: const Icon(AppIcons.chevronLeft),
+                      onPressed: vm.canPrev ? vm.prevDay : null,
+                    ),
+                    Flexible(
+                      child: TextButton(
+                        onPressed: _pickDay,
+                        child: Text(
+                          dayWithWeekdayTitle(l10n, vm.day, now),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: l10n.householdNextDay,
+                      icon: const Icon(AppIcons.chevronRight),
+                      onPressed: vm.canNext ? vm.nextDay : null,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
         ),
+        // Ngày mới chưa tải xong: giữ danh sách của ngày vừa xem, tạm không cho chạm (không nháy).
         if (!dayLoaded)
           const SizedBox.shrink()
         else if (rows.isEmpty)
           Gutter(child: Text(l10n.householdNoSchedulesDay, style: muted))
         else
-          Gutter(child: GroupCard(children: [for (final r in rows) _row(l10n, r)])),
+          Gutter(
+            child: IgnorePointer(
+              ignoring: !vm.dayReady,
+              child: GroupCard(children: [for (final r in rows) _row(l10n, r)]),
+            ),
+          ),
         if (dayLoaded && rows.isNotEmpty)
           Gutter(
             top: AppSpacing.sm,
             child: Text(l10n.householdHistoryNote(member.name), style: muted),
-          ),
-        if (dayLoaded && vm.hasPast)
-          Gutter(
-            top: AppSpacing.sm,
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: OutlinedButton(
-                onPressed: vm.setTaken.running ? null : () => unawaited(_toggleDay(l10n)),
-                child: Text(vm.allSkipped ? l10n.householdDayTake : l10n.householdDaySkip),
-              ),
-            ),
           ),
         Gutter(
           top: AppSpacing.lg,
@@ -255,11 +266,8 @@ class _MemberPanelState extends State<MemberPanel> {
     }
     return CheckboxRow(
       title: title,
-      subtitle: r.state == MemberDoseState.skipped
-          ? l10n.householdSkipped
-          : r.outOfStock
-          ? l10n.householdOutOfStock
-          : null,
+      // Không uống thể hiện bằng ô không tích, không cần dòng phụ (chủ dự án 21/12/2026).
+      subtitle: r.state != MemberDoseState.skipped && r.outOfStock ? l10n.householdOutOfStock : null,
       value: r.state == MemberDoseState.taken,
       onChanged: (_) => unawaited(_toggle(l10n, r)),
     );

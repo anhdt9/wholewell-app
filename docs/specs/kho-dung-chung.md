@@ -24,7 +24,7 @@ Người am hiểu vi chất trong nhà mua thuốc bổ về cho cả nhà, nh�
   - Chị: vitamin D 1 viên lúc 07:00.
 - Mở tab Kho, chị thấy hộp canxi còn 38 viên, chỉ Mẹ dùng, 2 viên mỗi ngày, hết khoảng 19 ngày nữa. Hộp vitamin D còn đủ hơn 2 tháng.
 - Chị thêm cho Mẹ viên vitamin D 4.000 IU lúc 08:00, cộng với viên canxi có vitamin D. App báo lịch của Mẹ vượt giới hạn an toàn vitamin D, trước khi lưu (giống bảng cảnh báo khi chị đặt lịch cho mình).
-- Mặc định ai cũng uống đúng lịch. Cuối tuần Mẹ nhắc: thứ ba không uống canxi tối, thứ năm không uống cả ngày. Chị mở lịch sử uống của Mẹ, chọn thứ ba, đánh dấu liều 20:00 là "Không uống". Rồi chọn thứ năm, chọn "Cả ngày không uống". Hộp canxi được cộng lại 3 viên.
+- Mặc định ai cũng uống đúng lịch. Cuối tuần Mẹ nhắc: thứ ba không uống canxi tối, thứ năm không uống cả ngày. Chị mở lịch sử uống của Mẹ, chọn thứ ba, đánh dấu liều 20:00 là "Không uống". Rồi chọn thứ năm, bấm nút "Không uống" cạnh ngày. Hộp canxi được cộng lại 3 viên.
 - Chị tắt "Kho dùng chung": app trở lại như hiện nay. Người nhà và lịch được giữ nguyên, nhưng ngừng trừ kho cho tới khi bật lại.
 
 ## Ràng buộc
@@ -140,7 +140,7 @@ Người am hiểu vi chất trong nhà mua thuốc bổ về cho cả nhà, nh�
 5. **Sửa lịch sử uống** (tab của người đó → Lịch sử uống):
    - Chọn được mọi ngày từ lúc bật tính năng tới hôm nay. Mặc định ai cũng uống đúng lịch, nên mỗi lần đã qua giờ là "Đã uống".
    - Đổi một lần sang "Không uống": trả lại đúng hộp đã trừ, như khi xóa lần uống của chủ máy hiện nay. Hộp đã dùng hết thì mở lại.
-   - "Cả ngày không uống": đổi mọi lần của ngày đó.
+   - Nút "Không uống" cạnh hàng chọn ngày: đổi mọi lần của ngày đó (khi đã đổi hết thì nút là "Đã uống").
    - Đổi "Không uống" về "Đã uống": trừ lại theo quy tắc trừ kho hiện có, tính trên các hộp lúc sửa.
    - Mỗi lần đổi có Hoàn tác.
 6. **Sửa hồ sơ người nhà** (menu ⋮ → Sửa thông tin):
@@ -183,7 +183,7 @@ Người am hiểu vi chất trong nhà mua thuốc bổ về cho cả nhà, nh�
 - [ ] Ngày dự kiến hết tính cả lịch của mọi người đang dùng sản phẩm. Ví dụ: chủ máy 1 viên mỗi ngày, Mẹ 1 viên mỗi ngày, hộp 40 viên thì hết sau 20 ngày.
 - [ ] Sửa lịch sử ngày cũ:
   - Thứ ba tuần trước đổi liều 20:00 sang "Không uống" thì cộng lại đúng lượng vào đúng hộp đã trừ hôm đó; Hoàn tác trừ lại.
-  - "Cả ngày không uống" đổi mọi lần của ngày đó.
+  - Nút "Không uống" cạnh hàng chọn ngày đổi mọi lần của ngày đó.
   - Chọn được từ ngày thêm người nhà tới hôm nay, kể cả khi đã tắt rồi bật lại; không chọn được ngày mai. Xem lịch sử không tự trừ kho.
   - Hộp đã dùng hết thì mở lại; hộp đã xóa thì không đổi kho. Thông báo nhỏ ghi đúng lượng thực đã trả hay đã trừ; kho không đổi thì chỉ báo đã đổi trạng thái.
 - [ ] Thời gian biểu người nhà không hiện ở màn "Thời gian biểu uống" của chủ máy; lịch của chủ máy không hiện ở màn thời gian biểu của người nhà. Bật, tắt thời gian biểu của chủ máy không đổi lịch người nhà.

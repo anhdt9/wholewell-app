@@ -5845,16 +5845,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get householdNotYet => 'Chưa tới giờ';
 
   @override
-  String get householdSkipped => 'Không uống';
-
-  @override
   String get householdOutOfStock => 'Kho đã hết, không trừ được';
 
   @override
-  String get householdDaySkip => 'Cả ngày không uống';
+  String get householdDaySkip => 'Không uống';
 
   @override
-  String get householdDayTake => 'Cả ngày đã uống';
+  String get householdDayTake => 'Đã uống';
 
   @override
   String get householdNoSchedulesDay => 'Không có lịch uống ngày này.';

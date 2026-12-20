@@ -65,8 +65,14 @@ class MemberViewModel extends ChangeNotifier {
   /// Đã có người nhà và danh mục sản phẩm (phần trên của tab hiện được); lịch sử uống của ngày có thể chưa tải xong.
   bool get memberLoaded => _data.loaded && _catalog.loaded;
 
-  /// Lịch sử uống của ngày đang xem đã tải xong.
-  bool get dayLoaded => _dayHandle.loaded;
+  /// Có danh sách lịch sử để hiện: của ngày đang xem, hay của ngày vừa xem khi ngày mới chưa tải xong (đổi ngày không
+  /// nháy).
+  bool get dayLoaded => _dayHandle.loaded || _lastRows != null;
+
+  /// Lịch sử uống của ngày đang xem đã tải xong (mới cho đánh dấu).
+  bool get dayReady => _dayHandle.loaded;
+
+  List<MemberDoseRow>? _lastRows;
   bool get loadFailed => !loaded && anyFirstLoadFailed(_handles);
   Future<void> retryLoad() => retryFailedLoads(_handles);
 
@@ -143,9 +149,11 @@ class MemberViewModel extends ChangeNotifier {
   String nutrientNames(List<UlFlag> flags) =>
       flags.map((f) => pack.nutrients[f.nutrientId]?.nameVi ?? f.nutrientId).join(', ');
 
+  /// Các lần của ngày đang xem; ngày mới chưa tải xong thì giữ các lần của ngày vừa xem.
   List<MemberDoseRow> get rows {
+    if (!_dayHandle.loaded) return _lastRows ?? const [];
     final d = _dayHandle.value;
-    return memberDoseRows(
+    return _lastRows = memberDoseRows(
       day: _day,
       schedules: d.schedules,
       occurrences: d.occurrences,

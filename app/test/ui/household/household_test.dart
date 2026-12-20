@@ -295,7 +295,10 @@ void main() {
         expect(find.text('08:00 Canxi D3 · 1 viên'), findsOneWidget, reason: 'lịch sử uống của Mẹ');
         await expectA11yGuidelines(tester);
 
+        // Đổi tab: lịch sử uống của Bố đã tải sẵn, hiện ngay ở khung hình đầu (không nháy).
         await tester.tap(dadTab);
+        await tester.pump();
+        expect(find.text('10:00 Canxi D3 · 3 viên'), findsOneWidget);
         await tester.pumpAndSettle();
         expect(find.text('Thời gian biểu của Bố'), findsOneWidget);
         expect(find.text('Thời gian biểu của Mẹ'), findsNothing);
@@ -414,23 +417,32 @@ void main() {
       // Người nhà thêm hôm nay: chỉ trừ từ hôm nay.
       expect(await _remaining(state, pid), 39);
       expect(find.text('08:00 Canxi D3 · 1 viên'), findsOneWidget);
+      // Một hàng: nút cả ngày ở trái, cụm ‹ ngày › sát lề phải.
+      final toggle = find.byKey(const ValueKey('member-day-toggle'));
+      final next = find.byTooltip('Ngày sau');
+      expect(tester.getCenter(toggle).dy, moreOrLessEquals(tester.getCenter(next).dy, epsilon: 1));
+      expect(tester.getTopLeft(toggle).dx, lessThan(tester.getTopLeft(find.byTooltip('Ngày trước')).dx));
+      expect(tester.getTopRight(next).dx, moreOrLessEquals(412 - AppSpacing.lg, epsilon: 1));
       await expectA11yGuidelines(tester);
 
       await tester.tap(find.text('08:00 Canxi D3 · 1 viên'));
       await tester.pumpAndSettle();
       expect(find.text('Đã đánh dấu không uống · trả 1 viên Canxi D3 vào kho'), findsOneWidget);
       expect(await _remaining(state, pid), 40);
-      expect(find.text('Không uống'), findsOneWidget);
+      // Không uống: ô không tích, không có dòng phụ "Không uống" (chữ đó chỉ còn ở nút cả ngày).
+      expect(tester.widget<CheckboxRow>(find.byType(CheckboxRow)).value, isFalse);
+      expect(find.descendant(of: find.byType(CheckboxRow), matching: find.text('Không uống')), findsNothing);
 
       await tester.tap(find.text('Hoàn tác'));
       await tester.pumpAndSettle();
       expect(await _remaining(state, pid), 39);
 
-      await tester.tap(find.text('Cả ngày không uống'));
+      expect(find.descendant(of: toggle, matching: find.text('Không uống')), findsOneWidget);
+      await tester.tap(toggle);
       await tester.pumpAndSettle();
       expect(find.text('Đã đánh dấu cả ngày không uống'), findsOneWidget);
       expect(await _remaining(state, pid), 40);
-      expect(find.text('Cả ngày đã uống'), findsOneWidget);
+      expect(find.descendant(of: toggle, matching: find.text('Đã uống')), findsOneWidget);
     });
   });
 

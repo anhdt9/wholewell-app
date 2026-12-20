@@ -9799,28 +9799,22 @@ abstract class AppLocalizations {
   /// **'Chưa tới giờ'**
   String get householdNotYet;
 
-  /// Lần đã đánh dấu không uống.
-  ///
-  /// In vi, this message translates to:
-  /// **'Không uống'**
-  String get householdSkipped;
-
   /// Lần đã uống mà kho không đủ để trừ.
   ///
   /// In vi, this message translates to:
   /// **'Kho đã hết, không trừ được'**
   String get householdOutOfStock;
 
-  /// Nút bỏ tích mọi lần đã qua giờ của ngày.
+  /// Nút cạnh hàng chọn ngày: bỏ tích mọi lần đã qua giờ của ngày đang xem.
   ///
   /// In vi, this message translates to:
-  /// **'Cả ngày không uống'**
+  /// **'Không uống'**
   String get householdDaySkip;
 
-  /// Nút tích lại mọi lần của ngày.
+  /// Nút cạnh hàng chọn ngày: tích lại mọi lần của ngày đang xem.
   ///
   /// In vi, this message translates to:
-  /// **'Cả ngày đã uống'**
+  /// **'Đã uống'**
   String get householdDayTake;
 
   /// Ngày không có lịch của người nhà.

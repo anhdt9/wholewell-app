@@ -1,5 +1,6 @@
 /// ViewModel của màn Kho dùng chung (thiết kế kho-dung-chung): mỗi người nhà một tab, tab cuối "+" thêm người nhà;
-/// tab đang chọn do [MemberViewModel] của người đó lo (thẻ Thời gian biểu, lịch sử uống).
+/// mỗi người có một [MemberViewModel] (thẻ Thời gian biểu, lịch sử uống), tạo sẵn khi mở màn và giữ tới khi đóng, để
+/// đổi tab hiện ngay, không tải lại (chủ dự án 21/12/2026: đổi tab danh sách nháy).
 library;
 
 import 'dart:async';
@@ -51,7 +52,7 @@ class HouseholdViewModel extends ChangeNotifier {
   /// Người nhà đã thấy; có người mới (vừa thêm từ tab "+") thì chọn tab người đó.
   Set<int>? _known;
 
-  MemberViewModel? _member;
+  final Map<int, MemberViewModel> _members = {};
 
   /// Hôm nay (`YYYY-MM-DD`); đổi khi qua 0 giờ hay quay lại app vào ngày khác ([refresh]).
   late String today;
@@ -83,22 +84,22 @@ class HouseholdViewModel extends ChangeNotifier {
       if (added.isNotEmpty) _picked = added.reduce((a, b) => a > b ? a : b);
     }
     _known = ids;
-    _syncMember();
-  }
-
-  void _syncMember() {
-    final id = selectedId;
-    if (_member?.memberId == id) return;
-    _member?.dispose();
-    _member = id == null
-        ? null
-        : MemberViewModel(
-            household: _household,
-            supplements: _supplements,
-            pack: pack,
-            memberId: id,
-            deductOnOpen: false,
-          );
+    // Người bị xóa thì bỏ phần của họ; người mới thì tạo.
+    for (final id in _members.keys.toList()) {
+      if (!ids.contains(id)) _members.remove(id)?.dispose();
+    }
+    for (final id in ids) {
+      _members.putIfAbsent(
+        id,
+        () => MemberViewModel(
+          household: _household,
+          supplements: _supplements,
+          pack: pack,
+          memberId: id,
+          deductOnOpen: false,
+        ),
+      );
+    }
   }
 
   /// Qua 0 giờ, quay lại app: sang ngày mới thì nghe dữ liệu của ngày mới.
@@ -109,7 +110,9 @@ class HouseholdViewModel extends ChangeNotifier {
       _data.cancel();
       _bindDay(day);
     }
-    _member?.refresh();
+    for (final m in _members.values) {
+      m.refresh();
+    }
     notifyListeners();
   }
 
@@ -153,13 +156,12 @@ class HouseholdViewModel extends ChangeNotifier {
   /// Phần của tab đang chọn; null khi chưa có người nhà.
   MemberViewModel? get member {
     _sync();
-    return _member;
+    return _members[selectedId];
   }
 
   void select(int memberId) {
     if (_picked == memberId) return;
     _picked = memberId;
-    _syncMember();
     notifyListeners();
   }
 
@@ -171,7 +173,10 @@ class HouseholdViewModel extends ChangeNotifier {
     _rollover.cancel();
     _data.cancel();
     _catalog.cancel();
-    _member?.dispose();
+    for (final m in _members.values) {
+      m.dispose();
+    }
+    _members.clear();
     super.dispose();
   }
 }
