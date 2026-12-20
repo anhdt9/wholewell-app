@@ -1,4 +1,4 @@
-/// ViewModel của màn Thời gian biểu người nhà (thiết kế kho-dung-chung): mỗi người nhà một khối, tách khỏi thời gian
+/// ViewModel của màn Thời gian biểu người nhà (thiết kế kho-dung-chung): mỗi người nhà một tab, tách khỏi thời gian
 /// biểu của chủ máy.
 library;
 
@@ -41,8 +41,11 @@ class HouseholdTimetableViewModel extends ChangeNotifier {
   final ScheduleSafetyUseCase _safety;
   final ReferencePack pack;
 
-  /// Người nhà cần cuộn tới khi mở (vừa thêm, hay mở từ Màn một người nhà).
+  /// Người nhà chọn sẵn khi mở (vừa thêm, hay mở từ Màn một người nhà).
   final int? focusMemberId;
+
+  /// Tab người dùng vừa chọn; null: chưa chọn.
+  int? _picked;
 
   /// Hôm nay (`YYYY-MM-DD`); đổi khi qua 0 giờ hay quay lại app vào ngày khác ([refresh]).
   String today;
@@ -98,6 +101,25 @@ class HouseholdTimetableViewModel extends ChangeNotifier {
           );
         }(),
     ];
+  }
+
+  /// Khối của tab đang chọn: người vừa chọn, không thì người chọn sẵn khi mở, không thì người đầu tiên (người đang
+  /// chọn bị xóa thì về người đầu tiên). null: chưa có người nhà.
+  MemberBlock? get selected {
+    final all = blocks;
+    if (all.isEmpty) return null;
+    for (final id in [_picked, focusMemberId]) {
+      for (final b in all) {
+        if (b.member.id == id) return b;
+      }
+    }
+    return all.first;
+  }
+
+  void select(int memberId) {
+    if (_picked == memberId) return;
+    _picked = memberId;
+    notifyListeners();
   }
 
   Product? productOf(int id) {
