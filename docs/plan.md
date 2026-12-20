@@ -37,7 +37,7 @@ WholeWell giúp người Việt (hướng tới người khỏe mạnh, MVP từ
 | Đối chiếu, cảnh báo | % so với mức khuyến nghị, tách thực phẩm và bổ sung; cảnh báo vượt giới hạn; calo, tỷ lệ đạm, béo, bột đường, đường bổ sung | 1 |
 | Lịch uống, nhắc giờ | Tự đặt lịch; lưu ý khi lịch trái quy tắc có nguồn; đánh dấu đã uống | 1 |
 | Sao lưu | Tệp mã hóa, Google Drive; khôi phục chéo nền tảng ở giai đoạn 2 | 1–2 |
-| Gia đình | Kho dùng chung trong nhà: tùy chọn bật ở tab Tôi, chủ máy đặt lịch cho người nhà, kho trừ theo lịch của mọi người, không đối chiếu mức cho người nhà ([đặc tả](specs/kho-dung-chung.md)) (1); nhiều hồ sơ đầy đủ trên một máy, cùng hồ sơ trẻ em (2) | 1–2 |
+| Gia đình | Kho dùng chung trong nhà: tùy chọn bật ở tab Tôi, chủ máy đặt lịch cho người nhà (hồ sơ vắn tắt: tên, tuổi, giới), kho trừ theo lịch của mọi người, báo lịch của người nhà vượt giới hạn an toàn ([đặc tả](specs/kho-dung-chung.md)) (1); nhiều hồ sơ đầy đủ trên một máy, cùng hồ sơ trẻ em (2) | 1–2 |
 | Mọi nhóm NASEM | Trẻ em từ 1 tuổi (hồ sơ do phụ huynh quản lý, cùng nhiều hồ sơ trên một máy), mang thai, cho con bú (chế độ thận trọng) | 2 |
 | Widget | Widget lần uống trên Android, chỉ hiện giờ và số sản phẩm | 1 |
 | ODA tham khảo | Mức của LPI cạnh mức khuyến nghị, không vượt giới hạn | 3 |

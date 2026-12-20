@@ -1434,6 +1434,20 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Bỏ lưu món không hỏi, có Hoàn tác:** `unarchiveCustomFood`, `unarchiveHomeRecipe` trong `journal_db` (không đổi lược đồ; test trên CSDL mã hóa thật: món về đúng chỗ, ngày tạo/sửa giữ nguyên, có sự kiện thay đổi). Bỏ chuỗi hộp thoại cũ.
     - Kiểm: app +1598 ~3 (bỏ golden), design_system 76, journal_db +286 ~1, analyze sạch, `dart format` sạch. Đo gõ tìm món trên S24 ngày 20/12/2026 ([số đo](perf/2026-12-20-s24-ab-o-tim-tai-cho.json), bản dev profile, xen kẽ bản trước và sau #318, 8–10 lượt mỗi bản): trung vị build p99 10,6 → 7,1 ms, raster p99 7,2 → 6,2 ms, ít khung hơn vì không còn hiệu ứng mở màn tìm. `tools/perf/run_perf.py` nhận cả ô tìm tại chỗ (ô nhập có gợi ý "Tìm món") lẫn nút cũ.
 289. **Kho dùng chung trong nhà: đặc tả đã duyệt, thiết kế UX nháp** (20/12/2026, nhánh `docs/nhieu-ho-so-kho-chung`; chưa code).
-    - [Đặc tả](specs/kho-dung-chung.md), chủ dự án duyệt theo đề xuất cả 5 câu: tùy chọn bật ở tab Tôi (tắt mặc định); chủ máy nhập kho, thêm tối đa 5 người nhà (chỉ tên gọi), mỗi người một thời gian biểu; lần uống của người nhà tự trừ hộp khi tới giờ, chủ máy đánh dấu "Không uống" khi ai bỏ liều; không ghi dòng chất nạp nên không đổi số liệu, cảnh báo của chủ máy và không đối chiếu mức cho người nhà; không nhắc giờ cho người nhà; ngày dự kiến hết theo lịch của mọi người; lược đồ v17 thêm `household_members` và cột `member_id`; làm trong MVP.
-    - [Thiết kế UX](design/kho-dung-chung.md) nháp, chờ duyệt: màn Kho dùng chung (công tắc, thẻ người nhà, sản phẩm dùng chung), Màn một người nhà, bảng Không uống, Thêm giờ cho người nhà (không nhắc, không cảnh báo), nhóm "Ai đang dùng" ở Chi tiết sản phẩm; 2 câu hỏi mở.
-    - [Plan](plan.md) mục 2 sửa dòng "Gia đình": bỏ nhiều hồ sơ đầy đủ ở lần này (để giai đoạn 2 cùng hồ sơ trẻ em) và bỏ kho chung nhiều tài khoản.
+    - [Đặc tả](specs/kho-dung-chung.md), chủ dự án duyệt theo đề xuất 9 câu, qua 2 lần:
+      - tùy chọn bật ở tab Tôi, tắt mặc định;
+      - chủ máy nhập kho, thêm tối đa 5 người nhà, mỗi người một thời gian biểu;
+      - người nhà có hồ sơ vắn tắt: tên, tuổi, giới, câu mang thai hoặc cho con bú, câu thận trọng; không hỏi chiều cao, cân nặng; phải tích ô người nhà đồng ý;
+      - tuổi và giới chỉ dùng để báo lịch vượt giới hạn an toàn; người chưa đủ điều kiện vẫn dùng kho chung nhưng không có cảnh báo và không lưu tuổi, giới;
+      - lần uống của người nhà tự trừ hộp khi tới giờ, chủ máy đánh dấu "Không uống" khi ai bỏ liều; không ghi dòng chất nạp, nên không đổi số liệu và cảnh báo của chủ máy;
+      - không nhắc giờ cho người nhà; ngày dự kiến hết tính theo lịch của mọi người;
+      - lược đồ v17 thêm `household_members` và cột `member_id`; engine tách `DriSubject` (tuổi, giới, giai đoạn) cho các hàm giới hạn, không đổi cách tính;
+      - làm trong MVP.
+    - [Thiết kế UX](design/kho-dung-chung.md) nháp, chờ duyệt:
+      - màn Kho dùng chung (công tắc, thẻ người nhà kèm dòng vượt giới hạn, sản phẩm dùng chung);
+      - hộp thoại Thêm người nhà gồm hồ sơ vắn tắt và ô đồng ý;
+      - Màn một người nhà, bảng Không uống;
+      - Thêm giờ cho người nhà: không nhắc giờ, bảng cảnh báo theo tuổi, giới của người nhà;
+      - nhóm "Ai đang dùng" ở Chi tiết sản phẩm;
+      - 2 câu hỏi mở.
+    - [Plan](plan.md) mục 2 sửa dòng "Gia đình": nhiều hồ sơ đầy đủ để giai đoạn 2 cùng hồ sơ trẻ em, bỏ kho chung nhiều tài khoản.
