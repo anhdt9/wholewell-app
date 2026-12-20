@@ -20,6 +20,7 @@ import 'package:path_provider/path_provider.dart';
 import '../data/repositories/activity_repository.dart';
 import '../data/repositories/backup_repository.dart';
 import '../data/repositories/dsld_repository.dart';
+import '../data/repositories/household_repository.dart';
 import '../data/repositories/error_log_repository.dart';
 import '../data/repositories/food_repository.dart';
 import '../data/repositories/journal_day_repository.dart';
@@ -258,6 +259,8 @@ class AppBootstrap implements SessionLifecycle {
   final InMemoryViewedDayRepository viewedDay = InMemoryViewedDayRepository();
   late final JournalDayRepository journalDayRepository = CachedJournalDayRepository(journalDb);
   late final ScheduleRepository scheduleRepository = CachedScheduleRepository(journalDb);
+  late final MemberScheduleRepositories memberSchedules = MemberScheduleRepositories(journalDb);
+  late final HouseholdRepository householdRepository = CachedHouseholdRepository(journalDb, packVersion: pack.version);
   late final ActivityRepository activityRepository = CachedActivityRepository(journalDb);
   late final WaterScheduleRepository waterScheduleRepository = CachedWaterScheduleRepository(journalDb);
   late final WorkoutPlanRepository workoutPlanRepository = CachedWorkoutPlanRepository(journalDb);
@@ -458,6 +461,8 @@ class AppBootstrap implements SessionLifecycle {
     viewedDay.dispose();
     unawaited(journalDayRepository.dispose());
     unawaited(scheduleRepository.dispose());
+    unawaited(memberSchedules.dispose());
+    unawaited(householdRepository.dispose());
     unawaited(activityRepository.dispose());
     unawaited(waterScheduleRepository.dispose());
     unawaited(workoutPlanRepository.dispose());

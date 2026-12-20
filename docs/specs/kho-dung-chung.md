@@ -85,13 +85,12 @@ Người am hiểu vi chất trong nhà mua thuốc bổ về cho cả nhà, nh�
   - Tuổi trong khoảng 18–120.
   - Chủ máy không có dòng trong bảng này; mọi chỗ khác ghi chủ máy là `member_id IS NULL`.
 - **Thêm cột `member_id INTEGER` (null là chủ máy):**
-  - `schedule_sets`: mỗi người nhà có đúng một thời gian biểu riêng, tạo khi thêm người.
-  - `schedules`: ghi thêm để truy vấn nhanh.
+  - `schedule_sets`: mỗi người nhà có đúng một thời gian biểu riêng, tạo khi thêm người. Lịch thuộc người nhà theo thời gian biểu của nó, không thêm cột ở `schedules` (khi code: đủ nhanh với chỉ mục `schedule_sets_member`).
   - `dose_entries`.
 - **Lần uống của người nhà:**
   - Có `dose_entries`, `dose_occurrences`, `dose_box_deductions` như của chủ máy, nên trừ hộp đúng quy tắc hiện có: hộp mở trước, hạn gần trước.
   - **Không ghi `intake_lines`.** Vì vậy mọi truy vấn lượng nạp, cảnh báo, lịch sử của chủ máy tự động không thấy lần uống của người nhà.
-  - `dose_occurrences` thêm trạng thái `auto` (tự trừ theo lịch), bên cạnh `taken` và `skipped`. Phải tạo lại bảng vì ràng buộc `CHECK` hiện có.
+  - Lần tự trừ theo lịch ghi trạng thái `taken` như lần chủ máy đánh dấu đã uống, không thêm trạng thái mới (khi code: không phải tạo lại bảng `dose_occurrences`). "Không uống" là `skipped`.
 - **Cài đặt:** thêm `settings.household_enabled` (0 hoặc 1, mặc định 0) và `settings.household_since` (ngày bật gần nhất, để không trừ bù quãng đã tắt).
 - **Di chuyển:**
   - Mọi cột mới nhận null, tức là thuộc chủ máy. Không đổi dữ liệu hiện có.
@@ -110,11 +109,10 @@ Người am hiểu vi chất trong nhà mua thuốc bổ về cho cả nhà, nh�
     - `deleteHouseholdMember(id)`.
   - Bật tắt: `setHouseholdEnabled(bool)`.
   - Lần uống của người nhà:
-    - `memberDoses(memberId, day)`;
-    - `autoDeductDue(now)`: trừ các lần đã tới giờ mà chưa trừ, chạy một lần mỗi khi mở hoặc quay lại app;
-    - `setMemberDoseTaken(scheduleId, day, taken)`: đổi một lần của bất kỳ ngày nào từ `household_since` tới hôm nay; trả lại kho qua đường xóa lần uống hiện có, trừ lại qua đường ghi lần uống hiện có;
-    - `setMemberDayTaken(memberId, day, taken)`: đổi mọi lần của một ngày trong một giao dịch.
-  - Các hàm đọc lịch, lần uống hiện có của chủ máy thêm điều kiện `member_id IS NULL`. Hàm cho kho thì đọc mọi người.
+    - `forMember(memberId)`: cùng repository trong phạm vi một người nhà (cùng kết nối, hàng chờ ghi, luồng sự kiện). Lịch, thời gian biểu, lần theo lịch, lần uống đọc và ghi qua đây; màn Thêm giờ, Sửa giờ và đường trừ, trả kho hiện có dùng lại nguyên vẹn;
+    - `deductDueMemberDoses(now)`: trừ các lần đã tới giờ mà chưa đánh dấu, từ `household_since` (và ngày thêm người) tới `now`, tối đa 366 ngày; chạy khi mở hoặc quay lại app và khi mở các màn kho dùng chung;
+    - đổi một lần, hay mọi lần của một ngày, trong một giao dịch (`HouseholdRepository.setTaken` của app): bỏ dấu cũ qua `clearOccurrence` (lần đã uống thì xóa lần uống, trả kho về đúng hộp), rồi `skipOccurrence` hoặc `recordDose` kèm lần theo lịch.
+  - Các hàm đọc lịch, lần uống hiện có của chủ máy lọc `member_id IS NULL`. Dự báo kho (`listProducts`) đọc lịch của mọi người khi đang bật.
 - **`ScheduleSafetyUseCase`:** `ulFlags`, `worstUlFlags`, `worstUlReport` nhận `DriSubject` thay vì `Profile`, nên dùng được cho chủ máy lẫn người nhà. Người nhà có `limits_checked = 0` thì không gọi, không có cờ.
 - **`stock_forecast`:** không đổi cách tính. Chỗ gọi truyền lịch của mọi người đang bật thay vì chỉ của chủ máy; hàm hiện có đã cộng mọi lịch của một sản phẩm.
 - **Trừ tự động** chạy trong app ở tiền cảnh, không thêm việc chạy nền:
@@ -163,7 +161,7 @@ Người am hiểu vi chất trong nhà mua thuốc bổ về cho cả nhà, nh�
 
 ### Lỗi và biên
 
-- **Trả lại vào hộp đã bị xóa:** không còn hộp để trả, nên đổi trạng thái mà không đổi kho. Dòng phụ ghi "Hộp đã xóa, không trả lại kho".
+- **Trả lại vào hộp đã bị xóa:** không còn hộp để trả, nên đổi trạng thái mà không đổi kho (dòng trừ kho đi theo hộp đã xóa). Bản đầu không có dòng phụ riêng cho trường hợp này.
 - **Sửa ngày cũ có lịch đã sửa sau đó:** lịch sử theo lịch đang có hiệu lực vào ngày đó (`valid_from`, `valid_to`), như lịch của chủ máy.
 - **Hộp hết khi tới lần trừ:** lấy hộp kế tiếp. Không còn hộp thì ghi lần uống không trừ kho, như quy tắc hiện có, và kho báo hết.
 - **Sản phẩm bị ẩn hoặc xóa khi người nhà còn lịch:** dùng đúng quy tắc hiện có cho lịch của chủ máy.

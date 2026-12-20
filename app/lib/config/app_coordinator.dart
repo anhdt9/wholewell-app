@@ -19,6 +19,7 @@ import 'package:health_engine/health_engine.dart' show ReferencePack;
 import 'package:journal_db/journal_db.dart' show JournalChange, JournalRepository;
 import 'package:journal_db/models.dart';
 
+import '../data/repositories/household_repository.dart';
 import '../data/repositories/schedule_repository.dart';
 import '../data/repositories/session_repository.dart';
 import '../data/repositories/settings_repository.dart';
@@ -60,6 +61,7 @@ class AppCoordinator {
     required SupplementDoseRepository doses,
     required WaterScheduleRepository water,
     WorkoutPlanRepository? workoutPlans,
+    HouseholdRepository? household,
     required JournalDbService journalDb,
     ReferencePack? pack,
     @visibleForTesting bool Function()? atRootScreen,
@@ -80,6 +82,7 @@ class AppCoordinator {
        _waterRepo = water,
        _logWater = LogReminderWaterUseCase(water: water),
        _planRepo = workoutPlans,
+       _household = household,
        _atRootOverride = atRootScreen;
 
   /// Lấy mọi phụ thuộc từ gốc lắp ghép [app].
@@ -101,6 +104,7 @@ class AppCoordinator {
     doses: app.supplementDoseRepository,
     water: app.waterScheduleRepository,
     workoutPlans: app.workoutPlanRepository,
+    household: app.householdRepository,
     journalDb: app.journalDb,
     pack: app.pack,
     atRootScreen: atRootScreen,
@@ -123,6 +127,7 @@ class AppCoordinator {
   final WaterScheduleRepository _waterRepo;
   final LogReminderWaterUseCase _logWater;
   final WorkoutPlanRepository? _planRepo;
+  final HouseholdRepository? _household;
   final ReferencePack? _pack;
   final bool Function()? _atRootOverride;
 
@@ -224,6 +229,7 @@ class AppCoordinator {
         _viewedDay.setDay(now);
       }
       await _sessionLifecycle.checkAgeBump();
+      _deductHousehold();
     }
     await _drive.checkState(fromResume: true);
   }
@@ -411,7 +417,14 @@ class AppCoordinator {
       unawaited(_refreshReminderData());
     }
     unawaited(_logFromNotifications());
+    _deductHousehold();
     _maybeTakePending();
+  }
+
+  /// Kho dùng chung: trừ kho các lần theo lịch của người nhà đã tới giờ (đặc tả kho-dung-chung). Tắt thì không làm gì.
+  void _deductHousehold() {
+    final household = _household;
+    if (household != null) unawaited(household.deductDue(clock.now()));
   }
 
   Future<void> _refreshReminderData() async {

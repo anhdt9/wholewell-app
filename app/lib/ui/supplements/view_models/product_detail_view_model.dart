@@ -11,12 +11,14 @@ import 'package:flutter/foundation.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
+import '../../../data/repositories/household_repository.dart';
 import '../../../data/repositories/dsld_repository.dart';
 import '../../../data/repositories/schedule_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../domain/omega3_purity.dart';
+import '../../../domain/household.dart' show productUsage;
 import '../../../domain/timetable.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
 import '../../../domain/use_cases/supplement_overlap_use_case.dart';
@@ -32,6 +34,9 @@ export '../../../domain/use_cases/supplement_overlap_use_case.dart' show Product
 export '../../../domain/timetable.dart' show PausedGroup, ScheduleRowState, TimetableRow, canEditSchedule;
 export '../../common/view_models/schedule_pause_view_model.dart';
 
+/// Một người dùng sản phẩm: người nhà (null là chủ máy), lượng mỗi ngày hay mỗi tuần (`weekly`).
+typedef ProductUser = ({HouseholdMember? member, double units, bool weekly});
+
 class ProductDetailViewModel extends ChangeNotifier {
   ProductDetailViewModel({
     required this.productId,
@@ -40,6 +45,7 @@ class ProductDetailViewModel extends ChangeNotifier {
     required SettingsRepository settings,
     required DsldRepository dsld,
     required this.pack,
+    HouseholdRepository? household,
   }) : _supplements = supplements,
        _schedulesRepo = schedules,
        _settingsRepo = settings,
@@ -51,6 +57,7 @@ class ProductDetailViewModel extends ChangeNotifier {
     _archived = supplements.watchArchived(notifyListeners);
     _bindDay(clock.now());
     _settings = settings.watch(notifyListeners);
+    _household = household?.watch(dayKey(clock.now()), notifyListeners);
     archive = Command0(() => supplements.archiveProduct(productId));
     unarchive = Command0(() => supplements.unarchiveProduct(productId));
     delete = Command0(_delete);
@@ -76,6 +83,23 @@ class ProductDetailViewModel extends ChangeNotifier {
   late String _day;
   Timer? _midnight;
   late final CacheHandle<SettingsData> _settings;
+  CacheHandle<HouseholdData>? _household;
+
+  /// Ai đang dùng sản phẩm khi kho dùng chung bật và có người nhà có lịch (`member` null là chủ máy); rỗng thì không
+  /// hiện nhóm (thiết kế kho-dung-chung).
+  List<ProductUser> get users {
+    final d = _household?.value;
+    final p = detail?.product;
+    if (d == null || !d.enabled || p == null) return const [];
+    final today = dayKey(clock.now());
+    final members = <ProductUser>[
+      for (final m in d.members)
+        if (productUsage(m.upcoming, p, today) case final u?) (member: m.member, units: u.units, weekly: u.weekly),
+    ];
+    if (members.isEmpty) return const [];
+    final own = productUsage(_upcoming.value, p, today);
+    return [if (own != null) (member: null, units: own.units, weekly: own.weekly), ...members];
+  }
 
   /// Nghe lịch và lần chưa đánh dấu của ngày chứa [now], hẹn chuyển ngày lúc 0 giờ tới.
   void _bindDay(DateTime now) {
@@ -328,6 +352,7 @@ class ProductDetailViewModel extends ChangeNotifier {
     _upcoming.cancel();
     _unmarked.cancel();
     _settings.cancel();
+    _household?.cancel();
     archive.dispose();
     unarchive.dispose();
     delete.dispose();

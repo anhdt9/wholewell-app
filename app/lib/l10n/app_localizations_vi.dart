@@ -5683,4 +5683,320 @@ class AppLocalizationsVi extends AppLocalizations {
   String workoutFromPlan(String name, String time) {
     return 'Thuộc buổi $name $time theo lịch';
   }
+
+  @override
+  String get householdTitle => 'Kho dùng chung';
+
+  @override
+  String get householdSwitch => 'Dùng chung kho với người nhà';
+
+  @override
+  String get householdIntro =>
+      'Bạn mua và nhập kho cho cả nhà, đặt lịch uống cho từng người. Kho tự trừ theo lịch của mọi người và cho biết khi nào hết.';
+
+  @override
+  String get householdBulletConsent => 'Mỗi người nhà cần tên gọi, tuổi, giới. Chỉ nhập khi người nhà đồng ý.';
+
+  @override
+  String get householdBulletDefault =>
+      'Mặc định ai cũng uống đúng lịch. Hôm nào ai không uống thì bạn sửa lịch sử uống của người đó.';
+
+  @override
+  String get householdBulletLimits =>
+      'WholeWell báo khi lịch của người nhà vượt giới hạn an toàn theo tuổi và giới của họ, không so mức khuyến nghị.';
+
+  @override
+  String get householdBulletSeparate =>
+      'Lần uống của người nhà không tính vào số liệu của bạn. Không có nhắc giờ cho người nhà.';
+
+  @override
+  String get householdOffNote => 'Đang tắt: kho không trừ cho người nhà, ngày hết chỉ tính lịch của bạn.';
+
+  @override
+  String get householdMeOff => 'Đang tắt';
+
+  @override
+  String householdMeMembers(int n) {
+    return '$n người nhà';
+  }
+
+  @override
+  String get householdMeEmpty => 'Đang bật · chưa có người nhà';
+
+  @override
+  String householdMembersHeader(int n) {
+    return 'Người nhà ($n)';
+  }
+
+  @override
+  String householdSharedHeader(int n) {
+    return 'Sản phẩm dùng chung ($n)';
+  }
+
+  @override
+  String householdMemberMale(String name, int age) {
+    return '$name · Nam $age';
+  }
+
+  @override
+  String householdMemberFemale(String name, int age) {
+    return '$name · Nữ $age';
+  }
+
+  @override
+  String householdUlLine(String nutrients) {
+    return 'Lịch vượt giới hạn: $nutrients';
+  }
+
+  @override
+  String get householdNoLimits => 'Không so giới hạn';
+
+  @override
+  String householdTodayNext(int done, int total, String time) {
+    return 'Hôm nay: $done/$total lần · kế tiếp $time';
+  }
+
+  @override
+  String householdTodayDone(int done, int total) {
+    return 'Hôm nay: $done/$total lần · xong';
+  }
+
+  @override
+  String get householdTodayNone => 'Hôm nay nghỉ';
+
+  @override
+  String get householdAddMember => 'Thêm người nhà';
+
+  @override
+  String get householdMaxMembers => 'Tối đa 5 người nhà.';
+
+  @override
+  String get householdEmpty => 'Chưa có người nhà. Thêm người đầu tiên để đặt lịch.';
+
+  @override
+  String get householdTimetable => 'Thời gian biểu người nhà';
+
+  @override
+  String householdTimetableSummary(int people, int hours) {
+    return '$people người · $hours giờ uống';
+  }
+
+  @override
+  String get householdYou => 'Bạn';
+
+  @override
+  String householdPerDay(String name, String amount, String unit) {
+    return '$name $amount $unit/ngày';
+  }
+
+  @override
+  String householdPerWeek(String name, String amount, String unit) {
+    return '$name $amount $unit/tuần';
+  }
+
+  @override
+  String householdStock(String amount, String unit, String forecast) {
+    return 'Còn $amount $unit · $forecast';
+  }
+
+  @override
+  String householdStockOnly(String amount, String unit) {
+    return 'Còn $amount $unit';
+  }
+
+  @override
+  String get householdEditTitle => 'Sửa thông tin';
+
+  @override
+  String get householdName => 'Tên gọi';
+
+  @override
+  String get householdAge => 'Tuổi';
+
+  @override
+  String get householdMale => 'Nam';
+
+  @override
+  String get householdFemale => 'Nữ';
+
+  @override
+  String get householdPregnant => 'Mang thai hoặc cho con bú?';
+
+  @override
+  String get householdCaution => 'Dùng thuốc theo chỉ định của bác sĩ, hoặc bệnh mạn tính?';
+
+  @override
+  String householdConsent(String name) {
+    return '$name đồng ý cho tôi nhập tuổi, giới và lịch uống của $name.';
+  }
+
+  @override
+  String get householdConsentNoName => 'Người nhà đồng ý cho tôi nhập tuổi, giới và lịch uống của họ.';
+
+  @override
+  String get householdFormNote =>
+      'Tuổi và giới chỉ dùng để báo khi lịch vượt giới hạn an toàn. Dữ liệu chỉ ở trên máy này.';
+
+  @override
+  String householdNotChecked(String name) {
+    return 'Không so giới hạn an toàn cho $name: bản này chỉ so cho người lớn từ 18 tuổi, không mang thai, không cho con bú. $name vẫn dùng kho chung được.';
+  }
+
+  @override
+  String householdColor(int index) {
+    return 'Màu $index';
+  }
+
+  @override
+  String get householdErrName => 'Nhập tên gọi.';
+
+  @override
+  String get householdErrDuplicate => 'Tên này đã có.';
+
+  @override
+  String get householdErrAge => 'Nhập tuổi từ 1 đến 120.';
+
+  @override
+  String get householdErrSex => 'Chọn giới.';
+
+  @override
+  String get householdErrChoice => 'Chọn Có hoặc Không.';
+
+  @override
+  String get householdErrConsent => 'Cần người nhà đồng ý trước khi lưu.';
+
+  @override
+  String householdBlockSummary(int hours, int products) {
+    return '$hours giờ · $products sản phẩm';
+  }
+
+  @override
+  String householdAddTimeFor(String name) {
+    return 'Thêm giờ cho $name';
+  }
+
+  @override
+  String householdEditTimeFor(String name) {
+    return 'Sửa giờ cho $name';
+  }
+
+  @override
+  String get householdNoTimes => 'Chưa có giờ uống nào.';
+
+  @override
+  String get householdNoMembers => 'Chưa có người nhà.';
+
+  @override
+  String householdUlTitle(String name) {
+    return 'Lịch của $name vượt giới hạn an toàn';
+  }
+
+  @override
+  String householdUlCard(String name, String nutrients) {
+    return 'Lịch của $name vượt giới hạn an toàn: $nutrients';
+  }
+
+  @override
+  String householdAgeYears(int age) {
+    return '$age tuổi';
+  }
+
+  @override
+  String get householdCautionTag => 'Thận trọng';
+
+  @override
+  String get householdNoLimitsLong => 'Không so giới hạn an toàn';
+
+  @override
+  String householdCautionNote(String name) {
+    return 'Các mức trong app dành cho người khỏe mạnh. Với tình trạng của $name, mức phù hợp có thể khác; hãy hỏi bác sĩ.';
+  }
+
+  @override
+  String get householdHistory => 'Lịch sử uống';
+
+  @override
+  String get householdNotYet => 'Chưa tới giờ';
+
+  @override
+  String get householdSkipped => 'Không uống';
+
+  @override
+  String get householdOutOfStock => 'Kho đã hết, không trừ được';
+
+  @override
+  String get householdDaySkip => 'Cả ngày không uống';
+
+  @override
+  String get householdDayTake => 'Cả ngày đã uống';
+
+  @override
+  String get householdNoSchedulesDay => 'Không có lịch uống ngày này.';
+
+  @override
+  String householdEditTimetableOf(String name) {
+    return 'Sửa thời gian biểu của $name';
+  }
+
+  @override
+  String householdFooter(String name, String date) {
+    return 'Kho trừ cho $name từ $date. Cảnh báo tính theo lịch, chưa tính thức ăn.';
+  }
+
+  @override
+  String householdFooterNoLimits(String name, String date) {
+    return 'Kho trừ cho $name từ $date.';
+  }
+
+  @override
+  String householdSnackSkipped(String amount, String unit, String product) {
+    return 'Đã đánh dấu không uống · trả $amount $unit $product vào kho';
+  }
+
+  @override
+  String householdSnackTaken(String amount, String unit, String product) {
+    return 'Đã đánh dấu đã uống · trừ $amount $unit $product';
+  }
+
+  @override
+  String get householdSnackDaySkipped => 'Đã đánh dấu cả ngày không uống';
+
+  @override
+  String get householdSnackDayTaken => 'Đã đánh dấu cả ngày đã uống';
+
+  @override
+  String get householdMenuTooltip => 'Tùy chọn người nhà';
+
+  @override
+  String get householdMenuEdit => 'Sửa thông tin';
+
+  @override
+  String get householdMenuDelete => 'Xóa người nhà';
+
+  @override
+  String householdDeleteTitle(String name) {
+    return 'Xóa $name?';
+  }
+
+  @override
+  String householdDeleteBody(String name) {
+    return 'Thông tin, thời gian biểu và lịch sử uống của $name bị xóa khỏi máy. Số đã trừ khỏi kho giữ nguyên.';
+  }
+
+  @override
+  String householdDeleted(String name) {
+    return 'Đã xóa $name';
+  }
+
+  @override
+  String get householdWhoUses => 'Ai đang dùng';
+
+  @override
+  String get householdWhoUsesNote => 'Ngày hết tính theo lịch của mọi người.';
+
+  @override
+  String get householdPrevDay => 'Ngày trước';
+
+  @override
+  String get householdNextDay => 'Ngày sau';
 }

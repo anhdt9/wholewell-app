@@ -38,6 +38,7 @@ class TimeSlotViewModel extends ChangeNotifier {
     this.originalTime,
     this.originalWeekdays = allWeekdays,
     this.setId,
+    this.member,
   }) : _schedules = schedules,
        _safety = ScheduleSafetyUseCase(pack),
        _openedDay = dayKey(clock.now()) {
@@ -70,6 +71,10 @@ class TimeSlotViewModel extends ChangeNotifier {
 
   /// Thời gian biểu của giờ này: chỉ lịch của nó nằm trong màn, lịch mới vào nó; null: không phân biệt (như trước).
   final int? setId;
+
+  /// Giờ uống của một người nhà (đặc tả kho-dung-chung): `schedules` là repository trong phạm vi người đó; không nhắc
+  /// giờ, không lưu ý theo quy tắc lịch; cảnh báo giới hạn theo tuổi, giới của người đó (chưa so giới hạn thì không).
+  final HouseholdMember? member;
 
   /// Ngày lúc mở màn: lịch, dấu đã đọc là của ngày này (lịch đọc từ ngày này nên gồm cả lịch của ngày sau).
   final String _openedDay;
@@ -117,11 +122,14 @@ class TimeSlotViewModel extends ChangeNotifier {
 
   int get timeOfDay => _timeOfDay;
   DayTimesSettings get dayTimes => _settings.value.dayTimes;
-  bool get caution => _settings.value.caution;
-  bool get notificationsEnabled => _settings.value.notificationConsent != null;
+  bool get caution => member == null ? _settings.value.caution : (member!.profile?.caution ?? false);
+  bool get notificationsEnabled => member == null && _settings.value.notificationConsent != null;
 
-  /// Mời bật nhắc giờ sau khi lưu: chỉ một lần.
-  bool get inviteReminders => _settings.value.inviteReminders;
+  /// Mời bật nhắc giờ sau khi lưu: chỉ một lần; người nhà không có nhắc giờ.
+  bool get inviteReminders => member == null && _settings.value.inviteReminders;
+
+  /// Người dùng giới hạn để so: hồ sơ chủ máy, hoặc tuổi, giới của người nhà.
+  DriSubject? get _subject => member == null ? _settings.value.profile : member!.profile?.subjectAt(clock.now());
 
   void _onData() {
     _read();
@@ -322,7 +330,7 @@ class TimeSlotViewModel extends ChangeNotifier {
   List<({UlFlag flag, int weekdays})> ulReport() {
     if (edits().isEmpty) return const [];
     return _safety.worstUlReport(
-      profile: _settings.value.profile,
+      profile: _subject,
       days: _previewDays(),
       products: _catalog.value.products,
       ingredients: _catalog.value.ingredients,
@@ -333,7 +341,7 @@ class TimeSlotViewModel extends ChangeNotifier {
   /// Lưu ý rồi gợi ý theo quy tắc lịch liên quan sản phẩm đang tích, mỗi quy tắc một mục.
   List<({GroupedScheduleNotice notice, bool suggestion})> notices() {
     final products = _tickedProducts;
-    if (products.isEmpty) return const [];
+    if (products.isEmpty || member != null) return const [];
     final relevant = [
       for (final schedules in _previews())
         for (final n in _safety.notices(

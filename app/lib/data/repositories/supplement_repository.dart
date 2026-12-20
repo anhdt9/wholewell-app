@@ -60,6 +60,9 @@ abstract interface class SupplementRepository {
     JournalTables.doseOccurrences,
     JournalTables.intakeLines,
     JournalTables.doseBoxDeductions,
+    // Bật, tắt kho dùng chung đổi dự báo ngày hết (lịch người nhà có tính hay không).
+    JournalTables.settings,
+    JournalTables.scheduleSets,
   };
 
   CacheHandle<SupplementCatalog> watchCatalog(VoidCallback onChange, {bool includeArchived = false});

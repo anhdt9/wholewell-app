@@ -5,7 +5,6 @@ library;
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
-import 'package:clock/clock.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,9 +13,9 @@ import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
 import '../../common/form_dialog.dart' show showSaveFailedDialog;
 import '../../common/schedule_pause_sheets.dart';
+import '../../common/timetable_groups.dart';
 import '../../core/date_time_format.dart';
 import '../../core/push_once.dart';
-import '../../labels.dart';
 import '../view_models/timetable_view_model.dart';
 import 'edit_schedule_screen.dart';
 import 'schedule_set_dialog.dart';
@@ -37,9 +36,6 @@ class _TimetableScreenState extends State<TimetableScreen> {
 
   /// Đang mở một màn hay bảng con: bấm thêm không mở chồng.
   bool _opening = false;
-
-  /// Các nhóm đang gập (`mã thời gian biểu:nhóm`); mặc định mở hết, chỉ nhớ khi còn ở màn này.
-  final _folded = <String>{};
 
   TimetableViewModel get _vm => widget.viewModel;
 
@@ -165,39 +161,19 @@ class _TimetableScreenState extends State<TimetableScreen> {
   List<Widget> _runningSet(AppLocalizations l10n, ScheduleSetSection section) {
     final timetable = section.timetable;
     final id = section.set.id;
-    final empty =
-        timetable.slots.isEmpty && timetable.weekly.isEmpty && timetable.anytime.isEmpty && timetable.onlyToday.isEmpty;
+    final empty = TimetableGroups.isEmpty(timetable);
     final tone = context.dsColors.series2;
     const chevron = Chevron();
     return [
       Gutter(child: GroupCard(children: [_setRow(l10n, section)])),
-      if (timetable.slots.isNotEmpty)
-        ..._foldable('$id:daily', l10n.timetableDaily, [for (final slot in timetable.slots) _slotRow(l10n, slot, id)]),
-      if (timetable.weekly.isNotEmpty)
-        ..._foldable('$id:weekly', l10n.timetableWeekly, [
-          for (final slot in timetable.weekly)
-            _slotRow(l10n, (timeOfDay: slot.timeOfDay!, rows: slot.rows), id, weekdays: slot.weekdays),
-        ]),
-      if (timetable.anytime.isNotEmpty) ...[
-        SectionHeader.aboveCard(l10n.timetableAnytime),
-        _rows([
-          for (final slot in timetable.anytime)
-            for (final row in slot.rows) _anytimeRow(l10n, slot.weekdays, row),
-        ]),
-      ],
-      if (timetable.onlyToday.isNotEmpty) ...[
-        SectionHeader.aboveCard(l10n.scheduleOnlyToday),
-        _rows([
-          for (final time in {for (final r in timetable.onlyToday) r.schedule.timeOfDay})
-            _slotRow(l10n, (
-              timeOfDay: time,
-              rows: [
-                for (final r in timetable.onlyToday)
-                  if (r.schedule.timeOfDay == time) r,
-              ],
-            ), id),
-        ]),
-      ],
+      TimetableGroups(
+        key: ValueKey('set-$id'),
+        timetable: timetable,
+        productOf: _vm.productOf,
+        today: _vm.today,
+        onOpenSlot: (time, weekdays) => _openSlot(time, id, weekdays),
+        onEditSchedule: _editSchedule,
+      ),
       Gutter(
         top: AppSpacing.md,
         child: GroupCard(
@@ -245,24 +221,6 @@ class _TimetableScreenState extends State<TimetableScreen> {
             detail: scheduleNoticeDetailText(l10n, _vm.noticeDetail(n), n.timesOfDay),
           ),
         ),
-    ];
-  }
-
-  /// Các dòng không có đầu dòng, trong một thẻ nhóm.
-  Widget _rows(List<Widget> children) => Gutter(
-    child: GroupCard(dividerInset: GroupCard.textRowTextInset, children: children),
-  );
-
-  /// Nhóm Mỗi ngày, Theo thứ: chạm tiêu đề để gập hoặc mở các dòng ([key] là mã nhóm trong [_folded]).
-  List<Widget> _foldable(String key, String title, List<Widget> rows) {
-    final folded = _folded.contains(key);
-    return [
-      SectionHeader.aboveCard(
-        title,
-        expanded: !folded,
-        onTap: () => setState(() => folded ? _folded.remove(key) : _folded.add(key)),
-      ),
-      if (!folded) _rows(rows),
     ];
   }
 
@@ -373,78 +331,8 @@ class _TimetableScreenState extends State<TimetableScreen> {
     );
   });
 
-  /// Lượng mỗi lần của [s] theo đơn vị của sản phẩm: (số, đơn vị).
-  (String, String) _amountOf(AppLocalizations l10n, Schedule s) {
-    final product = _vm.productOf(s.productId);
-    if (product == null) return (fmt(s.servings), '');
-    return (fmt(doseUnits(s.servings, product.unitsPerServing)), l10n.countUnit(product.countUnit));
-  }
-
-  /// "Magie 250 mg · 1 viên".
-  String _productText(AppLocalizations l10n, Schedule s) {
-    final (amount, unit) = _amountOf(l10n, s);
-    return l10n.timetableRow(_vm.productOf(s.productId)?.name ?? '', amount, unit);
-  }
-
-  /// Dòng ghi chú của một lịch: ngày kết thúc, nhắc giờ của lịch không giờ, đổi từ ngày mai.
-  List<Widget> _notes(AppLocalizations l10n, TimetableRow row, {bool remind = true}) {
-    final s = row.schedule;
-    final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
-    return [
-      if (row.state == ScheduleRowState.notStarted) Text(startsFromText(l10n, s.validFrom), style: muted),
-      if (s.validTo != null && _endIsAhead(row.state))
-        Text(l10n.scheduleUntil(fmtDayMonth(_previousDay(s.validTo!), clock.now())), style: muted),
-      if (remind && s.anytime && s.remind) Text(l10n.timetableRemindAt(formatMinutesHhMm(s.timeOfDay)), style: muted),
-      if (row.state == ScheduleRowState.untilToday) Text(l10n.productScheduleUntilToday, style: muted),
-      if (row.state == ScheduleRowState.fromTomorrow) Text(l10n.productScheduleFromTomorrow, style: muted),
-    ];
-  }
-
-  /// Lịch còn chạy tới ngày kết thúc xa: ghi thêm "Đến hết".
-  static bool _endIsAhead(ScheduleRowState state) =>
-      state == ScheduleRowState.current ||
-      state == ScheduleRowState.fromTomorrow ||
-      state == ScheduleRowState.notStarted;
-
-  static String _previousDay(String day) {
-    final p = day.split('-').map(int.parse).toList();
-    return dayKey(DateTime(p[0], p[1], p[2] - 1));
-  }
-
-  /// Dòng một lịch không giờ cố định: sản phẩm, các thứ, ghi chú; chạm mở Sửa lịch của lịch đó, vì màn Sửa giờ chỉ dành
-  /// cho lịch có giờ.
-  Widget _anytimeRow(AppLocalizations l10n, int weekdays, TimetableRow row) {
-    final editable = canEditSchedule(row, _vm.today);
-    return ListRow(
-      title: _productText(l10n, row.schedule),
-      subtitleWidget: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [Text(l10n.timetableAnytimeDays(weekdaysSummary(l10n, weekdays))), ..._notes(l10n, row)],
-      ),
-      trailing: editable ? const Chevron() : null,
-      onTap: editable ? () => _editSchedule(row.schedule) : null,
-    );
-  }
-
-  /// Dòng một giờ: giờ (kèm các thứ nếu không phải mỗi ngày), bên dưới là các sản phẩm của giờ đó; chạm cả dòng mở Sửa
-  /// giờ của đúng giờ và thứ đó. Mỗi ngày và Theo thứ dùng chung bố cục (chủ dự án 07/12/2026).
-  Widget _slotRow(AppLocalizations l10n, TimeSlot slot, int setId, {int weekdays = allWeekdays}) {
-    final time = formatMinutesHhMm(slot.timeOfDay);
-    // Giờ chỉ còn lịch đến hết hôm nay thì không sửa được nữa.
-    final editable = slot.rows.any(isEditableRow);
-    return ListRow(
-      title: weekdays == allWeekdays ? time : l10n.timetableWeeklyCard(time, weekdaysSummary(l10n, weekdays)),
-      subtitleWidget: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final row in slot.rows) ...[Text(_productText(l10n, row.schedule)), ..._notes(l10n, row, remind: false)],
-        ],
-      ),
-      trailing: editable ? const Chevron() : null,
-      onTap: editable ? () => _openSlot(slot.timeOfDay, setId, weekdays) : null,
-    );
-  }
+  (String, String) _amountOf(AppLocalizations l10n, Schedule s) =>
+      scheduleAmountOf(l10n, s, _vm.productOf(s.productId));
 
   Widget _pausedRow(AppLocalizations l10n, PausedGroup group) => ListRow(
     leading: const IconBadge(AppDuotone.paused),

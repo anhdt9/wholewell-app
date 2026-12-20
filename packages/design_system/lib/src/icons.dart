@@ -123,6 +123,7 @@ abstract final class AppDuotone {
 
   // Hồ sơ, cài đặt, quyền riêng tư.
   static const DuotoneIconData profile = PhosphorIconsDuotone.user;
+  static const DuotoneIconData household = PhosphorIconsDuotone.usersThree;
   static const DuotoneIconData display = PhosphorIconsDuotone.eye;
   static const DuotoneIconData appearance = PhosphorIconsDuotone.circleHalf;
   static const DuotoneIconData privacy = PhosphorIconsDuotone.lock;

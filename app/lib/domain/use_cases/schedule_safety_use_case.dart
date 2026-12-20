@@ -17,7 +17,7 @@ class ScheduleSafetyUseCase {
   /// Cờ vượt giới hạn an toàn theo tổng lịch hằng ngày ([schedules] có thể là bản xem trước của màn Đặt lịch). Có
   /// [forProductIds] thì chỉ giữ cờ của chất mà lịch của các sản phẩm đó góp vào theo đúng phạm vi giới hạn.
   List<UlFlag> ulFlags({
-    required Profile? profile,
+    required DriSubject? profile,
     required List<Schedule> schedules,
     required List<ProductSummary> products,
     required Map<int, List<ProductIngredient>> ingredients,
@@ -40,7 +40,7 @@ class ScheduleSafetyUseCase {
 
   /// [ulFlags] qua nhiều ngày ([days]: bộ lịch của từng ngày): mỗi chất lấy ngày có lượng nhiều nhất.
   List<UlFlag> worstUlFlags({
-    required Profile? profile,
+    required DriSubject? profile,
     required Iterable<List<Schedule>> days,
     required List<ProductSummary> products,
     required Map<int, List<ProductIngredient>> ingredients,
@@ -67,7 +67,7 @@ class ScheduleSafetyUseCase {
   /// Như [worstUlFlags] nhưng kèm các thứ có cờ của từng chất (mặt nạ 7 bit, bit 0 là thứ hai): [days] là bộ lịch của
   /// từng ngày (`YYYY-MM-DD`). Dùng để báo "Vào: thứ 2, thứ 4" khi lịch chỉ vượt vào vài thứ.
   List<({UlFlag flag, int weekdays})> worstUlReport({
-    required Profile? profile,
+    required DriSubject? profile,
     required Map<String, List<Schedule>> days,
     required List<ProductSummary> products,
     required Map<int, List<ProductIngredient>> ingredients,
@@ -104,7 +104,7 @@ class ScheduleSafetyUseCase {
   /// ([pending]: lịch hôm nay chưa đánh dấu; lần đã bỏ qua không tính). Nhờ vậy đổi thời gian biểu giữa ngày vẫn cộng đúng
   /// tổng cả ngày. Rỗng khi chưa có hồ sơ hay không chất nào vượt.
   List<UlFlag> todayUlFlags({
-    required Profile? profile,
+    required DriSubject? profile,
     required List<Schedule> pending,
     required List<DoseEntry> taken,
     required List<ProductSummary> products,

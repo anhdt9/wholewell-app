@@ -1,0 +1,304 @@
+// Kho dùng chung trong nhà (đặc tả kho-dung-chung, thiết kế kho-dung-chung): bật, thêm người nhà, giờ uống của người
+// nhà, lịch sử uống sửa được ngày cũ, lối vào ở tab Tôi, tab Bổ sung, Chi tiết sản phẩm.
+import 'dart:async';
+
+import 'package:clock/clock.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/journal_db.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/config/bootstrap.dart';
+import 'package:wholewell/domain/household.dart';
+import 'package:wholewell/routing/app_router.dart';
+import 'package:wholewell/ui/core/floating_tab_bar.dart';
+import 'package:wholewell/ui/household/widgets/member_form_screen.dart';
+
+import '../../helpers/pump_app.dart';
+
+final _now = DateTime(2026, 12, 20, 21);
+const _today = '2026-12-20';
+
+Future<AppBootstrap> _state() async {
+  final state = testApp(repo: memoryJournalRepository());
+  await state.start();
+  await state.completeFirstConsent(ageYears: 30, caution: false);
+  await state.saveOnboardingBodyProfile(
+    const Profile(ageYears: 30, sex: Sex.female, heightCm: 160, weightKg: 55, activityLevel: ActivityLevel.active),
+  );
+  return state;
+}
+
+/// Canxi D3: mỗi viên 100 mcg vitamin D (2 viên một lần thì vượt giới hạn an toàn 100 mcg của người lớn).
+Future<int> _product(AppBootstrap state) => state.createProductWithIngredientsAndBox(
+  name: 'Canxi D3',
+  countUnit: CountUnit.tablet,
+  unitsPerServing: 1,
+  ingredients: const [
+    IngredientDraft(
+      nutrientId: 'vitD',
+      form: 'unknown',
+      amountPerServing: 100,
+      unit: 'ug',
+      labelAmount: 100,
+      labelUnit: 'ug',
+      isCompound: false,
+      origin: IngredientOrigin.manual,
+      confirmed: true,
+    ),
+  ],
+  initialBoxRemaining: 40,
+);
+
+const _mom = HouseholdMemberInput(
+  name: 'Mẹ',
+  color: 1,
+  profile: HouseholdMemberProfile(
+    ageYears: 62,
+    ageEnteredOn: _today,
+    sex: Sex.female,
+    caution: true,
+    cautionAnsweredOn: _today,
+  ),
+);
+
+Future<double> _remaining(AppBootstrap state, int productId) async =>
+    (await state.journal.boxesOf(productId)).fold<double>(0, (sum, b) => sum + b.remaining);
+
+GoRouter _router(WidgetTester tester) => GoRouter.of(tester.element(find.byType(FloatingTabBar)));
+
+void main() {
+  group('logic thuần', () {
+    const s8 = Schedule(1, 10, 480, 1, '2026-12-01', null);
+    const s20 = Schedule(2, 10, 1200, 1, '2026-12-01', null);
+
+    test('tóm tắt hôm nay: đã qua giờ trừ lần không uống, giờ kế tiếp', () {
+      final t = memberToday([s8, s20], const [], DateTime(2026, 12, 20, 9));
+      expect((t.done, t.total, t.next), (1, 2, 1200));
+      final skipped = memberToday(
+        [s8, s20],
+        const [Occurrence(1, _today, OccurrenceStatus.skipped, null)],
+        DateTime(2026, 12, 20, 21),
+      );
+      expect((skipped.done, skipped.total, skipped.next), (1, 2, null));
+    });
+
+    test('dòng lịch sử: chưa tới giờ, đã uống, không uống; kho không đủ', () {
+      final rows = memberDoseRows(
+        day: _today,
+        schedules: const [s20, s8],
+        occurrences: const [Occurrence(1, _today, OccurrenceStatus.taken, 7)],
+        doses: [
+          DoseEntry(
+            id: 7,
+            at: DateTime(2026, 12, 20, 8),
+            day: _today,
+            productId: 10,
+            name: null,
+            kind: DoseKind.scheduled,
+            servings: 1,
+            packVersion: 'p',
+            lines: const [],
+            deductions: const [],
+          ),
+        ],
+        unitsPerServing: const {10: 1},
+        now: DateTime(2026, 12, 20, 9),
+      );
+      expect(
+        [for (final r in rows) (r.schedule.id, r.state, r.outOfStock)],
+        [(1, MemberDoseState.taken, true), (2, MemberDoseState.notYet, false)],
+      );
+    });
+
+    test('lượng dùng: mỗi ngày, hay mỗi tuần khi theo thứ', () {
+      const product = Product(10, 'Canxi', CountUnit.tablet, 2);
+      expect(productUsage([s8, s20], product, _today), (units: 4.0, weekly: false));
+      const weekly = Schedule(3, 10, 480, 1, '2026-12-01', null, weekdays: 1);
+      expect(productUsage([weekly], product, _today), (units: 2.0, weekly: true));
+    });
+  });
+
+  testWidgets('tab Tôi → Kho dùng chung: bật, thêm người nhà (báo lỗi khi thiếu), mở Thời gian biểu người nhà', (
+    tester,
+  ) async {
+    usePhoneViewport(tester, size: const Size(412, 1400));
+    await withClock(Clock.fixed(_now), () async {
+      final state = await _state();
+      addTearDown(state.dispose);
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+
+      unawaited(_router(tester).push(AppRoutes.household));
+      await tester.pumpAndSettle();
+      expect(find.text('Dùng chung kho với người nhà'), findsOneWidget);
+      expect(find.textContaining('Bạn mua và nhập kho cho cả nhà'), findsOneWidget);
+      await tester.tap(find.text('Dùng chung kho với người nhà'));
+      await tester.pumpAndSettle();
+      expect((await state.journal.householdSettings()).enabled, isTrue);
+      expect(find.text('Chưa có người nhà. Thêm người đầu tiên để đặt lịch.'), findsOneWidget);
+      await expectA11yGuidelines(tester);
+
+      await tester.tap(find.text('Thêm người nhà'));
+      await tester.pumpAndSettle();
+      expect(find.byType(MemberFormScreen), findsOneWidget);
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      expect(find.text('Nhập tên gọi.'), findsOneWidget);
+      expect(find.text('Nhập tuổi từ 1 đến 120.'), findsOneWidget);
+      expect(find.text('Chọn giới.'), findsOneWidget);
+      expect(find.text('Cần người nhà đồng ý trước khi lưu.'), findsOneWidget);
+
+      await tester.enterText(find.byKey(const ValueKey('member-name')), 'Mẹ');
+      await tester.enterText(find.byKey(const ValueKey('member-age')), '62');
+      await tester.tap(find.text('Nữ'));
+      await tester.pumpAndSettle();
+      // Hai câu có/không: mang thai (Không), thận trọng (Có).
+      await tester.tap(find.text('Không').first);
+      await tester.tap(find.text('Có').last);
+      await tester.tap(find.text('Mẹ đồng ý cho tôi nhập tuổi, giới và lịch uống của Mẹ.'));
+      await tester.pumpAndSettle();
+      await expectA11yGuidelines(tester);
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+
+      final m = (await state.journal.householdMembers()).single;
+      expect((m.name, m.profile?.ageYears, m.profile?.sex, m.profile?.caution), ('Mẹ', 62, Sex.female, true));
+      // Lưu xong mở Thời gian biểu người nhà.
+      expect(find.text('Thời gian biểu người nhà'), findsOneWidget);
+      expect(find.text('Mẹ · Nữ 62'), findsOneWidget);
+      expect(find.text('Chưa có giờ uống nào.'), findsOneWidget);
+      expect(find.text('Thêm giờ cho Mẹ'), findsOneWidget);
+      await expectA11yGuidelines(tester);
+    });
+  });
+
+  testWidgets('dưới 18 tuổi: không so giới hạn, không lưu tuổi, giới', (tester) async {
+    usePhoneViewport(tester, size: const Size(412, 1400));
+    await withClock(Clock.fixed(_now), () async {
+      final state = await _state();
+      addTearDown(state.dispose);
+      await state.journal.setHouseholdEnabled(true);
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+      unawaited(_router(tester).push(AppRoutes.householdAdd));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('member-name')), 'Bé Na');
+      await tester.enterText(find.byKey(const ValueKey('member-age')), '9');
+      await tester.tap(find.text('Nam'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Không so giới hạn an toàn cho Bé Na'), findsOneWidget);
+      expect(find.text('Dùng thuốc theo chỉ định của bác sĩ, hoặc bệnh mạn tính?'), findsNothing);
+      await tester.tap(find.text('Bé Na đồng ý cho tôi nhập tuổi, giới và lịch uống của Bé Na.'));
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      final m = (await state.journal.householdMembers()).single;
+      expect((m.name, m.profile), ('Bé Na', null));
+    });
+  });
+
+  testWidgets('Thêm giờ cho người nhà: tiêu đề có tên, vượt giới hạn thì bảng mang tên người đó; lịch vào người nhà', (
+    tester,
+  ) async {
+    usePhoneViewport(tester, size: const Size(412, 1400));
+    await withClock(Clock.fixed(_now), () async {
+      final state = await _state();
+      addTearDown(state.dispose);
+      await _product(state);
+      await state.journal.setHouseholdEnabled(true);
+      final id = await state.journal.addHouseholdMember(_mom);
+      final member = (await state.journal.householdMembers()).single;
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+
+      unawaited(_router(tester).push(AppRoutes.householdSlotFor(id), extra: member));
+      await tester.pumpAndSettle();
+      expect(find.text('Thêm giờ cho Mẹ'), findsOneWidget);
+      await tester.tap(find.text('Canxi D3'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('slot-amount-0')), '2');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lịch của Mẹ vượt giới hạn an toàn'), findsOneWidget);
+      await tester.tap(find.text('Vẫn lưu'));
+      await tester.pumpAndSettle();
+
+      expect(await state.journal.schedulesOn(_today), isEmpty, reason: 'lịch của người nhà không vào lịch chủ máy');
+      final own = await state.journal.forMember(id).schedulesOn(_today);
+      expect([for (final s in own) (s.servings, s.setId)], [(2.0, member.setId)]);
+    });
+  });
+
+  testWidgets('Màn một người nhà: mặc định đã uống theo lịch; bỏ tích trả kho, Hoàn tác trừ lại; ngày trước', (
+    tester,
+  ) async {
+    usePhoneViewport(tester, size: const Size(412, 1400));
+    await withClock(Clock.fixed(_now), () async {
+      final state = await _state();
+      addTearDown(state.dispose);
+      final pid = await _product(state);
+      // Bật và thêm người nhà từ hôm qua.
+      await withClock(Clock.fixed(DateTime(2026, 12, 19, 7)), () async {
+        await state.journal.setHouseholdEnabled(true);
+      });
+      final id = await state.journal.addHouseholdMember(_mom);
+      await state.journal.forMember(id).addSchedule(pid, 480, 1, validFrom: '2026-12-19');
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+
+      unawaited(_router(tester).push(AppRoutes.householdMember(id)));
+      await tester.pumpAndSettle();
+      expect(find.text('Nữ · 62 tuổi · Thận trọng'), findsOneWidget);
+      expect(find.textContaining('Các mức trong app dành cho người khỏe mạnh'), findsOneWidget);
+      // Người nhà thêm hôm nay: chỉ trừ từ hôm nay.
+      expect(await _remaining(state, pid), 39);
+      expect(find.text('08:00 Canxi D3 · 1 viên'), findsOneWidget);
+      await expectA11yGuidelines(tester);
+
+      await tester.tap(find.text('08:00 Canxi D3 · 1 viên'));
+      await tester.pumpAndSettle();
+      expect(find.text('Đã đánh dấu không uống · trả 1 viên Canxi D3 vào kho'), findsOneWidget);
+      expect(await _remaining(state, pid), 40);
+      expect(find.text('Không uống'), findsOneWidget);
+
+      await tester.tap(find.text('Hoàn tác'));
+      await tester.pumpAndSettle();
+      expect(await _remaining(state, pid), 39);
+
+      await tester.tap(find.text('Cả ngày không uống'));
+      await tester.pumpAndSettle();
+      expect(find.text('Đã đánh dấu cả ngày không uống'), findsOneWidget);
+      expect(await _remaining(state, pid), 40);
+      expect(find.text('Cả ngày đã uống'), findsOneWidget);
+    });
+  });
+
+  testWidgets('lối vào: tab Tôi có dòng, tab Bổ sung có dòng khi bật, Chi tiết sản phẩm có "Ai đang dùng"', (
+    tester,
+  ) async {
+    usePhoneViewport(tester, size: const Size(412, 1600));
+    await withClock(Clock.fixed(_now), () async {
+      final state = await _state();
+      addTearDown(state.dispose);
+      final pid = await _product(state);
+      await state.journal.setHouseholdEnabled(true);
+      final id = await state.journal.addHouseholdMember(_mom);
+      await state.journal.forMember(id).addSchedule(pid, 480, 1, validFrom: _today);
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+
+      final router = _router(tester);
+      await tester.tap(tabItem('Tôi'));
+      await tester.pumpAndSettle();
+      expect(find.text('Kho dùng chung'), findsOneWidget);
+      expect(find.text('1 người nhà'), findsOneWidget);
+
+      unawaited(router.push(AppRoutes.product(pid)));
+      await tester.pumpAndSettle();
+      expect(find.text('Ai đang dùng'), findsOneWidget);
+      expect(find.text('Mẹ'), findsOneWidget);
+      expect(find.text('Ngày hết tính theo lịch của mọi người.'), findsOneWidget);
+    });
+  });
+}

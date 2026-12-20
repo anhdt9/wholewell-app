@@ -13,6 +13,7 @@ import 'package:flutter/foundation.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
+import '../../../data/repositories/household_repository.dart';
 import '../../../data/repositories/journal_day_repository.dart';
 import '../../../data/repositories/schedule_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
@@ -32,7 +33,9 @@ class SupplementsViewModel extends ChangeNotifier {
     required SettingsRepository settings,
     required JournalDayRepository journalDay,
     required ReferencePack pack,
+    HouseholdRepository? household,
   }) : _supplementsRepo = supplements,
+       _householdRepo = household,
        _schedulesRepo = schedules,
        _settingsRepo = settings,
        _journalDayRepo = journalDay,
@@ -40,6 +43,15 @@ class SupplementsViewModel extends ChangeNotifier {
        _safety = ScheduleSafetyUseCase(pack);
 
   final SupplementRepository _supplementsRepo;
+  final HouseholdRepository? _householdRepo;
+  CacheHandle<HouseholdData>? _household;
+
+  /// Số người nhà khi kho dùng chung đang bật; null khi tắt (không hiện dòng Kho dùng chung).
+  int? get householdMembers {
+    final d = _household?.value;
+    return d == null || !d.enabled ? null : d.members.length;
+  }
+
   final ScheduleRepository _schedulesRepo;
   final SettingsRepository _settingsRepo;
   final JournalDayRepository _journalDayRepo;
@@ -64,6 +76,7 @@ class SupplementsViewModel extends ChangeNotifier {
     _archived = _supplementsRepo.watchArchived(notifyListeners);
     _settings = _settingsRepo.watch(notifyListeners);
     _sets = _schedulesRepo.watchSets(notifyListeners);
+    _household = _householdRepo?.watch(dayKey(clock.now()), notifyListeners);
     _bindDay(clock.now());
   }
 
@@ -350,6 +363,7 @@ class SupplementsViewModel extends ChangeNotifier {
     _settings?.cancel();
     _sets?.cancel();
     _journal?.cancel();
+    _household?.cancel();
     super.dispose();
   }
 }

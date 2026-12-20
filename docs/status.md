@@ -1433,7 +1433,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - **Tìm nguyên liệu thêm nhiều một lượt:** "Thêm" đưa vào món và ở lại, dòng "Đã thêm {n}: …", nút "Xong"; ← giữ nguyên liệu; nguyên liệu thứ 40 tự về và báo. Sửa kèm lỗi có sẵn: mở màn tìm nguyên liệu báo đổi ViewModel giữa lúc dựng.
     - **Bỏ lưu món không hỏi, có Hoàn tác:** `unarchiveCustomFood`, `unarchiveHomeRecipe` trong `journal_db` (không đổi lược đồ; test trên CSDL mã hóa thật: món về đúng chỗ, ngày tạo/sửa giữ nguyên, có sự kiện thay đổi). Bỏ chuỗi hộp thoại cũ.
     - Kiểm: app +1598 ~3 (bỏ golden), design_system 76, journal_db +286 ~1, analyze sạch, `dart format` sạch. Đo gõ tìm món trên S24 ngày 20/12/2026 ([số đo](perf/2026-12-20-s24-ab-o-tim-tai-cho.json), bản dev profile, xen kẽ bản trước và sau #318, 8–10 lượt mỗi bản): trung vị build p99 10,6 → 7,1 ms, raster p99 7,2 → 6,2 ms, ít khung hơn vì không còn hiệu ứng mở màn tìm. `tools/perf/run_perf.py` nhận cả ô tìm tại chỗ (ô nhập có gợi ý "Tìm món") lẫn nút cũ.
-289. **Kho dùng chung trong nhà: đặc tả đã duyệt, thiết kế UX nháp** (20/12/2026, nhánh `docs/nhieu-ho-so-kho-chung`; chưa code).
+289. **Kho dùng chung trong nhà: đặc tả, thiết kế đã duyệt; đã code** (20/12/2026, nhánh `docs/nhieu-ho-so-kho-chung`, PR #320).
     - [Đặc tả](specs/kho-dung-chung.md), chủ dự án duyệt qua 3 lần (12 câu):
       - tùy chọn bật ở tab Tôi, tắt mặc định;
       - chủ máy nhập kho, thêm tối đa 5 người nhà, mỗi người một thời gian biểu;
@@ -1445,7 +1445,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       - thời gian biểu người nhà quản lý tập trung ở màn riêng, tách khỏi của chủ máy, code dùng lại widget;
       - sửa được lịch sử uống ngày cũ của người nhà (mặc định uống đúng lịch);
       - làm trong MVP.
-    - [Thiết kế UX](design/kho-dung-chung.md) nháp, chờ duyệt:
+    - [Thiết kế UX](design/kho-dung-chung.md) đã duyệt (cùng đề xuất không thêm gì vào màn Hôm nay):
       - màn Kho dùng chung (công tắc, người nhà kèm tóm tắt hôm nay, lối vào thời gian biểu, sản phẩm dùng chung);
       - Thêm người nhà nhập nhanh trên một màn;
       - Thời gian biểu người nhà: mỗi người một khối, dùng lại widget của màn chủ máy;
@@ -1454,3 +1454,8 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       - nhóm "Ai đang dùng" ở Chi tiết sản phẩm;
       - 1 câu hỏi mở.
     - [Plan](plan.md) mục 2 sửa dòng "Gia đình": nhiều hồ sơ đầy đủ để giai đoạn 2 cùng hồ sơ trẻ em, bỏ kho chung nhiều tài khoản.
+    - Code:
+      - `health_engine`: `DriSubject` (tuổi, giới, giai đoạn), `Profile` kế thừa; các hàm giới hạn nhận `DriSubject`; test cùng kết quả với `Profile` cho tuổi 18–120, hai giới.
+      - `journal_db` v17: `household_members`, `member_id` ở `schedule_sets` và `dose_entries`, `settings.household_enabled`, `household_since`. `forMember(id)` lọc lịch, lần theo lịch, lần uống theo người nhà; lần uống của người nhà không có dòng chất. `deductDueMemberDoses` trừ kho các lần tới giờ từ ngày bật, không đè lần đã đánh dấu. Dự báo kho tính lịch của mọi người khi bật. Xóa người nhà không trả kho. Test: phạm vi, tự trừ (tới giờ, trừ bù 3 ngày, trước ngày bật, khi tắt), bỏ tích trả đúng hộp, dự báo, xóa, nâng v16→v17; hợp đồng sự kiện đủ 85 hàm ghi.
+      - App: `HouseholdRepository`, `CachedScheduleRepository(memberId:)` và `MemberScheduleRepositories`; các nhóm giờ của Thời gian biểu tách ra `ui/common/timetable_groups.dart` dùng chung; màn Thêm giờ, Sửa giờ nhận người nhà (tiêu đề có tên, không nhắc giờ, không lưu ý quy tắc lịch, cảnh báo theo tuổi, giới của người đó); 4 màn mới ở `ui/household/`; lối vào ở tab Tôi, tab Bổ sung (khi bật), nhóm "Ai đang dùng" ở Chi tiết sản phẩm; tự trừ khi mở, quay lại app và khi mở các màn kho dùng chung. Chính sách quyền riêng tư thêm mục dữ liệu người nhà (cập nhật 20/12/2026).
+      - Lệch so với bản duyệt (đã sửa trong đặc tả, thiết kế): không thêm trạng thái `auto` (tự trừ ghi `taken`), không thêm cột `schedules.member_id`, xóa người nhà không có Hoàn tác, bỏ dòng phụ "Hộp đã xóa, không trả lại kho".

@@ -1,6 +1,6 @@
 # Thiết kế UX: Kho dùng chung trong nhà
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/kho-dung-chung.md](../specs/kho-dung-chung.md)
 
 ## Luồng người dùng
@@ -269,7 +269,7 @@ flowchart LR
   - Bỏ tích: "Đã đánh dấu không uống · trả 1 viên Canxi D3 vào kho".
   - Tích lại: "Đã đánh dấu đã uống · trừ 1 viên Canxi D3".
 - **"Cả ngày không uống"** bỏ tích mọi lần đã qua giờ của ngày đó, thông báo nhỏ có Hoàn tác.
-- **Dòng phụ dưới một lần** chỉ khi cần: "Không uống", "Kho đã hết, không trừ được", "Hộp đã xóa, không trả lại kho".
+- **Dòng phụ dưới một lần** chỉ khi cần: "Không uống", "Kho đã hết, không trừ được".
 - **Người chưa so giới hạn:** dòng hồ sơ là "Không so giới hạn an toàn", không có thẻ cảnh báo, chữ phụ chỉ còn "Kho trừ cho {tên} từ {ngày}."
 - **Ngày không có lịch:** "Không có lịch uống ngày này."
 
@@ -321,8 +321,8 @@ flowchart LR
 | Không so giới hạn | Không so giới hạn an toàn cho {tên}: bản này chỉ so cho người lớn từ 18 tuổi, không mang thai, không cho con bú. {tên} vẫn dùng kho chung được. |
 | Lỗi | Nhập tên gọi. · Tên này đã có. · Nhập tuổi từ 1 đến 120. · Chọn giới. · Chọn Có hoặc Không. · Cần người nhà đồng ý trước khi lưu. · Tối đa 5 người nhà. · Chưa lưu được. Thử lại. |
 | Màn một người nhà | {Nam/Nữ} · {tuổi} tuổi · Thận trọng · Không so giới hạn an toàn · Lịch của {tên} vượt giới hạn an toàn: {chất} · Các mức trong app dành cho người khỏe mạnh. Với tình trạng của {tên}, mức phù hợp có thể khác; hãy hỏi bác sĩ. · Kho trừ cho {tên} từ {ngày}. · Cảnh báo tính theo lịch, chưa tính thức ăn. |
-| Lịch sử uống | Chưa tới giờ · Không uống · Kho đã hết, không trừ được · Hộp đã xóa, không trả lại kho · Cả ngày không uống · Cả ngày đã uống · Không có lịch uống ngày này. |
-| Thông báo nhỏ | Đã đánh dấu không uống · trả {n} {đơn vị} {sản phẩm} vào kho · Đã đánh dấu đã uống · trừ {n} {đơn vị} {sản phẩm} · Đã đánh dấu cả ngày không uống · Đã xóa {tên} · Hoàn tác |
+| Lịch sử uống | Chưa tới giờ · Không uống · Kho đã hết, không trừ được · Cả ngày không uống · Cả ngày đã uống · Không có lịch uống ngày này. |
+| Thông báo nhỏ | Đã đánh dấu không uống · trả {n} {đơn vị} {sản phẩm} vào kho · Đã đánh dấu đã uống · trừ {n} {đơn vị} {sản phẩm} · Đã đánh dấu cả ngày không uống · Đã đánh dấu cả ngày đã uống · Đã xóa {tên} (không có Hoàn tác: xóa hẳn) · Hoàn tác (sau mỗi lần đổi lịch sử) |
 | Menu ⋮ | Sửa thông tin · Xóa người nhà |
 | Xác nhận xóa | Xóa {tên}? Thông tin, thời gian biểu và lịch sử uống của {tên} bị xóa khỏi máy. Số đã trừ khỏi kho giữ nguyên. |
 | Thêm giờ, Sửa giờ | Thêm giờ cho {tên} · Sửa giờ cho {tên} · Lịch của {tên} vượt giới hạn an toàn |
@@ -343,8 +343,7 @@ flowchart LR
 
 ## Câu hỏi đã chốt
 
-1. **Sửa ngày cũ** (chủ dự án 20/12/2026): có. Mặc định uống đúng lịch, người nhà nhắc hôm nào không uống thì chủ máy sửa lịch sử uống.
+Chủ dự án duyệt thiết kế ngày 20/12/2026:
 
-## Câu hỏi còn mở
-
-1. **Màn Hôm nay:** đề xuất không thêm gì, vì Hôm nay là của chủ máy. Lối vào là tab Bổ sung và tab Tôi.
+1. **Sửa ngày cũ:** có. Mặc định uống đúng lịch, người nhà nhắc hôm nào không uống thì chủ máy sửa lịch sử uống.
+2. **Màn Hôm nay:** không thêm gì. Lối vào là tab Bổ sung và tab Tôi.

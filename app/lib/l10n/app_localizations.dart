@@ -9540,6 +9540,504 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thuộc buổi {name} {time} theo lịch'**
   String workoutFromPlan(String name, String time);
+
+  /// Tiêu đề màn và dòng ở tab Tôi, tab Bổ sung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kho dùng chung'**
+  String get householdTitle;
+
+  /// Công tắc bật tính năng kho dùng chung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng chung kho với người nhà'**
+  String get householdSwitch;
+
+  /// Kho dùng chung: chữ giải thích.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn mua và nhập kho cho cả nhà, đặt lịch uống cho từng người. Kho tự trừ theo lịch của mọi người và cho biết khi nào hết.'**
+  String get householdIntro;
+
+  /// Kho dùng chung: gạch đầu dòng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi người nhà cần tên gọi, tuổi, giới. Chỉ nhập khi người nhà đồng ý.'**
+  String get householdBulletConsent;
+
+  /// Kho dùng chung: gạch đầu dòng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mặc định ai cũng uống đúng lịch. Hôm nào ai không uống thì bạn sửa lịch sử uống của người đó.'**
+  String get householdBulletDefault;
+
+  /// Kho dùng chung: gạch đầu dòng.
+  ///
+  /// In vi, this message translates to:
+  /// **'WholeWell báo khi lịch của người nhà vượt giới hạn an toàn theo tuổi và giới của họ, không so mức khuyến nghị.'**
+  String get householdBulletLimits;
+
+  /// Kho dùng chung: gạch đầu dòng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lần uống của người nhà không tính vào số liệu của bạn. Không có nhắc giờ cho người nhà.'**
+  String get householdBulletSeparate;
+
+  /// Kho dùng chung đang tắt mà có người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tắt: kho không trừ cho người nhà, ngày hết chỉ tính lịch của bạn.'**
+  String get householdOffNote;
+
+  /// Tab Tôi, dòng Kho dùng chung: đang tắt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang tắt'**
+  String get householdMeOff;
+
+  /// Tab Tôi, tab Bổ sung: đang bật, số người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} người nhà'**
+  String householdMeMembers(int n);
+
+  /// Tab Tôi: đang bật mà chưa có người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang bật · chưa có người nhà'**
+  String get householdMeEmpty;
+
+  /// Tiêu đề nhóm người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người nhà ({n})'**
+  String householdMembersHeader(int n);
+
+  /// Tiêu đề nhóm sản phẩm có lịch của người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sản phẩm dùng chung ({n})'**
+  String householdSharedHeader(int n);
+
+  /// Dòng đầu người nhà nam.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} · Nam {age}'**
+  String householdMemberMale(String name, int age);
+
+  /// Dòng đầu người nhà nữ.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} · Nữ {age}'**
+  String householdMemberFemale(String name, int age);
+
+  /// Dòng cảnh báo lịch người nhà vượt giới hạn an toàn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch vượt giới hạn: {nutrients}'**
+  String householdUlLine(String nutrients);
+
+  /// Người nhà chưa so giới hạn (dưới 18 tuổi, mang thai, cho con bú).
+  ///
+  /// In vi, this message translates to:
+  /// **'Không so giới hạn'**
+  String get householdNoLimits;
+
+  /// Tóm tắt hôm nay, còn lần sau.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay: {done}/{total} lần · kế tiếp {time}'**
+  String householdTodayNext(int done, int total, String time);
+
+  /// Tóm tắt hôm nay, đã qua hết.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay: {done}/{total} lần · xong'**
+  String householdTodayDone(int done, int total);
+
+  /// Hôm nay người nhà không có lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Hôm nay nghỉ'**
+  String get householdTodayNone;
+
+  /// Nút, tiêu đề màn thêm người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm người nhà'**
+  String get householdAddMember;
+
+  /// Đã đủ số người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tối đa 5 người nhà.'**
+  String get householdMaxMembers;
+
+  /// Kho dùng chung đang bật mà chưa có người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có người nhà. Thêm người đầu tiên để đặt lịch.'**
+  String get householdEmpty;
+
+  /// Lối vào, tiêu đề màn thời gian biểu người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thời gian biểu người nhà'**
+  String get householdTimetable;
+
+  /// Dòng phụ lối vào thời gian biểu người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'{people} người · {hours} giờ uống'**
+  String householdTimetableSummary(int people, int hours);
+
+  /// Chủ máy trong danh sách người dùng một sản phẩm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn'**
+  String get householdYou;
+
+  /// Người dùng và lượng mỗi ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} {amount} {unit}/ngày'**
+  String householdPerDay(String name, String amount, String unit);
+
+  /// Người dùng và lượng mỗi tuần (lịch theo thứ).
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} {amount} {unit}/tuần'**
+  String householdPerWeek(String name, String amount, String unit);
+
+  /// Sản phẩm dùng chung: còn bao nhiêu, đủ tới đâu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {amount} {unit} · {forecast}'**
+  String householdStock(String amount, String unit, String forecast);
+
+  /// Sản phẩm dùng chung: còn bao nhiêu (chưa dự báo được).
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {amount} {unit}'**
+  String householdStockOnly(String amount, String unit);
+
+  /// Tiêu đề màn sửa thông tin người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa thông tin'**
+  String get householdEditTitle;
+
+  /// Ô tên gọi người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên gọi'**
+  String get householdName;
+
+  /// Ô tuổi người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuổi'**
+  String get householdAge;
+
+  /// Chọn giới nam.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nam'**
+  String get householdMale;
+
+  /// Chọn giới nữ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nữ'**
+  String get householdFemale;
+
+  /// Câu hỏi khi chọn Nữ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mang thai hoặc cho con bú?'**
+  String get householdPregnant;
+
+  /// Câu hỏi thận trọng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dùng thuốc theo chỉ định của bác sĩ, hoặc bệnh mạn tính?'**
+  String get householdCaution;
+
+  /// Ô xác nhận người nhà đồng ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name} đồng ý cho tôi nhập tuổi, giới và lịch uống của {name}.'**
+  String householdConsent(String name);
+
+  /// Ô xác nhận khi chưa nhập tên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Người nhà đồng ý cho tôi nhập tuổi, giới và lịch uống của họ.'**
+  String get householdConsentNoName;
+
+  /// Chữ phụ màn thêm người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tuổi và giới chỉ dùng để báo khi lịch vượt giới hạn an toàn. Dữ liệu chỉ ở trên máy này.'**
+  String get householdFormNote;
+
+  /// Người nhà không đủ điều kiện so giới hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không so giới hạn an toàn cho {name}: bản này chỉ so cho người lớn từ 18 tuổi, không mang thai, không cho con bú. {name} vẫn dùng kho chung được.'**
+  String householdNotChecked(String name);
+
+  /// Đọc cho trình đọc màn hình: ô chọn màu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Màu {index}'**
+  String householdColor(int index);
+
+  /// Lỗi: chưa nhập tên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tên gọi.'**
+  String get householdErrName;
+
+  /// Lỗi: trùng tên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên này đã có.'**
+  String get householdErrDuplicate;
+
+  /// Lỗi: tuổi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập tuổi từ 1 đến 120.'**
+  String get householdErrAge;
+
+  /// Lỗi: chưa chọn giới.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn giới.'**
+  String get householdErrSex;
+
+  /// Lỗi: chưa trả lời câu có/không.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chọn Có hoặc Không.'**
+  String get householdErrChoice;
+
+  /// Lỗi: chưa tích ô đồng ý.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cần người nhà đồng ý trước khi lưu.'**
+  String get householdErrConsent;
+
+  /// Dòng phụ khối thời gian biểu của một người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'{hours} giờ · {products} sản phẩm'**
+  String householdBlockSummary(int hours, int products);
+
+  /// Nút, tiêu đề thêm giờ cho người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm giờ cho {name}'**
+  String householdAddTimeFor(String name);
+
+  /// Tiêu đề sửa giờ cho người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa giờ cho {name}'**
+  String householdEditTimeFor(String name);
+
+  /// Khối thời gian biểu người nhà trống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có giờ uống nào.'**
+  String get householdNoTimes;
+
+  /// Thời gian biểu người nhà: chưa có ai.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có người nhà.'**
+  String get householdNoMembers;
+
+  /// Tiêu đề bảng cảnh báo lịch người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch của {name} vượt giới hạn an toàn'**
+  String householdUlTitle(String name);
+
+  /// Thẻ cảnh báo ở màn một người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch của {name} vượt giới hạn an toàn: {nutrients}'**
+  String householdUlCard(String name, String nutrients);
+
+  /// Dòng hồ sơ người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'{age} tuổi'**
+  String householdAgeYears(int age);
+
+  /// Dòng hồ sơ: người nhà trả lời Có câu thận trọng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thận trọng'**
+  String get householdCautionTag;
+
+  /// Dòng hồ sơ người nhà chưa so giới hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không so giới hạn an toàn'**
+  String get householdNoLimitsLong;
+
+  /// Dòng nhắc thận trọng ở màn một người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các mức trong app dành cho người khỏe mạnh. Với tình trạng của {name}, mức phù hợp có thể khác; hãy hỏi bác sĩ.'**
+  String householdCautionNote(String name);
+
+  /// Tiêu đề nhóm lịch sử uống của người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch sử uống'**
+  String get householdHistory;
+
+  /// Lần hôm nay chưa tới giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tới giờ'**
+  String get householdNotYet;
+
+  /// Lần đã đánh dấu không uống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không uống'**
+  String get householdSkipped;
+
+  /// Lần đã uống mà kho không đủ để trừ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kho đã hết, không trừ được'**
+  String get householdOutOfStock;
+
+  /// Nút bỏ tích mọi lần đã qua giờ của ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cả ngày không uống'**
+  String get householdDaySkip;
+
+  /// Nút tích lại mọi lần của ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Cả ngày đã uống'**
+  String get householdDayTake;
+
+  /// Ngày không có lịch của người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có lịch uống ngày này.'**
+  String get householdNoSchedulesDay;
+
+  /// Lối vào thời gian biểu từ màn một người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa thời gian biểu của {name}'**
+  String householdEditTimetableOf(String name);
+
+  /// Chữ phụ cuối màn một người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kho trừ cho {name} từ {date}. Cảnh báo tính theo lịch, chưa tính thức ăn.'**
+  String householdFooter(String name, String date);
+
+  /// Chữ phụ cuối màn khi người nhà chưa so giới hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kho trừ cho {name} từ {date}.'**
+  String householdFooterNoLimits(String name, String date);
+
+  /// Thông báo nhỏ khi bỏ tích một lần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đánh dấu không uống · trả {amount} {unit} {product} vào kho'**
+  String householdSnackSkipped(String amount, String unit, String product);
+
+  /// Thông báo nhỏ khi tích lại một lần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đánh dấu đã uống · trừ {amount} {unit} {product}'**
+  String householdSnackTaken(String amount, String unit, String product);
+
+  /// Thông báo nhỏ khi bỏ tích cả ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đánh dấu cả ngày không uống'**
+  String get householdSnackDaySkipped;
+
+  /// Thông báo nhỏ khi tích lại cả ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đánh dấu cả ngày đã uống'**
+  String get householdSnackDayTaken;
+
+  /// Nút ba chấm ở màn một người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tùy chọn người nhà'**
+  String get householdMenuTooltip;
+
+  /// Menu: sửa thông tin người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa thông tin'**
+  String get householdMenuEdit;
+
+  /// Menu: xóa người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa người nhà'**
+  String get householdMenuDelete;
+
+  /// Tiêu đề hộp thoại xóa người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa {name}?'**
+  String householdDeleteTitle(String name);
+
+  /// Nội dung hộp thoại xóa người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thông tin, thời gian biểu và lịch sử uống của {name} bị xóa khỏi máy. Số đã trừ khỏi kho giữ nguyên.'**
+  String householdDeleteBody(String name);
+
+  /// Thông báo nhỏ sau khi xóa người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã xóa {name}'**
+  String householdDeleted(String name);
+
+  /// Chi tiết sản phẩm: nhóm người dùng sản phẩm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ai đang dùng'**
+  String get householdWhoUses;
+
+  /// Chi tiết sản phẩm: chữ dưới nhóm Ai đang dùng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày hết tính theo lịch của mọi người.'**
+  String get householdWhoUsesNote;
+
+  /// Nút lùi một ngày ở lịch sử uống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày trước'**
+  String get householdPrevDay;
+
+  /// Nút tiến một ngày ở lịch sử uống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày sau'**
+  String get householdNextDay;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

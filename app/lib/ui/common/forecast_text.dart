@@ -3,9 +3,9 @@ library;
 
 import 'package:journal_db/models.dart';
 
-import '../../../l10n/app_localizations.dart';
-import '../../core/date_time_format.dart';
-import '../../labels.dart';
+import '../../l10n/app_localizations.dart';
+import '../core/date_time_format.dart';
+import '../labels.dart';
 
 /// Một dòng ở tab Bổ sung.
 String forecastShort(AppLocalizations l10n, StockForecast f, DateTime now) => switch (f.kind) {

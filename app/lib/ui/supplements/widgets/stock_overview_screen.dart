@@ -14,7 +14,7 @@ import '../../core/push_once.dart';
 import '../../core/system_bar_padding.dart';
 import '../../labels.dart';
 import '../view_models/stock_overview_view_model.dart';
-import 'forecast_text.dart';
+import '../../common/forecast_text.dart';
 
 class StockOverviewScreen extends StatelessWidget {
   const StockOverviewScreen({super.key, required this.viewModel});
