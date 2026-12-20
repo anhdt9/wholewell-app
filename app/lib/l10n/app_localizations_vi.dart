@@ -4980,13 +4980,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get supplementsProductsHeader => 'Sản phẩm';
 
   @override
-  String stockOverviewLowCount(int count) {
-    return '$count sắp hết';
-  }
+  String get stockFilterAll => 'Tất cả';
 
   @override
-  String stockOverviewExpiringCount(int count) {
-    return '$count sắp hết hạn';
+  String stockFilterShared(int count) {
+    return 'Dùng chung ($count)';
   }
 
   @override
@@ -5005,31 +5003,12 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String stockGroupEnough(int count) {
-    return 'Đủ dùng ($count)';
-  }
-
-  @override
-  String stockLineWithForecast(String stock, String forecast) {
-    return '$stock · $forecast';
-  }
-
-  @override
-  String get stockNoSchedule => 'chưa có lịch';
-
-  @override
   String get stockNoBoxes => 'Chưa có hộp';
 
   @override
   String stockExpiryGroupLine(int count, String amount, String unit, String month) {
     return '$count hộp còn $amount $unit · hạn $month';
   }
-
-  @override
-  String get stockOverviewEmpty => 'Chưa có sản phẩm nào trong kho.';
-
-  @override
-  String get stockOverviewLoadFailed => 'Chưa đọc được kho.';
 
   @override
   String finishedBoxesRow(int count) {
@@ -5729,11 +5708,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String householdSharedHeader(int n) {
-    return 'Sản phẩm dùng chung ($n)';
-  }
-
-  @override
   String householdMemberMale(String name, int age) {
     return '$name · Nam $age';
   }
@@ -5792,16 +5766,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String householdPerWeek(String name, String amount, String unit) {
     return '$name $amount $unit/tuần';
-  }
-
-  @override
-  String householdStock(String amount, String unit, String forecast) {
-    return 'Còn $amount $unit · $forecast';
-  }
-
-  @override
-  String householdStockOnly(String amount, String unit) {
-    return 'Còn $amount $unit';
   }
 
   @override

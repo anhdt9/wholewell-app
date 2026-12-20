@@ -1,11 +1,18 @@
-/// Màn Kho (đặc tả stock-overview-expiry): chia sản phẩm đang dùng thành bốn nhóm "Sắp hết", "Sắp hết hạn", "Đã hết hạn",
-/// "Đủ dùng" từ tóm tắt kho có sẵn (dự kiến theo lịch, hộp). Thuần Dart, không đọc CSDL; không có số liệu hay quy tắc mới.
+/// Nhóm kho (đặc tả stock-overview-expiry): chia sản phẩm đang dùng thành bốn nhóm "Sắp hết", "Sắp hết hạn", "Đã hết hạn",
+/// "Đủ dùng" từ tóm tắt kho có sẵn (dự kiến theo lịch, hộp); các nhóm là bộ lọc trên danh sách Sản phẩm của tab Bổ sung
+/// (thay màn Kho từ 20/12/2026). Thuần Dart, không đọc CSDL; không có số liệu hay quy tắc mới.
 library;
 
 import 'package:journal_db/models.dart';
 
 /// Các hộp còn số của một sản phẩm có cùng tháng hết hạn: `count` hộp, tổng `remaining` đơn vị.
 typedef ExpiryGroup = ({ProductSummary summary, String expiryMonth, int count, double remaining});
+
+/// Bộ lọc danh sách Sản phẩm của tab Bổ sung: các nhóm kho, và sản phẩm có lịch của người nhà (khi bật kho dùng chung).
+enum StockFilter { all, low, expiring, expired, shared }
+
+/// Yêu cầu mở tab Bổ sung (chạm thông báo kho): lần thứ `seq`, kèm bộ lọc chọn sẵn (`filter` null: giữ bộ lọc đang chọn).
+typedef SupplementsRequest = ({int seq, StockFilter? filter});
 
 class StockOverview {
   const StockOverview({required this.low, required this.expiringSoon, required this.expired, required this.enough});
@@ -24,8 +31,17 @@ class StockOverview {
 
   bool get isEmpty => low.isEmpty && expiringSoon.isEmpty && expired.isEmpty && enough.isEmpty;
 
-  /// Số sản phẩm có hộp sắp hết hạn (cho dòng lối vào ở tab Bổ sung).
+  /// Số sản phẩm có hộp sắp hết hạn.
   int get expiringProductCount => {for (final g in expiringSoon) g.summary.product.id}.length;
+
+  /// Sản phẩm của [groups], mỗi sản phẩm một lần, theo thứ tự nhóm đầu tiên của nó.
+  static List<ProductSummary> productsOf(List<ExpiryGroup> groups) {
+    final seen = <int>{};
+    return [
+      for (final g in groups)
+        if (seen.add(g.summary.product.id)) g.summary,
+    ];
+  }
 
   static const empty = StockOverview(low: [], expiringSoon: [], expired: [], enough: []);
 }

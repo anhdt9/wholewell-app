@@ -12,6 +12,7 @@ import 'package:app_core/app_core.dart';
 import 'package:dsld_library/dsld_library.dart';
 import 'package:food_library/food_library.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
@@ -428,15 +429,18 @@ TodayViewModel testTodayViewModel(AppBootstrap state) {
 Widget testTodayScreen(AppBootstrap state) => Scaffold(body: TodayScreen(viewModel: testTodayViewModel(state)));
 
 /// Màn chính với ViewModel của các tab đã chuyển sang MVVM.
-HomeScreen testHomeScreen(AppBootstrap state, {Listenable? ulAlertRequests, Listenable? supplementsRequests}) =>
-    HomeScreen(
-      todayViewModel: testTodayViewModel(state),
-      meViewModel: testMeViewModel(state),
-      diaryViewModel: testDiaryViewModel(state),
-      supplementsViewModel: testSupplementsViewModel(state),
-      ulAlertRequests: ulAlertRequests,
-      supplementsRequests: supplementsRequests,
-    );
+HomeScreen testHomeScreen(
+  AppBootstrap state, {
+  Listenable? ulAlertRequests,
+  ValueListenable<SupplementsRequest>? supplementsRequests,
+}) => HomeScreen(
+  todayViewModel: testTodayViewModel(state),
+  meViewModel: testMeViewModel(state),
+  diaryViewModel: testDiaryViewModel(state),
+  supplementsViewModel: testSupplementsViewModel(state),
+  ulAlertRequests: ulAlertRequests,
+  supplementsRequests: supplementsRequests,
+);
 
 /// Lấy giá trị của `Result` trong test (hỏng ngay nếu là lỗi).
 extension OkValue<T> on Future<Result<T>> {

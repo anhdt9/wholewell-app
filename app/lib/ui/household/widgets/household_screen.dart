@@ -10,11 +10,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
-import '../../common/forecast_text.dart';
 import '../../core/date_time_format.dart';
 import '../../core/push_once.dart';
 import '../../core/system_bar_padding.dart';
-import '../../labels.dart';
 import '../view_models/household_view_model.dart';
 import 'household_widgets.dart';
 
@@ -120,8 +118,6 @@ class _HouseholdScreenState extends State<HouseholdScreen> {
     final vm = viewModel;
     final tone = context.dsColors.series2;
     final summary = vm.timetableSummary;
-    final shared = vm.sharedProducts;
-    final now = clock.now();
     return [
       SectionHeader.aboveCard(l10n.householdMembersHeader(members.length)),
       if (members.isEmpty)
@@ -170,50 +166,8 @@ class _HouseholdScreenState extends State<HouseholdScreen> {
           ],
         ),
       ),
-      if (shared.isNotEmpty) ...[
-        SectionHeader.aboveCard(l10n.householdSharedHeader(shared.length)),
-        Gutter(
-          child: GroupCard(
-            children: [
-              for (final p in shared)
-                ListRow(
-                  title: p.summary.product.name,
-                  subtitleWidget: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(_stockText(l10n, p.summary, now)),
-                      Text(usagesText(l10n, p.usages, p.summary.product), maxLines: 1, overflow: TextOverflow.ellipsis),
-                    ],
-                  ),
-                  trailing: const Chevron(),
-                  onTap: () => context.pushOnce<void>(AppRoutes.product(p.summary.product.id)),
-                ),
-            ],
-          ),
-        ),
-      ],
     ];
   }
-
-  static String _stockText(AppLocalizations l10n, ProductSummary s, DateTime now) {
-    final amount = fmt(s.validRemaining);
-    final unit = l10n.countUnit(s.product.countUnit);
-    final f = s.forecast;
-    return f == null
-        ? l10n.householdStockOnly(amount, unit)
-        : l10n.householdStock(amount, unit, forecastShort(l10n, f, now));
-  }
-}
-
-/// "Mẹ 2 viên/ngày · Bạn 1 viên/ngày".
-String usagesText(AppLocalizations l10n, List<ProductUsage> usages, Product product) {
-  final unit = l10n.countUnit(product.countUnit);
-  return [
-    for (final u in usages)
-      u.weekly
-          ? l10n.householdPerWeek(u.name ?? l10n.householdYou, fmt(u.units), unit)
-          : l10n.householdPerDay(u.name ?? l10n.householdYou, fmt(u.units), unit),
-  ].join(' · ');
 }
 
 /// Dòng đầu của một người nhà: "Mẹ · Nữ 66", hoặc chỉ tên khi chưa so giới hạn.

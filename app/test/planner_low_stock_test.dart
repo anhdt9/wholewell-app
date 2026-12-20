@@ -16,6 +16,7 @@ import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/me/view_models/notification_settings_view_model.dart';
 import 'package:wholewell/ui/me/widgets/notification_settings_screen.dart';
 import 'package:wholewell/ui/supplements/widgets/supplements_screen.dart';
+import 'package:wholewell/ui/supplements/view_models/supplements_view_model.dart' show SupplementsRequest;
 
 import '../testing/fakes/fake_settings_repository.dart';
 import 'helpers/pump_app.dart';
@@ -163,11 +164,11 @@ void main() {
     testWidgets('màn chính chuyển sang tab Bổ sung khi có yêu cầu', (tester) async {
       final state = testApp();
       addTearDown(state.dispose);
-      final requests = ValueNotifier(0);
+      final requests = ValueNotifier<SupplementsRequest>((seq: 0, filter: null));
       addTearDown(requests.dispose);
       await pumpApp(tester, state, testHomeScreen(state, supplementsRequests: requests));
       expect(find.byType(SupplementsScreen), findsNothing);
-      requests.value++;
+      requests.value = (seq: 1, filter: null);
       await tester.pumpAndSettle();
       expect(find.byType(SupplementsScreen), findsOneWidget);
     });

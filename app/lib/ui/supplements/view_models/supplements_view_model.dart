@@ -19,8 +19,12 @@ import '../../../data/repositories/schedule_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
+import '../../../domain/household.dart';
 import '../../../domain/use_cases/stock_overview_use_case.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
+
+export '../../../domain/household.dart' show ProductUsage;
+export '../../../domain/use_cases/stock_overview_use_case.dart' show ExpiryGroup, StockFilter, SupplementsRequest;
 
 /// Một dòng xem trước trên thẻ lịch uống ở tab Bổ sung: giờ (`timeOfDay` null là lịch không giờ cố định) và tên các
 /// sản phẩm của giờ đó, cách nhau bằng dấu phẩy.
@@ -66,6 +70,9 @@ class SupplementsViewModel extends ChangeNotifier {
   CacheHandle<SettingsData>? _settings;
   CacheHandle<ScheduleSetsData>? _sets;
   CacheHandle<DayJournalData>? _journal;
+
+  /// Lịch của chủ máy từ hôm nay (cho dòng ai dùng của sản phẩm dùng chung); chỉ khi có kho dùng chung.
+  CacheHandle<List<Schedule>>? _owner;
   Timer? _midnight;
   bool _disposed = false;
 
@@ -86,6 +93,7 @@ class SupplementsViewModel extends ChangeNotifier {
     _today = _schedulesRepo.watchDay(today, notifyListeners);
     _unmarked = _schedulesRepo.watchUnmarked(today, notifyListeners);
     _journal = _journalDayRepo.watchDay(now, notifyListeners);
+    if (_householdRepo != null) _owner = _schedulesRepo.watchFrom(today, notifyListeners);
     _armMidnight(now);
   }
 
@@ -104,7 +112,7 @@ class SupplementsViewModel extends ChangeNotifier {
       _armMidnight(now);
       return;
     }
-    final old = [_today, _unmarked, _journal];
+    final old = [_today, _unmarked, _journal, _owner];
     _bindDay(now);
     for (final h in old) {
       h?.cancel();
@@ -124,8 +132,7 @@ class SupplementsViewModel extends ChangeNotifier {
   String? _overviewDay;
   StockOverview _overview = StockOverview.empty;
 
-  /// Nhóm của màn Kho, cho dòng "Kho · 2 sắp hết · 1 sắp hết hạn" (đặc tả stock-overview-expiry); tính lại khi danh sách
-  /// sản phẩm hoặc ngày đổi.
+  /// Các nhóm kho của bộ lọc (đặc tả stock-overview-expiry); tính lại khi danh sách sản phẩm hoặc ngày đổi.
   StockOverview get stockOverviewSummary {
     final list = products;
     final now = clock.now();
@@ -136,6 +143,84 @@ class SupplementsViewModel extends ChangeNotifier {
       _overview = stockOverview(list, now);
     }
     return _overview;
+  }
+
+  StockFilter _filter = StockFilter.all;
+
+  /// Bộ lọc đang chọn; mục đang chọn không còn sản phẩm nào (vd. vừa thêm hộp) thì là [StockFilter.all].
+  StockFilter get filter => _filter == StockFilter.all || filterCount(_filter) > 0 ? _filter : StockFilter.all;
+
+  /// Chọn bộ lọc (chạm hàng lọc, hay mở từ thông báo kho).
+  void setFilter(StockFilter f) {
+    if (_filter == f) return;
+    _filter = f;
+    notifyListeners();
+  }
+
+  /// Số sản phẩm của bộ lọc [f].
+  int filterCount(StockFilter f) {
+    final o = stockOverviewSummary;
+    return switch (f) {
+      StockFilter.all => products.length,
+      StockFilter.low => o.low.length,
+      StockFilter.expiring => StockOverview.productsOf(o.expiringSoon).length,
+      StockFilter.expired => StockOverview.productsOf(o.expired).length,
+      StockFilter.shared => usages.length,
+    };
+  }
+
+  /// Sản phẩm hiện trong danh sách theo [filter]: Tất cả, Dùng chung giữ thứ tự sẵn có; các nhóm kho theo thứ tự của nhóm.
+  List<ProductSummary> get visibleProducts {
+    final o = stockOverviewSummary;
+    return switch (filter) {
+      StockFilter.all => products,
+      StockFilter.low => o.low,
+      StockFilter.expiring => StockOverview.productsOf(o.expiringSoon),
+      StockFilter.expired => StockOverview.productsOf(o.expired),
+      StockFilter.shared => [
+        for (final p in products)
+          if (usages.containsKey(p.product.id)) p,
+      ],
+    };
+  }
+
+  /// Các nhóm hộp theo hạn của sản phẩm [productId] khi đang lọc theo hạn (dòng hộp trên thẻ); không thì rỗng.
+  List<ExpiryGroup> expiryGroupsOf(int productId) {
+    final o = stockOverviewSummary;
+    final groups = switch (filter) {
+      StockFilter.expiring => o.expiringSoon,
+      StockFilter.expired => o.expired,
+      _ => const <ExpiryGroup>[],
+    };
+    return [
+      for (final g in groups)
+        if (g.summary.product.id == productId) g,
+    ];
+  }
+
+  List<ProductSummary>? _usagesOf;
+  List<Schedule>? _usagesOwner;
+  HouseholdData? _usagesHousehold;
+  Map<int, List<ProductUsage>> _usages = const {};
+
+  /// Ai dùng, bao nhiêu, theo sản phẩm có lịch của người nhà; rỗng khi kho dùng chung tắt.
+  Map<int, List<ProductUsage>> get usages {
+    final household = _household?.value;
+    if (household == null || !household.enabled) return const {};
+    final list = products;
+    final owner = _owner?.value ?? const <Schedule>[];
+    if (!identical(list, _usagesOf) || !identical(owner, _usagesOwner) || !identical(household, _usagesHousehold)) {
+      _usagesOf = list;
+      _usagesOwner = owner;
+      _usagesHousehold = household;
+      _usages = sharedUsages(
+        members: [for (final m in household.members) (name: m.member.name, upcoming: m.upcoming)],
+        ownerSchedules: owner,
+        products: [for (final p in list) p.product],
+        today: _day,
+      );
+    }
+    return _usages;
   }
 
   /// Số sản phẩm đã lưu trữ (dòng "Đã lưu trữ" ở cuối danh sách; đặc tả archived-products).
@@ -364,6 +449,7 @@ class SupplementsViewModel extends ChangeNotifier {
     _sets?.cancel();
     _journal?.cancel();
     _household?.cancel();
+    _owner?.cancel();
     super.dispose();
   }
 }

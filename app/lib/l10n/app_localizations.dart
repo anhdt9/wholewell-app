@@ -8365,83 +8365,53 @@ abstract class AppLocalizations {
   /// **'Chưa đọc được lịch uống.'**
   String get adherenceLoadFailed;
 
-  /// Tab Bổ sung: tiêu đề danh sách sản phẩm (dòng "Kho" ở trên mở màn Kho; đặc tả stock-overview-expiry).
+  /// Tab Bổ sung: tiêu đề danh sách sản phẩm (bộ lọc kho bên dưới; đặc tả stock-overview-expiry).
   ///
   /// In vi, this message translates to:
   /// **'Sản phẩm'**
   String get supplementsProductsHeader;
 
-  /// Tab Bổ sung, dòng "Kho": số sản phẩm sắp hết.
+  /// Tab Bổ sung, bộ lọc danh sách Sản phẩm (thiết kế stock-overview-expiry, đổi 20/12/2026): mọi sản phẩm.
   ///
   /// In vi, this message translates to:
-  /// **'{count} sắp hết'**
-  String stockOverviewLowCount(int count);
+  /// **'Tất cả'**
+  String get stockFilterAll;
 
-  /// Tab Bổ sung, dòng "Kho": số sản phẩm có hộp hạn tháng này hoặc tháng sau.
+  /// Tab Bổ sung, bộ lọc danh sách Sản phẩm: sản phẩm có lịch của người nhà (khi bật kho dùng chung).
   ///
   /// In vi, this message translates to:
-  /// **'{count} sắp hết hạn'**
-  String stockOverviewExpiringCount(int count);
+  /// **'Dùng chung ({count})'**
+  String stockFilterShared(int count);
 
-  /// Màn Kho (đặc tả stock-overview-expiry): nhóm sản phẩm sắp hết.
+  /// Tab Bổ sung, bộ lọc danh sách Sản phẩm (đặc tả stock-overview-expiry): sản phẩm sắp hết.
   ///
   /// In vi, this message translates to:
   /// **'Sắp hết ({count})'**
   String stockGroupLow(int count);
 
-  /// Màn Kho (đặc tả stock-overview-expiry): nhóm hộp hạn tháng này hoặc tháng sau.
+  /// Tab Bổ sung, bộ lọc danh sách Sản phẩm: sản phẩm có hộp hạn tháng này hoặc tháng sau.
   ///
   /// In vi, this message translates to:
   /// **'Sắp hết hạn ({count})'**
   String stockGroupExpiring(int count);
 
-  /// Màn Kho (đặc tả stock-overview-expiry): nhóm hộp còn số đã qua tháng hết hạn.
+  /// Tab Bổ sung, bộ lọc danh sách Sản phẩm: sản phẩm có hộp còn số đã qua tháng hết hạn.
   ///
   /// In vi, this message translates to:
   /// **'Đã hết hạn ({count})'**
   String stockGroupExpired(int count);
 
-  /// Màn Kho (đặc tả stock-overview-expiry): nhóm sản phẩm còn lại.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đủ dùng ({count})'**
-  String stockGroupEnough(int count);
-
-  /// Màn Kho (đặc tả stock-overview-expiry): dòng hai của sản phẩm: số còn và dự kiến (chuỗi dự kiến có sẵn).
-  ///
-  /// In vi, this message translates to:
-  /// **'{stock} · {forecast}'**
-  String stockLineWithForecast(String stock, String forecast);
-
-  /// Màn Kho (đặc tả stock-overview-expiry): sản phẩm chưa có lịch nên chưa có dự kiến.
-  ///
-  /// In vi, this message translates to:
-  /// **'chưa có lịch'**
-  String get stockNoSchedule;
-
-  /// Màn Kho (đặc tả stock-overview-expiry): sản phẩm chưa thêm hộp nào.
+  /// Thẻ sản phẩm (đặc tả stock-overview-expiry): sản phẩm chưa thêm hộp nào.
   ///
   /// In vi, this message translates to:
   /// **'Chưa có hộp'**
   String get stockNoBoxes;
 
-  /// Màn Kho (đặc tả stock-overview-expiry): dòng hai của nhóm hạn dùng: số hộp cùng tháng hết hạn, tổng số còn, tháng (MM/yyyy).
+  /// Thẻ sản phẩm khi lọc theo hạn (đặc tả stock-overview-expiry): dòng hộp của nhóm hạn dùng: số hộp cùng tháng hết hạn, tổng số còn, tháng (MM/yyyy).
   ///
   /// In vi, this message translates to:
   /// **'{count} hộp còn {amount} {unit} · hạn {month}'**
   String stockExpiryGroupLine(int count, String amount, String unit, String month);
-
-  /// Màn Kho (đặc tả stock-overview-expiry): chưa có sản phẩm nào.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa có sản phẩm nào trong kho.'**
-  String get stockOverviewEmpty;
-
-  /// Màn Kho (đặc tả stock-overview-expiry): đọc kho lỗi.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa đọc được kho.'**
-  String get stockOverviewLoadFailed;
 
   /// Chi tiết sản phẩm, mục Kho: mở danh sách hộp đã dùng hết (đặc tả stock-overview-expiry).
   ///
@@ -9613,12 +9583,6 @@ abstract class AppLocalizations {
   /// **'Người nhà ({n})'**
   String householdMembersHeader(int n);
 
-  /// Tiêu đề nhóm sản phẩm có lịch của người nhà.
-  ///
-  /// In vi, this message translates to:
-  /// **'Sản phẩm dùng chung ({n})'**
-  String householdSharedHeader(int n);
-
   /// Dòng đầu người nhà nam.
   ///
   /// In vi, this message translates to:
@@ -9708,18 +9672,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{name} {amount} {unit}/tuần'**
   String householdPerWeek(String name, String amount, String unit);
-
-  /// Sản phẩm dùng chung: còn bao nhiêu, đủ tới đâu.
-  ///
-  /// In vi, this message translates to:
-  /// **'Còn {amount} {unit} · {forecast}'**
-  String householdStock(String amount, String unit, String forecast);
-
-  /// Sản phẩm dùng chung: còn bao nhiêu (chưa dự báo được).
-  ///
-  /// In vi, this message translates to:
-  /// **'Còn {amount} {unit}'**
-  String householdStockOnly(String amount, String unit);
 
   /// Tiêu đề màn sửa thông tin người nhà.
   ///

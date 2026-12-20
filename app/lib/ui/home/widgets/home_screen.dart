@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
@@ -53,8 +54,8 @@ class HomeScreen extends StatefulWidget {
   /// Bắn khi cần mở bảng cảnh báo hôm nay (`AppCoordinator`, khi chạm thông báo vượt giới hạn); null khi không có.
   final Listenable? ulAlertRequests;
 
-  /// Bắn khi cần mở tab Bổ sung (`AppCoordinator`, khi chạm thông báo "Có sản phẩm sắp hết"); null khi không có.
-  final Listenable? supplementsRequests;
+  /// Bắn khi cần mở tab Bổ sung (`AppCoordinator`, khi chạm thông báo kho), kèm bộ lọc chọn sẵn; null khi không có.
+  final ValueListenable<SupplementsRequest>? supplementsRequests;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -94,7 +95,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _onSupplementsRequest() {
-    if (mounted) _selectTab(1);
+    if (!mounted) return;
+    if (widget.supplementsRequests?.value.filter case final f?) widget.supplementsViewModel.setFilter(f);
+    _selectTab(1);
   }
 
   @override

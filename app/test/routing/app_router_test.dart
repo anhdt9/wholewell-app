@@ -31,7 +31,6 @@ void main() {
   test('route con mới của `/` tự thuộc nhánh màn chính; màn gốc khác và route con của chúng thì không', () {
     for (final p in [
       AppRoutes.diary,
-      AppRoutes.stock,
       AppRoutes.activity,
       AppRoutes.waterSlot,
       AppRoutes.workoutPlanAdd,

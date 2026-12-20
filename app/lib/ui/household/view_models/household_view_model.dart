@@ -11,7 +11,6 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
 import '../../../data/repositories/household_repository.dart';
-import '../../../data/repositories/schedule_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../domain/household.dart';
@@ -22,21 +21,13 @@ import 'day_rollover.dart';
 /// Một người nhà ở màn Kho dùng chung.
 typedef MemberSummary = ({HouseholdMember member, MemberToday today, List<UlFlag> ulFlags});
 
-/// Lượng một người dùng một sản phẩm: `memberId` null là chủ máy; `weekly`: lịch theo thứ, `units` là lượng một tuần.
-typedef ProductUsage = ({int? memberId, String? name, double units, bool weekly});
-
-/// Một sản phẩm có lịch của ít nhất một người nhà.
-typedef SharedProduct = ({ProductSummary summary, List<ProductUsage> usages});
-
 class HouseholdViewModel extends ChangeNotifier {
   HouseholdViewModel({
     required HouseholdRepository household,
     required SupplementRepository supplements,
-    required ScheduleRepository schedules,
     required this.pack,
   }) : _household = household,
-       _safety = ScheduleSafetyUseCase(pack),
-       _schedules = schedules {
+       _safety = ScheduleSafetyUseCase(pack) {
     _bindDay(dayKey(clock.now()));
     _catalog = supplements.watchCatalog(notifyListeners);
     _rollover = DayRollover(refresh);
@@ -50,7 +41,6 @@ class HouseholdViewModel extends ChangeNotifier {
   }
 
   final HouseholdRepository _household;
-  final ScheduleRepository _schedules;
   final ScheduleSafetyUseCase _safety;
   final ReferencePack pack;
 
@@ -59,14 +49,12 @@ class HouseholdViewModel extends ChangeNotifier {
 
   late CacheHandle<HouseholdData> _data;
   late final CacheHandle<SupplementCatalog> _catalog;
-  late CacheHandle<List<Schedule>> _owner;
   late final DayRollover _rollover;
   bool _disposed = false;
 
   void _bindDay(String day) {
     today = day;
     _data = _household.watch(day, notifyListeners);
-    _owner = _schedules.watchFrom(day, notifyListeners);
   }
 
   /// Qua 0 giờ, quay lại app: sang ngày mới thì nghe dữ liệu của ngày mới (tóm tắt hôm nay không lẫn lần hôm qua).
@@ -75,7 +63,6 @@ class HouseholdViewModel extends ChangeNotifier {
     final day = dayKey(clock.now());
     if (day != today) {
       _data.cancel();
-      _owner.cancel();
       _bindDay(day);
     }
     notifyListeners();
@@ -84,7 +71,7 @@ class HouseholdViewModel extends ChangeNotifier {
   /// Bật, tắt tính năng; lưu ngay.
   late final Command1<void, bool> setEnabled;
 
-  List<CacheHandle<Object?>> get _handles => [_data, _catalog, _owner];
+  List<CacheHandle<Object?>> get _handles => [_data, _catalog];
 
   bool get loaded => _handles.every((h) => h.loaded);
   bool get loadFailed => !loaded && anyFirstLoadFailed(_handles);
@@ -128,37 +115,12 @@ class HouseholdViewModel extends ChangeNotifier {
     return (people: members.length, hours: hours);
   }
 
-  /// Sản phẩm có lịch của ít nhất một người nhà, ngày hết gần nhất trước; mỗi sản phẩm kèm ai dùng, bao nhiêu.
-  List<SharedProduct> get sharedProducts {
-    final members = _data.value.members;
-    final out = <SharedProduct>[];
-    for (final p in _catalog.value.products) {
-      final usages = <ProductUsage>[];
-      for (final m in members) {
-        final u = productUsage(m.upcoming, p.product, today);
-        if (u != null) usages.add((memberId: m.member.id, name: m.member.name, units: u.units, weekly: u.weekly));
-      }
-      if (usages.isEmpty) continue;
-      final own = productUsage(_owner.value, p.product, today);
-      if (own != null) usages.add((memberId: null, name: null, units: own.units, weekly: own.weekly));
-      out.add((summary: p, usages: usages));
-    }
-    out.sort((a, b) {
-      final x = a.summary.estimatedDaysLeft;
-      final y = b.summary.estimatedDaysLeft;
-      if (x == null || y == null) return x == null ? (y == null ? 0 : 1) : -1;
-      return x.compareTo(y);
-    });
-    return out;
-  }
-
   @override
   void dispose() {
     _disposed = true;
     _rollover.cancel();
     _data.cancel();
     _catalog.cancel();
-    _owner.cancel();
     setEnabled.dispose();
     super.dispose();
   }

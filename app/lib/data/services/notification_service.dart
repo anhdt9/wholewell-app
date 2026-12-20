@@ -16,6 +16,9 @@ enum NotificationActionKind {
   openWaterSchedule,
   openStock,
   openWorkoutPlans,
+
+  /// Thông báo hạn dùng (openStock là thông báo sắp hết).
+  openExpiring,
 }
 
 class NotificationAction {
@@ -222,6 +225,7 @@ class PigeonNotificationService implements NotificationService {
       PbNotificationActionKind.openWaterSchedule => NotificationActionKind.openWaterSchedule,
       PbNotificationActionKind.openStock => NotificationActionKind.openStock,
       PbNotificationActionKind.openWorkoutPlans => NotificationActionKind.openWorkoutPlans,
+      PbNotificationActionKind.openExpiring => NotificationActionKind.openExpiring,
     },
     timeOfDayMinutes: a.timeOfDayMinutes,
     scheduleIds: a.scheduleIds,

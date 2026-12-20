@@ -601,4 +601,48 @@ void main() {
       expect(find.text('Ngày hết tính theo lịch của mọi người.'), findsOneWidget);
     });
   });
+
+  testWidgets(
+    'tab Bổ sung: thẻ sản phẩm dùng chung ghi ai dùng bao nhiêu; lọc Dùng chung; màn Kho dùng chung không liệt kê sản phẩm',
+    (tester) async {
+      usePhoneViewport(tester, size: const Size(412, 1600));
+      await withClock(Clock.fixed(_now), () async {
+        final state = await _state();
+        addTearDown(state.dispose);
+        final pid = await _product(state);
+        final own = await state.createProductWithIngredientsAndBox(
+          name: 'Magie',
+          countUnit: CountUnit.tablet,
+          unitsPerServing: 1,
+          ingredients: const [],
+          initialBoxRemaining: 60,
+        );
+        await state.journal.setHouseholdEnabled(true);
+        final id = await state.journal.addHouseholdMember(_mom);
+        await state.journal.forMember(id).addSchedule(pid, 480, 2, validFrom: _today);
+        await state.addSchedule(pid, 1200, 1, validFrom: _today);
+        await state.addSchedule(own, 1200, 1, validFrom: _today);
+        await pumpWholeWellApp(tester, state);
+        await tester.pumpAndSettle();
+
+        await tester.tap(tabItem('Bổ sung'));
+        await tester.pumpAndSettle();
+        expect(find.text('Mẹ 2 viên/ngày · Bạn 1 viên/ngày'), findsOneWidget);
+        expect(find.text('Dùng chung (1)'), findsOneWidget);
+        Finder card(String name) => find.ancestor(of: find.text(name), matching: find.byType(AppCard));
+        expect(card('Magie'), findsOneWidget);
+        await tester.ensureVisible(find.text('Dùng chung (1)'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Dùng chung (1)'));
+        await tester.pumpAndSettle();
+        expect(card('Magie'), findsNothing);
+        expect(card('Canxi D3'), findsOneWidget);
+
+        unawaited(_router(tester).push(AppRoutes.household));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Sản phẩm dùng chung'), findsNothing);
+        expect(find.textContaining('viên/ngày'), findsNothing);
+      });
+    },
+  );
 }

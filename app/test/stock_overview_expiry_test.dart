@@ -1,4 +1,4 @@
-// Màn Kho, nhắc hạn dùng, lịch sử hộp (docs/specs/stock-overview-expiry.md, thiết kế docs/design/stock-overview-expiry.md).
+// Nhóm kho (bộ lọc trên danh sách Sản phẩm), nhắc hạn dùng, lịch sử hộp (docs/specs/stock-overview-expiry.md, thiết kế docs/design/stock-overview-expiry.md).
 // Chuông 9 giờ sáng phía Android dùng lại khuôn của "sắp hết" (ReminderLogicTest); ở đây kiểm chia nhóm, kế hoạch nhắc,
 // việc đồng bộ khi dữ liệu đổi, chạm thông báo, các màn và chuỗi mới.
 import 'dart:async';
@@ -15,12 +15,12 @@ import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/domain/expiry_reminders.dart';
 import 'package:wholewell/domain/use_cases/stock_overview_use_case.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/supplements/view_models/finished_boxes_view_model.dart';
 import 'package:wholewell/ui/supplements/view_models/product_detail_view_model.dart';
-import 'package:wholewell/ui/supplements/view_models/stock_overview_view_model.dart';
 import 'package:wholewell/ui/supplements/widgets/finished_boxes_screen.dart';
+import 'package:wholewell/ui/supplements/widgets/product_boxes_screen.dart';
 import 'package:wholewell/ui/supplements/widgets/product_detail_screen.dart';
-import 'package:wholewell/ui/supplements/widgets/stock_overview_screen.dart';
 import 'package:wholewell/ui/supplements/widgets/supplements_screen.dart';
 
 import '../testing/fakes/fake_dsld_repository.dart';
@@ -226,49 +226,6 @@ void main() {
   });
 
   group('màn', () {
-    Future<StockOverviewViewModel> stockVm(FakeSupplementRepository repo) async {
-      final vm = StockOverviewViewModel(supplements: repo);
-      addTearDown(vm.dispose);
-      return vm;
-    }
-
-    testWidgets('Kho: bốn nhóm, mỗi dòng đúng lý do của nhóm; 320 dp, chữ 200%', (tester) async {
-      await withClock(Clock.fixed(_now), () async {
-        usePhoneViewport(tester, size: const Size(320, 640));
-        final state = testApp();
-        addTearDown(state.dispose);
-        final repo = FakeSupplementRepository((products: _catalog, ingredients: const {}));
-        await pumpApp(tester, state, StockOverviewScreen(viewModel: await stockVm(repo)), textScale: 2);
-        expect(find.text('Sắp hết (1)'), findsOneWidget);
-        expect(find.text('Còn 6\u00a0viên · đến 07/12'), findsOneWidget);
-        await tester.scrollUntilVisible(find.text('Sắp hết hạn (1)'), 200);
-        expect(find.text('1 hộp còn 40 viên · hạn 12/2026\n40 viên sẽ quá hạn trước khi dùng tới'), findsOneWidget);
-        await tester.scrollUntilVisible(find.text('Đã hết hạn (1)'), 200);
-        expect(find.text('1 hộp còn 12 viên · hạn 10/2026'), findsOneWidget);
-        await tester.scrollUntilVisible(find.text('Đủ dùng (4)'), 200);
-        await tester.scrollUntilVisible(find.text('Chưa có hộp'), 200);
-        expect(find.text('Còn 30 viên · chưa có lịch'), findsOneWidget);
-        expect(find.text('Đã cất'), findsNothing);
-      });
-    });
-
-    testWidgets('Kho: trống và lỗi đọc', (tester) async {
-      final state = testApp();
-      addTearDown(state.dispose);
-      final repo = FakeSupplementRepository();
-      await pumpApp(tester, state, StockOverviewScreen(viewModel: await stockVm(repo)));
-      expect(find.text('Chưa có sản phẩm nào trong kho.'), findsOneWidget);
-      expect(find.text('Thêm sản phẩm'), findsOneWidget);
-
-      final failing = FakeSupplementRepository()..catalogError = Exception('đọc lỗi');
-      await pumpApp(tester, state, StockOverviewScreen(viewModel: await stockVm(failing)));
-      expect(find.text('Chưa đọc được kho.'), findsOneWidget);
-      failing.catalogError = null;
-      await tester.tap(find.text('Thử lại'));
-      await tester.pumpAndSettle();
-      expect(find.text('Chưa có sản phẩm nào trong kho.'), findsOneWidget);
-    });
-
     testWidgets('Chi tiết sản phẩm có "Hộp đã dùng hết (2)"; màn lịch sử ghi ngày thêm, dùng hết, số ngày, hạn', (
       tester,
     ) async {
@@ -337,10 +294,10 @@ void main() {
     });
   });
 
-  group('lối vào', () {
-    testWidgets('tab Bổ sung: dòng "Kho" có số sắp hết, sắp hết hạn, mở màn Kho; thông báo kho mở màn Kho', (
-      tester,
-    ) async {
+  group('bộ lọc trên danh sách Sản phẩm', () {
+    /// Magie: còn 2 viên, uống 2 viên/ngày (sắp hết), hạn tháng này (sắp hết hạn); Canxi: đủ dùng, không hạn; Vitamin C:
+    /// một hộp còn 12 viên hạn tháng trước (đã hết hạn; không còn viên dùng được nên cũng vào Sắp hết).
+    Future<({AppBootstrap state, FakeNotificationService scheduler})> seeded() async {
       final scheduler = FakeNotificationService();
       final state = testApp(notifications: scheduler);
       addTearDown(state.dispose);
@@ -349,35 +306,128 @@ void main() {
       await state.saveOnboardingBodyProfile(
         const Profile(ageYears: 30, sex: Sex.female, heightCm: 160, weightKg: 55, activityLevel: ActivityLevel.active),
       );
-      final month = monthKey(clock.now());
       final low = await state.createProductWithIngredientsAndBox(
         name: 'Magie',
         countUnit: CountUnit.tablet,
         unitsPerServing: 1,
         ingredients: const [],
         initialBoxRemaining: 2,
-        initialBoxExpiryMonth: month,
+        initialBoxExpiryMonth: '2026-12',
       );
-      await state.addSchedule(low, 480, 2, validFrom: dayKey(clock.now()));
-      await pumpWholeWellApp(tester, state);
-      await tester.pumpAndSettle();
-      await tester.tap(tabItem('Bổ sung'));
-      await tester.pumpAndSettle();
-      expect(find.text('Sản phẩm'), findsOneWidget);
-      expect(find.text('1 sắp hết · 1 sắp hết hạn'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('stock-overview-row')));
-      await tester.pumpAndSettle();
-      expect(find.byType(StockOverviewScreen), findsOneWidget);
-      await pageBack(tester);
-      await tester.pumpAndSettle();
-      expect(find.byType(StockOverviewScreen), findsNothing);
+      await state.addSchedule(low, 480, 2, validFrom: '2026-12-05');
+      await state.createProductWithIngredientsAndBox(
+        name: 'Canxi',
+        countUnit: CountUnit.tablet,
+        unitsPerServing: 1,
+        ingredients: const [],
+        initialBoxRemaining: 80,
+      );
+      await state.createProductWithIngredientsAndBox(
+        name: 'Vitamin C',
+        countUnit: CountUnit.tablet,
+        unitsPerServing: 1,
+        ingredients: const [],
+        initialBoxRemaining: 12,
+        initialBoxExpiryMonth: '2026-11',
+      );
+      return (state: state, scheduler: scheduler);
+    }
 
-      scheduler.emitAction(const NotificationAction(kind: NotificationActionKind.openStock));
+    /// Chạm một mục lọc; hàng vuốt ngang nên cuộn tới mục đó trước.
+    Future<void> tapFilter(WidgetTester tester, String label) async {
+      await tester.ensureVisible(find.text(label));
       await tester.pumpAndSettle();
-      expect(find.byType(StockOverviewScreen), findsOneWidget);
-      await pageBack(tester);
+      await tester.tap(find.text(label));
       await tester.pumpAndSettle();
-      expect(find.byType(SupplementsScreen), findsOneWidget);
+    }
+
+    Finder card(String name) => find.ancestor(of: find.text(name), matching: find.byType(AppCard));
+
+    testWidgets('hàng lọc có số; lọc theo hạn ghi hộp của nhóm, chạm mở Quản lý hộp; không còn dòng Kho', (
+      tester,
+    ) async {
+      usePhoneViewport(tester, size: const Size(412, 1400));
+      await withClock(Clock.fixed(_now), () async {
+        final s = await seeded();
+        await pumpWholeWellApp(tester, s.state);
+        await tester.pumpAndSettle();
+        await tester.tap(tabItem('Bổ sung'));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('stock-overview-row')), findsNothing);
+        for (final t in ['Tất cả', 'Sắp hết (2)', 'Sắp hết hạn (1)', 'Đã hết hạn (1)']) {
+          expect(find.text(t), findsOneWidget, reason: t);
+        }
+        expect(find.textContaining('Dùng chung'), findsNothing, reason: 'kho dùng chung tắt');
+        for (final name in ['Magie', 'Canxi', 'Vitamin C']) {
+          expect(card(name), findsOneWidget, reason: name);
+        }
+
+        await tapFilter(tester, 'Sắp hết hạn (1)');
+        expect(card('Canxi'), findsNothing);
+        expect(card('Vitamin C'), findsNothing);
+        expect(
+          find.descendant(of: card('Magie'), matching: find.text('1 hộp còn 2\u00a0viên · hạn 12/2026')),
+          findsOneWidget,
+        );
+
+        await tapFilter(tester, 'Đã hết hạn (1)');
+        expect(card('Magie'), findsNothing);
+        expect(
+          find.descendant(of: card('Vitamin C'), matching: find.text('1 hộp còn 12\u00a0viên · hạn 11/2026')),
+          findsOneWidget,
+        );
+        await tester.tap(card('Vitamin C'));
+        await tester.pumpAndSettle();
+        expect(find.byType(ProductBoxesScreen), findsOneWidget);
+        await pageBack(tester);
+        await tester.pumpAndSettle();
+
+        await tapFilter(tester, 'Tất cả');
+        expect(card('Canxi'), findsOneWidget);
+        expect(find.textContaining('1 hộp còn'), findsNothing, reason: 'Tất cả không có dòng hộp');
+        await expectA11yGuidelines(tester);
+      });
+    });
+
+    testWidgets('thông báo sắp hết mở tab Bổ sung lọc Sắp hết; thông báo hạn dùng lọc Sắp hết hạn', (tester) async {
+      usePhoneViewport(tester, size: const Size(412, 1400));
+      await withClock(Clock.fixed(_now), () async {
+        final s = await seeded();
+        await pumpWholeWellApp(tester, s.state);
+        await tester.pumpAndSettle();
+        expect(find.byType(SupplementsScreen), findsNothing);
+
+        s.scheduler.emitAction(const NotificationAction(kind: NotificationActionKind.openStock));
+        await tester.pumpAndSettle();
+        expect(find.byType(SupplementsScreen), findsOneWidget);
+        expect(card('Magie'), findsOneWidget);
+        expect(card('Canxi'), findsNothing);
+
+        s.scheduler.emitAction(const NotificationAction(kind: NotificationActionKind.openExpiring));
+        await tester.pumpAndSettle();
+        expect(
+          find.descendant(of: card('Magie'), matching: find.text('1 hộp còn 2\u00a0viên · hạn 12/2026')),
+          findsOneWidget,
+        );
+        expect(card('Vitamin C'), findsNothing);
+      });
+    });
+
+    testWidgets('mục đang chọn về 0 thì về Tất cả và ẩn mục đó', (tester) async {
+      usePhoneViewport(tester, size: const Size(412, 1400));
+      await withClock(Clock.fixed(_now), () async {
+        final s = await seeded();
+        await pumpWholeWellApp(tester, s.state);
+        await tester.pumpAndSettle();
+        await tester.tap(tabItem('Bổ sung'));
+        await tester.pumpAndSettle();
+        await tapFilter(tester, 'Đã hết hạn (1)');
+        final vitC = (await s.state.journal.listProducts()).singleWhere((p) => p.product.name == 'Vitamin C');
+        await s.state.journal.updateBox(vitC.boxes.single.id, remaining: 12, expiryMonth: '2027-11');
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Đã hết hạn'), findsNothing);
+        expect(card('Canxi'), findsOneWidget);
+      });
     });
   });
 
@@ -386,7 +436,7 @@ void main() {
     final keys = arb.keys.where(
       (k) =>
           !k.startsWith('@') &&
-          (k.startsWith('stockOverview') ||
+          (k.startsWith('stockFilter') ||
               k.startsWith('stockGroup') ||
               k.startsWith('stockExpiryGroup') ||
               k.startsWith('stockLineWithForecast') ||
@@ -395,7 +445,7 @@ void main() {
               k.startsWith('expiryNotif') ||
               k == 'supplementsProductsHeader'),
     );
-    expect(keys.length, greaterThanOrEqualTo(20));
+    expect(keys.length, greaterThanOrEqualTo(17));
     final banned = RegExp(r'\bmua\b|cửa hàng|nhà thuốc|giá|đặt hàng|shop|khuyến mãi|nhãn hàng', caseSensitive: false);
     for (final k in keys) {
       expect(banned.hasMatch(arb[k]! as String), isFalse, reason: k);

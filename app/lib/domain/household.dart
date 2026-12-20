@@ -128,6 +128,32 @@ List<MemberDoseRow> memberDoseRows({
   ];
 }
 
+/// Lượng một người dùng một sản phẩm: `name` null là chủ máy; `weekly`: các ngày khác nhau, `units` là lượng một tuần.
+typedef ProductUsage = ({String? name, double units, bool weekly});
+
+/// Sản phẩm có lịch của ít nhất một người nhà trong [members]: mỗi sản phẩm kèm ai dùng, bao nhiêu (người nhà theo thứ tự,
+/// chủ máy cuối, theo [ownerSchedules]). Sản phẩm chỉ chủ máy dùng không có trong kết quả.
+Map<int, List<ProductUsage>> sharedUsages({
+  required Iterable<({String name, List<Schedule> upcoming})> members,
+  required List<Schedule> ownerSchedules,
+  required Iterable<Product> products,
+  required String today,
+}) {
+  final out = <int, List<ProductUsage>>{};
+  for (final p in products) {
+    final usages = <ProductUsage>[
+      for (final m in members)
+        if (productUsage(m.upcoming, p, today) case final u?) (name: m.name, units: u.units, weekly: u.weekly),
+    ];
+    if (usages.isEmpty) continue;
+    if (productUsage(ownerSchedules, p, today) case final own?) {
+      usages.add((name: null, units: own.units, weekly: own.weekly));
+    }
+    out[p.id] = usages;
+  }
+  return out;
+}
+
 /// Lượng mỗi ngày (hay mỗi tuần, khi các ngày khác nhau) của các lịch [schedules] của sản phẩm [product], tính trên 7
 /// ngày từ [today]. null khi không có lịch nào chạy.
 ({double units, bool weekly})? productUsage(Iterable<Schedule> schedules, Product product, String today) {
