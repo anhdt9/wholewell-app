@@ -5679,7 +5679,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get householdOffNote => 'Đang tắt: kho không trừ cho người nhà, ngày hết chỉ tính lịch của bạn.';
 
   @override
-  String get householdMeHint => 'Nhập kho cho cả nhà, kho trừ theo lịch của từng người';
+  String get householdMeHint => 'Cả nhà dùng chung kho';
 
   @override
   String get householdMeOnEmpty => 'Thêm người nhà ở tab Bổ sung';

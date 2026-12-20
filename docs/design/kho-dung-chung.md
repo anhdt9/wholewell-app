@@ -62,8 +62,7 @@ flowchart LR
 │ │ Giờ trong ngày                     › │
 │ │ Sáng 07:00 · Trưa 12:00 · Tối 19:00  │
 │ │ ◉ Kho dùng chung              [○─]   │  ← SwitchRow có ô biểu tượng; chạm cả dòng để bật, tắt
-│ │   Nhập kho cho cả nhà, kho trừ theo  │  ← đang tắt
-│ │   lịch của từng người                │
+│ │   Cả nhà dùng chung kho              │  ← đang tắt
 ```
 
 - Đang bật: dòng phụ "{n} người nhà · xem ở tab Bổ sung", chưa có ai thì "Thêm người nhà ở tab Bổ sung".
@@ -288,7 +287,7 @@ thẻ gồm tóm tắt, cảnh báo, các giờ liền nhau (không có tiêu đ
 
 | Vị trí | Chữ hiển thị |
 |---|---|
-| Tab Tôi, công tắc | Kho dùng chung · Nhập kho cho cả nhà, kho trừ theo lịch của từng người · {n} người nhà · xem ở tab Bổ sung · Thêm người nhà ở tab Bổ sung |
+| Tab Tôi, công tắc | Kho dùng chung · Cả nhà dùng chung kho · {n} người nhà · xem ở tab Bổ sung · Thêm người nhà ở tab Bổ sung |
 | Tab Bổ sung, dòng | Kho dùng chung · {n} người nhà · Đang bật · chưa có người nhà |
 | Tiêu đề màn | Kho dùng chung · Thêm người nhà · Sửa thông tin · Thời gian biểu của {tên} |
 | Giải thích | Bạn mua và nhập kho cho cả nhà, đặt lịch uống cho từng người. Kho tự trừ theo lịch của mọi người và cho biết khi nào hết. |

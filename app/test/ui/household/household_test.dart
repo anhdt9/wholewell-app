@@ -146,7 +146,7 @@ void main() {
       await tester.pumpAndSettle();
       final toggle = find.byKey(const ValueKey('me-household-switch'));
       expect(find.descendant(of: toggle, matching: find.text('Kho dùng chung')), findsOneWidget);
-      expect(find.text('Nhập kho cho cả nhà, kho trừ theo lịch của từng người'), findsOneWidget);
+      expect(find.text('Cả nhà dùng chung kho'), findsOneWidget);
       await tester.tap(toggle);
       await tester.pumpAndSettle();
       expect((await state.journal.householdSettings()).enabled, isTrue);

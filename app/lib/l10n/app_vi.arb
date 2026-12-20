@@ -8446,7 +8446,7 @@
   "@householdBulletSeparate": {"description": "Kho dùng chung: gạch đầu dòng."},
   "householdOffNote": "Đang tắt: kho không trừ cho người nhà, ngày hết chỉ tính lịch của bạn.",
   "@householdOffNote": {"description": "Kho dùng chung đang tắt mà có người nhà."},
-  "householdMeHint": "Nhập kho cho cả nhà, kho trừ theo lịch của từng người",
+  "householdMeHint": "Cả nhà dùng chung kho",
   "@householdMeHint": {"description": "Tab Tôi, dòng công tắc Kho dùng chung khi đang tắt: tính năng làm gì."},
   "householdMeOnEmpty": "Thêm người nhà ở tab Bổ sung",
   "@householdMeOnEmpty": {"description": "Tab Tôi, dòng công tắc Kho dùng chung: đang bật mà chưa có người nhà; chỉ chỗ vào màn Kho dùng chung."},

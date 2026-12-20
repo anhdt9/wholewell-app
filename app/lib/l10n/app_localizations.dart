@@ -9544,7 +9544,7 @@ abstract class AppLocalizations {
   /// Tab Tôi, dòng công tắc Kho dùng chung khi đang tắt: tính năng làm gì.
   ///
   /// In vi, this message translates to:
-  /// **'Nhập kho cho cả nhà, kho trừ theo lịch của từng người'**
+  /// **'Cả nhà dùng chung kho'**
   String get householdMeHint;
 
   /// Tab Tôi, dòng công tắc Kho dùng chung: đang bật mà chưa có người nhà; chỉ chỗ vào màn Kho dùng chung.
