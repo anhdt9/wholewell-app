@@ -29,7 +29,7 @@ void main() {
     await repo.close();
     final db = _raw(DbFiles(dir), keys);
     addTearDown(db.close);
-    expect(currentSchemaVersion, 16);
+    expect(currentSchemaVersion, 17);
     expect(_indexNames(db), containsAll([..._indexes, 'custom_foods_active', 'home_recipes_active']));
     final plan = db
         .select('EXPLAIN QUERY PLAN SELECT * FROM food_entries ORDER BY at DESC, id DESC LIMIT 20')
@@ -52,6 +52,9 @@ void main() {
       db.execute('DROP INDEX $name');
     }
     db.execute('ALTER TABLE ingredients DROP COLUMN folic_acid_ug');
+    for (final sql in dropWaterScheduleTables) {
+      db.execute(sql);
+    }
     db.execute('DROP INDEX IF EXISTS schedules_set');
     db.execute('ALTER TABLE schedules DROP COLUMN set_id');
     db.execute('ALTER TABLE schedules DROP COLUMN suspended');
@@ -60,9 +63,6 @@ void main() {
     db.execute('ALTER TABLE schedules DROP COLUMN weekdays');
     db.execute('ALTER TABLE schedules DROP COLUMN anytime');
     db.execute('ALTER TABLE schedules DROP COLUMN remind');
-    for (final sql in dropWaterScheduleTables) {
-      db.execute(sql);
-    }
     db.execute('UPDATE meta SET schema_version = 3 WHERE id = 1');
     db.close();
 
@@ -94,6 +94,9 @@ void main() {
     final files = DbFiles(dir);
     final db = _raw(files, keys);
     db.execute('ALTER TABLE ingredients DROP COLUMN folic_acid_ug');
+    for (final sql in dropWaterScheduleTables) {
+      db.execute(sql);
+    }
     db.execute('DROP INDEX IF EXISTS schedules_set');
     db.execute('ALTER TABLE schedules DROP COLUMN set_id');
     db.execute('ALTER TABLE schedules DROP COLUMN suspended');
@@ -102,9 +105,6 @@ void main() {
     db.execute('ALTER TABLE schedules DROP COLUMN weekdays');
     db.execute('ALTER TABLE schedules DROP COLUMN anytime');
     db.execute('ALTER TABLE schedules DROP COLUMN remind');
-    for (final sql in dropWaterScheduleTables) {
-      db.execute(sql);
-    }
     db.execute('UPDATE meta SET schema_version = 4 WHERE id = 1');
     db.close();
 

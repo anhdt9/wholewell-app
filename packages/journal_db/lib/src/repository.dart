@@ -22,6 +22,7 @@ abstract interface class JournalRepository
         ScheduleJournal,
         WorkoutJournal,
         WorkoutPlanJournal,
+        HouseholdJournal,
         ExportJournal;
 
 /// Phần chung: báo thay đổi, giao dịch, đóng CSDL.
@@ -37,6 +38,39 @@ abstract interface class JournalCore {
   Future<T> transaction<T>(Future<T> Function() action);
 
   Future<void> close();
+}
+
+/// Kho dùng chung trong nhà (đặc tả kho-dung-chung): người nhà, bật tắt, phạm vi lịch và lần uống của một người nhà.
+abstract interface class HouseholdJournal {
+  /// Người nhà của phạm vi này; null là chủ máy.
+  int? get memberId;
+
+  /// Repository dùng chung kết nối, giao dịch, sự kiện thay đổi, nhưng thời gian biểu, lịch, dấu theo lịch và lần uống
+  /// chỉ là của người nhà [memberId]: màn Thêm giờ, cách trừ kho, trả kho dùng lại nguyên vẹn. Lần uống ghi ở phạm vi
+  /// người nhà không có dòng chất. Sản phẩm, hộp và mọi phần khác là của cả máy, giống phạm vi chủ máy.
+  JournalRepository forMember(int memberId);
+
+  Future<HouseholdSettings> householdSettings();
+
+  /// Bật (ghi ngày bật là hôm nay) hoặc tắt; lịch và lần đã trừ của người nhà giữ nguyên.
+  Future<void> setHouseholdEnabled(bool enabled);
+
+  /// Người nhà theo thứ tự thêm.
+  Future<List<HouseholdMember>> householdMembers();
+
+  /// Thêm người nhà kèm thời gian biểu riêng; trả mã. `StateError` khi đã đủ [maxHouseholdMembers] người hay trùng
+  /// tên gọi; `ArgumentError` khi tên trống, quá dài, màu hay tuổi ngoài khoảng.
+  Future<int> addHouseholdMember(HouseholdMemberInput input);
+
+  /// Sửa hồ sơ vắn tắt; ngày đồng ý giữ nguyên.
+  Future<void> updateHouseholdMember(int id, HouseholdMemberInput input);
+
+  /// Xóa người nhà cùng thời gian biểu, lịch, lần uống của người đó. Số đã trừ khỏi kho không hoàn lại.
+  Future<void> deleteHouseholdMember(int id);
+
+  /// Khi đang bật: ghi lần uống (trừ kho) cho mọi lần theo lịch của người nhà đã tới giờ mà chưa có dấu, từ ngày bật
+  /// (và ngày thêm người, ngày bắt đầu lịch) tới [now]. Không trừ hai lần; trả số lần đã ghi.
+  Future<int> deductDueMemberDoses(DateTime now, {required String packVersion});
 }
 
 /// Đồng ý, hồ sơ, cài đặt, bước làm quen và trạng thái giao diện.

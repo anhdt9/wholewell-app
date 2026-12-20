@@ -33,6 +33,7 @@ abstract final class JournalTables {
   static const workoutPlans = 'workout_plans';
   static const workoutPlanItems = 'workout_plan_items';
   static const workoutPlanSkips = 'workout_plan_skips';
+  static const householdMembers = 'household_members';
 
   /// Mọi bảng: dùng khi thay kết nối, khôi phục, xóa toàn bộ.
   static const all = {
@@ -64,6 +65,7 @@ abstract final class JournalTables {
     workoutPlans,
     workoutPlanItems,
     workoutPlanSkips,
+    householdMembers,
   };
 }
 
@@ -191,6 +193,30 @@ abstract final class JournalWrites {
   static const dose = {
     JournalTables.doseEntries,
     JournalTables.intakeLines,
+    JournalTables.doseBoxDeductions,
+    JournalTables.boxes,
+    JournalTables.doseOccurrences,
+  };
+
+  /// Kho dùng chung (đặc tả kho-dung-chung): bật, tắt.
+  static const householdSettings = {JournalTables.settings};
+
+  /// Thêm, sửa người nhà: hồ sơ vắn tắt và thời gian biểu riêng (tên thời gian biểu theo tên gọi).
+  static const householdMember = {JournalTables.householdMembers, JournalTables.scheduleSets};
+
+  /// Xóa người nhà: hồ sơ, thời gian biểu, lịch, lần uống (kèm dòng trừ kho, dấu theo lịch); kho không hoàn lại.
+  static const deleteHouseholdMember = {
+    JournalTables.householdMembers,
+    JournalTables.scheduleSets,
+    JournalTables.schedules,
+    JournalTables.doseEntries,
+    JournalTables.doseOccurrences,
+    JournalTables.doseBoxDeductions,
+  };
+
+  /// Tự trừ kho các lần đã tới giờ của người nhà: lần uống không có dòng chất, dòng trừ kho, dấu đã uống.
+  static const deductDueMemberDoses = {
+    JournalTables.doseEntries,
     JournalTables.doseBoxDeductions,
     JournalTables.boxes,
     JournalTables.doseOccurrences,

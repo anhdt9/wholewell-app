@@ -11,7 +11,7 @@ import 'package:sqlite3/sqlite3.dart' show Database;
 import 'models.dart' show defaultScheduleSetName;
 
 /// Phiên bản lược đồ bản app này biết.
-const currentSchemaVersion = 16;
+const currentSchemaVersion = 17;
 
 /// Các bước di chuyển lược đồ mặc định (từ phiên bản n lên n + 1).
 final Map<int, void Function(Database db)> defaultDbMigrations = {
@@ -82,7 +82,52 @@ final Map<int, void Function(Database db)> defaultDbMigrations = {
     }
   },
   15: _migrateFoodSearchAscii,
+  16: (db) {
+    for (final sql in householdSchema) {
+      db.execute(sql);
+    }
+  },
 };
+
+/// Kho dùng chung trong nhà (v17; đặc tả kho-dung-chung): người nhà và phạm vi của lịch, lần uống.
+///
+/// - `household_members`: hồ sơ vắn tắt của người nhà. Chỉ người đủ điều kiện so giới hạn (`limits_checked = 1`: từ 18
+///   tuổi, không mang thai, không cho con bú) mới có tuổi, giới, câu thận trọng; người khác chỉ có tên, màu, ngày đồng
+///   ý. `consented_at`: lúc chủ máy tích ô người nhà đồng ý.
+/// - `schedule_sets.member_id`: thời gian biểu của một người nhà (mỗi người đúng một); null là của chủ máy. Lịch thuộc
+///   người nhà theo thời gian biểu của nó, không có cột riêng.
+/// - `dose_entries.member_id`: lần uống của người nhà; null là của chủ máy. Lần uống của người nhà không có dòng chất
+///   (`intake_lines`), nên không vào lượng nạp, cảnh báo, lịch sử của chủ máy.
+/// - `settings.household_enabled`, `household_since`: bật tính năng và ngày bật gần nhất (tự trừ kho chỉ từ ngày này).
+const householdSchema = <String>[
+  '''
+CREATE TABLE household_members (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 20),
+  color INTEGER NOT NULL CHECK (color BETWEEN 0 AND 5),
+  consented_at INTEGER NOT NULL,
+  limits_checked INTEGER NOT NULL CHECK (limits_checked IN (0, 1)),
+  age_years INTEGER CHECK (age_years IS NULL OR age_years BETWEEN 18 AND 120),
+  age_entered_on TEXT,
+  sex TEXT CHECK (sex IS NULL OR sex IN ('male', 'female')),
+  caution INTEGER CHECK (caution IS NULL OR caution IN (0, 1)),
+  caution_answered_on TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  CHECK (
+    (limits_checked = 1 AND age_years IS NOT NULL AND age_entered_on IS NOT NULL AND sex IS NOT NULL
+      AND caution IS NOT NULL AND caution_answered_on IS NOT NULL)
+    OR (limits_checked = 0 AND age_years IS NULL AND age_entered_on IS NULL AND sex IS NULL
+      AND caution IS NULL AND caution_answered_on IS NULL)
+  )
+)''',
+  'ALTER TABLE schedule_sets ADD COLUMN member_id INTEGER',
+  'ALTER TABLE dose_entries ADD COLUMN member_id INTEGER',
+  'ALTER TABLE settings ADD COLUMN household_enabled INTEGER NOT NULL DEFAULT 0 CHECK (household_enabled IN (0, 1))',
+  'ALTER TABLE settings ADD COLUMN household_since TEXT',
+  'CREATE INDEX IF NOT EXISTS schedule_sets_member ON schedule_sets (member_id)',
+  'CREATE INDEX IF NOT EXISTS dose_entries_member_day ON dose_entries (member_id, day)',
+];
 
 /// Cột tìm kiếm không dấu `name_ascii` và index cho món tự tạo / món nhà nấu (v16): lọc bằng SQLite thay vì đọc toàn
 /// bảng về Dart rồi mới bỏ dấu mỗi lần gõ tìm.
@@ -344,6 +389,7 @@ CREATE TABLE settings (
   workoutPlansReplacedColumn,
   ...workoutWeightSchema,
   ...foodSearchAsciiSchema,
+  ...householdSchema,
 ];
 
 /// Các câu tạo lược đồ v1, chạy trong một giao dịch.

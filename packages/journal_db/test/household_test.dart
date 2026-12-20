@@ -1,0 +1,251 @@
+// Kho dùng chung trong nhà (đặc tả kho-dung-chung): người nhà, phạm vi lịch và lần uống, tự trừ kho theo lịch.
+import 'package:health_engine/health_engine.dart';
+import 'package:journal_db/journal_db.dart';
+import 'package:test/test.dart';
+
+import 'helpers.dart';
+
+const _mom = HouseholdMemberInput(name: 'Mẹ', color: 1);
+
+final _day0 = DateTime(2026, 12, 20);
+String _day(int offset) => dayKey(DateTime(_day0.year, _day0.month, _day0.day + offset));
+DateTime _at(int offset, int hour, [int minute = 0]) =>
+    DateTime(_day0.year, _day0.month, _day0.day + offset, hour, minute);
+
+/// Kho mẫu: một sản phẩm Canxi, một hộp 40 viên; người nhà "Mẹ" uống 08:00 và 20:00 mỗi ngày từ ngày 0.
+class _Home {
+  _Home._(this.repo, this.clock, this.productId, this.boxId, this.memberId);
+
+  final DriftJournalRepository repo;
+  final List<DateTime> clock;
+  final int productId;
+  final int boxId;
+  final int memberId;
+
+  JournalRepository get member => repo.forMember(memberId);
+
+  static Future<_Home> create({DateTime? at, bool enable = true, int fromOffset = 0}) async {
+    final clock = [at ?? _at(0, 7)];
+    final repo = memoryJournalRepository(now: () => clock.first);
+    final pid = await repo.addProduct('Canxi', CountUnit.tablet, 1);
+    final box = await repo.addBox(pid, 40);
+    final id = await repo.addHouseholdMember(_mom);
+    final m = repo.forMember(id);
+    await m.addSchedule(pid, 8 * 60, 1, validFrom: _day(fromOffset));
+    await m.addSchedule(pid, 20 * 60, 1, validFrom: _day(fromOffset));
+    if (enable) await repo.setHouseholdEnabled(true);
+    return _Home._(repo, clock, pid, box, id);
+  }
+
+  Future<double> remaining() async => (await repo.boxesOf(productId)).singleWhere((b) => b.id == boxId).remaining;
+
+  Future<int> deduct(DateTime now) {
+    clock.first = now;
+    return repo.deductDueMemberDoses(now, packVersion: testPack);
+  }
+}
+
+Future<int> _intakeLineCount(DriftJournalRepository repo) async =>
+    (await repo.db.customSelect('SELECT COUNT(*) AS n FROM intake_lines').getSingle()).data['n']! as int;
+
+void main() {
+  group('người nhà', () {
+    test('thêm, sửa, đọc lại hồ sơ vắn tắt; mỗi người có một thời gian biểu riêng mang tên họ', () async {
+      final repo = memoryJournalRepository(now: () => _at(0, 9));
+      const profile = HouseholdMemberProfile(
+        ageYears: 62,
+        ageEnteredOn: '2026-12-20',
+        sex: Sex.female,
+        caution: true,
+        cautionAnsweredOn: '2026-12-20',
+      );
+      final id = await repo.addHouseholdMember(const HouseholdMemberInput(name: ' Mẹ ', color: 3, profile: profile));
+      final m = (await repo.householdMembers()).single;
+      expect((m.id, m.name, m.color, m.limitsChecked), (id, 'Mẹ', 3, true));
+      expect((m.profile!.ageYears, m.profile!.sex, m.profile!.caution), (62, Sex.female, true));
+      expect(m.profile!.ageAt(DateTime(2027, 12, 21)), 63);
+
+      await repo.updateHouseholdMember(id, const HouseholdMemberInput(name: 'Má', color: 0));
+      final edited = (await repo.householdMembers()).single;
+      expect((edited.name, edited.color, edited.profile), ('Má', 0, null));
+      final sets = await repo.forMember(id).scheduleSets();
+      expect([for (final s in sets) (s.id, s.name)], [(edited.setId, 'Má')]);
+      // Thời gian biểu của người nhà không hiện trong danh sách của chủ máy, không chặn trùng tên.
+      expect([for (final s in await repo.scheduleSets()) s.id], isNot(contains(edited.setId)));
+      await repo.createScheduleSet('Má', today: _day(0));
+    });
+
+    test('tối đa 5 người; tên trống, quá dài, trùng (không phân biệt hoa thường) bị từ chối', () async {
+      final repo = memoryJournalRepository(now: () => _at(0, 9));
+      await expectLater(repo.addHouseholdMember(const HouseholdMemberInput(name: '  ', color: 0)), throwsArgumentError);
+      await expectLater(
+        repo.addHouseholdMember(HouseholdMemberInput(name: 'a' * (maxHouseholdMemberName + 1), color: 0)),
+        throwsArgumentError,
+      );
+      await repo.addHouseholdMember(const HouseholdMemberInput(name: 'Bố', color: 0));
+      await expectLater(repo.addHouseholdMember(const HouseholdMemberInput(name: 'BỐ', color: 1)), throwsStateError);
+      for (final n in ['Mẹ', 'An', 'Bình', 'Chi']) {
+        await repo.addHouseholdMember(HouseholdMemberInput(name: n, color: 0));
+      }
+      expect(await repo.householdMembers(), hasLength(maxHouseholdMembers));
+      await expectLater(repo.addHouseholdMember(const HouseholdMemberInput(name: 'Dũng', color: 0)), throwsStateError);
+    });
+
+    test('bật ghi ngày bật; tắt rồi bật lại thì ngày bật là ngày bật lại', () async {
+      final clock = [_at(0, 9)];
+      final repo = memoryJournalRepository(now: () => clock.first);
+      expect((await repo.householdSettings()).enabled, isFalse);
+      await repo.setHouseholdEnabled(true);
+      expect(((await repo.householdSettings()).enabled, (await repo.householdSettings()).since), (true, _day(0)));
+      clock.first = _at(2, 9);
+      await repo.setHouseholdEnabled(true);
+      expect((await repo.householdSettings()).since, _day(0));
+      await repo.setHouseholdEnabled(false);
+      clock.first = _at(5, 9);
+      await repo.setHouseholdEnabled(true);
+      expect((await repo.householdSettings()).since, _day(5));
+    });
+  });
+
+  group('phạm vi', () {
+    test('lịch, lần uống của người nhà không lẫn vào của chủ máy, không có dòng chất', () async {
+      final h = await _Home.create();
+      final owner = h.repo;
+      await owner.addSchedule(h.productId, 9 * 60, 1, validFrom: _day(0));
+      expect([for (final s in await owner.schedulesOn(_day(0))) s.timeOfDay], [540]);
+      expect([for (final s in await h.member.schedulesOn(_day(0))) s.timeOfDay], [480, 1200]);
+
+      await h.deduct(_at(0, 20, 5));
+      expect(await owner.dosesBetween(_day(0), _day(0)), isEmpty);
+      expect(await owner.occurrencesOn(_day(0)), isEmpty);
+      final doses = await h.member.dosesBetween(_day(0), _day(0));
+      expect([for (final d in doses) d.kind], [DoseKind.scheduled, DoseKind.scheduled]);
+      expect(await h.member.occurrencesOn(_day(0)), hasLength(2));
+      expect(await _intakeLineCount(owner), 0);
+      expect(await owner.entryDayCount(fromDay: _day(0), toDay: _day(0)), 0);
+    });
+  });
+
+  group('tự trừ kho', () {
+    test('tới giờ thì trừ: 20:05 trừ hai lần 08:00 và 20:00, còn 38; chạy lại không trừ thêm', () async {
+      final h = await _Home.create();
+      expect(await h.deduct(_at(0, 7, 59)), 0);
+      expect(await h.deduct(_at(0, 8)), 1);
+      expect(await h.remaining(), 39);
+      expect(await h.deduct(_at(0, 20, 5)), 1);
+      expect(await h.remaining(), 38);
+      expect(await h.deduct(_at(0, 23)), 0);
+      expect(await h.remaining(), 38);
+    });
+
+    test('ba ngày không mở app: trừ bù đủ 6 lần', () async {
+      final h = await _Home.create();
+      expect(await h.deduct(_at(2, 21)), 6);
+      expect(await h.remaining(), 34);
+    });
+
+    test('không trừ trước ngày bật, không trừ khi đang tắt', () async {
+      final h = await _Home.create(at: _at(0, 7), enable: false, fromOffset: -5);
+      expect(await h.deduct(_at(0, 21)), 0);
+      expect(await h.remaining(), 40);
+      await h.repo.setHouseholdEnabled(true);
+      expect(await h.deduct(_at(0, 21)), 2);
+      await h.repo.setHouseholdEnabled(false);
+      expect(await h.deduct(_at(1, 21)), 0);
+      expect(await h.remaining(), 38);
+    });
+
+    test('lần đã đánh dấu không uống thì không trừ', () async {
+      final h = await _Home.create();
+      final sched = (await h.member.schedulesOn(_day(0))).first;
+      await h.member.skipOccurrence(OccurrenceRef(sched.id, _day(0)));
+      expect(await h.deduct(_at(0, 21)), 1);
+      expect(await h.remaining(), 39);
+    });
+  });
+
+  group('sửa lịch sử ngày cũ', () {
+    test('bỏ tích trả viên về đúng hộp, lần đó thành không uống; tích lại thì trừ lại', () async {
+      final h = await _Home.create();
+      await h.deduct(_at(1, 21));
+      expect(await h.remaining(), 36);
+      final sched = (await h.member.schedulesOn(_day(0))).first;
+      final ref = OccurrenceRef(sched.id, _day(0));
+
+      await h.member.clearOccurrence(ref);
+      await h.member.skipOccurrence(ref);
+      expect(await h.remaining(), 37);
+      final occ = (await h.member.occurrencesOn(_day(0))).firstWhere((o) => o.scheduleId == sched.id);
+      expect(occ.status, OccurrenceStatus.skipped);
+      // Tự trừ không đè lần đã đánh dấu.
+      expect(await h.deduct(_at(1, 22)), 0);
+
+      await h.member.clearOccurrence(ref);
+      final r = await h.member.recordDose(
+        DoseInput(
+          at: _at(0, 8),
+          productId: h.productId,
+          kind: DoseKind.scheduled,
+          servings: 1,
+          packVersion: testPack,
+          lines: const [],
+          occurrence: ref,
+        ),
+      );
+      expect(r, isA<DoseRecorded>());
+      expect(await h.remaining(), 36);
+      expect(await h.repo.dosesBetween(_day(0), _day(1)), isEmpty);
+    });
+  });
+
+  test('dự báo kho tính cả lịch người nhà khi bật', () async {
+    final h = await _Home.create();
+    await h.repo.addSchedule(h.productId, 9 * 60, 1, validFrom: _day(0));
+    final on = (await h.repo.listProducts()).single.estimatedDaysLeft!;
+    await h.repo.setHouseholdEnabled(false);
+    final off = (await h.repo.listProducts()).single.estimatedDaysLeft!;
+    expect((on, off), (12, 39));
+  });
+
+  test('xóa người nhà: xóa lịch và lịch sử, kho giữ nguyên', () async {
+    final h = await _Home.create();
+    await h.deduct(_at(0, 21));
+    expect(await h.remaining(), 38);
+    await h.repo.deleteHouseholdMember(h.memberId);
+    expect(await h.repo.householdMembers(), isEmpty);
+    expect(await h.member.schedulesOn(_day(0)), isEmpty);
+    expect(await h.member.dosesBetween(_day(0), _day(0)), isEmpty);
+    expect(await h.remaining(), 38);
+  });
+
+  test('nâng lược đồ v16 lên v17: dữ liệu cũ giữ nguyên, chưa bật, chưa có người nhà', () async {
+    final o = testOpener(tempDir(), FakeSecureKeyStore(), now: () => _at(0, 9));
+    final repo = await createdRepo(o);
+    final pid = await repo.addProduct('Canxi', CountUnit.tablet, 1);
+    await repo.addSchedule(pid, 480, 1, validFrom: _day(0));
+    await repo.recordDose(
+      DoseInput(
+        at: _at(0, 8),
+        productId: pid,
+        kind: DoseKind.extra,
+        servings: 1,
+        packVersion: testPack,
+        lines: [line('calcium', 500, source: IntakeSource.supplement)],
+      ),
+    );
+    for (final sql in [...dropHouseholdSchema, 'UPDATE meta SET schema_version = 16']) {
+      await repo.db.customStatement(sql);
+    }
+    await repo.close();
+
+    final migrated = await reopened(o);
+    final v = await migrated.db.customSelect('SELECT schema_version FROM meta').getSingle();
+    expect(v.data['schema_version'], currentSchemaVersion);
+    expect((await migrated.householdSettings()).enabled, isFalse);
+    expect(await migrated.householdMembers(), isEmpty);
+    expect(await migrated.schedulesOn(_day(0)), hasLength(1));
+    expect(await migrated.dosesBetween(_day(0), _day(0)), hasLength(1));
+    expect(await _intakeLineCount(migrated), 1);
+    await migrated.close();
+  });
+}

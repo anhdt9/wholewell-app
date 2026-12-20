@@ -1185,3 +1185,87 @@ class JournalStorageException implements Exception {
   @override
   String toString() => 'JournalStorageException($kind)';
 }
+
+// ---------------------------------------------------------------- kho dùng chung trong nhà (đặc tả kho-dung-chung)
+
+/// Số người nhà tối đa, ngoài chủ máy (quy tắc của app).
+const maxHouseholdMembers = 5;
+
+/// Số ký tự tối đa của tên gọi người nhà.
+const maxHouseholdMemberName = 20;
+
+/// Số màu để phân biệt người nhà (chỉ số 0–5 của `design_system`).
+const householdMemberColors = 6;
+
+/// Tuổi nhỏ nhất được so giới hạn an toàn (như điều kiện dùng app của chủ máy).
+const householdMinLimitsAge = 18;
+
+/// Hồ sơ vắn tắt của người nhà khi đủ điều kiện so giới hạn: tuổi lúc nhập, ngày nhập, giới, câu thận trọng.
+class HouseholdMemberProfile {
+  final int ageYears;
+  final String ageEnteredOn;
+  final Sex sex;
+  final bool caution;
+  final String cautionAnsweredOn;
+
+  const HouseholdMemberProfile({
+    required this.ageYears,
+    required this.ageEnteredOn,
+    required this.sex,
+    required this.caution,
+    required this.cautionAnsweredOn,
+  });
+
+  /// Tuổi tại [now]: tự tăng mỗi 12 tháng kể từ ngày nhập, như hồ sơ chủ máy.
+  int ageAt(DateTime now) => computeAgeBump(ageYears, ageEnteredOn, now)?.newAgeYears ?? ageYears;
+
+  /// Nhóm tham chiếu để kiểm lịch vượt giới hạn tại [now].
+  DriSubject subjectAt(DateTime now) => DriSubject(ageYears: ageAt(now), sex: sex);
+}
+
+/// Một người nhà. [profile] null khi chưa so giới hạn (dưới 18 tuổi, mang thai, cho con bú): app không lưu tuổi, giới.
+class HouseholdMember {
+  final int id;
+  final String name;
+  final int color;
+
+  /// Thời gian biểu riêng của người này (mỗi người đúng một).
+  final int setId;
+  final DateTime consentedAt;
+  final HouseholdMemberProfile? profile;
+  final DateTime createdAt;
+
+  const HouseholdMember({
+    required this.id,
+    required this.name,
+    required this.color,
+    required this.setId,
+    required this.consentedAt,
+    required this.profile,
+    required this.createdAt,
+  });
+
+  bool get limitsChecked => profile != null;
+
+  /// Ngày thêm (`YYYY-MM-DD`, giờ địa phương): lịch sử uống bắt đầu từ ngày này.
+  String get createdDay => dayKey(createdAt);
+}
+
+/// Dữ liệu ghi của một người nhà. [profile] null khi chưa so giới hạn.
+class HouseholdMemberInput {
+  final String name;
+  final int color;
+  final HouseholdMemberProfile? profile;
+
+  const HouseholdMemberInput({required this.name, required this.color, this.profile});
+}
+
+/// Bật tính năng và ngày bật gần nhất (`YYYY-MM-DD`): tự trừ kho chỉ từ ngày này.
+class HouseholdSettings {
+  final bool enabled;
+  final String? since;
+
+  const HouseholdSettings({required this.enabled, this.since});
+
+  static const off = HouseholdSettings(enabled: false);
+}

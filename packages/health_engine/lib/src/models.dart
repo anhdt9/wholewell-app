@@ -62,12 +62,22 @@ abstract final class NutrientForm {
   };
 }
 
-class Profile {
+/// Phần hồ sơ quyết định nhóm tham chiếu và giới hạn an toàn: tuổi, giới, giai đoạn. Không cần chiều cao, cân nặng
+/// (đặc tả kho-dung-chung: người nhà chỉ có hồ sơ vắn tắt để kiểm lịch vượt giới hạn).
+class DriSubject {
   final int ageYears;
   final Sex sex;
+  final LifeStage stage;
+
+  const DriSubject({required this.ageYears, required this.sex, this.stage = LifeStage.none});
+
+  /// Cùng giới và giai đoạn, tuổi [ageYears] (xét nhóm kế tiếp khi gần mốc đổi nhóm).
+  DriSubject withAge(int ageYears) => DriSubject(ageYears: ageYears, sex: sex, stage: stage);
+}
+
+class Profile extends DriSubject {
   final double heightCm;
   final double weightKg;
-  final LifeStage stage;
 
   /// Tuần thai (chỉ khi [stage] == pregnant).
   final int? gestationWeek;
@@ -82,11 +92,11 @@ class Profile {
   final ActivityLevel activityLevel;
 
   const Profile({
-    required this.ageYears,
-    required this.sex,
+    required super.ageYears,
+    required super.sex,
     required this.heightCm,
     required this.weightKg,
-    this.stage = LifeStage.none,
+    super.stage,
     this.gestationWeek,
     this.prePregnancyBmi,
     this.monthsPostpartum,

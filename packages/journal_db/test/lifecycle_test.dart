@@ -113,6 +113,9 @@ void main() {
     await repo.db.customStatement('ALTER TABLE settings DROP COLUMN has_dinner');
     await repo.db.customStatement('ALTER TABLE settings DROP COLUMN reminder_show_details');
     await repo.db.customStatement('ALTER TABLE ingredients DROP COLUMN folic_acid_ug');
+    for (final sql in dropWaterScheduleTables) {
+      await repo.db.customStatement(sql);
+    }
     await repo.db.customStatement('DROP INDEX IF EXISTS schedules_set');
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN set_id');
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN suspended');
@@ -121,9 +124,6 @@ void main() {
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN weekdays');
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN anytime');
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN remind');
-    for (final sql in dropWaterScheduleTables) {
-      await repo.db.customStatement(sql);
-    }
     await repo.db.customStatement('UPDATE meta SET schema_version = 1');
     await repo.close();
 
@@ -151,6 +151,9 @@ void main() {
     await repo.db.customStatement('ALTER TABLE settings DROP COLUMN has_dinner');
     await repo.db.customStatement('ALTER TABLE settings DROP COLUMN reminder_show_details');
     await repo.db.customStatement('ALTER TABLE ingredients DROP COLUMN folic_acid_ug');
+    for (final sql in dropWaterScheduleTables) {
+      await repo.db.customStatement(sql);
+    }
     await repo.db.customStatement('DROP INDEX IF EXISTS schedules_set');
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN set_id');
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN suspended');
@@ -159,9 +162,6 @@ void main() {
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN weekdays');
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN anytime');
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN remind');
-    for (final sql in dropWaterScheduleTables) {
-      await repo.db.customStatement(sql);
-    }
     await repo.db.customStatement('UPDATE meta SET schema_version = 2');
     await repo.close();
 
@@ -181,6 +181,9 @@ void main() {
     final repo = await createdRepo(o);
     final pid = await repo.addProduct('Canxi', CountUnit.tablet, 1);
     await repo.addSchedule(pid, 480, 1, validFrom: '2026-11-01');
+    for (final sql in dropWaterScheduleTables) {
+      await repo.db.customStatement(sql);
+    }
     await repo.db.customStatement('DROP INDEX IF EXISTS schedules_set');
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN set_id');
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN suspended');
@@ -189,9 +192,6 @@ void main() {
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN weekdays');
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN anytime');
     await repo.db.customStatement('ALTER TABLE schedules DROP COLUMN remind');
-    for (final sql in dropWaterScheduleTables) {
-      await repo.db.customStatement(sql);
-    }
     await repo.db.customStatement('UPDATE meta SET schema_version = 5');
     await repo.close();
 

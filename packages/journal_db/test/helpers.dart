@@ -11,8 +11,20 @@ const testConsent = ConsentInput(contentVersion: 'test-1', ageYears: 35, caution
 
 const testPack = 'test-pack-1';
 
-/// Bỏ cột tìm kiếm không dấu và index (v16), để giả lập CSDL v15.
+/// Bỏ phần kho dùng chung (v17), để giả lập CSDL v16.
+const dropHouseholdSchema = [
+  'DROP INDEX schedule_sets_member',
+  'DROP INDEX dose_entries_member_day',
+  'ALTER TABLE schedule_sets DROP COLUMN member_id',
+  'ALTER TABLE dose_entries DROP COLUMN member_id',
+  'ALTER TABLE settings DROP COLUMN household_enabled',
+  'ALTER TABLE settings DROP COLUMN household_since',
+  'DROP TABLE household_members',
+];
+
+/// Bỏ cột tìm kiếm không dấu và index (v16) và phần của v17, để giả lập CSDL v15.
 const dropFoodSearchAscii = [
+  ...dropHouseholdSchema,
   'DROP INDEX custom_foods_active',
   'DROP INDEX home_recipes_active',
   'ALTER TABLE custom_foods DROP COLUMN name_ascii',
