@@ -22,7 +22,12 @@ BUILT=build/app/outputs/flutter-apk/app-dev-debug.apk
 # flutter test dựng bản test vào cùng tệp: chép bản dev thật ra chỗ riêng.
 APK=build/device_flows/app-dev-real.apk
 KEY_FILE=no_backup/wholewell_db_key.bin
-PY=$(command -v python3 || command -v python)
+# Windows: `python3` có thể là lối tắt Microsoft Store không chạy được, nên chọn bản chạy được thật.
+PY=
+for c in python3 python; do
+  if command -v "$c" >/dev/null && "$c" -c '' 2>/dev/null; then PY=$(command -v "$c"); break; fi
+done
+[ -n "$PY" ] || { echo "LỖI: cần Python 3" >&2; exit 1; }
 
 log() { echo "== $(date +%H:%M:%S) $*"; }
 fail() { echo "LỖI: $*" >&2; exit 1; }

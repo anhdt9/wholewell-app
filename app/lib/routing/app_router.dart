@@ -267,7 +267,7 @@ abstract final class AppRoutes {
   static String householdEdit(int id) => '$household/edit?id=$id';
   static const householdTimetable = '$household/timetable';
 
-  /// Thời gian biểu người nhà; [focus]: cuộn tới khối của người nhà đó.
+  /// Thời gian biểu người nhà; [focus]: chọn sẵn tab của người nhà đó.
   static String householdTimetableFor({int? focus}) =>
       focus == null ? householdTimetable : '$householdTimetable?focus=$focus';
   static String householdMember(int id) => '$household/member?id=$id';

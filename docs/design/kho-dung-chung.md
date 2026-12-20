@@ -158,43 +158,45 @@ flowchart LR
   - Câu thận trọng ẩn đi.
   - Lưu chỉ giữ tên, màu, ngày đồng ý.
 - **Tuổi:** từ 1 tới 120, như màn Điều kiện.
-- **Lưu xong:** mở Thời gian biểu người nhà, cuộn tới khối của người vừa thêm để đặt lịch ngay.
+- **Lưu xong:** mở Thời gian biểu người nhà, chọn sẵn tab của người vừa thêm để đặt lịch ngay.
 - **Sửa thông tin:** cùng màn, tiêu đề "Sửa thông tin", điền sẵn, không có ô đồng ý.
 
 ### Thời gian biểu người nhà (quản lý tập trung)
+
+Mỗi người nhà một tab (chủ dự án 20/12/2026, thay danh sách dài khi cả nhà cùng uống nhiều loại): hàng thẻ tên ở trên,
+màn chỉ hiện thẻ của người đang chọn. Thẻ gồm tên, cảnh báo, các giờ liền nhau (không có tiêu đề nhóm) và nút Thêm giờ.
 
 ```
 ┌───────────────────────────────────────┐
 │ ‹  Thời gian biểu người nhà           │
 ├───────────────────────────────────────┤
-│ ● Mẹ · Nữ 66                       ›  │  ← dòng đầu khối; chạm mở Màn một người nhà
-│ 2 giờ · 2 sản phẩm                    │
-│ ⚠ Lịch vượt giới hạn: Vitamin D     › │  ← chỉ khi có; chạm mở bảng cảnh báo lịch
-│ Mỗi ngày                              │  ← nhóm giờ, cùng widget màn chủ máy
-│ │ 08:00                            ✎  │  ← chạm mở Sửa giờ cho Mẹ
-│ │ Canxi D3 · 1 viên · Vitamin D3 · 1… │
-│ │ 20:00                            ✎  │
-│ │ Canxi D3 · 1 viên                   │
-│ [ ＋ Thêm giờ cho Mẹ ]                 │
-│ ───────────────────────────────────── │
-│ ● Anh Minh · Nam 38                ›  │
-│ 1 giờ · 1 sản phẩm                    │
-│ Mỗi ngày                              │
-│ │ 12:00                            ✎  │
-│ │ Omega-3 · 2 viên                    │
-│ [ ＋ Thêm giờ cho Anh Minh ]           │
-│ ───────────────────────────────────── │
-│ ● Bé Na · Nữ 20                    ›  │
-│ 1 giờ · 1 sản phẩm                    │
-│ Theo thứ                              │
-│ │ 07:30 · T2, T4, T6               ✎  │
-│ │ Sắt · 1 viên                        │
-│ [ ＋ Thêm giờ cho Bé Na ]              │
+│ [ Mẹ ] ( ⚠ Bố ) ( Bé Na )        →    │  ← PillChip, vuốt ngang khi không đủ chỗ
+│ ┌───────────────────────────────────┐ │
+│ │ ● Mẹ · Nữ 66                    › │ │  ← chạm mở Màn một người nhà
+│ │   2 giờ · 2 sản phẩm              │ │
+│ │ ───────────────────────────────── │ │
+│ │ ⚠ Lịch vượt giới hạn: Vitamin D › │ │  ← chỉ khi có; chạm mở bảng cảnh báo lịch
+│ │ ───────────────────────────────── │ │
+│ │ 08:00                           › │ │  ← chạm mở Sửa giờ cho Mẹ
+│ │ Canxi D3 · 1 viên · Vitamin D3 …  │ │
+│ │ ───────────────────────────────── │ │
+│ │ 20:30 · Thứ 2, 4, 6             › │ │  ← giờ theo thứ ghi kèm các thứ
+│ │ Canxi D3 · 1 viên                 │ │
+│ │ ───────────────────────────────── │ │
+│ │ ＋ Thêm giờ cho Mẹ              › │ │
+│ └───────────────────────────────────┘ │
 └───────────────────────────────────────┘
 ```
 
+- **Tab chọn sẵn:** người vừa thêm, hay người của Màn một người nhà vừa mở màn này; không thì người đầu tiên. Người đang
+  chọn bị xóa thì về người đầu tiên. Chỉ một người nhà thì không có hàng tab.
+- **Dấu cảnh báo trên tab:** lịch của người đó vượt giới hạn an toàn thì tab có biểu tượng cảnh báo trước tên; trình đọc
+  màn hình đọc "{tên}, lịch vượt giới hạn an toàn".
+- **Thứ tự các giờ trong thẻ:** mỗi ngày, theo thứ ("{giờ} · Thứ 2, 4, 6"), không giờ cố định (sản phẩm, dòng phụ
+  "Trong ngày · {các thứ}"), chỉ hôm nay ("{giờ} · Chỉ hôm nay"). Dòng giờ dùng chung với màn Thời gian biểu uống của chủ
+  máy; màn của chủ máy giữ tiêu đề nhóm và gập được.
 - **Không có công tắc từng khối:** lịch người nhà luôn chạy khi tính năng bật. Muốn ngừng một sản phẩm thì sửa giờ hoặc bỏ tích sản phẩm đó.
-- **Người chưa có giờ nào:** khối ghi "Chưa có giờ uống nào." cùng nút "Thêm giờ cho {tên}".
+- **Người chưa có giờ nào:** thẻ ghi "Chưa có giờ uống nào." cùng nút "Thêm giờ cho {tên}".
 - **Chưa có người nhà:** "Chưa có người nhà." kèm nút "Thêm người nhà".
 - **Tạm dừng theo sản phẩm** của chủ máy không áp vào lịch người nhà.
 
@@ -241,7 +243,7 @@ flowchart LR
 │ │   Không uống                        │
 │ [ Cả ngày không uống ]                │  ← nút viền; khi cả ngày đã bỏ tích: "Cả ngày đã uống"
 │                                       │
-│ │ ▤ Sửa thời gian biểu của Mẹ       › │  ← mở Thời gian biểu người nhà, cuộn tới khối của Mẹ
+│ │ ▤ Sửa thời gian biểu của Mẹ       › │  ← mở Thời gian biểu người nhà, chọn sẵn tab của Mẹ
 │                                       │
 │ Kho trừ cho Mẹ từ 20/12. Cảnh báo tính│  ← chữ phụ
 │ theo lịch, chưa tính thức ăn.         │

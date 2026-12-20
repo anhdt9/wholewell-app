@@ -8534,6 +8534,11 @@
   "@householdErrConsent": {"description": "Lỗi: chưa tích ô đồng ý."},
   "householdBlockSummary": "{hours} giờ · {products} sản phẩm",
   "@householdBlockSummary": {"description": "Dòng phụ khối thời gian biểu của một người nhà.", "placeholders": {"hours": {"type": "int"}, "products": {"type": "int"}}},
+  "householdTabUlSemantic": "{name}, lịch vượt giới hạn an toàn",
+  "@householdTabUlSemantic": {
+    "description": "Trình đọc màn hình: tab người nhà có lịch vượt giới hạn.",
+    "placeholders": {"name": {"type": "String"}}
+  },
   "householdAddTimeFor": "Thêm giờ cho {name}",
   "@householdAddTimeFor": {"description": "Nút, tiêu đề thêm giờ cho người nhà.", "placeholders": {"name": {"type": "String"}}},
   "householdEditTimeFor": "Sửa giờ cho {name}",

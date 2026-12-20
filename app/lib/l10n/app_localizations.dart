@@ -9787,6 +9787,12 @@ abstract class AppLocalizations {
   /// **'{hours} giờ · {products} sản phẩm'**
   String householdBlockSummary(int hours, int products);
 
+  /// Trình đọc màn hình: tab người nhà có lịch vượt giới hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'{name}, lịch vượt giới hạn an toàn'**
+  String householdTabUlSemantic(String name);
+
   /// Nút, tiêu đề thêm giờ cho người nhà.
   ///
   /// In vi, this message translates to:

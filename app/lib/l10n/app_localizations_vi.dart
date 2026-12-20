@@ -5835,6 +5835,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String householdTabUlSemantic(String name) {
+    return '$name, lịch vượt giới hạn an toàn';
+  }
+
+  @override
   String householdAddTimeFor(String name) {
     return 'Thêm giờ cho $name';
   }

@@ -1469,6 +1469,11 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       - Sửa theo review lần 2 (2 điểm):
         - dự báo kho hôm nay bỏ lần người nhà tới giờ trước lúc bật lại, lúc thêm người (không còn báo thiếu khi đủ cho lần còn lại);
         - các màn kho dùng chung sang ngày mới khi mở qua 0 giờ hay quay lại app vào ngày khác; màn người nhà đang xem hôm nay thì sang ngày mới, đang xem ngày cũ thì giữ.
+290. **Thời gian biểu người nhà: mỗi người một tab, một thẻ; thử trên máy ảo** (20/12/2026, nhánh `giao-dien/the-nguoi-nha`, PR #321; chủ dự án chọn "giờ liền nhau", rồi "mỗi người một tab").
+    - Mỗi người nhà một tab (`PillChip`, vuốt ngang; lịch vượt giới hạn thì tab có dấu cảnh báo, `PillChip` thêm tham số `icon`); chọn sẵn người vừa thêm hay vừa xem; một người thì không có tab.
+    - Mỗi người nhà là một thẻ: tên, cảnh báo, các giờ liền nhau (không tiêu đề nhóm; giờ theo thứ ghi kèm thứ, chỉ hôm nay ghi kèm "Chỉ hôm nay"), nút Thêm giờ. Dòng giờ tách ra `TimetableRows`, màn của chủ máy dùng chung, giữ nhóm gập được. Cập nhật [thiết kế](design/kho-dung-chung.md).
+    - Máy ảo Android 15 tạm, dữ liệu giả: integration test 5/5; `device_flows.sh` (bấm "Đã uống" khi app đã đóng, chuông khi máy khóa PIN) qua; khởi động lại máy thì app đặt lại đủ chuông (Android gửi tín hiệu khởi động sau khoảng 23 giây) và nhắc liều đã lỡ; đổi múi giờ thì chuông dời theo giờ địa phương. Các mục của [checklist máy thật](closed-beta-checklist.md) vẫn cần thử trên máy thật.
+    - `device_flows.sh` chọn bản Python chạy được: trên Windows `python3` có thể là lối tắt Microsoft Store, làm kịch bản không bấm được nút trên thông báo.
 291. **Bỏ màn Kho, lọc ngay trên danh sách Sản phẩm; dòng ai dùng trên thẻ sản phẩm** (20/12/2026, nhánh `giao-dien/loc-kho-tren-san-pham`; chủ dự án chọn "Lọc ngay trên Sản phẩm" để bỏ trùng lặp giao diện và thao tác).
     - Tab Bổ sung: bỏ dòng "Kho" và màn Kho (`/stock`); trên danh sách Sản phẩm có hàng lọc Tất cả · Sắp hết · Sắp hết hạn · Đã hết hạn · Dùng chung (mục bằng 0 thì ẩn; mục đang chọn về 0 thì về Tất cả). Lọc theo hạn thì thẻ thêm dòng hộp của nhóm; lọc theo kho, hạn thì chạm mở Quản lý hộp.
     - Kho dùng chung: bỏ mục "Sản phẩm dùng chung"; thẻ sản phẩm ở tab Bổ sung ghi ai dùng bao nhiêu ("Mẹ 2 viên/ngày · Bạn 1 viên/ngày").
