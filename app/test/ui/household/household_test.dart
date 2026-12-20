@@ -300,6 +300,16 @@ void main() {
         expect(find.text('Thời gian biểu của Bố'), findsOneWidget);
         expect(find.text('Thời gian biểu của Mẹ'), findsNothing);
         expect(find.text('10:00 Canxi D3 · 3 viên'), findsOneWidget);
+        // Dòng cảnh báo nằm chung thẻ với dòng Thời gian biểu.
+        final timetableCard = find.ancestor(
+          of: find.byKey(const ValueKey('member-timetable-row')),
+          matching: find.byType(GroupCard),
+        );
+        expect(
+          find.descendant(of: timetableCard, matching: find.text('Lịch vượt giới hạn: Vitamin D')),
+          findsOneWidget,
+        );
+        expect(find.byType(NoticeCard), findsNothing);
 
         await tester.tap(momTab);
         await tester.pumpAndSettle();
@@ -345,8 +355,15 @@ void main() {
 
       final router = _router(tester);
       unawaited(router.push(AppRoutes.householdFor(member: dad)));
+      // Hàng tab hiện ra rồi thì đứng yên khi phần dưới (lịch sử uống) tải xong: không xô xuống.
+      final dadTab = find.byKey(ValueKey('member-tab-$dad'));
+      for (var i = 0; i < 50 && dadTab.evaluate().isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      final firstTop = tester.getTopLeft(dadTab).dy;
       await tester.pumpAndSettle();
-      expect(tester.widget<PillChip>(find.byKey(ValueKey('member-tab-$dad'))).selected, isTrue);
+      expect(tester.getTopLeft(dadTab).dy, firstTop);
+      expect(tester.widget<PillChip>(dadTab).selected, isTrue);
       expect(find.text('Thời gian biểu của Bố'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('member-tab-add')));
@@ -639,7 +656,7 @@ void main() {
       await tester.tap(tabItem('Tôi'));
       await tester.pumpAndSettle();
       expect(find.text('Kho dùng chung'), findsOneWidget);
-      expect(find.text('1 người nhà · xem ở tab Bổ sung'), findsOneWidget);
+      expect(find.text('Tôi và 1 người nhà'), findsOneWidget);
 
       unawaited(router.push(AppRoutes.product(pid)));
       await tester.pumpAndSettle();

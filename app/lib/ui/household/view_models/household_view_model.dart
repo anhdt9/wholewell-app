@@ -92,7 +92,13 @@ class HouseholdViewModel extends ChangeNotifier {
     _member?.dispose();
     _member = id == null
         ? null
-        : MemberViewModel(household: _household, supplements: _supplements, pack: pack, memberId: id);
+        : MemberViewModel(
+            household: _household,
+            supplements: _supplements,
+            pack: pack,
+            memberId: id,
+            deductOnOpen: false,
+          );
   }
 
   /// Qua 0 giờ, quay lại app: sang ngày mới thì nghe dữ liệu của ngày mới.

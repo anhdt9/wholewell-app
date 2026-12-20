@@ -110,11 +110,15 @@ class _MemberPanelState extends State<MemberPanel> {
     if (vm.loadFailed) {
       return ErrorState(message: l10n.loadFailed, actionLabel: l10n.retryAction, onAction: vm.retryLoad);
     }
-    if (!vm.loaded || member == null) {
-      return ListView(children: [...widget.header, const DelayedProgress()]);
+    if (!vm.memberLoaded || member == null) {
+      // Cùng khoảng đệm với lúc đã tải, để hàng tab không xô xuống khi phần dưới hiện ra.
+      return ListView(padding: _padding(context), children: widget.header);
     }
     return _list(context, l10n, member);
   }
+
+  EdgeInsets _padding(BuildContext context) =>
+      const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl).withSystemBottom(context);
 
   Widget _list(BuildContext context, AppLocalizations l10n, HouseholdMember member) {
     final vm = _vm;
@@ -132,11 +136,14 @@ class _MemberPanelState extends State<MemberPanel> {
             if (profile.caution) l10n.householdCautionTag,
           ].join(' · ');
     final since = fmtDayMonth(vm.firstDay, now);
+    // Lịch sử uống của ngày chưa tải xong (mở tab, đổi ngày): chỉ chừa phần danh sách, phần trên giữ nguyên.
+    final dayLoaded = vm.dayLoaded;
     return ListView(
-      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl).withSystemBottom(context),
+      padding: _padding(context),
       children: [
         ...widget.header,
-        // Trên cùng: thẻ Thời gian biểu của người đó, như thẻ "Thời gian biểu của tôi" ở tab Bổ sung.
+        // Trên cùng: một thẻ gồm dòng Thời gian biểu của người đó (như thẻ "Thời gian biểu của tôi" ở tab Bổ sung) và,
+        // khi lịch vượt giới hạn, dòng cảnh báo màu lỗi (chủ dự án 21/12/2026: gộp một thẻ).
         Gutter(
           top: AppSpacing.md,
           child: GroupCard(
@@ -148,27 +155,21 @@ class _MemberPanelState extends State<MemberPanel> {
                 trailing: const Chevron(),
                 onTap: () => context.pushOnce<void>(AppRoutes.householdTimetableOf(member.id)),
               ),
+              if (flags.isNotEmpty)
+                MemberUlRow(
+                  key: const ValueKey('member-ul-row'),
+                  text: l10n.householdUlLine(vm.nutrientNames(flags)),
+                  onTap: () => showUlWarningSheet(
+                    context,
+                    flags: flags,
+                    pack: vm.pack,
+                    caution: profile?.caution ?? false,
+                    title: l10n.householdUlTitle(member.name),
+                  ),
+                ),
             ],
           ),
         ),
-        if (flags.isNotEmpty)
-          Gutter(
-            top: AppSpacing.md,
-            child: NoticeCard(
-              tone: NoticeTone.error,
-              icon: AppDuotone.warning,
-              // Mũi tên nằm trên dòng tiêu đề của thẻ lưu ý.
-              title: l10n.householdUlCard(member.name, vm.nutrientNames(flags)),
-              trailing: const Chevron(),
-              onTap: () => showUlWarningSheet(
-                context,
-                flags: flags,
-                pack: vm.pack,
-                caution: profile?.caution ?? false,
-                title: l10n.householdUlTitle(member.name),
-              ),
-            ),
-          ),
         if (profile?.caution ?? false)
           Gutter(
             top: AppSpacing.sm,
@@ -199,16 +200,18 @@ class _MemberPanelState extends State<MemberPanel> {
             ],
           ),
         ),
-        if (rows.isEmpty)
+        if (!dayLoaded)
+          const SizedBox.shrink()
+        else if (rows.isEmpty)
           Gutter(child: Text(l10n.householdNoSchedulesDay, style: muted))
         else
           Gutter(child: GroupCard(children: [for (final r in rows) _row(l10n, r)])),
-        if (rows.isNotEmpty)
+        if (dayLoaded && rows.isNotEmpty)
           Gutter(
             top: AppSpacing.sm,
             child: Text(l10n.householdHistoryNote(member.name), style: muted),
           ),
-        if (vm.hasPast)
+        if (dayLoaded && vm.hasPast)
           Gutter(
             top: AppSpacing.sm,
             child: Align(

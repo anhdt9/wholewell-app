@@ -9553,10 +9553,10 @@ abstract class AppLocalizations {
   /// **'Thêm người nhà ở tab Bổ sung'**
   String get householdMeOnEmpty;
 
-  /// Tab Tôi, dòng công tắc Kho dùng chung: đang bật, số người nhà; chỉ chỗ vào màn Kho dùng chung.
+  /// Tab Tôi, dòng công tắc Kho dùng chung: đang bật, số người nhà (chủ dự án 21/12/2026).
   ///
   /// In vi, this message translates to:
-  /// **'{n} người nhà · xem ở tab Bổ sung'**
+  /// **'Tôi và {n} người nhà'**
   String householdMeOnMembers(int n);
 
   /// Tab Tôi, tab Bổ sung: đang bật, số người nhà.
@@ -9756,12 +9756,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Lịch của {name} vượt giới hạn an toàn'**
   String householdUlTitle(String name);
-
-  /// Thẻ cảnh báo ở màn một người nhà.
-  ///
-  /// In vi, this message translates to:
-  /// **'Lịch của {name} vượt giới hạn an toàn: {nutrients}'**
-  String householdUlCard(String name, String nutrients);
 
   /// Dòng hồ sơ người nhà.
   ///

@@ -25,6 +25,7 @@ class MemberViewModel extends ChangeNotifier {
     required SupplementRepository supplements,
     required this.pack,
     required this.memberId,
+    bool deductOnOpen = true,
   }) : _household = household,
        _safety = ScheduleSafetyUseCase(pack),
        _today = dayKey(clock.now()),
@@ -35,7 +36,8 @@ class MemberViewModel extends ChangeNotifier {
     _rollover = DayRollover(refresh);
     setTaken = Command1((a) => _household.setTaken(memberId, a.doses, taken: a.taken));
     delete = Command0(() => _household.deleteMember(memberId));
-    unawaited(household.deductDue(clock.now()));
+    // Màn Kho dùng chung đã trừ khi mở thì không trừ lại (bớt một lần ghi chen trước lần đọc lịch sử uống).
+    if (deductOnOpen) unawaited(household.deductDue(clock.now()));
   }
 
   final HouseholdRepository _household;
@@ -59,6 +61,12 @@ class MemberViewModel extends ChangeNotifier {
 
   List<CacheHandle<Object?>> get _handles => [_data, _catalog, _dayHandle];
   bool get loaded => _handles.every((h) => h.loaded);
+
+  /// Đã có người nhà và danh mục sản phẩm (phần trên của tab hiện được); lịch sử uống của ngày có thể chưa tải xong.
+  bool get memberLoaded => _data.loaded && _catalog.loaded;
+
+  /// Lịch sử uống của ngày đang xem đã tải xong.
+  bool get dayLoaded => _dayHandle.loaded;
   bool get loadFailed => !loaded && anyFirstLoadFailed(_handles);
   Future<void> retryLoad() => retryFailedLoads(_handles);
 

@@ -112,10 +112,8 @@ class _HouseholdTimetableScreenState extends State<HouseholdTimetableScreen> {
             subtitle: empty ? l10n.householdNoTimes : l10n.householdBlockSummary(b.hours, b.products),
           ),
           if (b.ulFlags.isNotEmpty)
-            ListRow(
-              title: l10n.householdUlLine(vm.nutrientNames(b.ulFlags)),
-              leading: const IconBadge(AppDuotone.warning),
-              trailing: const Chevron(),
+            MemberUlRow(
+              text: l10n.householdUlLine(vm.nutrientNames(b.ulFlags)),
               onTap: () => showUlWarningSheet(
                 context,
                 flags: b.ulFlags,

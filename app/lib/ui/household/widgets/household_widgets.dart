@@ -41,3 +41,25 @@ class MemberUlLine extends StatelessWidget {
     );
   }
 }
+
+/// Dòng "Lịch vượt giới hạn: {chất}" trong thẻ (tab người nhà, màn thời gian biểu): ô biểu tượng và chữ màu lỗi, chạm mở
+/// bảng cảnh báo lịch.
+class MemberUlRow extends StatelessWidget {
+  const MemberUlRow({super.key, required this.text, required this.onTap});
+
+  final String text;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final danger = context.dsColors.danger;
+    return ListRow(
+      leading: IconBadge(AppDuotone.warning, tone: danger),
+      title: text,
+      // Chữ màu lỗi như dòng xóa.
+      destructive: true,
+      trailing: const Chevron(),
+      onTap: onTap,
+    );
+  }
+}

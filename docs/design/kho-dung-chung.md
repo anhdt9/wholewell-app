@@ -65,7 +65,7 @@ flowchart LR
 │ │   Cả nhà dùng chung kho              │  ← đang tắt
 ```
 
-- Đang bật: dòng phụ "{n} người nhà · xem ở tab Bổ sung", chưa có ai thì "Thêm người nhà ở tab Bổ sung".
+- Đang bật: dòng phụ "Tôi và {n} người nhà", chưa có ai thì "Thêm người nhà ở tab Bổ sung".
 - Bật thì lưu ngay; kho trừ bù các lần của người nhà đã tới giờ. Đồng ý của từng người nhà nằm ở màn Thêm người nhà.
 - Tắt không hỏi lại, vì tắt không mất gì: dòng "Kho dùng chung" ở tab Bổ sung, bộ lọc "Dùng chung", nhóm "Ai đang dùng"
   ẩn; kho không trừ cho người nhà.
@@ -107,10 +107,8 @@ flowchart LR
 │ [ bố Tuấn ] ( ⚠ mẹ Duệ ) ( + )   →    │  ← PillChip, vuốt ngang khi không đủ chỗ
 │ ┌───────────────────────────────────┐ │
 │ │ ▤ Thời gian biểu của bố Tuấn    › │ │  ← như thẻ "Thời gian biểu của tôi"; mở lịch của bố Tuấn
-│ └───────────────────────────────────┘ │
-│ ┌───────────────────────────────────┐ │
-│ │ ⚠ Lịch của bố Tuấn vượt giới hạn  │ │  ← chỉ khi có; chạm mở bảng cảnh báo lịch
-│ │ an toàn: Vitamin D              › │ │
+│ │ ───────────────────────────────── │ │
+│ │ ⚠ Lịch vượt giới hạn: Kẽm       › │ │  ← chỉ khi có, cùng thẻ, chữ màu lỗi; chạm mở bảng cảnh báo lịch
 │ └───────────────────────────────────┘ │
 │ Các mức trong app dành cho người khỏe │  ← chỉ khi thận trọng
 │ mạnh. Với tình trạng của bố Tuấn, mức │
@@ -278,7 +276,7 @@ thẻ gồm tóm tắt, cảnh báo, các giờ liền nhau (không có tiêu đ
 | Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
 |---|---|---|---|---|
 | Tab Tôi, công tắc | — | Công tắc tắt tạm khi đang ghi | Công tắc giữ trạng thái cũ | — |
-| Kho dùng chung | Chưa có người nhà: chữ giải thích + nút "Thêm người nhà". Ngày không có lịch: "Không có lịch uống ngày này." | Dòng đang đổi giữ nguyên tới khi ghi xong | "Chưa lưu được. Thử lại.", ô giữ trạng thái cũ | Dấu cảnh báo trên tab; thẻ "Lịch của {tên} vượt giới hạn an toàn: {chất}" |
+| Kho dùng chung | Chưa có người nhà: chữ giải thích + nút "Thêm người nhà". Ngày không có lịch: "Không có lịch uống ngày này." | Mở tab, đổi ngày: phần trên hiện ngay, chỉ danh sách lịch sử chờ tải; hàng tab không xô | "Chưa lưu được. Thử lại.", ô giữ trạng thái cũ | Dấu cảnh báo trên tab; dòng "⚠ Lịch vượt giới hạn: {chất}" trong thẻ Thời gian biểu |
 | Thêm người nhà | Mọi ô trống, chưa chọn gì | Nút Lưu có vòng quay | Lỗi dưới từng mục: "Nhập tên gọi.", "Tên này đã có.", "Nhập tuổi từ 1 đến 120.", "Chọn giới.", "Chọn Có hoặc Không.", "Cần người nhà đồng ý trước khi lưu." | Đủ 5 người: không có tab "+" |
 | Thời gian biểu của một người nhà | Không có giờ: "Chưa có giờ uống nào." | — | "Chưa lưu được. Thử lại." | Dòng "⚠ Lịch vượt giới hạn: {chất}" trong thẻ |
 | Xóa người nhà | — | — | — | Hộp thoại: "Xóa {tên}? Thông tin, thời gian biểu và lịch sử uống của {tên} bị xóa khỏi máy. Số đã trừ khỏi kho giữ nguyên." [Hủy] [Xóa] |
@@ -287,7 +285,7 @@ thẻ gồm tóm tắt, cảnh báo, các giờ liền nhau (không có tiêu đ
 
 | Vị trí | Chữ hiển thị |
 |---|---|
-| Tab Tôi, công tắc | Kho dùng chung · Cả nhà dùng chung kho · {n} người nhà · xem ở tab Bổ sung · Thêm người nhà ở tab Bổ sung |
+| Tab Tôi, công tắc | Kho dùng chung · Cả nhà dùng chung kho · Tôi và {n} người nhà · Thêm người nhà ở tab Bổ sung |
 | Tab Bổ sung, dòng | Kho dùng chung · {n} người nhà · Đang bật · chưa có người nhà |
 | Tiêu đề màn | Kho dùng chung · Thêm người nhà · Sửa thông tin · Thời gian biểu của {tên} |
 | Giải thích | Bạn mua và nhập kho cho cả nhà, đặt lịch uống cho từng người. Kho tự trừ theo lịch của mọi người và cho biết khi nào hết. |
@@ -301,7 +299,7 @@ thẻ gồm tóm tắt, cảnh báo, các giờ liền nhau (không có tiêu đ
 | Thêm người nhà | Tên gọi · Tuổi · Nam · Nữ · Mang thai hoặc cho con bú? · Dùng thuốc theo chỉ định của bác sĩ, hoặc bệnh mạn tính? · Không · Có · {tên} đồng ý cho tôi nhập tuổi, giới và lịch uống của {tên}. · Tuổi và giới chỉ dùng để báo khi lịch vượt giới hạn an toàn. Dữ liệu chỉ ở trên máy này. |
 | Không so giới hạn | Không so giới hạn an toàn cho {tên}: bản này chỉ so cho người lớn từ 18 tuổi, không mang thai, không cho con bú. {tên} vẫn dùng kho chung được. |
 | Lỗi | Nhập tên gọi. · Tên này đã có. · Nhập tuổi từ 1 đến 120. · Chọn giới. · Chọn Có hoặc Không. · Cần người nhà đồng ý trước khi lưu. · Chưa lưu được. Thử lại. |
-| Tab một người nhà | {Nam/Nữ} · {tuổi} tuổi · Thận trọng · Không so giới hạn an toàn · Lịch của {tên} vượt giới hạn an toàn: {chất} · Các mức trong app dành cho người khỏe mạnh. Với tình trạng của {tên}, mức phù hợp có thể khác; hãy hỏi bác sĩ. · Kho trừ cho {tên} từ {ngày}. · Cảnh báo tính theo lịch, chưa tính thức ăn. |
+| Tab một người nhà | {Nam/Nữ} · {tuổi} tuổi · Thận trọng · Không so giới hạn an toàn · Lịch vượt giới hạn: {chất} · Các mức trong app dành cho người khỏe mạnh. Với tình trạng của {tên}, mức phù hợp có thể khác; hãy hỏi bác sĩ. · Kho trừ cho {tên} từ {ngày}. · Cảnh báo tính theo lịch, chưa tính thức ăn. |
 | Lịch sử uống | Chưa tới giờ · Không uống · Kho đã hết, không trừ được · Cả ngày không uống · Cả ngày đã uống · Không có lịch uống ngày này. |
 | Thông báo nhỏ | Đã đánh dấu không uống · trả {n} {đơn vị} {sản phẩm} vào kho · Đã đánh dấu đã uống · trừ {n} {đơn vị} {sản phẩm} · Đã đánh dấu không uống · Đã đánh dấu đã uống · kho đã hết, không trừ được · Đã đánh dấu cả ngày không uống · Đã đánh dấu cả ngày đã uống · Đã xóa {tên} (không có Hoàn tác: xóa hẳn) · Hoàn tác (sau mỗi lần đổi lịch sử) |
 | Menu ⋮ | Sửa thông tin · Xóa người nhà |
@@ -336,3 +334,5 @@ Chủ dự án đổi bố cục ngày 20/12/2026 sau khi thử trên máy:
    lịch sử uống ở dưới; bỏ Màn một người nhà và danh sách người nhà kèm tóm tắt hôm nay.
 5. **Sửa, xóa người nhà:** nút ⋮ trên thanh trên, cho tab đang chọn.
 6. **Thời gian biểu:** chỉ người đã chọn, không có hàng tab.
+7. **Ngày 21/12/2026:** dòng cảnh báo vượt giới hạn gộp vào thẻ Thời gian biểu của người đó; dòng phụ công tắc ở tab Tôi
+   là "Cả nhà dùng chung kho" (tắt), "Tôi và {n} người nhà" (bật).

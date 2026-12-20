@@ -5686,7 +5686,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String householdMeOnMembers(int n) {
-    return '$n người nhà · xem ở tab Bổ sung';
+    return 'Tôi và $n người nhà';
   }
 
   @override
@@ -5815,11 +5815,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String householdUlTitle(String name) {
     return 'Lịch của $name vượt giới hạn an toàn';
-  }
-
-  @override
-  String householdUlCard(String name, String nutrients) {
-    return 'Lịch của $name vượt giới hạn an toàn: $nutrients';
   }
 
   @override
