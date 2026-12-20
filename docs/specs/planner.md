@@ -94,7 +94,7 @@ Mỗi lần đến hạn đánh dấu riêng: đã làm thì ghi vào nhật ký
 
 ### Đợt 0. Kho đúng theo thực tế
 
-- **Ngày hết:** dòng sản phẩm trong kho và Chi tiết sản phẩm hiện "Đủ uống đến hết {ngày}"; ngày kế còn lẻ thì Chi tiết ghi thêm số còn. Tính từng ngày theo lịch: hôm nay chỉ tính các lần chưa đánh dấu, từ mai tính trọn lịch; hộp đã quá hạn vào ngày đó không tính. Sản phẩm không có lịch thì không hiện ngày.
+- **Ngày hết:** dòng sản phẩm trong kho và Chi tiết sản phẩm hiện "Đủ uống đến hết {ngày}". Số lẻ còn lại của ngày kế không hiện (chủ dự án bỏ 20/12/2026). Tính từng ngày theo lịch: hôm nay chỉ tính các lần chưa đánh dấu, từ mai tính trọn lịch; hộp đã quá hạn vào ngày đó không tính. Sản phẩm không có lịch thì không hiện ngày.
 - **Số còn là thực tế, ngày hết là dự kiến:** số còn chỉ đổi theo lần uống đã ghi và việc sửa, thêm, bỏ hộp. Ngày hết luôn tính lại từ số còn và lịch sắp tới, cập nhật ngay sau mọi lần ghi, sửa, xóa, bỏ qua, sửa hộp hay sửa lịch.
 - **Uống thêm gần giờ lịch:** ở "Ghi lần uống" (cả khi sửa), nếu giờ chọn cách một lần theo lịch chưa đánh dấu của sản phẩm không quá 2 giờ thì cho chọn "Lần {giờ} theo lịch" hoặc "Lần uống thêm". Chọn sẵn "theo lịch" khi lượng bằng lượng của lịch, ngược lại "uống thêm". "Uống thêm" thì lịch vẫn chờ và vẫn nhắc. Ghi nhanh áp dụng cùng quy tắc chọn sẵn và báo đã tính theo cách nào. Thay quy tắc tự khớp trong [đặc tả lịch uống](schedule-reminders.md) (cập nhật cùng PR). Nút "Đã uống" trên thông báo và ở "Lần uống hôm nay" không đổi.
 - **Lịch không giờ cố định** (bổ sung 17/12/2026): khớp với lần uống ở mọi giờ trong **cùng ngày**, kể cả khi lịch không nhắc; `time_of_day` chỉ là giờ nhắc. Sản phẩm còn lịch có giờ chưa đánh dấu trong ±2 giờ thì ưu tiên lịch đó. Quy tắc chọn sẵn theo lượng giữ như trên.

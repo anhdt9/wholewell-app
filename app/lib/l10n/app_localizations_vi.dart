@@ -3779,16 +3779,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get forecastTodayDetail => 'Đủ uống đến hết hôm nay';
 
   @override
-  String forecastLeftOn(String date, String amount, String unit) {
-    return 'Ngày $date còn $amount $unit';
-  }
-
-  @override
-  String forecastLeftTomorrow(String amount, String unit) {
-    return 'Ngày mai còn $amount $unit';
-  }
-
-  @override
   String get forecastShortToday => 'không đủ cho hôm nay';
 
   @override

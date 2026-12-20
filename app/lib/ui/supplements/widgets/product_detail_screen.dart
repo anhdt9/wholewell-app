@@ -388,7 +388,11 @@ class ProductDetailScreen extends StatelessWidget {
                   children: [
                     for (final u in users)
                       ListRow(
-                        leading: u.member == null ? null : IconBadge(AppDuotone.profile, tone: supplement),
+                        // Chủ máy: ô biểu tượng như dòng Hồ sơ ở tab Tôi; người nhà: màu của nhóm bổ sung.
+                        leading: IconBadge(
+                          AppDuotone.profile,
+                          tone: u.member == null ? context.dsColors.brand : supplement,
+                        ),
                         title: u.member?.name ?? l10n.householdYou,
                         trailing: Text(
                           u.weekly

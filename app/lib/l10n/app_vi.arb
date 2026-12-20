@@ -5731,16 +5731,6 @@
   "@forecastTodayDetail": {
     "description": "Chi tiết sản phẩm: chỉ đủ hôm nay."
   },
-  "forecastLeftOn": "Ngày {date} còn {amount}\u00a0{unit}",
-  "@forecastLeftOn": {
-    "description": "Chi tiết: ngày đầu tiên không đủ trọn lịch còn lẻ.",
-    "placeholders": {"date": {"type": "String"}, "amount": {"type": "String"}, "unit": {"type": "String"}}
-  },
-  "forecastLeftTomorrow": "Ngày mai còn {amount}\u00a0{unit}",
-  "@forecastLeftTomorrow": {
-    "description": "Chi tiết: ngày mai không đủ trọn lịch còn lẻ.",
-    "placeholders": {"amount": {"type": "String"}, "unit": {"type": "String"}}
-  },
   "forecastShortToday": "không đủ cho hôm nay",
   "@forecastShortToday": {
     "description": "Kho: không đủ cho lần còn lại hôm nay. Giữa dòng chữ của thẻ sản phẩm (Còn … · … · HSD …) nên viết thường (rà mật độ 09/12/2026, D7)."

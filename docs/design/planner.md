@@ -76,7 +76,6 @@ flowchart LR
 │ Kho                              │
 │ ▣ Còn 39 viên · HSD 06/2027    › │
 │   Đủ uống đến hết 13/12          │
-│   Ngày 14/12 còn 3 viên          │
 │   1 hộp · Chạm để xem / thêm hộp │
 │ …                                │
 │ Lịch                             │
@@ -180,9 +179,9 @@ flowchart LR
 
 | Tình huống | Ở kho | Ở Chi tiết sản phẩm |
 |---|---|---|
-| Đủ vài ngày, còn lẻ | Đủ đến hết 13/12 | Đủ uống đến hết 13/12 / Ngày 14/12 còn 3 viên |
+| Đủ vài ngày, còn lẻ | Đủ đến hết 13/12 | Đủ uống đến hết 13/12 (số lẻ của ngày 14/12 không hiện, chủ dự án bỏ 20/12/2026) |
 | Vừa khít | Đủ đến hết 14/12 | Đủ uống đến hết 14/12 |
-| Chỉ đủ hôm nay | Đủ đến hết hôm nay | Đủ uống đến hết hôm nay (kèm "Ngày mai còn …" nếu lẻ) |
+| Chỉ đủ hôm nay | Đủ đến hết hôm nay | Đủ uống đến hết hôm nay |
 | Không đủ phần còn lại hôm nay | Không đủ cho hôm nay | Không đủ cho lịch hôm nay |
 | Hộp quá hạn trước khi dùng hết | Đủ đến hết 31/12 | Đủ uống đến hết 31/12 / 20 viên sẽ quá hạn trước khi dùng tới |
 | Lịch kết thúc trước khi hết hàng | Đủ tới khi hết lịch | Đủ uống tới khi lịch kết thúc |

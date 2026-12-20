@@ -1479,3 +1479,6 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Kho dùng chung: bỏ mục "Sản phẩm dùng chung"; thẻ sản phẩm ở tab Bổ sung ghi ai dùng bao nhiêu ("Mẹ 2 viên/ngày · Bạn 1 viên/ngày").
     - Thông báo "Có sản phẩm sắp hết" mở tab Bổ sung lọc Sắp hết; "Có hộp tới tháng hết hạn" lọc Sắp hết hạn (Pigeon thêm `openExpiring`).
     - Cập nhật [đặc tả](specs/stock-overview-expiry.md), [thiết kế](design/stock-overview-expiry.md), [thiết kế kho dùng chung](design/kho-dung-chung.md).
+292. **Chi tiết sản phẩm: icon cho dòng "Bạn", bỏ dòng số lẻ của ngày kế** (20/12/2026, nhánh `giao-dien/icon-ban-ai-dang-dung`; chủ dự án yêu cầu sau khi thử trên S24).
+    - Nhóm "Ai đang dùng": dòng "Bạn" có ô biểu tượng như dòng Hồ sơ ở tab Tôi (màu thương hiệu), thẳng hàng với dòng người nhà.
+    - Kho: chỉ ghi "Đủ uống đến hết {ngày}", bỏ dòng "Ngày {ngày} còn {số} viên" / "Ngày mai còn …" (bỏ chuỗi `forecastLeftOn`, `forecastLeftTomorrow`); engine dự kiến giữ nguyên. Cập nhật [đặc tả lịch kế hoạch](specs/planner.md), [thiết kế](design/planner.md), [thiết kế kho dùng chung](design/kho-dung-chung.md).
