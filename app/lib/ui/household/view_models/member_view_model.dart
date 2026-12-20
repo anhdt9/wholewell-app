@@ -15,6 +15,7 @@ import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../domain/household.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
+import 'day_rollover.dart';
 
 export '../../../domain/household.dart' show MemberDose, MemberDoseRow, MemberDoseState;
 
@@ -31,6 +32,7 @@ class MemberViewModel extends ChangeNotifier {
     _data = household.watch(_today, notifyListeners);
     _catalog = supplements.watchCatalog(notifyListeners);
     _dayHandle = household.watchMemberDay(memberId, _day, notifyListeners);
+    _rollover = DayRollover(refresh);
     setTaken = Command1((a) => _household.setTaken(memberId, a.doses, taken: a.taken));
     delete = Command0(() => _household.deleteMember(memberId));
     unawaited(household.deductDue(clock.now()));
@@ -40,10 +42,12 @@ class MemberViewModel extends ChangeNotifier {
   final ScheduleSafetyUseCase _safety;
   final ReferencePack pack;
   final int memberId;
-  final String _today;
+  String _today;
   String _day;
+  late final DayRollover _rollover;
+  bool _disposed = false;
 
-  late final CacheHandle<HouseholdData> _data;
+  late CacheHandle<HouseholdData> _data;
   late final CacheHandle<SupplementCatalog> _catalog;
   late CacheHandle<MemberDay> _dayHandle;
 
@@ -74,6 +78,25 @@ class MemberViewModel extends ChangeNotifier {
   bool get canPrev => _day.compareTo(firstDay) > 0;
   bool get canNext => _day.compareTo(_today) < 0;
   bool get isToday => _day == _today;
+
+  /// Qua 0 giờ, quay lại app: sang ngày mới thì nghe dữ liệu của ngày mới. Đang xem hôm nay thì chuyển sang ngày mới;
+  /// đang xem ngày cũ do người dùng chọn thì giữ ngày đó (giới hạn chọn ngày tính lại theo hôm nay mới).
+  void refresh() {
+    if (_disposed) return;
+    final day = dayKey(clock.now());
+    if (day != _today) {
+      final wasToday = _day == _today;
+      _today = day;
+      _data.cancel();
+      _data = _household.watch(day, notifyListeners);
+      if (wasToday) {
+        _day = day;
+        _dayHandle.cancel();
+        _dayHandle = _household.watchMemberDay(memberId, day, notifyListeners);
+      }
+    }
+    notifyListeners();
+  }
 
   void setDay(String day) {
     var d = day;
@@ -155,6 +178,8 @@ class MemberViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
+    _rollover.cancel();
     _data.cancel();
     _catalog.cancel();
     _dayHandle.cancel();

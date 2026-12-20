@@ -15,6 +15,7 @@ import '../../../data/repositories/table_cache.dart';
 import '../../../domain/household.dart';
 import '../../../domain/timetable.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
+import 'day_rollover.dart';
 
 export '../../../domain/timetable.dart' show Timetable;
 
@@ -27,21 +28,40 @@ class HouseholdTimetableViewModel extends ChangeNotifier {
     required SupplementRepository supplements,
     required this.pack,
     this.focusMemberId,
-  }) : _safety = ScheduleSafetyUseCase(pack),
+  }) : _household = household,
+       _safety = ScheduleSafetyUseCase(pack),
        today = dayKey(clock.now()) {
     _data = household.watch(today, notifyListeners);
     _catalog = supplements.watchCatalog(notifyListeners);
+    _rollover = DayRollover(refresh);
     unawaited(household.deductDue(clock.now()));
   }
 
+  final HouseholdRepository _household;
   final ScheduleSafetyUseCase _safety;
   final ReferencePack pack;
 
   /// Người nhà cần cuộn tới khi mở (vừa thêm, hay mở từ Màn một người nhà).
   final int? focusMemberId;
 
-  final String today;
-  late final CacheHandle<HouseholdData> _data;
+  /// Hôm nay (`YYYY-MM-DD`); đổi khi qua 0 giờ hay quay lại app vào ngày khác ([refresh]).
+  String today;
+  late CacheHandle<HouseholdData> _data;
+  late final DayRollover _rollover;
+  bool _disposed = false;
+
+  /// Qua 0 giờ, quay lại app: sang ngày mới thì nghe lịch tính từ ngày mới.
+  void refresh() {
+    if (_disposed) return;
+    final day = dayKey(clock.now());
+    if (day != today) {
+      today = day;
+      _data.cancel();
+      _data = _household.watch(day, notifyListeners);
+    }
+    notifyListeners();
+  }
+
   late final CacheHandle<SupplementCatalog> _catalog;
 
   List<CacheHandle<Object?>> get _handles => [_data, _catalog];
@@ -92,6 +112,8 @@ class HouseholdTimetableViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
+    _rollover.cancel();
     _data.cancel();
     _catalog.cancel();
     super.dispose();

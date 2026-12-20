@@ -405,6 +405,93 @@ void main() {
     });
   });
 
+  group('qua ngày mới', () {
+    Future<(AppBootstrap, int)> setUp(WidgetTester tester) async {
+      final state = await _state();
+      addTearDown(state.dispose);
+      final pid = await _product(state);
+      await withClock(Clock.fixed(DateTime(2026, 12, 20, 7)), () async {
+        await state.journal.setHouseholdEnabled(true);
+        final id = await state.journal.addHouseholdMember(_mom);
+        await state.journal.forMember(id).addSchedule(pid, 480, 1, validFrom: _today);
+      });
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+      return (state, pid);
+    }
+
+    void background(WidgetTester tester) {
+      for (final st in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
+        tester.binding.handleAppLifecycleStateChanged(st);
+      }
+    }
+
+    void foreground(WidgetTester tester) {
+      for (final st in [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+        tester.binding.handleAppLifecycleStateChanged(st);
+      }
+    }
+
+    testWidgets('màn Kho dùng chung mở qua 0 giờ: 0/1 trước 08:00, 1/1 sau 08:00, kho trừ một lần', (tester) async {
+      usePhoneViewport(tester, size: const Size(412, 1400));
+      var now = DateTime(2026, 12, 20, 20);
+      await withClock(Clock(() => now), () async {
+        final (state, pid) = await setUp(tester);
+        unawaited(_router(tester).push(AppRoutes.household));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('1/1'), findsOneWidget);
+        expect(await _remaining(state, pid), 39);
+
+        now = DateTime(2026, 12, 21, 0, 0, 1);
+        await tester.pump(const Duration(hours: 4, seconds: 1));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('0/1'), findsOneWidget);
+        expect(await _remaining(state, pid), 39);
+
+        now = DateTime(2026, 12, 21, 8, 0, 2);
+        await tester.pump(const Duration(hours: 8, seconds: 1));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('1/1'), findsOneWidget);
+        expect(await _remaining(state, pid), 38);
+      });
+    });
+
+    testWidgets('về nền qua đêm: mở lại 07:00 thẻ hiện 0/1, màn người nhà sang ngày mới; 08:00 trừ một lần', (
+      tester,
+    ) async {
+      usePhoneViewport(tester, size: const Size(412, 1400));
+      var now = DateTime(2026, 12, 20, 20);
+      await withClock(Clock(() => now), () async {
+        final (state, pid) = await setUp(tester);
+        final id = (await state.journal.householdMembers()).single.id;
+        final router = _router(tester);
+        unawaited(router.push(AppRoutes.household));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('1/1'), findsOneWidget);
+
+        background(tester);
+        now = DateTime(2026, 12, 21, 7);
+        foreground(tester);
+        await tester.pumpAndSettle();
+        expect(find.textContaining('0/1'), findsOneWidget);
+
+        unawaited(router.push(AppRoutes.householdMember(id)));
+        await tester.pumpAndSettle();
+        background(tester);
+        now = DateTime(2026, 12, 22, 7);
+        foreground(tester);
+        await tester.pumpAndSettle();
+        expect(find.text('Chưa tới giờ'), findsOneWidget, reason: 'đang xem hôm nay thì sang ngày mới');
+        expect(await _remaining(state, pid), 38, reason: 'trừ bù đúng lần 08:00 ngày 21');
+
+        now = DateTime(2026, 12, 22, 8, 0, 2);
+        await tester.pump(const Duration(hours: 1, seconds: 1));
+        await tester.pumpAndSettle();
+        expect(await _remaining(state, pid), 37);
+      });
+    });
+  });
+
   testWidgets('lối vào: tab Tôi có dòng, tab Bổ sung có dòng khi bật, Chi tiết sản phẩm có "Ai đang dùng"', (
     tester,
   ) async {

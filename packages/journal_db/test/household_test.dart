@@ -24,17 +24,17 @@ class _Home {
 
   JournalRepository get member => repo.forMember(memberId);
 
-  static Future<_Home> create({DateTime? at, bool enable = true, int fromOffset = 0}) async {
+  static Future<_Home> create({DateTime? at, bool enable = true, int fromOffset = 0, double box = 40}) async {
     final clock = [at ?? _at(0, 7)];
     final repo = memoryJournalRepository(now: () => clock.first);
     final pid = await repo.addProduct('Canxi', CountUnit.tablet, 1);
-    final box = await repo.addBox(pid, 40);
+    final boxId = await repo.addBox(pid, box);
     final id = await repo.addHouseholdMember(_mom);
     final m = repo.forMember(id);
     await m.addSchedule(pid, 8 * 60, 1, validFrom: _day(fromOffset));
     await m.addSchedule(pid, 20 * 60, 1, validFrom: _day(fromOffset));
     if (enable) await repo.setHouseholdEnabled(true);
-    return _Home._(repo, clock, pid, box, id);
+    return _Home._(repo, clock, pid, boxId, id);
   }
 
   Future<double> remaining() async => (await repo.boxesOf(productId)).singleWhere((b) => b.id == boxId).remaining;
@@ -234,6 +234,33 @@ void main() {
     await h.repo.setHouseholdEnabled(false);
     final off = (await h.repo.listProducts()).single.estimatedDaysLeft!;
     expect((on, off), (12, 39));
+  });
+
+  group('dự báo hôm nay bỏ lần trước mốc bắt đầu tự trừ (cùng điều kiện với tự trừ)', () {
+    Future<StockForecastKind?> kind(_Home h) async => (await h.repo.listProducts()).single.forecast?.kind;
+
+    test('còn 1 viên, bật lại 12:00: đủ cho 20:00, không báo thiếu hôm nay; 20:00 trừ viên cuối', () async {
+      final h = await _Home.create(at: _at(-1, 6), box: 1);
+      await h.repo.setHouseholdEnabled(false);
+      h.clock.first = _at(0, 12);
+      await h.repo.setHouseholdEnabled(true);
+      expect(await kind(h), StockForecastKind.until);
+      expect(await h.deduct(_at(0, 20)), 1);
+      expect(await h.remaining(), 0);
+    });
+
+    test('còn 1 viên, thêm người nhà 12:00: đủ cho 20:00', () async {
+      final h = await _Home.create(at: _at(0, 12), box: 1);
+      expect(await kind(h), StockForecastKind.until);
+      expect(await h.deduct(_at(0, 20)), 1);
+      expect(await h.remaining(), 0);
+    });
+
+    test('bật từ sáng sớm: lần 08:00 chưa trừ vẫn tính vào hôm nay', () async {
+      final h = await _Home.create(at: _at(0, 6), box: 1);
+      h.clock.first = _at(0, 12);
+      expect(await kind(h), StockForecastKind.shortToday);
+    });
   });
 
   test('xóa người nhà: xóa lịch và lịch sử, kho giữ nguyên', () async {

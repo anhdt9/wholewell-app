@@ -39,6 +39,21 @@ class _MemberScreenState extends State<MemberScreen> {
 
   MemberViewModel get _vm => widget.viewModel;
 
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // Quay lại app vào ngày khác: chuyển sang ngày mới.
+    _lifecycle = AppLifecycleListener(onResume: _vm.refresh);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
   void _closeIfGone() {
     if (_vm.member != null) {
       _seen = true;

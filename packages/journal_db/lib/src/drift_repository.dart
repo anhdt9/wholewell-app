@@ -287,6 +287,13 @@ class DriftJournalRepository implements JournalRepository {
     );
   }
 
+  /// Mốc bắt đầu tự trừ kho của người nhà [m]: lúc bật tính năng [since] hay lúc thêm người, lấy lúc sau.
+  static DateTime _memberStartAt(DateTime since, HouseholdMember m) => since.isAfter(m.createdAt) ? since : m.createdAt;
+
+  /// Lần của lịch [s] tới giờ lúc [at] nằm trước mốc [startAt] nên không tự trừ (lịch không giờ cố định tính cả ngày
+  /// của mốc). Dùng chung cho tự trừ và dự báo kho.
+  static bool _beforeMemberStart(Schedule s, DateTime at, DateTime startAt) => !s.anytime && at.isBefore(startAt);
+
   Future<List<({int memberId, Schedule schedule, String day, DateTime at})>> _dueMemberDoses(
     List<HouseholdMember> members,
     DateTime since,
@@ -296,7 +303,7 @@ class DriftJournalRepository implements JournalRepository {
     final earliest = dayKey(DateTime(now.year, now.month, now.day - _maxDeductDays + 1));
     final out = <({int memberId, Schedule schedule, String day, DateTime at})>[];
     for (final m in members) {
-      final startAt = since.isAfter(m.createdAt) ? since : m.createdAt;
+      final startAt = _memberStartAt(since, m);
       var from = dayKey(startAt);
       if (from.compareTo(earliest) < 0) from = earliest;
       if (from.compareTo(today) > 0) continue;
@@ -317,7 +324,7 @@ class DriftJournalRepository implements JournalRepository {
         for (final s in scheds) {
           if (!s.runsOn(day) || marked.contains('${s.id}|$day')) continue;
           final at = s.anytime ? d : DateTime(d.year, d.month, d.day, 0, s.timeOfDay);
-          if (at.isAfter(now) || (!s.anytime && at.isBefore(startAt))) continue;
+          if (at.isAfter(now) || _beforeMemberStart(s, at, startAt)) continue;
           out.add((memberId: m.id, schedule: s, day: day, at: at));
         }
       }
@@ -1412,7 +1419,8 @@ class DriftJournalRepository implements JournalRepository {
           : 'SELECT * FROM products WHERE archived = 0 ORDER BY id DESC',
     );
     // Kho của cả máy: lịch của chủ máy, và của người nhà khi đang bật kho dùng chung (đặc tả kho-dung-chung).
-    final stockSets = (await householdSettings()).enabled ? '(SELECT id FROM schedule_sets)' : _ownerSetIds;
+    final household = await householdSettings();
+    final stockSets = household.enabled ? '(SELECT id FROM schedule_sets)' : _ownerSetIds;
     final scheds = await _schedulesWhere(
       'valid_to IS NULL OR valid_to > ?',
       [today],
@@ -1422,6 +1430,8 @@ class DriftJournalRepository implements JournalRepository {
     final markedToday = {
       for (final r in await _select('SELECT schedule_id FROM dose_occurrences WHERE day = ?', [today]))
         r['schedule_id']! as int,
+      // Lần hôm nay của người nhà tới giờ trước lúc bật lại hay lúc thêm người: không tự trừ nên không tính vào hôm nay.
+      ...await _memberSkippedToday(household, scheds, t),
     };
     final recentDoses = await dosesBetween(from, today);
     // Hộp của mọi sản phẩm trong một truy vấn, không truy vấn theo từng sản phẩm (rà soát P2-6).
@@ -1457,6 +1467,25 @@ class DriftJournalRepository implements JournalRepository {
     }
     return out;
   });
+
+  /// Mã lịch người nhà có lần hôm nay ([now]) tới giờ trước mốc bắt đầu tự trừ của người đó (cùng điều kiện với
+  /// [deductDueMemberDoses]).
+  Future<Set<int>> _memberSkippedToday(HouseholdSettings household, List<Schedule> scheds, DateTime now) async {
+    final since = household.since;
+    if (!household.enabled || since == null) return const {};
+    final today = dayKey(now);
+    final startBySet = <int, DateTime>{
+      for (final m in await householdMembers())
+        if (dayKey(_memberStartAt(since, m)) == today) m.setId: _memberStartAt(since, m),
+    };
+    if (startBySet.isEmpty) return const {};
+    final day = DateTime.parse(today);
+    return {
+      for (final s in scheds)
+        if (startBySet[s.setId] case final startAt?)
+          if (_beforeMemberStart(s, DateTime(day.year, day.month, day.day, 0, s.timeOfDay), startAt)) s.id,
+    };
+  }
 
   ProductIngredient _rowToIngredient(Map<String, Object?> r) => ProductIngredient(
     id: r['id']! as int,

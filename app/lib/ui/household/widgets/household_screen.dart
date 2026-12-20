@@ -18,10 +18,32 @@ import '../../labels.dart';
 import '../view_models/household_view_model.dart';
 import 'household_widgets.dart';
 
-class HouseholdScreen extends StatelessWidget {
+class HouseholdScreen extends StatefulWidget {
   const HouseholdScreen({super.key, required this.viewModel});
 
   final HouseholdViewModel viewModel;
+
+  @override
+  State<HouseholdScreen> createState() => _HouseholdScreenState();
+}
+
+class _HouseholdScreenState extends State<HouseholdScreen> {
+  late final AppLifecycleListener _lifecycle;
+
+  HouseholdViewModel get viewModel => widget.viewModel;
+
+  @override
+  void initState() {
+    super.initState();
+    // Quay lại app vào ngày khác: tóm tắt hôm nay theo ngày mới.
+    _lifecycle = AppLifecycleListener(onResume: viewModel.refresh);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(listenable: viewModel, builder: _build);

@@ -31,6 +31,21 @@ class _HouseholdTimetableScreenState extends State<HouseholdTimetableScreen> {
 
   HouseholdTimetableViewModel get _vm => widget.viewModel;
 
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // Quay lại app vào ngày khác: chuyển sang ngày mới.
+    _lifecycle = AppLifecycleListener(onResume: _vm.refresh);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
   /// Cuộn một lần tới khối của người nhà cần xem.
   void _scrollToFocus() {
     if (_scrolled || _vm.focusMemberId == null || !_vm.loaded) return;

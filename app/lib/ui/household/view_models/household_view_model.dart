@@ -17,6 +17,7 @@ import '../../../data/repositories/table_cache.dart';
 import '../../../domain/household.dart';
 import '../../../domain/timetable.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
+import 'day_rollover.dart';
 
 /// Một người nhà ở màn Kho dùng chung.
 typedef MemberSummary = ({HouseholdMember member, MemberToday today, List<UlFlag> ulFlags});
@@ -35,10 +36,10 @@ class HouseholdViewModel extends ChangeNotifier {
     required this.pack,
   }) : _household = household,
        _safety = ScheduleSafetyUseCase(pack),
-       today = dayKey(clock.now()) {
-    _data = household.watch(today, notifyListeners);
+       _schedules = schedules {
+    _bindDay(dayKey(clock.now()));
     _catalog = supplements.watchCatalog(notifyListeners);
-    _owner = schedules.watchFrom(today, notifyListeners);
+    _rollover = DayRollover(refresh);
     setEnabled = Command1((enabled) async {
       final r = await _household.setEnabled(enabled);
       if (enabled) unawaited(_household.deductDue(clock.now()));
@@ -49,15 +50,36 @@ class HouseholdViewModel extends ChangeNotifier {
   }
 
   final HouseholdRepository _household;
+  final ScheduleRepository _schedules;
   final ScheduleSafetyUseCase _safety;
   final ReferencePack pack;
 
-  /// Hôm nay lúc mở màn.
-  final String today;
+  /// Hôm nay (`YYYY-MM-DD`); đổi khi qua 0 giờ hay quay lại app vào ngày khác ([refresh]).
+  late String today;
 
-  late final CacheHandle<HouseholdData> _data;
+  late CacheHandle<HouseholdData> _data;
   late final CacheHandle<SupplementCatalog> _catalog;
-  late final CacheHandle<List<Schedule>> _owner;
+  late CacheHandle<List<Schedule>> _owner;
+  late final DayRollover _rollover;
+  bool _disposed = false;
+
+  void _bindDay(String day) {
+    today = day;
+    _data = _household.watch(day, notifyListeners);
+    _owner = _schedules.watchFrom(day, notifyListeners);
+  }
+
+  /// Qua 0 giờ, quay lại app: sang ngày mới thì nghe dữ liệu của ngày mới (tóm tắt hôm nay không lẫn lần hôm qua).
+  void refresh() {
+    if (_disposed) return;
+    final day = dayKey(clock.now());
+    if (day != today) {
+      _data.cancel();
+      _owner.cancel();
+      _bindDay(day);
+    }
+    notifyListeners();
+  }
 
   /// Bật, tắt tính năng; lưu ngay.
   late final Command1<void, bool> setEnabled;
@@ -132,6 +154,8 @@ class HouseholdViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
+    _rollover.cancel();
     _data.cancel();
     _catalog.cancel();
     _owner.cancel();

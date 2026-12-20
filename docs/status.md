@@ -1466,3 +1466,6 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
         - lịch sử chọn được từ ngày thêm người nhà, kể cả sau khi tắt rồi bật lại;
         - thông báo nhỏ ghi lượng thực đã trả, đã trừ; kho không đổi thì chỉ báo đổi trạng thái;
         - thêm dòng giải thích dưới lịch sử uống; giữ giới hạn trừ bù 366 ngày, ghi rõ trong đặc tả.
+      - Sửa theo review lần 2 (2 điểm):
+        - dự báo kho hôm nay bỏ lần người nhà tới giờ trước lúc bật lại, lúc thêm người (không còn báo thiếu khi đủ cho lần còn lại);
+        - các màn kho dùng chung sang ngày mới khi mở qua 0 giờ hay quay lại app vào ngày khác; màn người nhà đang xem hôm nay thì sang ngày mới, đang xem ngày cũ thì giữ.

@@ -127,7 +127,7 @@ flowchart LR
 └───────────────────────────────────────┘
 ```
 
-- **"Hôm nay: {n}/{m} lần":** n là số lần đã ghi đã uống (lần tới giờ được tự trừ ngay cả khi app đang mở, nên cùng số với kho và lịch sử uống); m là tổng số lần hôm nay.
+- **"Hôm nay: {n}/{m} lần":** n là số lần đã ghi đã uống (lần tới giờ được tự trừ ngay cả khi app đang mở, nên cùng số với kho và lịch sử uống); m là tổng số lần hôm nay. Màn đang mở qua 0 giờ, hay quay lại app vào ngày khác, thì tính theo ngày mới.
 - **Người chưa so giới hạn** (dưới 18 tuổi, mang thai, cho con bú): dòng đầu chỉ có tên; dòng phụ thêm "Không so giới hạn".
 - **Lượng:** lịch hằng ngày ghi "{n} viên/ngày", lịch theo thứ ghi "{n} viên/tuần". Đơn vị theo đơn vị đếm của sản phẩm.
 - **Thứ tự:** người nhà theo thứ tự thêm, sản phẩm theo ngày hết gần nhất trước.
