@@ -1,6 +1,6 @@
 # Đặc tả: Kho dùng chung trong nhà
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Thiết kế UX: [docs/design/kho-dung-chung.md](../design/kho-dung-chung.md) (làm sau khi đặc tả được duyệt)
 Thứ tự: [plan](../plan.md) mục 2, dòng "Gia đình", phần "Một hộp nhiều người" (giai đoạn 1). [Rà soát tính năng 11/12/2026](../audit-tinh-nang-2026-12-11.md) từng dời mục này sang làm cùng nhiều hồ sơ. Ngày 20/12/2026 chủ dự án chốt lại: đây là một tính năng tùy chọn, bật ở tab Tôi, để xem tình trạng dùng chung kho vi chất trên một điện thoại. Không làm thành nhiều hồ sơ đầy đủ, không đồng bộ giữa nhiều máy.
 
@@ -126,15 +126,12 @@ Không có số liệu hay quy tắc dinh dưỡng mới. Ba điểm sau là **q
 - Nhắc giờ cho người nhà (xem câu hỏi 2).
 - Lưu ý lịch trái quy tắc (ví dụ uống cách giờ) cho lịch của người nhà.
 
-## Câu hỏi còn mở
+## Câu hỏi đã chốt
 
-1. **Cách trừ kho cho người nhà:** đề xuất tự trừ khi tới giờ. Chị chỉ đánh dấu "Không uống" khi ai đó bỏ liều, vì đánh dấu tay mỗi ngày cho 3–4 người sẽ rất mệt. Phương án khác: chị tự đánh dấu "Đã uống" cho từng người, kho chính xác hơn nhưng tốn công.
-2. **Nhắc giờ cho người nhà:** đề xuất không có, vì điện thoại của chị không nên reo theo giờ của người khác. Nếu cần, có thể thêm tùy chọn "nhắc tôi nhắc Mẹ", chữ trên màn hình khóa vẫn chung chung.
-3. **Số người nhà tối đa:** đề xuất 5, ngoài chủ máy.
-4. **Thời điểm:** tính năng tắt mặc định và chỉ thêm vài cột vào lược đồ, rủi ro thấp. Đề xuất làm luôn trong MVP, đúng như plan ghi "một hộp nhiều người" ở giai đoạn 1.
-5. **Plan:** sửa dòng "Gia đình" thành:
-   - "Kho dùng chung trong nhà (1, tùy chọn)";
-   - "Nhiều hồ sơ đầy đủ trên một máy (2, cùng hồ sơ trẻ em)";
-   - bỏ "kho chung nhiều tài khoản".
+Chủ dự án duyệt theo đề xuất cả 5 câu ngày 20/12/2026:
 
-   Anh/chị đồng ý bỏ phần nhiều tài khoản?
+1. Lần uống của người nhà tự trừ kho khi tới giờ; ai bỏ liều thì chủ máy đánh dấu "Không uống".
+2. Không nhắc giờ cho người nhà.
+3. Tối đa 5 người nhà, ngoài chủ máy.
+4. Làm trong MVP.
+5. Sửa dòng "Gia đình" của plan: kho dùng chung trong nhà (giai đoạn 1, tùy chọn); nhiều hồ sơ đầy đủ (giai đoạn 2, cùng hồ sơ trẻ em); bỏ kho chung nhiều tài khoản.
