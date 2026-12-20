@@ -72,8 +72,8 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
       if (_vm.isEdit) {
         Navigator.of(context).pop(true);
       } else {
-        // Thêm xong: mở Thời gian biểu người nhà ở khối của người vừa thêm để đặt lịch ngay.
-        unawaited(GoRouter.of(context).pushReplacement(AppRoutes.householdTimetableFor(focus: r.value)));
+        // Thêm xong: mở Thời gian biểu của người vừa thêm để đặt lịch ngay; quay lại là tab của người đó.
+        unawaited(GoRouter.of(context).pushReplacement(AppRoutes.householdTimetableOf(r.value)));
       }
     } finally {
       if (mounted && _saving) setState(() => _saving = false);

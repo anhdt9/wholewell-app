@@ -121,7 +121,7 @@ Người am hiểu vi chất trong nhà mua thuốc bổ về cho cả nhà, nh�
 
 ### Luồng xử lý
 
-1. **Bật** (Tôi → Hồ sơ và lịch sinh hoạt → Kho dùng chung): màn giải thích, bật công tắc.
+1. **Bật** bằng công tắc trên dòng "Kho dùng chung" (Tôi → Hồ sơ và lịch sinh hoạt; chủ dự án đổi 20/12/2026, bỏ công tắc ở màn Kho dùng chung). Màn Kho dùng chung mở từ tab Bổ sung; chưa có người nhà thì hiện chữ giải thích và nút Thêm người nhà.
 2. **Thêm người nhà**, nhập nhanh trên một màn:
    - Tên gọi, tuổi và giới trên cùng một hàng.
    - Hai câu có/không (mang thai hoặc cho con bú, chỉ khi là nữ; thận trọng) là nút chọn nhỏ.
@@ -129,16 +129,15 @@ Người am hiểu vi chất trong nhà mua thuốc bổ về cho cả nhà, nh�
    - Màu tự chọn màu chưa ai dùng, đổi được.
    - Dưới 18 tuổi, hoặc trả lời có ở câu mang thai, cho con bú: hiện dòng "Không so giới hạn an toàn cho {tên}: bản này chỉ so cho người lớn từ 18 tuổi, không mang thai, không cho con bú. {tên} vẫn dùng kho chung được."
    - Lưu: chỉ tên, màu, ngày đồng ý, `limits_checked = 0`.
-3. **Đặt lịch cho người nhà, quản lý tập trung** ở màn "Thời gian biểu người nhà":
-   - Màn riêng, tách khỏi "Thời gian biểu uống" của chủ máy. Mỗi người nhà một khối: các giờ của họ và nút Thêm giờ.
-   - Code dùng lại widget khối thời gian biểu, nhóm giờ, dòng giờ của màn chủ máy.
+3. **Đặt lịch cho người nhà** ở màn thời gian biểu của từng người (mở từ thẻ "Thời gian biểu của {tên}" ở tab người đó):
+   - Màn riêng, tách khỏi "Thời gian biểu uống" của chủ máy. Chỉ người đó: các giờ của họ và nút Thêm giờ.
+   - Code dùng lại dòng giờ của màn chủ máy.
    - Thêm giờ, Sửa giờ dùng màn hiện có, không có phần nhắc giờ.
    - Lưu mà lịch vượt giới hạn của người đó thì hiện bảng cảnh báo hiện có, với tên người nhà ở tiêu đề. Vẫn lưu được, như với lịch của chủ máy.
-4. **Xem tình trạng** ở màn "Kho dùng chung":
-   - Mỗi người một thẻ: lịch hôm nay, dòng "Lịch vượt giới hạn: {chất}" nếu có.
-   - Phần sản phẩm: số còn, người dùng, ngày dự kiến hết.
-   - Tab Kho hiện như cũ, nhưng ngày dự kiến hết đã tính cả người nhà.
-5. **Sửa lịch sử uống** (màn một người nhà → Lịch sử uống):
+4. **Xem tình trạng** ở màn "Kho dùng chung" (chủ dự án đổi 20/12/2026): mỗi người nhà một tab, tab cuối "+" thêm người nhà.
+   - Tab có dấu cảnh báo khi lịch của người đó vượt giới hạn; trong tab có thẻ "Lịch của {tên} vượt giới hạn an toàn: {chất}".
+   - Sản phẩm dùng chung xem ở danh sách Sản phẩm của tab Bổ sung (dòng ai dùng, bộ lọc Dùng chung); ngày dự kiến hết đã tính cả người nhà.
+5. **Sửa lịch sử uống** (tab của người đó → Lịch sử uống):
    - Chọn được mọi ngày từ lúc bật tính năng tới hôm nay. Mặc định ai cũng uống đúng lịch, nên mỗi lần đã qua giờ là "Đã uống".
    - Đổi một lần sang "Không uống": trả lại đúng hộp đã trừ, như khi xóa lần uống của chủ máy hiện nay. Hộp đã dùng hết thì mở lại.
    - "Cả ngày không uống": đổi mọi lần của ngày đó.
@@ -187,7 +186,7 @@ Người am hiểu vi chất trong nhà mua thuốc bổ về cho cả nhà, nh�
   - "Cả ngày không uống" đổi mọi lần của ngày đó.
   - Chọn được từ ngày thêm người nhà tới hôm nay, kể cả khi đã tắt rồi bật lại; không chọn được ngày mai. Xem lịch sử không tự trừ kho.
   - Hộp đã dùng hết thì mở lại; hộp đã xóa thì không đổi kho. Thông báo nhỏ ghi đúng lượng thực đã trả hay đã trừ; kho không đổi thì chỉ báo đã đổi trạng thái.
-- [ ] Thời gian biểu người nhà không hiện ở màn "Thời gian biểu uống" của chủ máy; lịch của chủ máy không hiện ở màn "Thời gian biểu người nhà". Bật, tắt thời gian biểu của chủ máy không đổi lịch người nhà.
+- [ ] Thời gian biểu người nhà không hiện ở màn "Thời gian biểu uống" của chủ máy; lịch của chủ máy không hiện ở màn thời gian biểu của người nhà. Bật, tắt thời gian biểu của chủ máy không đổi lịch người nhà.
 - [ ] Xóa người nhà: xóa hồ sơ, lịch, lần uống; số còn trong hộp giữ nguyên; ngày dự kiến hết tính lại. Tối đa 5 người nhà, tên gọi không trùng.
 - [ ] Không có thông báo hay báo thức nào cho người nhà. Kiểm toán quyền riêng tư hiện có không thêm ngoại lệ.
 - [ ] Sao lưu rồi khôi phục giữ đủ người nhà, lịch và lần trừ.

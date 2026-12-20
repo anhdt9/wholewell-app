@@ -9505,12 +9505,6 @@ abstract class AppLocalizations {
   /// **'Kho dùng chung'**
   String get householdTitle;
 
-  /// Công tắc bật tính năng kho dùng chung.
-  ///
-  /// In vi, this message translates to:
-  /// **'Dùng chung kho với người nhà'**
-  String get householdSwitch;
-
   /// Kho dùng chung: chữ giải thích.
   ///
   /// In vi, this message translates to:
@@ -9547,11 +9541,23 @@ abstract class AppLocalizations {
   /// **'Đang tắt: kho không trừ cho người nhà, ngày hết chỉ tính lịch của bạn.'**
   String get householdOffNote;
 
-  /// Tab Tôi, dòng Kho dùng chung: đang tắt.
+  /// Tab Tôi, dòng công tắc Kho dùng chung khi đang tắt: tính năng làm gì.
   ///
   /// In vi, this message translates to:
-  /// **'Đang tắt'**
-  String get householdMeOff;
+  /// **'Nhập kho cho cả nhà, kho trừ theo lịch của từng người'**
+  String get householdMeHint;
+
+  /// Tab Tôi, dòng công tắc Kho dùng chung: đang bật mà chưa có người nhà; chỉ chỗ vào màn Kho dùng chung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thêm người nhà ở tab Bổ sung'**
+  String get householdMeOnEmpty;
+
+  /// Tab Tôi, dòng công tắc Kho dùng chung: đang bật, số người nhà; chỉ chỗ vào màn Kho dùng chung.
+  ///
+  /// In vi, this message translates to:
+  /// **'{n} người nhà · xem ở tab Bổ sung'**
+  String householdMeOnMembers(int n);
 
   /// Tab Tôi, tab Bổ sung: đang bật, số người nhà.
   ///
@@ -9564,12 +9570,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đang bật · chưa có người nhà'**
   String get householdMeEmpty;
-
-  /// Tiêu đề nhóm người nhà.
-  ///
-  /// In vi, this message translates to:
-  /// **'Người nhà ({n})'**
-  String householdMembersHeader(int n);
 
   /// Dòng đầu người nhà nam.
   ///
@@ -9589,59 +9589,11 @@ abstract class AppLocalizations {
   /// **'Lịch vượt giới hạn: {nutrients}'**
   String householdUlLine(String nutrients);
 
-  /// Người nhà chưa so giới hạn (dưới 18 tuổi, mang thai, cho con bú).
-  ///
-  /// In vi, this message translates to:
-  /// **'Không so giới hạn'**
-  String get householdNoLimits;
-
-  /// Tóm tắt hôm nay, còn lần sau.
-  ///
-  /// In vi, this message translates to:
-  /// **'Hôm nay: {done}/{total} lần · kế tiếp {time}'**
-  String householdTodayNext(int done, int total, String time);
-
-  /// Tóm tắt hôm nay, đã qua hết.
-  ///
-  /// In vi, this message translates to:
-  /// **'Hôm nay: {done}/{total} lần · xong'**
-  String householdTodayDone(int done, int total);
-
-  /// Hôm nay người nhà không có lịch.
-  ///
-  /// In vi, this message translates to:
-  /// **'Hôm nay nghỉ'**
-  String get householdTodayNone;
-
   /// Nút, tiêu đề màn thêm người nhà.
   ///
   /// In vi, this message translates to:
   /// **'Thêm người nhà'**
   String get householdAddMember;
-
-  /// Đã đủ số người nhà.
-  ///
-  /// In vi, this message translates to:
-  /// **'Tối đa 5 người nhà.'**
-  String get householdMaxMembers;
-
-  /// Kho dùng chung đang bật mà chưa có người nhà.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa có người nhà. Thêm người đầu tiên để đặt lịch.'**
-  String get householdEmpty;
-
-  /// Lối vào, tiêu đề màn thời gian biểu người nhà.
-  ///
-  /// In vi, this message translates to:
-  /// **'Thời gian biểu người nhà'**
-  String get householdTimetable;
-
-  /// Dòng phụ lối vào thời gian biểu người nhà.
-  ///
-  /// In vi, this message translates to:
-  /// **'{people} người · {hours} giờ uống'**
-  String householdTimetableSummary(int people, int hours);
 
   /// Chủ máy trong danh sách người dùng một sản phẩm.
   ///
@@ -9799,12 +9751,6 @@ abstract class AppLocalizations {
   /// **'Chưa có giờ uống nào.'**
   String get householdNoTimes;
 
-  /// Thời gian biểu người nhà: chưa có ai.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa có người nhà.'**
-  String get householdNoMembers;
-
   /// Tiêu đề bảng cảnh báo lịch người nhà.
   ///
   /// In vi, this message translates to:
@@ -9889,11 +9835,11 @@ abstract class AppLocalizations {
   /// **'Không có lịch uống ngày này.'**
   String get householdNoSchedulesDay;
 
-  /// Lối vào thời gian biểu từ màn một người nhà.
+  /// Thẻ trên cùng ở tab một người nhà, và tiêu đề màn thời gian biểu của người đó.
   ///
   /// In vi, this message translates to:
-  /// **'Sửa thời gian biểu của {name}'**
-  String householdEditTimetableOf(String name);
+  /// **'Thời gian biểu của {name}'**
+  String householdTimetableOf(String name);
 
   /// Chữ phụ cuối màn một người nhà.
   ///

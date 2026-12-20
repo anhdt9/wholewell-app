@@ -401,7 +401,7 @@ class ProductDetailScreen extends StatelessWidget {
                         ),
                         onTap: u.member == null
                             ? null
-                            : () => context.pushOnce<void>(AppRoutes.householdMember(u.member!.id)),
+                            : () => context.pushOnce<void>(AppRoutes.householdFor(member: u.member!.id)),
                       ),
                   ],
                 ),

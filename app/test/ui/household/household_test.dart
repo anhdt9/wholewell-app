@@ -132,7 +132,7 @@ void main() {
     });
   });
 
-  testWidgets('tab Tôi → Kho dùng chung: bật, thêm người nhà (báo lỗi khi thiếu), mở Thời gian biểu người nhà', (
+  testWidgets('tab Tôi bật bằng công tắc; Kho dùng chung: thêm người nhà (báo lỗi khi thiếu), mở thời gian biểu, tab', (
     tester,
   ) async {
     usePhoneViewport(tester, size: const Size(412, 1400));
@@ -142,17 +142,26 @@ void main() {
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
 
-      unawaited(_router(tester).push(AppRoutes.household));
+      await tester.tap(tabItem('Tôi'));
       await tester.pumpAndSettle();
-      expect(find.text('Dùng chung kho với người nhà'), findsOneWidget);
-      expect(find.textContaining('Bạn mua và nhập kho cho cả nhà'), findsOneWidget);
-      await tester.tap(find.text('Dùng chung kho với người nhà'));
+      final toggle = find.byKey(const ValueKey('me-household-switch'));
+      expect(find.descendant(of: toggle, matching: find.text('Kho dùng chung')), findsOneWidget);
+      expect(find.text('Nhập kho cho cả nhà, kho trừ theo lịch của từng người'), findsOneWidget);
+      await tester.tap(toggle);
       await tester.pumpAndSettle();
       expect((await state.journal.householdSettings()).enabled, isTrue);
-      expect(find.text('Chưa có người nhà. Thêm người đầu tiên để đặt lịch.'), findsOneWidget);
+      expect(find.text('Thêm người nhà ở tab Bổ sung'), findsOneWidget);
+
+      final router = _router(tester);
+      unawaited(router.push(AppRoutes.household));
+      await tester.pumpAndSettle();
+      // Màn không còn công tắc; chưa có người nhà thì giới thiệu và nút Thêm người nhà.
+      expect(find.text('Dùng chung kho với người nhà'), findsNothing);
+      expect(find.byType(SwitchRow), findsNothing);
+      expect(find.textContaining('Bạn mua và nhập kho cho cả nhà'), findsOneWidget);
       await expectA11yGuidelines(tester);
 
-      await tester.tap(find.text('Thêm người nhà'));
+      await tester.tap(find.byKey(const ValueKey('household-add-first')));
       await tester.pumpAndSettle();
       expect(find.byType(MemberFormScreen), findsOneWidget);
       await tester.tap(find.text('Lưu'));
@@ -177,11 +186,21 @@ void main() {
 
       final m = (await state.journal.householdMembers()).single;
       expect((m.name, m.profile?.ageYears, m.profile?.sex, m.profile?.caution), ('Mẹ', 62, Sex.female, true));
-      // Lưu xong mở Thời gian biểu người nhà.
-      expect(find.text('Thời gian biểu người nhà'), findsOneWidget);
+      // Lưu xong mở thời gian biểu của người vừa thêm.
+      expect(find.text('Thời gian biểu của Mẹ'), findsOneWidget);
       expect(find.text('Mẹ · Nữ 62'), findsOneWidget);
       expect(find.text('Chưa có giờ uống nào.'), findsOneWidget);
       expect(find.text('Thêm giờ cho Mẹ'), findsOneWidget);
+      await expectA11yGuidelines(tester);
+
+      // Quay lại: tab của Mẹ đang chọn, tab cuối "+".
+      router.pop();
+      await tester.pumpAndSettle();
+      final mom = find.byKey(ValueKey('member-tab-${m.id}'));
+      expect(tester.widget<PillChip>(mom).selected, isTrue);
+      expect(find.byKey(const ValueKey('member-tab-add')), findsOneWidget);
+      expect(find.text('Thời gian biểu của Mẹ'), findsOneWidget);
+      expect(find.text('Lịch sử uống'), findsOneWidget);
       await expectA11yGuidelines(tester);
     });
   });
@@ -244,7 +263,7 @@ void main() {
   });
 
   testWidgets(
-    'Thời gian biểu người nhà: mỗi người một tab; tab hiện một thẻ gồm tên, các giờ liền nhau, nút Thêm giờ',
+    'Kho dùng chung: mỗi người một tab (dấu cảnh báo); thẻ Thời gian biểu mở lịch chỉ của người đó, các giờ liền nhau',
     (tester) async {
       usePhoneViewport(tester, size: const Size(412, 1400));
       await withClock(Clock.fixed(_now), () async {
@@ -263,10 +282,31 @@ void main() {
         await pumpWholeWellApp(tester, state);
         await tester.pumpAndSettle();
 
-        unawaited(_router(tester).push(AppRoutes.householdTimetable));
+        final router = _router(tester);
+        unawaited(router.push(AppRoutes.household));
         await tester.pumpAndSettle();
-        // Mặc định tab người đầu tiên; chỉ một thẻ.
-        expect(find.byKey(ValueKey('member-tab-$mom')), findsOneWidget);
+        // Mặc định tab người đầu tiên.
+        final momTab = find.byKey(ValueKey('member-tab-$mom'));
+        final dadTab = find.byKey(ValueKey('member-tab-$dad'));
+        expect(tester.widget<PillChip>(momTab).selected, isTrue);
+        expect(find.descendant(of: dadTab, matching: find.byIcon(AppIcons.warning)), findsOneWidget);
+        expect(find.descendant(of: momTab, matching: find.byIcon(AppIcons.warning)), findsNothing);
+        expect(find.text('Thời gian biểu của Mẹ'), findsOneWidget);
+        expect(find.text('08:00 Canxi D3 · 1 viên'), findsOneWidget, reason: 'lịch sử uống của Mẹ');
+        await expectA11yGuidelines(tester);
+
+        await tester.tap(dadTab);
+        await tester.pumpAndSettle();
+        expect(find.text('Thời gian biểu của Bố'), findsOneWidget);
+        expect(find.text('Thời gian biểu của Mẹ'), findsNothing);
+        expect(find.text('10:00 Canxi D3 · 3 viên'), findsOneWidget);
+
+        await tester.tap(momTab);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Thời gian biểu của Mẹ'));
+        await tester.pumpAndSettle();
+        // Màn thời gian biểu: chỉ Mẹ, không có tab; một thẻ, giờ liền nhau.
+        expect(find.byKey(ValueKey('member-tab-$dad')), findsNothing);
         expect(find.byType(GroupCard), findsOneWidget);
         final card = find.byType(GroupCard);
         for (final t in ['Thêm giờ cho Mẹ', '08:00', '20:30 · Thứ 2, 4, 6']) {
@@ -278,53 +318,62 @@ void main() {
         }
         expect(find.text('Mỗi ngày'), findsNothing, reason: 'không có tiêu đề nhóm giữa các giờ');
         expect(find.text('Thêm giờ cho Bố'), findsNothing);
-        final dadTab = find.byKey(ValueKey('member-tab-$dad'));
-        expect(find.descendant(of: dadTab, matching: find.byIcon(AppIcons.warning)), findsOneWidget);
-        expect(
-          find.descendant(of: find.byKey(ValueKey('member-tab-$mom')), matching: find.byIcon(AppIcons.warning)),
-          findsNothing,
-        );
         await expectA11yGuidelines(tester);
 
-        await tester.tap(dadTab);
+        router.pop();
+        await tester.pumpAndSettle();
+        unawaited(router.push(AppRoutes.householdTimetableOf(dad)));
         await tester.pumpAndSettle();
         expect(find.text('Thêm giờ cho Bố'), findsOneWidget);
-        expect(find.text('Thêm giờ cho Mẹ'), findsNothing);
         expect(find.textContaining('Lịch vượt giới hạn'), findsOneWidget);
       });
     },
   );
 
-  testWidgets('Thời gian biểu người nhà: mở từ một người nhà thì chọn sẵn tab người đó; một người thì không có tab', (
+  testWidgets('Kho dùng chung: mở chọn sẵn tab; tab "+" mở Thêm người nhà, đủ 5 người thì không có; xóa người nhà', (
     tester,
   ) async {
     usePhoneViewport(tester, size: const Size(412, 1400));
     await withClock(Clock.fixed(_now), () async {
       final state = await _state();
       addTearDown(state.dispose);
-      await _product(state);
       await state.journal.setHouseholdEnabled(true);
       final mom = await state.journal.addHouseholdMember(_mom);
+      final dad = await state.journal.addHouseholdMember(const HouseholdMemberInput(name: 'Bố', color: 2));
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
 
       final router = _router(tester);
-      unawaited(router.push(AppRoutes.householdTimetable));
+      unawaited(router.push(AppRoutes.householdFor(member: dad)));
       await tester.pumpAndSettle();
-      expect(find.byKey(ValueKey('member-tab-$mom')), findsNothing);
-      expect(find.text('Chưa có giờ uống nào.'), findsOneWidget);
+      expect(tester.widget<PillChip>(find.byKey(ValueKey('member-tab-$dad'))).selected, isTrue);
+      expect(find.text('Thời gian biểu của Bố'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('member-tab-add')));
+      await tester.pumpAndSettle();
+      expect(find.byType(MemberFormScreen), findsOneWidget);
       router.pop();
       await tester.pumpAndSettle();
 
-      final dad = await state.journal.addHouseholdMember(const HouseholdMemberInput(name: 'Bố', color: 1));
-      unawaited(router.push(AppRoutes.householdTimetableFor(focus: dad)));
+      // Xóa người của tab đang chọn: về tab người đầu tiên.
+      await tester.tap(find.byTooltip('Tùy chọn người nhà'));
       await tester.pumpAndSettle();
-      expect(find.text('Thêm giờ cho Bố'), findsOneWidget);
-      expect(find.text('Thêm giờ cho Mẹ'), findsNothing);
+      await tester.tap(find.text('Xóa người nhà'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Xóa'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(ValueKey('member-tab-$dad')), findsNothing);
+      expect(tester.widget<PillChip>(find.byKey(ValueKey('member-tab-$mom'))).selected, isTrue);
+
+      for (final n in ['An', 'Bình', 'Chi', 'Dung']) {
+        await state.journal.addHouseholdMember(HouseholdMemberInput(name: n, color: 3));
+      }
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('member-tab-add')), findsNothing, reason: 'tối đa 5 người nhà');
     });
   });
 
-  testWidgets('Màn một người nhà: mặc định đã uống theo lịch; bỏ tích trả kho, Hoàn tác trừ lại; ngày trước', (
+  testWidgets('tab một người nhà: mặc định đã uống theo lịch; bỏ tích trả kho, Hoàn tác trừ lại; ngày trước', (
     tester,
   ) async {
     usePhoneViewport(tester, size: const Size(412, 1400));
@@ -341,7 +390,7 @@ void main() {
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
 
-      unawaited(_router(tester).push(AppRoutes.householdMember(id)));
+      unawaited(_router(tester).push(AppRoutes.householdFor(member: id)));
       await tester.pumpAndSettle();
       expect(find.text('Nữ · 62 tuổi · Thận trọng'), findsOneWidget);
       expect(find.textContaining('Các mức trong app dành cho người khỏe mạnh'), findsOneWidget);
@@ -391,7 +440,7 @@ void main() {
         final id = (await state.journal.householdMembers()).single.id;
         await pumpWholeWellApp(tester, state);
         await tester.pumpAndSettle();
-        unawaited(_router(tester).push(AppRoutes.householdMember(id)));
+        unawaited(_router(tester).push(AppRoutes.householdFor(member: id)));
         await tester.pumpAndSettle();
         expect(await _remaining(state, pid), 0);
 
@@ -450,7 +499,7 @@ void main() {
     });
   });
 
-  testWidgets('app mở qua giờ uống: tự trừ kho đúng giờ, thẻ người nhà cùng số; về nền rồi mở lại không trừ thêm', (
+  testWidgets('app mở qua giờ uống: tự trừ kho đúng giờ, lịch sử cùng số; về nền rồi mở lại không trừ thêm', (
     tester,
   ) async {
     usePhoneViewport(tester, size: const Size(412, 1400));
@@ -467,13 +516,14 @@ void main() {
       unawaited(_router(tester).push(AppRoutes.household));
       await tester.pumpAndSettle();
       expect(await _remaining(state, pid), 40);
-      expect(find.textContaining('0/1'), findsOneWidget);
+      expect(find.text('Chưa tới giờ'), findsOneWidget);
 
       now = DateTime(2026, 12, 20, 8, 0, 1);
       await tester.pump(const Duration(minutes: 5, seconds: 1));
       await tester.pumpAndSettle();
       expect(await _remaining(state, pid), 39);
-      expect(find.textContaining('1/1'), findsOneWidget);
+      expect(find.text('Chưa tới giờ'), findsNothing);
+      expect(tester.widget<CheckboxRow>(find.byType(CheckboxRow)).value, isTrue);
 
       for (final st in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
         tester.binding.handleAppLifecycleStateChanged(st);
@@ -514,51 +564,47 @@ void main() {
       }
     }
 
-    testWidgets('màn Kho dùng chung mở qua 0 giờ: 0/1 trước 08:00, 1/1 sau 08:00, kho trừ một lần', (tester) async {
-      usePhoneViewport(tester, size: const Size(412, 1400));
-      var now = DateTime(2026, 12, 20, 20);
-      await withClock(Clock(() => now), () async {
-        final (state, pid) = await setUp(tester);
-        unawaited(_router(tester).push(AppRoutes.household));
-        await tester.pumpAndSettle();
-        expect(find.textContaining('1/1'), findsOneWidget);
-        expect(await _remaining(state, pid), 39);
-
-        now = DateTime(2026, 12, 21, 0, 0, 1);
-        await tester.pump(const Duration(hours: 4, seconds: 1));
-        await tester.pumpAndSettle();
-        expect(find.textContaining('0/1'), findsOneWidget);
-        expect(await _remaining(state, pid), 39);
-
-        now = DateTime(2026, 12, 21, 8, 0, 2);
-        await tester.pump(const Duration(hours: 8, seconds: 1));
-        await tester.pumpAndSettle();
-        expect(find.textContaining('1/1'), findsOneWidget);
-        expect(await _remaining(state, pid), 38);
-      });
-    });
-
-    testWidgets('về nền qua đêm: mở lại 07:00 thẻ hiện 0/1, màn người nhà sang ngày mới; 08:00 trừ một lần', (
+    testWidgets('màn Kho dùng chung mở qua 0 giờ: chưa tới giờ trước 08:00, đã uống sau 08:00, kho trừ một lần', (
       tester,
     ) async {
       usePhoneViewport(tester, size: const Size(412, 1400));
       var now = DateTime(2026, 12, 20, 20);
       await withClock(Clock(() => now), () async {
         final (state, pid) = await setUp(tester);
-        final id = (await state.journal.householdMembers()).single.id;
-        final router = _router(tester);
-        unawaited(router.push(AppRoutes.household));
+        unawaited(_router(tester).push(AppRoutes.household));
         await tester.pumpAndSettle();
-        expect(find.textContaining('1/1'), findsOneWidget);
+        expect(find.text('Chưa tới giờ'), findsNothing);
+        expect(await _remaining(state, pid), 39);
+
+        now = DateTime(2026, 12, 21, 0, 0, 1);
+        await tester.pump(const Duration(hours: 4, seconds: 1));
+        await tester.pumpAndSettle();
+        expect(find.text('Chưa tới giờ'), findsOneWidget);
+        expect(await _remaining(state, pid), 39);
+
+        now = DateTime(2026, 12, 21, 8, 0, 2);
+        await tester.pump(const Duration(hours: 8, seconds: 1));
+        await tester.pumpAndSettle();
+        expect(find.text('Chưa tới giờ'), findsNothing);
+        expect(await _remaining(state, pid), 38);
+      });
+    });
+
+    testWidgets('về nền qua đêm: mở lại 07:00 tab người nhà sang ngày mới; 08:00 trừ một lần', (tester) async {
+      usePhoneViewport(tester, size: const Size(412, 1400));
+      var now = DateTime(2026, 12, 20, 20);
+      await withClock(Clock(() => now), () async {
+        final (state, pid) = await setUp(tester);
+        unawaited(_router(tester).push(AppRoutes.household));
+        await tester.pumpAndSettle();
+        expect(find.text('Chưa tới giờ'), findsNothing);
 
         background(tester);
         now = DateTime(2026, 12, 21, 7);
         foreground(tester);
         await tester.pumpAndSettle();
-        expect(find.textContaining('0/1'), findsOneWidget);
+        expect(find.text('Chưa tới giờ'), findsOneWidget);
 
-        unawaited(router.push(AppRoutes.householdMember(id)));
-        await tester.pumpAndSettle();
         background(tester);
         now = DateTime(2026, 12, 22, 7);
         foreground(tester);
@@ -593,7 +639,7 @@ void main() {
       await tester.tap(tabItem('Tôi'));
       await tester.pumpAndSettle();
       expect(find.text('Kho dùng chung'), findsOneWidget);
-      expect(find.text('1 người nhà'), findsOneWidget);
+      expect(find.text('1 người nhà · xem ở tab Bổ sung'), findsOneWidget);
 
       unawaited(router.push(AppRoutes.product(pid)));
       await tester.pumpAndSettle();
@@ -605,6 +651,12 @@ void main() {
         expect(find.descendant(of: row, matching: find.byType(IconBadge)), findsOneWidget);
       }
       expect(find.text('Ngày hết tính theo lịch của mọi người.'), findsOneWidget);
+
+      // Chạm một người nhà: mở Kho dùng chung ở tab người đó.
+      await tester.tap(find.text('Mẹ'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<PillChip>(find.byKey(ValueKey('member-tab-$id'))).selected, isTrue);
+      expect(find.text('Thời gian biểu của Mẹ'), findsOneWidget);
     });
   });
 
