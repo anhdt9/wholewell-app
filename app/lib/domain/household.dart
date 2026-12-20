@@ -17,28 +17,38 @@ DateTime scheduleDueAt(Schedule s, String day) {
   return s.anytime ? DateTime(d.year, d.month, d.day) : DateTime(d.year, d.month, d.day, 0, s.timeOfDay);
 }
 
-/// "Hôm nay: {done}/{total} lần": `total` là số lần hôm nay, `done` là số lần đã qua giờ trừ các lần đánh dấu không
-/// uống; `next` là giờ (phút trong ngày) của lần kế tiếp chưa tới, null khi đã qua hết.
+/// "Hôm nay: {done}/{total} lần": `total` là số lần hôm nay, `done` là số lần đã ghi đã uống (cùng số với kho và lịch
+/// sử uống: lần tới giờ chỉ được tính sau khi đã tự trừ kho); `next` là giờ (phút trong ngày) của lần kế tiếp chưa tới,
+/// null khi đã qua hết.
 typedef MemberToday = ({int done, int total, int? next});
 
 MemberToday memberToday(List<Schedule> upcoming, List<Occurrence> occurrences, DateTime now) {
   final today = dayKey(now);
-  final skipped = {
+  final taken = {
     for (final o in occurrences)
-      if (o.status == OccurrenceStatus.skipped) o.scheduleId,
+      if (o.status == OccurrenceStatus.taken) o.scheduleId,
   };
   var done = 0;
   var total = 0;
   int? next;
   for (final s in activeOn(upcoming, today)) {
     total++;
-    if (!scheduleDueAt(s, today).isAfter(now)) {
-      if (!skipped.contains(s.id)) done++;
-    } else if (next == null || s.timeOfDay < next) {
-      next = s.timeOfDay;
-    }
+    if (taken.contains(s.id)) done++;
+    if (scheduleDueAt(s, today).isAfter(now) && (next == null || s.timeOfDay < next)) next = s.timeOfDay;
   }
   return (done: done, total: total, next: next);
+}
+
+/// Lúc tới giờ kế tiếp, sau [now], của các lịch [schedules] trong hôm nay (để tự trừ kho khi app đang mở); null khi hôm
+/// nay hết lần (qua 0 giờ thì tính lại).
+DateTime? nextDueAfter(Iterable<Schedule> schedules, DateTime now) {
+  final today = dayKey(now);
+  DateTime? next;
+  for (final s in activeOn(schedules, today)) {
+    final at = scheduleDueAt(s, today);
+    if (at.isAfter(now) && (next == null || at.isBefore(next))) next = at;
+  }
+  return next;
 }
 
 /// Số ngày xét khi kiểm lịch người nhà vượt giới hạn: đủ 7 thứ kể từ hôm nay.

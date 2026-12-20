@@ -9901,6 +9901,12 @@ abstract class AppLocalizations {
   /// **'Lịch sử uống'**
   String get householdHistory;
 
+  /// Dòng giải thích dưới lịch sử uống của người nhà: mặc định đã uống theo lịch, sửa được.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lượng dùng tính theo lịch. Hôm nào {name} không uống thì bỏ tích để trả lại kho.'**
+  String householdHistoryNote(String name);
+
   /// Lần hôm nay chưa tới giờ.
   ///
   /// In vi, this message translates to:
@@ -9966,6 +9972,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã đánh dấu đã uống · trừ {amount} {unit} {product}'**
   String householdSnackTaken(String amount, String unit, String product);
+
+  /// Thông báo nhỏ khi bỏ tích một lần mà kho không đổi (lần đó chưa trừ được viên nào, hay hộp đã xóa).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đánh dấu không uống'**
+  String get householdSnackSkippedNoStock;
+
+  /// Thông báo nhỏ khi tích lại một lần mà kho hết, không trừ được.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đánh dấu đã uống · kho đã hết, không trừ được'**
+  String get householdSnackTakenNoStock;
 
   /// Thông báo nhỏ khi bỏ tích cả ngày.
   ///

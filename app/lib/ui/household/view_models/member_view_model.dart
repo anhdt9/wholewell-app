@@ -47,8 +47,8 @@ class MemberViewModel extends ChangeNotifier {
   late final CacheHandle<SupplementCatalog> _catalog;
   late CacheHandle<MemberDay> _dayHandle;
 
-  /// Đánh dấu các lần đã uống hay không uống (cả Hoàn tác).
-  late final Command1<void, ({List<MemberDose> doses, bool taken})> setTaken;
+  /// Đánh dấu các lần đã uống hay không uống (cả Hoàn tác); kết quả là lượng thực đã trừ hay đã trả vào kho.
+  late final Command1<double, ({List<MemberDose> doses, bool taken})> setTaken;
 
   /// Xóa người nhà.
   late final Command0<void> delete;
@@ -63,12 +63,11 @@ class MemberViewModel extends ChangeNotifier {
   /// null khi người nhà đã bị xóa (màn đóng lại).
   HouseholdMember? get member => _memberData?.member;
 
-  /// Ngày đầu chọn được: ngày bật tính năng hoặc ngày thêm người nhà, lấy ngày sau.
+  /// Ngày đầu chọn được: ngày thêm người nhà, kể cả khi đã tắt rồi bật lại (vẫn sửa được lần đã ghi trước khi tắt). Xem
+  /// lịch sử không trừ kho; quãng đã tắt hiện như không uống, tích vào thì mới ghi.
   String get firstDay {
-    final since = _data.value.settings.since ?? _today;
     final created = member?.createdDay ?? _today;
-    final first = since.compareTo(created) > 0 ? since : created;
-    return first.compareTo(_today) > 0 ? _today : first;
+    return created.compareTo(_today) > 0 ? _today : created;
   }
 
   String get day => _day;

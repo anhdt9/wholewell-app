@@ -117,17 +117,19 @@ class DriftJournalRepository implements JournalRepository {
   @override
   Future<HouseholdSettings> householdSettings() => _guard(() async {
     final r = (await _select('SELECT household_enabled, household_since FROM settings WHERE id = 1')).first;
-    return HouseholdSettings(enabled: r['household_enabled'] == 1, since: r['household_since'] as String?);
+    final since = r['household_since'] as String?;
+    return HouseholdSettings(enabled: r['household_enabled'] == 1, since: since == null ? null : DateTime.parse(since));
   });
 
-  /// Bật thì ghi ngày bật (tự trừ kho chỉ từ hôm nay, không trừ bù quãng đã tắt); tắt giữ người nhà và lịch.
+  /// Bật thì ghi thời điểm bật, giờ địa phương (tự trừ kho chỉ các lần tới giờ từ lúc này, không trừ bù quãng đã tắt);
+  /// tắt giữ người nhà và lịch.
   @override
   Future<void> setHouseholdEnabled(bool enabled) => _guard(
     writes: JournalWrites.householdSettings,
     () => _update(
       'UPDATE settings SET household_since = CASE WHEN ? = 1 AND household_enabled = 0 THEN ? ELSE household_since END, '
       'household_enabled = ? WHERE id = 1',
-      [enabled, dayKey(_now()), enabled],
+      [enabled, _now().toIso8601String(), enabled],
     ),
   );
 
@@ -241,9 +243,10 @@ class DriftJournalRepository implements JournalRepository {
   /// Số ngày tối đa trừ bù một lần (máy để lâu không mở app).
   static const _maxDeductDays = 366;
 
-  /// Trừ kho các lần theo lịch của người nhà đã tới giờ mà chưa đánh dấu, từ ngày bật tính năng (và ngày thêm người,
-  /// ngày lịch bắt đầu) tới [now]. Lịch không giờ cố định tính từ đầu ngày. Lần đã đánh dấu (đã uống, không uống) giữ
-  /// nguyên. Trả số lần đã ghi; không có gì thì không ghi, không phát sự kiện.
+  /// Trừ kho các lần theo lịch của người nhà đã tới giờ mà chưa đánh dấu, từ lúc bật tính năng (và lúc thêm người, ngày
+  /// lịch bắt đầu) tới [now]: lần tới giờ trước mốc này không trừ. Lịch không giờ cố định tính từ đầu ngày, và tính cả
+  /// ngày của mốc. Lần đã đánh dấu (đã uống, không uống) giữ nguyên. Trả số lần đã ghi; không có gì thì không ghi, không
+  /// phát sự kiện.
   @override
   Future<int> deductDueMemberDoses(DateTime now, {required String packVersion}) async {
     final settings = await householdSettings();
@@ -286,14 +289,15 @@ class DriftJournalRepository implements JournalRepository {
 
   Future<List<({int memberId, Schedule schedule, String day, DateTime at})>> _dueMemberDoses(
     List<HouseholdMember> members,
-    String since,
+    DateTime since,
     DateTime now,
   ) async {
     final today = dayKey(now);
     final earliest = dayKey(DateTime(now.year, now.month, now.day - _maxDeductDays + 1));
     final out = <({int memberId, Schedule schedule, String day, DateTime at})>[];
     for (final m in members) {
-      var from = since.compareTo(m.createdDay) > 0 ? since : m.createdDay;
+      final startAt = since.isAfter(m.createdAt) ? since : m.createdAt;
+      var from = dayKey(startAt);
       if (from.compareTo(earliest) < 0) from = earliest;
       if (from.compareTo(today) > 0) continue;
       final scope = DriftJournalRepository._member(db, _now, _core, m.id);
@@ -313,7 +317,7 @@ class DriftJournalRepository implements JournalRepository {
         for (final s in scheds) {
           if (!s.runsOn(day) || marked.contains('${s.id}|$day')) continue;
           final at = s.anytime ? d : DateTime(d.year, d.month, d.day, 0, s.timeOfDay);
-          if (at.isAfter(now)) continue;
+          if (at.isAfter(now) || (!s.anytime && at.isBefore(startAt))) continue;
           out.add((memberId: m.id, schedule: s, day: day, at: at));
         }
       }

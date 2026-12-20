@@ -10,6 +10,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/number_format.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
@@ -50,21 +51,25 @@ class _MemberScreenState extends State<MemberScreen> {
     });
   }
 
-  /// Đổi một lần (hay cả ngày) ngay, rồi báo kèm Hoàn tác.
-  Future<void> _set(List<MemberDose> doses, {required bool taken, required String message}) async {
+  /// Đổi một lần (hay cả ngày) ngay, rồi báo kèm Hoàn tác. [message] nhận lượng thực đã trừ hay đã trả vào kho.
+  Future<void> _set(
+    List<MemberDose> doses, {
+    required bool taken,
+    required String Function(double units) message,
+  }) async {
     if (doses.isEmpty) return;
     final l10n = AppLocalizations.of(context);
     await _vm.setTaken.execute((doses: doses, taken: taken));
     if (!mounted) return;
-    final ok = _vm.setTaken.result is Ok;
+    final result = _vm.setTaken.result;
     _vm.setTaken.clearResult();
-    if (!ok) {
+    if (result is! Ok<double>) {
       AppFeedback.showSnack(context, l10n.saveFailedSnack);
       return;
     }
     AppFeedback.showSnack(
       context,
-      message,
+      message(result.value),
       action: SnackBarAction(
         label: l10n.undoAction,
         onPressed: () => unawaited(_vm.setTaken.execute((doses: doses, taken: !taken))),
@@ -75,12 +80,18 @@ class _MemberScreenState extends State<MemberScreen> {
   Future<void> _toggle(AppLocalizations l10n, MemberDoseRow row) {
     final taken = row.state != MemberDoseState.taken;
     final product = _vm.productOf(row.schedule.productId);
-    final (amount, unit) = scheduleAmountOf(l10n, row.schedule, product);
+    final (_, unit) = scheduleAmountOf(l10n, row.schedule, product);
     final name = product?.name ?? '';
     return _set(
       [(schedule: row.schedule, day: _vm.day)],
       taken: taken,
-      message: taken ? l10n.householdSnackTaken(amount, unit, name) : l10n.householdSnackSkipped(amount, unit, name),
+      // Kho không đổi (hết hàng, hộp đã xóa) thì chỉ báo đã đổi trạng thái.
+      message: (units) => switch ((taken, units > 1e-9)) {
+        (true, true) => l10n.householdSnackTaken(fmt(units), unit, name),
+        (true, false) => l10n.householdSnackTakenNoStock,
+        (false, true) => l10n.householdSnackSkipped(fmt(units), unit, name),
+        (false, false) => l10n.householdSnackSkippedNoStock,
+      },
     );
   }
 
@@ -89,7 +100,7 @@ class _MemberScreenState extends State<MemberScreen> {
     return _set(
       t.doses,
       taken: t.taken,
-      message: t.taken ? l10n.householdSnackDayTaken : l10n.householdSnackDaySkipped,
+      message: (_) => t.taken ? l10n.householdSnackDayTaken : l10n.householdSnackDaySkipped,
     );
   }
 
@@ -241,6 +252,11 @@ class _MemberScreenState extends State<MemberScreen> {
           Gutter(child: Text(l10n.householdNoSchedulesDay, style: muted))
         else
           Gutter(child: GroupCard(children: [for (final r in rows) _row(l10n, r)])),
+        if (rows.isNotEmpty)
+          Gutter(
+            top: AppSpacing.sm,
+            child: Text(l10n.householdHistoryNote(member.name), style: muted),
+          ),
         if (vm.hasPast)
           Gutter(
             top: AppSpacing.sm,

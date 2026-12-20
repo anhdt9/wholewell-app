@@ -41,6 +41,9 @@ class MemberFormViewModel extends ChangeNotifier {
   Future<void> retryLoad() => retryFailedLoads([_data]);
 
   bool _filled = false;
+
+  /// Hồ sơ đã lưu khi sửa: giữ mốc nhập tuổi, ngày trả lời câu thận trọng nếu không đổi.
+  HouseholdMemberProfile? _saved;
   String name = '';
   String ageText = '';
   Sex? sex;
@@ -64,6 +67,7 @@ class MemberFormViewModel extends ChangeNotifier {
         name = m.name;
         color = m.color;
         if (m.profile case final p?) {
+          _saved = p;
           ageText = '${p.ageAt(clock.now())}';
           sex = p.sex;
           pregnant = p.sex == Sex.female ? false : null;
@@ -151,19 +155,23 @@ class MemberFormViewModel extends ChangeNotifier {
 
   bool get hasChanges => name.isNotEmpty || ageText.isNotEmpty || sex != null || consent;
 
-  HouseholdMemberInput get input => HouseholdMemberInput(
-    name: name.trim(),
-    color: color,
-    profile: eligible
-        ? HouseholdMemberProfile(
-            ageYears: age!,
-            ageEnteredOn: _today,
-            sex: sex!,
-            caution: caution!,
-            cautionAnsweredOn: _today,
-          )
-        : null,
-  );
+  HouseholdMemberInput get input => HouseholdMemberInput(name: name.trim(), color: color, profile: _profile());
+
+  /// Tuổi không đổi so với tuổi đang tính từ hồ sơ cũ thì giữ tuổi và ngày nhập cũ (tuổi vẫn tăng đúng hạn, không tăng
+  /// hai lần); câu trả lời thận trọng không đổi thì giữ ngày trả lời cũ.
+  HouseholdMemberProfile? _profile() {
+    if (!eligible) return null;
+    final saved = _saved;
+    final keepAge = saved != null && saved.ageAt(clock.now()) == age;
+    final keepCaution = saved != null && saved.caution == caution;
+    return HouseholdMemberProfile(
+      ageYears: keepAge ? saved.ageYears : age!,
+      ageEnteredOn: keepAge ? saved.ageEnteredOn : _today,
+      sex: sex!,
+      caution: caution!,
+      cautionAnsweredOn: keepCaution ? saved.cautionAnsweredOn : _today,
+    );
+  }
 
   Future<Result<int>> _save() async {
     if (memberId case final id?) {

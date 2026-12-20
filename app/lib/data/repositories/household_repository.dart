@@ -98,8 +98,9 @@ abstract interface class HouseholdRepository {
   Future<Result<int>> deductDue(DateTime now);
 
   /// Đánh dấu các lần [doses] của người nhà [memberId] là đã uống (trừ kho) hay không uống (trả kho về đúng hộp), trong
-  /// một giao dịch.
-  Future<Result<void>> setTaken(int memberId, List<MemberDose> doses, {required bool taken});
+  /// một giao dịch. Trả lượng thực đã trừ (khi [taken]) hay đã trả vào kho (theo đơn vị đếm): kho thiếu, hộp đã xóa thì
+  /// ít hơn lượng theo lịch.
+  Future<Result<double>> setTaken(int memberId, List<MemberDose> doses, {required bool taken});
 
   Future<void> dispose();
 }
@@ -151,17 +152,21 @@ class CachedHouseholdRepository implements HouseholdRepository {
       writeJournal(_db, (j) => j.deductDueMemberDoses(now, packVersion: _packVersion));
 
   @override
-  Future<Result<void>> setTaken(int memberId, List<MemberDose> doses, {required bool taken}) => writeJournal(
+  Future<Result<double>> setTaken(int memberId, List<MemberDose> doses, {required bool taken}) => writeJournal(
     _db,
     (j) => j.transaction(() async {
       final m = j.forMember(memberId);
+      var returned = 0.0;
+      var deducted = 0.0;
       for (final d in doses) {
         final ref = OccurrenceRef(d.schedule.id, d.day);
-        // Bỏ dấu cũ (lần đã uống thì trả kho về đúng hộp), rồi đánh dấu mới.
+        // Bỏ dấu cũ (lần đã uống thì trả kho về đúng hộp còn trong kho), rồi đánh dấu mới.
+        final old = (await m.occurrencesOn(d.day)).where((o) => o.scheduleId == d.schedule.id).firstOrNull;
+        if (old?.doseEntryId case final id?) returned += await _deductedBy(m, d.day, id);
         await m.clearOccurrence(ref);
         if (taken) {
           final day = DateTime.parse(d.day);
-          await m.recordDose(
+          final r = await m.recordDose(
             DoseInput(
               at: d.schedule.anytime ? day : DateTime(day.year, day.month, day.day, 0, d.schedule.timeOfDay),
               productId: d.schedule.productId,
@@ -173,12 +178,20 @@ class CachedHouseholdRepository implements HouseholdRepository {
               expiredBoxes: ExpiredBoxChoice.skip,
             ),
           );
+          if (r case DoseRecorded(:final id)) deducted += await _deductedBy(m, d.day, id);
         } else {
           await m.skipOccurrence(ref);
         }
       }
+      return taken ? deducted : returned;
     }),
   );
+
+  /// Lượng lần uống [doseId] ngày [day] đang trừ ở các hộp còn trong kho.
+  static Future<double> _deductedBy(JournalRepository m, String day, int doseId) async {
+    final dose = (await m.dosesOn(day)).where((x) => x.id == doseId).firstOrNull;
+    return dose?.deductions.fold<double>(0, (sum, x) => sum + x.amount) ?? 0;
+  }
 
   @override
   Future<void> dispose() async {

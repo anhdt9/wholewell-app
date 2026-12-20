@@ -127,7 +127,7 @@ flowchart LR
 └───────────────────────────────────────┘
 ```
 
-- **"Hôm nay: {n}/{m} lần":** n là số lần đã qua giờ (mặc định đã uống) trừ đi các lần đánh dấu không uống; m là tổng số lần hôm nay.
+- **"Hôm nay: {n}/{m} lần":** n là số lần đã ghi đã uống (lần tới giờ được tự trừ ngay cả khi app đang mở, nên cùng số với kho và lịch sử uống); m là tổng số lần hôm nay.
 - **Người chưa so giới hạn** (dưới 18 tuổi, mang thai, cho con bú): dòng đầu chỉ có tên; dòng phụ thêm "Không so giới hạn".
 - **Lượng:** lịch hằng ngày ghi "{n} viên/ngày", lịch theo thứ ghi "{n} viên/tuần". Đơn vị theo đơn vị đếm của sản phẩm.
 - **Thứ tự:** người nhà theo thứ tự thêm, sản phẩm theo ngày hết gần nhất trước.
@@ -261,13 +261,15 @@ flowchart LR
 - **Mở màn** thì chọn sẵn hôm nay.
 - **Chọn ngày:**
   - ‹ › lùi, tiến một ngày; 📅 mở bảng chọn ngày.
-  - Chỉ chọn được từ ngày bật tính năng (hoặc ngày thêm người nhà, lấy ngày sau) tới hôm nay. › tắt ở hôm nay, ‹ tắt ở ngày đầu.
+  - Chọn được từ ngày thêm người nhà tới hôm nay, kể cả khi đã tắt rồi bật lại. › tắt ở hôm nay, ‹ tắt ở ngày đầu.
+  - Dưới danh sách: "Lượng dùng tính theo lịch. Hôm nào {tên} không uống thì bỏ tích để trả lại kho."
 - **Mỗi dòng** là một lần theo lịch của ngày đó, theo lịch có hiệu lực vào ngày ấy.
   - Lần đã qua giờ: ô tích, mặc định đã tích.
   - Lần chưa tới giờ (chỉ hôm nay): không có ô, ghi "Chưa tới giờ", chạm không làm gì.
 - **Chạm một dòng:** đổi ngay, không hỏi, rồi hiện thông báo nhỏ có "Hoàn tác". Sửa nhanh nhiều lần liền nhau được.
   - Bỏ tích: "Đã đánh dấu không uống · trả 1 viên Canxi D3 vào kho".
   - Tích lại: "Đã đánh dấu đã uống · trừ 1 viên Canxi D3".
+  - Số trong thông báo là lượng thực đã trả hay đã trừ (kho thiếu thì ít hơn lịch). Kho không đổi: "Đã đánh dấu không uống", hay "Đã đánh dấu đã uống · kho đã hết, không trừ được".
 - **"Cả ngày không uống"** bỏ tích mọi lần đã qua giờ của ngày đó, thông báo nhỏ có Hoàn tác.
 - **Dòng phụ dưới một lần** chỉ khi cần: "Không uống", "Kho đã hết, không trừ được".
 - **Người chưa so giới hạn:** dòng hồ sơ là "Không so giới hạn an toàn", không có thẻ cảnh báo, chữ phụ chỉ còn "Kho trừ cho {tên} từ {ngày}."
@@ -322,7 +324,7 @@ flowchart LR
 | Lỗi | Nhập tên gọi. · Tên này đã có. · Nhập tuổi từ 1 đến 120. · Chọn giới. · Chọn Có hoặc Không. · Cần người nhà đồng ý trước khi lưu. · Tối đa 5 người nhà. · Chưa lưu được. Thử lại. |
 | Màn một người nhà | {Nam/Nữ} · {tuổi} tuổi · Thận trọng · Không so giới hạn an toàn · Lịch của {tên} vượt giới hạn an toàn: {chất} · Các mức trong app dành cho người khỏe mạnh. Với tình trạng của {tên}, mức phù hợp có thể khác; hãy hỏi bác sĩ. · Kho trừ cho {tên} từ {ngày}. · Cảnh báo tính theo lịch, chưa tính thức ăn. |
 | Lịch sử uống | Chưa tới giờ · Không uống · Kho đã hết, không trừ được · Cả ngày không uống · Cả ngày đã uống · Không có lịch uống ngày này. |
-| Thông báo nhỏ | Đã đánh dấu không uống · trả {n} {đơn vị} {sản phẩm} vào kho · Đã đánh dấu đã uống · trừ {n} {đơn vị} {sản phẩm} · Đã đánh dấu cả ngày không uống · Đã đánh dấu cả ngày đã uống · Đã xóa {tên} (không có Hoàn tác: xóa hẳn) · Hoàn tác (sau mỗi lần đổi lịch sử) |
+| Thông báo nhỏ | Đã đánh dấu không uống · trả {n} {đơn vị} {sản phẩm} vào kho · Đã đánh dấu đã uống · trừ {n} {đơn vị} {sản phẩm} · Đã đánh dấu không uống · Đã đánh dấu đã uống · kho đã hết, không trừ được · Đã đánh dấu cả ngày không uống · Đã đánh dấu cả ngày đã uống · Đã xóa {tên} (không có Hoàn tác: xóa hẳn) · Hoàn tác (sau mỗi lần đổi lịch sử) |
 | Menu ⋮ | Sửa thông tin · Xóa người nhà |
 | Xác nhận xóa | Xóa {tên}? Thông tin, thời gian biểu và lịch sử uống của {tên} bị xóa khỏi máy. Số đã trừ khỏi kho giữ nguyên. |
 | Thêm giờ, Sửa giờ | Thêm giờ cho {tên} · Sửa giờ cho {tên} · Lịch của {tên} vượt giới hạn an toàn |

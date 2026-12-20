@@ -91,7 +91,7 @@ Người am hiểu vi chất trong nhà mua thuốc bổ về cho cả nhà, nh�
   - Có `dose_entries`, `dose_occurrences`, `dose_box_deductions` như của chủ máy, nên trừ hộp đúng quy tắc hiện có: hộp mở trước, hạn gần trước.
   - **Không ghi `intake_lines`.** Vì vậy mọi truy vấn lượng nạp, cảnh báo, lịch sử của chủ máy tự động không thấy lần uống của người nhà.
   - Lần tự trừ theo lịch ghi trạng thái `taken` như lần chủ máy đánh dấu đã uống, không thêm trạng thái mới (khi code: không phải tạo lại bảng `dose_occurrences`). "Không uống" là `skipped`.
-- **Cài đặt:** thêm `settings.household_enabled` (0 hoặc 1, mặc định 0) và `settings.household_since` (ngày bật gần nhất, để không trừ bù quãng đã tắt).
+- **Cài đặt:** thêm `settings.household_enabled` (0 hoặc 1, mặc định 0) và `settings.household_since` (lúc bật gần nhất, ngày và giờ địa phương, để không trừ bù quãng đã tắt).
 - **Di chuyển:**
   - Mọi cột mới nhận null, tức là thuộc chủ máy. Không đổi dữ liệu hiện có.
   - Chạy trong một giao dịch; lỗi thì giữ bản cũ và báo lỗi theo luồng nâng lược đồ hiện có.
@@ -110,13 +110,13 @@ Người am hiểu vi chất trong nhà mua thuốc bổ về cho cả nhà, nh�
   - Bật tắt: `setHouseholdEnabled(bool)`.
   - Lần uống của người nhà:
     - `forMember(memberId)`: cùng repository trong phạm vi một người nhà (cùng kết nối, hàng chờ ghi, luồng sự kiện). Lịch, thời gian biểu, lần theo lịch, lần uống đọc và ghi qua đây; màn Thêm giờ, Sửa giờ và đường trừ, trả kho hiện có dùng lại nguyên vẹn;
-    - `deductDueMemberDoses(now)`: trừ các lần đã tới giờ mà chưa đánh dấu, từ `household_since` (và ngày thêm người) tới `now`, tối đa 366 ngày; chạy khi mở hoặc quay lại app và khi mở các màn kho dùng chung;
+    - `deductDueMemberDoses(now)`: trừ các lần đã tới giờ mà chưa đánh dấu, từ `household_since` (và lúc thêm người) tới `now`, tối đa 366 ngày. Lần tới giờ trước mốc này không trừ; lịch không giờ cố định tính cả ngày của mốc. Chạy khi mở hoặc quay lại app, khi mở các màn kho dùng chung, lúc 0 giờ, và đúng giờ của lần kế tiếp khi app đang mở (hẹn giờ ở tiền cảnh, tính lại khi lịch đổi);
     - đổi một lần, hay mọi lần của một ngày, trong một giao dịch (`HouseholdRepository.setTaken` của app): bỏ dấu cũ qua `clearOccurrence` (lần đã uống thì xóa lần uống, trả kho về đúng hộp), rồi `skipOccurrence` hoặc `recordDose` kèm lần theo lịch.
   - Các hàm đọc lịch, lần uống hiện có của chủ máy lọc `member_id IS NULL`. Dự báo kho (`listProducts`) đọc lịch của mọi người khi đang bật.
 - **`ScheduleSafetyUseCase`:** `ulFlags`, `worstUlFlags`, `worstUlReport` nhận `DriSubject` thay vì `Profile`, nên dùng được cho chủ máy lẫn người nhà. Người nhà có `limits_checked = 0` thì không gọi, không có cờ.
 - **`stock_forecast`:** không đổi cách tính. Chỗ gọi truyền lịch của mọi người đang bật thay vì chỉ của chủ máy; hàm hiện có đã cộng mọi lịch của một sản phẩm.
 - **Trừ tự động** chạy trong app ở tiền cảnh, không thêm việc chạy nền:
-  - Mở app sau nhiều ngày thì trừ bù mọi lần đã qua, tính từ `household_since` và từ ngày bắt đầu của lịch.
+  - Mở app sau nhiều ngày thì trừ bù mọi lần đã qua trong 366 ngày gần nhất, tính từ `household_since` và từ ngày bắt đầu của lịch. Lần cũ hơn không tự trừ: ở lịch sử uống hiện như không uống, tích vào thì mới ghi.
   - Không trừ hai lần nhờ khóa `(schedule_id, day)` của `dose_occurrences`.
 
 ### Luồng xử lý
@@ -185,8 +185,8 @@ Người am hiểu vi chất trong nhà mua thuốc bổ về cho cả nhà, nh�
 - [ ] Sửa lịch sử ngày cũ:
   - Thứ ba tuần trước đổi liều 20:00 sang "Không uống" thì cộng lại đúng lượng vào đúng hộp đã trừ hôm đó; Hoàn tác trừ lại.
   - "Cả ngày không uống" đổi mọi lần của ngày đó.
-  - Không chọn được ngày trước lúc bật tính năng hay ngày mai.
-  - Hộp đã dùng hết thì mở lại; hộp đã xóa thì không đổi kho.
+  - Chọn được từ ngày thêm người nhà tới hôm nay, kể cả khi đã tắt rồi bật lại; không chọn được ngày mai. Xem lịch sử không tự trừ kho.
+  - Hộp đã dùng hết thì mở lại; hộp đã xóa thì không đổi kho. Thông báo nhỏ ghi đúng lượng thực đã trả hay đã trừ; kho không đổi thì chỉ báo đã đổi trạng thái.
 - [ ] Thời gian biểu người nhà không hiện ở màn "Thời gian biểu uống" của chủ máy; lịch của chủ máy không hiện ở màn "Thời gian biểu người nhà". Bật, tắt thời gian biểu của chủ máy không đổi lịch người nhà.
 - [ ] Xóa người nhà: xóa hồ sơ, lịch, lần uống; số còn trong hộp giữ nguyên; ngày dự kiến hết tính lại. Tối đa 5 người nhà, tên gọi không trùng.
 - [ ] Không có thông báo hay báo thức nào cho người nhà. Kiểm toán quyền riêng tư hiện có không thêm ngoại lệ.

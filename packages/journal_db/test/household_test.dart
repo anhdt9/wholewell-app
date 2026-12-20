@@ -91,19 +91,19 @@ void main() {
       await expectLater(repo.addHouseholdMember(const HouseholdMemberInput(name: 'Dũng', color: 0)), throwsStateError);
     });
 
-    test('bật ghi ngày bật; tắt rồi bật lại thì ngày bật là ngày bật lại', () async {
-      final clock = [_at(0, 9)];
+    test('bật ghi lúc bật; tắt rồi bật lại thì lúc bật là lúc bật lại', () async {
+      final clock = [_at(0, 9, 30)];
       final repo = memoryJournalRepository(now: () => clock.first);
       expect((await repo.householdSettings()).enabled, isFalse);
       await repo.setHouseholdEnabled(true);
-      expect(((await repo.householdSettings()).enabled, (await repo.householdSettings()).since), (true, _day(0)));
+      expect(((await repo.householdSettings()).enabled, (await repo.householdSettings()).since), (true, _at(0, 9, 30)));
       clock.first = _at(2, 9);
       await repo.setHouseholdEnabled(true);
-      expect((await repo.householdSettings()).since, _day(0));
+      expect((await repo.householdSettings()).since, _at(0, 9, 30));
       await repo.setHouseholdEnabled(false);
-      clock.first = _at(5, 9);
+      clock.first = _at(5, 12);
       await repo.setHouseholdEnabled(true);
-      expect((await repo.householdSettings()).since, _day(5));
+      expect((await repo.householdSettings()).since, _at(5, 12));
     });
   });
 
@@ -144,15 +144,44 @@ void main() {
       expect(await h.remaining(), 34);
     });
 
-    test('không trừ trước ngày bật, không trừ khi đang tắt', () async {
+    test('không trừ trước lúc bật, không trừ khi đang tắt', () async {
       final h = await _Home.create(at: _at(0, 7), enable: false, fromOffset: -5);
       expect(await h.deduct(_at(0, 21)), 0);
       expect(await h.remaining(), 40);
       await h.repo.setHouseholdEnabled(true);
-      expect(await h.deduct(_at(0, 21)), 2);
+      expect(await h.deduct(_at(0, 21, 30)), 0, reason: '08:00 và 20:00 tới giờ trước lúc bật');
+      expect(await h.deduct(_at(1, 21)), 2);
       await h.repo.setHouseholdEnabled(false);
-      expect(await h.deduct(_at(1, 21)), 0);
+      expect(await h.deduct(_at(2, 21)), 0);
       expect(await h.remaining(), 38);
+    });
+
+    test('tắt từ hôm trước, bật lại 12:00: không trừ lần 08:00; 20:00 trừ; chạy lại không trừ thêm', () async {
+      final h = await _Home.create(at: _at(-1, 6));
+      await h.repo.setHouseholdEnabled(false);
+      h.clock.first = _at(0, 12);
+      await h.repo.setHouseholdEnabled(true);
+      expect(await h.deduct(_at(0, 12)), 0);
+      expect(await h.remaining(), 40);
+      expect(await h.deduct(_at(0, 20)), 1);
+      expect(await h.deduct(_at(0, 20, 30)), 0);
+      expect(await h.remaining(), 39);
+    });
+
+    test('tắt 07:00, bật lại 12:00 cùng ngày: bỏ qua lần 08:00', () async {
+      final h = await _Home.create(at: _at(0, 6));
+      expect(await h.deduct(_at(0, 7)), 0);
+      await h.repo.setHouseholdEnabled(false);
+      h.clock.first = _at(0, 12);
+      await h.repo.setHouseholdEnabled(true);
+      expect(await h.deduct(_at(0, 12)), 0);
+      expect(await h.remaining(), 40);
+    });
+
+    test('thêm người nhà lúc 12:00: không trừ lần 08:00 hôm đó', () async {
+      final h = await _Home.create(at: _at(0, 12));
+      expect(await h.deduct(_at(0, 12)), 0);
+      expect(await h.deduct(_at(0, 20)), 1);
     });
 
     test('lần đã đánh dấu không uống thì không trừ', () async {

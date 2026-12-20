@@ -1459,3 +1459,10 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       - `journal_db` v17: `household_members`, `member_id` ở `schedule_sets` và `dose_entries`, `settings.household_enabled`, `household_since`. `forMember(id)` lọc lịch, lần theo lịch, lần uống theo người nhà; lần uống của người nhà không có dòng chất. `deductDueMemberDoses` trừ kho các lần tới giờ từ ngày bật, không đè lần đã đánh dấu. Dự báo kho tính lịch của mọi người khi bật. Xóa người nhà không trả kho. Test: phạm vi, tự trừ (tới giờ, trừ bù 3 ngày, trước ngày bật, khi tắt), bỏ tích trả đúng hộp, dự báo, xóa, nâng v16→v17; hợp đồng sự kiện đủ 85 hàm ghi.
       - App: `HouseholdRepository`, `CachedScheduleRepository(memberId:)` và `MemberScheduleRepositories`; các nhóm giờ của Thời gian biểu tách ra `ui/common/timetable_groups.dart` dùng chung; màn Thêm giờ, Sửa giờ nhận người nhà (tiêu đề có tên, không nhắc giờ, không lưu ý quy tắc lịch, cảnh báo theo tuổi, giới của người đó); 4 màn mới ở `ui/household/`; lối vào ở tab Tôi, tab Bổ sung (khi bật), nhóm "Ai đang dùng" ở Chi tiết sản phẩm; tự trừ khi mở, quay lại app và khi mở các màn kho dùng chung. Chính sách quyền riêng tư thêm mục dữ liệu người nhà (cập nhật 20/12/2026).
       - Lệch so với bản duyệt (đã sửa trong đặc tả, thiết kế): không thêm trạng thái `auto` (tự trừ ghi `taken`), không thêm cột `schedules.member_id`, xóa người nhà không có Hoàn tác, bỏ dòng phụ "Hộp đã xóa, không trả lại kho".
+      - Sửa theo review logic PR #320 (20/12/2026, 5 điểm):
+        - `household_since` lưu cả giờ bật; lần tới giờ trước lúc bật lại, trước lúc thêm người nhà không trừ;
+        - sửa tên, màu không đổi mốc nhập tuổi, ngày trả lời câu thận trọng (tuổi tăng đúng hạn);
+        - app đang mở thì hẹn tự trừ đúng giờ lần kế tiếp (tính lại khi lịch đổi, hủy khi về nền); "Hôm nay: n/m lần" chỉ đếm lần đã ghi;
+        - lịch sử chọn được từ ngày thêm người nhà, kể cả sau khi tắt rồi bật lại;
+        - thông báo nhỏ ghi lượng thực đã trả, đã trừ; kho không đổi thì chỉ báo đổi trạng thái;
+        - thêm dòng giải thích dưới lịch sử uống; giữ giới hạn trừ bù 366 ngày, ghi rõ trong đặc tả.

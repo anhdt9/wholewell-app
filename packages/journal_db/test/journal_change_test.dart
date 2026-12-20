@@ -396,7 +396,8 @@ Future<void> _scenario(_Recorder r) async {
     () => repo.updateHouseholdMember(memberId, const HouseholdMemberInput(name: 'Má', color: 2)),
   );
   final member = repo.forMember(memberId);
-  await r.step('addSchedule', () => member.addSchedule(stock, 480, 1, validFrom: today));
+  // 22:30: sau lúc bật (09:00), trước lúc trừ (23:00).
+  await r.step('addSchedule', () => member.addSchedule(stock, 22 * 60 + 30, 1, validFrom: today));
   await r.step(
     'deductDueMemberDoses',
     () => repo.deductDueMemberDoses(DateTime(now.year, now.month, now.day, 23), packVersion: testPack),

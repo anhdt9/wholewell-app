@@ -1260,10 +1260,10 @@ class HouseholdMemberInput {
   const HouseholdMemberInput({required this.name, required this.color, this.profile});
 }
 
-/// Bật tính năng và ngày bật gần nhất (`YYYY-MM-DD`): tự trừ kho chỉ từ ngày này.
+/// Bật tính năng và lúc bật gần nhất (giờ địa phương): tự trừ kho chỉ các lần tới giờ từ lúc này.
 class HouseholdSettings {
   final bool enabled;
-  final String? since;
+  final DateTime? since;
 
   const HouseholdSettings({required this.enabled, this.since});
 

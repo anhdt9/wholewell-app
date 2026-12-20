@@ -5916,6 +5916,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get householdHistory => 'Lịch sử uống';
 
   @override
+  String householdHistoryNote(String name) {
+    return 'Lượng dùng tính theo lịch. Hôm nào $name không uống thì bỏ tích để trả lại kho.';
+  }
+
+  @override
   String get householdNotYet => 'Chưa tới giờ';
 
   @override
@@ -5957,6 +5962,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String householdSnackTaken(String amount, String unit, String product) {
     return 'Đã đánh dấu đã uống · trừ $amount $unit $product';
   }
+
+  @override
+  String get householdSnackSkippedNoStock => 'Đã đánh dấu không uống';
+
+  @override
+  String get householdSnackTakenNoStock => 'Đã đánh dấu đã uống · kho đã hết, không trừ được';
 
   @override
   String get householdSnackDaySkipped => 'Đã đánh dấu cả ngày không uống';
