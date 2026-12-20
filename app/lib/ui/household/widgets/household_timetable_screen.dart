@@ -1,5 +1,5 @@
-/// Màn Thời gian biểu người nhà (thiết kế kho-dung-chung): mỗi người nhà một thẻ gồm tên, cảnh báo, các giờ liền nhau
-/// (dùng lại dòng giờ của màn Thời gian biểu uống) và nút Thêm giờ.
+/// Màn Thời gian biểu người nhà (thiết kế kho-dung-chung): mỗi người nhà một tab; tab hiện một thẻ gồm tên, cảnh báo,
+/// các giờ liền nhau (dùng lại dòng giờ của màn Thời gian biểu uống) và nút Thêm giờ.
 library;
 
 import 'package:journal_db/models.dart';
@@ -26,9 +26,6 @@ class HouseholdTimetableScreen extends StatefulWidget {
 }
 
 class _HouseholdTimetableScreenState extends State<HouseholdTimetableScreen> {
-  final _focusKey = GlobalKey();
-  bool _scrolled = false;
-
   HouseholdTimetableViewModel get _vm => widget.viewModel;
 
   late final AppLifecycleListener _lifecycle;
@@ -44,16 +41,6 @@ class _HouseholdTimetableScreenState extends State<HouseholdTimetableScreen> {
   void dispose() {
     _lifecycle.dispose();
     super.dispose();
-  }
-
-  /// Cuộn một lần tới khối của người nhà cần xem.
-  void _scrollToFocus() {
-    if (_scrolled || _vm.focusMemberId == null || !_vm.loaded) return;
-    _scrolled = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final ctx = _focusKey.currentContext;
-      if (ctx != null && ctx.mounted) Scrollable.ensureVisible(ctx, duration: Durations.medium2);
-    });
   }
 
   void _openSlot(HouseholdMember member, {int? timeOfDay, int weekdays = allWeekdays}) => context.pushOnce<void>(
@@ -80,19 +67,47 @@ class _HouseholdTimetableScreenState extends State<HouseholdTimetableScreen> {
         onAction: () => context.pushOnce<void>(AppRoutes.householdAdd),
       );
     } else {
-      _scrollToFocus();
       final blocks = vm.blocks;
+      final selected = vm.selected!;
       body = SingleChildScrollView(
         padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl).withSystemBottom(context),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [for (final b in blocks) _block(context, l10n, b)],
+          children: [
+            // Một người nhà thì không cần tab.
+            if (blocks.length > 1) _tabs(context, l10n, blocks, selected.member.id),
+            _block(context, l10n, selected),
+          ],
         ),
       );
     }
     return Scaffold(
       appBar: DsAppBar(title: Text(l10n.householdTimetable)),
       body: body,
+    );
+  }
+
+  /// Hàng tab tên người nhà, vuốt ngang khi không đủ chỗ; lịch của ai vượt giới hạn thì tab có dấu cảnh báo.
+  Widget _tabs(BuildContext context, AppLocalizations l10n, List<MemberBlock> blocks, int selectedId) {
+    final warning = context.dsColors.warning.text;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: Row(
+        children: [
+          for (final (i, b) in blocks.indexed) ...[
+            if (i > 0) const SizedBox(width: AppSpacing.sm),
+            PillChip(
+              key: ValueKey('member-tab-${b.member.id}'),
+              label: b.member.name,
+              semanticLabel: b.ulFlags.isEmpty ? null : l10n.householdTabUlSemantic(b.member.name),
+              icon: b.ulFlags.isEmpty ? null : Icon(AppIcons.warning, color: warning),
+              selected: b.member.id == selectedId,
+              onSelected: (_) => _vm.select(b.member.id),
+            ),
+          ],
+        ],
+      ),
     );
   }
 
@@ -109,7 +124,7 @@ class _HouseholdTimetableScreenState extends State<HouseholdTimetableScreen> {
       onOpenSlot: (time, weekdays) => _openSlot(member, timeOfDay: time, weekdays: weekdays),
     ).flat;
     return Gutter(
-      key: member.id == vm.focusMemberId ? _focusKey : ValueKey('member-${member.id}'),
+      key: ValueKey('member-${member.id}'),
       top: AppSpacing.md,
       child: GroupCard(
         dividerInset: GroupCard.textRowTextInset,

@@ -1037,6 +1037,37 @@ void main() {
       expect(tester.getSize(find.byType(FilledButton)).height, AppSize.smallButton);
     });
 
+    testWidgets('thẻ lọc có biểu tượng: biểu tượng trước chữ, cỡ 16, cao vẫn 32, đọc nhãn thay', (tester) async {
+      _phone(tester);
+      var on = false;
+      await tester.pumpWidget(
+        app(
+          StatefulBuilder(
+            builder: (context, setState) => Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: PillChip(
+                  label: 'Bố',
+                  semanticLabel: 'Bố, có cảnh báo',
+                  icon: const Icon(AppIcons.warning),
+                  selected: on,
+                  onSelected: (v) => setState(() => on = v),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.getSize(find.byType(PillChip)).height, AppSize.smallButton);
+      expect(tester.getSize(find.byIcon(AppIcons.warning)).width, PillChip.iconSize);
+      expect(tester.getTopLeft(find.byIcon(AppIcons.warning)).dx, lessThan(tester.getTopLeft(find.text('Bố')).dx));
+      expect(find.bySemanticsLabel('Bố, có cảnh báo'), findsOneWidget);
+      await tester.tap(find.text('Bố'));
+      await tester.pump();
+      expect(on, isTrue);
+    });
+
     testWidgets('dòng công tắc, ô chọn, nút radio: chạm cả dòng là đổi, đọc một nút có trạng thái', (tester) async {
       _phone(tester);
       var on = true;

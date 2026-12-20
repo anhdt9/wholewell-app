@@ -168,18 +168,19 @@ flowchart LR
   - Câu thận trọng ẩn đi.
   - Lưu chỉ giữ tên, màu, ngày đồng ý.
 - **Tuổi:** từ 1 tới 120, như màn Điều kiện.
-- **Lưu xong:** mở Thời gian biểu người nhà, cuộn tới khối của người vừa thêm để đặt lịch ngay.
+- **Lưu xong:** mở Thời gian biểu người nhà, chọn sẵn tab của người vừa thêm để đặt lịch ngay.
 - **Sửa thông tin:** cùng màn, tiêu đề "Sửa thông tin", điền sẵn, không có ô đồng ý.
 
 ### Thời gian biểu người nhà (quản lý tập trung)
 
-Mỗi người nhà một thẻ (chủ dự án 20/12/2026): tên, cảnh báo, các giờ và nút Thêm giờ nằm chung một thẻ; các giờ xếp liền
-nhau, không có tiêu đề nhóm.
+Mỗi người nhà một tab (chủ dự án 20/12/2026, thay danh sách dài khi cả nhà cùng uống nhiều loại): hàng thẻ tên ở trên,
+màn chỉ hiện thẻ của người đang chọn. Thẻ gồm tên, cảnh báo, các giờ liền nhau (không có tiêu đề nhóm) và nút Thêm giờ.
 
 ```
 ┌───────────────────────────────────────┐
 │ ‹  Thời gian biểu người nhà           │
 ├───────────────────────────────────────┤
+│ [ Mẹ ] ( ⚠ Bố ) ( Bé Na )        →    │  ← PillChip, vuốt ngang khi không đủ chỗ
 │ ┌───────────────────────────────────┐ │
 │ │ ● Mẹ · Nữ 66                    › │ │  ← chạm mở Màn một người nhà
 │ │   2 giờ · 2 sản phẩm              │ │
@@ -194,15 +195,13 @@ nhau, không có tiêu đề nhóm.
 │ │ ───────────────────────────────── │ │
 │ │ ＋ Thêm giờ cho Mẹ              › │ │
 │ └───────────────────────────────────┘ │
-│ ┌───────────────────────────────────┐ │
-│ │ ● Bố · Nam 67                   › │ │
-│ │   Chưa có giờ uống nào.           │ │
-│ │ ───────────────────────────────── │ │
-│ │ ＋ Thêm giờ cho Bố              › │ │
-│ └───────────────────────────────────┘ │
 └───────────────────────────────────────┘
 ```
 
+- **Tab chọn sẵn:** người vừa thêm, hay người của Màn một người nhà vừa mở màn này; không thì người đầu tiên. Người đang
+  chọn bị xóa thì về người đầu tiên. Chỉ một người nhà thì không có hàng tab.
+- **Dấu cảnh báo trên tab:** lịch của người đó vượt giới hạn an toàn thì tab có biểu tượng cảnh báo trước tên; trình đọc
+  màn hình đọc "{tên}, lịch vượt giới hạn an toàn".
 - **Thứ tự các giờ trong thẻ:** mỗi ngày, theo thứ ("{giờ} · Thứ 2, 4, 6"), không giờ cố định (sản phẩm, dòng phụ
   "Trong ngày · {các thứ}"), chỉ hôm nay ("{giờ} · Chỉ hôm nay"). Dòng giờ dùng chung với màn Thời gian biểu uống của chủ
   máy; màn của chủ máy giữ tiêu đề nhóm và gập được.
@@ -254,7 +253,7 @@ nhau, không có tiêu đề nhóm.
 │ │   Không uống                        │
 │ [ Cả ngày không uống ]                │  ← nút viền; khi cả ngày đã bỏ tích: "Cả ngày đã uống"
 │                                       │
-│ │ ▤ Sửa thời gian biểu của Mẹ       › │  ← mở Thời gian biểu người nhà, cuộn tới khối của Mẹ
+│ │ ▤ Sửa thời gian biểu của Mẹ       › │  ← mở Thời gian biểu người nhà, chọn sẵn tab của Mẹ
 │                                       │
 │ Kho trừ cho Mẹ từ 20/12. Cảnh báo tính│  ← chữ phụ
 │ theo lịch, chưa tính thức ăn.         │
