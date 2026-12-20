@@ -57,7 +57,7 @@ void main() {
     usePhoneViewport(tester, size: const Size(360, 2000));
     await pumpScreen(tester, Scaffold(body: MeScreen(viewModel: _vm(FakeSettingsRepository()))));
     final badges = tester.widgetList<IconBadge>(find.byType(IconBadge));
-    expect(badges, hasLength(8), reason: 'đủ mọi dòng của tab');
+    expect(badges, hasLength(9), reason: 'đủ mọi dòng của tab');
     final brand = tester.element(find.byType(MeScreen)).dsColors.brand;
     expect(badges.map((b) => b.tone), everyElement(brand));
   });

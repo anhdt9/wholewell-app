@@ -17,7 +17,7 @@ import '../../core/floating_tab_bar.dart';
 import '../../core/system_bar_padding.dart';
 import '../../labels.dart';
 import '../view_models/supplements_view_model.dart';
-import 'forecast_text.dart';
+import '../../common/forecast_text.dart';
 import '../../core/push_once.dart';
 
 class SupplementsScreen extends StatefulWidget {
@@ -141,6 +141,16 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
                 trailing: const Chevron(),
                 onTap: () => context.pushOnce<void>(AppRoutes.stock),
               ),
+              // Kho dùng chung, chỉ khi đang bật (thiết kế kho-dung-chung).
+              if (vm.householdMembers case final n?)
+                ListRow(
+                  key: const ValueKey('household-row'),
+                  leading: const IconBadge(AppDuotone.household),
+                  title: l10n.householdTitle,
+                  subtitle: n == 0 ? l10n.householdMeEmpty : l10n.householdMeMembers(n),
+                  trailing: const Chevron(),
+                  onTap: () => context.pushOnce<void>(AppRoutes.household),
+                ),
             ],
           ),
         ),

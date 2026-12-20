@@ -16,6 +16,7 @@ import '../data/repositories/report_export_repository.dart';
 import '../data/repositories/food_repository.dart';
 import '../data/repositories/journal_day_repository.dart';
 import '../data/repositories/onboarding_repository.dart';
+import '../data/repositories/household_repository.dart';
 import '../data/repositories/schedule_repository.dart';
 import '../data/repositories/water_schedule_repository.dart';
 import '../data/repositories/workout_plan_repository.dart';
@@ -24,7 +25,8 @@ import '../data/repositories/settings_repository.dart';
 import '../data/repositories/supplement_dose_repository.dart';
 import '../data/repositories/supplement_repository.dart';
 
-import 'package:journal_db/models.dart' show DoseEntry, WaterRecord, WaterSlot, WorkoutPlan, WorkoutRecord, allWeekdays;
+import 'package:journal_db/models.dart'
+    show DoseEntry, HouseholdMember, WaterRecord, WaterSlot, WorkoutPlan, WorkoutRecord, allWeekdays;
 
 import '../data/repositories/viewed_day_repository.dart';
 import '../config/app_coordinator.dart';
@@ -57,6 +59,14 @@ import '../ui/log/view_models/workout_log_view_model.dart';
 import '../ui/log/widgets/water_log_screen.dart';
 import '../ui/log/widgets/workout_log_screen.dart';
 import '../ui/me/view_models/day_times_view_model.dart';
+import '../ui/household/view_models/household_timetable_view_model.dart';
+import '../ui/household/view_models/household_view_model.dart';
+import '../ui/household/view_models/member_form_view_model.dart';
+import '../ui/household/view_models/member_view_model.dart';
+import '../ui/household/widgets/household_screen.dart';
+import '../ui/household/widgets/household_timetable_screen.dart';
+import '../ui/household/widgets/member_form_screen.dart';
+import '../ui/household/widgets/member_screen.dart';
 import '../ui/me/view_models/me_view_model.dart';
 import '../ui/me/view_models/notification_settings_view_model.dart';
 import '../ui/me/view_models/privacy_view_model.dart';
@@ -256,6 +266,28 @@ abstract final class AppRoutes {
   /// Hiển thị (tab Tôi).
   static const displaySettings = '$me/display';
 
+  /// Kho dùng chung trong nhà (đặc tả kho-dung-chung) và các màn con.
+  static const household = '$me/household';
+  static const householdAdd = '$household/add';
+  static String householdEdit(int id) => '$household/edit?id=$id';
+  static const householdTimetable = '$household/timetable';
+
+  /// Thời gian biểu người nhà; [focus]: cuộn tới khối của người nhà đó.
+  static String householdTimetableFor({int? focus}) =>
+      focus == null ? householdTimetable : '$householdTimetable?focus=$focus';
+  static String householdMember(int id) => '$household/member?id=$id';
+
+  /// Thêm giờ hay Sửa giờ cho một người nhà ([householdSlotFor]); người nhà truyền qua `extra`.
+  static const householdSlot = '$household/slot';
+  static String householdSlotFor(int memberId, {int? timeOfDay, int weekdays = allWeekdays}) => Uri(
+    path: householdSlot,
+    queryParameters: {
+      'member': '$memberId',
+      'time': ?timeOfDay?.toString(),
+      if (weekdays != allWeekdays) 'weekdays': '$weekdays',
+    },
+  ).toString();
+
   /// Nguồn số liệu; [highlightRuleId] tô nổi một quy tắc lịch.
   static String sources({String? highlightRuleId}) =>
       highlightRuleId == null ? '$me/sources' : '$me/sources?rule=${Uri.encodeQueryComponent(highlightRuleId)}';
@@ -400,6 +432,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                   schedules: context.read<ScheduleRepository>(),
                   notifications: context.read<NotificationService>(),
                   journalDay: context.read<JournalDayRepository>(),
+                  household: context.read<HouseholdRepository>(),
                 ),
               ),
               ChangeNotifierProvider(
@@ -409,6 +442,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                   settings: context.read<SettingsRepository>(),
                   journalDay: context.read<JournalDayRepository>(),
                   pack: context.read<ReferencePack>(),
+                  household: context.read<HouseholdRepository>(),
                 ),
               ),
               ChangeNotifierProvider(
@@ -727,6 +761,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                   settings: context.read<SettingsRepository>(),
                   dsld: context.read<DsldRepository>(),
                   pack: context.read<ReferencePack>(),
+                  household: context.read<HouseholdRepository>(),
                 ),
                 builder: (context, _) => ProductDetailScreen(viewModel: context.read<ProductDetailViewModel>()),
               );
@@ -837,6 +872,80 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
               ),
               builder: (context, _) => DisplaySettingsScreen(viewModel: context.read<MeViewModel>()),
             ),
+          ),
+          GoRoute(
+            path: AppRoutes.household.substring(1),
+            builder: (_, _) => ChangeNotifierProvider(
+              create: (context) => HouseholdViewModel(
+                household: context.read<HouseholdRepository>(),
+                supplements: context.read<SupplementRepository>(),
+                schedules: context.read<ScheduleRepository>(),
+                pack: context.read<ReferencePack>(),
+              ),
+              builder: (context, _) => HouseholdScreen(viewModel: context.read<HouseholdViewModel>()),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.householdAdd.substring(1),
+            builder: (_, _) => ChangeNotifierProvider(
+              create: (context) => MemberFormViewModel(household: context.read<HouseholdRepository>()),
+              builder: (context, _) => MemberFormScreen(viewModel: context.read<MemberFormViewModel>()),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.householdEdit(0).split('?').first.substring(1),
+            builder: (_, state) => ChangeNotifierProvider(
+              create: (context) => MemberFormViewModel(
+                household: context.read<HouseholdRepository>(),
+                memberId: int.tryParse(state.uri.queryParameters['id'] ?? ''),
+              ),
+              builder: (context, _) => MemberFormScreen(viewModel: context.read<MemberFormViewModel>()),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.householdTimetable.substring(1),
+            builder: (_, state) => ChangeNotifierProvider(
+              create: (context) => HouseholdTimetableViewModel(
+                household: context.read<HouseholdRepository>(),
+                supplements: context.read<SupplementRepository>(),
+                pack: context.read<ReferencePack>(),
+                focusMemberId: int.tryParse(state.uri.queryParameters['focus'] ?? ''),
+              ),
+              builder: (context, _) => HouseholdTimetableScreen(viewModel: context.read<HouseholdTimetableViewModel>()),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.householdMember(0).split('?').first.substring(1),
+            builder: (_, state) => ChangeNotifierProvider(
+              create: (context) => MemberViewModel(
+                household: context.read<HouseholdRepository>(),
+                supplements: context.read<SupplementRepository>(),
+                pack: context.read<ReferencePack>(),
+                memberId: int.tryParse(state.uri.queryParameters['id'] ?? '') ?? -1,
+              ),
+              builder: (context, _) => MemberScreen(viewModel: context.read<MemberViewModel>()),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.householdSlot.substring(1),
+            redirect: (_, state) => state.extra is HouseholdMember ? null : AppRoutes.householdTimetable,
+            builder: (_, state) {
+              final q = state.uri.queryParameters;
+              final member = state.extra! as HouseholdMember;
+              return ChangeNotifierProvider(
+                create: (context) => TimeSlotViewModel(
+                  schedules: context.read<MemberScheduleRepositories>().of(member.id),
+                  supplements: context.read<SupplementRepository>(),
+                  settings: context.read<SettingsRepository>(),
+                  pack: context.read<ReferencePack>(),
+                  originalTime: int.tryParse(q['time'] ?? ''),
+                  originalWeekdays: int.tryParse(q['weekdays'] ?? '') ?? allWeekdays,
+                  setId: member.setId,
+                  member: member,
+                ),
+                builder: (context, _) => TimeSlotScreen(viewModel: context.read<TimeSlotViewModel>()),
+              );
+            },
           ),
           GoRoute(
             path: AppRoutes.dayTimes.substring(1),

@@ -1,7 +1,7 @@
 /// Toàn văn Chính sách quyền riêng tư nhúng tĩnh trong app (khớp 100% với docs/privacy-policy.md).
 const String kPrivacyPolicyMarkdown = r'''# Chính sách quyền riêng tư — WholeWell
 
-Cập nhật lần cuối: 18/12/2026  
+Cập nhật lần cuối: 20/12/2026  
 Nhà phát triển: Đặng Thế Anh  
 Email liên hệ: wholewell.apps@gmail.com
 
@@ -18,6 +18,7 @@ WholeWell **không** phải thiết bị y tế, **không** chẩn đoán, **kh�
 - **Điều kiện & hồ sơ cơ thể:** số tuổi (tự động cộng 1 mỗi 12 tháng trên máy), giới tính sinh học, chiều cao, cân nặng, mức vận động, khung giờ thức/ngủ/bữa ăn và câu trả lời Có/Không về việc đang dùng thuốc theo chỉ định hoặc có bệnh mạn tính (chế độ thận trọng — ứng dụng **không** hỏi và **không** lưu tên bệnh hay tên thuốc).
 - **Nhật ký ăn uống, nước uống & vận động:** món ăn, khẩu phần, lượng nước uống, buổi tập và thời điểm ghi nhận.
 - **Thực phẩm bổ sung & lịch uống:** tên sản phẩm, thành phần dinh dưỡng đã được bạn xác nhận, số lượng hộp/hạn dùng, lịch uống và trạng thái đã uống/bỏ qua.
+- **Kho dùng chung với người nhà (tùy chọn, mặc định tắt):** khi bạn bật tại `Tôi → Kho dùng chung` và người nhà đồng ý (ứng dụng lưu thời điểm bạn xác nhận), bạn nhập cho mỗi người nhà tên gọi, màu, tuổi, giới tính sinh học và câu trả lời có/không về dùng thuốc theo chỉ định hoặc bệnh mạn tính, cùng lịch uống và lịch sử uống của họ. Tuổi và giới tính chỉ dùng để báo khi lịch của người nhà vượt giới hạn an toàn; người dưới 18 tuổi, mang thai hoặc cho con bú chỉ được lưu tên, màu và thời điểm đồng ý. Lần uống của người nhà không tính vào số liệu của bạn. Xóa người nhà thì thông tin, thời gian biểu và lịch sử uống của người đó bị xóa khỏi máy.
 - **Bằng chứng đồng ý:** loại đồng ý (`health_data`, `notifications`, `drive`), phiên bản nội dung và thời điểm bạn xác nhận đồng ý.
 
 WholeWell **không** đọc dữ liệu từ Health Connect, Apple HealthKit, thiết bị đeo, danh bạ hay vị trí của bạn. Micro chỉ dùng khi bạn bấm nút micro cạnh ô tìm ở Ghi món để nói tên món: giọng nói được nhận dạng bằng bộ nhận dạng chạy trên máy của Android (không dùng dịch vụ nhận dạng qua mạng), chữ nhận được chỉ điền vào ô tìm; ứng dụng không ghi, không lưu âm thanh. Máy chưa có gói tiếng Việt cho bộ nhận dạng trên máy thì không có nút micro. Camera chỉ dùng khi bạn chủ động chọn quét mã vạch hoặc chụp ảnh nhãn sản phẩm bổ sung; hình ảnh được nhận dạng trực tiếp trên máy bằng ML Kit. Ảnh nhãn chỉ nằm tạm trong thư mục bộ nhớ đệm riêng của ứng dụng (không mã hóa) trong lúc bạn thêm sản phẩm; ứng dụng xóa ảnh khi bạn bỏ ảnh, khi lưu xong hoặc rời màn thêm sản phẩm, và dọn ảnh còn sót mỗi lần mở ứng dụng. Ứng dụng không lưu ảnh nhãn vào cơ sở dữ liệu hay bản sao lưu. Ứng dụng không dùng AI tạo sinh, và ảnh, chữ trên nhãn không được gửi ra khỏi thiết bị. Thành phần chỉ được lưu sau khi bạn kiểm tra, xác nhận từng dòng; mọi con số và cảnh báo do ứng dụng tính theo bộ chuẩn.

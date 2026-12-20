@@ -104,6 +104,7 @@ class _TimeSlotScreenState extends State<TimeSlotScreen> {
           caution: _vm.caution,
           backLabel: l10n.scheduleEdit,
           confirmLabel: l10n.labelSaveAnyway,
+          title: _vm.member == null ? null : l10n.householdUlTitle(_vm.member!.name),
         );
         if (!mounted || !keep) return;
       }
@@ -146,7 +147,8 @@ class _TimeSlotScreenState extends State<TimeSlotScreen> {
         await showSaveFailedDialog(context);
         return;
       }
-      final wantsReminder = inviteReminders && !_vm.isEdit;
+      // Người nhà không có nhắc giờ.
+      final wantsReminder = inviteReminders && !_vm.isEdit && _vm.member == null;
       if (wantsReminder && _vm.inviteReminders) {
         await GoRouter.maybeOf(context)?.push<bool>(AppRoutes.remindersFirstSetup);
       }
@@ -179,8 +181,11 @@ class _TimeSlotScreenState extends State<TimeSlotScreen> {
       if (settings.hasDinner) (settings.dinner, l10n.meMealDinner(formatMinutesHhMm(settings.dinner))),
     ];
 
+    final member = vm.member;
     return FormDialog(
-      title: original == null
+      title: member != null
+          ? (original == null ? l10n.householdAddTimeFor(member.name) : l10n.householdEditTimeFor(member.name))
+          : original == null
           ? l10n.slotAddTitle
           : vm.originalWeekdays == allWeekdays
           ? l10n.slotEditTitle(formatMinutesHhMm(original))

@@ -21,7 +21,7 @@ import '../../labels.dart';
 import '../../schedule/widgets/edit_schedule_screen.dart';
 import '../view_models/product_detail_view_model.dart';
 import 'confirm_ingredients_screen.dart';
-import 'forecast_text.dart';
+import '../../common/forecast_text.dart';
 import 'product_info_screen.dart';
 import '../../core/push_once.dart';
 import '../../core/system_bar_padding.dart';
@@ -381,6 +381,29 @@ class ProductDetailScreen extends StatelessWidget {
                 top: AppSpacing.lg,
                 child: GroupCard(children: [_historyRow(context, l10n, history)]),
               ),
+            if (vm.users case final users when users.isNotEmpty) ...[
+              SectionHeader.aboveCard(l10n.householdWhoUses),
+              Gutter(
+                child: GroupCard(
+                  children: [
+                    for (final u in users)
+                      ListRow(
+                        leading: u.member == null ? null : IconBadge(AppDuotone.profile, tone: supplement),
+                        title: u.member?.name ?? l10n.householdYou,
+                        trailing: Text(
+                          u.weekly
+                              ? l10n.householdPerWeek('', fmt(u.units), unit).trim()
+                              : l10n.householdPerDay('', fmt(u.units), unit).trim(),
+                        ),
+                        onTap: u.member == null
+                            ? null
+                            : () => context.pushOnce<void>(AppRoutes.householdMember(u.member!.id)),
+                      ),
+                  ],
+                ),
+              ),
+              SectionNote(l10n.householdWhoUsesNote),
+            ],
             SectionHeader.aboveCard(l10n.supplementsStock),
             Gutter(
               child: GroupCard(

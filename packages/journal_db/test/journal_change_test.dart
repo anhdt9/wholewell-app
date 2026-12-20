@@ -385,6 +385,26 @@ Future<void> _scenario(_Recorder r) async {
   await r.step('undoEndWorkoutPlan', () => repo.undoEndWorkoutPlan(ended));
   await r.step('addWorkout:thay cho buổi theo lịch', () => repo.addWorkout(now, run, plan: session));
 
+  // Kho dùng chung trong nhà: bật, thêm người nhà, lịch của họ, tự trừ kho, xóa (kho không trả lại), tắt.
+  final stock = await r.step('addProduct', () => repo.addProduct('Canxi', CountUnit.tablet, 1));
+  await r.step('addBox', () => repo.addBox(stock, 40));
+  await r.step('setHouseholdEnabled:bật', () => repo.setHouseholdEnabled(true));
+  const mom = HouseholdMemberInput(name: 'Mẹ', color: 1);
+  final memberId = await r.step('addHouseholdMember', () => repo.addHouseholdMember(mom));
+  await r.step(
+    'updateHouseholdMember',
+    () => repo.updateHouseholdMember(memberId, const HouseholdMemberInput(name: 'Má', color: 2)),
+  );
+  final member = repo.forMember(memberId);
+  // 22:30: sau lúc bật (09:00), trước lúc trừ (23:00).
+  await r.step('addSchedule', () => member.addSchedule(stock, 22 * 60 + 30, 1, validFrom: today));
+  await r.step(
+    'deductDueMemberDoses',
+    () => repo.deductDueMemberDoses(DateTime(now.year, now.month, now.day, 23), packVersion: testPack),
+  );
+  await r.step('deleteHouseholdMember', () => repo.deleteHouseholdMember(memberId));
+  await r.step('setHouseholdEnabled:tắt', () => repo.setHouseholdEnabled(false));
+
   // Ghi lỗi: không phát, không tăng seq.
   await r.failingStep('updateSchedule:không có lịch', () => repo.updateSchedule(9999, today: today));
   await r.failingStep(
@@ -416,8 +436,8 @@ void main() {
     // `deleteEntry(food)`, `deleteEntry(water)`… là một hàm ghi, báo bảng theo loại mục.
     expect(
       {for (final k in r.reportedByMethod.keys) k.split('(').first},
-      hasLength(80),
-      reason: 'đủ 80 hàm ghi của JournalRepository',
+      hasLength(85),
+      reason: 'đủ 85 hàm ghi của JournalRepository',
     );
   });
 
@@ -429,6 +449,6 @@ void main() {
     expect(repo.lastChangeSeq, 1);
     await pumpEventQueue();
     expect(events.single.seq, 1);
-    expect(JournalTables.all, hasLength(28));
+    expect(JournalTables.all, hasLength(29));
   });
 }

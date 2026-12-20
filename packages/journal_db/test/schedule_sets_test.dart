@@ -397,12 +397,12 @@ void main() {
     await repo.addSchedule(pid, 480, 1, validFrom: '2026-11-01');
     await repo.addSchedule(pid, 720, 1, validFrom: '2026-11-01', validTo: '2026-11-10');
     for (final sql in [
+      ...dropWaterScheduleTables,
       'DROP INDEX IF EXISTS schedules_set',
       'ALTER TABLE schedules DROP COLUMN set_id',
       'ALTER TABLE schedules DROP COLUMN suspended',
       'ALTER TABLE schedules DROP COLUMN suspended_to',
       'DROP TABLE schedule_sets',
-      ...dropWaterScheduleTables,
       'UPDATE meta SET schema_version = 6',
     ]) {
       await repo.db.customStatement(sql);

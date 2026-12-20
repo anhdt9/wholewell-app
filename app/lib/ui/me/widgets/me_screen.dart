@@ -101,6 +101,16 @@ class _MeScreenState extends State<MeScreen> {
                 subtitle: _mealSummary(l10n, vm.dayTimes),
                 onTap: () => push(AppRoutes.dayTimes),
               ),
+              _MeRow(
+                icon: AppDuotone.household,
+                title: l10n.householdTitle,
+                subtitle: !vm.household.enabled
+                    ? l10n.householdMeOff
+                    : vm.household.members == 0
+                    ? l10n.householdMeEmpty
+                    : l10n.householdMeMembers(vm.household.members),
+                onTap: () => push(AppRoutes.household),
+              ),
             ]),
             SectionHeader.aboveCard(l10n.meGroupReminders),
             _group([

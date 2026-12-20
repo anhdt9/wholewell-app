@@ -171,26 +171,32 @@ abstract interface class ScheduleRepository {
   Future<void> dispose();
 }
 
+/// [memberId]: lịch của một người nhà (đặc tả kho-dung-chung); null là của chủ máy. Mọi đọc, ghi đi qua phạm vi đó.
 class CachedScheduleRepository implements ScheduleRepository {
-  CachedScheduleRepository(JournalDbService db)
+  CachedScheduleRepository(JournalDbService db, {this.memberId})
     : _db = db,
-      _cache = TableCache(db: db, reads: ScheduleRepository.reads, load: loadScheduleDay, empty: emptyScheduleDay),
+      _cache = TableCache(
+        db: db,
+        reads: ScheduleRepository.reads,
+        load: _scoped(memberId, loadScheduleDay),
+        empty: emptyScheduleDay,
+      ),
       _fromCache = TableCache(
         db: db,
         reads: const {JournalTables.schedules},
-        load: (j, day) => j.schedulesFrom(day),
+        load: _scoped(memberId, (j, day) => j.schedulesFrom(day)),
         empty: const [],
       ),
       _unmarkedCache = TableCache(
         db: db,
         reads: const {JournalTables.schedules, JournalTables.doseOccurrences, JournalTables.products},
-        load: loadUnmarkedDoses,
+        load: _scoped(memberId, loadUnmarkedDoses),
         empty: const [],
       ),
       _setsCache = TableCache(
         db: db,
         reads: const {JournalTables.scheduleSets, JournalTables.schedules},
-        load: loadScheduleSets,
+        load: _scoped(memberId, loadScheduleSets),
         empty: emptyScheduleSets,
       ),
       _adherenceCache = TableCache(
@@ -201,9 +207,18 @@ class CachedScheduleRepository implements ScheduleRepository {
           JournalTables.doseEntries,
           JournalTables.products,
         },
-        load: loadAdherenceData,
+        load: _scoped(memberId, loadAdherenceData),
         empty: emptyAdherenceData,
       );
+
+  final int? memberId;
+
+  static CacheLoader<K, V> _scoped<K, V>(int? memberId, CacheLoader<K, V> load) =>
+      memberId == null ? load : (j, key) => load(j.forMember(memberId), key);
+
+  /// Ghi trong phạm vi của repository này.
+  Future<Result<T>> _write<T>(Future<T> Function(JournalRepository journal) write) =>
+      writeJournal(_db, (j) => write(memberId == null ? j : j.forMember(memberId!)));
 
   final JournalDbService _db;
   final TableCache<String, ScheduleDay> _cache;
@@ -234,22 +249,21 @@ class CachedScheduleRepository implements ScheduleRepository {
 
   @override
   Future<Result<int>> createSet(String name, {int? copyFrom, required String today}) =>
-      writeJournal(_db, (j) => j.createScheduleSet(name, copyFrom: copyFrom, today: today));
+      _write((j) => j.createScheduleSet(name, copyFrom: copyFrom, today: today));
 
   @override
-  Future<Result<void>> renameSet(int id, String name) => writeJournal(_db, (j) => j.renameScheduleSet(id, name));
+  Future<Result<void>> renameSet(int id, String name) => _write((j) => j.renameScheduleSet(id, name));
 
   @override
   Future<Result<void>> setSetEnabled(int id, bool enabled, {required String today}) =>
-      writeJournal(_db, (j) => j.setScheduleSetEnabled(id, enabled, today: today));
+      _write((j) => j.setScheduleSetEnabled(id, enabled, today: today));
 
   @override
   Future<Result<ScheduleSetDeletion>> deleteSet(int id, {required String today}) =>
-      writeJournal(_db, (j) => j.deleteScheduleSet(id, today: today));
+      _write((j) => j.deleteScheduleSet(id, today: today));
 
   @override
-  Future<Result<void>> undoDeleteSet(ScheduleSetDeletion deletion) =>
-      writeJournal(_db, (j) => j.undoDeleteScheduleSet(deletion));
+  Future<Result<void>> undoDeleteSet(ScheduleSetDeletion deletion) => _write((j) => j.undoDeleteScheduleSet(deletion));
 
   @override
   Future<Result<void>> addSchedule(
@@ -265,8 +279,7 @@ class CachedScheduleRepository implements ScheduleRepository {
     bool enableSet = false,
     String? newSetName,
     String? today,
-  }) => writeJournal(
-    _db,
+  }) => _write(
     (j) => j.transaction(() async {
       var set = setId;
       if (newSetName != null) {
@@ -290,7 +303,7 @@ class CachedScheduleRepository implements ScheduleRepository {
 
   @override
   Future<Result<int>> addOneTime(int productId, int timeOfDay, double servings, {required String day}) =>
-      writeJournal(_db, (j) => j.addSchedule(productId, timeOfDay, servings, validFrom: day, validTo: nextDay(day)));
+      _write((j) => j.addSchedule(productId, timeOfDay, servings, validFrom: day, validTo: nextDay(day)));
 
   @override
   Future<Result<ScheduleChange>> updateSchedule(
@@ -302,8 +315,7 @@ class CachedScheduleRepository implements ScheduleRepository {
     bool? remind,
     ScheduleEnd? end,
     required String today,
-  }) => writeJournal(
-    _db,
+  }) => _write(
     (j) => j.updateSchedule(
       id,
       timeOfDay: timeOfDay,
@@ -317,12 +329,10 @@ class CachedScheduleRepository implements ScheduleRepository {
   );
 
   @override
-  Future<Result<String>> endSchedule(int id, {required String today}) =>
-      writeJournal(_db, (j) => j.endSchedule(id, today: today));
+  Future<Result<String>> endSchedule(int id, {required String today}) => _write((j) => j.endSchedule(id, today: today));
 
   @override
-  Future<Result<int>> applyEdits(List<ScheduleEdit> edits, {required String today}) => writeJournal(
-    _db,
+  Future<Result<int>> applyEdits(List<ScheduleEdit> edits, {required String today}) => _write(
     (j) => j.transaction(() async {
       bool after(String day) => day.compareTo(today) > 0;
       var later = 0;
@@ -371,12 +381,10 @@ class CachedScheduleRepository implements ScheduleRepository {
   );
 
   @override
-  Future<Result<void>> skipOccurrence(OccurrenceRef occurrence) =>
-      writeJournal(_db, (j) => j.skipOccurrence(occurrence));
+  Future<Result<void>> skipOccurrence(OccurrenceRef occurrence) => _write((j) => j.skipOccurrence(occurrence));
 
   @override
-  Future<Result<void>> clearOccurrence(OccurrenceRef occurrence) =>
-      writeJournal(_db, (j) => j.clearOccurrence(occurrence));
+  Future<Result<void>> clearOccurrence(OccurrenceRef occurrence) => _write((j) => j.clearOccurrence(occurrence));
 
   @override
   Future<void> dispose() async {
@@ -384,5 +392,24 @@ class CachedScheduleRepository implements ScheduleRepository {
     await _fromCache.dispose();
     await _unmarkedCache.dispose();
     await _setsCache.dispose();
+  }
+}
+
+/// Repository lịch của từng người nhà (đặc tả kho-dung-chung): tạo khi cần, giữ tới khi đóng app (mỗi người một cache).
+class MemberScheduleRepositories {
+  MemberScheduleRepositories(this._db);
+
+  final JournalDbService _db;
+  final _repos = <int, CachedScheduleRepository>{};
+
+  ScheduleRepository of(int memberId) =>
+      _repos.putIfAbsent(memberId, () => CachedScheduleRepository(_db, memberId: memberId));
+
+  Future<void> dispose() async {
+    final repos = [..._repos.values];
+    _repos.clear();
+    for (final r in repos) {
+      await r.dispose();
+    }
   }
 }

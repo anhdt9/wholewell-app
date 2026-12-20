@@ -6,7 +6,7 @@ import 'dart:math' as math;
 import 'models.dart';
 import 'reference_pack.dart';
 
-GroupDef? _findGroup(ReferencePack pack, Profile p) {
+GroupDef? _findGroup(ReferencePack pack, DriSubject p) {
   for (final g in pack.groups) {
     if (g.stage != p.stage) continue;
     if (g.sex != null && g.sex != p.sex) continue;
@@ -18,14 +18,14 @@ GroupDef? _findGroup(ReferencePack pack, Profile p) {
 }
 
 /// Nhóm DRI theo dữ liệu gói. Ném [NotComputed] khi tuổi không khớp nhóm nào.
-GroupDef driGroupDefFor(ReferencePack pack, Profile p) {
+GroupDef driGroupDefFor(ReferencePack pack, DriSubject p) {
   final g = _findGroup(pack, p);
   if (g == null) throw const NotComputed(NotComputedReason.ageUnsupported);
   return g;
 }
 
 /// Mã nhóm DRI theo dữ liệu gói.
-String driGroupFor(ReferencePack pack, Profile p) => driGroupDefFor(pack, p).id;
+String driGroupFor(ReferencePack pack, DriSubject p) => driGroupDefFor(pack, p).id;
 
 class Target {
   final String nutrientId;
@@ -53,13 +53,13 @@ Target? targetFor(ReferencePack pack, Profile p, String nutrientId) {
 
 /// UL cho [nutrientId], đã xét quy tắc 12 tháng trước mốc đổi nhóm tuổi
 /// (lấy mức thấp hơn giữa nhóm hiện tại và nhóm kế tiếp); null nếu chưa xác định.
-double? ulFor(ReferencePack pack, Profile p, String nutrientId) {
+double? ulFor(ReferencePack pack, DriSubject p, String nutrientId) {
   final def = pack.nutrients[nutrientId];
   if (def == null) return null;
   final g1 = driGroupDefFor(pack, p);
   final u1 = def.ul[g1.id];
   if (g1.maxAge != null && p.ageYears == g1.maxAge) {
-    final g2 = _findGroup(pack, p.copyWith(ageYears: p.ageYears + 1));
+    final g2 = _findGroup(pack, p.withAge(p.ageYears + 1));
     if (g2 != null && g2.id != g1.id) {
       final u2 = def.ul[g2.id];
       if (u1 != null && u2 != null) return math.min(u1, u2);
@@ -121,20 +121,20 @@ class UlFlag {
 }
 
 /// Kiểm tra UL cho một ngày.
-List<UlFlag> checkUlDay(ReferencePack pack, Profile p, List<IntakeItem> day) =>
+List<UlFlag> checkUlDay(ReferencePack pack, DriSubject p, List<IntakeItem> day) =>
     _checkUl(pack, p, [day], UlFlagKind.daily);
 
 /// Kiểm tra UL theo trung bình các ngày có ghi (tự lọc bỏ ngày rỗng).
-List<UlFlag> checkUlAverage(ReferencePack pack, Profile p, List<List<IntakeItem>> loggedDays) => _checkUl(pack, p, [
+List<UlFlag> checkUlAverage(ReferencePack pack, DriSubject p, List<List<IntakeItem>> loggedDays) => _checkUl(pack, p, [
   for (final d in loggedDays)
     if (d.isNotEmpty) d,
 ], UlFlagKind.sevenDayAverage);
 
 /// Kiểm tra UL cho một ngày điển hình theo lịch uống.
-List<UlFlag> checkUlSchedule(ReferencePack pack, Profile p, List<IntakeItem> scheduledDailyItems) =>
+List<UlFlag> checkUlSchedule(ReferencePack pack, DriSubject p, List<IntakeItem> scheduledDailyItems) =>
     _checkUl(pack, p, [scheduledDailyItems], UlFlagKind.schedule);
 
-List<UlFlag> _checkUl(ReferencePack pack, Profile p, List<List<IntakeItem>> days, UlFlagKind kind) {
+List<UlFlag> _checkUl(ReferencePack pack, DriSubject p, List<List<IntakeItem>> days, UlFlagKind kind) {
   if (days.isEmpty) return const [];
   driGroupDefFor(pack, p);
   final flags = <UlFlag>[];

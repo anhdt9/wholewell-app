@@ -19,6 +19,7 @@ import 'package:health_engine/health_engine.dart' show ReferencePack;
 import 'package:journal_db/journal_db.dart' show JournalChange, JournalRepository;
 import 'package:journal_db/models.dart';
 
+import '../data/repositories/household_repository.dart';
 import '../data/repositories/schedule_repository.dart';
 import '../data/repositories/session_repository.dart';
 import '../data/repositories/settings_repository.dart';
@@ -32,6 +33,7 @@ import '../data/services/drive_service.dart';
 import '../data/services/journal_db_service.dart';
 import '../data/services/session_lifecycle.dart';
 import '../domain/expiry_reminders.dart';
+import '../domain/household.dart' show nextDueAfter;
 import '../domain/low_stock.dart';
 import '../domain/workout_plans.dart';
 import '../l10n/app_localizations.dart';
@@ -60,6 +62,7 @@ class AppCoordinator {
     required SupplementDoseRepository doses,
     required WaterScheduleRepository water,
     WorkoutPlanRepository? workoutPlans,
+    HouseholdRepository? household,
     required JournalDbService journalDb,
     ReferencePack? pack,
     @visibleForTesting bool Function()? atRootScreen,
@@ -80,6 +83,7 @@ class AppCoordinator {
        _waterRepo = water,
        _logWater = LogReminderWaterUseCase(water: water),
        _planRepo = workoutPlans,
+       _household = household,
        _atRootOverride = atRootScreen;
 
   /// Lấy mọi phụ thuộc từ gốc lắp ghép [app].
@@ -101,6 +105,7 @@ class AppCoordinator {
     doses: app.supplementDoseRepository,
     water: app.waterScheduleRepository,
     workoutPlans: app.workoutPlanRepository,
+    household: app.householdRepository,
     journalDb: app.journalDb,
     pack: app.pack,
     atRootScreen: atRootScreen,
@@ -123,6 +128,7 @@ class AppCoordinator {
   final WaterScheduleRepository _waterRepo;
   final LogReminderWaterUseCase _logWater;
   final WorkoutPlanRepository? _planRepo;
+  final HouseholdRepository? _household;
   final ReferencePack? _pack;
   final bool Function()? _atRootOverride;
 
@@ -130,6 +136,10 @@ class AppCoordinator {
   StreamSubscription<NotificationAction>? _actionSub;
   StreamSubscription<void>? _logSub;
   Timer? _midnight;
+
+  /// Kho dùng chung: nghe lịch người nhà để hẹn tự trừ kho đúng giờ khi app đang mở.
+  CacheHandle<HouseholdData>? _householdData;
+  Timer? _householdDue;
   bool _started = false;
   bool _disposed = false;
 
@@ -171,7 +181,11 @@ class AppCoordinator {
   // ---------------------------------------------------------------------------------------------------------------
   // Vòng đời app
 
-  void _onBackground() => _backgroundedAt ??= clock.now();
+  void _onBackground() {
+    _backgroundedAt ??= clock.now();
+    _householdDue?.cancel();
+    _householdDue = null;
+  }
 
   /// Kết nối nhật ký đang gắn; đổi sang kết nối khác là dữ liệu được thay.
   JournalRepository? _journal;
@@ -224,6 +238,8 @@ class AppCoordinator {
         _viewedDay.setDay(now);
       }
       await _sessionLifecycle.checkAgeBump();
+      _deductHousehold();
+      _armHouseholdDue();
     }
     await _drive.checkState(fromResume: true);
   }
@@ -406,12 +422,38 @@ class AppCoordinator {
       _settingsData = _settings.watch(_onReminderData);
       _water = _waterRepo.watchDay(_reminderDay!, _onReminderData);
       _plans = _planRepo?.watch(_reminderDay!, _onReminderData);
+      _householdData = _household?.watch(_reminderDay!, _armHouseholdDue);
+      _armHouseholdDue();
       _forceSync = true;
     } else {
       unawaited(_refreshReminderData());
     }
     unawaited(_logFromNotifications());
+    _deductHousehold();
     _maybeTakePending();
+  }
+
+  /// Kho dùng chung: trừ kho các lần theo lịch của người nhà đã tới giờ (đặc tả kho-dung-chung). Tắt thì không làm gì.
+  void _deductHousehold() {
+    final household = _household;
+    if (household != null) unawaited(household.deductDue(clock.now()));
+  }
+
+  /// Hẹn tự trừ kho ở lần tới giờ kế tiếp hôm nay khi app đang mở (tính lại mỗi khi lịch, người nhà, cài đặt đổi; qua 0
+  /// giờ thì [_armMidnight] trừ và hẹn lại). App ở nền thì không hẹn; quay lại thì [resume] trừ bù và hẹn lại.
+  void _armHouseholdDue() {
+    _householdDue?.cancel();
+    _householdDue = null;
+    final data = _householdData;
+    if (_disposed || _backgroundedAt != null || data == null || !data.loaded || !data.value.enabled) return;
+    final now = clock.now();
+    final next = nextDueAfter([for (final m in data.value.members) ...m.upcoming], now);
+    if (next == null) return;
+    // Trễ một giây để chắc chắn đã qua giờ khi đọc đồng hồ.
+    _householdDue = Timer(next.difference(now) + const Duration(seconds: 1), () {
+      _deductHousehold();
+      _armHouseholdDue();
+    });
   }
 
   Future<void> _refreshReminderData() async {
@@ -453,6 +495,10 @@ class AppCoordinator {
     final oldPlans = _plans;
     _water = _waterRepo.watchDay(today, _onReminderData);
     _plans = _planRepo?.watch(today, _onReminderData);
+    final oldHousehold = _householdData;
+    _householdData = _household?.watch(today, _armHouseholdDue);
+    oldHousehold?.cancel();
+    _armHouseholdDue();
     old.cancel();
     oldUpcoming?.cancel();
     oldWater?.cancel();
@@ -468,6 +514,8 @@ class AppCoordinator {
     _midnight = Timer(next.difference(now), () {
       _rollReminderDay();
       _armMidnight();
+      // Lịch không giờ cố định của người nhà tới giờ từ đầu ngày.
+      if (_session.status == DataStatus.ready) _deductHousehold();
     });
   }
 
@@ -785,6 +833,8 @@ class AppCoordinator {
     unawaited(_logSub?.cancel());
     unawaited(_dbSub?.cancel());
     _midnight?.cancel();
+    _householdDue?.cancel();
+    _householdData?.cancel();
     if (_started) {
       _sessionLifecycle.journalLoads.removeListener(_onJournalLoaded);
       _session.removeListener(_maybeTakePending);

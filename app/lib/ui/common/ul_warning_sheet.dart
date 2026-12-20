@@ -21,10 +21,11 @@ Future<bool> showUlWarningSheet(
   Map<String, int> flagDays = const {},
   String? backLabel,
   String? confirmLabel,
+  String? title,
 }) async {
   final ok = await showDsBottomSheet<bool>(
     context: context,
-    header: (ctx) => SheetTitle(AppLocalizations.of(ctx).scheduleUlTitle),
+    header: (ctx) => SheetTitle(title ?? AppLocalizations.of(ctx).scheduleUlTitle),
     builder: (ctx) => _UlWarningList(flags: flags, pack: pack, caution: caution, flagDays: flagDays),
     actions: (ctx) {
       final l10n = AppLocalizations.of(ctx);

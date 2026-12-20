@@ -72,26 +72,278 @@ Map<String, double> _decode(Object? json) => {
   for (final e in (jsonDecode(json! as String) as Map<String, dynamic>).entries) e.key: (e.value as num).toDouble(),
 };
 
+/// Trạng thái ghi dùng chung giữa repository chủ máy và các phạm vi người nhà ([DriftJournalRepository.forMember]):
+/// một luồng sự kiện, một số thứ tự, một hàng chờ ghi, một giao dịch.
+class _WriteCore {
+  final changes = StreamController<JournalChange>.broadcast();
+  int seq = 0;
+  Future<void>? pendingWrite;
+}
+
 class DriftJournalRepository implements JournalRepository {
   final JournalDatabase db;
   final DateTime Function() _now;
-  final _changes = StreamController<JournalChange>.broadcast();
-  int _seq = 0;
-  Future<void>? _pendingWrite;
-
-  DriftJournalRepository(this.db, {DateTime Function()? now}) : _now = now ?? (() => clock.now());
+  final _WriteCore _core;
 
   @override
-  Stream<JournalChange> get changes => _changes.stream;
+  final int? memberId;
+
+  DriftJournalRepository(this.db, {DateTime Function()? now})
+    : _now = now ?? (() => clock.now()),
+      _core = _WriteCore(),
+      memberId = null;
+
+  DriftJournalRepository._member(this.db, this._now, this._core, int this.memberId);
 
   @override
-  int get lastChangeSeq => _seq;
+  JournalRepository forMember(int memberId) => DriftJournalRepository._member(db, _now, _core, memberId);
+
+  /// Điều kiện chọn thời gian biểu của phạm vi này (cột `member_id` của `schedule_sets`).
+  String get _setScope => memberId == null ? 'member_id IS NULL' : 'member_id = $memberId';
+
+  /// Mã các thời gian biểu của phạm vi này, để lọc `schedules.set_id`.
+  String get _setIds => '(SELECT id FROM schedule_sets WHERE $_setScope)';
+
+  static const _ownerSetIds = '(SELECT id FROM schedule_sets WHERE member_id IS NULL)';
+
+  /// Điều kiện chọn lần uống của phạm vi này (cột `member_id` của `dose_entries`, [alias] là tên bảng trong câu).
+  String _doseScope([String alias = '']) {
+    final col = alias.isEmpty ? 'member_id' : '$alias.member_id';
+    return memberId == null ? '$col IS NULL' : '$col = $memberId';
+  }
+
+  // ── Kho dùng chung trong nhà (đặc tả kho-dung-chung) ──
+
+  @override
+  Future<HouseholdSettings> householdSettings() => _guard(() async {
+    final r = (await _select('SELECT household_enabled, household_since FROM settings WHERE id = 1')).first;
+    final since = r['household_since'] as String?;
+    return HouseholdSettings(enabled: r['household_enabled'] == 1, since: since == null ? null : DateTime.parse(since));
+  });
+
+  /// Bật thì ghi thời điểm bật, giờ địa phương (tự trừ kho chỉ các lần tới giờ từ lúc này, không trừ bù quãng đã tắt);
+  /// tắt giữ người nhà và lịch.
+  @override
+  Future<void> setHouseholdEnabled(bool enabled) => _guard(
+    writes: JournalWrites.householdSettings,
+    () => _update(
+      'UPDATE settings SET household_since = CASE WHEN ? = 1 AND household_enabled = 0 THEN ? ELSE household_since END, '
+      'household_enabled = ? WHERE id = 1',
+      [enabled, _now().toIso8601String(), enabled],
+    ),
+  );
+
+  @override
+  Future<List<HouseholdMember>> householdMembers() => _guard(
+    () async => [
+      for (final r in await _select(
+        'SELECT m.*, (SELECT s.id FROM schedule_sets s WHERE s.member_id = m.id ORDER BY s.id LIMIT 1) AS set_id '
+        'FROM household_members m ORDER BY m.id',
+      ))
+        HouseholdMember(
+          id: r['id']! as int,
+          name: r['name']! as String,
+          color: r['color']! as int,
+          setId: r['set_id']! as int,
+          consentedAt: DateTime.fromMillisecondsSinceEpoch(r['consented_at']! as int),
+          profile: r['limits_checked'] == 1
+              ? HouseholdMemberProfile(
+                  ageYears: r['age_years']! as int,
+                  ageEnteredOn: r['age_entered_on']! as String,
+                  sex: r['sex'] == 'female' ? Sex.female : Sex.male,
+                  caution: r['caution'] == 1,
+                  cautionAnsweredOn: r['caution_answered_on']! as String,
+                )
+              : null,
+          createdAt: DateTime.fromMillisecondsSinceEpoch(r['created_at']! as int),
+        ),
+    ],
+  );
+
+  /// Tên đã cắt khoảng trắng, đúng độ dài, không trùng (không phân biệt hoa thường) với người nhà khác.
+  Future<String> _checkedMemberName(HouseholdMemberInput input, {int? exceptId}) async {
+    final name = input.name.trim();
+    if (name.isEmpty || name.runes.length > maxHouseholdMemberName) {
+      throw ArgumentError.value(input.name, 'name', 'Tên từ 1 đến $maxHouseholdMemberName ký tự');
+    }
+    if (input.color < 0 || input.color >= householdMemberColors) throw ArgumentError.value(input.color, 'color');
+    final age = input.profile?.ageYears;
+    if (age != null && (age < householdMinLimitsAge || age > 120)) throw ArgumentError.value(age, 'ageYears');
+    for (final r in await _select('SELECT id, name FROM household_members')) {
+      if (r['id'] != exceptId && (r['name']! as String).toLowerCase() == name.toLowerCase()) {
+        throw StateError('Tên "$name" đã có');
+      }
+    }
+    return name;
+  }
+
+  static List<Object?> _memberProfileArgs(HouseholdMemberProfile? p) => [
+    if (p != null) 1 else 0,
+    p?.ageYears,
+    p?.ageEnteredOn,
+    p == null ? null : (p.sex == Sex.female ? 'female' : 'male'),
+    p == null ? null : (p.caution ? 1 : 0),
+    p?.cautionAnsweredOn,
+  ];
+
+  /// Thêm người nhà cùng thời gian biểu riêng (trống, đang bật). Tối đa [maxHouseholdMembers] người.
+  @override
+  Future<int> addHouseholdMember(HouseholdMemberInput input) => _guard(
+    writes: JournalWrites.householdMember,
+    () => db.transaction(() async {
+      final count = (await _select('SELECT COUNT(*) AS n FROM household_members')).first['n']! as int;
+      if (count >= maxHouseholdMembers) throw StateError('Tối đa $maxHouseholdMembers người nhà');
+      final name = await _checkedMemberName(input);
+      final ms = _nowMs;
+      final id = await _insert(
+        'INSERT INTO household_members (name, color, consented_at, limits_checked, age_years, age_entered_on, sex, '
+        'caution, caution_answered_on, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        [name, input.color, ms, ..._memberProfileArgs(input.profile), ms, ms],
+      );
+      await _insert('INSERT INTO schedule_sets (name, enabled, created_at, member_id) VALUES (?, 1, ?, ?)', [
+        name,
+        dayKey(_now()),
+        id,
+      ]);
+      return id;
+    }),
+  );
+
+  @override
+  Future<void> updateHouseholdMember(int id, HouseholdMemberInput input) => _guard(
+    writes: JournalWrites.householdMember,
+    () => db.transaction(() async {
+      final name = await _checkedMemberName(input, exceptId: id);
+      final n = await _update(
+        'UPDATE household_members SET name = ?, color = ?, limits_checked = ?, age_years = ?, age_entered_on = ?, '
+        'sex = ?, caution = ?, caution_answered_on = ?, updated_at = ? WHERE id = ?',
+        [name, input.color, ..._memberProfileArgs(input.profile), _nowMs, id],
+      );
+      if (n == 0) throw StateError('Không còn người nhà này');
+      await _update('UPDATE schedule_sets SET name = ? WHERE member_id = ?', [name, id]);
+    }),
+  );
+
+  /// Xóa hẳn người nhà, lịch và lịch sử uống của họ. Kho không đổi: viên đã trừ coi như đã dùng.
+  @override
+  Future<void> deleteHouseholdMember(int id) => _guard(
+    writes: JournalWrites.deleteHouseholdMember,
+    () => db.transaction(() async {
+      const memberSchedules =
+          'SELECT id FROM schedules WHERE set_id IN (SELECT id FROM schedule_sets WHERE member_id = ?)';
+      // Dòng trừ kho, trạng thái lần theo lịch đi theo lần uống (khóa ngoại); kho không trả lại.
+      await _update('DELETE FROM dose_entries WHERE member_id = ?', [id]);
+      await _update('DELETE FROM dose_occurrences WHERE schedule_id IN ($memberSchedules)', [id]);
+      await _update('DELETE FROM schedules WHERE set_id IN (SELECT id FROM schedule_sets WHERE member_id = ?)', [id]);
+      await _update('DELETE FROM schedule_sets WHERE member_id = ?', [id]);
+      await _update('DELETE FROM household_members WHERE id = ?', [id]);
+    }),
+  );
+
+  /// Số ngày tối đa trừ bù một lần (máy để lâu không mở app).
+  static const _maxDeductDays = 366;
+
+  /// Trừ kho các lần theo lịch của người nhà đã tới giờ mà chưa đánh dấu, từ lúc bật tính năng (và lúc thêm người, ngày
+  /// lịch bắt đầu) tới [now]: lần tới giờ trước mốc này không trừ. Lịch không giờ cố định tính từ đầu ngày, và tính cả
+  /// ngày của mốc. Lần đã đánh dấu (đã uống, không uống) giữ nguyên. Trả số lần đã ghi; không có gì thì không ghi, không
+  /// phát sự kiện.
+  @override
+  Future<int> deductDueMemberDoses(DateTime now, {required String packVersion}) async {
+    final settings = await householdSettings();
+    final since = settings.since;
+    if (!settings.enabled || since == null) return 0;
+    final members = await householdMembers();
+    if (members.isEmpty) return 0;
+    final due = await _guard(() => _dueMemberDoses(members, since, now));
+    if (due.isEmpty) return 0;
+    return _guard(
+      writes: JournalWrites.deductDueMemberDoses,
+      () => db.transaction(() async {
+        var n = 0;
+        for (final d in due) {
+          final scope = DriftJournalRepository._member(db, _now, _core, d.memberId);
+          // Đọc lại trong giao dịch: lần này có thể vừa được đánh dấu.
+          final marked = await _select('SELECT 1 FROM dose_occurrences WHERE schedule_id = ? AND day = ?', [
+            d.schedule.id,
+            d.day,
+          ]);
+          if (marked.isNotEmpty) continue;
+          await scope._recordDoseTx(
+            DoseInput(
+              at: d.at,
+              productId: d.schedule.productId,
+              kind: DoseKind.scheduled,
+              servings: d.schedule.servings,
+              packVersion: packVersion,
+              lines: const [],
+              occurrence: OccurrenceRef(d.schedule.id, d.day),
+              expiredBoxes: ExpiredBoxChoice.skip,
+            ),
+          );
+          n++;
+        }
+        return n;
+      }),
+    );
+  }
+
+  /// Mốc bắt đầu tự trừ kho của người nhà [m]: lúc bật tính năng [since] hay lúc thêm người, lấy lúc sau.
+  static DateTime _memberStartAt(DateTime since, HouseholdMember m) => since.isAfter(m.createdAt) ? since : m.createdAt;
+
+  /// Lần của lịch [s] tới giờ lúc [at] nằm trước mốc [startAt] nên không tự trừ (lịch không giờ cố định tính cả ngày
+  /// của mốc). Dùng chung cho tự trừ và dự báo kho.
+  static bool _beforeMemberStart(Schedule s, DateTime at, DateTime startAt) => !s.anytime && at.isBefore(startAt);
+
+  Future<List<({int memberId, Schedule schedule, String day, DateTime at})>> _dueMemberDoses(
+    List<HouseholdMember> members,
+    DateTime since,
+    DateTime now,
+  ) async {
+    final today = dayKey(now);
+    final earliest = dayKey(DateTime(now.year, now.month, now.day - _maxDeductDays + 1));
+    final out = <({int memberId, Schedule schedule, String day, DateTime at})>[];
+    for (final m in members) {
+      final startAt = _memberStartAt(since, m);
+      var from = dayKey(startAt);
+      if (from.compareTo(earliest) < 0) from = earliest;
+      if (from.compareTo(today) > 0) continue;
+      final scope = DriftJournalRepository._member(db, _now, _core, m.id);
+      final scheds = await scope._schedulesWhere('valid_to IS NULL OR valid_to > ?', [from]);
+      if (scheds.isEmpty) continue;
+      final marked = {
+        for (final r in await _select(
+          'SELECT schedule_id, day FROM dose_occurrences WHERE day >= ? AND day <= ? '
+          'AND schedule_id IN (SELECT id FROM schedules WHERE set_id IN (SELECT id FROM schedule_sets WHERE member_id = ?))',
+          [from, today, m.id],
+        ))
+          '${r['schedule_id']}|${r['day']}',
+      };
+      final start = DateTime.parse(from);
+      for (var d = start; dayKey(d).compareTo(today) <= 0; d = DateTime(d.year, d.month, d.day + 1)) {
+        final day = dayKey(d);
+        for (final s in scheds) {
+          if (!s.runsOn(day) || marked.contains('${s.id}|$day')) continue;
+          final at = s.anytime ? d : DateTime(d.year, d.month, d.day, 0, s.timeOfDay);
+          if (at.isAfter(now) || _beforeMemberStart(s, at, startAt)) continue;
+          out.add((memberId: m.id, schedule: s, day: day, at: at));
+        }
+      }
+    }
+    out.sort((a, b) => a.at.compareTo(b.at));
+    return out;
+  }
+
+  @override
+  Stream<JournalChange> get changes => _core.changes.stream;
+
+  @override
+  int get lastChangeSeq => _core.seq;
 
   /// Khóa vùng (zone) đánh dấu đang ở trong [transaction] của repository này, và danh sách bảng chờ phát.
   static final _txKey = Object();
   static final _txPendingKey = Object();
 
-  bool get _inTransaction => identical(Zone.current[_txKey], this);
+  bool get _inTransaction => identical(Zone.current[_txKey], _core);
 
   void _changed(Set<String> tables) {
     final pending = Zone.current[_txPendingKey];
@@ -99,8 +351,8 @@ class DriftJournalRepository implements JournalRepository {
       pending.add(tables);
       return;
     }
-    _seq++;
-    if (!_changes.isClosed) _changes.add(JournalChange(_seq, tables));
+    _core.seq++;
+    if (!_core.changes.isClosed) _core.changes.add(JournalChange(_core.seq, tables));
   }
 
   @override
@@ -110,7 +362,7 @@ class DriftJournalRepository implements JournalRepository {
       final pending = <Set<String>>[];
       final T result;
       try {
-        result = await runZoned(() => db.transaction(action), zoneValues: {_txKey: this, _txPendingKey: pending});
+        result = await runZoned(() => db.transaction(action), zoneValues: {_txKey: _core, _txPendingKey: pending});
       } on Error {
         rethrow;
       } on StorageFullException {
@@ -129,16 +381,16 @@ class DriftJournalRepository implements JournalRepository {
   Future<T> _serializeWrite<T>(Future<T> Function() action) async {
     // Trong giao dịch: giao dịch đã giữ lượt ghi.
     if (_inTransaction) return action();
-    while (_pendingWrite != null) {
-      await _pendingWrite;
+    while (_core.pendingWrite != null) {
+      await _core.pendingWrite;
     }
     final completer = Completer<void>();
-    _pendingWrite = completer.future;
+    _core.pendingWrite = completer.future;
     try {
       return await action();
     } finally {
-      if (identical(_pendingWrite, completer.future)) {
-        _pendingWrite = null;
+      if (identical(_core.pendingWrite, completer.future)) {
+        _core.pendingWrite = null;
       }
       if (!completer.isCompleted) completer.complete();
     }
@@ -1134,7 +1386,7 @@ class DriftJournalRepository implements JournalRepository {
     final doses = {
       for (final r in await _select(
         'SELECT product_id, COUNT(*) AS n, MIN(day) AS first_day, MAX(day) AS last_day FROM dose_entries '
-        'WHERE product_id IN (SELECT id FROM products WHERE archived = 1) GROUP BY product_id',
+        'WHERE product_id IN (SELECT id FROM products WHERE archived = 1) AND member_id IS NULL GROUP BY product_id',
       ))
         r['product_id']! as int: r,
     };
@@ -1166,8 +1418,21 @@ class DriftJournalRepository implements JournalRepository {
           ? 'SELECT * FROM products ORDER BY id DESC'
           : 'SELECT * FROM products WHERE archived = 0 ORDER BY id DESC',
     );
-    final scheds = await schedulesFrom(today);
-    final markedToday = {for (final o in await occurrencesOn(today)) o.scheduleId};
+    // Kho của cả máy: lịch của chủ máy, và của người nhà khi đang bật kho dùng chung (đặc tả kho-dung-chung).
+    final household = await householdSettings();
+    final stockSets = household.enabled ? '(SELECT id FROM schedule_sets)' : _ownerSetIds;
+    final scheds = await _schedulesWhere(
+      'valid_to IS NULL OR valid_to > ?',
+      [today],
+      withBreak: true,
+      setIds: stockSets,
+    );
+    final markedToday = {
+      for (final r in await _select('SELECT schedule_id FROM dose_occurrences WHERE day = ?', [today]))
+        r['schedule_id']! as int,
+      // Lần hôm nay của người nhà tới giờ trước lúc bật lại hay lúc thêm người: không tự trừ nên không tính vào hôm nay.
+      ...await _memberSkippedToday(household, scheds, t),
+    };
     final recentDoses = await dosesBetween(from, today);
     // Hộp của mọi sản phẩm trong một truy vấn, không truy vấn theo từng sản phẩm (rà soát P2-6).
     final boxesByProduct = <int, List<StockBox>>{};
@@ -1202,6 +1467,25 @@ class DriftJournalRepository implements JournalRepository {
     }
     return out;
   });
+
+  /// Mã lịch người nhà có lần hôm nay ([now]) tới giờ trước mốc bắt đầu tự trừ của người đó (cùng điều kiện với
+  /// [deductDueMemberDoses]).
+  Future<Set<int>> _memberSkippedToday(HouseholdSettings household, List<Schedule> scheds, DateTime now) async {
+    final since = household.since;
+    if (!household.enabled || since == null) return const {};
+    final today = dayKey(now);
+    final startBySet = <int, DateTime>{
+      for (final m in await householdMembers())
+        if (dayKey(_memberStartAt(since, m)) == today) m.setId: _memberStartAt(since, m),
+    };
+    if (startBySet.isEmpty) return const {};
+    final day = DateTime.parse(today);
+    return {
+      for (final s in scheds)
+        if (startBySet[s.setId] case final startAt?)
+          if (_beforeMemberStart(s, DateTime(day.year, day.month, day.day, 0, s.timeOfDay), startAt)) s.id,
+    };
+  }
 
   ProductIngredient _rowToIngredient(Map<String, Object?> r) => ProductIngredient(
     id: r['id']! as int,
@@ -1459,7 +1743,10 @@ class DriftJournalRepository implements JournalRepository {
     () => db.transaction(() async {
       final set = setId ?? await _defaultScheduleSetId();
       if (setId != null) {
-        final rows = await _select('SELECT enabled FROM schedule_sets WHERE id = ? AND deleted_on IS NULL', [setId]);
+        final rows = await _select(
+          'SELECT enabled FROM schedule_sets WHERE id = ? AND deleted_on IS NULL AND $_setScope',
+          [setId],
+        );
         if (rows.isEmpty) throw StateError('Không có thời gian biểu $setId');
         if (rows.first['enabled'] != 1) throw StateError('Thời gian biểu $setId đang tắt');
       }
@@ -1474,9 +1761,11 @@ class DriftJournalRepository implements JournalRepository {
   /// Mã thời gian biểu cho lịch mới khi không chỉ định: cái đang bật đầu tiên; chưa có thì tạo thời gian biểu mặc định.
   Future<int> _defaultScheduleSetId() async {
     final rows = await _select(
-      'SELECT id FROM schedule_sets WHERE deleted_on IS NULL AND enabled = 1 ORDER BY id LIMIT 1',
+      'SELECT id FROM schedule_sets WHERE deleted_on IS NULL AND enabled = 1 AND $_setScope ORDER BY id LIMIT 1',
     );
     if (rows.isNotEmpty) return rows.first['id']! as int;
+    // Người nhà luôn có đúng một thời gian biểu, tạo khi thêm người.
+    if (memberId != null) throw StateError('Người nhà $memberId không có thời gian biểu');
     return _insert('INSERT INTO schedule_sets (name, enabled, created_at) VALUES (?, 1, ?)', [
       await _freeScheduleSetName(defaultScheduleSetName),
       dayKey(_now()),
@@ -1486,7 +1775,7 @@ class DriftJournalRepository implements JournalRepository {
   /// [base], hoặc "[base] 2", "[base] 3"… khi đã có thời gian biểu chưa xóa trùng tên.
   Future<String> _freeScheduleSetName(String base) async {
     final taken = {
-      for (final r in await _select('SELECT name FROM schedule_sets WHERE deleted_on IS NULL'))
+      for (final r in await _select('SELECT name FROM schedule_sets WHERE deleted_on IS NULL AND member_id IS NULL'))
         (r['name']! as String).toLowerCase(),
     };
     var name = base;
@@ -1585,39 +1874,49 @@ class DriftJournalRepository implements JournalRepository {
 
   /// Có lịch giống hệt (sản phẩm, giờ, lượng, các thứ) đã kết thúc trước ngày nó bắt đầu. Tạm dừng ghi đúng như vậy:
   /// lịch cũ kết thúc, bản sao bắt đầu sau quãng nghỉ. Lịch kết thúc vì tắt cả thời gian biểu thì không phải tạm dừng.
-  static const _afterBreak =
+  static String _afterBreak(String setIds) =>
       'EXISTS (SELECT 1 FROM schedules e WHERE e.product_id = s.product_id AND e.time_of_day = s.time_of_day '
-      'AND e.servings = s.servings AND e.weekdays = s.weekdays AND e.anytime = s.anytime AND e.suspended = 0 AND e.valid_to < s.valid_from)';
+      'AND e.servings = s.servings AND e.weekdays = s.weekdays AND e.anytime = s.anytime AND e.suspended = 0 '
+      'AND e.valid_to < s.valid_from AND e.set_id IN $setIds)';
 
-  Future<List<Schedule>> _schedulesWhere(String where, List<Object?> args, {bool withBreak = false}) async => [
-    for (final r in await _select(
-      'SELECT s.*, ${withBreak ? _afterBreak : '0'} AS after_break FROM schedules s WHERE $where '
-      'ORDER BY time_of_day, id',
-      args,
-    ))
-      Schedule(
-        r['id']! as int,
-        r['product_id']! as int,
-        r['time_of_day']! as int,
-        _d(r['servings']),
-        r['valid_from']! as String,
-        r['valid_to'] as String?,
-        weekdays: r['weekdays']! as int,
-        anytime: r['anytime'] == 1,
-        remind: r['remind'] == 1,
-        setId: r['set_id']! as int,
-        suspended: r['suspended'] == 1,
-        suspendedTo: r['suspended_to'] as String?,
-        afterBreak: r['after_break'] == 1,
-      ),
-  ];
+  /// Lịch thỏa [where] trong các thời gian biểu [setIds] (mặc định của phạm vi này: chủ máy, hay một người nhà).
+  Future<List<Schedule>> _schedulesWhere(
+    String where,
+    List<Object?> args, {
+    bool withBreak = false,
+    String? setIds,
+  }) async {
+    final ids = setIds ?? _setIds;
+    return [
+      for (final r in await _select(
+        'SELECT s.*, ${withBreak ? _afterBreak(ids) : '0'} AS after_break FROM schedules s '
+        'WHERE ($where) AND s.set_id IN $ids ORDER BY time_of_day, id',
+        args,
+      ))
+        Schedule(
+          r['id']! as int,
+          r['product_id']! as int,
+          r['time_of_day']! as int,
+          _d(r['servings']),
+          r['valid_from']! as String,
+          r['valid_to'] as String?,
+          weekdays: r['weekdays']! as int,
+          anytime: r['anytime'] == 1,
+          remind: r['remind'] == 1,
+          setId: r['set_id']! as int,
+          suspended: r['suspended'] == 1,
+          suspendedTo: r['suspended_to'] as String?,
+          afterBreak: r['after_break'] == 1,
+        ),
+    ];
+  }
 
   // ---- Thời gian biểu (đặc tả timetables) ----
 
   @override
   Future<List<ScheduleSet>> scheduleSets() => _guard(
     () async => [
-      for (final r in await _select('SELECT * FROM schedule_sets WHERE deleted_on IS NULL ORDER BY id'))
+      for (final r in await _select('SELECT * FROM schedule_sets WHERE deleted_on IS NULL AND $_setScope ORDER BY id'))
         ScheduleSet(r['id']! as int, r['name']! as String, enabled: r['enabled'] == 1),
     ],
   );
@@ -1627,10 +1926,10 @@ class DriftJournalRepository implements JournalRepository {
   Future<String> _checkedScheduleSetName(String raw, {int? exceptId}) async {
     final name = raw.trim();
     if (name.isEmpty || name.runes.length > 40) throw ArgumentError.value(raw, 'name', 'Tên từ 1 đến 40 ký tự');
-    final dup = await _select('SELECT 1 FROM schedule_sets WHERE deleted_on IS NULL AND lower(name) = ? AND id != ?', [
-      name.toLowerCase(),
-      exceptId ?? -1,
-    ]);
+    final dup = await _select(
+      'SELECT 1 FROM schedule_sets WHERE deleted_on IS NULL AND member_id IS NULL AND lower(name) = ? AND id != ?',
+      [name.toLowerCase(), exceptId ?? -1],
+    );
     if (dup.isNotEmpty) throw StateError('Tên "$name" đã có');
     return name;
   }
@@ -1695,9 +1994,10 @@ class DriftJournalRepository implements JournalRepository {
 
   /// Tắt mọi thời gian biểu đang bật trừ [exceptId] (chỉ một thời gian biểu chạy tại một thời điểm).
   Future<void> _disableOtherScheduleSets(int exceptId, String today) async {
-    for (final r in await _select('SELECT id FROM schedule_sets WHERE deleted_on IS NULL AND enabled = 1 AND id != ?', [
-      exceptId,
-    ])) {
+    for (final r in await _select(
+      'SELECT id FROM schedule_sets WHERE deleted_on IS NULL AND enabled = 1 AND id != ? AND $_setScope',
+      [exceptId],
+    )) {
       await _disableScheduleSet(r['id']! as int, today);
     }
   }
@@ -1874,7 +2174,10 @@ class DriftJournalRepository implements JournalRepository {
   @override
   Future<List<Occurrence>> occurrencesOn(String day) => _guard(
     () async => [
-      for (final r in await _select('SELECT * FROM dose_occurrences WHERE day = ?', [day]))
+      for (final r in await _select(
+        'SELECT * FROM dose_occurrences WHERE day = ? AND schedule_id IN (SELECT id FROM schedules WHERE set_id IN $_setIds)',
+        [day],
+      ))
         Occurrence(
           r['schedule_id']! as int,
           r['day']! as String,
@@ -1888,7 +2191,8 @@ class DriftJournalRepository implements JournalRepository {
   Future<List<Occurrence>> occurrencesBetween(String fromDay, String toDay) => _guard(
     () async => [
       for (final r in await _select(
-        'SELECT * FROM dose_occurrences WHERE day >= ? AND day <= ? ORDER BY day, schedule_id',
+        'SELECT * FROM dose_occurrences WHERE day >= ? AND day <= ? '
+        'AND schedule_id IN (SELECT id FROM schedules WHERE set_id IN $_setIds) ORDER BY day, schedule_id',
         [fromDay, toDay],
       ))
         Occurrence(
@@ -1983,64 +2287,65 @@ class DriftJournalRepository implements JournalRepository {
   Future<DoseResult> recordDose(DoseInput d) async {
     checkLinesWritable(d.lines);
     if (d.servings <= 0) throw ArgumentError.value(d.servings, 'servings');
-    return _guard(
-      writes: JournalWrites.dose,
-      () => db.transaction<DoseResult>(() async {
-        final (ms, tz, day) = _when(d.at);
-        final deductions = <BoxDeduction>[];
-        var shortfall = 0.0;
-        if (d.productId != null && d.deductStock) {
-          final product = await _product(d.productId!);
-          final plan = planStockDeduction(
-            boxes: await _boxesOf(d.productId!),
-            need: doseUnits(d.servings, product.unitsPerServing),
-            at: d.at,
-            choice: d.expiredBoxes,
-          );
-          switch (plan) {
-            case StockPlanNeedsChoice():
-              return const NeedsExpiredChoice();
-            case StockPlanReady(deductions: final planned, shortfall: final short):
-              for (final x in planned) {
-                await _adjustBox(x.boxId, -x.amount, ms);
-                deductions.add(x);
-              }
-              shortfall = short;
+    return _guard(writes: JournalWrites.dose, () => db.transaction<DoseResult>(() => _recordDoseTx(d)));
+  }
+
+  /// Thân của [recordDose], chạy trong giao dịch của người gọi. Phạm vi người nhà: lần uống mang `member_id`, không có
+  /// dòng chất (không vào lượng nạp, cảnh báo của chủ máy).
+  Future<DoseResult> _recordDoseTx(DoseInput d) async {
+    final (ms, tz, day) = _when(d.at);
+    final deductions = <BoxDeduction>[];
+    var shortfall = 0.0;
+    if (d.productId != null && d.deductStock) {
+      final product = await _product(d.productId!);
+      final plan = planStockDeduction(
+        boxes: await _boxesOf(d.productId!),
+        need: doseUnits(d.servings, product.unitsPerServing),
+        at: d.at,
+        choice: d.expiredBoxes,
+      );
+      switch (plan) {
+        case StockPlanNeedsChoice():
+          return const NeedsExpiredChoice();
+        case StockPlanReady(deductions: final planned, shortfall: final short):
+          for (final x in planned) {
+            await _adjustBox(x.boxId, -x.amount, ms);
+            deductions.add(x);
           }
-        }
-        final id = await _insert(
-          'INSERT INTO dose_entries (at, tz_offset, day, product_id, name, kind, servings, pack_version) '
-          'VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-          [ms, tz, day, d.productId, d.name, _doseKindDb(d.kind), d.servings, d.packVersion],
-        );
-        await _insertLines(d.lines, doseId: id, day: day);
-        for (final x in deductions) {
-          await _insert('INSERT INTO dose_box_deductions (dose_entry_id, box_id, amount) VALUES (?, ?, ?)', [
-            id,
-            x.boxId,
-            x.amount,
-          ]);
-        }
-        final o = d.occurrence;
-        if (o != null) {
-          final rows = await _select('SELECT status FROM dose_occurrences WHERE schedule_id = ? AND day = ?', [
-            o.scheduleId,
-            o.day,
-          ]);
-          if (rows.isNotEmpty && rows.first['status'] == 'taken') {
-            throw StateError('Lần này đã đánh dấu đã uống');
-          }
-          await _insert(
-            'INSERT INTO dose_occurrences (schedule_id, day, status, dose_entry_id, updated_at) '
-            "VALUES (?, ?, 'taken', ?, ?) "
-            "ON CONFLICT (schedule_id, day) DO UPDATE SET status = 'taken', "
-            'dose_entry_id = excluded.dose_entry_id, updated_at = excluded.updated_at',
-            [o.scheduleId, o.day, id, _nowMs],
-          );
-        }
-        return DoseRecorded(id, shortfall);
-      }),
+          shortfall = short;
+      }
+    }
+    final id = await _insert(
+      'INSERT INTO dose_entries (at, tz_offset, day, product_id, name, kind, servings, pack_version, member_id) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      [ms, tz, day, d.productId, d.name, _doseKindDb(d.kind), d.servings, d.packVersion, memberId],
     );
+    if (memberId == null) await _insertLines(d.lines, doseId: id, day: day);
+    for (final x in deductions) {
+      await _insert('INSERT INTO dose_box_deductions (dose_entry_id, box_id, amount) VALUES (?, ?, ?)', [
+        id,
+        x.boxId,
+        x.amount,
+      ]);
+    }
+    final o = d.occurrence;
+    if (o != null) {
+      final rows = await _select('SELECT status FROM dose_occurrences WHERE schedule_id = ? AND day = ?', [
+        o.scheduleId,
+        o.day,
+      ]);
+      if (rows.isNotEmpty && rows.first['status'] == 'taken') {
+        throw StateError('Lần này đã đánh dấu đã uống');
+      }
+      await _insert(
+        'INSERT INTO dose_occurrences (schedule_id, day, status, dose_entry_id, updated_at) '
+        "VALUES (?, ?, 'taken', ?, ?) "
+        "ON CONFLICT (schedule_id, day) DO UPDATE SET status = 'taken', "
+        'dose_entry_id = excluded.dose_entry_id, updated_at = excluded.updated_at',
+        [o.scheduleId, o.day, id, _nowMs],
+      );
+    }
+    return DoseRecorded(id, shortfall);
   }
 
   Future<void> _deleteDoseTx(int id) async {
@@ -2204,16 +2509,16 @@ class DriftJournalRepository implements JournalRepository {
     final deductions = <int, List<BoxDeduction>>{};
     for (final r in await _select(
       'SELECT x.dose_entry_id, x.box_id, x.amount FROM dose_box_deductions x '
-      'JOIN dose_entries d ON d.id = x.dose_entry_id WHERE d.day >= ? AND d.day <= ?',
+      'JOIN dose_entries d ON d.id = x.dose_entry_id WHERE d.day >= ? AND d.day <= ? AND ${_doseScope('d')}',
       [fromDay, toDay],
     )) {
       (deductions[r['dose_entry_id']! as int] ??= []).add(BoxDeduction(r['box_id']! as int, _d(r['amount'])));
     }
     return [
-      for (final r in await _select('SELECT * FROM dose_entries WHERE day >= ? AND day <= ? ORDER BY day, at, id', [
-        fromDay,
-        toDay,
-      ]))
+      for (final r in await _select(
+        'SELECT * FROM dose_entries WHERE day >= ? AND day <= ? AND ${_doseScope()} ORDER BY day, at, id',
+        [fromDay, toDay],
+      ))
         DoseEntry(
           id: r['id']! as int,
           at: _at(r['at']),
@@ -2287,7 +2592,11 @@ class DriftJournalRepository implements JournalRepository {
   Future<int> entryDayCount({int atMost = 1000, String? fromDay, String? toDay}) => _guard(() async {
     final range = [fromDay ?? '0000-00-00', toDay ?? '9999-99-99'];
     const tables = ['food_entries', 'dose_entries', 'water_entries', 'workout_entries'];
-    final days = [for (final t in tables) 'SELECT day FROM $t WHERE day >= ? AND day <= ?'].join(' UNION ');
+    // Lần uống của người nhà không phải mục nhật ký của chủ máy.
+    final days = [
+      for (final t in tables)
+        'SELECT day FROM $t WHERE day >= ? AND day <= ?${t == 'dose_entries' ? ' AND member_id IS NULL' : ''}',
+    ].join(' UNION ');
     final rows = await _select('SELECT COUNT(*) AS n FROM ($days LIMIT ?)', [for (final _ in tables) ...range, atMost]);
     return rows.first['n']! as int;
   });
@@ -2947,6 +3256,7 @@ class DriftJournalRepository implements JournalRepository {
     ('workout_plan_items', 'plan_id, position'),
     ('workout_plan_skips', 'plan_id, day'),
     ('ui_state', 'key'),
+    ('household_members', null),
   ];
 
   /// Số dòng mỗi lần đọc khi xuất: giữ bộ nhớ và thời gian mỗi khúc nhỏ.
@@ -2997,7 +3307,9 @@ class DriftJournalRepository implements JournalRepository {
 
   @override
   Future<void> close() async {
-    await _changes.close();
+    // Phạm vi người nhà dùng chung kết nối của chủ máy: chỉ bản chủ máy đóng.
+    if (memberId != null) return;
+    await _core.changes.close();
     await db.close();
   }
 }

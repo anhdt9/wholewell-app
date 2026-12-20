@@ -12,6 +12,7 @@ import 'package:flutter/foundation.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
+import '../../../data/repositories/household_repository.dart';
 import '../../../data/repositories/journal_day_repository.dart';
 import '../../../data/repositories/schedule_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
@@ -30,7 +31,9 @@ class MeViewModel extends ChangeNotifier {
     required ScheduleRepository schedules,
     required NotificationService notifications,
     JournalDayRepository? journalDay,
+    HouseholdRepository? household,
   }) : _settings = settings,
+       _householdRepo = household,
        _schedules = schedules,
        _lateReminder = LateReminderUseCase(notifications: notifications, settings: settings),
        _journalDay = journalDay {
@@ -48,6 +51,15 @@ class MeViewModel extends ChangeNotifier {
 
   final SettingsRepository _settings;
   final ScheduleRepository _schedules;
+  final HouseholdRepository? _householdRepo;
+  CacheHandle<HouseholdData>? _household;
+
+  /// Kho dùng chung: đang bật và số người nhà (dòng ở nhóm Hồ sơ; đặc tả kho-dung-chung).
+  ({bool enabled, int members}) get household {
+    final d = _household?.value ?? HouseholdData.empty;
+    return (enabled: d.enabled, members: d.members.length);
+  }
+
   final LateReminderUseCase _lateReminder;
   CacheHandle<SettingsData>? _handle;
 
@@ -83,6 +95,7 @@ class MeViewModel extends ChangeNotifier {
   void activate() {
     if (_handle != null) return;
     _handle = _settings.watch(notifyListeners);
+    _household = _householdRepo?.watch(dayKey(clock.now()), notifyListeners);
     unawaited(_loadJournalDays());
     unawaited(refreshReminderAccess());
   }
@@ -158,6 +171,7 @@ class MeViewModel extends ChangeNotifier {
     _disposed = true;
     _handle?.cancel();
     _today?.cancel();
+    _household?.cancel();
     setHideCalories.dispose();
     setShowTipCard.dispose();
     setShowUpcomingDose.dispose();
