@@ -116,24 +116,6 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
     ];
     final rows = <(Key, Widget Function())>[
       (const ValueKey('supp-row-today-plan'), () => Gutter(child: _TodayPlanCard(vm))),
-      if (vm.unmarkedCount > 0)
-        (
-          const ValueKey('supp-row-unmarked'),
-          () => Gutter(
-            top: AppSpacing.md,
-            child: GroupCard(
-              children: [
-                ListRow(
-                  leading: IconBadge(AppDuotone.unmarked, tone: context.dsColors.series2),
-                  title: l10n.unmarkedCount(vm.unmarkedCount),
-                  subtitle: l10n.unmarkedWindow,
-                  trailing: const Chevron(),
-                  onTap: () => context.pushOnce<void>(AppRoutes.unmarkedDoses),
-                ),
-              ],
-            ),
-          ),
-        ),
       // Kho dùng chung, chỉ khi đang bật (thiết kế kho-dung-chung). Dòng "Kho" đã bỏ: bộ lọc trên danh sách Sản phẩm thay
       // màn Kho (thiết kế stock-overview-expiry, đổi 20/12/2026).
       if (vm.householdMembers case final n?)
@@ -336,6 +318,16 @@ class _TodayPlanCard extends StatelessWidget {
             title: l10n.adherenceTitle,
             trailing: const Chevron(),
             onTap: () => context.pushOnce<void>(AppRoutes.doseAdherence),
+          ),
+        // Lần chưa đánh dấu trong 7 ngày trước: dòng cuối cùng thẻ (chủ dự án 21/12/2026, gộp một thẻ).
+        if (vm.unmarkedCount > 0)
+          ListRow(
+            key: const ValueKey('supp-unmarked-row'),
+            leading: IconBadge(AppDuotone.unmarked, tone: tone),
+            title: l10n.unmarkedCount(vm.unmarkedCount),
+            subtitle: l10n.unmarkedWindow,
+            trailing: const Chevron(),
+            onTap: () => context.pushOnce<void>(AppRoutes.unmarkedDoses),
           ),
       ],
     );

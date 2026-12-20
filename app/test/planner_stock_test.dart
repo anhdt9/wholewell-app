@@ -14,6 +14,7 @@ import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/repositories/supplement_dose_repository.dart';
 import 'package:wholewell/data/repositories/viewed_day_repository.dart';
 import 'package:wholewell/routing/app_router.dart';
+import 'package:wholewell/ui/design_system/tokens.dart';
 import 'package:wholewell/ui/schedule/view_models/unmarked_doses_view_model.dart';
 import 'package:wholewell/ui/schedule/widgets/unmarked_doses_screen.dart';
 import 'package:wholewell/ui/supplements/view_models/product_detail_view_model.dart';
@@ -502,6 +503,10 @@ void main() {
         expect(find.text('đến 13/12'), findsOneWidget);
         expect(find.text('2 lần chưa đánh dấu'), findsOneWidget);
         expect(find.text('Trong 7 ngày trước hôm nay'), findsOneWidget);
+        // Cùng thẻ với dòng thời gian biểu, lần uống hôm nay (chủ dự án 21/12/2026), không còn thẻ riêng.
+        final card = find.ancestor(of: find.text('2 lần chưa đánh dấu'), matching: find.byType(GroupCard));
+        expect(card, findsOneWidget);
+        expect(find.descendant(of: card, matching: find.byType(ListRow)).evaluate().length, greaterThan(1));
         expect(find.text('Sắp hết'), findsNothing);
       });
     });

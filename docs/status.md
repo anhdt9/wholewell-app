@@ -1489,3 +1489,4 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - `PillChip` có thể chỉ có biểu tượng (chữ rỗng, đọc `semanticLabel`). Sửa lỗi có sẵn: thẻ cảnh báo vượt giới hạn của người nhà có mũi tên mà không có tiêu đề (vướng điều kiện của `NoticeCard`, chỉ bản debug dừng).
     - Cập nhật [đặc tả](specs/kho-dung-chung.md), [thiết kế](design/kho-dung-chung.md).
     - Sau khi thử trên S24 (21/12/2026): dòng phụ công tắc "Cả nhà dùng chung kho" (tắt), "Tôi và {n} người nhà" (bật); dòng cảnh báo vượt giới hạn gộp vào thẻ Thời gian biểu của người đó (chữ màu lỗi, dùng chung với màn thời gian biểu); mở màn không xô hàng tab (cùng khoảng đệm khi đang tải), phần trên hiện ngay, chỉ danh sách lịch sử chờ tải; tab không trừ kho lần nữa khi màn đã trừ.
+    - Tab Bổ sung: dòng "{n} lần chưa đánh dấu" gộp vào thẻ lịch uống (dòng cuối), không còn thẻ riêng.
