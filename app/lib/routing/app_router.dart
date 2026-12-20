@@ -62,11 +62,9 @@ import '../ui/me/view_models/day_times_view_model.dart';
 import '../ui/household/view_models/household_timetable_view_model.dart';
 import '../ui/household/view_models/household_view_model.dart';
 import '../ui/household/view_models/member_form_view_model.dart';
-import '../ui/household/view_models/member_view_model.dart';
 import '../ui/household/widgets/household_screen.dart';
 import '../ui/household/widgets/household_timetable_screen.dart';
 import '../ui/household/widgets/member_form_screen.dart';
-import '../ui/household/widgets/member_screen.dart';
 import '../ui/me/view_models/me_view_model.dart';
 import '../ui/me/view_models/notification_settings_view_model.dart';
 import '../ui/me/view_models/privacy_view_model.dart';
@@ -265,12 +263,13 @@ abstract final class AppRoutes {
   static const household = '$me/household';
   static const householdAdd = '$household/add';
   static String householdEdit(int id) => '$household/edit?id=$id';
+
+  /// Kho dùng chung; [member]: chọn sẵn tab của người nhà đó.
+  static String householdFor({int? member}) => member == null ? household : '$household?member=$member';
   static const householdTimetable = '$household/timetable';
 
-  /// Thời gian biểu người nhà; [focus]: chọn sẵn tab của người nhà đó.
-  static String householdTimetableFor({int? focus}) =>
-      focus == null ? householdTimetable : '$householdTimetable?focus=$focus';
-  static String householdMember(int id) => '$household/member?id=$id';
+  /// Thời gian biểu của một người nhà.
+  static String householdTimetableOf(int id) => '$householdTimetable?id=$id';
 
   /// Thêm giờ hay Sửa giờ cho một người nhà ([householdSlotFor]); người nhà truyền qua `extra`.
   static const householdSlot = '$household/slot';
@@ -863,11 +862,12 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
           ),
           GoRoute(
             path: AppRoutes.household.substring(1),
-            builder: (_, _) => ChangeNotifierProvider(
+            builder: (_, state) => ChangeNotifierProvider(
               create: (context) => HouseholdViewModel(
                 household: context.read<HouseholdRepository>(),
                 supplements: context.read<SupplementRepository>(),
                 pack: context.read<ReferencePack>(),
+                initialMemberId: int.tryParse(state.uri.queryParameters['member'] ?? ''),
               ),
               builder: (context, _) => HouseholdScreen(viewModel: context.read<HouseholdViewModel>()),
             ),
@@ -891,31 +891,21 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
           ),
           GoRoute(
             path: AppRoutes.householdTimetable.substring(1),
+            redirect: (_, state) =>
+                int.tryParse(state.uri.queryParameters['id'] ?? '') == null ? AppRoutes.household : null,
             builder: (_, state) => ChangeNotifierProvider(
               create: (context) => HouseholdTimetableViewModel(
                 household: context.read<HouseholdRepository>(),
                 supplements: context.read<SupplementRepository>(),
                 pack: context.read<ReferencePack>(),
-                focusMemberId: int.tryParse(state.uri.queryParameters['focus'] ?? ''),
+                memberId: int.parse(state.uri.queryParameters['id']!),
               ),
               builder: (context, _) => HouseholdTimetableScreen(viewModel: context.read<HouseholdTimetableViewModel>()),
             ),
           ),
           GoRoute(
-            path: AppRoutes.householdMember(0).split('?').first.substring(1),
-            builder: (_, state) => ChangeNotifierProvider(
-              create: (context) => MemberViewModel(
-                household: context.read<HouseholdRepository>(),
-                supplements: context.read<SupplementRepository>(),
-                pack: context.read<ReferencePack>(),
-                memberId: int.tryParse(state.uri.queryParameters['id'] ?? '') ?? -1,
-              ),
-              builder: (context, _) => MemberScreen(viewModel: context.read<MemberViewModel>()),
-            ),
-          ),
-          GoRoute(
             path: AppRoutes.householdSlot.substring(1),
-            redirect: (_, state) => state.extra is HouseholdMember ? null : AppRoutes.householdTimetable,
+            redirect: (_, state) => state.extra is HouseholdMember ? null : AppRoutes.household,
             builder: (_, state) {
               final q = state.uri.queryParameters;
               final member = state.extra! as HouseholdMember;

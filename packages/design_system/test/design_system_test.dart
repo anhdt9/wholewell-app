@@ -1068,6 +1068,34 @@ void main() {
       expect(on, isTrue);
     });
 
+    testWidgets('thẻ lọc chỉ có biểu tượng (chữ rỗng): vuông 32, đọc nhãn thay, bấm được', (tester) async {
+      _phone(tester);
+      var taps = 0;
+      await tester.pumpWidget(
+        app(
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: PillChip(
+                label: '',
+                semanticLabel: 'Thêm người nhà',
+                icon: const Icon(AppIcons.add),
+                selected: false,
+                onSelected: (_) => taps++,
+              ),
+            ),
+          ),
+        ),
+      );
+      final size = tester.getSize(find.byType(PillChip));
+      expect(size.height, AppSize.smallButton);
+      expect(size.width, lessThanOrEqualTo(PillChip.iconSize + 2 * AppSpacing.md));
+      expect(find.bySemanticsLabel('Thêm người nhà'), findsOneWidget);
+      await tester.tap(find.byIcon(AppIcons.add));
+      expect(taps, 1);
+    });
+
     testWidgets('dòng công tắc, ô chọn, nút radio: chạm cả dòng là đổi, đọc một nút có trạng thái', (tester) async {
       _phone(tester);
       var on = true;

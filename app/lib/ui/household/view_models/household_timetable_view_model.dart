@@ -1,5 +1,5 @@
-/// ViewModel của màn Thời gian biểu người nhà (thiết kế kho-dung-chung): mỗi người nhà một tab, tách khỏi thời gian
-/// biểu của chủ máy.
+/// ViewModel của màn Thời gian biểu của một người nhà (thiết kế kho-dung-chung), mở từ thẻ ở tab người đó; tách khỏi
+/// thời gian biểu của chủ máy.
 library;
 
 import 'dart:async';
@@ -27,7 +27,7 @@ class HouseholdTimetableViewModel extends ChangeNotifier {
     required HouseholdRepository household,
     required SupplementRepository supplements,
     required this.pack,
-    this.focusMemberId,
+    required this.memberId,
   }) : _household = household,
        _safety = ScheduleSafetyUseCase(pack),
        today = dayKey(clock.now()) {
@@ -41,11 +41,8 @@ class HouseholdTimetableViewModel extends ChangeNotifier {
   final ScheduleSafetyUseCase _safety;
   final ReferencePack pack;
 
-  /// Người nhà chọn sẵn khi mở (vừa thêm, hay mở từ Màn một người nhà).
-  final int? focusMemberId;
-
-  /// Tab người dùng vừa chọn; null: chưa chọn.
-  int? _picked;
+  /// Người nhà của màn.
+  final int memberId;
 
   /// Hôm nay (`YYYY-MM-DD`); đổi khi qua 0 giờ hay quay lại app vào ngày khác ([refresh]).
   String today;
@@ -72,54 +69,31 @@ class HouseholdTimetableViewModel extends ChangeNotifier {
   bool get loadFailed => !loaded && anyFirstLoadFailed(_handles);
   Future<void> retryLoad() => retryFailedLoads(_handles);
 
-  bool get canAddMember => _data.value.members.length < maxHouseholdMembers;
-
-  List<MemberBlock> get blocks {
+  /// Khối của người nhà; null khi người đó đã bị xóa (màn đóng lại).
+  MemberBlock? get block {
     final now = clock.now();
     final catalog = _catalog.value;
-    return [
-      for (final m in _data.value.members)
-        () {
-          final timetable = buildTimetable(m.upcoming, today);
-          final c = scheduleCounts([
-            for (final r in timetable.rows)
-              if (r.state != ScheduleRowState.paused) r.schedule,
-          ]);
-          return (
-            member: m.member,
-            timetable: timetable,
-            hours: c.hours,
-            products: c.products,
-            ulFlags: memberUlFlags(
-              _safety,
-              member: m.member,
-              upcoming: m.upcoming,
-              products: catalog.products,
-              ingredients: catalog.ingredients,
-              now: now,
-            ),
-          );
-        }(),
-    ];
-  }
-
-  /// Khối của tab đang chọn: người vừa chọn, không thì người chọn sẵn khi mở, không thì người đầu tiên (người đang
-  /// chọn bị xóa thì về người đầu tiên). null: chưa có người nhà.
-  MemberBlock? get selected {
-    final all = blocks;
-    if (all.isEmpty) return null;
-    for (final id in [_picked, focusMemberId]) {
-      for (final b in all) {
-        if (b.member.id == id) return b;
-      }
-    }
-    return all.first;
-  }
-
-  void select(int memberId) {
-    if (_picked == memberId) return;
-    _picked = memberId;
-    notifyListeners();
+    final m = _data.value.memberData(memberId);
+    if (m == null) return null;
+    final timetable = buildTimetable(m.upcoming, today);
+    final c = scheduleCounts([
+      for (final r in timetable.rows)
+        if (r.state != ScheduleRowState.paused) r.schedule,
+    ]);
+    return (
+      member: m.member,
+      timetable: timetable,
+      hours: c.hours,
+      products: c.products,
+      ulFlags: memberUlFlags(
+        _safety,
+        member: m.member,
+        upcoming: m.upcoming,
+        products: catalog.products,
+        ingredients: catalog.ingredients,
+        now: now,
+      ),
+    );
   }
 
   Product? productOf(int id) {

@@ -25,6 +25,7 @@ class MemberViewModel extends ChangeNotifier {
     required SupplementRepository supplements,
     required this.pack,
     required this.memberId,
+    bool deductOnOpen = true,
   }) : _household = household,
        _safety = ScheduleSafetyUseCase(pack),
        _today = dayKey(clock.now()),
@@ -35,7 +36,8 @@ class MemberViewModel extends ChangeNotifier {
     _rollover = DayRollover(refresh);
     setTaken = Command1((a) => _household.setTaken(memberId, a.doses, taken: a.taken));
     delete = Command0(() => _household.deleteMember(memberId));
-    unawaited(household.deductDue(clock.now()));
+    // Màn Kho dùng chung đã trừ khi mở thì không trừ lại (bớt một lần ghi chen trước lần đọc lịch sử uống).
+    if (deductOnOpen) unawaited(household.deductDue(clock.now()));
   }
 
   final HouseholdRepository _household;
@@ -59,6 +61,18 @@ class MemberViewModel extends ChangeNotifier {
 
   List<CacheHandle<Object?>> get _handles => [_data, _catalog, _dayHandle];
   bool get loaded => _handles.every((h) => h.loaded);
+
+  /// Đã có người nhà và danh mục sản phẩm (phần trên của tab hiện được); lịch sử uống của ngày có thể chưa tải xong.
+  bool get memberLoaded => _data.loaded && _catalog.loaded;
+
+  /// Có danh sách lịch sử để hiện: của ngày đang xem, hay của ngày vừa xem khi ngày mới chưa tải xong (đổi ngày không
+  /// nháy).
+  bool get dayLoaded => _dayHandle.loaded || _lastRows != null;
+
+  /// Lịch sử uống của ngày đang xem đã tải xong (mới cho đánh dấu).
+  bool get dayReady => _dayHandle.loaded;
+
+  List<MemberDoseRow>? _lastRows;
   bool get loadFailed => !loaded && anyFirstLoadFailed(_handles);
   Future<void> retryLoad() => retryFailedLoads(_handles);
 
@@ -135,9 +149,11 @@ class MemberViewModel extends ChangeNotifier {
   String nutrientNames(List<UlFlag> flags) =>
       flags.map((f) => pack.nutrients[f.nutrientId]?.nameVi ?? f.nutrientId).join(', ');
 
+  /// Các lần của ngày đang xem; ngày mới chưa tải xong thì giữ các lần của ngày vừa xem.
   List<MemberDoseRow> get rows {
+    if (!_dayHandle.loaded) return _lastRows ?? const [];
     final d = _dayHandle.value;
-    return memberDoseRows(
+    return _lastRows = memberDoseRows(
       day: _day,
       schedules: d.schedules,
       occurrences: d.occurrences,

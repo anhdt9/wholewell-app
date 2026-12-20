@@ -101,15 +101,18 @@ class _MeScreenState extends State<MeScreen> {
                 subtitle: _mealSummary(l10n, vm.dayTimes),
                 onTap: () => push(AppRoutes.dayTimes),
               ),
-              _MeRow(
-                icon: AppDuotone.household,
+              // Kho dùng chung chỉ bật, tắt ở đây; người nhà xem ở tab Bổ sung (chủ dự án 20/12/2026).
+              SwitchRow(
+                key: const ValueKey('me-household-switch'),
+                leading: IconBadge(AppDuotone.household, tone: context.dsColors.brand),
                 title: l10n.householdTitle,
                 subtitle: !vm.household.enabled
-                    ? l10n.householdMeOff
+                    ? l10n.householdMeHint
                     : vm.household.members == 0
-                    ? l10n.householdMeEmpty
-                    : l10n.householdMeMembers(vm.household.members),
-                onTap: () => push(AppRoutes.household),
+                    ? l10n.householdMeOnEmpty
+                    : l10n.householdMeOnMembers(vm.household.members),
+                value: vm.household.enabled,
+                onChanged: vm.setHouseholdEnabled.execute,
               ),
             ]),
             SectionHeader.aboveCard(l10n.meGroupReminders),

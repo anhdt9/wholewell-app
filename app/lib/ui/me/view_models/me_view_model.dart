@@ -47,6 +47,14 @@ class MeViewModel extends ChangeNotifier {
     setVitaminDIu = Command1<void, bool>((iu) => _settings.setVitaminDUnit(iu: iu));
     setThemeMode = Command1<void, AppThemeMode>(_settings.setThemeMode);
     setFabLeft = Command1<void, bool>((left) => _settings.setFabLeft(left: left));
+    setHouseholdEnabled = Command1<void, bool>((enabled) async {
+      final repo = _householdRepo;
+      if (repo == null) return const Result.ok(null);
+      final r = await repo.setEnabled(enabled);
+      // Bật lại: trừ kho các lần của người nhà đã tới giờ.
+      if (enabled) unawaited(repo.deductDue(clock.now()));
+      return r;
+    });
   }
 
   final SettingsRepository _settings;
@@ -59,6 +67,9 @@ class MeViewModel extends ChangeNotifier {
     final d = _household?.value ?? HouseholdData.empty;
     return (enabled: d.enabled, members: d.members.length);
   }
+
+  /// Bật, tắt kho dùng chung ngay trên dòng của tab Tôi (chủ dự án 20/12/2026).
+  late final Command1<void, bool> setHouseholdEnabled;
 
   final LateReminderUseCase _lateReminder;
   CacheHandle<SettingsData>? _handle;
@@ -172,6 +183,7 @@ class MeViewModel extends ChangeNotifier {
     _handle?.cancel();
     _today?.cancel();
     _household?.cancel();
+    setHouseholdEnabled.dispose();
     setHideCalories.dispose();
     setShowTipCard.dispose();
     setShowUpcomingDose.dispose();

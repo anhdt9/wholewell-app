@@ -169,7 +169,8 @@ class _PillCell extends StatelessWidget {
 
 /// Thẻ lọc kiểu viên thuốc (thiết kế dai-tu-giao-dien, thay `FilterChip`): cao 32, đệm ngang 12, tròn hết, không ✓.
 /// Đang chọn: nền chọn, chữ thương hiệu đậm 600. Thường: nền thẻ, viền mờ, chữ phụ đậm 500. Hai thẻ cách nhau 8.
-/// [icon] (vd. dấu cảnh báo) đứng trước chữ, cỡ 16, tự giữ màu; nói rõ ý nghĩa của nó trong [semanticLabel].
+/// [icon] (vd. dấu cảnh báo) đứng trước chữ, cỡ 16, tự giữ màu; nói rõ ý nghĩa của nó trong [semanticLabel]. [label] rỗng
+/// thì thẻ chỉ có biểu tượng (vd. thẻ "+"), trình đọc màn hình đọc [semanticLabel].
 class PillChip extends StatelessWidget {
   const PillChip({
     super.key,
@@ -207,6 +208,7 @@ class PillChip extends StatelessWidget {
       button: true,
       selected: selected,
       enabled: enabled,
+      label: label.isEmpty ? semanticLabel : null,
       child: Material(
         color: selected ? ds.selected : ds.card,
         shape: StadiumBorder(side: selected ? BorderSide.none : BorderSide(color: ds.borderSubtle)),
@@ -226,12 +228,14 @@ class PillChip extends StatelessWidget {
                         children: [
                           ExcludeSemantics(
                             child: IconTheme.merge(
-                              data: const IconThemeData(size: iconSize),
+                              data: IconThemeData(size: iconSize, color: label.isEmpty ? color : null),
                               child: icon!,
                             ),
                           ),
-                          const SizedBox(width: AppSpacing.xs),
-                          Text(label, semanticsLabel: semanticLabel, style: style),
+                          if (label.isNotEmpty) ...[
+                            const SizedBox(width: AppSpacing.xs),
+                            Text(label, semanticsLabel: semanticLabel, style: style),
+                          ],
                         ],
                       ),
               ),

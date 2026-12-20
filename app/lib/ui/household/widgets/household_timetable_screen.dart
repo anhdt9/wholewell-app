@@ -1,5 +1,5 @@
-/// Màn Thời gian biểu người nhà (thiết kế kho-dung-chung): mỗi người nhà một tab; tab hiện một thẻ gồm tên, cảnh báo,
-/// các giờ liền nhau (dùng lại dòng giờ của màn Thời gian biểu uống) và nút Thêm giờ.
+/// Màn Thời gian biểu của một người nhà (thiết kế kho-dung-chung), mở từ thẻ ở tab người đó: một thẻ gồm tóm tắt, cảnh
+/// báo, các giờ liền nhau (dùng lại dòng giờ của màn Thời gian biểu uống) và nút Thêm giờ.
 library;
 
 import 'package:journal_db/models.dart';
@@ -28,6 +28,10 @@ class HouseholdTimetableScreen extends StatefulWidget {
 class _HouseholdTimetableScreenState extends State<HouseholdTimetableScreen> {
   HouseholdTimetableViewModel get _vm => widget.viewModel;
 
+  /// Đã thấy người nhà: mất đi (vừa xóa) thì đóng màn.
+  bool _seen = false;
+  bool _closing = false;
+
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -54,64 +58,38 @@ class _HouseholdTimetableScreenState extends State<HouseholdTimetableScreen> {
   Widget _build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final vm = _vm;
+    final block = vm.loaded ? vm.block : null;
+    _closeIfGone(block);
     final Widget body;
     if (vm.loadFailed) {
       body = ErrorState(message: l10n.loadFailed, actionLabel: l10n.retryAction, onAction: vm.retryLoad);
-    } else if (!vm.loaded) {
+    } else if (block == null) {
       body = const DelayedProgress();
-    } else if (vm.blocks.isEmpty) {
-      body = EmptyState(
-        icon: AppDuotone.timetable,
-        message: l10n.householdNoMembers,
-        actionLabel: l10n.householdAddMember,
-        onAction: () => context.pushOnce<void>(AppRoutes.householdAdd),
-      );
     } else {
-      final blocks = vm.blocks;
-      final selected = vm.selected!;
       body = SingleChildScrollView(
         padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl).withSystemBottom(context),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Một người nhà thì không cần tab.
-            if (blocks.length > 1) _tabs(context, l10n, blocks, selected.member.id),
-            _block(context, l10n, selected),
-          ],
-        ),
+        child: _block(context, l10n, block),
       );
     }
     return Scaffold(
-      appBar: DsAppBar(title: Text(l10n.householdTimetable)),
+      appBar: DsAppBar(title: Text(block == null ? '' : l10n.householdTimetableOf(block.member.name))),
       body: body,
     );
   }
 
-  /// Hàng tab tên người nhà, vuốt ngang khi không đủ chỗ; lịch của ai vượt giới hạn thì tab có dấu cảnh báo.
-  Widget _tabs(BuildContext context, AppLocalizations l10n, List<MemberBlock> blocks, int selectedId) {
-    final warning = context.dsColors.warning.text;
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      child: Row(
-        children: [
-          for (final (i, b) in blocks.indexed) ...[
-            if (i > 0) const SizedBox(width: AppSpacing.sm),
-            PillChip(
-              key: ValueKey('member-tab-${b.member.id}'),
-              label: b.member.name,
-              semanticLabel: b.ulFlags.isEmpty ? null : l10n.householdTabUlSemantic(b.member.name),
-              icon: b.ulFlags.isEmpty ? null : Icon(AppIcons.warning, color: warning),
-              selected: b.member.id == selectedId,
-              onSelected: (_) => _vm.select(b.member.id),
-            ),
-          ],
-        ],
-      ),
-    );
+  void _closeIfGone(MemberBlock? block) {
+    if (block != null) {
+      _seen = true;
+      return;
+    }
+    if (!_seen || _closing || !_vm.loaded) return;
+    _closing = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) Navigator.of(context).maybePop();
+    });
   }
 
-  /// Thẻ của một người nhà: tên (chạm mở Màn một người nhà), cảnh báo nếu có, các giờ liền nhau, nút Thêm giờ.
+  /// Thẻ của người nhà: tóm tắt (tuổi, giới; số giờ, sản phẩm), cảnh báo nếu có, các giờ liền nhau, nút Thêm giờ.
   Widget _block(BuildContext context, AppLocalizations l10n, MemberBlock b) {
     final vm = _vm;
     final member = b.member;
@@ -125,7 +103,6 @@ class _HouseholdTimetableScreenState extends State<HouseholdTimetableScreen> {
     ).flat;
     return Gutter(
       key: ValueKey('member-${member.id}'),
-      top: AppSpacing.md,
       child: GroupCard(
         dividerInset: GroupCard.textRowTextInset,
         children: [
@@ -133,14 +110,10 @@ class _HouseholdTimetableScreenState extends State<HouseholdTimetableScreen> {
             leading: MemberDot(color: member.color),
             title: memberTitle(l10n, member),
             subtitle: empty ? l10n.householdNoTimes : l10n.householdBlockSummary(b.hours, b.products),
-            trailing: const Chevron(),
-            onTap: () => context.pushOnce<void>(AppRoutes.householdMember(member.id)),
           ),
           if (b.ulFlags.isNotEmpty)
-            ListRow(
-              title: l10n.householdUlLine(vm.nutrientNames(b.ulFlags)),
-              leading: const IconBadge(AppDuotone.warning),
-              trailing: const Chevron(),
+            MemberUlRow(
+              text: l10n.householdUlLine(vm.nutrientNames(b.ulFlags)),
               onTap: () => showUlWarningSheet(
                 context,
                 flags: b.ulFlags,

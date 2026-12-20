@@ -1,10 +1,10 @@
-/// ViewModel của màn Kho dùng chung (thiết kế kho-dung-chung): bật, tắt; người nhà kèm tóm tắt hôm nay và cảnh báo;
-/// lối vào Thời gian biểu người nhà; sản phẩm dùng chung.
+/// ViewModel của màn Kho dùng chung (thiết kế kho-dung-chung): mỗi người nhà một tab, tab cuối "+" thêm người nhà;
+/// mỗi người có một [MemberViewModel] (thẻ Thời gian biểu, lịch sử uống), tạo sẵn khi mở màn và giữ tới khi đóng, để
+/// đổi tab hiện ngay, không tải lại (chủ dự án 21/12/2026: đổi tab danh sách nháy).
 library;
 
 import 'dart:async';
 
-import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:health_engine/health_engine.dart';
@@ -14,35 +14,45 @@ import '../../../data/repositories/household_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../domain/household.dart';
-import '../../../domain/timetable.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
 import 'day_rollover.dart';
+import 'member_view_model.dart';
 
-/// Một người nhà ở màn Kho dùng chung.
-typedef MemberSummary = ({HouseholdMember member, MemberToday today, List<UlFlag> ulFlags});
+export 'member_view_model.dart';
+
+/// Một tab người nhà: tên và lịch có vượt giới hạn an toàn không (tab có dấu cảnh báo).
+typedef MemberTab = ({HouseholdMember member, bool overLimit});
 
 class HouseholdViewModel extends ChangeNotifier {
+  /// [initialMemberId]: tab chọn sẵn khi mở (vd. chạm một người ở "Ai đang dùng" của Chi tiết sản phẩm).
   HouseholdViewModel({
     required HouseholdRepository household,
     required SupplementRepository supplements,
     required this.pack,
+    int? initialMemberId,
   }) : _household = household,
-       _safety = ScheduleSafetyUseCase(pack) {
+       _supplements = supplements,
+       _safety = ScheduleSafetyUseCase(pack),
+       _picked = initialMemberId {
     _bindDay(dayKey(clock.now()));
-    _catalog = supplements.watchCatalog(notifyListeners);
+    _catalog = supplements.watchCatalog(_changed);
     _rollover = DayRollover(refresh);
-    setEnabled = Command1((enabled) async {
-      final r = await _household.setEnabled(enabled);
-      if (enabled) unawaited(_household.deductDue(clock.now()));
-      return r;
-    });
     // Mở màn: trừ kho các lần đã tới giờ để số trên màn đúng.
     unawaited(household.deductDue(clock.now()));
   }
 
   final HouseholdRepository _household;
+  final SupplementRepository _supplements;
   final ScheduleSafetyUseCase _safety;
   final ReferencePack pack;
+
+  /// Tab đang chọn; null hay người đã bị xóa: người đầu tiên.
+  int? _picked;
+
+  /// Người nhà đã thấy; có người mới (vừa thêm từ tab "+") thì chọn tab người đó.
+  Set<int>? _known;
+
+  final Map<int, MemberViewModel> _members = {};
 
   /// Hôm nay (`YYYY-MM-DD`); đổi khi qua 0 giờ hay quay lại app vào ngày khác ([refresh]).
   late String today;
@@ -54,10 +64,45 @@ class HouseholdViewModel extends ChangeNotifier {
 
   void _bindDay(String day) {
     today = day;
-    _data = _household.watch(day, notifyListeners);
+    _data = _household.watch(day, _changed);
   }
 
-  /// Qua 0 giờ, quay lại app: sang ngày mới thì nghe dữ liệu của ngày mới (tóm tắt hôm nay không lẫn lần hôm qua).
+  void _changed() {
+    if (_disposed) return;
+    _sync();
+    notifyListeners();
+  }
+
+  /// Có người mới thì chọn tab người đó; giữ [MemberViewModel] khớp tab đang chọn (đổi tab, xóa người thì bỏ cái cũ,
+  /// tạo cái mới). Gọi cả khi đọc [member], vì dữ liệu đã có sẵn trong bộ nhớ đệm thì không có lần báo đổi nào.
+  void _sync() {
+    if (_disposed || !_data.loaded) return;
+    final ids = {for (final m in _data.value.members) m.member.id};
+    final known = _known;
+    if (known != null) {
+      final added = ids.difference(known);
+      if (added.isNotEmpty) _picked = added.reduce((a, b) => a > b ? a : b);
+    }
+    _known = ids;
+    // Người bị xóa thì bỏ phần của họ; người mới thì tạo.
+    for (final id in _members.keys.toList()) {
+      if (!ids.contains(id)) _members.remove(id)?.dispose();
+    }
+    for (final id in ids) {
+      _members.putIfAbsent(
+        id,
+        () => MemberViewModel(
+          household: _household,
+          supplements: _supplements,
+          pack: pack,
+          memberId: id,
+          deductOnOpen: false,
+        ),
+      );
+    }
+  }
+
+  /// Qua 0 giờ, quay lại app: sang ngày mới thì nghe dữ liệu của ngày mới.
   void refresh() {
     if (_disposed) return;
     final day = dayKey(clock.now());
@@ -65,11 +110,11 @@ class HouseholdViewModel extends ChangeNotifier {
       _data.cancel();
       _bindDay(day);
     }
+    for (final m in _members.values) {
+      m.refresh();
+    }
     notifyListeners();
   }
-
-  /// Bật, tắt tính năng; lưu ngay.
-  late final Command1<void, bool> setEnabled;
 
   List<CacheHandle<Object?>> get _handles => [_data, _catalog];
 
@@ -79,41 +124,48 @@ class HouseholdViewModel extends ChangeNotifier {
 
   bool get enabled => _data.value.enabled;
 
-  List<MemberSummary> get members {
+  List<MemberTab> get tabs {
     final now = clock.now();
     final catalog = _catalog.value;
     return [
       for (final m in _data.value.members)
         (
           member: m.member,
-          today: memberToday(m.upcoming, m.todayOccurrences, now),
-          ulFlags: memberUlFlags(
+          overLimit: memberUlFlags(
             _safety,
             member: m.member,
             upcoming: m.upcoming,
             products: catalog.products,
             ingredients: catalog.ingredients,
             now: now,
-          ),
+          ).isNotEmpty,
         ),
     ];
   }
 
-  bool get canAddMember => _data.value.members.length < maxHouseholdMembers;
-
-  /// Tên chất của các cờ, cách nhau dấu phẩy.
-  String nutrientNames(List<UlFlag> flags) =>
-      flags.map((f) => pack.nutrients[f.nutrientId]?.nameVi ?? f.nutrientId).join(', ');
-
-  /// Số người nhà và số giờ uống của cả nhà.
-  ({int people, int hours}) get timetableSummary {
+  /// Người của tab đang chọn: người vừa chọn (hay chọn sẵn khi mở), không thì người đầu tiên. null: chưa có người nhà.
+  int? get selectedId {
     final members = _data.value.members;
-    var hours = 0;
+    if (members.isEmpty) return null;
     for (final m in members) {
-      hours += scheduleCounts(buildTimetable(m.upcoming, today).rows.map((r) => r.schedule)).hours;
+      if (m.member.id == _picked) return _picked;
     }
-    return (people: members.length, hours: hours);
+    return members.first.member.id;
   }
+
+  /// Phần của tab đang chọn; null khi chưa có người nhà.
+  MemberViewModel? get member {
+    _sync();
+    return _members[selectedId];
+  }
+
+  void select(int memberId) {
+    if (_picked == memberId) return;
+    _picked = memberId;
+    notifyListeners();
+  }
+
+  bool get canAddMember => _data.value.members.length < maxHouseholdMembers;
 
   @override
   void dispose() {
@@ -121,7 +173,10 @@ class HouseholdViewModel extends ChangeNotifier {
     _rollover.cancel();
     _data.cancel();
     _catalog.cancel();
-    setEnabled.dispose();
+    for (final m in _members.values) {
+      m.dispose();
+    }
+    _members.clear();
     super.dispose();
   }
 }

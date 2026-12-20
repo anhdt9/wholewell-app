@@ -5657,9 +5657,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get householdTitle => 'Kho dùng chung';
 
   @override
-  String get householdSwitch => 'Dùng chung kho với người nhà';
-
-  @override
   String get householdIntro =>
       'Bạn mua và nhập kho cho cả nhà, đặt lịch uống cho từng người. Kho tự trừ theo lịch của mọi người và cho biết khi nào hết.';
 
@@ -5682,7 +5679,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get householdOffNote => 'Đang tắt: kho không trừ cho người nhà, ngày hết chỉ tính lịch của bạn.';
 
   @override
-  String get householdMeOff => 'Đang tắt';
+  String get householdMeHint => 'Cả nhà dùng chung kho';
+
+  @override
+  String get householdMeOnEmpty => 'Thêm người nhà ở tab Bổ sung';
+
+  @override
+  String householdMeOnMembers(int n) {
+    return 'Tôi và $n người nhà';
+  }
 
   @override
   String householdMeMembers(int n) {
@@ -5691,11 +5696,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get householdMeEmpty => 'Đang bật · chưa có người nhà';
-
-  @override
-  String householdMembersHeader(int n) {
-    return 'Người nhà ($n)';
-  }
 
   @override
   String householdMemberMale(String name, int age) {
@@ -5713,37 +5713,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get householdNoLimits => 'Không so giới hạn';
-
-  @override
-  String householdTodayNext(int done, int total, String time) {
-    return 'Hôm nay: $done/$total lần · kế tiếp $time';
-  }
-
-  @override
-  String householdTodayDone(int done, int total) {
-    return 'Hôm nay: $done/$total lần · xong';
-  }
-
-  @override
-  String get householdTodayNone => 'Hôm nay nghỉ';
-
-  @override
   String get householdAddMember => 'Thêm người nhà';
-
-  @override
-  String get householdMaxMembers => 'Tối đa 5 người nhà.';
-
-  @override
-  String get householdEmpty => 'Chưa có người nhà. Thêm người đầu tiên để đặt lịch.';
-
-  @override
-  String get householdTimetable => 'Thời gian biểu người nhà';
-
-  @override
-  String householdTimetableSummary(int people, int hours) {
-    return '$people người · $hours giờ uống';
-  }
 
   @override
   String get householdYou => 'Bạn';
@@ -5843,16 +5813,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get householdNoTimes => 'Chưa có giờ uống nào.';
 
   @override
-  String get householdNoMembers => 'Chưa có người nhà.';
-
-  @override
   String householdUlTitle(String name) {
     return 'Lịch của $name vượt giới hạn an toàn';
-  }
-
-  @override
-  String householdUlCard(String name, String nutrients) {
-    return 'Lịch của $name vượt giới hạn an toàn: $nutrients';
   }
 
   @override
@@ -5883,23 +5845,20 @@ class AppLocalizationsVi extends AppLocalizations {
   String get householdNotYet => 'Chưa tới giờ';
 
   @override
-  String get householdSkipped => 'Không uống';
-
-  @override
   String get householdOutOfStock => 'Kho đã hết, không trừ được';
 
   @override
-  String get householdDaySkip => 'Cả ngày không uống';
+  String get householdDaySkip => 'Không uống';
 
   @override
-  String get householdDayTake => 'Cả ngày đã uống';
+  String get householdDayTake => 'Đã uống';
 
   @override
   String get householdNoSchedulesDay => 'Không có lịch uống ngày này.';
 
   @override
-  String householdEditTimetableOf(String name) {
-    return 'Sửa thời gian biểu của $name';
+  String householdTimetableOf(String name) {
+    return 'Thời gian biểu của $name';
   }
 
   @override
