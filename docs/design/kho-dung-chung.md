@@ -278,7 +278,7 @@ màn chỉ hiện thẻ của người đang chọn. Thẻ gồm tên, cảnh b�
 
 ```
 │ Ai đang dùng                          │  ← chỉ khi đang bật và có người nhà có lịch
-│ │ Bạn                     1 viên/ngày │  ← chỉ khi chủ máy có lịch
+│ │ ◉ Bạn                   1 viên/ngày │  ← chỉ khi chủ máy có lịch; ô biểu tượng như dòng Hồ sơ ở tab Tôi
 │ │ ● Mẹ                    2 viên/ngày›│  ← chạm mở Màn một người nhà
 │ │ ● Anh Minh              2 viên/ngày›│
 │ Ngày hết tính theo lịch của mọi người.│

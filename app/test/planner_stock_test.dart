@@ -535,7 +535,8 @@ void main() {
         usePhoneViewport(tester, size: const Size(400, 1600));
         await pumpScreen(tester, ProductDetailScreen(viewModel: vm));
         expect(find.text('Đủ uống đến hết 13/12'), findsOneWidget);
-        expect(find.text('Ngày 14/12 còn 3\u00a0viên'), findsOneWidget);
+        // Số lẻ còn lại của ngày kế không hiện (chủ dự án bỏ 20/12/2026).
+        expect(find.textContaining('còn 3'), findsNothing);
         expect(find.text('1 lần chưa đánh dấu'), findsOneWidget);
         expect(find.text('Mỗi ngày 4 viên lúc 20:00'), findsOneWidget);
       });

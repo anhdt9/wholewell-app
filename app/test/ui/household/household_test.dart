@@ -585,6 +585,7 @@ void main() {
       await state.journal.setHouseholdEnabled(true);
       final id = await state.journal.addHouseholdMember(_mom);
       await state.journal.forMember(id).addSchedule(pid, 480, 1, validFrom: _today);
+      await state.journal.addSchedule(pid, 480, 1, validFrom: _today);
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
 
@@ -598,6 +599,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Ai đang dùng'), findsOneWidget);
       expect(find.text('Mẹ'), findsOneWidget);
+      // Dòng "Bạn" cũng có ô biểu tượng như dòng người nhà, bố cục thẳng hàng.
+      for (final name in ['Bạn', 'Mẹ']) {
+        final row = find.ancestor(of: find.text(name), matching: find.byType(ListRow)).first;
+        expect(find.descendant(of: row, matching: find.byType(IconBadge)), findsOneWidget);
+      }
       expect(find.text('Ngày hết tính theo lịch của mọi người.'), findsOneWidget);
     });
   });

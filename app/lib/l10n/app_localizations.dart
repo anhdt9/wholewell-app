@@ -6475,18 +6475,6 @@ abstract class AppLocalizations {
   /// **'Đủ uống đến hết hôm nay'**
   String get forecastTodayDetail;
 
-  /// Chi tiết: ngày đầu tiên không đủ trọn lịch còn lẻ.
-  ///
-  /// In vi, this message translates to:
-  /// **'Ngày {date} còn {amount} {unit}'**
-  String forecastLeftOn(String date, String amount, String unit);
-
-  /// Chi tiết: ngày mai không đủ trọn lịch còn lẻ.
-  ///
-  /// In vi, this message translates to:
-  /// **'Ngày mai còn {amount} {unit}'**
-  String forecastLeftTomorrow(String amount, String unit);
-
   /// Kho: không đủ cho lần còn lại hôm nay. Giữa dòng chữ của thẻ sản phẩm (Còn … · … · HSD …) nên viết thường (rà mật độ 09/12/2026, D7).
   ///
   /// In vi, this message translates to:
