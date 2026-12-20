@@ -314,7 +314,7 @@ class ReminderScheduler(
                 .setStyle(Notification.BigTextStyle().bigText(body))
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setAutoCancel(true)
-                .setContentIntent(activityIntent(ctx, "openStock", EXPIRY_REQUEST + 1, 0, emptyList(), ""))
+                .setContentIntent(activityIntent(ctx, "openExpiring", EXPIRY_REQUEST + 1, 0, emptyList(), ""))
                 .build()
             notificationManager(ctx).notify(NotificationIds.EXPIRY, notif)
         }
@@ -620,6 +620,7 @@ class ReminderScheduler(
                 "openWaterSchedule" -> PbNotificationActionKind.OPEN_WATER_SCHEDULE
                 "openStock" -> PbNotificationActionKind.OPEN_STOCK
                 "openWorkoutPlans" -> PbNotificationActionKind.OPEN_WORKOUT_PLANS
+                "openExpiring" -> PbNotificationActionKind.OPEN_EXPIRING
                 else -> PbNotificationActionKind.OPEN_TODAY_DOSES
             },
             timeOfDayMinutes = timeOfDay?.toLong(),

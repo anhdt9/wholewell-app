@@ -8,7 +8,7 @@ Thứ tự MVP: việc thêm, chủ dự án yêu cầu 11/12/2026 (mở rộng 
 
 Kho hiện nằm rải ở từng sản phẩm: số còn lại, hộp, nhãn "Sắp hết", dự báo đủ tới ngày nào, và một thông báo "Có sản phẩm sắp hết" lúc 9:00. Người dùng chưa có chỗ xem **cả kho một lần**, chưa được **nhắc trước khi hộp hết hạn**, và không xem lại được **các hộp đã dùng hết**. Đặc tả này thêm:
 
-1. **Màn Kho:** mọi sản phẩm đang dùng, sắp theo ngày dự kiến hết; nhóm "Sắp hết", "Sắp hết hạn", "Đã hết hạn".
+1. **Xem cả kho:** nhóm "Sắp hết", "Sắp hết hạn", "Đã hết hạn" (từ 20/12/2026 là bộ lọc trên danh sách Sản phẩm, xem Luồng xử lý).
 2. **Nhắc hạn dùng:** thông báo lúc 9:00 khi có hộp tới tháng hết hạn.
 3. **Lịch sử hộp:** mỗi sản phẩm xem được hộp đã dùng hết (ngày thêm, ngày dùng hết, số ngày dùng).
 
@@ -46,26 +46,26 @@ Kho hiện nằm rải ở từng sản phẩm: số còn lại, hộp, nhãn "S
   - **Nhắc hạn dùng:** `ReminderSyncUseCase` thêm loại nhắc `EXPIRY` cùng chỗ với `LOW_STOCK`: ngày 1 của tháng hết hạn lúc 9:00, mỗi hộp nhắc một lần (nhớ đã nhắc như `LOW_STOCK`). Kênh thông báo dùng kênh của nhắc sắp hết. Chữ: "Có hộp tới tháng hết hạn" / "Mở app để xem kho."
   - **`JournalRepository.finishedBoxesOf(productId)`** (mới).
 - **Luồng xử lý:**
-  1. Lối vào màn Kho: tab Bổ sung, dòng "Kho" trên danh sách sản phẩm; thông báo nhắc sắp hết và nhắc hạn dùng mở thẳng màn Kho.
-  2. Màn Kho: bốn nhóm như trên; mỗi dòng: tên sản phẩm, số còn, "đủ tới {ngày}" hoặc "không đủ cho hôm nay", hạn dùng gần nhất; chạm mở chi tiết sản phẩm.
+  1. ~~Màn Kho riêng~~ (đổi 20/12/2026, chủ dự án chọn "Lọc ngay trên Sản phẩm"): các nhóm thành bộ lọc trên danh sách Sản phẩm của tab Bổ sung ("Tất cả", "Sắp hết", "Sắp hết hạn", "Đã hết hạn", và "Dùng chung" khi bật kho dùng chung), vì màn Kho liệt kê lại các sản phẩm đã có ở danh sách đó. Thông báo nhắc sắp hết mở tab Bổ sung lọc "Sắp hết"; nhắc hạn dùng mở tab Bổ sung lọc "Sắp hết hạn" (kênh Pigeon thêm loại `openExpiring`).
+  2. Danh sách đã lọc: thẻ sản phẩm như hiện nay; lọc theo hạn thì thêm dòng hộp của nhóm đó; lọc theo kho, hạn thì chạm mở Quản lý hộp, còn lại mở chi tiết sản phẩm.
   3. Chi tiết sản phẩm, mục hộp: thêm "Hộp đã dùng hết ({n})", mở danh sách: hạn dùng, ngày thêm, ngày dùng hết, số ngày dùng.
   4. Nhắc hạn dùng: lúc 9:00 ngày 1 của tháng hết hạn, nếu hộp còn số dương.
 - **Lỗi và biên:**
   - **Hộp không ghi hạn dùng:** không vào "Sắp hết hạn", không nhắc.
-  - **Thêm hộp có hạn dùng là tháng này sau 9:00 ngày 1:** không nhắc lại tháng đó (tránh nhắc ngay khi vừa nhập); màn Kho vẫn hiện "Sắp hết hạn".
+  - **Thêm hộp có hạn dùng là tháng này sau 9:00 ngày 1:** không nhắc lại tháng đó (tránh nhắc ngay khi vừa nhập); bộ lọc vẫn có "Sắp hết hạn".
   - **Sửa hạn dùng:** hủy nhắc cũ, đặt nhắc mới.
-  - **Chưa cấp quyền thông báo:** màn Kho vẫn đủ; không nhắc.
-  - **Sản phẩm lưu trữ:** không vào màn Kho, không nhắc.
+  - **Chưa cấp quyền thông báo:** bộ lọc vẫn đủ; không nhắc.
+  - **Sản phẩm lưu trữ:** không vào bộ lọc, không nhắc.
   - **Đổi múi giờ, khởi động lại máy:** lập lại như nhắc sắp hết.
 
 ## Tiêu chí đạt
 
 - [ ] Ghi lần uống làm hộp về 0: `finished_at` được ghi; xóa lần uống đó: `finished_at` về `NULL`, số còn lại trả lại.
 - [ ] Nâng lược đồ: hộp cũ có `remaining = 0` lấy `finished_at` theo lần trừ kho cuối; CSDL cũ mở được, test di chuyển lược đồ qua.
-- [ ] Màn Kho: sản phẩm có `isLow` vào "Sắp hết"; hộp hạn tháng này vào "Sắp hết hạn"; hộp hạn tháng trước còn số vào "Đã hết hạn".
+- [ ] Bộ lọc: sản phẩm có `isLow` vào "Sắp hết"; hộp hạn tháng này vào "Sắp hết hạn"; hộp hạn tháng trước còn số vào "Đã hết hạn".
 - [ ] Hộp hạn 2027-03: nhắc lúc 9:00 ngày 01/03/2027, chỉ một lần; hộp đã dùng hết trước ngày đó thì không nhắc.
 - [ ] Thông báo hạn dùng không có tên sản phẩm khi tắt "Hiện tên sản phẩm trên thông báo".
-- [ ] Bấm thông báo mở màn Kho.
+- [ ] Bấm thông báo sắp hết mở tab Bổ sung lọc "Sắp hết"; thông báo hạn dùng mở lọc "Sắp hết hạn".
 - [ ] Lịch sử hộp: hộp thêm 01/10, dùng hết 28/11 ghi "58 ngày".
 - [ ] Sao lưu rồi khôi phục giữ `finished_at`.
 - [ ] Không có chữ gợi ý mua hay tên cửa hàng (test kiểm chuỗi ARB mới).
@@ -81,4 +81,4 @@ Kho hiện nằm rải ở từng sản phẩm: số còn lại, hộp, nhãn "S
 Không còn. Chủ dự án duyệt 11/12/2026, chốt theo đề xuất:
 
 1. **Ngày nhắc hạn dùng:** 9:00 ngày 1 của tháng hết hạn.
-2. **Lối vào màn Kho:** tab Bổ sung và từ thông báo; không thêm ở Hôm nay.
+2. **Lối vào:** tab Bổ sung và từ thông báo; không thêm ở Hôm nay (từ 20/12/2026: bộ lọc trên danh sách Sản phẩm thay màn Kho).

@@ -29,7 +29,7 @@ flowchart LR
 | Màn | Mục đích | Vào từ | Ra tới |
 |---|---|---|---|
 | Tab Tôi (đổi) | Dòng "Kho dùng chung" trong nhóm "Hồ sơ và lịch sinh hoạt" | Thanh tab | Kho dùng chung |
-| Kho dùng chung (mới) | Bật, tắt; người nhà kèm tóm tắt hôm nay; lối vào Thời gian biểu người nhà; sản phẩm dùng chung | Tab Tôi, tab Bổ sung | Màn một người nhà, Thời gian biểu người nhà, Thêm người nhà, Chi tiết sản phẩm |
+| Kho dùng chung (mới) | Bật, tắt; người nhà kèm tóm tắt hôm nay; lối vào Thời gian biểu người nhà | Tab Tôi, tab Bổ sung | Màn một người nhà, Thời gian biểu người nhà, Thêm người nhà, Chi tiết sản phẩm |
 | Thêm người nhà, Sửa thông tin (mới) | Hồ sơ vắn tắt nhập nhanh trên một màn | Kho dùng chung, menu ⋮ của Màn một người nhà | Thời gian biểu người nhà (khi thêm), Màn một người nhà (khi sửa) |
 | Thời gian biểu người nhà (mới) | Quản lý tập trung lịch của mọi người nhà, mỗi người một khối; tách khỏi "Thời gian biểu uống" của chủ máy | Kho dùng chung, Màn một người nhà | Thêm giờ, Sửa giờ |
 | Thêm giờ, Sửa giờ (đổi) | Dùng lại màn hiện có cho lịch của một người nhà: tiêu đề có tên, không có nhắc giờ, cảnh báo theo tuổi và giới của người đó | Thời gian biểu người nhà | Thời gian biểu người nhà |
@@ -113,20 +113,10 @@ flowchart LR
 │                                       │
 │ │ ▤ Thời gian biểu người nhà        › │  ← ListRow; dòng phụ tóm tắt
 │ │ 3 người · 6 giờ uống                │
-│                                       │
-│ Sản phẩm dùng chung (3)               │  ← sản phẩm có lịch của ít nhất 1 người nhà
-│ │ Canxi D3                          › │
-│ │ Còn 38 viên · đủ tới 08/01          │  ← cùng dòng hai của màn Kho
-│ │ Mẹ 2 viên/ngày                      │  ← người dùng và lượng; chủ máy ghi "Bạn"
-│ │ Omega-3                           › │
-│ │ Còn 120 viên · đủ tới 18/03         │
-│ │ Anh Minh 2 viên/ngày · Bạn 1 viên/… │  ← dài thì cắt "…"; đủ ở Chi tiết sản phẩm
-│ │ Sắt                               › │
-│ │ Còn 2 viên · đủ tới 22/12           │
-│ │ Bé Na 3 viên/tuần                   │
 └───────────────────────────────────────┘
 ```
 
+- **Sản phẩm dùng chung không liệt kê ở màn này** (chủ dự án 20/12/2026, bỏ trùng với danh sách Sản phẩm): ở tab Bổ sung, thẻ sản phẩm có lịch của người nhà thêm dòng ai dùng, bao nhiêu ("Mẹ 2 viên/ngày · Bạn 1 viên/ngày", chủ máy ghi "Bạn", dài thì cắt "…"); bộ lọc "Dùng chung ({n})" trên danh sách Sản phẩm chỉ hiện các sản phẩm đó. Xem [thiết kế stock-overview-expiry](stock-overview-expiry.md).
 - **"Hôm nay: {n}/{m} lần":** n là số lần đã ghi đã uống (lần tới giờ được tự trừ ngay cả khi app đang mở, nên cùng số với kho và lịch sử uống); m là tổng số lần hôm nay. Màn đang mở qua 0 giờ, hay quay lại app vào ngày khác, thì tính theo ngày mới.
 - **Người chưa so giới hạn** (dưới 18 tuổi, mang thai, cho con bú): dòng đầu chỉ có tên; dòng phụ thêm "Không so giới hạn".
 - **Lượng:** lịch hằng ngày ghi "{n} viên/ngày", lịch theo thứ ghi "{n} viên/tuần". Đơn vị theo đơn vị đếm của sản phẩm.
@@ -298,7 +288,7 @@ flowchart LR
 
 | Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
 |---|---|---|---|---|
-| Kho dùng chung | Bật mà chưa có người nhà: "Chưa có người nhà. Thêm người đầu tiên để đặt lịch." + nút "Thêm người nhà". Chưa có lịch nào: không có nhóm "Sản phẩm dùng chung" | Công tắc có vòng quay nhỏ khi đang ghi | Thông báo nhỏ "Chưa lưu được. Thử lại.", công tắc giữ trạng thái cũ | Dòng "⚠ Lịch vượt giới hạn: {chất}" dưới tên người đó |
+| Kho dùng chung | Bật mà chưa có người nhà: "Chưa có người nhà. Thêm người đầu tiên để đặt lịch." + nút "Thêm người nhà". | Công tắc có vòng quay nhỏ khi đang ghi | Thông báo nhỏ "Chưa lưu được. Thử lại.", công tắc giữ trạng thái cũ | Dòng "⚠ Lịch vượt giới hạn: {chất}" dưới tên người đó |
 | Thêm người nhà | Mọi ô trống, chưa chọn gì | Nút Lưu có vòng quay | Lỗi dưới từng mục: "Nhập tên gọi.", "Tên này đã có.", "Nhập tuổi từ 1 đến 120.", "Chọn giới.", "Chọn Có hoặc Không.", "Cần người nhà đồng ý trước khi lưu." | Đủ 5 người: nút "Thêm người nhà" tắt, "Tối đa 5 người nhà." |
 | Thời gian biểu người nhà | "Chưa có người nhà." + nút. Khối không có giờ: "Chưa có giờ uống nào." | — | "Chưa lưu được. Thử lại." | Dòng "⚠ Lịch vượt giới hạn: {chất}" trong khối |
 | Màn một người nhà | "Không có lịch uống ngày này." | Dòng đang đổi có vòng quay nhỏ thay ô tích | "Chưa lưu được. Thử lại.", ô giữ trạng thái cũ | Thẻ "Lịch của {tên} vượt giới hạn an toàn: {chất}" |
@@ -314,7 +304,7 @@ flowchart LR
 | Giải thích | Bạn mua và nhập kho cho cả nhà, đặt lịch uống cho từng người. Kho tự trừ theo lịch của mọi người và cho biết khi nào hết. |
 | Gạch đầu dòng | Mỗi người nhà cần tên gọi, tuổi, giới. Chỉ nhập khi người nhà đồng ý. · Mặc định ai cũng uống đúng lịch. Hôm nào ai không uống thì bạn sửa lịch sử uống của người đó. · WholeWell báo khi lịch của người nhà vượt giới hạn an toàn theo tuổi và giới của họ, không so mức khuyến nghị. · Lần uống của người nhà không tính vào số liệu của bạn. Không có nhắc giờ cho người nhà. |
 | Đang tắt, có người nhà | Đang tắt: kho không trừ cho người nhà, ngày hết chỉ tính lịch của bạn. |
-| Nhóm | Người nhà ({n}) · Sản phẩm dùng chung ({n}) · Lịch sử uống · Ai đang dùng |
+| Nhóm | Người nhà ({n}) · Lịch sử uống · Ai đang dùng |
 | Dòng người nhà | {tên} · Nam {tuổi} · {tên} · Nữ {tuổi} · ⚠ Lịch vượt giới hạn: {chất} · Không so giới hạn · Hôm nay: {n}/{m} lần · kế tiếp {giờ} · Hôm nay: {n}/{m} lần · xong · Hôm nay nghỉ |
 | Lối vào thời gian biểu | Thời gian biểu người nhà · {n} người · {m} giờ uống · Sửa thời gian biểu của {tên} |
 | Khối thời gian biểu | {n} giờ · {m} sản phẩm · Thêm giờ cho {tên} · Chưa có giờ uống nào. |

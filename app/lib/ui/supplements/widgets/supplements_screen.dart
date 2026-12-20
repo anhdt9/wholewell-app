@@ -1,4 +1,5 @@
-/// Tab Bổ sung: thẻ Lần uống hôm nay và kho từng sản phẩm (số còn lại, hạn dùng, lịch vượt giới hạn, lưu ý lịch); cuối
+/// Tab Bổ sung: thẻ Lần uống hôm nay và kho từng sản phẩm (số còn lại, hạn dùng, lịch vượt giới hạn, lưu ý lịch, ai dùng
+/// khi bật kho dùng chung); bộ lọc trên danh sách thay màn Kho (thiết kế stock-overview-expiry, đổi 20/12/2026); cuối
 /// danh sách là dòng mở các sản phẩm đã lưu trữ (đặc tả archived-products).
 library;
 
@@ -8,10 +9,10 @@ import 'package:clock/clock.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/use_cases/stock_overview_use_case.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
+import '../../common/usages_text.dart';
 import '../../core/date_time_format.dart';
 import '../../core/floating_tab_bar.dart';
 import '../../core/system_bar_padding.dart';
@@ -83,9 +84,8 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
     if (!vm.loaded) {
       return const DelayedProgress();
     }
-    final items = vm.products;
     final archived = vm.archivedCount;
-    if (items.isEmpty) {
+    if (vm.products.isEmpty) {
       // Đã lưu trữ hết: vẫn có lối vào danh sách đã lưu trữ (thiết kế archived-products).
       return archived == 0
           ? EmptyState(
@@ -106,6 +106,14 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
     }
 
     final withNotice = vm.noticeProducts;
+    final items = vm.visibleProducts;
+    final filter = vm.filter;
+    final usages = vm.usages;
+    // Mục bằng 0 thì ẩn; chỉ còn "Tất cả" thì ẩn cả hàng.
+    final filters = [
+      for (final f in StockFilter.values)
+        if (f == StockFilter.all || vm.filterCount(f) > 0) f,
+    ];
     final rows = <(Key, Widget Function())>[
       (const ValueKey('supp-row-today-plan'), () => Gutter(child: _TodayPlanCard(vm))),
       if (vm.unmarkedCount > 0)
@@ -126,23 +134,15 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
             ),
           ),
         ),
-      // Lối vào màn Kho; phần đếm chỉ khi có (đặc tả stock-overview-expiry).
-      (
-        const ValueKey('supp-row-stock'),
-        () => Gutter(
-          top: AppSpacing.md,
-          child: GroupCard(
-            children: [
-              ListRow(
-                key: const ValueKey('stock-overview-row'),
-                leading: const IconBadge(AppDuotone.stock),
-                title: l10n.supplementsStock,
-                subtitle: _stockCounts(l10n, vm.stockOverviewSummary),
-                trailing: const Chevron(),
-                onTap: () => context.pushOnce<void>(AppRoutes.stock),
-              ),
-              // Kho dùng chung, chỉ khi đang bật (thiết kế kho-dung-chung).
-              if (vm.householdMembers case final n?)
+      // Kho dùng chung, chỉ khi đang bật (thiết kế kho-dung-chung). Dòng "Kho" đã bỏ: bộ lọc trên danh sách Sản phẩm thay
+      // màn Kho (thiết kế stock-overview-expiry, đổi 20/12/2026).
+      if (vm.householdMembers case final n?)
+        (
+          const ValueKey('supp-row-household'),
+          () => Gutter(
+            top: AppSpacing.md,
+            child: GroupCard(
+              children: [
                 ListRow(
                   key: const ValueKey('household-row'),
                   leading: const IconBadge(AppDuotone.household),
@@ -151,11 +151,12 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
                   trailing: const Chevron(),
                   onTap: () => context.pushOnce<void>(AppRoutes.household),
                 ),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
       (const ValueKey('supp-row-products-header'), () => SectionHeader.aboveCard(l10n.supplementsProductsHeader)),
+      if (filters.length > 1) (const ValueKey('supp-row-filters'), () => _FilterRow(vm: vm, filters: filters)),
       // Mỗi sản phẩm một thẻ, cách nhau 8: dòng sát nhau thì không thấy ranh giữa các sản phẩm (chủ dự án góp ý
       // 06/12/2026).
       for (final (i, s) in items.indexed)
@@ -163,7 +164,15 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
           ValueKey(('supp-row-product', s.product.id)),
           () => Gutter(
             top: i == 0 ? 0 : AppSpacing.sm,
-            child: _ProductCard(summary: s, hasNotice: withNotice.contains(s.product.id), ratio: _stockBarRatio(s)),
+            child: _ProductCard(
+              summary: s,
+              hasNotice: withNotice.contains(s.product.id),
+              ratio: _stockBarRatio(s),
+              usages: usages[s.product.id] ?? const [],
+              expiryGroups: vm.expiryGroupsOf(s.product.id),
+              // Lọc theo kho, hạn: việc cần làm là thêm hay bỏ hộp, mở thẳng Quản lý hộp (như màn Kho cũ).
+              opensBoxes: filter == StockFilter.low || filter == StockFilter.expiring || filter == StockFilter.expired,
+            ),
           ),
         ),
       if (archived > 0)
@@ -202,15 +211,42 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
   }
 }
 
-/// "2 sắp hết · 1 sắp hết hạn" trên dòng Kho; không có gì đáng chú ý thì null (dòng chỉ có chữ "Kho").
-String? _stockCounts(AppLocalizations l10n, StockOverview o) {
-  final low = o.low.length;
-  final expiring = o.expiringProductCount;
-  final parts = [
-    if (low > 0) l10n.stockOverviewLowCount(low),
-    if (expiring > 0) l10n.stockOverviewExpiringCount(expiring),
-  ];
-  return parts.isEmpty ? null : parts.join(' · ');
+/// Hàng bộ lọc trên danh sách Sản phẩm (thiết kế stock-overview-expiry, đổi 20/12/2026): PillChip vuốt ngang.
+class _FilterRow extends StatelessWidget {
+  const _FilterRow({required this.vm, required this.filters});
+
+  final SupplementsViewModel vm;
+  final List<StockFilter> filters;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final selected = vm.filter;
+    String label(StockFilter f) => switch (f) {
+      StockFilter.all => l10n.stockFilterAll,
+      StockFilter.low => l10n.stockGroupLow(vm.filterCount(f)),
+      StockFilter.expiring => l10n.stockGroupExpiring(vm.filterCount(f)),
+      StockFilter.expired => l10n.stockGroupExpired(vm.filterCount(f)),
+      StockFilter.shared => l10n.stockFilterShared(vm.filterCount(f)),
+    };
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.sm),
+      child: Row(
+        children: [
+          for (final (i, f) in filters.indexed) ...[
+            if (i > 0) const SizedBox(width: AppSpacing.sm),
+            PillChip(
+              key: ValueKey('stock-filter-${f.name}'),
+              label: label(f),
+              selected: f == selected,
+              onSelected: (_) => vm.setFilter(f),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 /// Nút tròn "Thêm sản phẩm" của tab Bổ sung, cạnh thanh tab của màn chính (thiết kế floating-nav). Chỉ hiện khi đã có
@@ -370,11 +406,27 @@ class _OverLimitLine extends StatelessWidget {
 /// Thẻ một sản phẩm trong kho: tên và nhãn trạng thái cùng hàng, dòng "Còn … · đến … · HSD …", thanh kho; chạm mở Chi
 /// tiết.
 class _ProductCard extends StatelessWidget {
-  const _ProductCard({required this.summary, required this.hasNotice, required this.ratio});
+  const _ProductCard({
+    required this.summary,
+    required this.hasNotice,
+    required this.ratio,
+    required this.usages,
+    required this.expiryGroups,
+    required this.opensBoxes,
+  });
 
   final ProductSummary summary;
   final bool hasNotice;
   final double ratio;
+
+  /// Ai dùng sản phẩm dùng chung (rỗng: chỉ chủ máy, hay kho dùng chung tắt).
+  final List<ProductUsage> usages;
+
+  /// Các nhóm hộp theo hạn khi đang lọc Sắp hết hạn, Đã hết hạn (rỗng khi lọc khác).
+  final List<ExpiryGroup> expiryGroups;
+
+  /// Chạm mở Quản lý hộp thay Chi tiết sản phẩm.
+  final bool opensBoxes;
 
   @override
   Widget build(BuildContext context) {
@@ -404,8 +456,9 @@ class _ProductCard extends StatelessWidget {
     // Rà mật độ 09/12/2026, D7: nhãn trạng thái lên hàng tên, bên phải; HSD vào dòng chữ; bỏ hàng nhãn riêng. Các cụm
     // chữ là các widget trong Wrap: thiếu chỗ thì cả cụm xuống dòng, không ngắt giữa cụm. Dấu · dính vào cụm trước, nên
     // khi xuống dòng thì dấu nằm cuối dòng trên, không mở đầu dòng dưới.
+    final expiring = s.forecast?.expiringUnits ?? 0;
     return AppCard(
-      onTap: () => context.pushOnce<void>(AppRoutes.product(p.id)),
+      onTap: () => context.pushOnce<void>(opensBoxes ? AppRoutes.productBoxes(p.id) : AppRoutes.product(p.id)),
       child: Row(
         children: [
           Expanded(
@@ -434,6 +487,17 @@ class _ProductCard extends StatelessWidget {
                         ),
                   ],
                 ),
+                // Lọc theo hạn: hộp của nhóm đó; Sắp hết hạn kèm số sẽ quá hạn trước khi dùng tới.
+                for (final g in expiryGroups) ...[
+                  Text(
+                    l10n.stockExpiryGroupLine(g.count, fmt(g.remaining), u, fmtExpiryMonth(g.expiryMonth)),
+                    style: note,
+                  ),
+                  if (expiring > 0 && g.expiryMonth.compareTo(monthKey(clock.now())) >= 0)
+                    Text(l10n.forecastExpiring(fmt(expiring), u), style: note),
+                ],
+                if (usages.isNotEmpty)
+                  Text(usagesText(l10n, usages, p), style: note, maxLines: 1, overflow: TextOverflow.ellipsis),
                 const SizedBox(height: AppSpacing.sm),
                 // Thanh kho chỉ để nhìn: số còn lại đã có chữ ở dòng trên. Đây là mức, không phải tiến trình đang chạy.
                 ExcludeSemantics(

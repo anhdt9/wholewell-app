@@ -21,6 +21,9 @@ enum PbNotificationActionKind {
   openWaterSchedule,
   openStock,
   openWorkoutPlans,
+
+  /// Thông báo hạn dùng: tab Bổ sung, lọc "Sắp hết hạn" (openStock là thông báo sắp hết, lọc "Sắp hết").
+  openExpiring,
 }
 
 class PbNotificationAction {

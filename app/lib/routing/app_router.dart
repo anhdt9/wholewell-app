@@ -107,7 +107,6 @@ import '../ui/supplements/view_models/finished_boxes_view_model.dart';
 import '../ui/supplements/view_models/product_boxes_view_model.dart';
 import '../ui/supplements/view_models/product_detail_view_model.dart';
 import '../ui/supplements/view_models/scan_product_view_model.dart';
-import '../ui/supplements/view_models/stock_overview_view_model.dart';
 import '../ui/supplements/view_models/supplement_dose_view_model.dart';
 import '../ui/supplements/view_models/supplements_view_model.dart';
 import '../ui/supplements/widgets/archived_products_screen.dart';
@@ -116,7 +115,6 @@ import '../ui/supplements/widgets/product_boxes_screen.dart';
 import '../ui/today/view_models/today_view_model.dart';
 import '../ui/supplements/widgets/product_detail_screen.dart';
 import '../ui/supplements/widgets/scan_product_screen.dart';
-import '../ui/supplements/widgets/stock_overview_screen.dart';
 import '../ui/supplements/widgets/supplement_dose_screen.dart';
 import '../ui/schedule/widgets/dose_adherence_screen.dart';
 import '../ui/schedule/widgets/supplement_overlap_screen.dart';
@@ -218,9 +216,6 @@ abstract final class AppRoutes {
 
   /// Hộp đã dùng hết của sản phẩm (đặc tả stock-overview-expiry).
   static String finishedBoxes(int id) => '/product/$id/finished-boxes';
-
-  /// Màn Kho: cả kho một lần (route con của [home]; đặc tả stock-overview-expiry).
-  static const stock = '/stock';
 
   /// Màn Vận động: tuần này và 4 tuần trước (route con của [home]; đặc tả activity-weekly).
   static const activity = '/activity';
@@ -589,13 +584,6 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
             ],
           ),
           GoRoute(
-            path: AppRoutes.stock.substring(1),
-            builder: (_, _) => ChangeNotifierProvider(
-              create: (context) => StockOverviewViewModel(supplements: context.read<SupplementRepository>()),
-              builder: (context, _) => StockOverviewScreen(viewModel: context.read<StockOverviewViewModel>()),
-            ),
-          ),
-          GoRoute(
             path: AppRoutes.activity.substring(1),
             builder: (_, _) => ChangeNotifierProvider(
               create: (context) => ActivityWeeklyViewModel(
@@ -879,7 +867,6 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
               create: (context) => HouseholdViewModel(
                 household: context.read<HouseholdRepository>(),
                 supplements: context.read<SupplementRepository>(),
-                schedules: context.read<ScheduleRepository>(),
                 pack: context.read<ReferencePack>(),
               ),
               builder: (context, _) => HouseholdScreen(viewModel: context.read<HouseholdViewModel>()),

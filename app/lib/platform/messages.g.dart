@@ -105,6 +105,9 @@ enum PbNotificationActionKind {
   openWaterSchedule,
   openStock,
   openWorkoutPlans,
+
+  /// Thông báo hạn dùng: tab Bổ sung, lọc "Sắp hết hạn" (openStock là thông báo sắp hết, lọc "Sắp hết").
+  openExpiring,
 }
 
 /// Kết quả ghi từ nút "Đã uống" trên thông báo (đặc tả notification-log-dose).

@@ -1,6 +1,6 @@
 # Trạng thái dự án
 
-Cập nhật 19/12/2026. Agent cập nhật tệp này khi xong một việc.
+Cập nhật 20/12/2026. Agent cập nhật tệp này khi xong một việc.
 
 Người mới nhận dự án: đọc [handoff.md](handoff.md) trước.
 
@@ -1469,3 +1469,8 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
       - Sửa theo review lần 2 (2 điểm):
         - dự báo kho hôm nay bỏ lần người nhà tới giờ trước lúc bật lại, lúc thêm người (không còn báo thiếu khi đủ cho lần còn lại);
         - các màn kho dùng chung sang ngày mới khi mở qua 0 giờ hay quay lại app vào ngày khác; màn người nhà đang xem hôm nay thì sang ngày mới, đang xem ngày cũ thì giữ.
+291. **Bỏ màn Kho, lọc ngay trên danh sách Sản phẩm; dòng ai dùng trên thẻ sản phẩm** (20/12/2026, nhánh `giao-dien/loc-kho-tren-san-pham`; chủ dự án chọn "Lọc ngay trên Sản phẩm" để bỏ trùng lặp giao diện và thao tác).
+    - Tab Bổ sung: bỏ dòng "Kho" và màn Kho (`/stock`); trên danh sách Sản phẩm có hàng lọc Tất cả · Sắp hết · Sắp hết hạn · Đã hết hạn · Dùng chung (mục bằng 0 thì ẩn; mục đang chọn về 0 thì về Tất cả). Lọc theo hạn thì thẻ thêm dòng hộp của nhóm; lọc theo kho, hạn thì chạm mở Quản lý hộp.
+    - Kho dùng chung: bỏ mục "Sản phẩm dùng chung"; thẻ sản phẩm ở tab Bổ sung ghi ai dùng bao nhiêu ("Mẹ 2 viên/ngày · Bạn 1 viên/ngày").
+    - Thông báo "Có sản phẩm sắp hết" mở tab Bổ sung lọc Sắp hết; "Có hộp tới tháng hết hạn" lọc Sắp hết hạn (Pigeon thêm `openExpiring`).
+    - Cập nhật [đặc tả](specs/stock-overview-expiry.md), [thiết kế](design/stock-overview-expiry.md), [thiết kế kho dùng chung](design/kho-dung-chung.md).

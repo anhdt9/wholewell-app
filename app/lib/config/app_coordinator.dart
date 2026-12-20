@@ -19,6 +19,7 @@ import 'package:health_engine/health_engine.dart' show ReferencePack;
 import 'package:journal_db/journal_db.dart' show JournalChange, JournalRepository;
 import 'package:journal_db/models.dart';
 
+import '../domain/use_cases/stock_overview_use_case.dart';
 import '../data/repositories/household_repository.dart';
 import '../data/repositories/schedule_repository.dart';
 import '../data/repositories/session_repository.dart';
@@ -147,13 +148,16 @@ class AppCoordinator {
   String _lastActiveDayKey = dayKey(clock.now());
 
   final _ulAlerts = ValueNotifier<int>(0);
-  final _openSupplements = ValueNotifier<int>(0);
+  final _openSupplements = ValueNotifier<SupplementsRequest>((seq: 0, filter: null));
+
+  void _requestSupplements(StockFilter? filter) =>
+      _openSupplements.value = (seq: _openSupplements.value.seq + 1, filter: filter);
 
   /// Bắn khi thông báo cảnh báo giới hạn an toàn được chạm và app đã về màn gốc: màn chính mở bảng cảnh báo hôm nay.
   Listenable get ulAlertRequests => _ulAlerts;
 
-  /// Bắn khi cần mở tab Bổ sung (chạm thông báo "Có sản phẩm sắp hết").
-  Listenable get supplementsRequests => _openSupplements;
+  /// Bắn khi cần mở tab Bổ sung (chạm thông báo kho), kèm bộ lọc chọn sẵn.
+  ValueListenable<SupplementsRequest> get supplementsRequests => _openSupplements;
 
   void start() {
     if (_started) return;
@@ -285,13 +289,13 @@ class AppCoordinator {
         if (await _popToRoot() && !_disposed) _ulAlerts.value++;
       case NotificationActionKind.openSupplements:
         // Đặc tả planner, đợt 2: "Có sản phẩm sắp hết" mở tab Bổ sung.
-        if (await _popToRoot() && !_disposed) _openSupplements.value++;
+        if (await _popToRoot() && !_disposed) _requestSupplements(null);
       case NotificationActionKind.openStock:
-        // Đặc tả stock-overview-expiry: "Có sản phẩm sắp hết" và "Có hộp tới tháng hết hạn" mở màn Kho, trên tab Bổ sung.
-        if (await _popToRoot() && !_disposed) {
-          _openSupplements.value++;
-          unawaited(_router.push<void>(AppRoutes.stock));
-        }
+        // Đặc tả stock-overview-expiry (đổi 20/12/2026): "Có sản phẩm sắp hết" mở tab Bổ sung, lọc "Sắp hết".
+        if (await _popToRoot() && !_disposed) _requestSupplements(StockFilter.low);
+      case NotificationActionKind.openExpiring:
+        // "Có hộp tới tháng hết hạn" mở tab Bổ sung, lọc "Sắp hết hạn".
+        if (await _popToRoot() && !_disposed) _requestSupplements(StockFilter.expiring);
       case NotificationActionKind.openWorkoutPlans:
         // Thiết kế planner, đợt 4: chạm thông báo "Đến giờ tập" mở Lịch tập.
         await _openFromNotification(AppRoutes.workoutPlans, AppRoutes.workoutPlans);

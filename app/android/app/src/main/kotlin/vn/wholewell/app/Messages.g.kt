@@ -209,7 +209,9 @@ enum class PbNotificationActionKind(val raw: Int) {
   OPEN_SUPPLEMENTS(3),
   OPEN_WATER_SCHEDULE(4),
   OPEN_STOCK(5),
-  OPEN_WORKOUT_PLANS(6);
+  OPEN_WORKOUT_PLANS(6),
+  /** Thông báo hạn dùng: tab Bổ sung, lọc "Sắp hết hạn" (openStock là thông báo sắp hết, lọc "Sắp hết"). */
+  OPEN_EXPIRING(7);
 
   companion object {
     private val pigeonValues = values()

@@ -7553,20 +7553,15 @@
   },
   "supplementsProductsHeader": "Sản phẩm",
   "@supplementsProductsHeader": {
-    "description": "Tab Bổ sung: tiêu đề danh sách sản phẩm (dòng \"Kho\" ở trên mở màn Kho; đặc tả stock-overview-expiry)."
+    "description": "Tab Bổ sung: tiêu đề danh sách sản phẩm (bộ lọc kho bên dưới; đặc tả stock-overview-expiry)."
   },
-  "stockOverviewLowCount": "{count} sắp hết",
-  "@stockOverviewLowCount": {
-    "description": "Tab Bổ sung, dòng \"Kho\": số sản phẩm sắp hết.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
+  "stockFilterAll": "Tất cả",
+  "@stockFilterAll": {
+    "description": "Tab Bổ sung, bộ lọc danh sách Sản phẩm (thiết kế stock-overview-expiry, đổi 20/12/2026): mọi sản phẩm."
   },
-  "stockOverviewExpiringCount": "{count} sắp hết hạn",
-  "@stockOverviewExpiringCount": {
-    "description": "Tab Bổ sung, dòng \"Kho\": số sản phẩm có hộp hạn tháng này hoặc tháng sau.",
+  "stockFilterShared": "Dùng chung ({count})",
+  "@stockFilterShared": {
+    "description": "Tab Bổ sung, bộ lọc danh sách Sản phẩm: sản phẩm có lịch của người nhà (khi bật kho dùng chung).",
     "placeholders": {
       "count": {
         "type": "int"
@@ -7575,7 +7570,7 @@
   },
   "stockGroupLow": "Sắp hết ({count})",
   "@stockGroupLow": {
-    "description": "Màn Kho (đặc tả stock-overview-expiry): nhóm sản phẩm sắp hết.",
+    "description": "Tab Bổ sung, bộ lọc danh sách Sản phẩm (đặc tả stock-overview-expiry): sản phẩm sắp hết.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -7584,7 +7579,7 @@
   },
   "stockGroupExpiring": "Sắp hết hạn ({count})",
   "@stockGroupExpiring": {
-    "description": "Màn Kho (đặc tả stock-overview-expiry): nhóm hộp hạn tháng này hoặc tháng sau.",
+    "description": "Tab Bổ sung, bộ lọc danh sách Sản phẩm: sản phẩm có hộp hạn tháng này hoặc tháng sau.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -7593,45 +7588,20 @@
   },
   "stockGroupExpired": "Đã hết hạn ({count})",
   "@stockGroupExpired": {
-    "description": "Màn Kho (đặc tả stock-overview-expiry): nhóm hộp còn số đã qua tháng hết hạn.",
+    "description": "Tab Bổ sung, bộ lọc danh sách Sản phẩm: sản phẩm có hộp còn số đã qua tháng hết hạn.",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
-  },
-  "stockGroupEnough": "Đủ dùng ({count})",
-  "@stockGroupEnough": {
-    "description": "Màn Kho (đặc tả stock-overview-expiry): nhóm sản phẩm còn lại.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "stockLineWithForecast": "{stock} · {forecast}",
-  "@stockLineWithForecast": {
-    "description": "Màn Kho (đặc tả stock-overview-expiry): dòng hai của sản phẩm: số còn và dự kiến (chuỗi dự kiến có sẵn).",
-    "placeholders": {
-      "stock": {
-        "type": "String"
-      },
-      "forecast": {
-        "type": "String"
-      }
-    }
-  },
-  "stockNoSchedule": "chưa có lịch",
-  "@stockNoSchedule": {
-    "description": "Màn Kho (đặc tả stock-overview-expiry): sản phẩm chưa có lịch nên chưa có dự kiến."
   },
   "stockNoBoxes": "Chưa có hộp",
   "@stockNoBoxes": {
-    "description": "Màn Kho (đặc tả stock-overview-expiry): sản phẩm chưa thêm hộp nào."
+    "description": "Thẻ sản phẩm (đặc tả stock-overview-expiry): sản phẩm chưa thêm hộp nào."
   },
   "stockExpiryGroupLine": "{count} hộp còn {amount} {unit} · hạn {month}",
   "@stockExpiryGroupLine": {
-    "description": "Màn Kho (đặc tả stock-overview-expiry): dòng hai của nhóm hạn dùng: số hộp cùng tháng hết hạn, tổng số còn, tháng (MM/yyyy).",
+    "description": "Thẻ sản phẩm khi lọc theo hạn (đặc tả stock-overview-expiry): dòng hộp của nhóm hạn dùng: số hộp cùng tháng hết hạn, tổng số còn, tháng (MM/yyyy).",
     "placeholders": {
       "count": {
         "type": "int"
@@ -7646,14 +7616,6 @@
         "type": "String"
       }
     }
-  },
-  "stockOverviewEmpty": "Chưa có sản phẩm nào trong kho.",
-  "@stockOverviewEmpty": {
-    "description": "Màn Kho (đặc tả stock-overview-expiry): chưa có sản phẩm nào."
-  },
-  "stockOverviewLoadFailed": "Chưa đọc được kho.",
-  "@stockOverviewLoadFailed": {
-    "description": "Màn Kho (đặc tả stock-overview-expiry): đọc kho lỗi."
   },
   "finishedBoxesRow": "Hộp đã dùng hết ({count})",
   "@finishedBoxesRow": {
@@ -8504,8 +8466,6 @@
   "@householdMeEmpty": {"description": "Tab Tôi: đang bật mà chưa có người nhà."},
   "householdMembersHeader": "Người nhà ({n})",
   "@householdMembersHeader": {"description": "Tiêu đề nhóm người nhà.", "placeholders": {"n": {"type": "int"}}},
-  "householdSharedHeader": "Sản phẩm dùng chung ({n})",
-  "@householdSharedHeader": {"description": "Tiêu đề nhóm sản phẩm có lịch của người nhà.", "placeholders": {"n": {"type": "int"}}},
   "householdMemberMale": "{name} · Nam {age}",
   "@householdMemberMale": {"description": "Dòng đầu người nhà nam.", "placeholders": {"name": {"type": "String"}, "age": {"type": "int"}}},
   "householdMemberFemale": "{name} · Nữ {age}",
@@ -8536,10 +8496,6 @@
   "@householdPerDay": {"description": "Người dùng và lượng mỗi ngày.", "placeholders": {"name": {"type": "String"}, "amount": {"type": "String"}, "unit": {"type": "String"}}},
   "householdPerWeek": "{name} {amount} {unit}/tuần",
   "@householdPerWeek": {"description": "Người dùng và lượng mỗi tuần (lịch theo thứ).", "placeholders": {"name": {"type": "String"}, "amount": {"type": "String"}, "unit": {"type": "String"}}},
-  "householdStock": "Còn {amount} {unit} · {forecast}",
-  "@householdStock": {"description": "Sản phẩm dùng chung: còn bao nhiêu, đủ tới đâu.", "placeholders": {"amount": {"type": "String"}, "unit": {"type": "String"}, "forecast": {"type": "String"}}},
-  "householdStockOnly": "Còn {amount} {unit}",
-  "@householdStockOnly": {"description": "Sản phẩm dùng chung: còn bao nhiêu (chưa dự báo được).", "placeholders": {"amount": {"type": "String"}, "unit": {"type": "String"}}},
   "householdEditTitle": "Sửa thông tin",
   "@householdEditTitle": {"description": "Tiêu đề màn sửa thông tin người nhà."},
   "householdName": "Tên gọi",
