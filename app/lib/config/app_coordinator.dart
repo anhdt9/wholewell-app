@@ -67,6 +67,7 @@ class AppCoordinator {
     required JournalDbService journalDb,
     ReferencePack? pack,
     @visibleForTesting bool Function()? atRootScreen,
+    @visibleForTesting Duration Function()? timeZoneOffset,
   }) : _sessionLifecycle = lifecycle,
        _journalDb = journalDb,
        _pack = pack,
@@ -85,13 +86,17 @@ class AppCoordinator {
        _logWater = LogReminderWaterUseCase(water: water),
        _planRepo = workoutPlans,
        _household = household,
-       _atRootOverride = atRootScreen;
+       _atRootOverride = atRootScreen,
+       _timeZoneOffset = timeZoneOffset ?? (() => clock.now().timeZoneOffset) {
+    _lastTimeZoneOffset = _timeZoneOffset();
+  }
 
   /// Lấy mọi phụ thuộc từ gốc lắp ghép [app].
   factory AppCoordinator.forApp(
     AppBootstrap app,
     GoRouter router, {
     @visibleForTesting bool Function()? atRootScreen,
+    @visibleForTesting Duration Function()? timeZoneOffset,
   }) => AppCoordinator(
     lifecycle: app,
     viewedDay: app.viewedDay,
@@ -110,6 +115,7 @@ class AppCoordinator {
     journalDb: app.journalDb,
     pack: app.pack,
     atRootScreen: atRootScreen,
+    timeZoneOffset: timeZoneOffset,
   );
 
   /// Mở lại phiên, tự tăng tuổi; báo nhật ký đã nạp.
@@ -122,8 +128,12 @@ class AppCoordinator {
   final HomeWidgetService? _homeWidget;
   final ScheduleRepository _schedules;
   final SupplementRepository _supplements;
-  final SettingsRepository _settings;
   final JournalDbService _journalDb;
+
+  /// Độ lệch so với UTC của máy, đọc mỗi lần quay lại tiền cảnh.
+  final Duration Function() _timeZoneOffset;
+  late Duration _lastTimeZoneOffset;
+  final SettingsRepository _settings;
   final ReminderSyncUseCase _reminders;
   final LogReminderDosesUseCase _logReminder;
   final WaterScheduleRepository _waterRepo;
@@ -221,6 +231,13 @@ class AppCoordinator {
   /// Quay lại tiền cảnh: máy đang khóa thì mở lại phiên; đã mở thì đưa ngày đang xem về hôm nay (đang ở màn gốc và
   /// qua nửa đêm hoặc ở nền quá 5 phút), tự tăng tuổi; cuối cùng kiểm cờ chờ xóa Drive.
   Future<void> resume() async {
+    // Máy đổi múi giờ khi app ở nền (thử trên S24 21/12/2026): `DateTime` đã đọc giữ giờ, phút theo múi cũ, nên tải
+    // lại mọi dữ liệu để tính lại theo múi mới.
+    final offset = _timeZoneOffset();
+    if (offset != _lastTimeZoneOffset) {
+      _lastTimeZoneOffset = offset;
+      _journalDb.refreshAll();
+    }
     final now = clock.now();
     final today = dayKey(now);
     final crossedMidnight = today != _lastActiveDayKey;

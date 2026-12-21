@@ -43,6 +43,10 @@ abstract interface class JournalDbService {
   /// Xóa toàn bộ dữ liệu; kết nối thành null.
   Future<void> startOver();
 
+  /// Phát "mọi bảng" cho kết nối hiện tại, không mở lại: dữ liệu tính theo giờ địa phương được tính lại (đổi múi giờ
+  /// khi app đang chạy).
+  void refreshAll();
+
   /// Dừng phát `changes`. Không đóng kết nối (như trước PR 5a-2: app không đóng kết nối khi thoát).
   Future<void> dispose();
 }
@@ -85,6 +89,9 @@ class JournalChangeHub {
     }
     if (!_out.isClosed) _out.add(JournalChange(base, JournalTables.all));
   }
+
+  /// Phát "mọi bảng" cho kết nối hiện tại (gắn lại chính nó).
+  void refresh() => attach(_current);
 
   Future<void> dispose() async {
     await _sub?.cancel();
@@ -173,6 +180,9 @@ class DriftJournalDbService implements JournalDbService {
   }
 
   @override
+  void refreshAll() => _hub.refresh();
+
+  @override
   Future<void> dispose() => _hub.dispose();
 }
 
@@ -224,6 +234,9 @@ class MemoryJournalDbService implements JournalDbService {
     _hub.attach(null);
     await r?.close();
   }
+
+  @override
+  void refreshAll() => _hub.refresh();
 
   @override
   Future<void> dispose() => _hub.dispose();

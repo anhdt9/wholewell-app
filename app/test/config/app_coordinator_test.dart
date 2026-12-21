@@ -435,5 +435,28 @@ void main() {
         expect(dayKey(state.day), dayKey(now));
       });
     });
+
+    testWidgets('quay lại sau khi máy đổi múi giờ: tải lại mọi dữ liệu để tính lại theo giờ mới', (tester) async {
+      final state = await _readyState(FakeNotificationService());
+      var offset = const Duration(hours: 7);
+      final coordinator = startTestCoordinator(state, atRootScreen: () => true, timeZoneOffset: () => offset);
+      final all = <int>[];
+      final sub = state.journalDb.changes.where((e) => e.tables == JournalTables.all).listen((e) => all.add(e.seq));
+      addTearDown(sub.cancel);
+
+      await coordinator.resume();
+      await tester.pump();
+      expect(all, isEmpty, reason: 'múi giờ không đổi thì không tải lại');
+
+      offset = const Duration(hours: 5, minutes: 30);
+      await coordinator.resume();
+      await tester.pump();
+      expect(all, hasLength(1));
+      expect(state.journalDb.journal, isNotNull, reason: 'không đóng kết nối');
+
+      await coordinator.resume();
+      await tester.pump();
+      expect(all, hasLength(1), reason: 'chỉ tải lại một lần cho mỗi lần đổi');
+    });
   });
 }

@@ -36,7 +36,7 @@ Kết quả đúng: không có hộp thoại "đã dừng". Trước khi mở kh
 1. Đặt lịch vào 3 phút sau. Cài đặt → Quản lý chung → Ngày và giờ: tắt tự động, đổi múi giờ sang Bangkok (cùng giờ) rồi sang Tokyo (+2 giờ).
 2. Đổi lại về tự động.
 
-Kết quả đúng: lịch nhắc vẫn theo giờ trên đồng hồ của máy sau khi đổi, không mất lịch, không kêu hai lần. Ghi lại giờ chuông thực tế ở từng múi.
+Kết quả đúng: lịch nhắc vẫn theo giờ trên đồng hồ của máy sau khi đổi, không mất lịch, không kêu hai lần. Ghi lại giờ chuông thực tế ở từng múi. Mở app sau mỗi lần đổi (không tắt hẳn app): giờ của các lần đã ghi ở Hôm nay theo múi mới (vd. 20:50 giờ Việt Nam thành 19:20 ở Kolkata).
 
 ## 4. Đổi và xóa khóa màn hình (làm sau bài 1–3)
 
