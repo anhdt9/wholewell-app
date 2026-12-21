@@ -1491,6 +1491,12 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Sau khi thử trên S24 (21/12/2026): dòng phụ công tắc "Cả nhà dùng chung kho" (tắt), "Tôi và {n} người nhà" (bật); dòng cảnh báo vượt giới hạn gộp vào thẻ Thời gian biểu của người đó (chữ màu lỗi, dùng chung với màn thời gian biểu); mở màn không xô hàng tab (cùng khoảng đệm khi đang tải), phần trên hiện ngay, chỉ danh sách lịch sử chờ tải; tab không trừ kho lần nữa khi màn đã trừ.
     - Tab Bổ sung: dòng "{n} lần chưa đánh dấu" gộp vào thẻ lịch uống (dòng cuối), không còn thẻ riêng.
     - Lịch sử uống: bỏ dòng phụ "Không uống"; nút cả ngày "Không uống" / "Đã uống" cùng hàng chọn ngày (nút trái, cụm ‹ ngày › phải, vừa chữ); mỗi người nhà có ViewModel tạo sẵn khi mở màn nên đổi tab không nháy; đổi ngày giữ danh sách cũ tới khi ngày mới tải xong.
+294. **Kho dùng chung: bố cục mới hai thẻ** (21/12/2026, nhánh `giao-dien/kho-chung-bo-cuc-moi`; chủ dự án thấy màn "chưa đẹp, lủng củng", chọn bố cục A và chấm đỏ trên tab).
+    - Thẻ trên cùng: dòng hồ sơ (chấm màu, tên, giới, tuổi; chạm mở Sửa thông tin), dòng Thời gian biểu ("{n} giờ · {m} sản phẩm"), dòng cảnh báo khi có. Bỏ dòng hồ sơ và chữ phụ ở cuối.
+    - Lịch sử uống: cụm ‹ ngày › ở đuôi tiêu đề nhóm; mỗi lần một dòng `TimedCheckRow` mới của design_system (giờ ở cột trái, mọi tên thẳng cột; lượng ở dòng phụ; ô tích ở cuối; lần chưa tới giờ có ô tắt, chữ mờ). "Đánh dấu cả ngày: Không uống / Đã uống" là dòng cuối thẻ. Hai ghi chú gộp thành một.
+    - Tab có lịch vượt giới hạn: chấm đỏ sau tên (`PillChip.dot` mới) thay tam giác cảnh báo.
+    - Menu ⋮: "Xóa người nhà" đổi thành "Xóa {tên}" theo tab đang chọn (vd. "Xóa bố Tuấn").
+    - Cập nhật [thiết kế](design/kho-dung-chung.md) (mục chốt 8).
 295. **Tab Hôm nay, Bổ sung: màu nền phủ cả màn, đậm hơn** (21/12/2026, nhánh `giao-dien/nen-phu-ca-man`; chủ dự án chọn "đứng yên, luôn hiện" và "gấp đôi").
     - `AmbientTopGlow` thêm `fill` (phủ cả màn, đáy còn một phần tư độ đậm), `intensity`, `topTint`; `DsAppBar` thêm `scrolledColor` (nền đặc cùng tông vầng khi nội dung cuộn dưới thanh).
     - Hai tab dùng vầng phủ cả màn, gấp đôi, cuộn không mờ. Độ đậm chặn theo từng màu (`AmbientTopGlow.maxAlpha`) để tiêu đề nhóm và chữ phụ đè trên vầng giữ tương phản 4,5:1 (nền sáng màu thương hiệu dừng ở khoảng 0,24 thay 0,28).

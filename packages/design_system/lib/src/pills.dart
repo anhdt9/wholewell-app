@@ -170,19 +170,27 @@ class _PillCell extends StatelessWidget {
 /// Thẻ lọc kiểu viên thuốc (thiết kế dai-tu-giao-dien, thay `FilterChip`): cao 32, đệm ngang 12, tròn hết, không ✓.
 /// Đang chọn: nền chọn, chữ thương hiệu đậm 600. Thường: nền thẻ, viền mờ, chữ phụ đậm 500. Hai thẻ cách nhau 8.
 /// [icon] (vd. dấu cảnh báo) đứng trước chữ, cỡ 16, tự giữ màu; nói rõ ý nghĩa của nó trong [semanticLabel]. [label] rỗng
-/// thì thẻ chỉ có biểu tượng (vd. thẻ "+"), trình đọc màn hình đọc [semanticLabel].
+/// thì thẻ chỉ có biểu tượng (vd. thẻ "+"), trình đọc màn hình đọc [semanticLabel]. [dot]: chấm đỏ nhỏ sau chữ báo cần
+/// chú ý (vd. người nhà có lịch vượt giới hạn); nói rõ ý nghĩa trong [semanticLabel].
 class PillChip extends StatelessWidget {
   const PillChip({
     super.key,
     required this.label,
     this.semanticLabel,
     this.icon,
+    this.dot = false,
     required this.selected,
     required this.onSelected,
   });
 
   /// Cỡ biểu tượng trước chữ.
   static const double iconSize = 16;
+
+  /// Đường kính chấm báo sau chữ.
+  static const double dotSize = 6;
+
+  /// Chấm đỏ sau chữ.
+  final bool dot;
 
   final String label;
 
@@ -221,20 +229,30 @@ class PillChip extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               child: Center(
                 widthFactor: 1,
-                child: icon == null
+                child: icon == null && !dot
                     ? Text(label, semanticsLabel: semanticLabel, style: style)
                     : Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          ExcludeSemantics(
-                            child: IconTheme.merge(
-                              data: IconThemeData(size: iconSize, color: label.isEmpty ? color : null),
-                              child: icon!,
+                          if (icon != null)
+                            ExcludeSemantics(
+                              child: IconTheme.merge(
+                                data: IconThemeData(size: iconSize, color: label.isEmpty ? color : null),
+                                child: icon!,
+                              ),
                             ),
-                          ),
                           if (label.isNotEmpty) ...[
-                            const SizedBox(width: AppSpacing.xs),
+                            if (icon != null) const SizedBox(width: AppSpacing.xs),
                             Text(label, semanticsLabel: semanticLabel, style: style),
+                          ],
+                          if (dot) ...[
+                            const SizedBox(width: AppSpacing.xs),
+                            Container(
+                              key: const ValueKey('pill-dot'),
+                              width: dotSize,
+                              height: dotSize,
+                              decoration: BoxDecoration(color: ds.danger.color, shape: BoxShape.circle),
+                            ),
                           ],
                         ],
                       ),

@@ -5837,24 +5837,22 @@ class AppLocalizationsVi extends AppLocalizations {
   String get householdHistory => 'Lịch sử uống';
 
   @override
-  String householdHistoryNote(String name) {
-    return 'Lượng dùng tính theo lịch. Hôm nào $name không uống thì bỏ tích để trả lại kho.';
-  }
-
-  @override
   String get householdNotYet => 'Chưa tới giờ';
 
   @override
   String get householdOutOfStock => 'Kho đã hết, không trừ được';
 
   @override
-  String get householdDaySkip => 'Không uống';
+  String get householdDaySkip => 'Đánh dấu cả ngày: Không uống';
 
   @override
-  String get householdDayTake => 'Đã uống';
+  String get householdDayTake => 'Đánh dấu cả ngày: Đã uống';
 
   @override
   String get householdNoSchedulesDay => 'Không có lịch uống ngày này.';
+
+  @override
+  String get householdTimetableRow => 'Thời gian biểu';
 
   @override
   String householdTimetableOf(String name) {
@@ -5863,12 +5861,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String householdFooter(String name, String date) {
-    return 'Kho trừ cho $name từ $date. Cảnh báo tính theo lịch, chưa tính thức ăn.';
+    return 'Kho trừ theo lịch từ $date. Bỏ tích lần nào $name không uống để trả lại kho. Cảnh báo chưa tính thức ăn.';
   }
 
   @override
   String householdFooterNoLimits(String name, String date) {
-    return 'Kho trừ cho $name từ $date.';
+    return 'Kho trừ theo lịch từ $date. Bỏ tích lần nào $name không uống để trả lại kho.';
   }
 
   @override
@@ -5900,7 +5898,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get householdMenuEdit => 'Sửa thông tin';
 
   @override
-  String get householdMenuDelete => 'Xóa người nhà';
+  String householdMenuDelete(String name) {
+    return 'Xóa $name';
+  }
 
   @override
   String householdDeleteTitle(String name) {

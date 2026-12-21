@@ -1096,6 +1096,78 @@ void main() {
       expect(taps, 1);
     });
 
+    testWidgets('thẻ lọc có chấm báo: chấm đỏ sau chữ, cao 32, đọc nhãn thay', (tester) async {
+      _phone(tester);
+      await tester.pumpWidget(
+        app(
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: PillChip(
+                label: 'Bố',
+                semanticLabel: 'Bố, lịch vượt giới hạn',
+                dot: true,
+                selected: true,
+                onSelected: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      final dot = find.byKey(const ValueKey('pill-dot'));
+      expect(tester.getSize(dot), const Size.square(PillChip.dotSize));
+      expect(tester.getTopLeft(dot).dx, greaterThan(tester.getTopRight(find.text('Bố')).dx));
+      expect(tester.getSize(find.byType(PillChip)).height, AppSize.smallButton);
+      expect(find.bySemanticsLabel('Bố, lịch vượt giới hạn'), findsOneWidget);
+    });
+
+    testWidgets('dòng theo giờ: tên các dòng thẳng cột (kể cả giờ rỗng), giờ cùng hàng tên, chạm cả dòng là đổi, ô tắt '
+        'không đổi', (tester) async {
+      _phone(tester);
+      var a = false;
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        app(
+          StatefulBuilder(
+            builder: (context, setState) => GroupCard(
+              dividerInset: GroupCard.textRowTextInset,
+              children: [
+                TimedCheckRow(
+                  time: '07:00',
+                  title: 'Canxi',
+                  subtitle: '1 viên',
+                  value: a,
+                  onChanged: (v) => setState(() => a = v),
+                ),
+                const TimedCheckRow(
+                  time: '21:00',
+                  title: 'Magie',
+                  subtitle: 'Chưa tới giờ',
+                  value: false,
+                  onChanged: null,
+                ),
+                TimedCheckRow(time: '', title: 'Kẽm', value: true, onChanged: (_) {}),
+              ],
+            ),
+          ),
+        ),
+      );
+      final x = tester.getTopLeft(find.text('Canxi')).dx;
+      expect(tester.getTopLeft(find.text('Magie')).dx, x);
+      expect(tester.getTopLeft(find.text('Kẽm')).dx, x);
+      expect(tester.getTopLeft(find.text('07:00')).dy, tester.getTopLeft(find.text('Canxi')).dy);
+      expect(tester.getTopLeft(find.text('1 viên')).dx, x);
+
+      await tester.tap(find.text('Canxi'));
+      await tester.tap(find.text('Magie'));
+      await tester.pumpAndSettle();
+      expect(a, isTrue);
+      expect(tester.getSemantics(find.text('Canxi')), isSemantics(isChecked: true));
+      await expectLater(tester, meetsGuideline(_tapTarget));
+      handle.dispose();
+    });
+
     testWidgets('dòng công tắc, ô chọn, nút radio: chạm cả dòng là đổi, đọc một nút có trạng thái', (tester) async {
       _phone(tester);
       var on = true;

@@ -1,5 +1,5 @@
-/// Phần của một tab người nhà ở màn Kho dùng chung (thiết kế kho-dung-chung): thẻ Thời gian biểu của người đó, cảnh
-/// báo lịch, lịch sử uống theo ngày (sửa được ngày cũ), hồ sơ vắn tắt ở cuối.
+/// Phần của một tab người nhà ở màn Kho dùng chung (thiết kế kho-dung-chung, bố cục A 21/12/2026): thẻ trên gồm hồ sơ,
+/// thời gian biểu và cảnh báo lịch; thẻ lịch sử uống theo ngày (sửa được ngày cũ); một ghi chú ở cuối.
 library;
 
 import 'dart:async';
@@ -123,6 +123,7 @@ class _MemberPanelState extends State<MemberPanel> {
   Widget _list(BuildContext context, AppLocalizations l10n, HouseholdMember member) {
     final vm = _vm;
     final theme = Theme.of(context);
+    final ds = context.dsColors;
     final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     final profile = member.profile;
     final flags = vm.ulFlags;
@@ -135,23 +136,35 @@ class _MemberPanelState extends State<MemberPanel> {
             l10n.householdAgeYears(profile.ageAt(now)),
             if (profile.caution) l10n.householdCautionTag,
           ].join(' · ');
+    final counts = vm.timetableCounts;
     final since = fmtDayMonth(vm.firstDay, now);
     // Lịch sử uống của ngày chưa tải xong (mở tab, đổi ngày): chỉ chừa phần danh sách, phần trên giữ nguyên.
     final dayLoaded = vm.dayLoaded;
+    final showDayToggle = dayLoaded && vm.hasPast;
     return ListView(
       padding: _padding(context),
       children: [
         ...widget.header,
-        // Trên cùng: một thẻ gồm dòng Thời gian biểu của người đó (như thẻ "Thời gian biểu của tôi" ở tab Bổ sung) và,
-        // khi lịch vượt giới hạn, dòng cảnh báo màu lỗi (chủ dự án 21/12/2026: gộp một thẻ).
+        // Thẻ trên cùng (chủ dự án 21/12/2026, bố cục A): hồ sơ (chạm để sửa), thời gian biểu, cảnh báo lịch.
         Gutter(
           top: AppSpacing.md,
           child: GroupCard(
             children: [
               ListRow(
+                key: const ValueKey('member-profile-row'),
+                leading: MemberDot(color: member.color),
+                title: member.name,
+                subtitle: profileLine,
+                trailing: const Chevron(),
+                onTap: () => context.pushOnce<void>(AppRoutes.householdEdit(member.id)),
+              ),
+              ListRow(
                 key: const ValueKey('member-timetable-row'),
-                leading: IconBadge(AppDuotone.timetable, tone: context.dsColors.series2),
-                title: l10n.householdTimetableOf(member.name),
+                leading: IconBadge(AppDuotone.timetable, tone: ds.series2),
+                title: l10n.householdTimetableRow,
+                subtitle: counts.hours == 0
+                    ? l10n.householdNoTimes
+                    : l10n.householdBlockSummary(counts.hours, counts.products),
                 trailing: const Chevron(),
                 onTap: () => context.pushOnce<void>(AppRoutes.householdTimetableOf(member.id)),
               ),
@@ -175,43 +188,29 @@ class _MemberPanelState extends State<MemberPanel> {
             top: AppSpacing.sm,
             child: Text(l10n.householdCautionNote(member.name), style: muted),
           ),
-        SectionHeader.aboveCard(l10n.householdHistory),
-        // Một hàng: nút cả ngày ở trái; cụm ‹ ngày › ở phải, rộng vừa chữ (chủ dự án 21/12/2026).
-        Gutter(
-          child: Row(
+        // Cụm ‹ ngày › nằm ở đuôi tiêu đề nhóm, rộng vừa chữ.
+        SectionHeader.aboveCard(
+          l10n.householdHistory,
+          key: const ValueKey('member-history-header'),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              if (dayLoaded && vm.hasPast)
-                OutlinedButton(
-                  key: const ValueKey('member-day-toggle'),
-                  onPressed: vm.setTaken.running || !vm.dayReady ? null : () => unawaited(_toggleDay(l10n)),
-                  child: Text(vm.allSkipped ? l10n.householdDayTake : l10n.householdDaySkip),
-                ),
-              Expanded(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    IconButton(
-                      tooltip: l10n.householdPrevDay,
-                      icon: const Icon(AppIcons.chevronLeft),
-                      onPressed: vm.canPrev ? vm.prevDay : null,
-                    ),
-                    Flexible(
-                      child: TextButton(
-                        onPressed: _pickDay,
-                        child: Text(
-                          dayWithWeekdayTitle(l10n, vm.day, now),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: l10n.householdNextDay,
-                      icon: const Icon(AppIcons.chevronRight),
-                      onPressed: vm.canNext ? vm.nextDay : null,
-                    ),
-                  ],
-                ),
+              IconButton(
+                tooltip: l10n.householdPrevDay,
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(AppIcons.chevronLeft),
+                onPressed: vm.canPrev ? vm.prevDay : null,
+              ),
+              TextButton(
+                key: const ValueKey('member-day'),
+                onPressed: _pickDay,
+                child: Text(dayWithWeekdayTitle(l10n, vm.day, now), maxLines: 1),
+              ),
+              IconButton(
+                tooltip: l10n.householdNextDay,
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(AppIcons.chevronRight),
+                onPressed: vm.canNext ? vm.nextDay : null,
               ),
             ],
           ),
@@ -225,24 +224,25 @@ class _MemberPanelState extends State<MemberPanel> {
           Gutter(
             child: IgnorePointer(
               ignoring: !vm.dayReady,
-              child: GroupCard(children: [for (final r in rows) _row(l10n, r)]),
+              child: GroupCard(
+                key: const ValueKey('member-history-card'),
+                dividerInset: GroupCard.textRowTextInset,
+                children: [
+                  for (final r in rows) _row(l10n, r),
+                  // Dòng cuối thẻ: đánh dấu cả ngày (chỉ các lần đã qua giờ).
+                  if (showDayToggle)
+                    ListRow(
+                      key: const ValueKey('member-day-toggle'),
+                      leading: IconBadge(vm.allSkipped ? AppDuotone.checkCircle : AppDuotone.endDate, tone: ds.brand),
+                      title: vm.allSkipped ? l10n.householdDayTake : l10n.householdDaySkip,
+                      enabled: !vm.setTaken.running && vm.dayReady,
+                      onTap: () => unawaited(_toggleDay(l10n)),
+                    ),
+                ],
+              ),
             ),
           ),
-        if (dayLoaded && rows.isNotEmpty)
-          Gutter(
-            top: AppSpacing.sm,
-            child: Text(l10n.householdHistoryNote(member.name), style: muted),
-          ),
-        Gutter(
-          top: AppSpacing.lg,
-          child: Row(
-            children: [
-              MemberDot(color: member.color),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(child: Text(profileLine, style: theme.textTheme.bodyLarge)),
-            ],
-          ),
-        ),
+        // Một ghi chú duy nhất ở cuối (gộp ghi chú lịch sử uống và chữ phụ cuối màn).
         Gutter(
           top: AppSpacing.sm,
           child: Text(
@@ -259,17 +259,22 @@ class _MemberPanelState extends State<MemberPanel> {
   Widget _row(AppLocalizations l10n, MemberDoseRow r) {
     final product = _vm.productOf(r.schedule.productId);
     final (amount, unit) = scheduleAmountOf(l10n, r.schedule, product);
-    final time = r.schedule.anytime ? '' : '${formatMinutesHhMm(r.schedule.timeOfDay)} ';
-    final title = '$time${l10n.timetableRow(product?.name ?? '', amount, unit)}';
-    if (r.state == MemberDoseState.notYet) {
-      return ListRow(title: title, subtitle: l10n.householdNotYet);
-    }
-    return CheckboxRow(
-      title: title,
+    final notYet = r.state == MemberDoseState.notYet;
+    final subtitle = [
+      '$amount $unit',
+      if (r.schedule.anytime) l10n.timetableAnytimeCard,
+      if (notYet)
+        l10n.householdNotYet
       // Không uống thể hiện bằng ô không tích, không cần dòng phụ (chủ dự án 21/12/2026).
-      subtitle: r.state != MemberDoseState.skipped && r.outOfStock ? l10n.householdOutOfStock : null,
+      else if (r.state != MemberDoseState.skipped && r.outOfStock)
+        l10n.householdOutOfStock,
+    ].join(' · ');
+    return TimedCheckRow(
+      time: r.schedule.anytime ? '' : formatMinutesHhMm(r.schedule.timeOfDay),
+      title: product?.name ?? '',
+      subtitle: subtitle,
       value: r.state == MemberDoseState.taken,
-      onChanged: (_) => unawaited(_toggle(l10n, r)),
+      onChanged: notYet ? null : (_) => unawaited(_toggle(l10n, r)),
     );
   }
 }
