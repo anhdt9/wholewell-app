@@ -188,6 +188,16 @@ class MemberViewModel extends ChangeNotifier {
       if (r.state != MemberDoseState.notYet) r,
   ];
 
+  /// Các lần chưa tới giờ của ngày đang xem: nút cả ngày không đổi các lần này (giờ sắp xếp, lần không giờ cố định là
+  /// `null`, cuối cùng).
+  List<int?> get upcomingTimes {
+    final times = {
+      for (final r in rows)
+        if (r.state == MemberDoseState.notYet) r.schedule.anytime ? null : r.schedule.timeOfDay,
+    };
+    return [...times.whereType<int>().toList()..sort(), if (times.contains(null)) null];
+  }
+
   /// Nút cả ngày: mọi lần đã qua giờ đều không uống thì nút là "Cả ngày đã uống".
   bool get allSkipped => _past.isNotEmpty && _past.every((r) => r.state == MemberDoseState.skipped);
   bool get hasPast => _past.isNotEmpty;

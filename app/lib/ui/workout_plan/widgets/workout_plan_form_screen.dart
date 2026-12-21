@@ -274,7 +274,11 @@ class _WorkoutPlanFormScreenState extends State<WorkoutPlanFormScreen> {
                 label: l10n.scheduleEnd,
                 value: vm.endDay == null ? l10n.scheduleEndNone : dayWithWeekdayInline(l10n, vm.endDay!, now),
                 onTap: () => unawaited(_pickEnd()),
-                errorText: vm.endBeforeStart ? l10n.scheduleEndBeforeStart : null,
+                errorText: vm.endBeforeStart
+                    ? l10n.scheduleEndBeforeStart
+                    : vm.noRunInRange
+                    ? noRunInRangeText(l10n, vm.weekdays)
+                    : null,
               ),
               if (vm.endDay != null) ClearEndDateRow(onPressed: () => vm.setEndDay(null)),
               ValueTile(

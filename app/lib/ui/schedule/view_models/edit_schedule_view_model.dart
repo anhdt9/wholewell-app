@@ -16,6 +16,7 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
+import '../../../domain/repeat_range.dart';
 import '../../../domain/timetable.dart';
 
 export '../../../domain/use_cases/schedule_safety_use_case.dart' show GroupedScheduleNotice, ScheduleNoticePart;
@@ -116,10 +117,12 @@ class EditScheduleViewModel extends ChangeNotifier {
   /// Đọc lại sau khi lỗi.
   Future<void> retryLoad() => retryFailedLoads(_loadHandles);
 
-  /// Lịch khác của sản phẩm đúng giờ đang chọn và có thứ trùng: lưu thì uống hai lần (như màn Thêm giờ).
+  /// Lịch khác của sản phẩm đúng giờ đang chọn và có ngày cùng chạy (phần giao hai khoảng ngày, thứ chung): lưu thì
+  /// uống hai lần (như màn Thêm giờ).
   Schedule? get duplicate {
     if (_anytime) return null;
     final today = dayKey(clock.now());
+    final draft = _draft(1, _effectiveDay(today));
     for (final t in buildTimetable(_upcoming.value, today).rows) {
       final s = t.schedule;
       if (s.productId == product.id &&
@@ -127,7 +130,7 @@ class EditScheduleViewModel extends ChangeNotifier {
           s.timeOfDay == _timeOfDay &&
           !s.anytime &&
           canEditSchedule(t, today) &&
-          s.weekdays & effectiveWeekdays != 0) {
+          firstSharedDay(s, draft) != null) {
         return s;
       }
     }
@@ -199,7 +202,17 @@ class EditScheduleViewModel extends ChangeNotifier {
   /// Người dùng đã đổi kiểu lặp, ngày hay giờ (để hỏi "Bỏ thay đổi?" khi đóng).
   bool get touched => _touched;
 
-  bool get canSave => _loadHandles.every((h) => h?.loaded ?? false) && !weekdaysMissing && !endBeforeStart;
+  /// Lặp theo thứ có ngày kết thúc mà từ ngày áp dụng tới hết ngày kết thúc không trúng thứ nào đã chọn: lưu thì lịch
+  /// không có lần nào (rà soát luồng 21/12/2026, mục 5).
+  bool get noRunInRange =>
+      _weekly &&
+      _weekdays != 0 &&
+      _endDay != null &&
+      !endBeforeStart &&
+      firstRunDay(effectiveWeekdays, _effectiveDay(dayKey(clock.now())), _endDay) == null;
+
+  bool get canSave =>
+      _loadHandles.every((h) => h?.loaded ?? false) && !weekdaysMissing && !endBeforeStart && !noRunInRange;
 
   void setWeekly(bool weekly) {
     _weekly = weekly;

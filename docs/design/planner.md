@@ -805,7 +805,7 @@ Cập nhật 06/12/2026 (chủ dự án): mục Lịch nằm trên Kho, và "Th�
 
 | Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
 |---|---|---|---|---|
-| Đặt lịch, Sửa lịch | Theo thứ chưa chọn thứ: "Chọn ít nhất một thứ." và "Lưu" tắt | "Lưu" quay | "Lượng phải lớn hơn 0."; kết thúc trước bắt đầu: "Ngày kết thúc phải sau ngày bắt đầu."; lưu lỗi: "Chưa lưu được" như hiện nay | Bảng vượt giới hạn có thứ |
+| Đặt lịch, Sửa lịch | Theo thứ chưa chọn thứ: "Chọn ít nhất một thứ." và "Lưu" tắt | "Lưu" quay | "Lượng phải lớn hơn 0."; kết thúc trước bắt đầu: "Ngày kết thúc phải sau ngày bắt đầu."; theo thứ mà khoảng ngày không có thứ nào đã chọn (dưới ô Kết thúc, không lưu): "Không có {thứ} trong khoảng này. Chọn thêm thứ hoặc đổi ngày kết thúc.", chọn nhiều thứ thì "Không có thứ nào đã chọn trong khoảng này. Chọn thêm thứ hoặc đổi ngày kết thúc." (rà soát luồng 21/12/2026, mục 5); lưu lỗi: "Chưa lưu được" như hiện nay | Bảng vượt giới hạn có thứ |
 | Thời gian biểu | Như đợt 1 | Như đợt 1 | Như đợt 1 | Thẻ vượt giới hạn hôm nay |
 | Lần uống hôm nay | Hôm nay có lịch nhưng không trúng thứ nào: "Hôm nay không có lần uống theo lịch." | Nút quay | "Chưa lưu được. Thử lại" như hiện nay | — |
 
@@ -821,7 +821,7 @@ Cập nhật 06/12/2026 (chủ dự án): mục Lịch nằm trên Kho, và "Th�
 | Nhóm ở Thời gian biểu | Mỗi ngày · Theo thứ · Không giờ cố định · Chỉ hôm nay · Đang tạm dừng |
 | Thẻ không giờ | Trong ngày |
 | Lần uống hôm nay | Trong ngày · Hôm nay không có lần uống theo lịch. |
-| Lỗi | Chọn ít nhất một thứ. · Ngày kết thúc phải sau ngày bắt đầu. |
+| Lỗi | Chọn ít nhất một thứ. · Ngày kết thúc phải sau ngày bắt đầu. · Không có {thứ} trong khoảng này. Chọn thêm thứ hoặc đổi ngày kết thúc. · Không có thứ nào đã chọn trong khoảng này. Chọn thêm thứ hoặc đổi ngày kết thúc. |
 | Bảng vượt giới hạn | Vào: {các thứ} |
 | Thẻ ở Hôm nay | Lần uống trong ngày / {n} sản phẩm chưa uống |
 | Chi tiết sản phẩm | Dòng lịch: {kiểu lặp}: {lượng} {đơn vị} lúc {giờ} · Trong ngày: {lượng} {đơn vị} · Đến hết {ngày}; mục Quản lý: Sửa thông tin sản phẩm · Sửa thành phần · Lưu trữ sản phẩm |
@@ -1046,7 +1046,7 @@ Cùng danh sách và ô tìm của "Thêm buổi tập" (Gần đây, Hoạt đ�
 | Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
 |---|---|---|---|---|
 | Lịch tập | Chưa có lịch: "Chưa có lịch tập. Đặt giờ và các hoạt động để được nhắc và đánh dấu một chạm." + nút "Thêm lịch tập"; có lịch mà hôm nay không có buổi: nhóm Hôm nay ghi "Hôm nay không có buổi theo lịch." | Đọc lần đầu: vòng quay giữa màn; nút "Đã tập" quay khi đang ghi, bấm thêm không ghi đôi | Đọc lỗi: "Chưa đọc được lịch tập." + "Thử lại"; ghi lỗi: "Chưa lưu được. Thử lại" | Nhắc giờ của app đang tắt mà có lịch bật nhắc: thẻ "Nhắc giờ đang tắt" + "Bật" (như thời gian biểu uống nước) |
-| Thêm, Sửa lịch tập | Chưa có hoạt động: "Thêm ít nhất một hoạt động." và "Lưu" tắt | "Lưu" quay | "Số phút từ 1 đến 600."; Theo thứ chưa chọn thứ: "Chọn ít nhất một thứ."; kết thúc trước bắt đầu: "Ngày kết thúc phải sau ngày bắt đầu."; lưu lỗi: "Chưa lưu được" | — |
+| Thêm, Sửa lịch tập | Chưa có hoạt động: "Thêm ít nhất một hoạt động." và "Lưu" tắt | "Lưu" quay | "Số phút từ 1 đến 600."; Theo thứ chưa chọn thứ: "Chọn ít nhất một thứ."; kết thúc trước bắt đầu: "Ngày kết thúc phải sau ngày bắt đầu."; theo thứ mà khoảng ngày không có thứ nào đã chọn: như Đặt lịch; lưu lỗi: "Chưa lưu được" | — |
 | Bảng Ghi buổi tập | Bỏ tích hết: "Chọn ít nhất một hoạt động." và "Lưu" tắt | "Lưu" quay | Giờ quá hiện tại: "Giờ này chưa tới."; lưu lỗi: "Chưa lưu được" | — |
 | Thẻ ở Hôm nay | Không có buổi chưa đánh dấu hôm nay: không có thẻ | "Đã tập" quay | Ghi lỗi: thông báo nhỏ "Chưa lưu được. Thử lại", thẻ giữ nguyên | — |
 | Thêm buổi tập | — | Như cũ | Đặt lịch lỗi: "Chưa lưu được" | — |
@@ -1071,7 +1071,7 @@ Cùng danh sách và ô tìm của "Thêm buổi tập" (Gần đây, Hoạt đ�
 | Sửa buổi tập | Thuộc buổi {tên} {giờ} theo lịch |
 | Vận động, Nhắc giờ | Lịch tập |
 | Thông báo | Đến giờ tập · {giờ} / {n} hoạt động · {phút} phút |
-| Trống, lỗi | Chưa có lịch tập. Đặt giờ và các hoạt động để được nhắc và đánh dấu một chạm. · Hôm nay không có buổi theo lịch. · Chưa đọc được lịch tập. · Thêm ít nhất một hoạt động. · Số phút từ 1 đến 600. · Chọn ít nhất một hoạt động. · Chọn ít nhất một thứ. · Ngày kết thúc phải sau ngày bắt đầu. · Chưa lưu được. Thử lại |
+| Trống, lỗi | Chưa có lịch tập. Đặt giờ và các hoạt động để được nhắc và đánh dấu một chạm. · Hôm nay không có buổi theo lịch. · Chưa đọc được lịch tập. · Thêm ít nhất một hoạt động. · Số phút từ 1 đến 600. · Chọn ít nhất một hoạt động. · Chọn ít nhất một thứ. · Ngày kết thúc phải sau ngày bắt đầu. · Không có {thứ} trong khoảng này. Chọn thêm thứ hoặc đổi ngày kết thúc. · Chưa lưu được. Thử lại |
 
 ### Kiểm theo nguyên tắc (`docs/design/README.md`)
 

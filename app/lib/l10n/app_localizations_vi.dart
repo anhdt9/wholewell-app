@@ -4084,6 +4084,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get weekdaysSundayOnly => 'Chủ nhật';
 
   @override
+  String scheduleNoRunInRange(String weekday) {
+    return 'Không có $weekday trong khoảng này. Chọn thêm thứ hoặc đổi ngày kết thúc.';
+  }
+
+  @override
+  String get scheduleNoRunInRangeMany =>
+      'Không có thứ nào đã chọn trong khoảng này. Chọn thêm thứ hoặc đổi ngày kết thúc.';
+
+  @override
   String get scheduleWeekdaysNone => 'Chọn ít nhất một thứ.';
 
   @override
@@ -5890,6 +5899,16 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get householdSnackDayTaken => 'Đã đánh dấu cả ngày đã uống';
+
+  @override
+  String householdSnackPastSkipped(int count, String times) {
+    return 'Đã bỏ $count lần. Lịch $times vẫn giữ nguyên.';
+  }
+
+  @override
+  String householdSnackPastTaken(int count, String times) {
+    return 'Đã đánh dấu $count lần đã uống. Lịch $times vẫn giữ nguyên.';
+  }
 
   @override
   String get householdMenuTooltip => 'Tùy chọn người nhà';

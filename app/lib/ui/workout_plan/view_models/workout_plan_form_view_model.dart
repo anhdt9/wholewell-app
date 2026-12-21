@@ -11,6 +11,7 @@ import 'package:journal_db/models.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../data/repositories/workout_plan_repository.dart';
+import '../../../domain/repeat_range.dart';
 import '../../../domain/workout_plans.dart';
 
 /// Một dòng hoạt động đang sửa: mã và chữ số phút người dùng gõ.
@@ -117,7 +118,17 @@ class WorkoutPlanFormViewModel extends ChangeNotifier {
   /// Dòng có số phút sai.
   bool minutesInvalid(int index) => _items[index].minutes == null;
 
-  bool get canSave => !noItems && !weekdaysMissing && !endBeforeStart && _items.every((i) => i.minutes != null);
+  /// Lặp theo thứ có ngày kết thúc mà từ ngày bắt đầu tới hết ngày kết thúc không trúng thứ nào đã chọn: lưu thì lịch
+  /// không có buổi nào (rà soát luồng 21/12/2026, mục 5).
+  bool get noRunInRange =>
+      _weekly &&
+      _weekdays != 0 &&
+      _endDay != null &&
+      !endBeforeStart &&
+      firstRunDay(_weekdays, firstEndDay, _endDay) == null;
+
+  bool get canSave =>
+      !noItems && !weekdaysMissing && !endBeforeStart && !noRunInRange && _items.every((i) => i.minutes != null);
 
   String activityName(String code) => planActivityName(pack, _data.value.custom, code);
 

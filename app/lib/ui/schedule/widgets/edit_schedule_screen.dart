@@ -277,7 +277,11 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
                             ? l10n.scheduleEndNone
                             : dayWithWeekdayInline(l10n, vm.endDay!, clock.now()),
                         onTap: _pickEnd,
-                        errorText: vm.endBeforeStart ? l10n.scheduleEndBeforeStart : null,
+                        errorText: vm.endBeforeStart
+                            ? l10n.scheduleEndBeforeStart
+                            : vm.noRunInRange
+                            ? noRunInRangeText(l10n, vm.weekdays)
+                            : null,
                       ),
                       if (vm.endDay != null) ClearEndDateRow(onPressed: () => vm.setEndDay(null)),
                     ],

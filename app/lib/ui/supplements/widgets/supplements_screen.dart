@@ -85,9 +85,10 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
       return const DelayedProgress();
     }
     final archived = vm.archivedCount;
+    final members = vm.householdMembers;
     if (vm.products.isEmpty) {
       // Đã lưu trữ hết: vẫn có lối vào danh sách đã lưu trữ (thiết kế archived-products).
-      return archived == 0
+      final empty = archived == 0
           ? EmptyState(
               icon: AppDuotone.supplement,
               tone: context.dsColors.series2,
@@ -103,6 +104,15 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
               secondaryLabel: l10n.supplementsViewArchived(archived),
               onSecondary: _openArchived,
             );
+      if (members == null) return empty;
+      // Kho dùng chung đang bật: giữ lối vào màn người nhà cả khi chưa có sản phẩm, vì tab Tôi chỉ đường sang đây (rà
+      // soát luồng 21/12/2026, mục 4).
+      return Column(
+        children: [
+          Gutter(top: AppSpacing.sm, child: _HouseholdCard(members)),
+          Expanded(child: empty),
+        ],
+      );
     }
 
     final withNotice = vm.noticeProducts;
@@ -118,25 +128,8 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
       (const ValueKey('supp-row-today-plan'), () => Gutter(child: _TodayPlanCard(vm))),
       // Kho dùng chung, chỉ khi đang bật (thiết kế kho-dung-chung). Dòng "Kho" đã bỏ: bộ lọc trên danh sách Sản phẩm thay
       // màn Kho (thiết kế stock-overview-expiry, đổi 20/12/2026).
-      if (vm.householdMembers case final n?)
-        (
-          const ValueKey('supp-row-household'),
-          () => Gutter(
-            top: AppSpacing.md,
-            child: GroupCard(
-              children: [
-                ListRow(
-                  key: const ValueKey('household-row'),
-                  leading: const IconBadge(AppDuotone.household),
-                  title: l10n.householdTitle,
-                  subtitle: n == 0 ? l10n.householdMeEmpty : l10n.householdMeMembers(n),
-                  trailing: const Chevron(),
-                  onTap: () => context.pushOnce<void>(AppRoutes.household),
-                ),
-              ],
-            ),
-          ),
-        ),
+      if (members != null)
+        (const ValueKey('supp-row-household'), () => Gutter(top: AppSpacing.md, child: _HouseholdCard(members))),
       (const ValueKey('supp-row-products-header'), () => SectionHeader.aboveCard(l10n.supplementsProductsHeader)),
       if (filters.length > 1) (const ValueKey('supp-row-filters'), () => _FilterRow(vm: vm, filters: filters)),
       // Mỗi sản phẩm một thẻ, cách nhau 8: dòng sát nhau thì không thấy ranh giữa các sản phẩm (chủ dự án góp ý
@@ -189,6 +182,30 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
         childCount: rows.length,
         findChildIndexCallback: (key) => rowIndex[key],
       ),
+    );
+  }
+}
+
+/// Thẻ Kho dùng chung ([members]: số người nhà), mở màn người nhà.
+class _HouseholdCard extends StatelessWidget {
+  const _HouseholdCard(this.members);
+
+  final int members;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return GroupCard(
+      children: [
+        ListRow(
+          key: const ValueKey('household-row'),
+          leading: const IconBadge(AppDuotone.household),
+          title: l10n.householdTitle,
+          subtitle: members == 0 ? l10n.householdMeEmpty : l10n.householdMeMembers(members),
+          trailing: const Chevron(),
+          onTap: () => context.pushOnce<void>(AppRoutes.household),
+        ),
+      ],
     );
   }
 }
