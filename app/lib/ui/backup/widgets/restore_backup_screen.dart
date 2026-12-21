@@ -130,7 +130,11 @@ class _RestoreBackupScreenState extends State<RestoreBackupScreen> {
       case Ok<PickedBackupFile?>(value: final f?):
         setState(() => _picked = f);
       case Err<PickedBackupFile?>():
-        setState(() => _fileError = l10n.restoreFileReadFailed);
+        // Bỏ tệp đã chọn trước: người dùng định đổi tệp, khôi phục bằng tệp cũ là thay nhầm dữ liệu.
+        setState(() {
+          _picked = null;
+          _fileError = l10n.restoreFileReadFailed;
+        });
       case Ok<PickedBackupFile?>() || null:
         break;
     }

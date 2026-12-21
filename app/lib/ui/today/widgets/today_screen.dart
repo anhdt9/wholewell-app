@@ -6,7 +6,7 @@ import 'dart:async';
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:health_engine/health_engine.dart';
-import 'package:journal_db/models.dart' show WaterRecord, WaterSlot;
+import 'package:journal_db/models.dart' show WaterRecord, WaterSlot, dayKey;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/pending_delete_outcome.dart';
@@ -238,13 +238,29 @@ class _TodayScreenState extends State<TodayScreen> {
   /// (rà soát 03/12, L4).
   Widget? _lastBody;
 
+  /// Ngày của [_lastBody] (`dayKey`).
+  String? _lastBodyDay;
+
   Widget _build(BuildContext context) {
-    if (_vm.loadFailed && _lastBody == null) {
+    final day = dayKey(_vm.day);
+    final sameDay = _lastBody != null && _lastBodyDay == day;
+    // Ngày mới đọc lỗi: báo lỗi kèm "Thử lại" thay vì giữ nội dung ngày cũ (rà soát luồng 21/12, mục 2).
+    if (_vm.loadFailed && !sameDay) {
       final l10n = AppLocalizations.of(context);
       return ErrorState(message: l10n.loadFailed, actionLabel: l10n.retryAction, onAction: _vm.retryRead);
     }
-    if (!_vm.loaded) return _lastBody ?? const DelayedProgress();
-    return _lastBody = _buildLoaded(context);
+    final Widget body;
+    if (_vm.loaded) {
+      _lastBodyDay = day;
+      body = _lastBody = _buildLoaded(context);
+    } else {
+      final last = _lastBody;
+      if (last == null) return const DelayedProgress();
+      body = last;
+    }
+    // Ngày mới đang tải: giữ nội dung cũ cho khỏi nhảy, nhưng không bấm được, vì nút của ngày cũ (ghi nhanh nước, đánh
+    // dấu lần uống…) sẽ ghi nhầm ngày. Luôn bọc để đổi ngày không dựng lại cây (giữ vị trí cuộn).
+    return IgnorePointer(ignoring: !sameDay && !_vm.loaded, child: body);
   }
 
   Widget _buildLoaded(BuildContext context) {

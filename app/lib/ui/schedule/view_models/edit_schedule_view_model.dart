@@ -296,13 +296,13 @@ class EditScheduleViewModel extends ChangeNotifier {
     return from.compareTo(ex.validFrom) < 0 ? ex.validFrom : from;
   }
 
-  /// Lịch của từng ngày bị ảnh hưởng nếu lưu: ngày thay đổi bắt đầu và, khi đó là hôm nay, cả ngày mai (các thay đổi
-  /// đang chờ đã áp dụng). Lịch đang sửa được thay bằng lịch theo giờ đang chọn và [servings].
+  /// Lịch của từng ngày bị ảnh hưởng nếu lưu: từ ngày thay đổi bắt đầu, mỗi mốc lịch khác bắt đầu hay kết thúc (kể cả
+  /// xa hơn 7 ngày), khoảng có lịch theo thứ thì đủ 7 thứ; chỉ ngày lịch này chạy. Lịch đang sửa được thay bằng lịch
+  /// theo giờ đang chọn và [servings].
   Map<String, List<Schedule>> previews(double servings) {
     final today = dayKey(clock.now());
     final from = _effectiveDay(today);
     final draft = _draft(servings, from);
-    // 7 ngày liên tiếp từ ngày áp dụng gồm đủ mỗi thứ một lần; chỉ xét ngày mà lịch này chạy.
     final target = selectedSetId;
     final changingSet = existing == null && target != runningSet?.id;
     final schedules = changingSet
@@ -311,19 +311,18 @@ class EditScheduleViewModel extends ChangeNotifier {
               if (s.setId == target) s.withValidTo(s.suspendedTo),
           ]
         : _upcoming.value;
-    var day = from;
-    final days = <String, List<Schedule>>{};
-    for (var i = 0; i < 7; i++) {
-      if (draft.runsOn(day)) {
-        days[day] = [
-          for (final s in schedules)
-            if (s.id != existing?.id && s.runsOn(day)) s,
+    final others = [
+      for (final s in schedules)
+        if (s.id != existing?.id) s,
+    ];
+    return {
+      for (final day in scheduleChangeDays([...others, draft], from, include: draft.runsOn))
+        day: [
+          for (final s in others)
+            if (s.runsOn(day)) s,
           draft,
-        ];
-      }
-      day = nextDay(day);
-    }
-    return days;
+        ],
+    };
   }
 
   /// Lịch như đang nhập, bắt đầu từ [from].

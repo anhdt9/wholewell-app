@@ -140,6 +140,13 @@ void main() {
     await tester.tap(find.text('Chọn tệp sao lưu'));
     await tester.pumpAndSettle();
     expect(find.text('Chưa đọc được tệp sao lưu.'), findsOneWidget);
+    // Chọn tệp khác mà đọc lỗi: bỏ tệp cũ, không khôi phục bằng a.wwbackup.
+    expect(find.text('Tệp: a.wwbackup'), findsNothing);
+    final callsBefore = backup.calls.length;
+    await tester.tap(find.widgetWithText(TextButton, 'Khôi phục'));
+    await tester.pumpAndSettle();
+    expect(backup.calls.length, callsBefore, reason: 'không gọi khôi phục khi chưa có tệp đọc được');
+    expect(find.text('Chưa đọc được tệp sao lưu.'), findsOneWidget);
 
     await pumpScreen(tester, RestoreBackupScreen(viewModel: _vm(FakeBackupRepository()), hasExistingData: true));
     expect(find.text('Khôi phục sẽ thay dữ liệu hiện tại trên máy này.'), findsOneWidget);

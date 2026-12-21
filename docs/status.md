@@ -1505,3 +1505,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - design_system thêm `context.noteText` (13/18) và `context.secondaryText` (14/20), màu chữ phụ; thay 62 chỗ tự ghép `bodySmall`/`bodyMedium` với `onSurfaceVariant` hay `textSecondary` (hai màu này là một trong theme).
     - design_system thêm `DayStepper` (‹ ngày › ở đuôi tiêu đề nhóm); dùng ở lịch sử uống người nhà và ngày đóng góp của Chi tiết chất. Thanh ngày Hôm nay giữ bố cục riêng (chống xê dịch nút).
     - Xóa widget không dùng: `TargetRangeBar` (design_system, kèm test, bỏ khỏi ảnh golden mẫu) và `MemberUlLine` (Kho dùng chung).
+297. **Sửa ba lỗi ưu tiên cao của bản rà soát luồng 21/12/2026** (21/12/2026, nhánh `sua-loi/ba-loi-uu-tien-cao`; chủ dự án yêu cầu). Sửa lỗi, không đổi chữ hay bố cục; mỗi lỗi có test hồi quy thất bại trên code cũ.
+    - Đặt lịch: xem trước giới hạn an toàn xét mỗi mốc lịch bắt đầu hay kết thúc (kể cả xa hơn 7 ngày), khoảng có lịch theo thứ thì đủ 7 thứ (`scheduleChangeDays` ở `domain/timetable.dart`, dùng cho cả Đặt lịch và Thêm giờ, tạm dừng). Trước đây hai lịch bắt đầu cách nhau hơn 7 ngày cùng vượt mà lúc lưu không báo.
+    - Hôm nay: đổi ngày mà ngày mới chưa tải xong thì nội dung cũ vẫn hiện nhưng không bấm được; tải lỗi thì hiện lỗi kèm "Thử lại". Trước đây nút "+50 ml" của hôm nay còn bấm được khi đang xem hôm qua.
+    - Khôi phục từ tệp: chọn tệp khác mà đọc lỗi thì bỏ tệp đã chọn trước, không khôi phục bằng tệp cũ.
