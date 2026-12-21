@@ -1,6 +1,43 @@
 # Checklist kiểm thử máy thật & Thử nghiệm kín 12 người × 14 ngày (Cổng 2)
 
-Cập nhật: 19/12/2026 · Tổng hợp từ `docs/plan.md` mục 6–7 và `docs/status.md` · Các bước làm tay: [kịch bản thử trên máy thật](device-test-script.md)
+Cập nhật: 21/12/2026 · Tổng hợp từ `docs/plan.md` mục 6–7 và `docs/status.md` · Các bước làm tay: [kịch bản thử trên máy thật](device-test-script.md)
+
+## 0. Chuẩn bị trên Play Console (trước khi mở thử nghiệm kín)
+
+Tra trang trợ giúp Play Console ngày 21/12/2026. Quy định của Google đổi thường xuyên: mở lại trang nguồn khi điền.
+
+### Tài khoản và quy trình
+- [ ] **12 người × 14 ngày:** tài khoản nhà phát triển cá nhân tạo sau 13/11/2023 phải chạy thử nghiệm kín với ít nhất 12 người đã tham gia **liên tục** 14 ngày ngay trước khi xin quyền phát hành chính thức. Người rời giữa chừng không tính; rời rồi vào lại thì đếm lại từ đầu. Xét duyệt thường không quá 7 ngày. Nên tuyển dư (15–16 người). ([nguồn](https://support.google.com/googleplay/android-developer/answer/14151465))
+
+### Bản phát hành
+- [x] **Mức API đích:** app mới và bản cập nhật phải nhắm Android 16 (API 36) từ 31/08/2026. App đang nhắm 36 (mặc định của Flutter 3.50.1, `targetSdk = flutter.targetSdkVersion`). ([nguồn](https://support.google.com/googleplay/android-developer/answer/11926878))
+- [ ] **Tệp AAB:** đẩy tag `v*` để `release.yml` dựng tệp AAB bản prod, ký bằng khóa tải lên. Bật Play App Signing, rồi thêm **SHA-1 của khóa ký ứng dụng do Play giữ** vào Android OAuth client trong dự án Google Cloud duy nhất; thiếu thì đăng nhập Google Drive lỗi ([ADR 0014](adr/0014-phat-hanh.md)).
+- [ ] **Tệp symbol:** tải tệp symbol mà `release.yml` lưu lên Play Console để đọc được stack trace.
+- [ ] **Máy 32 bit:** chốt chỉ phát hành arm64, hay thêm `armeabi-v7a` khi dùng App Bundle ([ADR 0014](adr/0014-phat-hanh.md), hai hướng).
+
+### Nội dung ứng dụng (App content)
+- [ ] **Chính sách quyền riêng tư cần địa chỉ web công khai.** Hiện chưa đăng ở đâu. Cần xuất bản [privacy-policy.md](privacy-policy.md) lên một trang công khai, rồi điền vào Play Console. Chủ dự án chọn nơi đăng; xem [tools.md](tools.md): tên miền riêng trỏ về GitHub Pages.
+- [ ] **Health apps declaration (bắt buộc với mọi app, kể cả đang thử nghiệm kín):** chọn nhóm dinh dưỡng và vận động, không chọn thiết bị y tế. Mô tả trên cửa hàng phải có câu nói rõ app không phải thiết bị y tế và không chẩn đoán, điều trị, chữa hay phòng bệnh. ([nguồn](https://support.google.com/googleplay/android-developer/answer/14738291), [chính sách](https://support.google.com/googleplay/android-developer/answer/16679511))
+- [ ] **Data safety:** điền theo [legal-checklist.md](legal-checklist.md) mục 4. Đối chiếu thêm các tính năng có sau ngày lập bảng đó (26/11), cả ba chỉ xử lý trên máy:
+  - Kho dùng chung: dữ liệu người nhà;
+  - micro: nhận dạng trên máy, không lưu âm thanh;
+  - widget màn hình chính: bản chụp lưu trên máy.
+
+  Chỉ ML Kit và sao lưu Google Drive (tùy chọn) có dữ liệu rời máy.
+- [ ] **Quyền nhạy cảm:** app khai `SCHEDULE_EXACT_ALARM`, người dùng tự cấp ở "Báo thức và lời nhắc", để nhắc uống bổ sung, uống nước và buổi tập đúng giờ. App không dùng `USE_EXACT_ALARM`. Đọc lại [trang quyền nhạy cảm](https://support.google.com/googleplay/android-developer/answer/16558241) và trả lời biểu mẫu khai báo nếu Play Console hỏi. `CAMERA` và `RECORD_AUDIO` chỉ dùng khi người dùng bấm.
+- [ ] **Các mục khác:**
+  - bảng câu hỏi phân loại nội dung;
+  - đối tượng mục tiêu: từ 18 tuổi;
+  - quảng cáo: Không;
+  - quyền truy cập ứng dụng: không cần đăng nhập.
+
+### Trang cửa hàng
+- [ ] **Tên và mô tả:** tên app, mô tả ngắn, mô tả đầy đủ bằng tiếng Việt, đúng vai công cụ tham chiếu. Không dùng "điều trị", "nên uống". Không dùng tên hay nội dung của NIH ODS để quảng bá.
+- [ ] **Hình ảnh:** biểu tượng 512×512, ảnh đồ họa 1024×500, ít nhất 2 ảnh chụp màn hình điện thoại. Ảnh chụp dùng dữ liệu giả.
+- [ ] **Thông tin khác:** danh mục, email liên hệ (`wholewell.apps@gmail.com`, như trong chính sách quyền riêng tư), thị trường Việt Nam.
+
+### Kênh thử nghiệm kín
+- [ ] Tạo kênh thử nghiệm kín và thêm danh sách email người thử (danh sách hoặc Google Group). Gửi đường dẫn tham gia, nhắc người thử giữ app đủ 14 ngày.
 
 ## 1. Bài kiểm thử thủ công trên máy thật Android (trước khi mở thử nghiệm kín)
 
