@@ -343,9 +343,10 @@ class _HomeScreenState extends State<HomeScreen> {
         final d = today.day;
         return FloatingTabAction(
           heroTag: 'log_sheet',
-          // Ngày khác hôm nay: icon bút, lời nhắc "Sửa" (ui-fixes-batch-2, mục 3).
-          icon: today.viewingToday ? AppIcons.add : AppIcons.edit,
-          tooltip: today.viewingToday ? l10n.homeLogAction : l10n.homeEditAction,
+          // Ngày khác hôm nay: "Ghi bù", vẫn dấu cộng vì nút thêm mục cho ngày đó (thiết kế ux-ra-soat-21-12, mục C; thay
+          // "Sửa" với icon bút của ui-fixes-batch-2, mục 3).
+          icon: AppIcons.add,
+          tooltip: today.viewingToday ? l10n.homeLogAction : l10n.homeBackfillAction,
           onPressed: () => showLogSheet(context, day: d),
         );
       },

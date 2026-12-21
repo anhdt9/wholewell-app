@@ -85,9 +85,9 @@ class _DiaryDayScreenState extends State<DiaryDayScreen> {
           floatingActionButton: ExtendedFab(
             extension: _fab,
             heroTag: 'diary_day_log_sheet',
-            // Ngày khác hôm nay: "Sửa" với icon bút, như ở Hôm nay (ui-fixes-batch-2, mục 3).
-            icon: isToday ? AppIcons.add : AppIcons.edit,
-            label: isToday ? l10n.homeLogAction : l10n.homeEditAction,
+            // Ngày khác hôm nay: "Ghi bù", như ở Hôm nay (thiết kế ux-ra-soat-21-12, mục C).
+            icon: AppIcons.add,
+            label: isToday ? l10n.homeLogAction : l10n.homeBackfillAction,
             onPressed: () => showLogSheet(context, day: day),
           ),
         );

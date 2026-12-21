@@ -102,4 +102,70 @@ void main() {
       expect(find.textContaining('Chưa nhận ra'), findsNothing);
     });
   });
+
+  group('dòng "Còn {n} dòng chưa nhận ra" dưới bộ đếm (thiết kế ux-ra-soat-21-12, mục B)', () {
+    const rows = [
+      UnrecognizedRow(text: 'Coenzyme Q10 100 mg', name: 'Coenzyme Q10', amount: 100, unit: LabelUnit.mg),
+      UnrecognizedRow(text: '50 mcg 13%', name: '', amount: 50, unit: LabelUnit.ug),
+    ];
+
+    Future<void> open(WidgetTester tester, List<UnrecognizedRow> unrecognized) async {
+      usePhoneViewport(tester);
+      final state = testApp();
+      addTearDown(state.dispose);
+      await state.start();
+      // Nhiều dòng để mục "Chưa nhận ra" nằm ngoài màn lúc mở.
+      final vm = ConfirmIngredientsViewModel(
+        settings: state.settingsRepository,
+        pack: state.pack,
+        initialLines: [
+          for (final id in [
+            'vitC',
+            'vitD',
+            'vitE',
+            'vitK',
+            'thiamin',
+            'riboflavin',
+            'niacin',
+            'vitB6',
+            'folate',
+            'vitB12',
+          ])
+            EditableIngredient(nutrientId: id, labelAmount: 1, labelUnit: LabelUnit.mg),
+        ],
+        rawOcrLines: const ['Coenzyme Q10', '100 mg', '50 mcg 13%'],
+        unrecognized: unrecognized,
+      );
+      addTearDown(vm.dispose);
+      await pumpApp(tester, state, ConfirmIngredientsScreen(viewModel: vm, onConfirmed: (_, _) async {}));
+    }
+
+    testWidgets('có hàng chưa nhận ra: dòng dưới bộ đếm, chạm thì cuộn tới mục; không có thì không hiện', (
+      tester,
+    ) async {
+      await open(tester, rows);
+      final jump = find.byKey(const ValueKey('confirm-unrecognized-jump'));
+      expect(find.descendant(of: jump, matching: find.text('Còn 2 dòng chưa nhận ra')), findsOneWidget);
+      final header = find.text('Chưa nhận ra (2)');
+      expect(header.hitTestable(), findsNothing, reason: 'lúc mở mục nằm ngoài màn');
+
+      await tester.tap(jump);
+      await tester.pumpAndSettle();
+      expect(header.hitTestable(), findsOneWidget);
+      await expectA11yGuidelines(tester);
+    });
+
+    testWidgets('không có hàng chưa nhận ra thì không có dòng', (tester) async {
+      await open(tester, const []);
+      expect(find.byKey(const ValueKey('confirm-unrecognized-jump')), findsNothing);
+    });
+
+    testWidgets('chữ 200% ở 360 dp: dòng không tràn', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await open(tester, rows);
+      expect(find.byKey(const ValueKey('confirm-unrecognized-jump')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
 }

@@ -443,7 +443,7 @@ void main() {
       expect(find.byType(WaterLogScreen), findsNothing);
       expect(find.byType(WaterScheduleScreen), findsNothing, reason: 'ngày cũ: thẻ Nước không chạm được');
       expect(find.byTooltip('Ghi'), findsNothing);
-      await tester.tap(find.byTooltip('Sửa'));
+      await tester.tap(find.byTooltip('Ghi bù'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Nước').last);
       await tester.pumpAndSettle();

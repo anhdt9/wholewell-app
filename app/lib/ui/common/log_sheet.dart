@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
@@ -14,7 +15,12 @@ Future<void> showLogSheet(BuildContext context, {required DateTime day}) {
   final l10n = AppLocalizations.of(context);
   return showDsBottomSheet<void>(
     context: context,
-    header: (_) => SheetTitle(l10n.logSheetTitle(fmtShortDay(l10n, day))),
+    // Ngày cũ: "Ghi bù cho {ngày}" (thiết kế ux-ra-soat-21-12, mục C).
+    header: (_) => SheetTitle(
+      DateUtils.isSameDay(day, clock.now())
+          ? l10n.logSheetTitle(fmtShortDay(l10n, day))
+          : l10n.logSheetBackfillTitle(fmtShortDay(l10n, day)),
+    ),
     builder: (ctx) {
       final ds = ctx.dsColors;
       Widget tile(DuotoneIconData icon, DsTone tone, String label, String location) => Expanded(

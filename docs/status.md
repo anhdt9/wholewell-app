@@ -1515,3 +1515,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Báo trùng giờ ở Đặt lịch: chỉ báo khi hai lịch có ngày cùng chạy trong phần giao hai khoảng ngày (`firstSharedDay`).
     - Lịch sử người nhà: nút cả ngày lúc còn lần chưa tới giờ báo "Đã bỏ 1 lần. Lịch 20:00 vẫn giữ nguyên." (hay "Đã đánh dấu 1 lần đã uống…") thay vì "cả ngày"; Hoàn tác chỉ đảo các lần vừa đổi.
 299. **Thiết kế ba cải tiến UX từ bản rà soát luồng 21/12/2026, chờ duyệt** (21/12/2026, nhánh `thiet-ke/ux-ra-soat-21-12`; chủ dự án đồng ý làm thiết kế). [Thiết kế](design/ux-ra-soat-21-12.md): dòng ghi lại cả bữa có số món ("Ghi lại 5 món bữa phụ hôm qua"); Xác nhận thành phần thêm "Còn {n} dòng chưa nhận ra", chạm để cuộn tới; nút nổi ở ngày cũ "Sửa" thành "Ghi bù" (dấu cộng), bảng "Ghi bù cho {ngày}". Chưa code.
+301. **Ba cải tiến UX từ bản rà soát luồng 21/12/2026** (21/12/2026, nhánh `giao-dien/ux-ra-soat-21-12`; [thiết kế](design/ux-ra-soat-21-12.md) chủ dự án duyệt 21/12, icon dấu cộng, mọi bữa).
+    - Ghi món: dòng ghi lại cả bữa có số món, "Ghi lại 3 món bữa trưa hôm qua"; nhãn đọc màn hình bỏ số món lặp. Sửa câu ví dụ ở đặc tả và thiết kế food-repeat-meal.
+    - Xác nhận thành phần: dưới "Đã xác nhận {n}/{n} dòng" có nút chữ "Còn {n} dòng chưa nhận ra", chạm cuộn tới mục Chưa nhận ra (dựng trước nếu chưa dựng; tắt hiệu ứng chuyển động thì nhảy ngay); không chặn Lưu.
+    - Hôm nay, Nhật ký ở ngày cũ: nút nổi "Ghi bù" với dấu cộng (thay "Sửa" và icon bút), bảng Ghi "Ghi bù cho {ngày}".

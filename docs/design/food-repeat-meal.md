@@ -35,7 +35,7 @@ Không có màn mới.
 │ [Sáng] [Trưa ✓] [Tối] [Phụ]      │
 │ [ 🔍 Tìm món...                ] │
 ├──────────────────────────────────┤
-│ ⊕ Ghi lại bữa trưa hôm qua       │
+│ ⊕ Ghi lại 3 món bữa trưa hôm qua │
 │   Cơm trắng, Canh chua cá,       │
 │   Cá kho tộ              495 kcal│
 │ Gần đây                          │
@@ -48,7 +48,7 @@ Không có màn mới.
 - **Vị trí:** đầu danh sách, trên Gần đây. Nếu mục "Vừa ghi" đang có món thì dòng này nằm ngay dưới mục đó. Không có tiêu đề mục riêng.
 - **Dòng:**
   - ⊕ ở đầu dòng, vì chạm là ghi ngay (ui-dong-bo, "Nhận ra chỗ bấm được").
-  - Tiêu đề "Ghi lại bữa {bữa} hôm qua" khi bữa nguồn là hôm qua (tính theo ngày thật, không theo ngày đang xem); ngày khác thì "Ghi lại bữa {bữa} {d/m}".
+  - Tiêu đề "Ghi lại {n} món bữa {bữa} hôm qua" khi bữa nguồn là hôm qua (tính theo ngày thật, không theo ngày đang xem); ngày khác thì "Ghi lại {n} món bữa {bữa} {d/m}". Số món thêm 21/12/2026 ([ux-ra-soat-21-12](ux-ra-soat-21-12.md), mục A).
   - Dòng phụ là tên các món theo giờ ghi, cách nhau bằng dấu phẩy, tối đa hai dòng, cắt bằng "…". Bữa nguồn có món lặp thì tên lặp như nguồn.
   - Tổng kcal của bữa nguồn ở bên phải, ẩn khi bật "Ẩn số calo".
 - **Chỉ hiện khi** ô tìm trống và tìm được bữa nguồn: bữa cùng loại gần nhất trong 7 ngày trước ngày đang xem. Đang đọc bữa nguồn thì chưa hiện gì, không có khung chờ, để danh sách không nhảy.
@@ -99,13 +99,13 @@ Không có màn mới.
 
 | Vị trí | Chữ hiển thị |
 |---|---|
-| Tiêu đề dòng, nguồn là hôm qua | Ghi lại bữa {bữa} hôm qua |
-| Tiêu đề dòng, nguồn là ngày khác | Ghi lại bữa {bữa} {d/m} |
+| Tiêu đề dòng, nguồn là hôm qua | Ghi lại {n} món bữa {bữa} hôm qua |
+| Tiêu đề dòng, nguồn là ngày khác | Ghi lại {n} món bữa {bữa} {d/m} |
 | Dòng phụ | {món 1}, {món 2}, {món 3}… (tối đa hai dòng) |
 | Thông báo sau khi ghi | Đã ghi {n} món vào bữa {bữa} · Hoàn tác |
 | Câu "đã ghi" trong bảng cảnh báo | Đã ghi {n} món vào bữa {bữa} |
 | Ghi lỗi | Chưa lưu được. Thử lại (như hiện nay) |
-| Nhãn trợ năng của dòng | Ghi lại bữa {bữa} {hôm qua hoặc ngày}, {n} món: {tên các món} |
+| Nhãn trợ năng của dòng | Ghi lại {n} món bữa {bữa} {hôm qua hoặc ngày}: {tên các món} |
 
 {bữa} dùng chữ thường như trong câu: sáng, trưa, tối, phụ. Không dùng từ "gợi ý" ở bất cứ chỗ nào.
 

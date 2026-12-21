@@ -1549,23 +1549,23 @@ abstract class AppLocalizations {
   /// **'Vừa ghi ({count})'**
   String addFoodSessionHeader(int count);
 
-  /// Ghi món: dòng ghi lại cả bữa cùng loại của hôm qua (theo ngày thật); meal là tên bữa viết thường (đặc tả food-repeat-meal).
+  /// Ghi món: dòng ghi lại cả bữa cùng loại của hôm qua (theo ngày thật); count là số món, meal là tên bữa viết thường (đặc tả food-repeat-meal, thiết kế ux-ra-soat-21-12).
   ///
   /// In vi, this message translates to:
-  /// **'Ghi lại bữa {meal} hôm qua'**
-  String addFoodRepeatYesterday(String meal);
+  /// **'Ghi lại {count} món bữa {meal} hôm qua'**
+  String addFoodRepeatYesterday(int count, String meal);
 
-  /// Ghi món: dòng ghi lại cả bữa cùng loại của một ngày trước (không phải hôm qua) (đặc tả food-repeat-meal).
+  /// Ghi món: dòng ghi lại cả bữa cùng loại của một ngày trước (không phải hôm qua); count là số món (đặc tả food-repeat-meal, thiết kế ux-ra-soat-21-12).
   ///
   /// In vi, this message translates to:
-  /// **'Ghi lại bữa {meal} {day}/{month}'**
-  String addFoodRepeatDay(String meal, int day, int month);
+  /// **'Ghi lại {count} món bữa {meal} {day}/{month}'**
+  String addFoodRepeatDay(int count, String meal, int day, int month);
 
-  /// Ghi món: nhãn trợ năng của dòng ghi lại bữa: tiêu đề dòng, số món, tên các món.
+  /// Ghi món: nhãn trợ năng của dòng ghi lại bữa: tiêu đề dòng (đã có số món), tên các món.
   ///
   /// In vi, this message translates to:
-  /// **'{title}, {count} món: {names}'**
-  String addFoodRepeatSemantics(String title, int count, String names);
+  /// **'{title}: {names}'**
+  String addFoodRepeatSemantics(String title, String names);
 
   /// Nhãn món tự nhập.
   ///
@@ -3355,6 +3355,12 @@ abstract class AppLocalizations {
   /// **'Hàng có số trên nhãn nhưng app chưa biết là chất gì. Thêm nếu cần.'**
   String get confirmUnrecognizedHint;
 
+  /// Xác nhận thành phần: dưới bộ đếm, còn hàng ở mục Chưa nhận ra; chạm để cuộn tới (thiết kế ux-ra-soat-21-12).
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {count} dòng chưa nhận ra'**
+  String confirmUnrecognizedLeft(int count);
+
   /// Xác nhận thành phần: nút thêm một hàng của mục Chưa nhận ra thành dòng thành phần.
   ///
   /// In vi, this message translates to:
@@ -4861,11 +4867,11 @@ abstract class AppLocalizations {
   /// **'Về hôm nay'**
   String get homeBackToToday;
 
-  /// Màn chính: nút nổi khi đang xem ngày khác hôm nay, mở bảng Ghi cho ngày đó.
+  /// Màn chính, Nhật ký: nút nổi khi đang xem ngày khác hôm nay, mở bảng Ghi cho ngày đó (thiết kế ux-ra-soat-21-12, mục C).
   ///
   /// In vi, this message translates to:
-  /// **'Sửa'**
-  String get homeEditAction;
+  /// **'Ghi bù'**
+  String get homeBackfillAction;
 
   /// Nút đổi ngày: đang xem hôm nay.
   ///
@@ -5466,6 +5472,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{day}/{month}/{year}'**
   String shortDayOtherYear(int day, int month, String year);
+
+  /// Bảng Ghi: tiêu đề khi ngày đang xem không phải hôm nay (thiết kế ux-ra-soat-21-12, mục C).
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi bù cho {day}'**
+  String logSheetBackfillTitle(String day);
 
   /// Bảng Ghi: tiêu đề (ngày đang xem).
   ///

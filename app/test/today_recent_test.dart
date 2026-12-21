@@ -192,7 +192,7 @@ void main() {
     expect(find.byTooltip('Về hôm nay'), findsNothing);
     expect(find.text('Nhật ký, hôm qua ${yesterday.day}/${yesterday.month}'), findsOneWidget);
     expect(find.text('Món hôm qua'), findsOneWidget);
-    expect(find.descendant(of: find.byType(FloatingActionButton), matching: find.text('Sửa')), findsOneWidget);
+    expect(find.descendant(of: find.byType(FloatingActionButton), matching: find.text('Ghi bù')), findsOneWidget);
 
     await pageBack(tester);
     await tester.pumpAndSettle();
