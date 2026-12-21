@@ -1,6 +1,6 @@
 # Trạng thái dự án
 
-Cập nhật 20/12/2026. Agent cập nhật tệp này khi xong một việc.
+Cập nhật 21/12/2026. Agent cập nhật tệp này khi xong một việc.
 
 Người mới nhận dự án: đọc [handoff.md](handoff.md) trước.
 
@@ -10,6 +10,7 @@ Bảng duy nhất cho biết lỗi nào còn mở từ các báo cáo rà soát 
 
 | Báo cáo | Mục | Trạng thái |
 |---|---|---|
+| [Rà soát luồng và UX 21/12/2026](audit-luong-ux-2026-12-21.md) | 1–7; ba đề xuất UX cuối báo cáo | Mục 1–3 đã sửa (mục 297), mục 4–7 đã sửa (mục 298). Ba đề xuất UX (ghi lại bữa phụ, dòng chưa nhận ra khi xác nhận nhãn, "Ghi bù"): đang làm thiết kế, chờ chủ dự án duyệt. |
 | [Kiểm toán 02/12/2026](audit-2026-12-02.md) | C2: ngắt giữa lúc đang mã hóa tại chỗ khi khôi phục | Giới hạn đã biết: bỏ bản tạm (mục 87, sửa sau tái kiểm 03/12) |
 | [Rà soát Flutter best practices 08/12/2026](audit-flutter-best-practices-2026-12-08.md) | 6–8 (hiệu năng, giao diện, trải nghiệm); 9.2 đo trên máy tầm trung; 9.3 và 10 (giao diện, trải nghiệm, máy tính bảng, Predictive Back, tổng quan 7 ngày) | Lỗi thật đã sửa (mục 156, 158, 160); phần còn lại là việc mới hoặc đổi thiết kế, cần đặc tả hoặc chủ dự án quyết (lý do từng mục ở mục 158, 160). Mục 9.1 xong (mục 256, 257); điều hướng ở 3.5, Predictive Back ở 4.3, màu cứng và bản chính sách ở 9.3 xong (mục 261); màu dòng vượt ở 9.3 chốt giữ (mục 257); thống nhất thẻ vượt giới hạn ở 9.3 xong (mục 258); tiến độ đọc nhiều ảnh nhãn xong (mục 259); màn rộng, kiểu kiểm lỗi biểu mẫu, đóng khung danh sách ở 7.2 và 9.3 xong (mục 264). Việc còn chờ chủ dự án quyết gom ở [cho-quyet-2026-12-17.md](cho-quyet-2026-12-17.md). Tổng quan 7 ngày, ghi nhiều món, chép bữa trước: đặc tả và thiết kế đã duyệt, đang code (mục 161) |
 
