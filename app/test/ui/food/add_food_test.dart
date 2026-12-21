@@ -270,7 +270,7 @@ void main() {
       final home = find.text('Tạo món nhà nấu').hitTestable();
       final label = find.text('Nhập theo nhãn').hitTestable();
       final recent = find.text('Món 1 · 1 bát').hitTestable();
-      final repeat = find.textContaining('Ghi lại bữa trưa');
+      final repeat = find.textContaining('món bữa trưa');
       expect(tester.getBottomLeft(repeat).dy, lessThan(tester.getTopLeft(home).dy));
       expect(tester.getBottomLeft(home).dy, lessThan(tester.getTopLeft(label).dy));
       expect(tester.getBottomLeft(label).dy, lessThan(tester.getTopLeft(recent).dy));

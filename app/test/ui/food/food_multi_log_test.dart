@@ -191,7 +191,13 @@ void main() {
       // Hai dòng tạo món theo sau Vừa ghi và Ghi lại bữa, trước Gần đây.
       await _hideSnack(tester);
       final order = [
-        for (final title in ['Vừa ghi (2)', 'Ghi lại bữa trưa hôm qua', 'Tạo món nhà nấu', 'Nhập theo nhãn', 'Gần đây'])
+        for (final title in [
+          'Vừa ghi (2)',
+          'Ghi lại 1 món bữa trưa hôm qua',
+          'Tạo món nhà nấu',
+          'Nhập theo nhãn',
+          'Gần đây',
+        ])
           tester.getTopLeft(find.text(title)).dy,
       ];
       expect(order, orderedEquals([...order]..sort()));

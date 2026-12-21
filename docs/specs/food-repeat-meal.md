@@ -10,7 +10,7 @@ Nhiều người ăn lặp lại: bữa sáng gần như ngày nào cũng giốn
 
 ## Người dùng và tình huống
 
-- **Bữa sáng ngày nào cũng giống nhau.** Sáng nào cũng "Bánh mì trứng" và "Cà phê sữa": người dùng mở Ghi → Món ăn (bữa sáng), chạm "Ghi lại bữa sáng hôm qua". Cả bữa mất 3 lần chạm.
+- **Bữa sáng ngày nào cũng giống nhau.** Sáng nào cũng "Bánh mì trứng" và "Cà phê sữa": người dùng mở Ghi → Món ăn (bữa sáng), chạm "Ghi lại 2 món bữa sáng hôm qua". Cả bữa mất 3 lần chạm.
 - **Lần này bỏ một món.** Hôm nay không uống cà phê: người dùng ghi lại cả bữa, rồi vuốt xóa "Cà phê sữa" trong mục "Vừa ghi" ([food-multi-log](food-multi-log.md)).
 - **Ghi bù cho hôm qua.** Người dùng quên ghi hôm qua, mở Nhật ký ngày của hôm qua rồi bấm Ghi → Món ăn. Bữa nguồn là bữa cùng loại gần nhất **trước** ngày đang xem.
 
@@ -36,7 +36,7 @@ Nhiều người ăn lặp lại: bữa sáng gần như ngày nào cũng giốn
   - `FoodRepository` thêm `previousMeal(day, meal)`, dùng `JournalRepository.foodsBetween` có sẵn; không thêm truy vấn vào `journal_db`.
   - Người dùng đổi bữa (chip) thì app tìm lại bữa nguồn.
 - **Dòng trên màn Ghi món.** Khi ô tìm trống, dòng này nằm ở đầu danh sách, trên Gần đây, và gồm:
-  - Tiêu đề "Ghi lại bữa trưa {d/m}"; nếu bữa nguồn là hôm qua thì ghi "hôm qua" thay cho ngày.
+  - Tiêu đề "Ghi lại {n} món bữa trưa {d/m}" ({n}: số món của bữa nguồn, thiết kế [ux-ra-soat-21-12](../design/ux-ra-soat-21-12.md)); nếu bữa nguồn là hôm qua thì ghi "hôm qua" thay cho ngày.
   - Dòng phụ là tên các món, ví dụ "Cơm trắng, Canh chua, Cá kho".
   - Tổng kcal ở bên phải; ẩn khi bật "Ẩn số calo".
   - Ghi xong thì dòng ẩn trong lần mở màn này, để tránh ghi hai lần. Nếu người dùng bấm "Hoàn tác", dòng hiện lại.
@@ -60,7 +60,7 @@ Nhiều người ăn lặp lại: bữa sáng gần như ngày nào cũng giốn
 ## Tiêu chí đạt
 
 - [ ] Ngày 9/12, bữa trưa, và ngày 8/12 có 3 món ở bữa trưa:
-  - dòng "Ghi lại bữa trưa hôm qua" hiện đủ 3 tên;
+  - dòng "Ghi lại 3 món bữa trưa hôm qua" hiện đủ 3 tên;
   - chạm dòng thì nhật ký ngày 9/12 thêm đúng 3 món vào bữa trưa, cùng khẩu phần như nguồn.
 - [ ] Bữa nguồn là ngày gần nhất có bữa đó trong 7 ngày trước ngày đang xem. Nếu bữa đó chỉ có cách hơn 7 ngày, hoặc không có, thì không có dòng.
 - [ ] Đổi chip bữa: dòng đổi theo bữa mới, hoặc ẩn đi.

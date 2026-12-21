@@ -68,7 +68,7 @@ Future<void> _pumpAddFood(WidgetTester tester, AppBootstrap state, {String meal 
   await tester.pumpAndSettle();
 }
 
-Finder get _repeatRow => find.widgetWithText(ListTile, 'Ghi lại bữa trưa hôm qua');
+Finder get _repeatRow => find.widgetWithText(ListTile, 'Ghi lại 3 món bữa trưa hôm qua');
 
 void main() {
   testWidgets('dòng "Ghi lại bữa trưa hôm qua" đủ 3 tên và tổng kcal; chạm ghi đúng 3 món vào bữa trưa hôm nay, '
@@ -80,10 +80,7 @@ void main() {
     expect(find.text('Cơm trắng, Canh chua cá, Cá kho tộ'), findsOneWidget);
     expect(find.descendant(of: _repeatRow, matching: find.text('495 kcal')), findsOneWidget);
     expect(find.descendant(of: _repeatRow, matching: find.byIcon(AppDuotone.addCircle.secondary)), findsOneWidget);
-    expect(
-      find.bySemanticsLabel('Ghi lại bữa trưa hôm qua, 3 món: Cơm trắng, Canh chua cá, Cá kho tộ'),
-      findsOneWidget,
-    );
+    expect(find.bySemanticsLabel('Ghi lại 3 món bữa trưa hôm qua: Cơm trắng, Canh chua cá, Cá kho tộ'), findsOneWidget);
     await expectA11yGuidelines(tester);
 
     await tester.tap(_repeatRow);
@@ -153,12 +150,12 @@ void main() {
     await tester.tap(find.widgetWithText(PillChip, 'Sáng'));
     await tester.pumpAndSettle();
     expect(_repeatRow, findsNothing);
-    expect(find.text('Ghi lại bữa sáng ${threeDaysAgo.day}/${threeDaysAgo.month}'), findsOneWidget);
+    expect(find.text('Ghi lại 1 món bữa sáng ${threeDaysAgo.day}/${threeDaysAgo.month}'), findsOneWidget);
     expect(find.text('Bánh mì trứng'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(PillChip, 'Tối'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Ghi lại bữa'), findsNothing, reason: 'bữa tối chỉ có cách hơn 7 ngày');
+    expect(find.textContaining(RegExp(r'Ghi lại \d+ món bữa')), findsNothing, reason: 'bữa tối chỉ có cách hơn 7 ngày');
 
     await tester.tap(find.widgetWithText(PillChip, 'Trưa'));
     await tester.pumpAndSettle();
@@ -166,7 +163,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(PillChip, 'Sáng'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Ghi lại bữa sáng'), findsOneWidget, reason: 'bữa khác vẫn có dòng của nó');
+    expect(find.textContaining('món bữa sáng'), findsOneWidget, reason: 'bữa khác vẫn có dòng của nó');
     await tester.tap(find.widgetWithText(PillChip, 'Trưa'));
     await tester.pumpAndSettle();
     expect(_repeatRow, findsNothing, reason: 'bữa trưa vừa ghi lại: vẫn ẩn tới khi rời màn');
@@ -183,8 +180,8 @@ void main() {
     await _pumpAddFood(tester, state);
 
     expect(_repeatRow, findsNothing, reason: 'món hôm qua ở sau ngày đang xem');
-    expect(find.text('Ghi lại bữa trưa ${source.day}/${source.month}'), findsOneWidget);
-    await tester.tap(find.text('Ghi lại bữa trưa ${source.day}/${source.month}'));
+    expect(find.text('Ghi lại 1 món bữa trưa ${source.day}/${source.month}'), findsOneWidget);
+    await tester.tap(find.text('Ghi lại 1 món bữa trưa ${source.day}/${source.month}'));
     await tester.pumpAndSettle();
     final logged = await state.journal.foodsOn(dayKey(viewed));
     expect([for (final f in logged) (f.name, f.meal)], [('Bún chả', Meal.lunch)]);
@@ -260,7 +257,7 @@ void main() {
     testWidgets('ghi lỗi: "Chưa lưu được. Thử lại", dòng vẫn hiện để thử lại', (tester) async {
       final food = await pumpFake(tester);
       food.mealAgainResult = const Result.ok(FoodLogFeedback(summary: SaveFailedSummary(), failed: true));
-      final row = find.widgetWithText(ListTile, 'Ghi lại bữa trưa 1/6');
+      final row = find.widgetWithText(ListTile, 'Ghi lại 1 món bữa trưa 1/6');
       expect(row, findsOneWidget);
 
       await tester.tap(row);
@@ -276,7 +273,7 @@ void main() {
       food.mealAgainResult = const Result.ok(
         FoodLogFeedback(savedFoodIds: [21, 22], summary: MealRepeatedSummary(2, MealSlot.lunch)),
       );
-      await tester.tap(find.widgetWithText(ListTile, 'Ghi lại bữa trưa 1/6'));
+      await tester.tap(find.widgetWithText(ListTile, 'Ghi lại 1 món bữa trưa 1/6'));
       await tester.pumpAndSettle();
       expect(find.text('Đã ghi 2 món vào bữa trưa'), findsOneWidget);
 

@@ -54,6 +54,7 @@ flowchart LR
 ```
 
 - Nút nổi "Sửa" và "Ghi" làm cùng một việc: mở bảng Ghi 4 ô cho ngày đang xem; bảng giữ tiêu đề "Ghi cho {ngày}". Muốn thêm nước cho ngày cũ thì bấm Sửa rồi chọn Nước.
+- **Đổi 21/12/2026:** nút ở ngày cũ là "Ghi bù" với dấu cộng, bảng có tiêu đề "Ghi bù cho {ngày}" ([ux-ra-soat-21-12](ux-ra-soat-21-12.md), mục C).
 - Nhấn giữ › khi đang xem ngày cũ: máy rung, app về hôm nay. Chữ ngày thành "Hôm nay, 1/12" (đậm), nút nổi thành "Ghi".
 - Đang xem hôm nay, mũi tên › mờ và tắt, nên nhấn giữ không làm gì.
 - Nút › không còn hiện bong bóng "Ngày sau" khi nhấn giữ. Trình đọc màn hình vẫn đọc "Ngày sau", kèm gợi ý nhấn giữ "Về ngày hôm nay".

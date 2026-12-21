@@ -2,6 +2,8 @@
 /// lưu. Sửa hay thêm dòng mở hộp thoại toàn màn hình; "Tiếp tục" ghim đáy, bật khi đã xác nhận hết.
 library;
 
+import 'dart:async';
+
 import 'package:health_engine/health_engine.dart' show NutrientForm;
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,10 +36,28 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
 
   ConfirmIngredientsViewModel get _vm => widget.viewModel;
 
+  /// Cuộn tới mục "Chưa nhận ra" từ dòng dưới bộ đếm (thiết kế ux-ra-soat-21-12, mục B).
+  final _scroll = ScrollController();
+  final _unrecognizedKey = GlobalKey();
+
   @override
   void dispose() {
     _images.dispose();
+    _scroll.dispose();
     super.dispose();
+  }
+
+  /// Danh sách dựng dần: tiêu đề mục "Chưa nhận ra" (gần cuối) có thể chưa dựng, khi đó nhảy xuống cuối trước rồi đưa
+  /// tiêu đề vào màn. Tắt hiệu ứng chuyển động trong máy thì không cuộn mượt.
+  Future<void> _showUnrecognized() async {
+    final duration = MediaQuery.disableAnimationsOf(context) ? Duration.zero : Durations.medium2;
+    if (_unrecognizedKey.currentContext == null && _scroll.hasClients) {
+      _scroll.jumpTo(_scroll.position.maxScrollExtent);
+      await WidgetsBinding.instance.endOfFrame;
+    }
+    final target = _unrecognizedKey.currentContext;
+    if (target == null || !target.mounted) return;
+    await Scrollable.ensureVisible(target, alignment: 0.1, duration: duration);
   }
 
   /// Dải ảnh của hàng trên nhãn; null khi dòng không có vùng (thư viện nhãn, thêm tay) hay không có ảnh.
@@ -100,6 +120,7 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
       appBar: DsAppBar(title: Text(vm.editing ? l10n.productEditIngredients : l10n.confirmTitle)),
       body: BottomFade(
         child: ListView(
+          controller: _scroll,
           padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg),
           children: [
             Gutter(
@@ -163,7 +184,7 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
             ),
             // Mục "Chưa nhận ra": sau danh sách dòng, trước chữ đã đọc từ ảnh; không chặn Lưu.
             if (vm.unrecognized.isNotEmpty) ...[
-              SectionHeader.aboveCard(l10n.confirmUnrecognizedTitle(vm.unrecognized.length)),
+              SectionHeader.aboveCard(l10n.confirmUnrecognizedTitle(vm.unrecognized.length), key: _unrecognizedKey),
               Gutter(
                 bottom: AppSpacing.sm,
                 child: Text(l10n.confirmUnrecognizedHint, style: context.noteText),
@@ -197,6 +218,16 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
             textAlign: TextAlign.center,
             style: tabularNumberStyle(t.bodyMedium),
           ),
+          // "8/8" chỉ đếm dòng đã nhận ra: còn hàng chưa nhận ra thì nói rõ, chạm để cuộn tới (không chặn Lưu).
+          if (vm.unrecognized.isNotEmpty)
+            Center(
+              child: TextButton.icon(
+                key: const ValueKey('confirm-unrecognized-jump'),
+                onPressed: () => unawaited(_showUnrecognized()),
+                icon: const Icon(AppIcons.chevronDown),
+                label: Text(l10n.confirmUnrecognizedLeft(vm.unrecognized.length), textAlign: TextAlign.center),
+              ),
+            ),
           const SizedBox(height: AppSpacing.sm),
           FilledButton(
             onPressed: allConfirmed && !_saving ? _submit : null,

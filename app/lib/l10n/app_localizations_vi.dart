@@ -809,18 +809,18 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String addFoodRepeatYesterday(String meal) {
-    return 'Ghi lại bữa $meal hôm qua';
+  String addFoodRepeatYesterday(int count, String meal) {
+    return 'Ghi lại $count món bữa $meal hôm qua';
   }
 
   @override
-  String addFoodRepeatDay(String meal, int day, int month) {
-    return 'Ghi lại bữa $meal $day/$month';
+  String addFoodRepeatDay(int count, String meal, int day, int month) {
+    return 'Ghi lại $count món bữa $meal $day/$month';
   }
 
   @override
-  String addFoodRepeatSemantics(String title, int count, String names) {
-    return '$title, $count món: $names';
+  String addFoodRepeatSemantics(String title, String names) {
+    return '$title: $names';
   }
 
   @override
@@ -1872,6 +1872,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get confirmUnrecognizedHint => 'Hàng có số trên nhãn nhưng app chưa biết là chất gì. Thêm nếu cần.';
 
   @override
+  String confirmUnrecognizedLeft(int count) {
+    return 'Còn $count dòng chưa nhận ra';
+  }
+
+  @override
   String get confirmUnrecognizedAdd => 'Thêm';
 
   @override
@@ -2760,7 +2765,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeBackToToday => 'Về hôm nay';
 
   @override
-  String get homeEditAction => 'Sửa';
+  String get homeBackfillAction => 'Ghi bù';
 
   @override
   String homeDayToday(int day, int month) {
@@ -3138,6 +3143,11 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String shortDayOtherYear(int day, int month, String year) {
     return '$day/$month/$year';
+  }
+
+  @override
+  String logSheetBackfillTitle(String day) {
+    return 'Ghi bù cho $day';
   }
 
   @override

@@ -723,14 +723,15 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
 
   static Widget _logNowBadge(BuildContext context) => IconBadge(AppDuotone.addCircle, tone: context.dsColors.brand);
 
-  /// Dòng "Ghi lại bữa {bữa} hôm qua" (hoặc "{d/m}"): ⊕ vì chạm là ghi ngay cả bữa; dòng phụ là tên các món, tối đa hai
+  /// Dòng "Ghi lại {n} món bữa {bữa} hôm qua" (hoặc "{d/m}"; số món trong tiêu đề vì dòng phụ dài bị cắt, thiết kế
+  /// ux-ra-soat-21-12): ⊕ vì chạm là ghi ngay cả bữa; dòng phụ là tên các món, tối đa hai
   /// dòng (thiết kế food-repeat-meal).
   Widget _buildRepeatMealTile(AppLocalizations l10n, PreviousMeal source) {
     final vm = _vm;
     final meal = l10n.mealOfEntryInSentence(vm.meal);
     final title = vm.isYesterday(source.day)
-        ? l10n.addFoodRepeatYesterday(meal)
-        : l10n.addFoodRepeatDay(meal, source.day.day, source.day.month);
+        ? l10n.addFoodRepeatYesterday(source.foods.length, meal)
+        : l10n.addFoodRepeatDay(source.foods.length, meal, source.day.day, source.day.month);
     final names = source.foods.map((f) => f.name).join(', ');
     final kcal = source.foods.fold<double>(
       0,
@@ -738,7 +739,7 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     );
     final onTap = _busy ? null : () => unawaited(_tapRepeatMeal(source));
     return Semantics(
-      label: l10n.addFoodRepeatSemantics(title, source.foods.length, names),
+      label: l10n.addFoodRepeatSemantics(title, names),
       button: true,
       enabled: onTap != null,
       onTap: onTap,

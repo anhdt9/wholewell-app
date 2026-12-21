@@ -1,6 +1,6 @@
 # Thiết kế UX: ba cải tiến từ bản rà soát luồng 21/12/2026
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: không cần đặc tả mới. Ba mục chỉ đổi chữ và thêm một lối cuộn, không đổi dữ liệu, cách tính hay luồng ghi. Riêng
 [food-repeat-meal](../specs/food-repeat-meal.md) sửa câu ví dụ tiêu đề dòng theo mục A.
 Nguồn: phần "Những cải tiến UX nên thử với người dùng" của [bản rà soát luồng 21/12/2026](../audit-luong-ux-2026-12-21.md).
@@ -115,7 +115,7 @@ Hôm nay (xem thứ hai 20/12)                Nhật ký (xem thứ hai 20/12)
 - C: ngày cũ, nút nổi Hôm nay có tên "Ghi bù", nút Nhật ký có chữ "Ghi bù", cả hai dấu cộng; bảng có tiêu đề "Ghi bù cho
   …"; hôm nay giữ "Ghi".
 
-## Câu hỏi cho chủ dự án
+## Câu hỏi đã chốt
 
-1. Mục C đổi icon bút thành dấu cộng. Nếu anh muốn giữ icon bút (đã chọn ở ui-fixes-batch-2) thì chỉ đổi chữ.
-2. Mục A áp dụng cho mọi bữa (đề xuất), hay chỉ bữa phụ như bản rà soát nêu?
+1. Mục C đổi icon bút thành dấu cộng (chủ dự án duyệt theo đề xuất 21/12/2026).
+2. Mục A áp dụng cho mọi bữa (chủ dự án duyệt theo đề xuất 21/12/2026).

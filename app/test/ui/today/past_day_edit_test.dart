@@ -65,17 +65,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(WaterLogScreen), findsNothing);
 
-    expect(find.byTooltip('Sửa'), findsOneWidget);
-    expect(find.descendant(of: _fab, matching: find.byIcon(AppIcons.edit)), findsOneWidget);
+    // Ngày cũ: "Ghi bù" với dấu cộng (thiết kế ux-ra-soat-21-12, mục C).
+    expect(find.byTooltip('Ghi bù'), findsOneWidget);
+    expect(find.descendant(of: _fab, matching: find.byIcon(AppIcons.add)), findsOneWidget);
     expect(find.byTooltip('Ghi'), findsNothing);
 
-    // Nhật ký: cũng "Sửa"; bấm mở bảng Ghi của ngày đang xem.
+    // Nhật ký: cũng "Ghi bù"; bấm mở bảng "Ghi bù cho {ngày}" của ngày đang xem.
     await openDiaryDay(tester);
     await tester.pumpAndSettle();
-    expect(find.descendant(of: _fab, matching: find.text('Sửa')), findsOneWidget);
+    expect(find.descendant(of: _fab, matching: find.text('Ghi bù')), findsOneWidget);
+    expect(find.descendant(of: _fab, matching: find.byIcon(AppIcons.add)), findsOneWidget);
     await tester.tap(_fab);
     await tester.pumpAndSettle();
-    expect(find.textContaining('Ghi cho '), findsOneWidget);
+    expect(find.textContaining('Ghi bù cho '), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

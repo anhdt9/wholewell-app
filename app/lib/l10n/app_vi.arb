@@ -1098,20 +1098,20 @@
       }
     }
   },
-  "addFoodRepeatYesterday": "Ghi lại bữa {meal} hôm qua",
+  "addFoodRepeatYesterday": "Ghi lại {count} món bữa {meal} hôm qua",
   "@addFoodRepeatYesterday": {
-    "description": "Ghi món: dòng ghi lại cả bữa cùng loại của hôm qua (theo ngày thật); meal là tên bữa viết thường (đặc tả food-repeat-meal).",
-    "placeholders": {"meal": {"type": "String"}}
+    "description": "Ghi món: dòng ghi lại cả bữa cùng loại của hôm qua (theo ngày thật); count là số món, meal là tên bữa viết thường (đặc tả food-repeat-meal, thiết kế ux-ra-soat-21-12).",
+    "placeholders": {"count": {"type": "int"}, "meal": {"type": "String"}}
   },
-  "addFoodRepeatDay": "Ghi lại bữa {meal} {day}/{month}",
+  "addFoodRepeatDay": "Ghi lại {count} món bữa {meal} {day}/{month}",
   "@addFoodRepeatDay": {
-    "description": "Ghi món: dòng ghi lại cả bữa cùng loại của một ngày trước (không phải hôm qua) (đặc tả food-repeat-meal).",
-    "placeholders": {"meal": {"type": "String"}, "day": {"type": "int"}, "month": {"type": "int"}}
+    "description": "Ghi món: dòng ghi lại cả bữa cùng loại của một ngày trước (không phải hôm qua); count là số món (đặc tả food-repeat-meal, thiết kế ux-ra-soat-21-12).",
+    "placeholders": {"count": {"type": "int"}, "meal": {"type": "String"}, "day": {"type": "int"}, "month": {"type": "int"}}
   },
-  "addFoodRepeatSemantics": "{title}, {count} món: {names}",
+  "addFoodRepeatSemantics": "{title}: {names}",
   "@addFoodRepeatSemantics": {
-    "description": "Ghi món: nhãn trợ năng của dòng ghi lại bữa: tiêu đề dòng, số món, tên các món.",
-    "placeholders": {"title": {"type": "String"}, "count": {"type": "int"}, "names": {"type": "String"}}
+    "description": "Ghi món: nhãn trợ năng của dòng ghi lại bữa: tiêu đề dòng (đã có số món), tên các món.",
+    "placeholders": {"title": {"type": "String"}, "names": {"type": "String"}}
   },
   "addFoodSelfEntered": "tự nhập",
   "@addFoodSelfEntered": {
@@ -2679,6 +2679,11 @@
   "@confirmUnrecognizedHint": {
     "description": "Xác nhận thành phần: mô tả mục Chưa nhận ra."
   },
+  "confirmUnrecognizedLeft": "Còn {count} dòng chưa nhận ra",
+  "@confirmUnrecognizedLeft": {
+    "description": "Xác nhận thành phần: dưới bộ đếm, còn hàng ở mục Chưa nhận ra; chạm để cuộn tới (thiết kế ux-ra-soat-21-12).",
+    "placeholders": {"count": {"type": "int"}}
+  },
   "confirmUnrecognizedAdd": "Thêm",
   "@confirmUnrecognizedAdd": {
     "description": "Xác nhận thành phần: nút thêm một hàng của mục Chưa nhận ra thành dòng thành phần."
@@ -4089,9 +4094,9 @@
   "@homeBackToToday": {
     "description": "Nút đổi ngày: nút » ở ngoài cùng bên phải khi đang xem ngày khác hôm nay."
   },
-  "homeEditAction": "Sửa",
-  "@homeEditAction": {
-    "description": "Màn chính: nút nổi khi đang xem ngày khác hôm nay, mở bảng Ghi cho ngày đó."
+  "homeBackfillAction": "Ghi bù",
+  "@homeBackfillAction": {
+    "description": "Màn chính, Nhật ký: nút nổi khi đang xem ngày khác hôm nay, mở bảng Ghi cho ngày đó (thiết kế ux-ra-soat-21-12, mục C)."
   },
   "homeDayToday": "Hôm nay, {day}/{month}",
   "@homeDayToday": {
@@ -4735,6 +4740,11 @@
         "type": "String"
       }
     }
+  },
+  "logSheetBackfillTitle": "Ghi bù cho {day}",
+  "@logSheetBackfillTitle": {
+    "description": "Bảng Ghi: tiêu đề khi ngày đang xem không phải hôm nay (thiết kế ux-ra-soat-21-12, mục C).",
+    "placeholders": {"day": {"type": "String"}}
   },
   "logSheetTitle": "Ghi cho {day}",
   "@logSheetTitle": {
