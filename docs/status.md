@@ -1530,3 +1530,6 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Chính sách quyền riêng tư (tệp và bản trong app): thêm giờ và ngày của các lần đã nhắc vào phần dữ liệu nhắc giờ ngoài CSDL mã hóa.
     - Ghi kết quả bài 1 và bài 3 vào bảng của kịch bản thử.
     - Thử lại trên S24 bằng bản prod của nhánh: Kathmandu → Kolkata (đồng hồ lùi 15 phút), chuông 20:24 tới lần hai nhưng không hiện thông báo lần hai, chuông kế tiếp đặt cho ngày mai. Thấy thêm, chưa sửa: tiến trình app khởi động ở một múi giờ giữ múi giờ đó tới khi đóng hẳn, nên sau khi đổi lại, giờ trong "Đã ghi hôm nay" lệch 1 giờ 30 phút cho tới khi mở lại app.
+304. **App đang chạy giữ giờ theo múi cũ sau khi đổi múi giờ** (21/12/2026, nhánh `sua-loi/mui-gio-tien-trinh`; sửa lỗi, không đổi giao diện).
+    - Lỗi thấy ở bài 3 của kịch bản thử trên máy (S24): đổi múi giờ khi app ở nền rồi mở lại, giờ các lần đã ghi ở Hôm nay vẫn theo múi cũ tới khi tắt hẳn app. Log trên máy cho thấy giờ địa phương của Dart đã theo múi mới; phần cũ là dữ liệu app đã tính sẵn (mỗi `DateTime` đã đọc giữ giờ, phút theo múi lúc đọc).
+    - `AppCoordinator.resume` so độ lệch UTC với lần trước; đổi thì `JournalDbService.refreshAll()` phát "mọi bảng" cho kết nối hiện tại (không mở lại), mọi cache tải lại và tính lại theo múi mới. Thử trên S24: Việt Nam → Kolkata → Việt Nam, giờ đổi đúng hai chiều không cần tắt app.

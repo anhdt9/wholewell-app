@@ -118,6 +118,24 @@ void main() {
       expect(events.last.tables, JournalTables.all);
     });
 
+    test('refresh (đổi múi giờ): phát "mọi bảng" cho chính kết nối đó, vẫn nhận lần ghi sau', () async {
+      final hub = JournalChangeHub();
+      addTearDown(hub.dispose);
+      final events = _collect(hub.changes);
+      final a = _ChangeSource();
+      hub.attach(a);
+      await a.write(JournalTables.waterEntries);
+      hub.refresh();
+      expect(hub.current, same(a));
+      await a.write(JournalTables.workoutEntries);
+      await pumpEventQueue();
+      expect(
+        [for (final e in events) (e.seq, e.tables == JournalTables.all)],
+        [(1, true), (2, false), (3, true), (4, false)],
+      );
+      expect(hub.lastChangeSeq, 4);
+    });
+
     test('lần ghi của kết nối trước khi gắn thuộc về sự kiện "mọi bảng"', () async {
       final hub = JournalChangeHub();
       addTearDown(hub.dispose);

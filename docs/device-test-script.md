@@ -36,7 +36,7 @@ Kết quả đúng: không có hộp thoại "đã dừng". Trước khi mở kh
 1. Đặt lịch vào 3 phút sau. Cài đặt → Quản lý chung → Ngày và giờ: tắt tự động, đổi múi giờ sang Bangkok (cùng giờ) rồi sang Tokyo (+2 giờ).
 2. Đổi lại về tự động.
 
-Kết quả đúng: lịch nhắc vẫn theo giờ trên đồng hồ của máy sau khi đổi, không mất lịch, không kêu hai lần. Ghi lại giờ chuông thực tế ở từng múi.
+Kết quả đúng: lịch nhắc vẫn theo giờ trên đồng hồ của máy sau khi đổi, không mất lịch, không kêu hai lần. Ghi lại giờ chuông thực tế ở từng múi. Mở app sau mỗi lần đổi (không tắt hẳn app): giờ của các lần đã ghi ở Hôm nay theo múi mới (vd. 20:50 giờ Việt Nam thành 19:20 ở Kolkata).
 
 ## 4. Đổi và xóa khóa màn hình (làm sau bài 1–3)
 
@@ -87,7 +87,7 @@ Cần máy khác S24. Nối máy qua adb vào máy tính dev rồi báo agent: a
 |---|---|---|---|---|
 | 1. Đã uống khi app đóng | 21/12/2026 | 0.1.0 (prod, sau #334) | Đạt một phần | Agent làm qua adb, máy đang mở khóa: chuông đúng 21:11, không tên chất hay liều; "Đã uống" ghi khi app đã đóng hẳn, app không bật lên, gắn đúng lần theo lịch, kho trừ 1 viên; vượt giới hạn có "Có thông tin mới cần xem". Chưa thử bấm trên màn hình khóa (cần mã PIN). |
 | 2. Khởi động lại | | | | |
-| 3. Đổi múi giờ | 21/12/2026 | 0.1.0 (prod, sau #334) | Đạt sau khi sửa | Bangkok: chuông giữ nguyên. Tokyo: chuông xếp lại theo giờ đồng hồ, lịch thử 23:19 kêu đúng một lần, lần đã qua không kêu bù. Về Việt Nam: lần 23:19 đã kêu ở Tokyo được đặt chuông lại, kêu lần hai; đã sửa (mục 303). Thử lại bản sửa: Kathmandu → Kolkata (lùi 15 phút), chuông 20:24 tới lần hai nhưng không hiện thông báo lần hai, đặt tiếp cho ngày mai: đạt. Còn: app đang chạy giữ múi giờ cũ tới khi mở lại (giờ trong "Đã ghi hôm nay" lệch theo múi giờ lúc tiến trình khởi động). |
+| 3. Đổi múi giờ | 21/12/2026 | 0.1.0 (prod, sau #334) | Đạt sau khi sửa | Bangkok: chuông giữ nguyên. Tokyo: chuông xếp lại theo giờ đồng hồ, lịch thử 23:19 kêu đúng một lần, lần đã qua không kêu bù. Về Việt Nam: lần 23:19 đã kêu ở Tokyo được đặt chuông lại, kêu lần hai; đã sửa (mục 303). Thử lại bản sửa: Kathmandu → Kolkata (lùi 15 phút), chuông 20:24 tới lần hai nhưng không hiện thông báo lần hai, đặt tiếp cho ngày mai: đạt. App đang chạy giữ giờ theo múi cũ tới khi tắt hẳn app: đã sửa (mục 304), thử Việt Nam → Kolkata → Việt Nam, giờ "Đã ghi hôm nay" đổi đúng hai chiều không cần tắt app. |
 | 4. Khóa màn hình | | | | |
 | 5. Tệp sao lưu | | | | |
 | 6. Google Drive | | | | |

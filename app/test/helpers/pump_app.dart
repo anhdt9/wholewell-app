@@ -558,10 +558,14 @@ SupplementsViewModel testSupplementsViewModel(AppBootstrap state) {
 
 /// `AppCoordinator` cho test không dựng cả app (đồng bộ nhắc giờ, vòng đời): router riêng, không gắn vào cây
 /// widget. Tự hủy sau test. Test dựng cả app thì dùng [coordinatorOf].
-AppCoordinator startTestCoordinator(AppBootstrap state, {bool Function()? atRootScreen}) {
+AppCoordinator startTestCoordinator(
+  AppBootstrap state, {
+  bool Function()? atRootScreen,
+  Duration Function()? timeZoneOffset,
+}) {
   TestWidgetsFlutterBinding.ensureInitialized();
   final router = buildAppRouter(session: state.sessionRepository);
-  final c = AppCoordinator.forApp(state, router, atRootScreen: atRootScreen)..start();
+  final c = AppCoordinator.forApp(state, router, atRootScreen: atRootScreen, timeZoneOffset: timeZoneOffset)..start();
   addTearDown(() {
     c.dispose();
     router.dispose();
