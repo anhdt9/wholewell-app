@@ -1495,4 +1495,5 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Thẻ trên cùng: dòng hồ sơ (chấm màu, tên, giới, tuổi; chạm mở Sửa thông tin), dòng Thời gian biểu ("{n} giờ · {m} sản phẩm"), dòng cảnh báo khi có. Bỏ dòng hồ sơ và chữ phụ ở cuối.
     - Lịch sử uống: cụm ‹ ngày › ở đuôi tiêu đề nhóm; mỗi lần một dòng `TimedCheckRow` mới của design_system (giờ ở cột trái, mọi tên thẳng cột; lượng ở dòng phụ; ô tích ở cuối; lần chưa tới giờ có ô tắt, chữ mờ). "Đánh dấu cả ngày: Không uống / Đã uống" là dòng cuối thẻ. Hai ghi chú gộp thành một.
     - Tab có lịch vượt giới hạn: chấm đỏ sau tên (`PillChip.dot` mới) thay tam giác cảnh báo.
+    - Menu ⋮: "Xóa người nhà" đổi thành "Xóa {tên}" theo tab đang chọn (vd. "Xóa bố Tuấn").
     - Cập nhật [thiết kế](design/kho-dung-chung.md) (mục chốt 8).
