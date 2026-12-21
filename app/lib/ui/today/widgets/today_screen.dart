@@ -567,9 +567,7 @@ class _Disclaimer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    final note = Text(text, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant));
+    final note = Text(text, style: context.noteText);
     final button = TextButton(
       onPressed: onOpenSources,
       child: Text('$sourcesLabel ›', semanticsLabel: sourcesLabel),

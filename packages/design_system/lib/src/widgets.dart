@@ -10,6 +10,7 @@ import 'cards.dart';
 import 'ds_colors.dart';
 import 'icons.dart';
 import 'text_size.dart';
+import 'text_styles.dart';
 import 'tokens.dart';
 
 /// Mức của thẻ lưu ý và nhãn trạng thái.
@@ -314,10 +315,7 @@ class SectionNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsetsDirectional.only(start: AppSpacing.lg + AppSpacing.md, end: AppSpacing.lg),
-    child: Text(
-      message,
-      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.dsColors.textSecondary),
-    ),
+    child: Text(message, style: context.secondaryText),
   );
 }
 
@@ -337,13 +335,7 @@ class BigNumber extends StatelessWidget {
     return TextSpan(
       text: value,
       style: tabularNumberStyle(t.displaySmall),
-      children: [
-        if (unit != null)
-          TextSpan(
-            text: ' $unit',
-            style: t.bodyMedium?.copyWith(color: context.dsColors.textSecondary),
-          ),
-      ],
+      children: [if (unit != null) TextSpan(text: ' $unit', style: context.secondaryText)],
     );
   }
 
@@ -373,8 +365,7 @@ class ObjectHeader extends StatelessWidget {
             name
           else
             Wrap(spacing: AppSpacing.sm, crossAxisAlignment: WrapCrossAlignment.center, children: [name, ...tags]),
-          if (subtitle case final subtitle?)
-            Text(subtitle, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          if (subtitle case final subtitle?) Text(subtitle, style: context.secondaryText),
         ],
       ),
     );
@@ -734,5 +725,55 @@ class _AnimatedExpandState extends State<AnimatedExpand> with SingleTickerProvid
     if (!_keepChild) return const SizedBox.shrink();
     if (_controller.isCompleted) return widget.child;
     return SizeTransition(sizeFactor: _curved, alignment: AlignmentDirectional.topStart, child: widget.child);
+  }
+}
+
+/// Cụm bước ngày ‹ [label] › ở đuôi tiêu đề nhóm (`SectionHeader.trailing`), rộng vừa chữ. [label] null: chỉ hai nút
+/// (ngày đã ghi ở tiêu đề). [onLabelTap]: chạm ngày (vd. mở bảng chọn ngày). [onPrevious], [onNext] null: nút tắt ở đầu,
+/// cuối khoảng ngày. [compact]: nút gọn hơn để cụm có chữ không chiếm cả hàng.
+class DayStepper extends StatelessWidget {
+  const DayStepper({
+    super.key,
+    required this.previousTooltip,
+    required this.nextTooltip,
+    required this.onPrevious,
+    required this.onNext,
+    this.label,
+    this.labelKey,
+    this.onLabelTap,
+    this.compact = false,
+  });
+
+  final String previousTooltip;
+  final String nextTooltip;
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
+  final String? label;
+  final Key? labelKey;
+  final VoidCallback? onLabelTap;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final density = compact ? VisualDensity.compact : null;
+    final label = this.label;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          tooltip: previousTooltip,
+          visualDensity: density,
+          icon: const Icon(AppIcons.chevronLeft),
+          onPressed: onPrevious,
+        ),
+        if (label != null) TextButton(key: labelKey, onPressed: onLabelTap, child: Text(label, maxLines: 1)),
+        IconButton(
+          tooltip: nextTooltip,
+          visualDensity: density,
+          icon: const Icon(AppIcons.chevronRight),
+          onPressed: onNext,
+        ),
+      ],
+    );
   }
 }

@@ -96,7 +96,7 @@ class WaterCard extends StatelessWidget {
             ],
           );
 
-    final grey = tabularNumberStyle(t.bodyMedium?.copyWith(color: ds.textSecondary));
+    final grey = tabularNumberStyle(context.secondaryText);
     final tail = this.tail;
     final due = this.due;
     // Hôm nay chạm thân thẻ mở thời gian biểu uống nước (đặc tả water-schedule; Ghi nước có chọn giờ vào bằng ＋ → Nước).

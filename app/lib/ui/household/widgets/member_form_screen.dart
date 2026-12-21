@@ -102,8 +102,7 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
 
   Widget _form(BuildContext context, AppLocalizations l10n) {
     final vm = _vm;
-    final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final muted = context.noteText;
     final shownName = vm.name.trim();
     String? err(MemberFormError e, String text) => vm.hasError(e) ? text : null;
     return SingleChildScrollView(

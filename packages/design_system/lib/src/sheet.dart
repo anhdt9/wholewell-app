@@ -2,6 +2,7 @@ import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:material_ui/material_ui.dart';
 
 import 'icons.dart';
+import 'text_styles.dart';
 import 'tokens.dart';
 
 /// Mở bảng đáy (thiết kế dai-tu-giao-dien, K4): cao theo nội dung, lúc mở tối đa nửa màn; cuộn nội dung dài, kéo hay
@@ -52,10 +53,9 @@ class SheetMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.sm),
-      child: Text(text, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+      child: Text(text, style: context.secondaryText),
     );
   }
 }

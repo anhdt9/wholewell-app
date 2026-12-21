@@ -63,7 +63,6 @@ class _DiaryScreenState extends State<DiaryScreen> {
     final doses = vm.doses;
     final waters = vm.waters;
     final ws = vm.workouts;
-    final t = Theme.of(context).textTheme;
     final ds = context.dsColors;
     final byTime = vm.sortByTime;
 
@@ -178,7 +177,7 @@ class _DiaryScreenState extends State<DiaryScreen> {
         filterRow,
         Gutter(
           top: AppSpacing.sm,
-          child: Text(l10n.diaryHint, style: t.bodySmall?.copyWith(color: ds.textSecondary)),
+          child: Text(l10n.diaryHint, style: context.noteText),
         ),
         ...sections,
       ],

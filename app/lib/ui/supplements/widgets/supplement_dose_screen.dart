@@ -354,8 +354,6 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
   Widget _buildForm(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final vm = _vm;
-    final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
     final product = vm.product?.product;
     return FormDialog(
       title: vm.isEditing ? l10n.doseEditTitle : l10n.doseNewTitle,
@@ -394,10 +392,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
                   if (vm.remindsInstead)
                     Gutter(
                       top: AppSpacing.sm,
-                      child: Text(
-                        l10n.reminderNote(formatMinutesHhMm(vm.minutes)),
-                        style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-                      ),
+                      child: Text(l10n.reminderNote(formatMinutesHhMm(vm.minutes)), style: context.secondaryText),
                     ),
                   if (product != null) ...[
                     Gutter(
@@ -430,7 +425,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
                     ),
                     Gutter(
                       top: AppSpacing.md,
-                      child: Text(l10n.doseOneOffHint, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+                      child: Text(l10n.doseOneOffHint, style: context.secondaryText),
                     ),
                     for (final line in vm.lines)
                       Gutter(
@@ -514,13 +509,9 @@ class _LoggingDayLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     return Gutter(
       bottom: AppSpacing.sm,
-      child: Text(
-        l10n.doseLoggingDay(dayWithWeekdayInline(l10n, day, clock.now())),
-        style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-      ),
+      child: Text(l10n.doseLoggingDay(dayWithWeekdayInline(l10n, day, clock.now())), style: context.secondaryText),
     );
   }
 }

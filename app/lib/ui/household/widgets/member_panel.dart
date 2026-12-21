@@ -122,9 +122,8 @@ class _MemberPanelState extends State<MemberPanel> {
 
   Widget _list(BuildContext context, AppLocalizations l10n, HouseholdMember member) {
     final vm = _vm;
-    final theme = Theme.of(context);
     final ds = context.dsColors;
-    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final muted = context.noteText;
     final profile = member.profile;
     final flags = vm.ulFlags;
     final rows = vm.rows;
@@ -192,27 +191,15 @@ class _MemberPanelState extends State<MemberPanel> {
         SectionHeader.aboveCard(
           l10n.householdHistory,
           key: const ValueKey('member-history-header'),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              IconButton(
-                tooltip: l10n.householdPrevDay,
-                visualDensity: VisualDensity.compact,
-                icon: const Icon(AppIcons.chevronLeft),
-                onPressed: vm.canPrev ? vm.prevDay : null,
-              ),
-              TextButton(
-                key: const ValueKey('member-day'),
-                onPressed: _pickDay,
-                child: Text(dayWithWeekdayTitle(l10n, vm.day, now), maxLines: 1),
-              ),
-              IconButton(
-                tooltip: l10n.householdNextDay,
-                visualDensity: VisualDensity.compact,
-                icon: const Icon(AppIcons.chevronRight),
-                onPressed: vm.canNext ? vm.nextDay : null,
-              ),
-            ],
+          trailing: DayStepper(
+            previousTooltip: l10n.householdPrevDay,
+            nextTooltip: l10n.householdNextDay,
+            onPrevious: vm.canPrev ? vm.prevDay : null,
+            onNext: vm.canNext ? vm.nextDay : null,
+            label: dayWithWeekdayTitle(l10n, vm.day, now),
+            labelKey: const ValueKey('member-day'),
+            onLabelTap: _pickDay,
+            compact: true,
           ),
         ),
         // Ngày mới chưa tải xong: giữ danh sách của ngày vừa xem, tạm không cho chạm (không nháy).

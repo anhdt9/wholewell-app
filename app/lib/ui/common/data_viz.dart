@@ -39,7 +39,6 @@ class EnergyArcGauge extends StatelessWidget {
     final hide = hideCaloriesOverride ?? false;
     if (hide) return const SizedBox.shrink();
 
-    final cs = Theme.of(context).colorScheme;
     final ww = context.wwColors;
     final t = Theme.of(context).textTheme;
 
@@ -61,7 +60,7 @@ class EnergyArcGauge extends StatelessWidget {
                   : safeTarget > 0
                   ? '/ ${safeTarget.round()} kcal'
                   : 'kcal',
-              style: tabularNumberStyle(t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+              style: tabularNumberStyle(context.secondaryText),
             ),
           ],
         );

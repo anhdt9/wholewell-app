@@ -85,8 +85,7 @@ class _SetNameDialogState extends State<_SetNameDialog> {
     final l10n = AppLocalizations.of(context);
     final renaming = widget.renameId != null;
     final running = widget.vm.runningSet;
-    final theme = Theme.of(context);
-    final note = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final note = context.noteText;
     return DsDialog(
       title: renaming ? l10n.setRenameTitle : l10n.setNewTitle,
       content: Column(

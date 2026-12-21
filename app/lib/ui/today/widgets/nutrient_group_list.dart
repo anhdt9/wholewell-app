@@ -543,7 +543,6 @@ class _NoTargetRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final ds = context.dsColors;
-    final t = Theme.of(context).textTheme;
     final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
     final strong = tabularNumberStyle(ListSubRow.titleStyle(context));
     final value = Text(item.value, style: item.overLimit ? strong.copyWith(color: ds.danger.text) : strong);
@@ -569,8 +568,7 @@ class _NoTargetRow extends StatelessWidget {
                     if (item.overLimit) StatusTag(l10n.todayNutrientOverTag, tone: NoticeTone.error),
                   ],
                 ),
-                if (item.limit case final limit?)
-                  Text(limit, style: tabularNumberStyle(t.bodyMedium?.copyWith(color: ds.textSecondary))),
+                if (item.limit case final limit?) Text(limit, style: tabularNumberStyle(context.secondaryText)),
                 if (large) value,
               ],
             ),

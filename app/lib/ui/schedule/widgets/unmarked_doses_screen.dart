@@ -41,14 +41,10 @@ class UnmarkedDosesScreen extends StatelessWidget {
           if (!vm.loaded) return const DelayedProgress();
           final days = vm.days;
           if (days.isEmpty) return EmptyState(icon: AppDuotone.checkCircle, message: l10n.unmarkedEmpty);
-          final t = Theme.of(context).textTheme;
-          final cs = Theme.of(context).colorScheme;
           return ListView(
             padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg).withSystemBottom(context),
             children: [
-              Gutter(
-                child: Text(l10n.unmarkedIntro, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
-              ),
+              Gutter(child: Text(l10n.unmarkedIntro, style: context.secondaryText)),
               for (final day in days) ...[
                 SectionHeader.aboveCard(dayWithWeekdayTitle(l10n, day.day, clock.now())),
                 if (day.rows.length > 1) _DayBulkButton(key: ValueKey(day.day), viewModel: vm, day: day),

@@ -21,12 +21,11 @@ class ActivityWeekSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
-    final ds = context.dsColors;
     final eq = fmt(summary.moderateEquivalentMinutes);
     final range = summary.weeklyModerateMinRange;
     final low = fmt(range.min);
     final high = fmt(range.max);
-    final secondary = tabularNumberStyle(t.bodyMedium?.copyWith(color: ds.textSecondary));
+    final secondary = tabularNumberStyle(context.secondaryText);
     final detail = this.detail;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

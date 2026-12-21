@@ -92,7 +92,6 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
     final vm = _vm;
     final lines = vm.lines;
     final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
     final reviewCount = vm.reviewCount;
     final allConfirmed = vm.allConfirmed;
     final submitLabel = vm.editing ? l10n.saveAction : l10n.confirmContinue;
@@ -147,11 +146,7 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
               Gutter(
                 top: AppSpacing.lg,
                 bottom: AppSpacing.lg,
-                child: Text(
-                  l10n.confirmNoLines,
-                  textAlign: TextAlign.center,
-                  style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-                ),
+                child: Text(l10n.confirmNoLines, textAlign: TextAlign.center, style: context.secondaryText),
               ),
             Gutter(
               child: GroupCard(
@@ -171,7 +166,7 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
               SectionHeader.aboveCard(l10n.confirmUnrecognizedTitle(vm.unrecognized.length)),
               Gutter(
                 bottom: AppSpacing.sm,
-                child: Text(l10n.confirmUnrecognizedHint, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                child: Text(l10n.confirmUnrecognizedHint, style: context.noteText),
               ),
               Gutter(child: GroupCard(children: [for (final row in vm.unrecognized) _unrecognizedRow(l10n, row)])),
             ],
@@ -236,8 +231,6 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
 
   /// Một dòng thành phần: ô chọn xác nhận, chất và lượng, câu cần kiểm; nút sửa và xóa (chữ lớn thì xuống dưới).
   Widget _buildLine(AppLocalizations l10n, int index, EditableIngredient l) {
-    final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
     final pack = _vm.pack;
     final def = l.nutrientId == null ? null : pack.nutrients[l.nutrientId!];
     final title = l.nutrientId != null
@@ -322,8 +315,7 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title, style: Theme.of(context).listTileTheme.titleTextStyle),
-          if (subtitle.isNotEmpty)
-            Text(subtitle, style: tabularNumberStyle(t.bodyMedium?.copyWith(color: cs.onSurfaceVariant))),
+          if (subtitle.isNotEmpty) Text(subtitle, style: tabularNumberStyle(context.secondaryText)),
         ],
       ),
     );

@@ -334,14 +334,10 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
       );
     }
     if (vm.dsldPreparing) {
-      final theme = Theme.of(context);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            l10n.dsldPreparing,
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-          ),
+          Text(l10n.dsldPreparing, style: context.noteText),
           const SizedBox(height: AppSpacing.xs),
           const LinearProgressIndicator(),
         ],
@@ -356,7 +352,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
   Widget _scanArea(AppLocalizations l10n) {
     final vm = _vm;
     final theme = Theme.of(context);
-    final hintStyle = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final hintStyle = context.secondaryText;
     final livePreview = widget.livePreview;
     // Phụ thuộc trạng thái route: màn khác mở lên trên hay đóng đi thì dựng lại.
     final onTop = ModalRoute.of(context)?.isCurrent ?? true;

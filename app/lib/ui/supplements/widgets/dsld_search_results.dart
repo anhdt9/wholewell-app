@@ -71,11 +71,10 @@ class DsldSearchResults extends StatelessWidget {
   }
 
   Widget _message(BuildContext context, String text, {Widget? action}) {
-    final theme = Theme.of(context);
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
-        Text(text, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        Text(text, style: context.secondaryText),
         if (action != null) ...[
           const SizedBox(height: AppSpacing.sm),
           Align(alignment: AlignmentDirectional.centerStart, child: action),

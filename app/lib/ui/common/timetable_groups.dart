@@ -79,8 +79,7 @@ class TimetableRows {
   /// Dòng ghi chú của một lịch: ngày kết thúc, nhắc giờ của lịch không giờ, đổi từ ngày mai.
   List<Widget> _notes(TimetableRow row, {bool remind = true}) {
     final s = row.schedule;
-    final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final muted = context.noteText;
     return [
       if (row.state == ScheduleRowState.notStarted) Text(startsFromText(l10n, s.validFrom), style: muted),
       if (s.validTo != null && _endIsAhead(row.state))

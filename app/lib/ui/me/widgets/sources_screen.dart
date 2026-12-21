@@ -67,10 +67,7 @@ class SourcesScreen extends StatelessWidget {
                         Text(s.title, style: t.bodyLarge),
                         _SourceLink(url: s.url, openUrl: openUrl, style: t.bodySmall),
                         if (s.retrieved case final date?)
-                          Text(
-                            l10n.sourcesRetrievedDate(fmtIsoDate(date)),
-                            style: t.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-                          ),
+                          Text(l10n.sourcesRetrievedDate(fmtIsoDate(date)), style: context.noteText),
                       ],
                     ),
                   ),

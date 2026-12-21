@@ -213,10 +213,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                             ),
                             if (!_sevenDayMode && vm.hasCompoundNameAmount) ...[
                               const SizedBox(height: AppSpacing.xs),
-                              Text(
-                                l10n.nutrientCompoundNameNote,
-                                style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                              ),
+                              Text(l10n.nutrientCompoundNameNote, style: context.noteText),
                             ],
                             if (target != null) ...[
                               const SizedBox(height: AppSpacing.xs),
@@ -239,10 +236,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                               ),
                               if (target.isEstimate) ...[
                                 const SizedBox(height: AppSpacing.sm),
-                                Text(
-                                  l10n.nutrientEstimateNote,
-                                  style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                                ),
+                                Text(l10n.nutrientEstimateNote, style: context.noteText),
                               ],
                             ],
                             const SizedBox(height: AppSpacing.md),
@@ -290,9 +284,9 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                               const SizedBox(height: AppSpacing.xs),
                               Text(_ulScopeDescription(l10n, def), style: t.bodySmall),
                               const SizedBox(height: AppSpacing.xs),
-                              Text(l10n.nutrientNoMedicines, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                              Text(l10n.nutrientNoMedicines, style: context.noteText),
                             ] else
-                              Text(l10n.nutrientNoUl, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                              Text(l10n.nutrientNoUl, style: context.noteText),
                           ],
                         ),
                       ),
@@ -307,10 +301,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                           Icon(AppIcons.info, size: 16, color: cs.onSurfaceVariant),
                           const SizedBox(width: AppSpacing.sm),
                           Expanded(
-                            child: Text(
-                              l10n.nutrientNoFoodDataNote(def.nameVi.toLowerCase()),
-                              style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                            ),
+                            child: Text(l10n.nutrientNoFoodDataNote(def.nameVi.toLowerCase()), style: context.noteText),
                           ),
                         ],
                       ),
@@ -364,7 +355,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
             ),
             Gutter(
               top: AppSpacing.lg,
-              child: Text(_groupDescription(l10n, group), style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+              child: Text(_groupDescription(l10n, group), style: context.noteText),
             ),
             Gutter(
               top: AppSpacing.md,
@@ -533,7 +524,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                 logged == 0
                     ? l10n.nutrientHistoryNoneRange(from, to)
                     : l10n.nutrientHistoryAverageRange(logged, from, to),
-                style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                style: context.noteText,
               ),
               if (avg != null) ...[
                 const SizedBox(height: AppSpacing.xs),
@@ -581,9 +572,9 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
               if (ul != null) ...[
                 Text(_ulScopeDescription(l10n, def), style: t.bodySmall),
                 const SizedBox(height: AppSpacing.xs),
-                Text(l10n.nutrientNoMedicines, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                Text(l10n.nutrientNoMedicines, style: context.noteText),
               ] else
-                Text(l10n.nutrientNoUl, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                Text(l10n.nutrientNoUl, style: context.noteText),
             ],
           ),
         ),
@@ -604,13 +595,13 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                 legend,
                 if (selected == null) ...[
                   const SizedBox(height: AppSpacing.sm),
-                  Text(l10n.nutrientHistoryTapHint, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                  Text(l10n.nutrientHistoryTapHint, style: context.noteText),
                 ],
                 if (ulChart != null && ul != null) ...[
                   const CardDivider(),
                   Text(l10n.nutrientHistoryUlTitle, style: t.titleSmall),
                   const SizedBox(height: AppSpacing.xs),
-                  Text(_ulScopeDescription(l10n, def), style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                  Text(_ulScopeDescription(l10n, def), style: context.noteText),
                   const SizedBox(height: AppSpacing.sm),
                   ulChart,
                   const SizedBox(height: AppSpacing.md),
@@ -656,20 +647,11 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
           // Cột của 30 ngày hẹp hơn đầu ngón tay: bước từng ngày bằng hai nút.
           child: SectionHeader.aboveCard(
             l10n.nutrientContribHeaderDay(dm(selectedDay.day)),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  tooltip: l10n.nutrientPreviousDay,
-                  icon: const Icon(AppIcons.chevronLeft),
-                  onPressed: selected! > 0 ? () => vm.selectHistoryDay(selected - 1) : null,
-                ),
-                IconButton(
-                  tooltip: l10n.nutrientNextDay,
-                  icon: const Icon(AppIcons.chevronRight),
-                  onPressed: selected < h.days.length - 1 ? () => vm.selectHistoryDay(selected + 1) : null,
-                ),
-              ],
+            trailing: DayStepper(
+              previousTooltip: l10n.nutrientPreviousDay,
+              nextTooltip: l10n.nutrientNextDay,
+              onPrevious: selected! > 0 ? () => vm.selectHistoryDay(selected - 1) : null,
+              onNext: selected < h.days.length - 1 ? () => vm.selectHistoryDay(selected + 1) : null,
             ),
           ),
         ),

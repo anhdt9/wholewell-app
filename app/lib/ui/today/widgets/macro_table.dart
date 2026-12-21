@@ -59,7 +59,7 @@ class MacroTable extends StatelessWidget {
       textAlign: TextAlign.right,
       style: tabularNumberStyle(t.labelMedium),
     );
-    final grey = t.bodySmall?.copyWith(color: cs.onSurfaceVariant);
+    final grey = context.noteText;
     final ww = context.wwColors;
     final fiber = this.fiber;
     String fiberSemantics(FiberLine f) => l10n.todayFiberSemantics(

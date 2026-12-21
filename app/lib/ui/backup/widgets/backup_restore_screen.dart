@@ -86,8 +86,7 @@ class _BackupRestoreScreenState extends State<BackupRestoreScreen> {
   Widget build(BuildContext context) {
     final vm = widget.viewModel;
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final secondary = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final secondary = context.noteText;
 
     return Scaffold(
       appBar: DsAppBar(title: Text(l10n.meBackup)),
