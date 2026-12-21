@@ -199,7 +199,8 @@ void main() {
       final mom = find.byKey(ValueKey('member-tab-${m.id}'));
       expect(tester.widget<PillChip>(mom).selected, isTrue);
       expect(find.byKey(const ValueKey('member-tab-add')), findsOneWidget);
-      expect(find.text('Thời gian biểu của Mẹ'), findsOneWidget);
+      expect(_profileRow('Mẹ'), findsOneWidget);
+      expect(find.byKey(const ValueKey('member-timetable-row')), findsOneWidget);
       expect(find.text('Lịch sử uống'), findsOneWidget);
       await expectA11yGuidelines(tester);
     });
@@ -289,20 +290,20 @@ void main() {
         final momTab = find.byKey(ValueKey('member-tab-$mom'));
         final dadTab = find.byKey(ValueKey('member-tab-$dad'));
         expect(tester.widget<PillChip>(momTab).selected, isTrue);
-        expect(find.descendant(of: dadTab, matching: find.byIcon(AppIcons.warning)), findsOneWidget);
-        expect(find.descendant(of: momTab, matching: find.byIcon(AppIcons.warning)), findsNothing);
-        expect(find.text('Thời gian biểu của Mẹ'), findsOneWidget);
-        expect(find.text('08:00 Canxi D3 · 1 viên'), findsOneWidget, reason: 'lịch sử uống của Mẹ');
+        expect(tester.widget<PillChip>(dadTab).dot, isTrue);
+        expect(tester.widget<PillChip>(momTab).dot, isFalse);
+        expect(_profileRow('Mẹ'), findsOneWidget);
+        expect(_dose('08:00', 'Canxi D3', '1 viên'), findsOneWidget, reason: 'lịch sử uống của Mẹ');
         await expectA11yGuidelines(tester);
 
         // Đổi tab: lịch sử uống của Bố đã tải sẵn, hiện ngay ở khung hình đầu (không nháy).
         await tester.tap(dadTab);
         await tester.pump();
-        expect(find.text('10:00 Canxi D3 · 3 viên'), findsOneWidget);
+        expect(_dose('10:00', 'Canxi D3', '3 viên'), findsOneWidget);
         await tester.pumpAndSettle();
-        expect(find.text('Thời gian biểu của Bố'), findsOneWidget);
-        expect(find.text('Thời gian biểu của Mẹ'), findsNothing);
-        expect(find.text('10:00 Canxi D3 · 3 viên'), findsOneWidget);
+        expect(_profileRow('Bố'), findsOneWidget);
+        expect(_profileRow('Mẹ'), findsNothing);
+        expect(_dose('10:00', 'Canxi D3', '3 viên'), findsOneWidget);
         // Dòng cảnh báo nằm chung thẻ với dòng Thời gian biểu.
         final timetableCard = find.ancestor(
           of: find.byKey(const ValueKey('member-timetable-row')),
@@ -316,7 +317,7 @@ void main() {
 
         await tester.tap(momTab);
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Thời gian biểu của Mẹ'));
+        await tester.tap(find.byKey(const ValueKey('member-timetable-row')));
         await tester.pumpAndSettle();
         // Màn thời gian biểu: chỉ Mẹ, không có tab; một thẻ, giờ liền nhau.
         expect(find.byKey(ValueKey('member-tab-$dad')), findsNothing);
@@ -367,7 +368,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.getTopLeft(dadTab).dy, firstTop);
       expect(tester.widget<PillChip>(dadTab).selected, isTrue);
-      expect(find.text('Thời gian biểu của Bố'), findsOneWidget);
+      expect(_profileRow('Bố'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('member-tab-add')));
       await tester.pumpAndSettle();
@@ -416,33 +417,37 @@ void main() {
       expect(find.textContaining('Các mức trong app dành cho người khỏe mạnh'), findsOneWidget);
       // Người nhà thêm hôm nay: chỉ trừ từ hôm nay.
       expect(await _remaining(state, pid), 39);
-      expect(find.text('08:00 Canxi D3 · 1 viên'), findsOneWidget);
-      // Một hàng: nút cả ngày ở trái, cụm ‹ ngày › sát lề phải.
+      expect(_dose('08:00', 'Canxi D3', '1 viên'), findsOneWidget);
+      // Cụm ‹ ngày › cùng hàng tiêu đề "Lịch sử uống", sát lề phải; nút cả ngày là dòng cuối thẻ lịch sử uống.
       final toggle = find.byKey(const ValueKey('member-day-toggle'));
       final next = find.byTooltip('Ngày sau');
-      expect(tester.getCenter(toggle).dy, moreOrLessEquals(tester.getCenter(next).dy, epsilon: 1));
-      expect(tester.getTopLeft(toggle).dx, lessThan(tester.getTopLeft(find.byTooltip('Ngày trước')).dx));
+      expect(tester.getCenter(find.text('Lịch sử uống')).dy, moreOrLessEquals(tester.getCenter(next).dy, epsilon: 1));
       expect(tester.getTopRight(next).dx, moreOrLessEquals(412 - AppSpacing.lg, epsilon: 1));
+      final card = find.byKey(const ValueKey('member-history-card'));
+      expect(find.descendant(of: card, matching: toggle), findsOneWidget);
+      expect(tester.getTopLeft(toggle).dy, greaterThan(tester.getBottomLeft(find.byType(TimedCheckRow)).dy - 1));
+      // Hồ sơ nằm ở dòng đầu thẻ trên cùng.
+      expect(find.descendant(of: _profileRow('Mẹ'), matching: find.text('Nữ · 62 tuổi · Thận trọng')), findsOneWidget);
       await expectA11yGuidelines(tester);
 
-      await tester.tap(find.text('08:00 Canxi D3 · 1 viên'));
+      await tester.tap(_dose('08:00', 'Canxi D3', '1 viên'));
       await tester.pumpAndSettle();
       expect(find.text('Đã đánh dấu không uống · trả 1 viên Canxi D3 vào kho'), findsOneWidget);
       expect(await _remaining(state, pid), 40);
       // Không uống: ô không tích, không có dòng phụ "Không uống" (chữ đó chỉ còn ở nút cả ngày).
-      expect(tester.widget<CheckboxRow>(find.byType(CheckboxRow)).value, isFalse);
-      expect(find.descendant(of: find.byType(CheckboxRow), matching: find.text('Không uống')), findsNothing);
+      expect(tester.widget<TimedCheckRow>(find.byType(TimedCheckRow)).value, isFalse);
+      expect(find.descendant(of: find.byType(TimedCheckRow), matching: find.text('Không uống')), findsNothing);
 
       await tester.tap(find.text('Hoàn tác'));
       await tester.pumpAndSettle();
       expect(await _remaining(state, pid), 39);
 
-      expect(find.descendant(of: toggle, matching: find.text('Không uống')), findsOneWidget);
+      expect(find.descendant(of: toggle, matching: find.text('Đánh dấu cả ngày: Không uống')), findsOneWidget);
       await tester.tap(toggle);
       await tester.pumpAndSettle();
       expect(find.text('Đã đánh dấu cả ngày không uống'), findsOneWidget);
       expect(await _remaining(state, pid), 40);
-      expect(find.descendant(of: toggle, matching: find.text('Đã uống')), findsOneWidget);
+      expect(find.descendant(of: toggle, matching: find.text('Đánh dấu cả ngày: Đã uống')), findsOneWidget);
     });
   });
 
@@ -473,7 +478,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(await _remaining(state, pid), 0);
 
-        await tester.tap(find.text('08:00 Magie · 2 viên'));
+        await tester.tap(_dose('08:00', 'Magie', '2 viên'));
         await tester.pumpAndSettle();
         expect(find.text('Đã đánh dấu không uống · trả 1 viên Magie vào kho'), findsOneWidget);
         expect(await _remaining(state, pid), 1);
@@ -482,11 +487,11 @@ void main() {
         await tester.pumpAndSettle();
         expect(await _remaining(state, pid), 0);
         // Lần 20:00 không trừ được viên nào (kho đã hết).
-        await tester.tap(find.text('20:00 Magie · 1 viên'));
+        await tester.tap(_dose('20:00', 'Magie', '1 viên'));
         await tester.pumpAndSettle();
         expect(find.text('Đã đánh dấu không uống'), findsOneWidget);
         expect(await _remaining(state, pid), 0);
-        await tester.tap(find.text('20:00 Magie · 1 viên'));
+        await tester.tap(_dose('20:00', 'Magie', '1 viên'));
         await tester.pumpAndSettle();
         expect(find.text('Đã đánh dấu đã uống · kho đã hết, không trừ được'), findsOneWidget);
       });
@@ -545,14 +550,14 @@ void main() {
       unawaited(_router(tester).push(AppRoutes.household));
       await tester.pumpAndSettle();
       expect(await _remaining(state, pid), 40);
-      expect(find.text('Chưa tới giờ'), findsOneWidget);
+      expect(find.textContaining('Chưa tới giờ'), findsOneWidget);
 
       now = DateTime(2026, 12, 20, 8, 0, 1);
       await tester.pump(const Duration(minutes: 5, seconds: 1));
       await tester.pumpAndSettle();
       expect(await _remaining(state, pid), 39);
-      expect(find.text('Chưa tới giờ'), findsNothing);
-      expect(tester.widget<CheckboxRow>(find.byType(CheckboxRow)).value, isTrue);
+      expect(find.textContaining('Chưa tới giờ'), findsNothing);
+      expect(tester.widget<TimedCheckRow>(find.byType(TimedCheckRow)).value, isTrue);
 
       for (final st in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
         tester.binding.handleAppLifecycleStateChanged(st);
@@ -602,19 +607,19 @@ void main() {
         final (state, pid) = await setUp(tester);
         unawaited(_router(tester).push(AppRoutes.household));
         await tester.pumpAndSettle();
-        expect(find.text('Chưa tới giờ'), findsNothing);
+        expect(find.textContaining('Chưa tới giờ'), findsNothing);
         expect(await _remaining(state, pid), 39);
 
         now = DateTime(2026, 12, 21, 0, 0, 1);
         await tester.pump(const Duration(hours: 4, seconds: 1));
         await tester.pumpAndSettle();
-        expect(find.text('Chưa tới giờ'), findsOneWidget);
+        expect(find.textContaining('Chưa tới giờ'), findsOneWidget);
         expect(await _remaining(state, pid), 39);
 
         now = DateTime(2026, 12, 21, 8, 0, 2);
         await tester.pump(const Duration(hours: 8, seconds: 1));
         await tester.pumpAndSettle();
-        expect(find.text('Chưa tới giờ'), findsNothing);
+        expect(find.textContaining('Chưa tới giờ'), findsNothing);
         expect(await _remaining(state, pid), 38);
       });
     });
@@ -626,19 +631,19 @@ void main() {
         final (state, pid) = await setUp(tester);
         unawaited(_router(tester).push(AppRoutes.household));
         await tester.pumpAndSettle();
-        expect(find.text('Chưa tới giờ'), findsNothing);
+        expect(find.textContaining('Chưa tới giờ'), findsNothing);
 
         background(tester);
         now = DateTime(2026, 12, 21, 7);
         foreground(tester);
         await tester.pumpAndSettle();
-        expect(find.text('Chưa tới giờ'), findsOneWidget);
+        expect(find.textContaining('Chưa tới giờ'), findsOneWidget);
 
         background(tester);
         now = DateTime(2026, 12, 22, 7);
         foreground(tester);
         await tester.pumpAndSettle();
-        expect(find.text('Chưa tới giờ'), findsOneWidget, reason: 'đang xem hôm nay thì sang ngày mới');
+        expect(find.textContaining('Chưa tới giờ'), findsOneWidget, reason: 'đang xem hôm nay thì sang ngày mới');
         expect(await _remaining(state, pid), 38, reason: 'trừ bù đúng lần 08:00 ngày 21');
 
         now = DateTime(2026, 12, 22, 8, 0, 2);
@@ -685,7 +690,7 @@ void main() {
       await tester.tap(find.text('Mẹ'));
       await tester.pumpAndSettle();
       expect(tester.widget<PillChip>(find.byKey(ValueKey('member-tab-$id'))).selected, isTrue);
-      expect(find.text('Thời gian biểu của Mẹ'), findsOneWidget);
+      expect(_profileRow('Mẹ'), findsOneWidget);
     });
   });
 
@@ -733,3 +738,13 @@ void main() {
     },
   );
 }
+
+/// Một dòng lịch sử uống: giờ, tên sản phẩm, dòng phụ bắt đầu bằng lượng.
+Finder _dose(String time, String name, String amount) => find.byWidgetPredicate(
+  (w) => w is TimedCheckRow && w.time == time && w.title == name && (w.subtitle ?? '').startsWith(amount),
+  description: '$time $name · $amount',
+);
+
+/// Dòng hồ sơ (dòng đầu thẻ trên cùng) ở tab của người nhà [name].
+Finder _profileRow(String name) =>
+    find.ancestor(of: find.text(name), matching: find.byKey(const ValueKey('member-profile-row')));

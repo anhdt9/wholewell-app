@@ -14,6 +14,7 @@ import '../../../data/repositories/household_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../domain/household.dart';
+import '../../../domain/timetable.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
 import 'day_rollover.dart';
 
@@ -144,6 +145,17 @@ class MemberViewModel extends ChangeNotifier {
       ingredients: _catalog.value.ingredients,
       now: clock.now(),
     );
+  }
+
+  /// Số giờ uống và số sản phẩm của thời gian biểu người đó (bỏ lịch đang tạm ngưng), cho dòng Thời gian biểu.
+  ({int hours, int products}) get timetableCounts {
+    final m = _memberData;
+    if (m == null) return (hours: 0, products: 0);
+    final timetable = buildTimetable(m.upcoming, _today);
+    return scheduleCounts([
+      for (final r in timetable.rows)
+        if (r.state != ScheduleRowState.paused) r.schedule,
+    ]);
   }
 
   String nutrientNames(List<UlFlag> flags) =>

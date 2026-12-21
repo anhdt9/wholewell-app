@@ -11,6 +11,10 @@ Chủ dự án đổi bố cục ngày 20/12/2026 sau khi thử trên máy:
 - Tab của một người: trên cùng là thẻ "Thời gian biểu của {tên}", dưới là lịch sử uống (thay Màn một người nhà).
 - Màn thời gian biểu chỉ hiện người đó.
 
+Chủ dự án chọn bố cục A ngày 21/12/2026 (màn cũ "chưa đẹp, lủng củng"): tab của một người gồm hai thẻ. Thẻ trên có hồ
+sơ (chạm để sửa), Thời gian biểu, cảnh báo. Thẻ dưới là lịch sử uống, mỗi lần một dòng có giờ ở cột trái và ô tích ở
+cuối. Tab có lịch vượt giới hạn có chấm đỏ sau tên.
+
 ```mermaid
 flowchart LR
   T[Tôi: công tắc Kho dùng chung] -- bật --> B
@@ -104,30 +108,34 @@ flowchart LR
 ┌───────────────────────────────────────┐
 │ ‹  Kho dùng chung                  ⋮  │  ← ⋮: Sửa thông tin · Xóa người nhà (màu lỗi), cho tab đang chọn
 ├───────────────────────────────────────┤
-│ [ bố Tuấn ] ( ⚠ mẹ Duệ ) ( + )   →    │  ← PillChip, vuốt ngang khi không đủ chỗ
+│ [ bố Tuấn • ] ( mẹ Duệ • ) ( + )  →   │  ← PillChip; • chấm đỏ: lịch vượt giới hạn; vuốt ngang khi không đủ chỗ
 │ ┌───────────────────────────────────┐ │
-│ │ ▤ Thời gian biểu của bố Tuấn    › │ │  ← như thẻ "Thời gian biểu của tôi"; mở lịch của bố Tuấn
+│ │ ● bố Tuấn                       › │ │  ← hồ sơ: chấm màu người nhà; chạm mở Sửa thông tin
+│ │   Nam · 67 tuổi                   │ │    "Thận trọng" chỉ khi trả lời Có; chưa so: "Không so giới hạn an toàn"
 │ │ ───────────────────────────────── │ │
-│ │ ⚠ Lịch vượt giới hạn: Kẽm       › │ │  ← chỉ khi có, cùng thẻ, chữ màu lỗi; chạm mở bảng cảnh báo lịch
+│ │ ▤ Thời gian biểu                › │ │  ← mở lịch của bố Tuấn
+│ │   6 giờ · 4 sản phẩm              │ │    không có lịch: "Chưa có giờ uống nào."
+│ │ ───────────────────────────────── │ │
+│ │ ⚠ Lịch vượt giới hạn: Kẽm       › │ │  ← chỉ khi có, chữ màu lỗi; chạm mở bảng cảnh báo lịch
 │ └───────────────────────────────────┘ │
 │ Các mức trong app dành cho người khỏe │  ← chỉ khi thận trọng
 │ mạnh. Với tình trạng của bố Tuấn, mức │
 │ phù hợp có thể khác; hãy hỏi bác sĩ.  │
 │                                       │
-│ Lịch sử uống                          │  ← SectionHeader
-│ [ Không uống ]   [‹] Chủ nhật 20/12 [›]│  ← nút viền bên trái (cả ngày đã bỏ tích: "Đã uống"); cụm ngày
-│                                       │    sát lề phải, rộng vừa chữ; chạm ngày mở bảng chọn ngày
-│ │ ☑ 07:00 Calcium Citrate · 1 viên    │  ← tích = đã uống; chạm cả dòng để đổi
-│ │ ☐ 12:00 Prenatal · 1 viên           │  ← bỏ tích = không uống, không có dòng phụ
-│ │ 21:00 Magnesium · 1 viên            │  ← chưa tới giờ: không có ô
-│ │   Chưa tới giờ                      │
-│ Lượng dùng tính theo lịch. Hôm nào bố │
-│ Tuấn không uống thì bỏ tích để trả    │
-│ lại kho.                              │
-│                                       │
-│ ● Nam · 60 tuổi                       │  ← hồ sơ vắn tắt; "Thận trọng" chỉ khi trả lời Có
-│ Kho trừ cho bố Tuấn từ 18/12. Cảnh báo│  ← chữ phụ
-│ tính theo lịch, chưa tính thức ăn.    │
+│ Lịch sử uống     [‹] Thứ hai 21/12 [›]│  ← cụm ngày ở đuôi tiêu đề nhóm; chạm ngày mở bảng chọn ngày
+│ ┌───────────────────────────────────┐ │
+│ │ 07:00  Calcium Citrate          ☑ │ │  ← giờ ở cột trái (mọi tên thẳng cột); tích = đã uống; chạm cả dòng
+│ │        1 viên                     │ │
+│ │ 12:00  Prenatal                 ☐ │ │  ← bỏ tích = không uống, không có chữ "Không uống"
+│ │        1 viên                     │ │
+│ │ 21:00  Magnesium                ☐ │ │  ← chưa tới giờ: ô tắt, chữ mờ
+│ │        1 viên · Chưa tới giờ      │ │
+│ │ ───────────────────────────────── │ │
+│ │ ◎ Đánh dấu cả ngày: Không uống    │ │  ← dòng cuối thẻ; cả ngày đã bỏ tích: "Đánh dấu cả ngày: Đã uống"
+│ └───────────────────────────────────┘ │
+│ Kho trừ theo lịch từ 18/12. Bỏ tích   │  ← một ghi chú duy nhất
+│ lần nào bố Tuấn không uống để trả lại │
+│ kho. Cảnh báo chưa tính thức ăn.      │
 └───────────────────────────────────────┘
 ```
 
@@ -135,8 +143,10 @@ flowchart LR
   thì không có tab "+". Trình đọc màn hình đọc tab "+" là "Thêm người nhà".
 - **Tab chọn sẵn:** người vừa thêm (thêm xong, quay lại từ thời gian biểu của người đó), hay người vừa chạm ở "Ai đang
   dùng"; không thì người đầu tiên. Người đang chọn bị xóa thì về người đầu tiên; xóa hết thì về màn chưa có người nhà.
-- **Dấu cảnh báo trên tab:** lịch của người đó vượt giới hạn an toàn thì tab có biểu tượng cảnh báo trước tên; trình đọc
-  màn hình đọc "{tên}, lịch vượt giới hạn an toàn".
+- **Dấu trên tab:** lịch của người đó vượt giới hạn an toàn thì tab có chấm đỏ nhỏ sau tên; trình đọc màn hình đọc
+  "{tên}, lịch vượt giới hạn an toàn".
+- **Thẻ trên cùng:** dòng hồ sơ (tên, giới, tuổi; chạm mở Sửa thông tin, như mục Sửa thông tin của ⋮), dòng Thời gian
+  biểu (số giờ, số sản phẩm của lịch đang chạy), dòng cảnh báo khi có.
 - **Đang tắt** (màn còn mở khi vừa tắt ở tab Tôi): trên hàng tab thêm dòng "Đang tắt: kho không trừ cho người nhà, ngày
   hết chỉ tính lịch của bạn."
 - **Sản phẩm dùng chung không liệt kê ở màn này** (chủ dự án 20/12/2026, bỏ trùng với danh sách Sản phẩm): ở tab Bổ sung, thẻ sản phẩm có lịch của người nhà thêm dòng ai dùng, bao nhiêu ("Mẹ 2 viên/ngày · Bạn 1 viên/ngày", chủ máy ghi "Bạn", dài thì cắt "…"); bộ lọc "Dùng chung ({n})" trên danh sách Sản phẩm chỉ hiện các sản phẩm đó. Xem [thiết kế stock-overview-expiry](stock-overview-expiry.md).
@@ -146,19 +156,21 @@ flowchart LR
     ngày mới.
   - ‹ › lùi, tiến một ngày; chạm ngày mở bảng chọn ngày. Chọn được từ ngày thêm người nhà tới hôm nay, kể cả khi đã tắt
     rồi bật lại. › tắt ở hôm nay, ‹ tắt ở ngày đầu.
-  - Mỗi dòng là một lần theo lịch có hiệu lực vào ngày ấy. Lần đã qua giờ: ô tích, mặc định đã tích (kho tự trừ đúng giờ,
-    kể cả khi app đang mở). Lần chưa tới giờ (chỉ hôm nay): không có ô, ghi "Chưa tới giờ", chạm không làm gì.
+  - Mỗi dòng là một lần theo lịch có hiệu lực vào ngày ấy: giờ ở cột trái, tên sản phẩm, dòng phụ là lượng; ô tích ở
+    cuối. Lịch không giờ cố định để trống cột giờ, dòng phụ thêm "Trong ngày". Lần đã qua giờ: mặc định đã tích (kho tự
+    trừ đúng giờ, kể cả khi app đang mở). Lần chưa tới giờ (chỉ hôm nay): ô tắt, chữ mờ, dòng phụ thêm "Chưa tới giờ",
+    chạm không làm gì.
   - Chạm một dòng: đổi ngay, không hỏi, rồi hiện thông báo nhỏ có "Hoàn tác". Bỏ tích: "Đã đánh dấu không uống · trả 1
     viên Canxi D3 vào kho"; tích lại: "Đã đánh dấu đã uống · trừ 1 viên Canxi D3". Số là lượng thực đã trả hay đã trừ (kho
     thiếu thì ít hơn lịch). Kho không đổi: "Đã đánh dấu không uống", hay "Đã đánh dấu đã uống · kho đã hết, không trừ
     được".
-  - Nút "Không uống" (cùng hàng chọn ngày, bên trái) bỏ tích mọi lần đã qua giờ của ngày đó, thông báo nhỏ có Hoàn tác;
-    khi mọi lần đã bỏ tích thì nút là "Đã uống". Chỉ có khi ngày có lần đã qua giờ.
-  - Dòng phụ dưới một lần chỉ khi kho đã hết: "Kho đã hết, không trừ được". Không uống thể hiện bằng ô không tích.
+  - Dòng cuối thẻ "Đánh dấu cả ngày: Không uống" bỏ tích mọi lần đã qua giờ của ngày đó, thông báo nhỏ có Hoàn tác; khi
+    mọi lần đã bỏ tích thì dòng là "Đánh dấu cả ngày: Đã uống". Chỉ có khi ngày có lần đã qua giờ.
+  - Kho đã hết thì dòng phụ thêm "Kho đã hết, không trừ được". Không uống thể hiện bằng ô không tích.
   - Đổi tab hiện ngay (mở màn thì tải sẵn mọi người nhà). Đổi ngày: giữ danh sách của ngày vừa xem tới khi ngày mới tải
     xong, trong lúc đó không chạm được.
 - **Người chưa so giới hạn** (dưới 18 tuổi, mang thai, cho con bú): dòng hồ sơ là "Không so giới hạn an toàn", không có
-  thẻ cảnh báo, chữ phụ chỉ còn "Kho trừ cho {tên} từ {ngày}."
+  dòng cảnh báo, ghi chú cuối bỏ câu "Cảnh báo chưa tính thức ăn."
 - **Ngày không có lịch:** "Không có lịch uống ngày này."
 
 ### Thêm người nhà (nhập nhanh, một màn)
@@ -278,7 +290,7 @@ thẻ gồm tóm tắt, cảnh báo, các giờ liền nhau (không có tiêu đ
 | Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
 |---|---|---|---|---|
 | Tab Tôi, công tắc | — | Công tắc tắt tạm khi đang ghi | Công tắc giữ trạng thái cũ | — |
-| Kho dùng chung | Chưa có người nhà: chữ giải thích + nút "Thêm người nhà". Ngày không có lịch: "Không có lịch uống ngày này." | Mở tab, đổi ngày: phần trên hiện ngay, chỉ danh sách lịch sử chờ tải; hàng tab không xô | "Chưa lưu được. Thử lại.", ô giữ trạng thái cũ | Dấu cảnh báo trên tab; dòng "⚠ Lịch vượt giới hạn: {chất}" trong thẻ Thời gian biểu |
+| Kho dùng chung | Chưa có người nhà: chữ giải thích + nút "Thêm người nhà". Ngày không có lịch: "Không có lịch uống ngày này." | Mở tab, đổi ngày: phần trên hiện ngay, chỉ danh sách lịch sử chờ tải; hàng tab không xô | "Chưa lưu được. Thử lại.", ô giữ trạng thái cũ | Chấm đỏ sau tên trên tab; dòng "⚠ Lịch vượt giới hạn: {chất}" trong thẻ trên cùng |
 | Thêm người nhà | Mọi ô trống, chưa chọn gì | Nút Lưu có vòng quay | Lỗi dưới từng mục: "Nhập tên gọi.", "Tên này đã có.", "Nhập tuổi từ 1 đến 120.", "Chọn giới.", "Chọn Có hoặc Không.", "Cần người nhà đồng ý trước khi lưu." | Đủ 5 người: không có tab "+" |
 | Thời gian biểu của một người nhà | Không có giờ: "Chưa có giờ uống nào." | — | "Chưa lưu được. Thử lại." | Dòng "⚠ Lịch vượt giới hạn: {chất}" trong thẻ |
 | Xóa người nhà | — | — | — | Hộp thoại: "Xóa {tên}? Thông tin, thời gian biểu và lịch sử uống của {tên} bị xóa khỏi máy. Số đã trừ khỏi kho giữ nguyên." [Hủy] [Xóa] |
@@ -295,14 +307,14 @@ thẻ gồm tóm tắt, cảnh báo, các giờ liền nhau (không có tiêu đ
 | Đang tắt | Đang tắt: kho không trừ cho người nhà, ngày hết chỉ tính lịch của bạn. |
 | Nhóm | Lịch sử uống · Ai đang dùng |
 | Tab | {tên} · + (đọc "Thêm người nhà") · {tên}, lịch vượt giới hạn an toàn (trình đọc màn hình) · Thêm người nhà (nút khi chưa có ai) |
-| Thẻ thời gian biểu | Thời gian biểu của {tên} |
+| Thẻ trên cùng | {tên} · Thời gian biểu · {n} giờ · {m} sản phẩm · Chưa có giờ uống nào. |
 | Màn thời gian biểu | {tên} · Nam {tuổi} · {tên} · Nữ {tuổi} · {n} giờ · {m} sản phẩm · ⚠ Lịch vượt giới hạn: {chất} · Thêm giờ cho {tên} · Chưa có giờ uống nào. |
 | Lượng | {n} {đơn vị}/ngày · {n} {đơn vị}/tuần · Bạn |
 | Thêm người nhà | Tên gọi · Tuổi · Nam · Nữ · Mang thai hoặc cho con bú? · Dùng thuốc theo chỉ định của bác sĩ, hoặc bệnh mạn tính? · Không · Có · {tên} đồng ý cho tôi nhập tuổi, giới và lịch uống của {tên}. · Tuổi và giới chỉ dùng để báo khi lịch vượt giới hạn an toàn. Dữ liệu chỉ ở trên máy này. |
 | Không so giới hạn | Không so giới hạn an toàn cho {tên}: bản này chỉ so cho người lớn từ 18 tuổi, không mang thai, không cho con bú. {tên} vẫn dùng kho chung được. |
 | Lỗi | Nhập tên gọi. · Tên này đã có. · Nhập tuổi từ 1 đến 120. · Chọn giới. · Chọn Có hoặc Không. · Cần người nhà đồng ý trước khi lưu. · Chưa lưu được. Thử lại. |
-| Tab một người nhà | {Nam/Nữ} · {tuổi} tuổi · Thận trọng · Không so giới hạn an toàn · Lịch vượt giới hạn: {chất} · Các mức trong app dành cho người khỏe mạnh. Với tình trạng của {tên}, mức phù hợp có thể khác; hãy hỏi bác sĩ. · Kho trừ cho {tên} từ {ngày}. · Cảnh báo tính theo lịch, chưa tính thức ăn. |
-| Lịch sử uống | Chưa tới giờ · Kho đã hết, không trừ được · Không uống (nút) · Đã uống (nút) · Không có lịch uống ngày này. |
+| Tab một người nhà | {Nam/Nữ} · {tuổi} tuổi · Thận trọng · Không so giới hạn an toàn · Lịch vượt giới hạn: {chất} · Các mức trong app dành cho người khỏe mạnh. Với tình trạng của {tên}, mức phù hợp có thể khác; hãy hỏi bác sĩ. · Kho trừ theo lịch từ {ngày}. Bỏ tích lần nào {tên} không uống để trả lại kho. Cảnh báo chưa tính thức ăn. |
+| Lịch sử uống | {n} {đơn vị} · Trong ngày · Chưa tới giờ · Kho đã hết, không trừ được · Đánh dấu cả ngày: Không uống · Đánh dấu cả ngày: Đã uống · Không có lịch uống ngày này. |
 | Thông báo nhỏ | Đã đánh dấu không uống · trả {n} {đơn vị} {sản phẩm} vào kho · Đã đánh dấu đã uống · trừ {n} {đơn vị} {sản phẩm} · Đã đánh dấu không uống · Đã đánh dấu đã uống · kho đã hết, không trừ được · Đã đánh dấu cả ngày không uống · Đã đánh dấu cả ngày đã uống · Đã xóa {tên} (không có Hoàn tác: xóa hẳn) · Hoàn tác (sau mỗi lần đổi lịch sử) |
 | Menu ⋮ | Sửa thông tin · Xóa người nhà |
 | Xác nhận xóa | Xóa {tên}? Thông tin, thời gian biểu và lịch sử uống của {tên} bị xóa khỏi máy. Số đã trừ khỏi kho giữ nguyên. |
@@ -339,3 +351,6 @@ Chủ dự án đổi bố cục ngày 20/12/2026 sau khi thử trên máy:
 7. **Ngày 21/12/2026:** dòng cảnh báo vượt giới hạn gộp vào thẻ Thời gian biểu của người đó; dòng phụ công tắc ở tab Tôi
    là "Cả nhà dùng chung kho" (tắt), "Tôi và {n} người nhà" (bật); lịch sử uống bỏ dòng phụ "Không uống", nút cả ngày
    đổi tên "Không uống" / "Đã uống" và nằm cùng hàng chọn ngày (nút trái, cụm ngày phải); đổi tab không nháy.
+8. **Bố cục A, ngày 21/12/2026:** hai thẻ. Thẻ trên gồm hồ sơ (chạm để sửa), Thời gian biểu, cảnh báo. Cụm ngày ở tiêu
+   đề "Lịch sử uống". Mỗi lần một dòng, giờ ở cột trái, ô tích ở cuối (lần chưa tới giờ có ô tắt). Đánh dấu cả ngày là
+   dòng cuối thẻ. Một ghi chú ở cuối. Tab có lịch vượt giới hạn có chấm đỏ sau tên (thay tam giác cảnh báo).
