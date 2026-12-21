@@ -1529,3 +1529,4 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Phía Android ghi các lần đã kêu của hôm qua và hôm nay (`loại:giờ hay mã:ngày`) ở bộ nhớ cài đặt nhắc giờ; nhắc uống bổ sung, nhắc uống nước, nhắc tập đã kêu lần đó thì bỏ qua. Lần "Nhắc sau 30 phút" và nhắc bù khi máy vừa bật lại không đổi. Bỏ giờ, tắt nhắc hay rút đồng ý thì quên các lần của giờ đó. Test `ReminderLogicTest`.
     - Chính sách quyền riêng tư (tệp và bản trong app): thêm giờ và ngày của các lần đã nhắc vào phần dữ liệu nhắc giờ ngoài CSDL mã hóa.
     - Ghi kết quả bài 1 và bài 3 vào bảng của kịch bản thử.
+    - Thử lại trên S24 bằng bản prod của nhánh: Kathmandu → Kolkata (đồng hồ lùi 15 phút), chuông 20:24 tới lần hai nhưng không hiện thông báo lần hai, chuông kế tiếp đặt cho ngày mai. Thấy thêm, chưa sửa: tiến trình app khởi động ở một múi giờ giữ múi giờ đó tới khi đóng hẳn, nên sau khi đổi lại, giờ trong "Đã ghi hôm nay" lệch 1 giờ 30 phút cho tới khi mở lại app.
