@@ -1501,3 +1501,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - `AmbientTopGlow` thêm `fill` (phủ cả màn, đáy còn một phần tư độ đậm), `intensity`, `topTint`; `DsAppBar` thêm `scrolledColor` (nền đặc cùng tông vầng khi nội dung cuộn dưới thanh).
     - Hai tab dùng vầng phủ cả màn, gấp đôi, cuộn không mờ. Độ đậm chặn theo từng màu (`AmbientTopGlow.maxAlpha`) để tiêu đề nhóm và chữ phụ đè trên vầng giữ tương phản 4,5:1 (nền sáng màu thương hiệu dừng ở khoảng 0,24 thay 0,28).
     - Cập nhật [thiết kế](design/giao-dien-sinh-dong.md).
+296. **Dọn widget dùng lại, không đổi giao diện** (21/12/2026, nhánh `don-dep/widget-tai-su-dung`; chủ dự án yêu cầu sau bản rà mức độ tái sử dụng widget). Việc loại hạ tầng, không cần đặc tả và thiết kế.
+    - design_system thêm `context.noteText` (13/18) và `context.secondaryText` (14/20), màu chữ phụ; thay 62 chỗ tự ghép `bodySmall`/`bodyMedium` với `onSurfaceVariant` hay `textSecondary` (hai màu này là một trong theme).
+    - design_system thêm `DayStepper` (‹ ngày › ở đuôi tiêu đề nhóm); dùng ở lịch sử uống người nhà và ngày đóng góp của Chi tiết chất. Thanh ngày Hôm nay giữ bố cục riêng (chống xê dịch nút).
+    - Xóa widget không dùng: `TargetRangeBar` (design_system, kèm test, bỏ khỏi ảnh golden mẫu) và `MemberUlLine` (Kho dùng chung).

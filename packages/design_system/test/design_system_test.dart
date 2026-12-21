@@ -92,10 +92,6 @@ Widget _sample() => const SingleChildScrollView(
       TwoSegmentProgressBar(foodAmount: 40, supplementAmount: 30, targetAmount: 100),
       SizedBox(height: AppSpacing.md),
       TwoSegmentProgressBar(foodAmount: 80, supplementAmount: 60, targetAmount: 100, overLimit: true),
-      SizedBox(height: AppSpacing.md),
-      TargetRangeBar(percent: 25, minPercent: 20, maxPercent: 35),
-      SizedBox(height: AppSpacing.md),
-      TargetRangeBar(percent: 50, minPercent: 20, maxPercent: 35),
       EmptyState(title: 'Trống', message: 'Chưa có dữ liệu.'),
       ErrorState(message: 'Không đọc được.', actionLabel: 'Thử lại'),
     ],
@@ -1094,6 +1090,70 @@ void main() {
       expect(find.bySemanticsLabel('Thêm người nhà'), findsOneWidget);
       await tester.tap(find.byIcon(AppIcons.add));
       expect(taps, 1);
+    });
+
+    testWidgets('cụm bước ngày: ‹ ngày ›, nút tắt khi không bước được, chạm ngày; không có ngày thì chỉ hai nút', (
+      tester,
+    ) async {
+      _phone(tester);
+      var prev = 0;
+      var picks = 0;
+      await tester.pumpWidget(
+        app(
+          Column(
+            children: [
+              SectionHeader.aboveCard(
+                'Lịch sử uống',
+                trailing: DayStepper(
+                  previousTooltip: 'Ngày trước',
+                  nextTooltip: 'Ngày sau',
+                  onPrevious: () => prev++,
+                  onNext: null,
+                  label: 'Thứ hai 21/12',
+                  onLabelTap: () => picks++,
+                  compact: true,
+                ),
+              ),
+              const SectionHeader(
+                'Đóng góp',
+                trailing: DayStepper(previousTooltip: 'Trước', nextTooltip: 'Sau', onPrevious: null, onNext: null),
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.tap(find.byTooltip('Ngày trước'));
+      await tester.tap(find.text('Thứ hai 21/12'));
+      await tester.tap(find.byTooltip('Ngày sau'));
+      expect((prev, picks), (1, 1));
+      final next = tester.widget<IconButton>(
+        find.ancestor(of: find.byTooltip('Ngày sau'), matching: find.byType(IconButton)),
+      );
+      expect(next.onPressed, isNull);
+      expect(find.descendant(of: find.byType(DayStepper).last, matching: find.byType(TextButton)), findsNothing);
+      expect(
+        tester.getCenter(find.text('Lịch sử uống')).dy,
+        moreOrLessEquals(tester.getCenter(find.text('Thứ hai 21/12')).dy, epsilon: 1),
+      );
+    });
+
+    testWidgets('kiểu chữ phụ dùng chung: ghi chú 13 và chữ phụ 14, cùng màu chữ phụ', (tester) async {
+      late BuildContext ctx;
+      await tester.pumpWidget(
+        app(
+          Builder(
+            builder: (context) {
+              ctx = context;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      final t = Theme.of(ctx).textTheme;
+      final ds = ctx.dsColors;
+      expect((ctx.noteText?.fontSize, ctx.noteText?.color), (t.bodySmall?.fontSize, ds.textSecondary));
+      expect((ctx.secondaryText?.fontSize, ctx.secondaryText?.color), (t.bodyMedium?.fontSize, ds.textSecondary));
+      expect(Theme.of(ctx).colorScheme.onSurfaceVariant, ds.textSecondary, reason: 'hai cách lấy màu cũ là một');
     });
 
     testWidgets('thẻ lọc có chấm báo: chấm đỏ sau chữ, cao 32, đọc nhãn thay', (tester) async {
@@ -2378,25 +2438,6 @@ void main() {
         );
       },
     );
-
-    testWidgets('TargetRangeBar trượt mượt và tôn trọng disableAnimations', (tester) async {
-      Widget bar(double pct, {bool disable = false}) => MaterialApp(
-        theme: _theme(),
-        home: MediaQuery(
-          data: MediaQueryData(disableAnimations: disable),
-          child: Scaffold(body: TargetRangeBar(percent: pct, minPercent: 20, maxPercent: 35)),
-        ),
-      );
-
-      await tester.pumpWidget(bar(15));
-      await tester.pumpWidget(bar(30));
-      await tester.pump(const Duration(milliseconds: 120));
-      expect(find.byType(TargetRangeBar), findsOneWidget);
-      await tester.pumpAndSettle();
-      await tester.pumpWidget(bar(45, disable: true));
-      await tester.pump();
-      expect(tester.takeException(), isNull);
-    });
 
     testWidgets('Chevron.expand xoay mượt khi đổi trạng thái và kết thúc đúng icon', (tester) async {
       Widget buildChevron(bool expanded, {bool disable = false}) => MaterialApp(

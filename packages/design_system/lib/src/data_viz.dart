@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
 import 'ds_colors.dart';
+import 'text_styles.dart';
 import 'tokens.dart';
 
 /// Dấu của một mục chú giải: chấm tròn (phần của thanh), gạch (vạch mức trên biểu đồ), cột (phần tô trong cột).
@@ -37,14 +38,7 @@ class LegendItem extends StatelessWidget {
           decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(mark == LegendMark.dot ? 4 : 1)),
         ),
         const SizedBox(width: AppSpacing.sm),
-        Flexible(
-          child: Text(
-            text,
-            style: tabularNumberStyle(
-              Theme.of(context).textTheme.bodySmall?.copyWith(color: context.dsColors.textSecondary),
-            ),
-          ),
-        ),
+        Flexible(child: Text(text, style: tabularNumberStyle(context.noteText))),
       ],
     );
   }
@@ -300,133 +294,6 @@ class _TwoSegmentPainter extends CustomPainter {
         overLimitBorderColor != oldDelegate.overLimitBorderColor ||
         markerOutlineColor != oldDelegate.markerOutlineColor ||
         outlineColor != oldDelegate.outlineColor;
-  }
-}
-
-/// Thanh hiển thị tỷ lệ % đa lượng kèm vùng khoảng khuyến nghị (`minPercent`–`maxPercent`)
-/// và chấm đánh dấu vị trí hiện tại.
-class TargetRangeBar extends StatelessWidget {
-  final double percent;
-  final double minPercent;
-  final double maxPercent;
-  final Color? activeColor;
-  final double height;
-  final String? semanticsLabel;
-
-  const TargetRangeBar({
-    super.key,
-    required this.percent,
-    required this.minPercent,
-    required this.maxPercent,
-    this.activeColor,
-    this.height = 16,
-    this.semanticsLabel,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final ds = context.dsColors;
-    final safePct = percent.isFinite ? percent.clamp(0.0, 100.0) : 0.0;
-    final safeMin = minPercent.isFinite ? minPercent.clamp(0.0, 100.0) : 0.0;
-    final safeMax = maxPercent.isFinite ? math.max(safeMin, maxPercent.clamp(0.0, 100.0)) : safeMin;
-    final inRange = safePct >= safeMin && safePct <= safeMax;
-
-    final baseAccent = activeColor ?? ds.positive.color;
-    final dotColor = inRange ? baseAccent : (safePct > safeMax ? ds.warning.text : cs.onSurfaceVariant);
-
-    final bar = SizedBox(
-      width: double.infinity,
-      height: height,
-      child: AnimatedNumericValues(
-        values: [safePct, safeMin, safeMax],
-        builder: (context, values) => CustomPaint(
-          painter: _TargetRangePainter(
-            percent: values[0],
-            minPercent: values[1],
-            maxPercent: values[2],
-            trackColor: cs.surfaceContainerHighest,
-            bandColor: baseAccent.withValues(alpha: 0.24),
-            bandTickColor: baseAccent.withValues(alpha: 0.7),
-            dotColor: dotColor,
-            dotHaloColor: cs.surface,
-          ),
-        ),
-      ),
-    );
-
-    final label =
-        semanticsLabel ?? '${safePct.round()}%, khoảng khuyến nghị ${safeMin.round()} đến ${safeMax.round()}%';
-    return Semantics(label: label, child: bar);
-  }
-}
-
-class _TargetRangePainter extends CustomPainter {
-  final double percent;
-  final double minPercent;
-  final double maxPercent;
-  final Color trackColor;
-  final Color bandColor;
-  final Color bandTickColor;
-  final Color dotColor;
-  final Color dotHaloColor;
-
-  const _TargetRangePainter({
-    required this.percent,
-    required this.minPercent,
-    required this.maxPercent,
-    required this.trackColor,
-    required this.bandColor,
-    required this.bandTickColor,
-    required this.dotColor,
-    required this.dotHaloColor,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (size.width <= 0 || size.height <= 0) return;
-
-    const trackHeight = 6.0;
-    final cy = size.height / 2;
-    final trackTop = cy - trackHeight / 2;
-    final trackRect = Rect.fromLTWH(0, trackTop, size.width, trackHeight);
-    final trackRRect = RRect.fromRectAndRadius(trackRect, const Radius.circular(trackHeight / 2));
-
-    canvas.drawRRect(trackRRect, Paint()..color = trackColor);
-
-    final dotRadius = math.min(5.0, size.height / 2 - 1);
-    final usableWidth = math.max(1.0, size.width - dotRadius * 2);
-
-    double xFor(double pct) => dotRadius + usableWidth * (pct.clamp(0.0, 100.0) / 100.0);
-
-    final minX = xFor(minPercent);
-    final maxX = xFor(maxPercent);
-
-    if (maxX > minX) {
-      final bandRect = Rect.fromLTRB(minX, trackTop - 1, maxX, trackTop + trackHeight + 1);
-      canvas.drawRRect(RRect.fromRectAndRadius(bandRect, const Radius.circular(3)), Paint()..color = bandColor);
-      final tickPaint = Paint()
-        ..color = bandTickColor
-        ..strokeWidth = 1.5;
-      canvas.drawLine(Offset(minX, trackTop - 2), Offset(minX, trackTop + trackHeight + 2), tickPaint);
-      canvas.drawLine(Offset(maxX, trackTop - 2), Offset(maxX, trackTop + trackHeight + 2), tickPaint);
-    }
-
-    final dotX = xFor(percent);
-    canvas.drawCircle(Offset(dotX, cy), dotRadius + 1.5, Paint()..color = dotHaloColor);
-    canvas.drawCircle(Offset(dotX, cy), dotRadius, Paint()..color = dotColor);
-  }
-
-  @override
-  bool shouldRepaint(covariant _TargetRangePainter oldDelegate) {
-    return percent != oldDelegate.percent ||
-        minPercent != oldDelegate.minPercent ||
-        maxPercent != oldDelegate.maxPercent ||
-        trackColor != oldDelegate.trackColor ||
-        bandColor != oldDelegate.bandColor ||
-        bandTickColor != oldDelegate.bandTickColor ||
-        dotColor != oldDelegate.dotColor ||
-        dotHaloColor != oldDelegate.dotHaloColor;
   }
 }
 

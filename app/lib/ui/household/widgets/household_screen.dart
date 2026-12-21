@@ -120,13 +120,9 @@ class _HouseholdScreenState extends State<HouseholdScreen> {
   }
 
   Widget _offNote(BuildContext context, AppLocalizations l10n) {
-    final theme = Theme.of(context);
     return Gutter(
       bottom: AppSpacing.md,
-      child: Text(
-        l10n.householdOffNote,
-        style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-      ),
+      child: Text(l10n.householdOffNote, style: context.secondaryText),
     );
   }
 
@@ -169,8 +165,7 @@ class _HouseholdScreenState extends State<HouseholdScreen> {
 
   /// Chưa có người nhà: giới thiệu ngắn và nút Thêm người nhà.
   Widget _intro(BuildContext context, AppLocalizations l10n) {
-    final theme = Theme.of(context);
-    final muted = theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final muted = context.secondaryText;
     return ListView(
       padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl).withSystemBottom(context),
       children: [

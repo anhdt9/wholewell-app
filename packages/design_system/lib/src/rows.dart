@@ -5,6 +5,7 @@ import 'ds_colors.dart';
 import 'icons.dart';
 import 'pills.dart';
 import 'text_size.dart';
+import 'text_styles.dart';
 import 'tokens.dart';
 
 /// Thẻ nhóm (thiết kế dai-tu-giao-dien, mục Nhóm, dòng): các dòng của một nhóm trong một thẻ (nền thẻ, bo 20, viền mờ),
@@ -436,8 +437,6 @@ class ListSubRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ds = context.dsColors;
-    final t = Theme.of(context).textTheme;
     final end = GroupCard.contains(context) ? AppSpacing.md : AppSpacing.lg;
     final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
     final strong = tabularNumberStyle(titleStyle(context));
@@ -453,7 +452,7 @@ class ListSubRow extends StatelessWidget {
               children: [
                 Text(title, style: strong),
                 if (subtitle != null && subtitle!.isNotEmpty)
-                  Text(subtitle!, style: tabularNumberStyle(t.bodyMedium?.copyWith(color: ds.textSecondary))),
+                  Text(subtitle!, style: tabularNumberStyle(context.secondaryText)),
                 if (large && amount != null) amount,
               ],
             ),

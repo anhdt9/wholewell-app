@@ -83,30 +83,6 @@ void main() {
       expect(find.text('/ 2000 kcal'), findsNothing);
     });
 
-    testWidgets('TargetRangeBar xử lý dưới / trong / trên khoảng và Semantics', (tester) async {
-      await tester.pumpWidget(
-        _wrap(
-          const Padding(
-            padding: EdgeInsets.all(16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TargetRangeBar(percent: 8, minPercent: 10, maxPercent: 35),
-                SizedBox(height: 8),
-                TargetRangeBar(percent: 25, minPercent: 10, maxPercent: 35, semanticsLabel: 'Đạm 25%'),
-                SizedBox(height: 8),
-                TargetRangeBar(percent: 72, minPercent: 45, maxPercent: 65),
-              ],
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.bySemanticsLabel('Đạm 25%'), findsOneWidget);
-      expect(find.bySemanticsLabel('8%, khoảng khuyến nghị 10 đến 35%'), findsOneWidget);
-    });
-
     testWidgets('EmptyState và ErrorState hiển thị tiêu đề, mô tả và nút hành động', (tester) async {
       var retried = false;
       await tester.pumpWidget(

@@ -168,12 +168,7 @@ class _AddedLine extends StatelessWidget {
             Icon(AppIcons.check, color: ds.brand.text, size: 18),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
-              child: Text(
-                text,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: ds.textSecondary),
-              ),
+              child: Text(text, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.secondaryText),
             ),
           ],
         ),

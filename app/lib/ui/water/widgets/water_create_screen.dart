@@ -200,10 +200,7 @@ class _WaterCreateScreenState extends State<WaterCreateScreen> {
                     style: tabularNumberStyle(t.titleSmall),
                   ),
                   const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    times.map(formatMinutesHhMm).join(' · '),
-                    style: tabularNumberStyle(t.bodyMedium?.copyWith(color: ds.textSecondary)),
-                  ),
+                  Text(times.map(formatMinutesHhMm).join(' · '), style: tabularNumberStyle(context.secondaryText)),
                 ],
               ),
             ),

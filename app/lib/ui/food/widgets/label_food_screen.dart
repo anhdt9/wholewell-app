@@ -428,7 +428,6 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
   Widget _microCard(AppLocalizations l10n, _MicroFormRow row, bool large) {
     final def = _vm.pack.nutrients[row.nutrientId]!;
     final isMineral = def.group == 'mineral';
-    final theme = Theme.of(context);
     final flagged = _flaggedNutrients.contains(row.nutrientId);
     final hasFolicPart = row.nutrientId == 'folate' && row.folateMode == LabelFolateMode.folateWithFolicAcid;
     final folicPartFlagged = hasFolicPart && _flaggedNutrients.contains('folicAcid');
@@ -493,10 +492,7 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
           if (isMineral)
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.sm),
-              child: Text(
-                l10n.labelMineralHint,
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              ),
+              child: Text(l10n.labelMineralHint, style: context.noteText),
             ),
         ],
       ),

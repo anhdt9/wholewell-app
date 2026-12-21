@@ -236,7 +236,6 @@ class _NutritionPreviewCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
     final p = preview;
     final totalSugar = p.totalSugar;
     String grams(double? v) => v == null ? l10n.valueUnknown : l10n.previewGrams(fmt(v));
@@ -277,10 +276,7 @@ class _NutritionPreviewCard extends StatelessWidget {
             ],
             if (totalSugar != null && (!p.sugarKnown || (totalSugar - p.addedSugar).abs() > 0.05)) ...[
               const SizedBox(height: AppSpacing.xs),
-              Text(
-                l10n.previewTotalSugar(fmt(totalSugar)),
-                style: tabularNumberStyle(t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
-              ),
+              Text(l10n.previewTotalSugar(fmt(totalSugar)), style: tabularNumberStyle(context.noteText)),
             ],
           ],
         ),

@@ -165,7 +165,6 @@ class _BrandList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final ds = context.dsColors;
     return Material(
       color: ds.raised,
@@ -183,7 +182,7 @@ class _BrandList extends StatelessWidget {
           // Nguồn của gợi ý: chỉ là tên hãng có trong thư viện, không phải quảng cáo.
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.sm),
-            child: Text(l10n.brandSuggestSource, style: theme.textTheme.bodySmall?.copyWith(color: ds.textSecondary)),
+            child: Text(l10n.brandSuggestSource, style: context.noteText),
           ),
         ],
       ),

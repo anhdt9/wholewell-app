@@ -65,7 +65,7 @@ class DoseAdherenceScreen extends StatelessWidget {
         ],
       );
     }
-    final muted = t.bodyMedium?.copyWith(color: context.dsColors.textSecondary);
+    final muted = context.secondaryText;
     return ListView(
       padding: const EdgeInsets.only(bottom: AppSpacing.lg).withSystemBottom(context),
       children: [
@@ -118,7 +118,6 @@ class _RowBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final t = Theme.of(context).textTheme;
     final now = clock.now();
     final time = row.timeOfDay;
     final days = adherence.days;
@@ -141,9 +140,9 @@ class _RowBlock extends StatelessWidget {
           ),
           Text(
             l10n.adherenceRowCounts(row.taken, row.skipped, row.unmarked),
-            style: tabularNumberStyle(t.bodyMedium?.copyWith(color: context.dsColors.textSecondary)),
+            style: tabularNumberStyle(context.secondaryText),
           ),
-          for (final n in notes) Text(n, style: t.bodyMedium?.copyWith(color: context.dsColors.textSecondary)),
+          for (final n in notes) Text(n, style: context.secondaryText),
           const SizedBox(height: AppSpacing.sm),
           DayStatusGrid(columnLabels: _columnLabels(l10n, days), cells: _cells(context, l10n, days, now)),
         ],

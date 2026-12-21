@@ -97,14 +97,11 @@ class EnergyAndMacroCard extends StatelessWidget {
                 ),
                 if (eer != null) ...[
                   const SizedBox(height: AppSpacing.sm),
-                  Text(labels.calorieGoalExplainer, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+                  Text(labels.calorieGoalExplainer, style: context.noteText),
                 ],
                 if (r.eerNotComputed != null) ...[
                   const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    l10n.notComputedReason(r.eerNotComputed!, caution: labels.caution),
-                    style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                  ),
+                  Text(l10n.notComputedReason(r.eerNotComputed!, caution: labels.caution), style: context.noteText),
                 ],
               ],
             );
@@ -131,30 +128,21 @@ class EnergyAndMacroCard extends StatelessWidget {
         ),
         if (r.foodsMissingEnergy > 0) ...[
           const SizedBox(height: AppSpacing.md),
-          Text(
-            l10n.todayMissingEnergy(r.foodsMissingEnergy),
-            style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-          ),
+          Text(l10n.todayMissingEnergy(r.foodsMissingEnergy), style: context.secondaryText),
         ],
         if (workoutsMissingKcal > 0 && hasWorkoutWithKcal) ...[
           const SizedBox(height: AppSpacing.md),
-          Text(
-            l10n.todayWorkoutMissingKcal(workoutsMissingKcal),
-            style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-          ),
+          Text(l10n.todayWorkoutMissingKcal(workoutsMissingKcal), style: context.secondaryText),
         ],
         const CardDivider(),
         Text(l10n.todayMacroHeader, style: t.titleSmall),
         const SizedBox(height: AppSpacing.sm),
       ],
       if (!hasFood)
-        Text(
-          isToday ? l10n.todayNoFood : l10n.todayNoFoodDay,
-          style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
-        )
+        Text(isToday ? l10n.todayNoFood : l10n.todayNoFoodDay, style: context.secondaryText)
       // Có món chưa nhập đủ số: không đánh giá tỷ lệ, chỉ nói lý do (đặc tả audit-ux-2026-12-04, mục 3).
       else if (r.macroRatioNotComputed != null)
-        Text(l10n.todayMacroNotRated(r.foodsMissingMacros), style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant))
+        Text(l10n.todayMacroNotRated(r.foodsMissingMacros), style: context.secondaryText)
       else
         _MacroShareSection(
           macros: r.macros,
@@ -182,11 +170,10 @@ class _StatLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+        Text(label, style: context.noteText),
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 200),
           child: Text(value, key: ValueKey(value), style: tabularNumberStyle(t.titleMedium)),

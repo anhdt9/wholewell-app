@@ -423,8 +423,6 @@ class _ProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final t = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
     final ww = context.wwColors;
     final s = summary;
     final p = s.product;
@@ -438,7 +436,7 @@ class _ProductCard extends StatelessWidget {
       if (hasNotice) StatusTag(l10n.scheduleNoticePill),
     ];
 
-    final note = tabularNumberStyle(t.bodyMedium?.copyWith(color: cs.onSurfaceVariant));
+    final note = tabularNumberStyle(context.secondaryText);
     final parts = [
       // Hết kho là việc cần để ý (mua thêm), không nguy hiểm: màu chú ý.
       Text(stock, style: empty ? note.copyWith(color: ww.warning) : note),

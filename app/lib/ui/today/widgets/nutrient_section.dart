@@ -169,7 +169,6 @@ class _SevenDaysInfo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final day = viewModel.day;
     final from = DateTime(day.year, day.month, day.day - 6);
     final fromText = l10n.homeDayOtherShort(from.day, from.month);
@@ -178,10 +177,7 @@ class _SevenDaysInfo extends StatelessWidget {
     if (count == 0) return const SizedBox.shrink();
     return Gutter(
       bottom: AppSpacing.sm,
-      child: Text(
-        l10n.todayNutrients7DaysInfo(count, fromText, toText),
-        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-      ),
+      child: Text(l10n.todayNutrients7DaysInfo(count, fromText, toText), style: context.noteText),
     );
   }
 }
@@ -195,11 +191,10 @@ class _FilterEmpty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Gutter(
       top: AppSpacing.md,
       bottom: AppSpacing.md,
-      child: Text(message, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+      child: Text(message, style: context.secondaryText),
     );
   }
 }

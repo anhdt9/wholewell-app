@@ -22,26 +22,6 @@ class MemberDot extends StatelessWidget {
   Widget build(BuildContext context) => IconBadge(AppDuotone.profile, tone: memberTone(context, color));
 }
 
-/// Dòng "⚠ Lịch vượt giới hạn: …" trong dòng phụ, kiểu dòng cảnh báo của thẻ lịch uống.
-class MemberUlLine extends StatelessWidget {
-  const MemberUlLine(this.text, {super.key});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = context.dsColors.danger.color;
-    final style = Theme.of(context).textTheme.bodyMedium?.copyWith(color: color);
-    return Row(
-      children: [
-        Icon(AppIcons.warning, size: AppSize.chevron, color: color),
-        const SizedBox(width: AppSpacing.xs),
-        Expanded(child: Text(text, style: style)),
-      ],
-    );
-  }
-}
-
 /// Dòng "Lịch vượt giới hạn: {chất}" trong thẻ (tab người nhà, màn thời gian biểu): ô biểu tượng và chữ màu lỗi, chạm mở
 /// bảng cảnh báo lịch.
 class MemberUlRow extends StatelessWidget {

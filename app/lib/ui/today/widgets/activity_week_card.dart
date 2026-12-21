@@ -52,7 +52,7 @@ class ActivityWeekCard extends StatelessWidget {
                 ),
                 if (week != null)
                   if (week.isEmpty)
-                    Text(l10n.activityCardEmpty, style: t.bodyMedium?.copyWith(color: ds.textSecondary))
+                    Text(l10n.activityCardEmpty, style: context.secondaryText)
                   else
                     ActivityWeekSummary(summary: week.summary),
               ],
