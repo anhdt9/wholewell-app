@@ -9835,6 +9835,18 @@ abstract class AppLocalizations {
   /// **'Đánh dấu cả ngày: Đã uống'**
   String get householdDayTake;
 
+  /// Dòng cuối thẻ lịch sử uống khi hôm nay còn lần chưa tới giờ: bỏ tích các lần đã qua giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh dấu các lần đã qua: Không uống'**
+  String get householdPastSkip;
+
+  /// Dòng cuối thẻ lịch sử uống khi hôm nay còn lần chưa tới giờ: tích lại các lần đã qua giờ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đánh dấu các lần đã qua: Đã uống'**
+  String get householdPastTake;
+
   /// Ngày không có lịch của người nhà.
   ///
   /// In vi, this message translates to:

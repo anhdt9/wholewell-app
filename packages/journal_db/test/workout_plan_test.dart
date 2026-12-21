@@ -171,6 +171,27 @@ void main() {
     });
   });
 
+  test('sửa lịch sau khi đã đánh dấu buổi hôm nay mà từ ngày mai không còn buổi nào: chỉ kết thúc lịch cũ', () async {
+    await _eachRepo((repo, name) async {
+      // Ngày kết thúc là hôm nay.
+      final daily = await repo.addWorkoutPlan(_gym());
+      await repo.skipWorkoutPlanSession((planId: daily, day: _today));
+      final ended = await repo.updateWorkoutPlan(daily, _gym(validTo: _tomorrow), today: _today);
+      expect((ended.planId, ended.effectiveFrom), (daily, _tomorrow), reason: name);
+      expect((await _plan(repo, daily)).validTo, _tomorrow, reason: name);
+
+      // Chỉ thứ ba, kết thúc thứ hai tuần sau: từ ngày mai không trúng thứ ba nào.
+      final tuesdays = await repo.addWorkoutPlan(_gym(weekdays: 2));
+      await repo.logWorkoutPlanSession((planId: tuesdays, day: _today), items: const [_bike], startAt: _now);
+      final none = await repo.updateWorkoutPlan(tuesdays, _gym(weekdays: 2, validTo: '2026-12-01'), today: _today);
+      expect((none.planId, none.effectiveFrom), (tuesdays, _tomorrow), reason: name);
+
+      final listed = await repo.workoutPlansFrom(_today);
+      expect([for (final p in listed) p.id], [daily, tuesdays], reason: '$name: không có lịch rỗng trong danh sách');
+      expect([for (final p in listed) p.replacedBy], [null, null], reason: name);
+    });
+  });
+
   test(
     'sửa lịch: buổi hôm nay đã đánh dấu thì từ ngày mai; lịch bắt đầu hôm nay chưa đánh dấu thì sửa tại chỗ',
     () async {

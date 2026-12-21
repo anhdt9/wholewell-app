@@ -3068,6 +3068,15 @@ class DriftJournalRepository implements JournalRepository {
     [session.planId, session.day],
   )).isNotEmpty;
 
+  /// Lịch có [weekdays] có buổi nào trong `[from, to)` (xét tối đa 7 ngày là đủ mọi thứ trong tuần).
+  static bool _anyPlanRunDay(int weekdays, String from, String to) {
+    var day = from;
+    for (var i = 0; i < 7 && day.compareTo(to) < 0; i++, day = nextDay(day)) {
+      if (weekdayMaskHas(weekdays, day)) return true;
+    }
+    return false;
+  }
+
   Future<Map<String, Object?>> _planRow(int id) async {
     final rows = await _select('SELECT * FROM workout_plans WHERE id = ?', [id]);
     if (rows.isEmpty) throw StateError('Không còn lịch tập $id');
@@ -3107,6 +3116,9 @@ class DriftJournalRepository implements JournalRepository {
         }
         await _update('UPDATE workout_plans SET valid_to = ? WHERE id = ?', [effective, id]);
         final to = input.validTo == null || input.validTo!.compareTo(effective) >= 0 ? input.validTo : effective;
+        // Từ ngày áp dụng tới ngày kết thúc không còn buổi nào (buổi hôm nay đã đánh dấu, ngày kết thúc là hôm nay hay
+        // không trúng thứ đã chọn): lần sửa chỉ kết thúc lịch cũ sau hôm nay, không thêm lịch rỗng vào danh sách.
+        if (to != null && !_anyPlanRunDay(input.weekdays, effective, to)) return WorkoutPlanChange(id, effective);
         final newId = await _insertPlan(input, validFrom: effective, validTo: to);
         await _update('UPDATE workout_plans SET replaced_by = ? WHERE id = ?', [newId, id]);
         return WorkoutPlanChange(newId, effective);

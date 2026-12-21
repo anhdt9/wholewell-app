@@ -5868,6 +5868,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get householdDayTake => 'Đánh dấu cả ngày: Đã uống';
 
   @override
+  String get householdPastSkip => 'Đánh dấu các lần đã qua: Không uống';
+
+  @override
+  String get householdPastTake => 'Đánh dấu các lần đã qua: Đã uống';
+
+  @override
   String get householdNoSchedulesDay => 'Không có lịch uống ngày này.';
 
   @override

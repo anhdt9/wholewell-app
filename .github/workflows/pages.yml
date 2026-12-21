@@ -1,0 +1,47 @@
+name: Pages
+
+# Đăng chính sách quyền riêng tư (docs/privacy-policy.md) lên GitHub Pages: Play Console cần một địa chỉ web công khai
+# (docs/closed-beta-checklist.md, mục 0). Trang chỉ có tệp này, không đăng phần còn lại của docs/.
+on:
+  push:
+    branches: [main]
+    paths: ["docs/privacy-policy.md", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dựng thư mục trang chỉ từ privacy-policy.md
+        run: |
+          mkdir -p site
+          printf 'title: WholeWell\nlang: vi\n' > site/_config.yml
+          { printf -- '---\ntitle: Chính sách quyền riêng tư\n---\n\n'; tr -d '\r' < docs/privacy-policy.md; } > site/index.md
+      - uses: actions/configure-pages@v5
+      - uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./site
+          destination: ./_site
+      - uses: actions/upload-pages-artifact@v3
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

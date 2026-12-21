@@ -13,10 +13,10 @@ Tra trang trợ giúp Play Console ngày 21/12/2026. Quy định của Google đ
 - [x] **Mức API đích:** app mới và bản cập nhật phải nhắm Android 16 (API 36) từ 31/08/2026. App đang nhắm 36 (mặc định của Flutter 3.50.1, `targetSdk = flutter.targetSdkVersion`). ([nguồn](https://support.google.com/googleplay/android-developer/answer/11926878))
 - [ ] **Tệp AAB:** đẩy tag `v*` để `release.yml` dựng tệp AAB bản prod, ký bằng khóa tải lên. Bật Play App Signing, rồi thêm **SHA-1 của khóa ký ứng dụng do Play giữ** vào Android OAuth client trong dự án Google Cloud duy nhất; thiếu thì đăng nhập Google Drive lỗi ([ADR 0014](adr/0014-phat-hanh.md)).
 - [ ] **Tệp symbol:** tải tệp symbol mà `release.yml` lưu lên Play Console để đọc được stack trace.
-- [ ] **Máy 32 bit:** chốt chỉ phát hành arm64, hay thêm `armeabi-v7a` khi dùng App Bundle ([ADR 0014](adr/0014-phat-hanh.md), hai hướng).
+- [x] **Máy 32 bit:** đã chốt 15/12/2026 chỉ phát hành `arm64-v8a`, máy chỉ chạy 32 bit nằm ngoài phạm vi MVP ([ADR 0014](adr/0014-phat-hanh.md)); chủ dự án giữ quyết định này 21/12/2026. Play Console sẽ báo các máy đó "không tương thích".
 
 ### Nội dung ứng dụng (App content)
-- [ ] **Chính sách quyền riêng tư cần địa chỉ web công khai.** Hiện chưa đăng ở đâu. Cần xuất bản [privacy-policy.md](privacy-policy.md) lên một trang công khai, rồi điền vào Play Console. Chủ dự án chọn nơi đăng; xem [tools.md](tools.md): tên miền riêng trỏ về GitHub Pages.
+- [ ] **Chính sách quyền riêng tư cần địa chỉ web công khai.** Chủ dự án chọn GitHub Pages (21/12/2026): `https://anhdt9.github.io/wholewell-app/`. Workflow [pages.yml](../.github/workflows/pages.yml) dựng trang chỉ từ [privacy-policy.md](privacy-policy.md) mỗi khi tệp này đổi trên `main`, nên trang luôn khớp bản trong app. Còn lại: mở địa chỉ trên để kiểm, rồi điền vào Play Console. Tên miền riêng ([tools.md](tools.md)) chỉ cần khi có quảng cáo; khi đó đổi địa chỉ trong Play Console.
 - [ ] **Health apps declaration (bắt buộc với mọi app, kể cả đang thử nghiệm kín):** chọn nhóm dinh dưỡng và vận động, không chọn thiết bị y tế. Mô tả trên cửa hàng phải có câu nói rõ app không phải thiết bị y tế và không chẩn đoán, điều trị, chữa hay phòng bệnh. ([nguồn](https://support.google.com/googleplay/android-developer/answer/14738291), [chính sách](https://support.google.com/googleplay/android-developer/answer/16679511))
 - [ ] **Data safety:** điền theo [legal-checklist.md](legal-checklist.md) mục 4. Đối chiếu thêm các tính năng có sau ngày lập bảng đó (26/11), cả ba chỉ xử lý trên máy:
   - Kho dùng chung: dữ liệu người nhà;
