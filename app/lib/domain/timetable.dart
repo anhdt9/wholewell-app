@@ -349,6 +349,42 @@ List<ScheduleEdit> resumeEdits(List<Schedule> paused, Iterable<Schedule> all, St
   ],
 ];
 
+/// Các ngày từ [from] đủ để thấy mọi tổ hợp lịch cùng chạy của [schedules]: mỗi mốc tập lịch đang chạy đổi (lịch bắt
+/// đầu hay kết thúc sau [from]) mở một khoảng ổn định; khoảng nào có lịch theo thứ thì xét tối đa 7 ngày đầu (đủ mỗi
+/// thứ), toàn lịch mỗi ngày thì chỉ ngày đầu. Ngày uống lại chưa rõ không phải mốc thật. [include]: chỉ giữ ngày thỏa
+/// (vd. ngày lịch đang nhập chạy). Trả về theo thứ tự ngày (rà soát luồng 21/12/2026, mục 1).
+List<String> scheduleChangeDays(Iterable<Schedule> schedules, String from, {bool Function(String day)? include}) {
+  final real = [
+    for (final s in schedules)
+      if (!isIndefiniteResume(s.validFrom)) s,
+  ];
+  final marks = <String>{
+    from,
+    for (final s in real) ...[
+      if (s.validFrom.compareTo(from) > 0) s.validFrom,
+      if (s.validTo case final to? when to.compareTo(from) > 0) to,
+    ],
+  }.toList()..sort();
+  final days = <String>[];
+  for (var i = 0; i < marks.length; i++) {
+    final start = marks[i];
+    final end = i + 1 < marks.length ? marks[i + 1] : null;
+    final weekly = real.any((s) => !s.daily && s.runsOnRange(start, end));
+    var day = start;
+    for (var n = 0; n < (weekly ? 7 : 1) && (end == null || day.compareTo(end) < 0); n++) {
+      if (include?.call(day) ?? true) days.add(day);
+      day = nextDay(day);
+    }
+  }
+  return days;
+}
+
+extension on Schedule {
+  /// Lịch còn hiệu lực trong khoảng `[start, end)` (`end` null: không giới hạn).
+  bool runsOnRange(String start, String? end) =>
+      (end == null || validFrom.compareTo(end) < 0) && (validTo == null || validTo!.compareTo(start) > 0);
+}
+
 /// Lịch của từng ngày cần xét giới hạn an toàn sau khi ghi [edits], theo quy tắc của CSDL ([markedToday]: lịch đã đánh
 /// dấu hôm nay). Gồm ngày bắt đầu của từng lịch mới hay lịch đổi, ngày mai, và mỗi ngày có lịch bắt đầu sau hôm nay
 /// (đổi từ ngày mai, tạm dừng uống lại).
@@ -437,19 +473,13 @@ Map<String, List<Schedule>> previewEdits(
         );
     }
   }
-  for (final s in result) {
-    if (s.validFrom.compareTo(today) > 0 && scheduleNotEnded(s, today) && !isIndefiniteResume(s.validFrom)) {
-      days.add(s.validFrom);
-    }
-  }
-  // Có lịch theo thứ: tổng mỗi ngày khác nhau, xét 7 ngày liên tiếp từ ngày mai (đủ mỗi thứ một lần, mọi thay đổi đã áp
-  // dụng).
-  if (result.any((s) => !s.daily && scheduleNotEnded(s, today))) {
-    var day = nextDay(today);
-    for (var i = 0; i < 7; i++) {
-      days.add(day);
-      day = nextDay(day);
-    }
-  }
+  // Từ ngày mai (mọi thay đổi đã áp dụng): mỗi mốc lịch bắt đầu, kết thúc, kể cả lịch bắt đầu xa hơn 7 ngày; khoảng
+  // có lịch theo thứ thì đủ 7 thứ.
+  days.addAll(
+    scheduleChangeDays([
+      for (final s in result)
+        if (scheduleNotEnded(s, today)) s,
+    ], nextDay(today)),
+  );
   return {for (final day in days.toList()..sort()) day: activeOn(result, day)};
 }

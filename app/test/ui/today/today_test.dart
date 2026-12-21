@@ -1,5 +1,7 @@
 // Tab Hôm nay và nút đổi ngày (PR 6.8d): ViewModel và màn, dùng bản giả repository. Luồng thật (nút nước nhanh, mở
 // Chi tiết chất, nhắc tuổi, lần uống kế tiếp) nằm ở các test dùng `pumpWholeWellApp`.
+import 'dart:async';
+
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -83,6 +85,18 @@ class _FailingFoodsRepo extends DriftJournalRepository {
       failNext = false;
       throw const JournalStorageException('SqliteException(5)');
     }
+    return super.foodsBetween(fromDay, toDay);
+  }
+}
+
+/// Đọc món chờ [gate] mở: dựng lúc ngày mới đang tải.
+class _SlowFoodsRepo extends DriftJournalRepository {
+  _SlowFoodsRepo() : super(memoryJournalDatabase());
+
+  Completer<void>? gate;
+  @override
+  Future<List<FoodEntry>> foodsBetween(String fromDay, String toDay) async {
+    await gate?.future;
     return super.foodsBetween(fromDay, toDay);
   }
 }
@@ -388,6 +402,63 @@ void main() {
     await tester.tap(find.widgetWithText(SnackBarAction, 'Thử lại'));
     await tester.pumpAndSettle();
     expect(vm.readFailed, isFalse);
+  });
+
+  testWidgets(
+    'đổi sang hôm qua mà đọc lỗi: hiện lỗi kèm Thử lại, không còn nút ghi nhanh của hôm nay (rà soát 21/12)',
+    (tester) async {
+      final repo = _FailingFoodsRepo();
+      await repo.saveProfile(_profile);
+      await repo.saveHideCalories(false);
+      await repo.saveOnboardingStep(OnboardingStep.done);
+      final app = testApp(repo: repo);
+      addTearDown(app.dispose);
+      final vm = testTodayViewModel(app);
+      await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: vm)));
+      expect(find.widgetWithText(FilledButton, '+50 ml'), findsOneWidget);
+
+      repo.failNext = true;
+      final now = clock.now();
+      vm.setDay(DateTime(now.year, now.month, now.day - 1));
+      await tester.pumpAndSettle();
+      expect(vm.loadFailed, isTrue);
+      expect(find.widgetWithText(FilledButton, '+50 ml'), findsNothing, reason: 'nút của hôm nay ghi nhầm ngày');
+      expect(find.widgetWithText(TextButton, 'Thử lại'), findsOneWidget);
+
+      await tester.tap(find.widgetWithText(TextButton, 'Thử lại'));
+      await tester.pumpAndSettle();
+      expect(vm.loadFailed, isFalse);
+      expect(vm.viewingYesterday, isTrue);
+      expect(find.widgetWithText(FilledButton, '+50 ml'), findsNothing);
+    },
+  );
+
+  testWidgets('đổi ngày khi ngày mới chưa tải xong: giữ nội dung cũ nhưng khóa thao tác (rà soát 21/12)', (
+    tester,
+  ) async {
+    final repo = _SlowFoodsRepo();
+    await repo.saveProfile(_profile);
+    await repo.saveHideCalories(false);
+    await repo.saveOnboardingStep(OnboardingStep.done);
+    final app = testApp(repo: repo);
+    addTearDown(app.dispose);
+    final vm = testTodayViewModel(app);
+    await pumpScreen(tester, Scaffold(body: TodayScreen(viewModel: vm)));
+    final quick = find.widgetWithText(FilledButton, '+50 ml');
+    expect(quick, findsOneWidget);
+
+    final gate = repo.gate = Completer<void>();
+    final now = clock.now();
+    vm.setDay(DateTime(now.year, now.month, now.day - 1));
+    await tester.pump();
+    expect(vm.loaded, isFalse);
+    expect(quick, findsOneWidget, reason: 'giữ nội dung cũ cho khỏi nhảy');
+    expect(quick.hitTestable(), findsNothing, reason: 'nội dung của hôm nay không bấm được khi đang tải hôm qua');
+
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(vm.loaded, isTrue);
+    expect(quick, findsNothing);
   });
 
   testWidgets('ghi nước chỉ dựng lại thẻ Nước: màn không báo đổi, báo cáo không tính lại (PR 7)', (tester) async {

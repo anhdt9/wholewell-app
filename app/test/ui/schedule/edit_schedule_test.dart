@@ -160,31 +160,24 @@ void main() {
       };
       const current = Schedule(9, 4, 480, 1, '2026-11-01', null);
 
-      // Xét 7 ngày liên tiếp từ ngày áp dụng: đủ mỗi thứ một lần (lịch theo thứ cần).
-      Map<String, List<(int, int)>> week(String from, List<(int, int)> list) {
-        final out = <String, List<(int, int)>>{};
-        var day = from;
-        for (var i = 0; i < 7; i++) {
-          out[day] = list;
-          day = nextDay(day);
-        }
-        return out;
-      }
+      // Toàn lịch mỗi ngày, không lịch nào bắt đầu hay kết thúc sau ngày áp dụng: chỉ cần xét ngày áp dụng (lịch theo
+      // thứ thì đủ 7 thứ, xem nhóm "lịch khác bắt đầu xa hơn 7 ngày").
+      Map<String, List<(int, int)>> fromDay(String from, List<(int, int)> list) => {from: list};
 
       final added = _make(today: [current]).vm..setTimeOfDay(1260);
-      expect(rows(added), week(_today, [(9, 480), (-1, 1260)]));
+      expect(rows(added), fromDay(_today, [(9, 480), (-1, 1260)]));
 
       final taken = _make(
         existing: current,
         today: [current],
         occurrences: [Occurrence(9, _today, OccurrenceStatus.taken, null)],
       ).vm..setTimeOfDay(540);
-      expect(rows(taken), week(tomorrow, [(9, 540)]));
+      expect(rows(taken), fromDay(tomorrow, [(9, 540)]));
 
       // 08:00 đã đổi thành 09:00 từ ngày mai; sửa tiếp dòng 09:00 không cộng thêm dòng cũ hay chính nó.
       final old = Schedule(9, 4, 480, 1, '2026-11-01', tomorrow);
       final next = Schedule(10, 4, 540, 1, tomorrow, null);
-      expect(rows(_make(existing: next, today: [old], upcoming: [old, next]).vm), week(tomorrow, [(10, 540)]));
+      expect(rows(_make(existing: next, today: [old], upcoming: [old, next]).vm), fromDay(tomorrow, [(10, 540)]));
 
       // Lịch mới bắt đầu sau 3 ngày: xem trước từ ngày bắt đầu, lịch hết hạn trước đó không tính (rà soát dinh dưỡng
       // thể thao 11/12/2026, mục 5).
@@ -193,7 +186,7 @@ void main() {
       final later = _make(today: [ending], upcoming: [ending]).vm
         ..setStartDay(start)
         ..setTimeOfDay(1260);
-      expect(rows(later), week(start, [(-1, 1260)]));
+      expect(rows(later), fromDay(start, [(-1, 1260)]));
     });
   });
 
@@ -238,6 +231,77 @@ void main() {
         ),
       ).vm;
       expect([for (final f in vm.ulFlags(1)) (f.nutrientId, f.amount)], [('zinc', 45.0)]);
+    });
+  });
+
+  group('lịch khác bắt đầu xa hơn 7 ngày (rà soát luồng 21/12, mục 1)', () {
+    ProductIngredient zinc(int product, double mg) => ProductIngredient(
+      id: product,
+      productId: product,
+      nutrientId: 'zinc',
+      freeName: null,
+      form: 'unknown',
+      amountPerServing: mg,
+      unit: 'mg',
+      labelAmount: mg,
+      labelUnit: 'mg',
+      isCompound: false,
+      origin: IngredientOrigin.manual,
+      confirmed: true,
+    );
+    const other = Product(5, 'Kẽm 30', CountUnit.tablet, 1);
+    // Hôm nay 29/11. Sản phẩm khác 30 mg kẽm mỗi ngày từ thứ ba 08/12; thêm 15 mg thì từ 08/12 là 45 mg (giới hạn 40).
+    const later = Schedule(1, 5, 480, 1, '2026-12-08', null);
+    EditScheduleViewModel make() => _make(
+      upcoming: const [later],
+      settings: const SettingsData(
+        profile: Profile(ageYears: 30, sex: Sex.male, heightCm: 170, weightKg: 65, activityLevel: ActivityLevel.active),
+      ),
+      catalog: (
+        products: [
+          summarizeProduct(product: _product, boxes: const [], recentDoses14Days: const [], now: _now),
+          summarizeProduct(product: other, boxes: const [], recentDoses14Days: const [], now: _now),
+        ],
+        ingredients: {
+          4: [zinc(4, 15)],
+          5: [zinc(5, 30)],
+        },
+      ),
+    ).vm;
+
+    test('lịch mới từ hôm nay vẫn báo vượt vào ngày lịch kia bắt đầu', () {
+      withClock(Clock.fixed(_now), () {
+        final vm = make();
+        expect([for (final f in vm.ulFlags(1)) (f.nutrientId, f.amount)], [('zinc', 45.0)]);
+        expect(vm.previews(1).keys, containsAll([_today, '2026-12-08']));
+      });
+    });
+
+    test('đặt lịch mới bắt đầu ngày nào cũng cho cùng cảnh báo', () {
+      withClock(Clock.fixed(_now), () {
+        final vm = make()..setStartDay('2026-12-08');
+        expect([for (final f in vm.ulFlags(1)) f.nutrientId], ['zinc']);
+      });
+    });
+
+    test('lịch mới kết thúc trước ngày lịch kia bắt đầu thì không báo', () {
+      withClock(Clock.fixed(_now), () {
+        final vm = make()..setEndDay('2026-12-07');
+        expect(vm.ulFlags(1), isEmpty);
+      });
+    });
+
+    test('lịch mới chỉ chủ nhật: xét chủ nhật đầu tiên sau khi lịch kia bắt đầu', () {
+      withClock(Clock.fixed(_now), () {
+        final vm = make()..setWeekly(true);
+        for (var i = 0; i < 7; i++) {
+          final on = vm.effectiveWeekdays & (1 << i) != 0 && vm.effectiveWeekdays != allWeekdays;
+          if (on != (i == 6)) vm.toggleWeekday(i);
+        }
+        expect(vm.effectiveWeekdays, 1 << 6);
+        expect([for (final f in vm.ulFlags(1)) f.nutrientId], ['zinc']);
+        expect(vm.previews(1).keys, contains('2026-12-13'));
+      });
     });
   });
 

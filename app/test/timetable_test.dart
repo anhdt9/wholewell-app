@@ -312,6 +312,56 @@ void main() {
     });
   });
 
+  group('ngày đủ để thấy mọi tổ hợp lịch (rà soát luồng 21/12/2026, mục 1)', () {
+    const sunday = 1 << 6;
+    List<String> span(String from, int n) {
+      final out = <String>[];
+      var day = from;
+      for (var i = 0; i < n; i++, day = nextDay(day)) {
+        out.add(day);
+      }
+      return out;
+    }
+
+    test('toàn lịch mỗi ngày: chỉ ngày đầu và mỗi mốc bắt đầu, kết thúc, kể cả xa hơn 7 ngày', () {
+      final days = scheduleChangeDays([
+        _s(1, 1, 480),
+        _s(2, 2, 480, from: '2026-12-22'),
+        _s(3, 3, 480, to: '2026-12-30'),
+      ], _today);
+      expect(days, [_today, '2026-12-22', '2026-12-30']);
+    });
+
+    test('khoảng có lịch theo thứ: tối đa 7 ngày, không vượt mốc kế tiếp', () {
+      final days = scheduleChangeDays([
+        _s(1, 1, 480),
+        const Schedule(2, 2, 480, 1, '2026-12-22', '2027-01-10', weekdays: sunday),
+        _s(3, 3, 480, from: '2026-12-25'),
+      ], _today);
+      expect(days, [_today, ...span('2026-12-22', 3), ...span('2026-12-25', 7), '2027-01-10']);
+    });
+
+    test('chỉ giữ ngày thỏa include; ngày uống lại chưa rõ không phải mốc', () {
+      const draft = Schedule(-1, 1, 480, 1, _today, null, weekdays: sunday);
+      final days = scheduleChangeDays(
+        [draft, _s(2, 2, 480, from: '2026-12-22'), _s(3, 3, 480, from: indefiniteResumeDay)],
+        _today,
+        include: draft.runsOn,
+      );
+      expect(days, ['2026-12-06', '2026-12-27']);
+    });
+
+    test('Thêm giờ: lịch theo thứ từ hôm nay và lịch khác bắt đầu sau 2 tuần cùng chạy vào chủ nhật 27/12', () {
+      final byDay = previewEdits(
+        [_s(1, 2, 480, from: '2026-12-22')],
+        [const StartSchedule(productId: 1, timeOfDay: 540, servings: 1, validFrom: _today, weekdays: sunday)],
+        markedToday: const {},
+        today: _today,
+      );
+      expect([for (final s in byDay['2026-12-27']!) s.productId], unorderedEquals([1, 2]));
+    });
+  });
+
   group('các ngày cần xét giới hạn trước khi lưu', () {
     Map<String, List<String>> days(List<Schedule> all, List<ScheduleEdit> edits, {Set<int> marked = const {}}) => {
       for (final e in previewEdits(all, edits, markedToday: marked, today: _today).entries)
