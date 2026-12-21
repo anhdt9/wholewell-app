@@ -6091,6 +6091,15 @@
   "@weekdaysSundayOnly": {
     "description": "Tóm tắt khi chỉ có chủ nhật."
   },
+  "scheduleNoRunInRange": "Không có {weekday} trong khoảng này. Chọn thêm thứ hoặc đổi ngày kết thúc.",
+  "@scheduleNoRunInRange": {
+    "description": "Đặt lịch uống, lịch tập: lặp theo một thứ mà khoảng ngày không có thứ đó; weekday là tên thứ viết thường.",
+    "placeholders": {"weekday": {"type": "String"}}
+  },
+  "scheduleNoRunInRangeMany": "Không có thứ nào đã chọn trong khoảng này. Chọn thêm thứ hoặc đổi ngày kết thúc.",
+  "@scheduleNoRunInRangeMany": {
+    "description": "Đặt lịch uống, lịch tập: lặp theo nhiều thứ mà khoảng ngày không có thứ nào đã chọn."
+  },
   "scheduleWeekdaysNone": "Chọn ít nhất một thứ.",
   "@scheduleWeekdaysNone": {
     "description": "Đặt lịch: lỗi chưa chọn thứ nào."
@@ -8561,6 +8570,16 @@
   "@householdSnackDaySkipped": {"description": "Thông báo nhỏ khi bỏ tích cả ngày."},
   "householdSnackDayTaken": "Đã đánh dấu cả ngày đã uống",
   "@householdSnackDayTaken": {"description": "Thông báo nhỏ khi tích lại cả ngày."},
+  "householdSnackPastSkipped": "Đã bỏ {count} lần. Lịch {times} vẫn giữ nguyên.",
+  "@householdSnackPastSkipped": {
+    "description": "Thông báo nhỏ khi bấm nút cả ngày (không uống) mà còn lần chưa tới giờ; times là các giờ còn lại.",
+    "placeholders": {"count": {"type": "int"}, "times": {"type": "String"}}
+  },
+  "householdSnackPastTaken": "Đã đánh dấu {count} lần đã uống. Lịch {times} vẫn giữ nguyên.",
+  "@householdSnackPastTaken": {
+    "description": "Thông báo nhỏ khi bấm nút cả ngày (đã uống) mà còn lần chưa tới giờ; times là các giờ còn lại.",
+    "placeholders": {"count": {"type": "int"}, "times": {"type": "String"}}
+  },
   "householdMenuTooltip": "Tùy chọn người nhà",
   "@householdMenuTooltip": {"description": "Nút ba chấm ở màn một người nhà."},
   "householdMenuEdit": "Sửa thông tin",

@@ -305,6 +305,24 @@ void main() {
     });
   });
 
+  test('báo trùng giờ chỉ khi hai khoảng ngày có ngày cùng chạy (rà soát luồng 21/12/2026, mục 6)', () {
+    withClock(Clock.fixed(_now), () {
+      // Hôm nay 29/11. Lịch 08:00 mỗi ngày từ thứ ba 08/12.
+      const later = Schedule(1, 4, 480, 1, '2026-12-08', null);
+      final vm = _make(upcoming: const [later]).vm..setTimeOfDay(480);
+      expect(vm.duplicate, later, reason: 'không ngày kết thúc: từ 08/12 uống hai lần');
+      vm.setEndDay('2026-12-07');
+      expect(vm.duplicate, isNull, reason: 'hết 07/12, trước khi lịch kia bắt đầu');
+      vm.setEndDay('2026-12-08');
+      expect(vm.duplicate, later);
+
+      // Lịch thứ hai từ 08/12 đến hết 09/12 (thứ ba, thứ tư): giao nhau nhưng không có thứ hai nào.
+      const monday = Schedule(2, 4, 480, 1, '2026-12-08', '2026-12-10', weekdays: 1);
+      final other = _make(upcoming: const [monday]).vm..setTimeOfDay(480);
+      expect(other.duplicate, isNull);
+    });
+  });
+
   test('cảnh báo khi lưu lịch chỉ gồm chất của sản phẩm đang lưu', () {
     withClock(Clock.fixed(_now), () {
       ProductIngredient ing(int product, String nutrient, double amount, String unit) => ProductIngredient(
@@ -348,6 +366,31 @@ void main() {
       ).vm;
       expect(vm.ulFlags(1), isEmpty, reason: 'kẽm 15 mg chưa vượt; vitamin D không thuộc sản phẩm đang lưu');
       expect([for (final f in vm.ulFlags(3)) f.nutrientId], ['zinc']);
+    });
+  });
+
+  testWidgets('màn: lặp theo thứ mà khoảng ngày không có thứ đó thì báo dưới Kết thúc, không lưu (rà soát 21/12)', (
+    tester,
+  ) async {
+    await withClock(Clock.fixed(_now), () async {
+      final made = _make();
+      final vm = made.vm..setWeekly(true);
+      for (var i = 0; i < 7; i++) {
+        if (((vm.weekdays >> i) & 1 == 1) != (i == 0)) vm.toggleWeekday(i);
+      }
+      // Hôm nay chủ nhật 29/11, kết thúc cùng ngày, chỉ thứ hai.
+      vm.setEndDay(_today);
+      await _openScreen(tester, vm);
+      const message = 'Không có thứ hai trong khoảng này. Chọn thêm thứ hoặc đổi ngày kết thúc.';
+      expect(find.text(message), findsOneWidget);
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      expect(made.schedules.calls, isEmpty);
+      expect(find.byType(EditScheduleScreen), findsOneWidget);
+
+      vm.toggleWeekday(6);
+      await tester.pump();
+      expect(find.text(message), findsNothing);
     });
   });
 

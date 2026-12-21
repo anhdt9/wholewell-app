@@ -197,6 +197,37 @@ void main() {
       });
     });
 
+    test('lặp theo thứ mà khoảng ngày không có thứ nào đã chọn: chưa lưu được (rà soát luồng 21/12/2026, mục 5)', () {
+      withClock(Clock.fixed(_now), () {
+        final (:vm, schedules: _) = make();
+        void only(int mask) {
+          vm.setWeekly(true);
+          for (var i = 0; i < 7; i++) {
+            if ((vm.weekdays >> i) & 1 != (mask >> i) & 1) vm.toggleWeekday(i);
+          }
+          expect(vm.weekdays, mask);
+        }
+
+        // Thứ hai 07/12 đến hết thứ ba 08/12, chỉ chủ nhật: không có lần nào.
+        only(1 << 6);
+        vm.setEndDay('2026-12-08');
+        expect((vm.noRunInRange, vm.canSave), (true, false));
+        vm.setEndDay('2026-12-13');
+        expect((vm.noRunInRange, vm.canSave), (false, true), reason: 'chủ nhật 13/12 là một lần');
+        vm.setEndDay(null);
+        expect(vm.noRunInRange, isFalse, reason: 'không ngày kết thúc');
+
+        // Bắt đầu thứ tư 09/12 đến hết thứ sáu 11/12, chỉ thứ bảy, chủ nhật.
+        only((1 << 5) | (1 << 6));
+        vm
+          ..setStartDay('2026-12-09')
+          ..setEndDay('2026-12-11');
+        expect(vm.noRunInRange, isTrue);
+        vm.toggleWeekday(4);
+        expect(vm.noRunInRange, isFalse, reason: 'thêm thứ sáu');
+      });
+    });
+
     test('giới hạn an toàn theo thứ: chỉ xét các thứ lịch chạy; ghi thứ bị vượt', () {
       withClock(Clock.fixed(_now), () {
         // Lịch của sản phẩm khác (mỗi ngày 40 mg kẽm): thêm 1 viên 15 mg thì vượt 40 mg vào thứ lịch chạy.

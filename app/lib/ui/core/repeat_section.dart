@@ -7,6 +7,15 @@ import '../../l10n/app_localizations.dart';
 import '../common/common_widgets.dart';
 import '../labels.dart';
 
+/// Lỗi dưới ô ngày kết thúc khi lặp theo thứ mà khoảng ngày không có thứ nào đã chọn ([weekdays]: mặt nạ thứ, bit 0 là
+/// thứ hai): chọn một thứ thì gọi tên thứ đó.
+String noRunInRangeText(AppLocalizations l10n, int weekdays) {
+  for (var i = 0; i < 7; i++) {
+    if (weekdays == 1 << i) return l10n.scheduleNoRunInRange(l10n.weekdayName('d${i + 1}'));
+  }
+  return l10n.scheduleNoRunInRangeMany;
+}
+
 class RepeatSection extends StatelessWidget {
   const RepeatSection({
     super.key,

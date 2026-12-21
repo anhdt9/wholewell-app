@@ -320,6 +320,32 @@ void main() {
   });
 
   test(
+    'biểu mẫu lịch: lặp theo thứ mà khoảng ngày không có thứ nào đã chọn thì chưa lưu được (rà soát 21/12)',
+    () async {
+      await withClock(Clock.fixed(_now), () async {
+        final state = await _ready();
+        final vm = WorkoutPlanFormViewModel(
+          plans: state.workoutPlanRepository,
+          settings: state.settingsRepository,
+          pack: state.pack,
+        );
+        addTearDown(vm.dispose);
+        vm
+          ..addItem(_bike.activityCode)
+          ..setWeekly(true);
+        for (var i = 0; i < 7; i++) {
+          if (((vm.weekdays >> i) & 1 == 1) != (i == 6)) vm.toggleWeekday(i);
+        }
+        // Thứ hai 14/12 đến hết thứ ba 15/12, chỉ chủ nhật.
+        vm.setEndDay('2026-12-15');
+        expect((vm.noRunInRange, vm.canSave), (true, false));
+        vm.setEndDay('2026-12-20');
+        expect((vm.noRunInRange, vm.canSave), (false, true));
+      });
+    },
+  );
+
+  test(
     'biểu mẫu lịch: phải có hoạt động, số phút 1–600; lưu thêm lịch; sửa khi hôm nay đã tập thì từ ngày mai',
     () async {
       await withClock(Clock.fixed(_now), () async {

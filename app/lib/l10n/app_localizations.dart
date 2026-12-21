@@ -6973,6 +6973,18 @@ abstract class AppLocalizations {
   /// **'Chủ nhật'**
   String get weekdaysSundayOnly;
 
+  /// Đặt lịch uống, lịch tập: lặp theo một thứ mà khoảng ngày không có thứ đó; weekday là tên thứ viết thường.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có {weekday} trong khoảng này. Chọn thêm thứ hoặc đổi ngày kết thúc.'**
+  String scheduleNoRunInRange(String weekday);
+
+  /// Đặt lịch uống, lịch tập: lặp theo nhiều thứ mà khoảng ngày không có thứ nào đã chọn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Không có thứ nào đã chọn trong khoảng này. Chọn thêm thứ hoặc đổi ngày kết thúc.'**
+  String get scheduleNoRunInRangeMany;
+
   /// Đặt lịch: lỗi chưa chọn thứ nào.
   ///
   /// In vi, this message translates to:
@@ -9876,6 +9888,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã đánh dấu cả ngày đã uống'**
   String get householdSnackDayTaken;
+
+  /// Thông báo nhỏ khi bấm nút cả ngày (không uống) mà còn lần chưa tới giờ; times là các giờ còn lại.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã bỏ {count} lần. Lịch {times} vẫn giữ nguyên.'**
+  String householdSnackPastSkipped(int count, String times);
+
+  /// Thông báo nhỏ khi bấm nút cả ngày (đã uống) mà còn lần chưa tới giờ; times là các giờ còn lại.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đánh dấu {count} lần đã uống. Lịch {times} vẫn giữ nguyên.'**
+  String householdSnackPastTaken(int count, String times);
 
   /// Nút ba chấm ở màn một người nhà.
   ///

@@ -2,6 +2,7 @@
 // khi lưu một giờ, tạm dừng, cho uống lại, và các ngày cần xét giới hạn trước khi lưu.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:journal_db/models.dart';
+import 'package:wholewell/domain/repeat_range.dart';
 import 'package:wholewell/domain/timetable.dart';
 
 /// Thứ bảy 05/12/2026.
@@ -359,6 +360,27 @@ void main() {
         today: _today,
       );
       expect([for (final s in byDay['2026-12-27']!) s.productId], unorderedEquals([1, 2]));
+    });
+  });
+
+  group('khoảng ngày và thứ (rà soát luồng 21/12/2026, mục 5, 6)', () {
+    test('ngày chạy đầu tiên trong khoảng, gồm cả ngày cuối', () {
+      // 05/12 là thứ bảy.
+      expect(firstRunDay(1 << 6, _today, null), _tomorrow);
+      expect(firstRunDay(1 << 6, _today, _today), isNull);
+      expect(firstRunDay(1 << 6, _today, _tomorrow), _tomorrow);
+      expect(firstRunDay(allWeekdays, _today, _today), _today);
+      expect(firstRunDay(0, _today, null), isNull);
+    });
+
+    test('ngày đầu tiên hai lịch cùng chạy', () {
+      const daily = Schedule(1, 1, 480, 1, '2026-12-20', null);
+      expect(firstSharedDay(daily, const Schedule(2, 1, 480, 1, _today, '2026-12-20')), isNull, reason: 'nối tiếp');
+      expect(firstSharedDay(daily, const Schedule(2, 1, 480, 1, _today, '2026-12-21')), '2026-12-20');
+      // 20/12 là chủ nhật; lịch chỉ thứ hai từ 20/12 đến hết 20/12: không có ngày chung.
+      expect(firstSharedDay(daily, const Schedule(2, 1, 480, 1, '2026-12-20', '2026-12-21', weekdays: 1)), isNull);
+      expect(firstSharedDay(daily, const Schedule(2, 1, 480, 1, _today, null, weekdays: 1)), '2026-12-21');
+      expect(firstSharedDay(daily, const Schedule(2, 1, 480, 1, _today, null, weekdays: 0)), isNull);
     });
   });
 

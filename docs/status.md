@@ -1509,3 +1509,8 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Đặt lịch: xem trước giới hạn an toàn xét mỗi mốc lịch bắt đầu hay kết thúc (kể cả xa hơn 7 ngày), khoảng có lịch theo thứ thì đủ 7 thứ (`scheduleChangeDays` ở `domain/timetable.dart`, dùng cho cả Đặt lịch và Thêm giờ, tạm dừng). Trước đây hai lịch bắt đầu cách nhau hơn 7 ngày cùng vượt mà lúc lưu không báo.
     - Hôm nay: đổi ngày mà ngày mới chưa tải xong thì nội dung cũ vẫn hiện nhưng không bấm được; tải lỗi thì hiện lỗi kèm "Thử lại". Trước đây nút "+50 ml" của hôm nay còn bấm được khi đang xem hôm qua.
     - Khôi phục từ tệp: chọn tệp khác mà đọc lỗi thì bỏ tệp đã chọn trước, không khôi phục bằng tệp cũ.
+298. **Sửa bốn lỗi mức vừa của bản rà soát luồng 21/12/2026** (21/12/2026, nhánh `sua-loi/bon-loi-muc-vua`; chủ dự án yêu cầu). Sửa lỗi; hai chỗ thêm chữ, ghi vào thiết kế [planner](design/planner.md) và [kho-dung-chung](design/kho-dung-chung.md). Mỗi lỗi có test hồi quy.
+    - Kho dùng chung: tab Bổ sung chưa có sản phẩm (hay đã lưu trữ hết) vẫn có thẻ Kho dùng chung trên màn trống; trước đây bật ở tab Tôi xong không có lối vào màn người nhà.
+    - Lặp theo thứ (lịch uống, lịch tập): khoảng ngày không có thứ nào đã chọn thì báo dưới ô Kết thúc ("Không có chủ nhật trong khoảng này. Chọn thêm thứ hoặc đổi ngày kết thúc.") và không lưu (`firstRunDay`, `domain/repeat_range.dart`; lịch uống tính từ ngày áp dụng, kể cả khi hôm nay đã đánh dấu).
+    - Báo trùng giờ ở Đặt lịch: chỉ báo khi hai lịch có ngày cùng chạy trong phần giao hai khoảng ngày (`firstSharedDay`).
+    - Lịch sử người nhà: nút cả ngày lúc còn lần chưa tới giờ báo "Đã bỏ 1 lần. Lịch 20:00 vẫn giữ nguyên." (hay "Đã đánh dấu 1 lần đã uống…") thay vì "cả ngày"; Hoàn tác chỉ đảo các lần vừa đổi.

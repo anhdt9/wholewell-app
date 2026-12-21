@@ -153,7 +153,13 @@ void main() {
       expect(find.text('Thêm người nhà ở tab Bổ sung'), findsOneWidget);
 
       final router = _router(tester);
-      unawaited(router.push(AppRoutes.household));
+      // Kho còn trống: tab Bổ sung vẫn có dòng Kho dùng chung cạnh màn trống (rà soát luồng 21/12/2026, mục 4).
+      await tester.tap(tabItem('Bổ sung'));
+      await tester.pumpAndSettle();
+      expect(find.text('Chưa có sản phẩm bổ sung nào.'), findsOneWidget);
+      expect(find.text('Đang bật · chưa có người nhà'), findsOneWidget);
+      await expectA11yGuidelines(tester);
+      await tester.tap(find.byKey(const ValueKey('household-row')));
       await tester.pumpAndSettle();
       // Màn không còn công tắc; chưa có người nhà thì giới thiệu và nút Thêm người nhà.
       expect(find.text('Dùng chung kho với người nhà'), findsNothing);
@@ -451,6 +457,52 @@ void main() {
       expect(find.descendant(of: toggle, matching: find.text('Đánh dấu cả ngày: Đã uống')), findsOneWidget);
     });
   });
+
+  testWidgets(
+    'nút cả ngày lúc còn lần chưa tới giờ: báo số lần đã đổi và giờ còn giữ (rà soát luồng 21/12/2026, mục 7)',
+    (tester) async {
+      usePhoneViewport(tester, size: const Size(412, 1400));
+      await withClock(Clock.fixed(DateTime(2026, 12, 20, 12)), () async {
+        final state = await _state();
+        addTearDown(state.dispose);
+        final pid = await _product(state);
+        await withClock(Clock.fixed(DateTime(2026, 12, 19, 7)), () async {
+          await state.journal.setHouseholdEnabled(true);
+        });
+        final id = await withClock(
+          Clock.fixed(DateTime(2026, 12, 20, 7)),
+          () => state.journal.addHouseholdMember(_mom),
+        );
+        await state.journal.forMember(id).addSchedule(pid, 480, 1, validFrom: '2026-12-19');
+        await state.journal.forMember(id).addSchedule(pid, 1200, 1, validFrom: '2026-12-19');
+        await pumpWholeWellApp(tester, state);
+        await tester.pumpAndSettle();
+        unawaited(_router(tester).push(AppRoutes.householdFor(member: id)));
+        await tester.pumpAndSettle();
+        expect(await _remaining(state, pid), 39, reason: 'chỉ lần 08:00 đã trừ');
+
+        final toggle = find.byKey(const ValueKey('member-day-toggle'));
+        await tester.tap(toggle);
+        await tester.pumpAndSettle();
+        expect(find.text('Đã bỏ 1 lần. Lịch 20:00 vẫn giữ nguyên.'), findsOneWidget);
+        expect(find.textContaining('cả ngày không uống'), findsNothing);
+        expect(await _remaining(state, pid), 40);
+
+        // Hoàn tác chỉ đảo lần vừa đổi; lần 20:00 vẫn chưa tới giờ.
+        await tester.tap(find.text('Hoàn tác'));
+        await tester.pumpAndSettle();
+        expect(await _remaining(state, pid), 39);
+        final rows = tester.widgetList<TimedCheckRow>(find.byType(TimedCheckRow)).toList();
+        expect([for (final r in rows) (r.time, r.value)], [('08:00', true), ('20:00', false)]);
+
+        await tester.tap(toggle);
+        await tester.pumpAndSettle();
+        await tester.tap(toggle);
+        await tester.pumpAndSettle();
+        expect(find.text('Đã đánh dấu 1 lần đã uống. Lịch 20:00 vẫn giữ nguyên.'), findsOneWidget);
+      });
+    },
+  );
 
   testWidgets(
     'kho thiếu: chỉ trừ được 1 trong 2 viên thì bỏ tích báo trả 1 viên; lần không trừ được thì không báo trả',

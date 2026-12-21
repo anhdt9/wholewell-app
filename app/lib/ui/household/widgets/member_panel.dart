@@ -83,10 +83,21 @@ class _MemberPanelState extends State<MemberPanel> {
 
   Future<void> _toggleDay(AppLocalizations l10n) {
     final t = _vm.dayToggle;
+    // Còn lần chưa tới giờ: nút chỉ đổi các lần đã qua, báo đúng số lần và giờ còn giữ thay vì "cả ngày" (rà soát luồng
+    // 21/12/2026, mục 7).
+    final upcoming = [
+      for (final time in _vm.upcomingTimes) time == null ? l10n.timetableAnytimeCard : formatMinutesHhMm(time),
+    ].join(', ');
+    final count = t.doses.length;
     return _set(
       t.doses,
       taken: t.taken,
-      message: (_) => t.taken ? l10n.householdSnackDayTaken : l10n.householdSnackDaySkipped,
+      message: (_) => switch ((t.taken, upcoming.isEmpty)) {
+        (true, true) => l10n.householdSnackDayTaken,
+        (false, true) => l10n.householdSnackDaySkipped,
+        (true, false) => l10n.householdSnackPastTaken(count, upcoming),
+        (false, false) => l10n.householdSnackPastSkipped(count, upcoming),
+      },
     );
   }
 
