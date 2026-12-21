@@ -106,7 +106,7 @@ flowchart LR
 
 ```
 ┌───────────────────────────────────────┐
-│ ‹  Kho dùng chung                  ⋮  │  ← ⋮: Sửa thông tin · Xóa người nhà (màu lỗi), cho tab đang chọn
+│ ‹  Kho dùng chung                  ⋮  │  ← ⋮: Sửa thông tin · Xóa {tên} (màu lỗi), cho tab đang chọn
 ├───────────────────────────────────────┤
 │ [ bố Tuấn • ] ( mẹ Duệ • ) ( + )  →   │  ← PillChip; • chấm đỏ: lịch vượt giới hạn; vuốt ngang khi không đủ chỗ
 │ ┌───────────────────────────────────┐ │
@@ -316,7 +316,7 @@ thẻ gồm tóm tắt, cảnh báo, các giờ liền nhau (không có tiêu đ
 | Tab một người nhà | {Nam/Nữ} · {tuổi} tuổi · Thận trọng · Không so giới hạn an toàn · Lịch vượt giới hạn: {chất} · Các mức trong app dành cho người khỏe mạnh. Với tình trạng của {tên}, mức phù hợp có thể khác; hãy hỏi bác sĩ. · Kho trừ theo lịch từ {ngày}. Bỏ tích lần nào {tên} không uống để trả lại kho. Cảnh báo chưa tính thức ăn. |
 | Lịch sử uống | {n} {đơn vị} · Trong ngày · Chưa tới giờ · Kho đã hết, không trừ được · Đánh dấu cả ngày: Không uống · Đánh dấu cả ngày: Đã uống · Không có lịch uống ngày này. |
 | Thông báo nhỏ | Đã đánh dấu không uống · trả {n} {đơn vị} {sản phẩm} vào kho · Đã đánh dấu đã uống · trừ {n} {đơn vị} {sản phẩm} · Đã đánh dấu không uống · Đã đánh dấu đã uống · kho đã hết, không trừ được · Đã đánh dấu cả ngày không uống · Đã đánh dấu cả ngày đã uống · Đã xóa {tên} (không có Hoàn tác: xóa hẳn) · Hoàn tác (sau mỗi lần đổi lịch sử) |
-| Menu ⋮ | Sửa thông tin · Xóa người nhà |
+| Menu ⋮ | Sửa thông tin · Xóa {tên} (tên người của tab đang chọn, vd. "Xóa bố Tuấn") |
 | Xác nhận xóa | Xóa {tên}? Thông tin, thời gian biểu và lịch sử uống của {tên} bị xóa khỏi máy. Số đã trừ khỏi kho giữ nguyên. |
 | Thêm giờ, Sửa giờ | Thêm giờ cho {tên} · Sửa giờ cho {tên} · Lịch của {tên} vượt giới hạn an toàn |
 | Chi tiết sản phẩm | Ngày hết tính theo lịch của mọi người. |

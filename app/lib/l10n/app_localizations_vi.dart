@@ -5898,7 +5898,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get householdMenuEdit => 'Sửa thông tin';
 
   @override
-  String get householdMenuDelete => 'Xóa người nhà';
+  String householdMenuDelete(String name) {
+    return 'Xóa $name';
+  }
 
   @override
   String householdDeleteTitle(String name) {

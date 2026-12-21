@@ -379,7 +379,8 @@ void main() {
       // Xóa người của tab đang chọn: về tab người đầu tiên.
       await tester.tap(find.byTooltip('Tùy chọn người nhà'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Xóa người nhà'));
+      // Mục xóa mang tên người của tab đang chọn.
+      await tester.tap(find.text('Xóa Bố'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Xóa'));
       await tester.pumpAndSettle();

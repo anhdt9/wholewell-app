@@ -9889,11 +9889,11 @@ abstract class AppLocalizations {
   /// **'Sửa thông tin'**
   String get householdMenuEdit;
 
-  /// Menu: xóa người nhà.
+  /// Menu ⋮ của Kho dùng chung: xóa người nhà của tab đang chọn.
   ///
   /// In vi, this message translates to:
-  /// **'Xóa người nhà'**
-  String get householdMenuDelete;
+  /// **'Xóa {name}'**
+  String householdMenuDelete(String name);
 
   /// Tiêu đề hộp thoại xóa người nhà.
   ///

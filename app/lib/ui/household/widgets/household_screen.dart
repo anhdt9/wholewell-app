@@ -100,7 +100,7 @@ class _HouseholdScreenState extends State<HouseholdScreen> {
                   onPressed: () => context.pushOnce<void>(AppRoutes.householdEdit(selected.id)),
                 ),
                 RowMenuItem(
-                  label: l10n.householdMenuDelete,
+                  label: l10n.householdMenuDelete(selected.name),
                   destructive: true,
                   onPressed: () => unawaited(_delete(l10n, member, selected)),
                 ),
