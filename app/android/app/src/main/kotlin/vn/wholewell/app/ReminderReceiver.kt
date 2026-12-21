@@ -84,7 +84,8 @@ class ReminderReceiver : BroadcastReceiver() {
         )
         // Chỉ nhắc lịch còn hiệu lực ngày đó và chưa đánh dấu ngày đó.
         val due = ReminderLogic.dueEntries(slot, day, ReminderScheduler.loadHandled(context))
-        if (due.isNotEmpty()) {
+        // Đã kêu cho lần này (đổi múi giờ hay chỉnh giờ máy lùi lại) thì không kêu lần hai.
+        if (due.isNotEmpty() && ReminderScheduler.firstRing(context, ReminderLogic.RUNG_DOSE, tod, day)) {
             ReminderScheduler.showDoseNotification(context, slot, due, day)
         }
         if (ReminderLogic.hasEntriesFrom(slot, ReminderLogic.nextDay(day))) {

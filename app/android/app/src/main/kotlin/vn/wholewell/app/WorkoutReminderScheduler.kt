@@ -46,6 +46,7 @@ object WorkoutReminderScheduler {
     fun sync(ctx: Context, enabled: Boolean, plans: List<WorkoutPlanEntry>, day: String, handledPlanIds: Set<Int>) {
         if (!enabled || plans.isEmpty()) {
             prefs(ctx).edit().putBoolean(KEY_ON, false).remove(KEY_PLANS).remove(KEY_HANDLED).apply()
+            ReminderScheduler.forgetRung(ctx, ReminderLogic.RUNG_WORKOUT, emptySet())
             cancelAlarm(ctx)
             cancelNotice(ctx)
             return
@@ -56,6 +57,7 @@ object WorkoutReminderScheduler {
             .putString(KEY_PLANS, WorkoutReminderLogic.encode(plans))
             .putString(KEY_HANDLED, ReminderLogic.encodeHandled(handled))
             .apply()
+        ReminderScheduler.forgetRung(ctx, ReminderLogic.RUNG_WORKOUT, plans.map { it.timeOfDayMinutes }.toSet())
         shown(ctx)?.let { (shownDay, minutes) ->
             if (WorkoutReminderLogic.due(plans, shownDay, minutes, handled).isEmpty()) cancelNotice(ctx)
         }
@@ -94,7 +96,10 @@ object WorkoutReminderScheduler {
         if (minutes >= 0 && day != null && prefs(ctx).getBoolean(KEY_ON, false)) {
             val plans = loadPlans(ctx)
             val handled = loadHandled(ctx)
-            if (WorkoutReminderLogic.shouldShow(plans, day, minutes, handled, System.currentTimeMillis())) {
+            if (WorkoutReminderLogic.shouldShow(plans, day, minutes, handled, System.currentTimeMillis()) &&
+                // Đã kêu cho lần này (đổi múi giờ hay chỉnh giờ máy lùi lại) thì không kêu lần hai.
+                ReminderScheduler.firstRing(ctx, ReminderLogic.RUNG_WORKOUT, minutes, day)
+            ) {
                 show(ctx, WorkoutReminderLogic.due(plans, day, minutes, handled), day, minutes)
             }
         }
