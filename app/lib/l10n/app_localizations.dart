@@ -9787,12 +9787,6 @@ abstract class AppLocalizations {
   /// **'Lịch sử uống'**
   String get householdHistory;
 
-  /// Dòng giải thích dưới lịch sử uống của người nhà: mặc định đã uống theo lịch, sửa được.
-  ///
-  /// In vi, this message translates to:
-  /// **'Lượng dùng tính theo lịch. Hôm nào {name} không uống thì bỏ tích để trả lại kho.'**
-  String householdHistoryNote(String name);
-
   /// Lần hôm nay chưa tới giờ.
   ///
   /// In vi, this message translates to:
@@ -9805,16 +9799,16 @@ abstract class AppLocalizations {
   /// **'Kho đã hết, không trừ được'**
   String get householdOutOfStock;
 
-  /// Nút cạnh hàng chọn ngày: bỏ tích mọi lần đã qua giờ của ngày đang xem.
+  /// Dòng cuối thẻ lịch sử uống: bỏ tích mọi lần đã qua giờ của ngày đang xem.
   ///
   /// In vi, this message translates to:
-  /// **'Không uống'**
+  /// **'Đánh dấu cả ngày: Không uống'**
   String get householdDaySkip;
 
-  /// Nút cạnh hàng chọn ngày: tích lại mọi lần của ngày đang xem.
+  /// Dòng cuối thẻ lịch sử uống: tích lại mọi lần của ngày đang xem.
   ///
   /// In vi, this message translates to:
-  /// **'Đã uống'**
+  /// **'Đánh dấu cả ngày: Đã uống'**
   String get householdDayTake;
 
   /// Ngày không có lịch của người nhà.
@@ -9823,22 +9817,28 @@ abstract class AppLocalizations {
   /// **'Không có lịch uống ngày này.'**
   String get householdNoSchedulesDay;
 
-  /// Thẻ trên cùng ở tab một người nhà, và tiêu đề màn thời gian biểu của người đó.
+  /// Dòng ở thẻ trên cùng của tab một người nhà, mở thời gian biểu của người đó.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thời gian biểu'**
+  String get householdTimetableRow;
+
+  /// Tiêu đề màn thời gian biểu của một người nhà.
   ///
   /// In vi, this message translates to:
   /// **'Thời gian biểu của {name}'**
   String householdTimetableOf(String name);
 
-  /// Chữ phụ cuối màn một người nhà.
+  /// Ghi chú duy nhất cuối tab một người nhà.
   ///
   /// In vi, this message translates to:
-  /// **'Kho trừ cho {name} từ {date}. Cảnh báo tính theo lịch, chưa tính thức ăn.'**
+  /// **'Kho trừ theo lịch từ {date}. Bỏ tích lần nào {name} không uống để trả lại kho. Cảnh báo chưa tính thức ăn.'**
   String householdFooter(String name, String date);
 
-  /// Chữ phụ cuối màn khi người nhà chưa so giới hạn.
+  /// Ghi chú duy nhất cuối tab khi người nhà chưa so giới hạn.
   ///
   /// In vi, this message translates to:
-  /// **'Kho trừ cho {name} từ {date}.'**
+  /// **'Kho trừ theo lịch từ {date}. Bỏ tích lần nào {name} không uống để trả lại kho.'**
   String householdFooterNoLimits(String name, String date);
 
   /// Thông báo nhỏ khi bỏ tích một lần.
@@ -9889,11 +9889,11 @@ abstract class AppLocalizations {
   /// **'Sửa thông tin'**
   String get householdMenuEdit;
 
-  /// Menu: xóa người nhà.
+  /// Menu ⋮ của Kho dùng chung: xóa người nhà của tab đang chọn.
   ///
   /// In vi, this message translates to:
-  /// **'Xóa người nhà'**
-  String get householdMenuDelete;
+  /// **'Xóa {name}'**
+  String householdMenuDelete(String name);
 
   /// Tiêu đề hộp thoại xóa người nhà.
   ///

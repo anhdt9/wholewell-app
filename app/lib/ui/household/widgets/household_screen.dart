@@ -1,5 +1,5 @@
 /// Màn Kho dùng chung (thiết kế kho-dung-chung): mỗi người nhà một tab (tên người nhà), tab cuối "+" mở Thêm người nhà.
-/// Tab của một người: thẻ Thời gian biểu của người đó, lịch sử uống. Bật, tắt tính năng ở tab Tôi.
+/// Tab của một người: thẻ hồ sơ, thời gian biểu, cảnh báo; thẻ lịch sử uống. Bật, tắt tính năng ở tab Tôi.
 library;
 
 import 'dart:async';
@@ -100,7 +100,7 @@ class _HouseholdScreenState extends State<HouseholdScreen> {
                   onPressed: () => context.pushOnce<void>(AppRoutes.householdEdit(selected.id)),
                 ),
                 RowMenuItem(
-                  label: l10n.householdMenuDelete,
+                  label: l10n.householdMenuDelete(selected.name),
                   destructive: true,
                   onPressed: () => unawaited(_delete(l10n, member, selected)),
                 ),
@@ -130,11 +130,10 @@ class _HouseholdScreenState extends State<HouseholdScreen> {
     );
   }
 
-  /// Hàng tab: tên từng người nhà (lịch vượt giới hạn thì có dấu cảnh báo), tab cuối "+" mở Thêm người nhà (đủ 5
+  /// Hàng tab: tên từng người nhà (lịch vượt giới hạn thì có chấm đỏ sau tên), tab cuối "+" mở Thêm người nhà (đủ 5
   /// người thì không có). Vuốt ngang khi không đủ chỗ.
   Widget _tabs(BuildContext context, AppLocalizations l10n) {
     final vm = viewModel;
-    final warning = context.dsColors.warning.text;
     final selectedId = vm.selectedId;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -147,7 +146,7 @@ class _HouseholdScreenState extends State<HouseholdScreen> {
               key: ValueKey('member-tab-${t.member.id}'),
               label: t.member.name,
               semanticLabel: t.overLimit ? l10n.householdTabUlSemantic(t.member.name) : null,
-              icon: t.overLimit ? Icon(AppIcons.warning, color: warning) : null,
+              dot: t.overLimit,
               selected: t.member.id == selectedId,
               onSelected: (_) => vm.select(t.member.id),
             ),

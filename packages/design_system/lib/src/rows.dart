@@ -651,6 +651,91 @@ class CheckboxRow extends StatelessWidget {
   }
 }
 
+/// Dòng một lần theo giờ trong danh sách đánh dấu (lịch sử uống): giờ ở cột đầu thẳng hàng chữ tên, rộng bằng "00:00"
+/// cho mọi dòng cùng cột (giờ rỗng vẫn giữ chỗ); dòng phụ dưới tên; ô chọn ở cuối, thẳng cột mũi tên của dòng khác.
+/// Đặt trong [GroupCard] với `dividerInset: GroupCard.textRowTextInset`. [onChanged] null: ô tắt, chữ mờ (vd. lần chưa
+/// tới giờ). Chạm cả dòng là đổi.
+class TimedCheckRow extends StatelessWidget {
+  const TimedCheckRow({
+    super.key,
+    required this.time,
+    required this.title,
+    this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String time;
+  final String title;
+  final String? subtitle;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.dsColors;
+    final theme = Theme.of(context);
+    final changed = onChanged;
+    final enabled = changed != null;
+    void toggle() => changed?.call(!value);
+    final horizontal = GroupCard.contains(context) ? AppSpacing.md : AppSpacing.lg;
+    final titleStyle = tabularNumberStyle(
+      ListRow.titleStyle(context).copyWith(color: enabled ? null : ds.textSecondary),
+    );
+    final subtitleStyle = tabularNumberStyle(
+      (theme.listTileTheme.subtitleTextStyle ?? theme.textTheme.bodyMedium)?.copyWith(color: ds.textSecondary),
+    );
+    final timeCell = Stack(
+      children: [
+        ExcludeSemantics(
+          child: Opacity(opacity: 0, child: Text('00:00', style: titleStyle)),
+        ),
+        Text(time, style: titleStyle),
+      ],
+    );
+    return MergeSemantics(
+      child: InkWell(
+        onTap: enabled ? toggle : null,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSize.iconBadge + 2 * ListRow.verticalPadding),
+          child: Padding(
+            padding: EdgeInsetsDirectional.only(
+              start: horizontal,
+              end: horizontal - AppSize.checkboxInset,
+              top: ListRow.verticalPadding,
+              bottom: ListRow.verticalPadding,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      timeCell,
+                      const SizedBox(width: AppSize.rowGap),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(title, style: titleStyle),
+                            if (subtitle != null) Text(subtitle!, style: subtitleStyle),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Checkbox(value: value, onChanged: enabled ? (_) => toggle() : null),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Dòng có nút radio ở đầu dòng (thay `RadioListTile`), đặt trong `RadioGroup<T>`: chạm cả dòng là chọn [value].
 class RadioRow<T> extends StatelessWidget {
   const RadioRow({
