@@ -1,6 +1,6 @@
 # Trạng thái dự án
 
-Cập nhật 20/12/2026. Agent cập nhật tệp này khi xong một việc.
+Cập nhật 21/12/2026. Agent cập nhật tệp này khi xong một việc.
 
 Người mới nhận dự án: đọc [handoff.md](handoff.md) trước.
 
@@ -10,6 +10,7 @@ Bảng duy nhất cho biết lỗi nào còn mở từ các báo cáo rà soát 
 
 | Báo cáo | Mục | Trạng thái |
 |---|---|---|
+| [Rà soát luồng và UX 21/12/2026](audit-luong-ux-2026-12-21.md) | 1–7; ba đề xuất UX cuối báo cáo | Mục 1–3 đã sửa (mục 297), mục 4–7 đã sửa (mục 298). Ba đề xuất UX (ghi lại bữa phụ, dòng chưa nhận ra khi xác nhận nhãn, "Ghi bù"): đang làm thiết kế, chờ chủ dự án duyệt. |
 | [Kiểm toán 02/12/2026](audit-2026-12-02.md) | C2: ngắt giữa lúc đang mã hóa tại chỗ khi khôi phục | Giới hạn đã biết: bỏ bản tạm (mục 87, sửa sau tái kiểm 03/12) |
 | [Rà soát Flutter best practices 08/12/2026](audit-flutter-best-practices-2026-12-08.md) | 6–8 (hiệu năng, giao diện, trải nghiệm); 9.2 đo trên máy tầm trung; 9.3 và 10 (giao diện, trải nghiệm, máy tính bảng, Predictive Back, tổng quan 7 ngày) | Lỗi thật đã sửa (mục 156, 158, 160); phần còn lại là việc mới hoặc đổi thiết kế, cần đặc tả hoặc chủ dự án quyết (lý do từng mục ở mục 158, 160). Mục 9.1 xong (mục 256, 257); điều hướng ở 3.5, Predictive Back ở 4.3, màu cứng và bản chính sách ở 9.3 xong (mục 261); màu dòng vượt ở 9.3 chốt giữ (mục 257); thống nhất thẻ vượt giới hạn ở 9.3 xong (mục 258); tiến độ đọc nhiều ảnh nhãn xong (mục 259); màn rộng, kiểu kiểm lỗi biểu mẫu, đóng khung danh sách ở 7.2 và 9.3 xong (mục 264). Việc còn chờ chủ dự án quyết gom ở [cho-quyet-2026-12-17.md](cho-quyet-2026-12-17.md). Tổng quan 7 ngày, ghi nhiều món, chép bữa trước: đặc tả và thiết kế đã duyệt, đang code (mục 161) |
 
@@ -1514,4 +1515,5 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Lặp theo thứ (lịch uống, lịch tập): khoảng ngày không có thứ nào đã chọn thì báo dưới ô Kết thúc ("Không có chủ nhật trong khoảng này. Chọn thêm thứ hoặc đổi ngày kết thúc.") và không lưu (`firstRunDay`, `domain/repeat_range.dart`; lịch uống tính từ ngày áp dụng, kể cả khi hôm nay đã đánh dấu).
     - Báo trùng giờ ở Đặt lịch: chỉ báo khi hai lịch có ngày cùng chạy trong phần giao hai khoảng ngày (`firstSharedDay`).
     - Lịch sử người nhà: nút cả ngày lúc còn lần chưa tới giờ báo "Đã bỏ 1 lần. Lịch 20:00 vẫn giữ nguyên." (hay "Đã đánh dấu 1 lần đã uống…") thay vì "cả ngày"; Hoàn tác chỉ đảo các lần vừa đổi.
+299. **Thiết kế ba cải tiến UX từ bản rà soát luồng 21/12/2026, chờ duyệt** (21/12/2026, nhánh `thiet-ke/ux-ra-soat-21-12`; chủ dự án đồng ý làm thiết kế). [Thiết kế](design/ux-ra-soat-21-12.md): dòng ghi lại cả bữa có số món ("Ghi lại 5 món bữa phụ hôm qua"); Xác nhận thành phần thêm "Còn {n} dòng chưa nhận ra", chạm để cuộn tới; nút nổi ở ngày cũ "Sửa" thành "Ghi bù" (dấu cộng), bảng "Ghi bù cho {ngày}". Chưa code.
 300. **Danh sách chuẩn bị trên Play Console cho thử nghiệm kín** (21/12/2026, nhánh `tai-lieu/chuan-bi-play-console`; chủ dự án đồng ý). Việc loại tài liệu. [closed-beta-checklist.md](closed-beta-checklist.md) thêm mục 0 (tra trang Play Console 21/12): 12 người × 14 ngày liên tục, mức API đích 36 (app đã đạt), SHA-1 của khóa ký Play cho OAuth Drive, Health apps declaration kèm câu "không phải thiết bị y tế" trong mô tả, Data safety cho tính năng mới, quyền nhắc đúng giờ, trang cửa hàng. Còn chờ chủ dự án: nơi đăng chính sách quyền riêng tư (chưa có địa chỉ web công khai), arm64 hay thêm 32 bit.
