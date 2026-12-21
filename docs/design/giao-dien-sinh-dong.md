@@ -161,3 +161,18 @@ flowchart LR
 - [x] Cỡ chữ 200%, vùng chạm tối thiểu 32 dp, độ tương phản ≥ 4,5:1 sáng/tối
 - [x] Không ảnh nền toàn màn hình, không thư viện ngoài, 100% offline
 - [x] Không đặt quảng cáo hay chừa chỗ quảng cáo
+
+## Đổi ngày 21/12/2026: vầng phủ cả màn ở tab Hôm nay, Bổ sung
+
+Chủ dự án thấy màu nền ở tab Hôm nay và Bổ sung "chỉ có nửa màn hình", muốn đậm hơn và phủ cả màn; chọn "đứng yên, luôn
+hiện" và "gấp đôi".
+
+- Tab Hôm nay, Bổ sung: vầng sắc phủ cả màn (`AmbientScaffold(glowFill: true)`), đậm ở đỉnh, nhạt dần xuống đáy nhưng
+  đáy vẫn còn một phần tư độ đậm, không về hẳn nền phẳng. Cuộn không làm mờ vầng.
+- Độ đậm gấp đôi (`glowIntensity: 2`; Bổ sung 0,8 lần của Hôm nay). Độ đậm ở tâm vầng bị chặn theo từng màu
+  (`AmbientTopGlow.maxAlpha`): chữ tiêu đề nhóm (`sectionTitle`, cỡ 13) và chữ phụ đè trên vầng phải giữ tương phản
+  4,5:1. Nền sáng với màu thương hiệu: gấp đôi (0,28) chỉ còn 4,32:1 nên dừng ở khoảng 0,24; xem ngày cũ (màu trung
+  tính) dừng thấp hơn.
+- Thanh trên: trong suốt khi ở đầu trang; nội dung cuộn dưới thì nền đặc cùng tông với vầng (`AmbientTopGlow.topTint`)
+  kèm vạch viền mờ.
+- Màn Nước uống, Lịch tập, Vận động 7 ngày, Chào mừng giữ vầng đỉnh màn mờ dần khi cuộn như cũ. Tab Tôi giữ nền phẳng.
