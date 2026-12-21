@@ -1497,3 +1497,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Tab có lịch vượt giới hạn: chấm đỏ sau tên (`PillChip.dot` mới) thay tam giác cảnh báo.
     - Menu ⋮: "Xóa người nhà" đổi thành "Xóa {tên}" theo tab đang chọn (vd. "Xóa bố Tuấn").
     - Cập nhật [thiết kế](design/kho-dung-chung.md) (mục chốt 8).
+295. **Tab Hôm nay, Bổ sung: màu nền phủ cả màn, đậm hơn** (21/12/2026, nhánh `giao-dien/nen-phu-ca-man`; chủ dự án chọn "đứng yên, luôn hiện" và "gấp đôi").
+    - `AmbientTopGlow` thêm `fill` (phủ cả màn, đáy còn một phần tư độ đậm), `intensity`, `topTint`; `DsAppBar` thêm `scrolledColor` (nền đặc cùng tông vầng khi nội dung cuộn dưới thanh).
+    - Hai tab dùng vầng phủ cả màn, gấp đôi, cuộn không mờ. Độ đậm chặn theo từng màu (`AmbientTopGlow.maxAlpha`) để tiêu đề nhóm và chữ phụ đè trên vầng giữ tương phản 4,5:1 (nền sáng màu thương hiệu dừng ở khoảng 0,24 thay 0,28).
+    - Cập nhật [thiết kế](design/giao-dien-sinh-dong.md).

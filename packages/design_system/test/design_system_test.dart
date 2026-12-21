@@ -2323,6 +2323,62 @@ void main() {
       expect(glowBox(), findsNothing);
     });
 
+    testWidgets(
+      'vầng phủ cả màn (glowFill): cao bằng màn, đậm theo glowIntensity, đáy vẫn có sắc, cuộn không mờ; thanh '
+      'trên khi cuộn có nền topTint',
+      (tester) async {
+        tester.view.physicalSize = const Size(400, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final color = testPalette.light.brand.color;
+        late BuildContext ctx;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: _theme(),
+            home: Builder(
+              builder: (context) {
+                ctx = context;
+                return AmbientScaffold(
+                  glowColor: color,
+                  glowFill: true,
+                  glowIntensity: 2,
+                  appBar: DsAppBar(
+                    title: const Text('Hôm nay'),
+                    transparentWhenAtTop: true,
+                    scrolledColor: AmbientTopGlow.topTint(context, color, intensity: 2),
+                  ),
+                  body: ListView(children: const [SizedBox(height: 2000)]),
+                );
+              },
+            ),
+          ),
+        );
+        final glow = find.descendant(
+          of: find.byType(AmbientTopGlow),
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is DecoratedBox && w.decoration is BoxDecoration && (w.decoration as BoxDecoration).gradient != null,
+          ),
+        );
+        expect(tester.getSize(glow).height, 800);
+        final gradient = (tester.widget<DecoratedBox>(glow).decoration as BoxDecoration).gradient! as RadialGradient;
+        // Gấp đôi (0,14 × 2), chặn ở mức chữ tiêu đề nhóm và chữ phụ còn đạt 4,5:1.
+        final peak = gradient.colors.first.a;
+        expect(peak, greaterThan(0.14));
+        expect(peak, lessThanOrEqualTo(0.28 + 1e-6));
+        expect(peak, moreOrLessEquals(AmbientTopGlow.maxAlpha(ctx, color).clamp(0, 0.28), epsilon: 0.005));
+        expect(gradient.colors.last.a, greaterThan(0), reason: 'đáy màn vẫn có sắc');
+
+        await tester.drag(find.byType(ListView), const Offset(0, -400));
+        await tester.pumpAndSettle();
+        expect(glow, findsOneWidget, reason: 'cuộn không làm mờ vầng');
+        expect(
+          tester.widget<AppBar>(find.byType(AppBar)).backgroundColor,
+          AmbientTopGlow.topTint(ctx, color, intensity: 2),
+        );
+      },
+    );
+
     testWidgets('TargetRangeBar trượt mượt và tôn trọng disableAnimations', (tester) async {
       Widget bar(double pct, {bool disable = false}) => MaterialApp(
         theme: _theme(),

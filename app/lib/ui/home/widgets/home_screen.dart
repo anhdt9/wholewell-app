@@ -66,7 +66,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   /// Thanh cuộn của từng tab: chạm lại tab đang mở thì cuộn lên đầu.
   final _scrolls = List.generate(3, (_) => ScrollController());
-  final _glowOpacity = ValueNotifier<double>(1);
 
   @override
   void initState() {
@@ -153,19 +152,8 @@ class _HomeScreenState extends State<HomeScreen> {
   void _selectTab(int i) {
     if (i == _tab) return;
     widget.todayViewModel.resetToToday();
-    _syncGlow(tab: i);
     _navVisible.value = true;
     setState(() => _tab = i);
-  }
-
-  void _syncGlow({int? tab, double? pixels}) {
-    final active = tab ?? _tab;
-    if (active >= 2) {
-      _glowOpacity.value = 0;
-      return;
-    }
-    final offset = pixels ?? (_scrolls[active].hasClients ? _scrolls[active].offset : 0.0);
-    _glowOpacity.value = ambientScrollOpacity(offset);
   }
 
   /// Thanh tab và nút tròn đang hiện; cuộn xuống thì ẩn, cuộn lên thì hiện (thiết kế floating-nav, đổi 12/12/2026).
@@ -180,7 +168,6 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _onScroll(ScrollNotification n) {
     if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
     final m = n.metrics;
-    if (_tab < 2 && n is ScrollUpdateNotification) _syncGlow(pixels: m.pixels);
     if (m.maxScrollExtent <= m.minScrollExtent) {
       _setNavVisible(true);
     } else if (n is UserScrollNotification) {
@@ -197,7 +184,6 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _onScrollMetrics(ScrollMetricsNotification n) {
     if (n.depth == 0 && n.metrics.axis == Axis.vertical && n.metrics.maxScrollExtent <= n.metrics.minScrollExtent) {
       _setNavVisible(true);
-      if (_tab < 2) _glowOpacity.value = 1;
     }
     return false;
   }
@@ -227,7 +213,6 @@ class _HomeScreenState extends State<HomeScreen> {
     widget.supplementsRequests?.removeListener(_onSupplementsRequest);
     widget.todayViewModel.removeListener(_openPendingAlerts);
     widget.todayViewModel.removeListener(_onTodayMeta);
-    _glowOpacity.dispose();
     _navVisible.dispose();
     for (final c in _scrolls) {
       c.dispose();
@@ -267,16 +252,30 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _scaffold(BuildContext context, AppLocalizations l10n, TodayViewModel today) {
+  /// Độ đậm vầng sắc của tab Hôm nay, Bổ sung (gấp đôi mặc định).
+  static const double _glowIntensity = 2;
+
+  Color _glowColor(BuildContext context) {
     final ds = context.dsColors;
+    return _tab == 1 ? ds.series2.color : (_viewingToday ? ds.brand.color : ds.sectionTitle);
+  }
+
+  double _glowOpacityFor(int tab) => tab == 1 ? 0.8 : 1;
+
+  /// Nền thanh trên khi nội dung cuộn dưới nó: liền màu với vầng phía sau.
+  Color _barTint(BuildContext context) =>
+      AmbientTopGlow.topTint(context, _glowColor(context), intensity: _glowIntensity, opacity: _glowOpacityFor(_tab));
+
+  Widget _scaffold(BuildContext context, AppLocalizations l10n, TodayViewModel today) {
     return AmbientScaffold(
-      // Nội dung chạy sau thanh tab nổi; danh sách các tab chừa đáy theo MediaQuery (thiết kế floating-nav). Vầng sắc
-      // nhẹ trên đỉnh tab Hôm nay (thiết kế giao-dien-sinh-dong) hòa vào nền phẳng khi cuộn xuống.
+      // Nội dung chạy sau thanh tab nổi; danh sách các tab chừa đáy theo MediaQuery (thiết kế floating-nav). Tab Hôm
+      // nay, Bổ sung: vầng sắc phủ cả màn, đậm gấp đôi, đứng yên khi cuộn (chủ dự án 21/12/2026).
       extendBody: true,
       glowVisible: _tab < 2,
-      glowColor: _tab == 1 ? ds.series2.color : (_viewingToday ? ds.brand.color : ds.sectionTitle),
-      glowOpacity: _tab == 1 ? 0.8 : 1,
-      glowOpacityListenable: _glowOpacity,
+      glowColor: _glowColor(context),
+      glowOpacity: _glowOpacityFor(_tab),
+      glowFill: true,
+      glowIntensity: _glowIntensity,
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(kToolbarHeight),
         child: _tab == 0
@@ -284,6 +283,7 @@ class _HomeScreenState extends State<HomeScreen> {
             : DsAppBar.tab(
                 key: ValueKey(_tab),
                 transparentWhenAtTop: _tab == 1,
+                scrolledColor: _tab == 1 ? _barTint(context) : null,
                 title: Text(_tab == 1 ? l10n.homeTabSupplements : l10n.homeTabMe),
               ),
       ),
@@ -366,6 +366,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return DsAppBar.tab(
       key: ValueKey(_tab),
       transparentWhenAtTop: true,
+      scrolledColor: _barTint(context),
       // Chỉ tên ngày là tiêu đề; các nút trong cụm giữa không nằm trong nút tiêu đề.
       excludeHeaderSemantics: true,
       titleSpacing: 0,

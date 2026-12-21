@@ -4,7 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'ds_colors.dart';
 
 /// Vầng sắc nhẹ ở vùng đỉnh màn hình trên nền [DsColors.canvas] (thiết kế giao-dien-sinh-dong): giúp màn chính có
-/// điểm nhấn dịu mắt mà vẫn giữ nền phẳng bên dưới và đủ độ tương phản chữ.
+/// điểm nhấn dịu mắt mà vẫn giữ nền phẳng bên dưới và đủ độ tương phản chữ. [fill]: phủ cả màn, đậm ở đỉnh, nhạt dần
+/// xuống đáy nhưng không về hẳn nền phẳng (tab Hôm nay, Bổ sung; chủ dự án 21/12/2026).
 class AmbientTopGlow extends StatelessWidget {
   const AmbientTopGlow({
     super.key,
@@ -13,7 +14,51 @@ class AmbientTopGlow extends StatelessWidget {
     this.height = 260,
     this.opacity = 1,
     this.opacityListenable,
+    this.fill = false,
+    this.intensity = 1,
   });
+
+  /// Độ mờ gốc của vầng ở tâm (trước [intensity] và [opacity]).
+  static double baseAlpha(BuildContext context) => Theme.of(context).brightness == Brightness.dark ? 0.18 : 0.14;
+
+  /// Độ mờ tối đa ở tâm vầng màu [color]: chữ tiêu đề nhóm ([DsColors.sectionTitle]) và chữ phụ
+  /// ([DsColors.textSecondary]) đè trên vầng vẫn đạt tương phản 4,5:1 (chừa 0,1).
+  static double maxAlpha(BuildContext context, Color color) {
+    final ds = context.dsColors;
+    double contrast(Color a, Color b) {
+      final la = a.computeLuminance();
+      final lb = b.computeLuminance();
+      return la > lb ? (la + 0.05) / (lb + 0.05) : (lb + 0.05) / (la + 0.05);
+    }
+
+    var alpha = 1.0;
+    while (alpha > 0) {
+      final bg = Color.alphaBlend(color.withValues(alpha: alpha), ds.canvas);
+      if (contrast(ds.sectionTitle, bg) >= 4.6 && contrast(ds.textSecondary, bg) >= 4.6) return alpha;
+      alpha -= 0.01;
+    }
+    return 0;
+  }
+
+  /// Độ mờ ở tâm vầng màu [color] với [intensity], [opacity].
+  static double peakAlpha(BuildContext context, Color color, {double intensity = 1, double opacity = 1}) =>
+      (baseAlpha(context) * intensity).clamp(0.0, maxAlpha(context, color)) * opacity.clamp(0.0, 1.0);
+
+  /// Màu đặc của nền ở đỉnh màn khi có vầng [color] (đã tính [intensity] và độ mờ [opacity]): nền của thanh trên lúc
+  /// nội dung cuộn dưới nó, để thanh liền màu với vầng phía sau mà chữ cuộn qua không lộ.
+  static Color topTint(BuildContext context, Color color, {double intensity = 1, double opacity = 1}) =>
+      Color.alphaBlend(
+        color.withValues(
+          alpha: peakAlpha(context, color, intensity: intensity, opacity: opacity) * 0.8,
+        ),
+        context.dsColors.canvas,
+      );
+
+  /// Phủ cả màn thay vì chỉ vùng đỉnh cao [height].
+  final bool fill;
+
+  /// Hệ số nhân độ đậm (1: như mặc định; 2: gấp đôi).
+  final double intensity;
 
   final Widget child;
 
@@ -33,13 +78,13 @@ class AmbientTopGlow extends StatelessWidget {
   Widget build(BuildContext context) {
     final ds = context.dsColors;
     final glowColor = color ?? ds.brand.color;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final baseAlpha = isDark ? 0.18 : 0.14;
+    // Mặc định (1 lần) giữ như cũ; đậm hơn thì chặn theo tương phản chữ.
+    final base = intensity == 1 ? baseAlpha(context) : peakAlpha(context, glowColor, intensity: intensity);
     final glowHeight = MediaQuery.paddingOf(context).top + height;
 
     Widget buildLayer(double factor) {
       final clamped = factor.clamp(0.0, 1.0);
-      final alpha = baseAlpha * clamped;
+      final alpha = base * clamped;
       if (alpha <= 0 || glowColor.a <= 0) return const SizedBox.shrink();
       return RepaintBoundary(
         child: DecoratedBox(
@@ -47,10 +92,11 @@ class AmbientTopGlow extends StatelessWidget {
             gradient: RadialGradient(
               center: const Alignment(-0.55, -1.0),
               radius: 1.85,
+              // Phủ cả màn: ngoài bán kính giữ màu cuối (một phần tư độ đậm), đáy màn vẫn có sắc.
               colors: [
                 glowColor.withValues(alpha: alpha),
-                glowColor.withValues(alpha: alpha * 0.42),
-                glowColor.withValues(alpha: 0),
+                glowColor.withValues(alpha: alpha * (fill ? 0.55 : 0.42)),
+                glowColor.withValues(alpha: fill ? alpha * 0.25 : 0),
               ],
               stops: const [0.0, 0.52, 1.0],
             ),
@@ -75,7 +121,8 @@ class AmbientTopGlow extends StatelessWidget {
             top: 0,
             left: 0,
             right: 0,
-            height: glowHeight,
+            bottom: fill ? 0 : null,
+            height: fill ? null : glowHeight,
             child: IgnorePointer(child: ExcludeSemantics(child: layer)),
           ),
           child,
@@ -106,7 +153,15 @@ class AmbientScaffold extends StatelessWidget {
     this.glowOpacity = 1,
     this.glowOpacityListenable,
     this.fadeOnScroll = false,
+    this.glowFill = false,
+    this.glowIntensity = 1,
   });
+
+  /// Xem [AmbientTopGlow.fill].
+  final bool glowFill;
+
+  /// Xem [AmbientTopGlow.intensity].
+  final double glowIntensity;
 
   final PreferredSizeWidget? appBar;
   final Widget body;
@@ -139,6 +194,8 @@ class AmbientScaffold extends StatelessWidget {
       height: glowHeight,
       opacity: glowVisible ? glowOpacity : 0,
       opacityListenable: glowOpacityListenable,
+      fill: glowFill,
+      intensity: glowIntensity,
       child: Scaffold(
         backgroundColor: Colors.transparent,
         extendBody: extendBody,
