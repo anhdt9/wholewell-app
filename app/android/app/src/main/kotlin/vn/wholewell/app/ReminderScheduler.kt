@@ -42,6 +42,8 @@ class ReminderScheduler(
         const val KEY_EXPIRY_ON = "expiry_on"
         const val KEY_EXPIRY_ENTRIES = "expiry_entries"
         const val KEY_EXPIRY_FIRED = "expiry_fired"
+        /** Các lần nhắc đã kêu (bổ sung, nước, tập) của hôm qua và hôm nay, xem [ReminderLogic.rungKey]. */
+        const val KEY_RUNG = "rung"
         const val REQUEST_CODE_PERMISSION = 4201
         /** Nhóm không có bản tóm tắt, chỉ để thông báo không kêu. */
         private const val SILENT_GROUP = "wholewell_silent"
@@ -125,6 +127,30 @@ class ReminderScheduler(
             )
 
         fun today(): String = ReminderLogic.dayKey(System.currentTimeMillis())
+
+        /**
+         * Lần nhắc [kind]/[id] của [day] chưa kêu thì ghi là đã kêu và trả true; đã kêu thì false (đổi múi giờ hay chỉnh
+         * giờ máy lùi lại làm chuông của lần đó được đặt lại).
+         */
+        fun firstRing(ctx: Context, kind: String, id: Int, day: String): Boolean {
+            val prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val rung = ReminderLogic.decodeRung(prefs.getString(KEY_RUNG, null))
+            val key = ReminderLogic.rungKey(kind, id, day)
+            if (key in rung) return false
+            prefs.edit().putString(KEY_RUNG, ReminderLogic.encodeRung(ReminderLogic.addRung(rung, key, today()))).apply()
+            return true
+        }
+
+        /** Quên các lần đã kêu của [kind] có mã không còn trong [ids] (bỏ giờ, tắt nhắc, rút đồng ý). */
+        fun forgetRung(ctx: Context, kind: String, ids: Set<Int>) {
+            val prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val rung = ReminderLogic.decodeRung(prefs.getString(KEY_RUNG, null))
+            val kept = ReminderLogic.keepRung(rung, kind, ids)
+            if (kept == rung) return
+            prefs.edit().apply {
+                if (kept.isEmpty()) remove(KEY_RUNG) else putString(KEY_RUNG, ReminderLogic.encodeRung(kept))
+            }.apply()
+        }
 
         fun scheduleSingleAlarm(ctx: Context, slot: ReminderSlot, minDelayFromNow: Boolean = false) {
             val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
@@ -725,6 +751,7 @@ class ReminderScheduler(
             if (s.timeOfDayMinutes !in newTimes) cancelSnooze(context, s.timeOfDayMinutes)
         }
         saveSlots(context, newSlots)
+        forgetRung(context, ReminderLogic.RUNG_DOSE, newTimes)
         for (slot in newSlots) {
             scheduleSingleAlarm(context, slot)
         }

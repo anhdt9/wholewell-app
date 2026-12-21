@@ -315,6 +315,45 @@ object ReminderLogic {
         return dayKey(cal.timeInMillis, tz)
     }
 
+    /** Ngày liền trước của [day] (`YYYY-MM-DD`). */
+    fun previousDay(day: String): String {
+        val (y, m, d) = day.split('-').map { it.toInt() }
+        val tz = TimeZone.getTimeZone("UTC")
+        val cal = Calendar.getInstance(tz).apply {
+            clear()
+            set(y, m - 1, d, 12, 0, 0)
+            add(Calendar.DAY_OF_YEAR, -1)
+        }
+        return dayKey(cal.timeInMillis, tz)
+    }
+
+    // Lần nhắc đã kêu, khóa `loại:mã:ngày`: đổi múi giờ hay chỉnh giờ máy lùi lại làm một giờ đã kêu thành chưa tới, chuông
+    // đặt lại không được kêu lần hai cho cùng một lần (thử trên S24 21/12/2026).
+    const val RUNG_DOSE = "dose"
+    const val RUNG_WATER = "water"
+    const val RUNG_WORKOUT = "workout"
+
+    /** Khóa của lần nhắc [kind] (bổ sung: giờ; nước: mã giờ; tập: giờ) trong [day]. */
+    fun rungKey(kind: String, id: Int, day: String): String = "$kind:$id:$day"
+
+    /** Thêm [key], bỏ các lần trước hôm qua của [today] (múi giờ lệch nhau không quá một ngày). */
+    fun addRung(rung: Set<String>, key: String, today: String): Set<String> {
+        val from = previousDay(today)
+        return (rung + key).filter { it.substringAfterLast(':') >= from }.toSet()
+    }
+
+    /** Giữ các lần đã kêu của [kind] có mã trong [ids] (giờ còn nhắc), mọi lần của loại khác giữ nguyên. */
+    fun keepRung(rung: Set<String>, kind: String, ids: Set<Int>): Set<String> =
+        rung.filter { key ->
+            val parts = key.split(':')
+            parts[0] != kind || parts.getOrNull(1)?.toIntOrNull() in ids
+        }.toSet()
+
+    fun encodeRung(rung: Set<String>): String = rung.sorted().joinToString(",")
+
+    fun decodeRung(raw: String?): Set<String> =
+        raw.orEmpty().split(',').filter { key -> key.count { it == ':' } == 2 }.toSet()
+
     /** Lịch cần nhắc trong [day]: còn hiệu lực ngày đó và chưa đánh dấu trong ngày đó. */
     fun dueEntries(slot: ReminderSlot, day: String, handled: HandledDay?): List<ReminderEntry> {
         val marked = if (handled != null && handled.day == day) handled.scheduleIds else emptySet()

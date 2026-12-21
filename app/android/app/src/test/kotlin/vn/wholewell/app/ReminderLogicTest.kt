@@ -386,4 +386,22 @@ class ReminderLogicTest {
         assertFalse(ReminderLogic.shouldFallbackToToast(notificationsEnabled = true, channelMuted = false, fromWidget = true, hasActiveNotice = true))
         assertFalse(ReminderLogic.shouldFallbackToToast(notificationsEnabled = true, channelMuted = false, fromWidget = false, hasActiveNotice = false))
     }
+
+    @Test
+    fun lanDaKeuKhongKeuLaiKhiDoiMuiGioLui() {
+        assertEquals("2026-12-20", ReminderLogic.previousDay("2026-12-21"))
+        assertEquals("2026-12-31", ReminderLogic.previousDay("2027-01-01"))
+        val key = ReminderLogic.rungKey(ReminderLogic.RUNG_DOSE, 23 * 60 + 19, "2026-12-21")
+        assertEquals("dose:1399:2026-12-21", key)
+        // Kêu ở Tokyo, về giờ Việt Nam vẫn là ngày 21: khóa còn, chuông đặt lại không kêu lần hai.
+        val rung = ReminderLogic.addRung(setOf("dose:480:2026-12-18", "water:3:2026-12-20"), key, "2026-12-21")
+        assertEquals(setOf("water:3:2026-12-20", key), rung)
+        assertTrue(key in ReminderLogic.decodeRung(ReminderLogic.encodeRung(rung)))
+        assertEquals(emptySet<String>(), ReminderLogic.decodeRung(null))
+        assertEquals(emptySet<String>(), ReminderLogic.decodeRung("hỏng,a:b"))
+        // Bỏ giờ hay tắt nhắc: chỉ quên lần của loại đó và giờ đó.
+        assertEquals(setOf("water:3:2026-12-20"), ReminderLogic.keepRung(rung, ReminderLogic.RUNG_DOSE, setOf(480)))
+        assertEquals(rung, ReminderLogic.keepRung(rung, ReminderLogic.RUNG_DOSE, setOf(1399)))
+        assertEquals(setOf(key), ReminderLogic.keepRung(rung, ReminderLogic.RUNG_WATER, emptySet()))
+    }
 }
