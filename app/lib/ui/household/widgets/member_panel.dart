@@ -232,7 +232,13 @@ class _MemberPanelState extends State<MemberPanel> {
                     ListRow(
                       key: const ValueKey('member-day-toggle'),
                       leading: IconBadge(vm.allSkipped ? AppDuotone.checkCircle : AppDuotone.endDate, tone: ds.brand),
-                      title: vm.allSkipped ? l10n.householdDayTake : l10n.householdDaySkip,
+                      // Còn lần chưa tới giờ thì nút chỉ đổi các lần đã qua: không gọi là "cả ngày".
+                      title: switch ((vm.allSkipped, vm.upcomingTimes.isEmpty)) {
+                        (true, true) => l10n.householdDayTake,
+                        (false, true) => l10n.householdDaySkip,
+                        (true, false) => l10n.householdPastTake,
+                        (false, false) => l10n.householdPastSkip,
+                      },
                       enabled: !vm.setTaken.running && vm.dayReady,
                       onTap: () => unawaited(_toggleDay(l10n)),
                     ),

@@ -954,7 +954,7 @@ flowchart LR
 - **Lặp lại, Bắt đầu, Kết thúc:** cùng khối và luật với Đặt lịch uống ở đợt 3 (chọn đủ 7 thứ thành "Mỗi ngày", kết thúc là "đến hết ngày", không trước ngày bắt đầu).
 - **Giờ:** bắt buộc (lịch tập không có kiểu "không giờ cố định"; đặc tả không có).
 - **Nhắc giờ:** bật sẵn. Bật mà Nhắc giờ của app chưa bật thì sau khi lưu mở màn mời bật như lịch uống; không bật vẫn lưu.
-- **Sửa:** thay đổi áp dụng từ hôm nay; buổi hôm nay đã đánh dấu thì từ ngày mai. Buổi đã ghi và buổi của các ngày trước (kể cả trong "Chưa đánh dấu") giữ theo lịch cũ.
+- **Sửa:** thay đổi áp dụng từ hôm nay; buổi hôm nay đã đánh dấu thì từ ngày mai. Nếu từ ngày mai tới ngày kết thúc không còn buổi nào thì lần sửa chỉ kết thúc lịch sau hôm nay, không tạo lịch rỗng. Buổi đã ghi và buổi của các ngày trước (kể cả trong "Chưa đánh dấu") giữ theo lịch cũ.
 - **Xóa lịch này:** hỏi "Xóa lịch tập này?" ("Các buổi đã ghi vẫn ở nhật ký."); xóa xong về Lịch tập, thông báo nhỏ "Đã xóa lịch" + "Hoàn tác". Lịch kết thúc từ hôm nay (buổi hôm nay chưa đánh dấu cũng mất); buổi đã ghi giữ nguyên.
 - Đóng khi đã đổi: hỏi "Bỏ thay đổi?".
 

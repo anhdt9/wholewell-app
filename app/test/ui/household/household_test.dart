@@ -482,9 +482,12 @@ void main() {
         expect(await _remaining(state, pid), 39, reason: 'chỉ lần 08:00 đã trừ');
 
         final toggle = find.byKey(const ValueKey('member-day-toggle'));
+        expect(find.descendant(of: toggle, matching: find.text('Đánh dấu các lần đã qua: Không uống')), findsOneWidget);
+        expect(find.textContaining('Đánh dấu cả ngày'), findsNothing);
         await tester.tap(toggle);
         await tester.pumpAndSettle();
         expect(find.text('Đã bỏ 1 lần. Lịch 20:00 vẫn giữ nguyên.'), findsOneWidget);
+        expect(find.descendant(of: toggle, matching: find.text('Đánh dấu các lần đã qua: Đã uống')), findsOneWidget);
         expect(find.textContaining('cả ngày không uống'), findsNothing);
         expect(await _remaining(state, pid), 40);
 
