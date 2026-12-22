@@ -1,6 +1,6 @@
 # Thiết kế UX: Ba mục còn lại của kiểm toán S24 22/12/2026
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt (chủ dự án 22/12/2026: mục 9 phương án C, mục 10 giữ phần giờ)
 Đặc tả: [docs/specs/kiem-toan-s24-muc-2-9-10.md](../specs/kiem-toan-s24-muc-2-9-10.md)
 
 Chỉ ghi phần đổi so với [widget lần uống](home-widget.md) và [ghi nhanh buổi tập](workout-quick-log.md); phần còn lại giữ như thiết kế đã duyệt.
@@ -70,7 +70,7 @@ Sau khi sửa:
 - Chạm vùng chữ mở Lần uống hôm nay như hiện nay. Mở app xong thì widget tự đủ tên, lượng, chất.
 - Cùng trạng thái này cho bản chụp cũ khi vừa nâng cấp app, tới lần mở app đầu tiên.
 
-### Mục 9. Thêm buổi tập (phương án C, đề xuất)
+### Mục 9. Thêm buổi tập (phương án C, đã chốt)
 
 Lịch "Tối" 20:00 gồm Đạp xe 30 phút và Chạy bộ 20 phút, có nhắc. Lần trước đạp xe 25 phút.
 
@@ -99,20 +99,7 @@ Biểu mẫu khi chạm dòng Đạp xe lúc 06:00 (khối chọn như hiện na
 - Lệch không quá 2 giờ (kể cả đúng 2 giờ): chọn sẵn "Thay cho buổi theo lịch", như hiện nay.
 - Hoàn tác xóa buổi vừa ghi; buổi theo lịch đã đánh dấu thì trở về chưa đánh dấu (như hiện nay).
 
-### Mục 9. Phương án A (để so)
-
-```text
-│ Gần đây                              │
-│ ○ Đạp xe                    ┌──────┐ │
-│   25 phút · 180 kcal        │ + Ghi│ │
-│   Thay cho buổi 20:00 theo  └──────┘ │
-│   lịch                               │
-```
-
-- Dòng phụ thứ hai chỉ hiện khi có buổi khớp (gần giờ nhất trong ngày, mọi khoảng cách). Thông báo sau khi ghi như C.
-- Muốn ghi thêm: chạm dòng, chọn "Ghi thêm" ở biểu mẫu.
-
-Phương án B không đổi màn: ghi nhanh luôn là ghi thêm, thông báo như hiện nay.
+Phương án A (báo trên dòng Gần đây, giữ quy tắc khớp) và B (ghi nhanh luôn là ghi thêm) đã cân nhắc, không chọn (xem đặc tả).
 
 ## Trạng thái
 
@@ -127,9 +114,8 @@ Phương án B không đổi màn: ghi nhanh luôn là ghi thêm, thông báo nh
 |---|---|
 | Widget, dòng phụ khi chưa có chi tiết | Mở app để hiện tên và thành phần |
 | Widget, TalkBack vùng chữ khi chưa có chi tiết | {giờ}, {trạng thái}, {N} sản phẩm. Mở app để hiện tên và thành phần |
-| Thông báo ghi nhanh, có đánh dấu buổi theo lịch (A, C) | Đã ghi {hoạt động} · {phút} phút, tính cho buổi {giờ} theo lịch |
+| Thông báo ghi nhanh, có đánh dấu buổi theo lịch | Đã ghi {hoạt động} · {phút} phút, tính cho buổi {giờ} theo lịch |
 | Thông báo ghi nhanh, không đánh dấu | Đã ghi {hoạt động} · {phút} phút (như cũ) |
-| Dòng phụ thứ hai ở Gần đây (chỉ A) | Thay cho buổi {giờ} theo lịch |
 
 Câu thông báo dùng giờ của buổi, không dùng tên lịch: lịch không đặt tên sẽ thành "buổi Buổi tập", và giờ đủ để nhận ra buổi trong ngày.
 

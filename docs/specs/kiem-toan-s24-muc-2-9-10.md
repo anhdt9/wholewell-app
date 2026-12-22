@@ -1,6 +1,6 @@
 # Đặc tả: Ba mục còn lại của kiểm toán S24 22/12/2026 (widget, ghi nhanh buổi tập)
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt (chủ dự án 22/12/2026: mục 9 phương án C, mục 10 giữ phần giờ)
 Thiết kế UX: [docs/design/kiem-toan-s24-muc-2-9-10.md](../design/kiem-toan-s24-muc-2-9-10.md)
 Thứ tự MVP: mục 314 trong docs/status.md; [báo cáo kiểm toán S24 22/12/2026](../audit-s24-2026-12-22.md), mục 2, 9, 10
 
@@ -53,16 +53,16 @@ Không có số hay quy tắc chuẩn mới. Hệ số quy hợp chất ra nguy�
 
 ### Mục 9. Ghi nhanh buổi tập và buổi theo lịch
 
-Chủ dự án chọn một trong ba phương án (màn và chữ ở [thiết kế](../design/kiem-toan-s24-muc-2-9-10.md)):
+Chủ dự án chọn **C** ngày 22/12/2026 (màn và chữ ở [thiết kế](../design/kiem-toan-s24-muc-2-9-10.md)). A và B đã cân nhắc, không chọn.
 
 - **A. Báo rõ, giữ quy tắc khớp.** Vẫn khớp buổi chưa đánh dấu cùng hoạt động, gần giờ nhất trong ngày. Dòng ở Gần đây có thêm dòng "Thay cho buổi {giờ} theo lịch". Thông báo sau khi ghi nêu buổi đã đánh dấu. Muốn ghi thêm thì chạm dòng để mở biểu mẫu, chọn "Ghi thêm".
 - **B. Ghi nhanh luôn là ghi thêm.** Không bao giờ đánh dấu buổi theo lịch; đánh dấu bằng thẻ ở Hôm nay hay biểu mẫu. Bỏ tiêu chí "ghi nhanh đánh dấu buổi đó" của [đặc tả ghi nhanh](workout-quick-log.md).
-- **C. Dùng lại mốc 2 giờ của lịch uống (đề xuất).**
+- **C. Dùng lại mốc 2 giờ của lịch uống (đã chốt).**
   - Ghi nhanh chỉ đánh dấu buổi cách giờ ghi không quá 2 giờ. Xa hơn thì ghi thêm: buổi theo lịch vẫn chờ, vẫn nhắc.
   - Thông báo sau khi ghi nêu buổi đã đánh dấu, như A.
   - Biểu mẫu Thêm buổi tập vẫn hiện khối chọn cho mọi buổi khớp trong ngày. Trong 2 giờ thì chọn sẵn "Thay cho buổi theo lịch" như hiện nay; xa hơn thì chọn sẵn "Ghi thêm".
   - Code: `matchingPlanSession` nhận thêm khoảng tối đa (tùy chọn). Ghi nhanh truyền 2 giờ; màn chọn sẵn theo khoảng cách. Mốc 2 giờ dùng chung một chỗ khai với khung lần uống (`schedule_phase.dart`: lệch không quá 120 phút).
-- Vì sao đề xuất C: ca 06:00 và 20:00 đúng ngay mà người dùng không phải để ý; ghi gần giờ lịch vẫn một chạm; quy tắc trùng với lịch uống nên dễ hiểu. A vẫn đánh dấu sai nếu người dùng không đọc dòng phụ. B bắt người tập đúng lịch phải đánh dấu thêm một lần.
+- Vì sao chọn C: ca 06:00 và 20:00 đúng ngay mà người dùng không phải để ý; ghi gần giờ lịch vẫn một chạm; quy tắc trùng với lịch uống nên dễ hiểu. A vẫn đánh dấu sai nếu người dùng không đọc dòng phụ. B bắt người tập đúng lịch phải đánh dấu thêm một lần.
 
 ## Tiêu chí đạt
 
@@ -79,7 +79,7 @@ Chủ dự án chọn một trong ba phương án (màn và chữ ở [thiết k
 - [ ] Gỡ widget cuối: `details` bị xóa, phần giờ còn.
 - [ ] Chính sách quyền riêng tư khớp; `privacy_rules_test` qua.
 
-**Mục 9** (ghi theo C; chủ dự án chọn A hay B thì sửa phần này trước khi duyệt)
+**Mục 9**
 
 - [ ] Lịch 20:00 gồm Đạp xe. Ghi nhanh Đạp xe lúc 06:00: buổi 20:00 vẫn chờ, vẫn nhắc; thông báo "Đã ghi Đạp xe · 25 phút".
 - [ ] Ghi nhanh lúc 19:00: buổi 20:00 thành đã tập; thông báo "Đã ghi Đạp xe · 25 phút, tính cho buổi 20:00 theo lịch"; Hoàn tác trả buổi về chưa đánh dấu.
@@ -92,7 +92,7 @@ Chủ dự án chọn một trong ba phương án (màn và chữ ở [thiết k
 - Widget mới đặt tự có tên ngay khi chưa mở app: phải chạy Dart nền để đọc CSDL, là việc chạy nền mới.
 - Đổi quy tắc khớp của biểu mẫu Thêm buổi tập, ngoài phần chọn sẵn của phương án C.
 
-## Câu hỏi còn mở
+## Đã chốt (chủ dự án, 22/12/2026)
 
-1. Mục 9: chọn A, B hay C (đề xuất C).
-2. Mục 10: khi chưa có widget vẫn giữ phần giờ (đề xuất: widget mới đặt hiện ngay giờ và nút ghi), hay không lưu gì cho tới khi có widget (widget mới đặt chỉ hiện "Mở app để tải lịch hôm nay" tới lần mở app sau)?
+1. Mục 9: phương án C.
+2. Mục 10: khi chưa có widget vẫn giữ phần giờ (không có tên sản phẩm hay chất), để widget mới đặt hiện ngay giờ và nút ghi.
