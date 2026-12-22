@@ -420,6 +420,10 @@ class _DoseTileState extends State<_DoseTile> {
         ? l10n.doseServings(fmt(schedule.servings))
         : '${fmt(doseUnits(schedule.servings, product.unitsPerServing))} ${l10n.countUnit(product.countUnit)}';
     final title = '$name · $doseLabel';
+    // Nhãn đọc của nút: kèm tên sản phẩm và giờ để biết nút thuộc dòng nào (đặc tả ui-fixes-batch-3, mục C).
+    String spoken(String action) => schedule.anytime
+        ? l10n.rowActionSemanticsNoTime(action, name)
+        : l10n.rowActionSemantics(action, name, formatMinutesHhMm(schedule.timeOfDay));
     // Lịch một lần (đặt nhắc ở Ghi lần uống): ghi rõ để biết hôm sau không còn. Lịch không giờ có nhắc: nói giờ nhắc.
     final note = isOnlyToday(schedule, dayKey(_vm.now))
         ? l10n.scheduleOnlyToday
@@ -454,7 +458,7 @@ class _DoseTileState extends State<_DoseTile> {
         // Việc chính của lần này là nút phụ (nền nhạt), việc còn lại là nút viền.
         final skip = OutlinedButton(
           onPressed: _busy ? null : () => _runGuarded(() => _mark(_vm.skip)),
-          child: BusyLabel(l10n.doseSkip, busy: markRunning),
+          child: BusyLabel(l10n.doseSkip, busy: markRunning, semanticsLabel: spoken(l10n.doseSkip)),
         );
         final (String? status, List<Widget> actions) = switch (widget.phase) {
           ScheduleWindowPhase.skipped => (
@@ -462,7 +466,7 @@ class _DoseTileState extends State<_DoseTile> {
             [
               OutlinedButton(
                 onPressed: _busy ? null : () => _runGuarded(() => _mark(_vm.clearSkip)),
-                child: BusyLabel(l10n.doseUnskip, busy: markRunning),
+                child: BusyLabel(l10n.doseUnskip, busy: markRunning, semanticsLabel: spoken(l10n.doseUnskip)),
               ),
             ],
           ),
@@ -471,7 +475,7 @@ class _DoseTileState extends State<_DoseTile> {
             [
               FilledButton.tonal(
                 onPressed: _busy ? null : () => _runGuarded(_markOverdue),
-                child: BusyLabel(l10n.doseMark, busy: takeRunning),
+                child: BusyLabel(l10n.doseMark, busy: takeRunning, semanticsLabel: spoken(l10n.doseMark)),
               ),
               skip,
             ],
@@ -486,7 +490,7 @@ class _DoseTileState extends State<_DoseTile> {
                         unawaited(HapticFeedback.selectionClick());
                         unawaited(_runGuarded(() => _take(_vm.now)));
                       },
-                child: BusyLabel(l10n.doseTaken, busy: takeRunning),
+                child: BusyLabel(l10n.doseTaken, busy: takeRunning, semanticsLabel: spoken(l10n.doseTaken)),
               ),
               skip,
             ],
@@ -498,7 +502,7 @@ class _DoseTileState extends State<_DoseTile> {
               if (offersTakeEarly(schedule: schedule, scheduleDay: _vm.day, now: _vm.now))
                 OutlinedButton(
                   onPressed: _busy ? null : () => _runGuarded(_takeEarly),
-                  child: BusyLabel(l10n.doseEarly, busy: takeRunning),
+                  child: BusyLabel(l10n.doseEarly, busy: takeRunning, semanticsLabel: spoken(l10n.doseEarly)),
                 ),
               skip,
             ],
