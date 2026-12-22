@@ -77,8 +77,10 @@ run_flow() {
       -d "$SERIAL" 2>&1 | tee "$out"; then
       return 0
     fi
-    # Chỉ thử lại khi lỗi xảy ra lúc nạp bài test (bài test chưa chạy nên dữ liệu chưa đổi).
-    grep -E "Failed to start Dart Development Service|No supported devices found" "$out" >/dev/null || return 1
+    # Chỉ thử lại khi lỗi xảy ra lúc nạp bài test (bài test chưa chạy nên dữ liệu chưa đổi): không khởi được DDS, không
+    # thấy thiết bị, hay không nối được VM service (máy ảo API 35 trên CI hay gặp ở bài sau khi mở khóa).
+    grep -E "Failed to start Dart Development Service|No supported devices found|Failed to load .*(Connecting to the VM Service timed out|Service connection disposed)" \
+      "$out" >/dev/null || return 1
     sleep 10
   done
   return 1
