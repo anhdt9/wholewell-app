@@ -4,6 +4,7 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Bảng màu thử, không phải màu của app nào (package phải đứng độc lập).
@@ -123,6 +124,9 @@ void _phone(WidgetTester tester, [Size size = const Size(360, 800)]) {
 }
 
 void main() {
+  // Mọi test của gói theo dõi rò rỉ: TextPainter, ChangeNotifier, controller tạo trong widget mà không hủy thì test hỏng.
+  LeakTesting.enable();
+  LeakTesting.settings = LeakTesting.settings.withIgnored(createdByTestHelpers: true);
   group('theme', () {
     test('emphasisStyle: độ đậm 600, giữ cỡ chữ và màu của kiểu gốc', () {
       const base = TextStyle(fontSize: 16, color: Color(0xFF112233));
@@ -440,6 +444,18 @@ void main() {
       final x = tester.getCenter(find.text('300')).dx - tester.getTopLeft(find.byType(RangeProgressBar)).dx;
       expect(x, closeTo(250, 0.5));
       semantics.dispose();
+    });
+
+    // Rò rỉ (nếu có) báo ở tearDownAll nhờ LeakTesting.enable() đầu main.
+    testWidgets('đo nhãn số không để lại TextPainter chưa hủy', (tester) async {
+      await _pumpHome(
+        tester,
+        (_) => const SizedBox(
+          width: 300,
+          child: RangeProgressBar(value: 120, low: 150, high: 300, labels: ('0', '150', '300'), semanticsLabel: 'x'),
+        ),
+      );
+      expect(find.text('150'), findsOneWidget);
     });
 
     testWidgets('chữ 200% trên thanh hẹp: không có nhãn, không tràn; sáng và tối', (tester) async {
