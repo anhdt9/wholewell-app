@@ -240,6 +240,14 @@ abstract class LabelImageHostApi {
   );
 }
 
+/// Quyền camera cho khung quét mã vạch.
+@HostApi()
+abstract class CameraHostApi {
+  /// Đã có quyền camera. Chỉ kiểm, không hỏi: khung quét dùng để biết người dùng vừa cấp quyền trong Cài đặt mà không
+  /// bật hộp hỏi quyền mỗi lần app quay lại.
+  bool hasCameraPermission();
+}
+
 /// Nhận giọng nói tiếng Việt **chỉ trên máy** (đặc tả voice-input): `SpeechRecognizer.createOnDeviceSpeechRecognizer`,
 /// từ Android 13. Không dùng bộ nhận dạng mặc định (có thể gửi âm thanh ra ngoài).
 @HostApi()

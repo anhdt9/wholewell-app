@@ -6,8 +6,11 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter/widgets.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+
+import '../../platform/messages.g.dart';
 
 /// Lề khung ngắm so với khung camera: hai bên 16 dp để khung ngắm rộng theo khung camera (chủ dự án đổi 04/12/2026);
 /// trên và dưới 56 dp, đủ chỗ nút đèn pin 48 dp (cách mép 4 dp) ở góc trên phải mà không chạm khung ngắm.
@@ -70,8 +73,17 @@ String? firstProductCode(Iterable<Barcode> barcodes) {
   return null;
 }
 
+/// Khung camera đang báo thiếu quyền mà app vừa quay lại tiền cảnh: kiểm lại quyền (không hỏi), vì người dùng có thể
+/// vừa cấp quyền trong Cài đặt (thử trên S24 22/12/2026: trước đây khung vẫn báo thiếu quyền tới khi mở lại màn).
+@visibleForTesting
+bool recheckCameraOnResume(AppLifecycleState state, MobileScannerState scanner) =>
+    state == AppLifecycleState.resumed && scanner.error?.errorCode == MobileScannerErrorCode.permissionDenied;
+
 /// Bản thật dùng `mobile_scanner`. Trên nền tảng không có camera quét thì không có khung, không có nút.
 class MobileScannerBarcodeService implements BarcodeService {
+  MobileScannerBarcodeService({CameraHostApi? cameraApi}) : _cameraApi = cameraApi ?? CameraHostApi();
+
+  final CameraHostApi _cameraApi;
   MobileScannerController? _imageController;
   bool _disposed = false;
 
@@ -87,7 +99,17 @@ class MobileScannerBarcodeService implements BarcodeService {
     required ValueChanged<String?> onCode,
     required Widget Function(BuildContext context, LivePreviewError error) onError,
     Widget Function(BuildContext context, LiveScannerTorch torch)? overlay,
-  }) => _LiveScanner(onCode: onCode, onError: onError, overlay: overlay);
+  }) => _LiveScanner(onCode: onCode, onError: onError, overlay: overlay, hasCameraPermission: hasCameraPermission);
+
+  /// Đã có quyền camera (chỉ kiểm, không hỏi); false khi nền tảng không trả lời.
+  @visibleForTesting
+  Future<bool> hasCameraPermission() async {
+    try {
+      return await _cameraApi.hasCameraPermission();
+    } on PlatformException {
+      return false;
+    }
+  }
 
   @override
   Future<String?> scanOnce() async => null;
@@ -185,9 +207,10 @@ class FakeTorch extends ChangeNotifier implements LiveScannerTorch {
 /// Khung camera thật: tự giữ bộ điều khiển chỉ nhận mã sản phẩm, dừng khi app vào nền và chạy lại khi trở lại, tắt
 /// đèn khi đóng; chỉ nhận mã trong khung ngắm (đặc tả audit-ux-2026-12, mục E).
 class _LiveScanner extends StatefulWidget {
-  const _LiveScanner({required this.onCode, required this.onError, this.overlay});
+  const _LiveScanner({required this.onCode, required this.onError, required this.hasCameraPermission, this.overlay});
 
   final ValueChanged<String?> onCode;
+  final Future<bool> Function() hasCameraPermission;
   final Widget Function(BuildContext context, LivePreviewError error) onError;
   final Widget Function(BuildContext context, LiveScannerTorch torch)? overlay;
 
@@ -205,8 +228,11 @@ class _LiveScannerState extends State<_LiveScanner> with WidgetsBindingObserver 
     WidgetsBinding.instance.addObserver(this);
   }
 
+  bool _rechecking = false;
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (recheckCameraOnResume(state, _controller.value)) unawaited(_startIfGranted());
     if (!_controller.value.hasCameraPermission) return;
     switch (state) {
       case AppLifecycleState.resumed:
@@ -215,6 +241,21 @@ class _LiveScannerState extends State<_LiveScanner> with WidgetsBindingObserver 
         unawaited(_controller.stop().catchError((Object _) {}));
       case AppLifecycleState.detached || AppLifecycleState.hidden || AppLifecycleState.paused:
         break;
+    }
+  }
+
+  /// Chạy camera nếu máy đã cấp quyền. Không gọi `start()` khi chưa có quyền, vì `start()` hỏi lại quyền: hộp hỏi
+  /// quyền sẽ hiện mỗi lần app quay lại.
+  Future<void> _startIfGranted() async {
+    if (_rechecking) return;
+    _rechecking = true;
+    try {
+      if (!await widget.hasCameraPermission() || !mounted) return;
+      await _controller.start();
+    } on Object {
+      // Camera vẫn không chạy: khung giữ lời báo lỗi như trước.
+    } finally {
+      _rechecking = false;
     }
   }
 
