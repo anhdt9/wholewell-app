@@ -90,7 +90,15 @@ class TableCache<K, V> {
 
 /// Một người nghe của một mục.
 class CacheHandle<V> {
-  CacheHandle._(this._entry, this._onChange);
+  CacheHandle._(this._entry, this._onChange) {
+    _live++;
+  }
+
+  static int _live = 0;
+
+  /// Số người nghe chưa rời, của mọi cache (để test: đóng màn thì về như trước khi mở).
+  @visibleForTesting
+  static int get debugLiveCount => _live;
 
   final _Entry<Object?, V> _entry;
   final VoidCallback _onChange;
@@ -111,6 +119,7 @@ class CacheHandle<V> {
   void cancel() {
     if (_cancelled) return;
     _cancelled = true;
+    _live--;
     _entry.handles.remove(this);
     if (_entry.handles.isEmpty) _entry.cache._remove(_entry);
   }
