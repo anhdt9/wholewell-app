@@ -22,7 +22,7 @@ Ba mục của bản kiểm toán phải sửa đặc tả đã duyệt hoặc c
 
 - Quy tắc AGENTS.md. Không đổi engine, gói dữ liệu, lược đồ CSDL. Không thêm việc chạy nền.
 - Phần Android vẫn không đọc CSDL, không quy đổi đơn vị ([đặc tả widget](home-widget.md)).
-- Mục 9 không đặt mốc thời gian mới. Phương án C chỉ dùng lại mốc 2 giờ đã có của lịch uống ([lịch kế hoạch](planner.md), "Uống thêm gần giờ lịch"; khung của `schedule_phase.dart`), nếu chủ dự án chọn.
+- Mục 9 không đặt mốc thời gian mới. Phương án C chỉ dùng lại mốc 2 giờ đã có của lịch uống ([lịch kế hoạch](planner.md), "Uống thêm gần giờ lịch"; khung của `matchDoseToScheduleWindow` trong `health_engine`), nếu chủ dự án chọn.
 
 ## Nguồn
 
@@ -61,30 +61,30 @@ Chủ dự án chọn **C** ngày 22/12/2026 (màn và chữ ở [thiết kế](
   - Ghi nhanh chỉ đánh dấu buổi cách giờ ghi không quá 2 giờ. Xa hơn thì ghi thêm: buổi theo lịch vẫn chờ, vẫn nhắc.
   - Thông báo sau khi ghi nêu buổi đã đánh dấu, như A.
   - Biểu mẫu Thêm buổi tập vẫn hiện khối chọn cho mọi buổi khớp trong ngày. Trong 2 giờ thì chọn sẵn "Thay cho buổi theo lịch" như hiện nay; xa hơn thì chọn sẵn "Ghi thêm".
-  - Code: `matchingPlanSession` nhận thêm khoảng tối đa (tùy chọn). Ghi nhanh truyền 2 giờ; màn chọn sẵn theo khoảng cách. Mốc 2 giờ dùng chung một chỗ khai với khung lần uống (`schedule_phase.dart`: lệch không quá 120 phút).
+  - Code: `isNearPlanSession` (`workout_plans.dart`). Ghi nhanh chỉ đánh dấu buổi khớp khi gần giờ; màn chọn sẵn theo cùng hàm, theo giờ đang chọn tới khi người dùng tự chọn. Mốc 2 giờ là hằng số `scheduleMatchWindowMinutes` của `health_engine`, dùng chung với khớp lần uống gần giờ lịch (`matchDoseToScheduleWindow`, lệch không quá 120 phút, đúng 2 giờ vẫn tính). Khi viết đặc tả ghi nhầm khung ở `schedule_phase.dart`; sửa lại khi code.
 - Vì sao chọn C: ca 06:00 và 20:00 đúng ngay mà người dùng không phải để ý; ghi gần giờ lịch vẫn một chạm; quy tắc trùng với lịch uống nên dễ hiểu. A vẫn đánh dấu sai nếu người dùng không đọc dòng phụ. B bắt người tập đúng lịch phải đánh dấu thêm một lần.
 
 ## Tiêu chí đạt
 
 **Mục 2**
 
-- [ ] 1.500 mg canxi carbonat, chọn lượng hợp chất: widget ghi "Canxi 600 mg" với 1 khẩu phần, "Canxi 300 mg" với nửa khẩu phần, "Canxi 1.200 mg" với 2 khẩu phần.
-- [ ] 600 mg canxi, chọn lượng nguyên tố: "Canxi 600 mg" như cũ. Vitamin D 2.000 IU: "Vitamin D 2.000 IU", nửa khẩu phần "Vitamin D 1.000 IU", như cũ.
-- [ ] Hợp chất chưa quy đổi được: chỉ tên chất, không có số.
+- [x] 1.500 mg canxi carbonat, chọn lượng hợp chất: widget ghi "Canxi 600 mg" với 1 khẩu phần, "Canxi 300 mg" với nửa khẩu phần, "Canxi 1.200 mg" với 2 khẩu phần.
+- [x] 600 mg canxi, chọn lượng nguyên tố: "Canxi 600 mg" như cũ. Vitamin D 2.000 IU: "Vitamin D 2.000 IU", nửa khẩu phần "Vitamin D 1.000 IU", như cũ.
+- [x] Hợp chất chưa quy đổi được: chỉ tên chất, không có số.
 
 **Mục 10**
 
-- [ ] Chưa đặt widget: bản chụp không có `details` (test Dart với bản giả, test JVM cho hàm quyết định, kiểm tệp trên máy ảo bản dev).
-- [ ] Vừa đặt widget: widget hiện ngay giờ, số sản phẩm, nút ghi và dòng "Mở app để hiện tên và thành phần". Mở app thì có tên, lượng, chất.
-- [ ] Gỡ widget cuối: `details` bị xóa, phần giờ còn.
-- [ ] Chính sách quyền riêng tư khớp; `privacy_rules_test` qua.
+- [ ] Chưa đặt widget: bản chụp không có `details` _(test Dart với bản giả và test JVM cho hàm quyết định đã qua; còn kiểm tệp trên máy ảo bản dev)_.
+- [ ] Vừa đặt widget: widget hiện ngay giờ, số sản phẩm, nút ghi và dòng "Mở app để hiện tên và thành phần". Mở app thì có tên, lượng, chất _(chữ và nhãn đọc đã qua test JVM, gửi lại khi quay về app đã qua test Dart; còn đặt widget thật trên máy)_.
+- [ ] Gỡ widget cuối: `details` bị xóa, phần giờ còn _(gửi lại không chi tiết đã qua test Dart; xóa trong `onDisabled` còn kiểm trên máy)_.
+- [x] Chính sách quyền riêng tư khớp; `privacy_rules_test` qua.
 
 **Mục 9**
 
-- [ ] Lịch 20:00 gồm Đạp xe. Ghi nhanh Đạp xe lúc 06:00: buổi 20:00 vẫn chờ, vẫn nhắc; thông báo "Đã ghi Đạp xe · 25 phút".
-- [ ] Ghi nhanh lúc 19:00: buổi 20:00 thành đã tập; thông báo "Đã ghi Đạp xe · 25 phút, tính cho buổi 20:00 theo lịch"; Hoàn tác trả buổi về chưa đánh dấu.
-- [ ] Lệch đúng 2 giờ thì tính là gần, như lịch uống ("không quá 2 giờ").
-- [ ] Biểu mẫu, chọn Đạp xe lúc 06:00: khối chọn hiện, chọn sẵn "Ghi thêm". Lúc 19:00: chọn sẵn "Thay cho buổi theo lịch".
+- [x] Lịch 20:00 gồm Đạp xe. Ghi nhanh Đạp xe lúc 06:00: buổi 20:00 vẫn chờ, vẫn nhắc; thông báo "Đã ghi Đạp xe · 25 phút".
+- [x] Ghi nhanh lúc 19:00: buổi 20:00 thành đã tập; thông báo "Đã ghi Đạp xe · 25 phút, tính cho buổi 20:00 theo lịch"; Hoàn tác trả buổi về chưa đánh dấu.
+- [x] Lệch đúng 2 giờ thì tính là gần, như lịch uống ("không quá 2 giờ").
+- [x] Biểu mẫu, chọn Đạp xe lúc 06:00: khối chọn hiện, chọn sẵn "Ghi thêm". Lúc 19:00: chọn sẵn "Thay cho buổi theo lịch".
 
 ## Ngoài phạm vi
 
