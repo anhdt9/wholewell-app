@@ -1,9 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon nhỏ trên thanh thông báo: giọt lá, trắng (hệ thống tô màu). Sinh bằng tools/icon/gen_icon.py, không sửa tay. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M12,2A10,10 0 1,0 22,12A10,10 0 0,0 12,2ZM13,13H7V11H11V6H13Z" />
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12,2L18,9.83A7.57,7.57 0 1,1 6,9.83ZM10.34,18.46L10.81,18.2L11.27,17.94L11.72,17.67L12.16,17.4L12.58,17.12L12.96,16.83L13.32,16.53L13.64,16.22L13.93,15.89L14.18,15.55L14.38,15.19L14.54,14.82L14.66,14.43L14.73,14.02L14.76,13.6L14.75,13.17L14.71,12.72L14.63,12.26L14.52,11.79L14.38,11.31L14.22,10.82L14.04,10.32L13.86,9.82L13.66,9.32L13.19,9.58L12.73,9.84L12.28,10.11L11.84,10.38L11.42,10.66L11.04,10.95L10.68,11.25L10.36,11.57L10.07,11.9L9.82,12.24L9.62,12.59L9.46,12.97L9.34,13.36L9.27,13.76L9.24,14.18L9.25,14.62L9.29,15.06L9.37,15.52L9.48,16L9.62,16.48L9.78,16.97L9.96,17.46L10.14,17.96Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M10.42,17.67L13.22,9.99L13.58,10.12L10.78,17.8Z" />
 </vector>

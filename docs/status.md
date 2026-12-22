@@ -1541,6 +1541,10 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Thấy khi rà checklist review Flutter (mục TN02/TN03), chạy bộ test app với theo dõi rò rỉ (leak_tracker): nhãn số dưới thanh `RangeProgressBar` (`_RangeLabels`) đo chữ bằng `TextPainter` mỗi lần dựng mà không hủy.
     - Đo bằng `dsSpanSize` (đã hủy sau khi đo). Test của `design_system` bật `LeakTesting.enable()` cho mọi test; test mới hỏng với code cũ, qua với code mới.
     - Các báo rò rỉ khác trong bộ test app không phải lỗi của app: ViewModel con (Tạm dừng lịch, Xác nhận thành phần, Sửa lịch, Món nhà nấu) đều hủy trong `finally` khi màn đóng, chỉ bị báo vì test kết thúc lúc màn còn mở; các bản giả do test tạo.
+307. **Icon app "Giọt lá"** (22/12/2026, nhánh `tinh-nang/icon-giot-la`; chủ dự án chọn phương án C trong 4 phương án vẽ thử).
+    - Giọt nước xanh lá, trong có chiếc lá (uống đủ, ăn đủ), nền tối. Thay logo Flutter mặc định ở icon app, màn chờ Android 12+ và icon trên thanh thông báo (mục chưa sửa ghi ở mục 204).
+    - Toàn bộ là vector sinh bằng `tools/icon/gen_icon.py`: icon thích ứng (`mipmap-anydpi-v26/ic_launcher.xml`, foreground trong vùng an toàn 66 dp), icon một màu cho Android 13+ (lá khoét rỗng), `ic_stat_wholewell` trắng. Bỏ các PNG `mipmap-*/ic_launcher.png` vì minSdk 28 luôn dùng icon thích ứng.
+    - Bản dev dùng cùng icon (tên "WholeWell Dev" phân biệt). Chưa có ảnh 512 px cho cửa hàng (chưa phát hành).
 308. **Thêm, Sửa buổi tập chỉ nhận số phút nguyên 1–600** (22/12/2026, nhánh `sua-loi/phut-buoi-tap-1-600`; chủ dự án chốt mức 22/12/2026, đổi hành vi nhỏ).
     - Thấy khi rà checklist review Flutter (mục NV02): ô Thời lượng của Thêm buổi tập nhận mọi số dương, kể cả số lẻ và số rất lớn, trong khi lịch tập chỉ nhận số nguyên 1–600.
     - Nay ô phút dùng chung `validWorkoutMinutes` (`journal_db/models.dart`) với lịch tập và bảng ghi buổi theo lịch; sai thì báo "Số phút từ 1 đến 600." (thay "Nhập số > 0"); bàn phím số không có dấu thập phân. Điền sẵn số phút lần trước và ghi nhanh làm tròn buổi cũ ghi số lẻ, bỏ số ngoài khoảng (điền 30). Buổi cũ ghi số lẻ khi sửa phải nhập lại số nguyên.
