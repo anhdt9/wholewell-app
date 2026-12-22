@@ -1559,3 +1559,6 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - `tools/icon/gen_icon.py` nay đọc thẳng hai SVG, sinh icon thích ứng (giữ gradient), icon một màu cho Android 13+, `ic_stat_wholewell` cho thanh thông báo. Designer đổi SVG thì chạy lại script.
     - Màn chờ Android 12+ chỉ lấy lớp chữ W: thêm `windowSplashScreenIconBackgroundColor` (nền tròn màu nền icon) để lá xanh chanh rõ trên nền sáng của app.
     - Đã build bản prod và cài lên S24. Xem lại trên máy thật: icon ngoài màn hình chính, icon thông báo nhỏ trên thanh trạng thái.
+311. **Test: đóng màn thì ngừng theo dõi dữ liệu** (22/12/2026, nhánh `kiem-thu/tn03-huy-dang-ky`; thêm test, không đổi hành vi).
+    - Checklist review Flutter, mục TN03. `CacheHandle.debugLiveCount` (chỉ để test) đếm người nghe chưa rời của mọi `TableCache`.
+    - `subscriptions_released_test`: mở rồi đóng 24 màn từ Hôm nay (Nhật ký, Lần uống hôm nay, Lịch uống, Thời gian biểu uống nước, Thêm buổi tập, Ghi món, các màn ở Tôi…), số người nghe về đúng như trước khi mở. Hiện mọi màn đều đạt; thử bỏ một `cancel()` trong `dispose()` thì test báo đúng màn.
