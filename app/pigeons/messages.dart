@@ -294,4 +294,8 @@ abstract class HomeWidgetHostApi {
 
   /// Xóa toàn bộ dữ liệu, rút đồng ý: widget về "Chưa có lịch".
   void clearDoseWidget();
+
+  /// Màn hình chính đang có ít nhất một widget lần uống. Chỉ khi có mới gửi tên sản phẩm, lượng uống, thành phần (đặc tả
+  /// kiem-toan-s24-muc-2-9-10, mục 10).
+  bool hasDoseWidget();
 }

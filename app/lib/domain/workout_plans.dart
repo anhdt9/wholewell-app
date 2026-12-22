@@ -184,6 +184,12 @@ PlanSession? matchingPlanSession(List<PlanSession> sessions, String activityCode
   return best;
 }
 
+/// Buổi [session] gần giờ [at]: lệch không quá 2 giờ, như ghi lần uống gần giờ lịch ([scheduleMatchWindowMinutes]). Ghi
+/// nhanh chỉ đánh dấu buổi gần giờ; Thêm buổi tập chọn sẵn "Thay cho buổi theo lịch" khi gần giờ, xa hơn chọn sẵn "Ghi
+/// thêm" (đặc tả kiem-toan-s24-muc-2-9-10, mục 9).
+bool isNearPlanSession(PlanSession session, DateTime at) =>
+    session.scheduledAt.difference(at).abs() <= const Duration(minutes: scheduleMatchWindowMinutes);
+
 /// Lịch tập có nhắc, chưa kết thúc tính tới [today] (gồm lịch sắp bắt đầu): phần native chọn lịch theo ngày chuông kêu.
 List<WorkoutPlan> remindedPlans(List<WorkoutPlan> plans, String today) => [
   for (final p in plans)

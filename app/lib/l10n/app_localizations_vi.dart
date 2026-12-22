@@ -1697,6 +1697,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String workoutQuickLoggedPlanSnack(String name, String minutes, String time) {
+    return 'Đã ghi $name · $minutes phút, tính cho buổi $time theo lịch';
+  }
+
+  @override
   String workoutLoggedSnack(String name) {
     return 'Đã ghi $name';
   }

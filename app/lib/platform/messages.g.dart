@@ -1429,4 +1429,24 @@ class HomeWidgetHostApi {
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
+
+  /// Màn hình chính đang có ít nhất một widget lần uống. Chỉ khi có mới gửi tên sản phẩm, lượng uống, thành phần (đặc tả
+  /// kiem-toan-s24-muc-2-9-10, mục 10).
+  Future<bool> hasDoseWidget() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.wholewell.HomeWidgetHostApi.hasDoseWidget$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
 }

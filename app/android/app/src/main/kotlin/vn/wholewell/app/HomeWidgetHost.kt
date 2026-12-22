@@ -20,4 +20,6 @@ class HomeWidgetHost(private val context: Context) : HomeWidgetHostApi {
     }
 
     override fun clearDoseWidget() = DoseWidgetProvider.clear(context)
+
+    override fun hasDoseWidget(): Boolean = DoseWidgetProvider.widgetCount(context) > 0
 }

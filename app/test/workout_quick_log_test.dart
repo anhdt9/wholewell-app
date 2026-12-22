@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/repositories/viewed_day_repository.dart';
 import 'package:wholewell/domain/activity_choice.dart';
@@ -190,6 +191,130 @@ void main() {
       await vm.quickLog.execute(ActivityChoice.library(state.pack.activities['01010']!));
       final w = (await state.journal.workoutsOn(_today)).single;
       expect((w.workout.minutes, w.plan), (25.0, (planId: planId, day: _today)));
+    });
+  });
+
+  // Kiểm toán S24 22/12/2026, mục 9 (phương án C, chủ dự án duyệt 22/12/2026): ghi nhanh chỉ đánh dấu buổi theo lịch lệch
+  // không quá 2 giờ, như ghi lần uống gần giờ lịch; Thêm buổi tập chọn sẵn "Ghi thêm" khi buổi xa hơn.
+  group('buổi theo lịch cách giờ ghi', () {
+    const bike = '01010';
+
+    /// Lịch "Tối" 20:00 gồm đạp xe và tập tạ; lần trước đạp xe 25 phút (hôm qua).
+    Future<(AppBootstrap, int)> planState() async {
+      final state = testApp(repo: memoryJournalRepository());
+      addTearDown(state.dispose);
+      await state.start();
+      await state.completeFirstConsent(ageYears: 30, caution: false);
+      await state.saveOnboardingBodyProfile(_profile);
+      await state.journal.addWorkout(
+        DateTime(2026, 12, 13, 18),
+        const WorkoutEntry(activityCode: bike, minutes: 25, day: '2026-12-13'),
+      );
+      final planId = await state.journal.addWorkoutPlan(
+        const WorkoutPlanInput(
+          name: 'Tối',
+          timeOfDay: 20 * 60,
+          validFrom: '2026-12-01',
+          items: [WorkoutPlanItem(bike, 30), WorkoutPlanItem('02054', 20)],
+        ),
+      );
+      await state.workoutPlanRepository.watch(_today, () {}).refresh();
+      return (state, planId);
+    }
+
+    WorkoutLogViewModel planVm(AppBootstrap state) {
+      final vm = WorkoutLogViewModel(
+        journalDay: state.journalDayRepository,
+        activities: state.activityRepository,
+        viewedDay: state.viewedDay,
+        settings: state.settingsRepository,
+        pack: state.pack,
+        plans: state.workoutPlanRepository,
+      );
+      addTearDown(vm.dispose);
+      return vm;
+    }
+
+    String bikeName(AppBootstrap state) => activityLabel(state.pack.activities[bike]!.nameVi);
+
+    bool? planChoice(WidgetTester tester) => tester.widget<RadioGroup<bool>>(find.byType(RadioGroup<bool>)).groupValue;
+
+    test(
+      'ghi nhanh: lệch không quá 2 giờ (trước hay sau, kể cả đúng 2 giờ) thì đánh dấu buổi; xa hơn thì ghi thêm',
+      () async {
+        for (final (at, marks) in [
+          (DateTime(2026, 12, 14, 6), false),
+          (DateTime(2026, 12, 14, 17, 59), false),
+          (DateTime(2026, 12, 14, 18), true),
+          (DateTime(2026, 12, 14, 22), true),
+          (DateTime(2026, 12, 14, 22, 1), false),
+        ]) {
+          await withClock(Clock.fixed(at), () async {
+            final (state, planId) = await planState();
+            final vm = planVm(state);
+            for (var i = 0; i < 20 && vm.quickMinutes(bike) == null; i++) {
+              await Future<void>.delayed(const Duration(milliseconds: 10));
+            }
+            await vm.quickLog.execute(ActivityChoice.library(state.pack.activities[bike]!));
+            final w = (await state.journal.workoutsOn(_today)).single;
+            expect(w.plan, marks ? (planId: planId, day: _today) : null, reason: '$at');
+            expect(vm.quickLoggedPlan?.plan.id, marks ? planId : null, reason: '$at');
+          });
+        }
+      },
+    );
+
+    for (final (at, planText) in [
+      (DateTime(2026, 12, 14, 19), ', tính cho buổi 20:00 theo lịch'),
+      (DateTime(2026, 12, 14, 6), ''),
+    ]) {
+      testWidgets('thông báo sau ghi nhanh lúc ${at.hour}:00 ${planText.isEmpty ? 'như cũ' : 'nêu buổi đã đánh dấu'}', (
+        tester,
+      ) async {
+        await withClock(Clock.fixed(at), () async {
+          final (state, _) = await planState();
+          await _open(tester, planVm(state));
+          await tester.tap(_quickButton);
+          await tester.pumpAndSettle();
+          expect(find.text('Đã ghi ${bikeName(state)} · 25 phút$planText'), findsOneWidget);
+        });
+      });
+    }
+
+    testWidgets('Thêm buổi tập lúc 06:00: chọn sẵn "Ghi thêm", lưu thì buổi 20:00 vẫn chờ', (tester) async {
+      await withClock(Clock.fixed(DateTime(2026, 12, 14, 6)), () async {
+        final (state, _) = await planState();
+        await _open(tester, planVm(state));
+        await tester.tap(find.text(bikeName(state)).first);
+        await tester.pumpAndSettle();
+        expect(find.text('Hôm nay có buổi Tối 20:00 theo lịch, gồm hoạt động này.'), findsOneWidget);
+        expect(planChoice(tester), isFalse);
+        await tester.tap(find.text('Lưu'));
+        await tester.pumpAndSettle();
+        expect((await state.journal.workoutsOn(_today)).single.plan, isNull);
+      });
+    });
+
+    testWidgets('Thêm buổi tập: chọn sẵn theo giờ đang chọn tới khi người dùng tự chọn', (tester) async {
+      await withClock(Clock.fixed(DateTime(2026, 12, 14, 19)), () async {
+        final (state, planId) = await planState();
+        final vm = planVm(state);
+        await _open(tester, vm);
+        await tester.tap(find.text(bikeName(state)).first);
+        await tester.pumpAndSettle();
+        expect(planChoice(tester), isTrue, reason: '19:00, buổi 20:00');
+        vm.setTime(6, 0);
+        await tester.pumpAndSettle();
+        expect(planChoice(tester), isFalse, reason: '06:00, chưa tự chọn');
+        await tester.tap(find.text('Thay cho buổi theo lịch'));
+        await tester.pumpAndSettle();
+        vm.setTime(7, 0);
+        await tester.pumpAndSettle();
+        expect(planChoice(tester), isTrue, reason: 'đã tự chọn "Thay cho"');
+        await tester.tap(find.text('Lưu'));
+        await tester.pumpAndSettle();
+        expect((await state.journal.workoutsOn(_today)).single.plan, (planId: planId, day: _today));
+      });
     });
   });
 }

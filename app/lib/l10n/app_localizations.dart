@@ -3067,6 +3067,12 @@ abstract class AppLocalizations {
   /// **'Đã ghi {name} · {minutes} phút'**
   String workoutQuickLoggedSnack(String name, String minutes);
 
+  /// Sau khi ghi nhanh buổi tập mà lần ghi đánh dấu buổi theo lịch lệch không quá 2 giờ (kèm Hoàn tác).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã ghi {name} · {minutes} phút, tính cho buổi {time} theo lịch'**
+  String workoutQuickLoggedPlanSnack(String name, String minutes, String time);
+
   /// Sau khi ghi buổi tập.
   ///
   /// In vi, this message translates to:

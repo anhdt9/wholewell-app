@@ -198,6 +198,98 @@ void main() {
     }, initialTime: DateTime(2026, 12, 2, 6, 30));
   });
 
+  // Kiểm toán S24 22/12/2026, mục 2: số trên nhãn của hợp chất là khối lượng hợp chất, không phải lượng chất.
+  test(
+    'hợp chất hiện lượng nguyên tố đã quy đổi, nhân khẩu phần; chưa quy đổi được thì chỉ tên chất; IU giữ như cũ',
+    () {
+      fakeAsync((async) {
+        final state = _wait(async, _ready());
+        final widget = state.homeWidget as FakeHomeWidgetService;
+        final today = dayKey(clock.now());
+        final pid = _wait(
+          async,
+          _product(
+            state,
+            'Canxi D3',
+            ingredients: const [
+              IngredientDraft(
+                nutrientId: 'calcium',
+                form: 'calcium_carbonate',
+                amountPerServing: 600,
+                unit: 'mg',
+                labelAmount: 1500,
+                labelUnit: 'mg',
+                isCompound: true,
+                confirmed: true,
+              ),
+              IngredientDraft(
+                nutrientId: 'vitD',
+                amountPerServing: 50,
+                unit: 'ug',
+                labelAmount: 2000,
+                labelUnit: 'iu',
+                confirmed: true,
+              ),
+              // Hợp chất chưa quy đổi được: không có lượng nguyên tố.
+              IngredientDraft(nutrientId: 'zinc', labelAmount: 50, labelUnit: 'mg', isCompound: true, confirmed: true),
+            ],
+          ),
+        );
+        final half = _wait(async, state.journal.addSchedule(pid, 420, 0.5, validFrom: today));
+        final one = _wait(async, state.journal.addSchedule(pid, 720, 1, validFrom: today));
+        final two = _wait(async, state.journal.addSchedule(pid, 1200, 2, validFrom: today));
+        final coordinator = startTestCoordinator(state);
+        async.flushMicrotasks();
+
+        final details = jsonDecode(widget.updates.last.detailsJson) as Map<String, dynamic>;
+        List<Object?> parts(int sid) => (details['$sid'] as Map<String, dynamic>)['parts'] as List<Object?>;
+        expect(parts(half), ['Canxi 300 mg', 'Vitamin D 1.000 IU', 'Kẽm']);
+        expect(parts(one), ['Canxi 600 mg', 'Vitamin D 2.000 IU', 'Kẽm']);
+        expect(parts(two), ['Canxi 1.200 mg', 'Vitamin D 4.000 IU', 'Kẽm']);
+        coordinator.dispose();
+      }, initialTime: DateTime(2026, 12, 2, 6, 30));
+    },
+  );
+
+  // Kiểm toán S24 22/12/2026, mục 10: tên sản phẩm, lượng uống, thành phần chỉ ra ngoài CSDL mã hóa khi có widget.
+  test(
+    'chưa đặt widget chỉ gửi phần giờ; đặt widget rồi quay lại app thì gửi đủ; gỡ widget thì gửi lại không chi tiết',
+    () {
+      fakeAsync((async) {
+        final state = _wait(async, _ready());
+        final widget = state.homeWidget as FakeHomeWidgetService..hasWidget = false;
+        final today = dayKey(clock.now());
+        final pid = _wait(async, _product(state, 'Omega 3'));
+        final sid = _wait(async, state.journal.addSchedule(pid, 480, 1, validFrom: today));
+        final coordinator = startTestCoordinator(state);
+        async.flushMicrotasks();
+        expect(widget.updates.last.slotsJson, '{"480":[[$sid]]}');
+        expect(widget.updates.last.detailsJson, '{}');
+
+        widget.hasWidget = true;
+        _wait(async, coordinator.resume());
+        async.flushMicrotasks();
+        final details = jsonDecode(widget.updates.last.detailsJson) as Map<String, dynamic>;
+        expect((details['$sid'] as Map<String, dynamic>)['title'], 'Omega 3 · 1 viên');
+
+        // Widget vẫn còn, dữ liệu không đổi: chỉ hỏi lại, không gửi lại.
+        final checks = widget.widgetChecks;
+        final sent = widget.updates.length;
+        _wait(async, coordinator.resume());
+        async.flushMicrotasks();
+        expect(widget.widgetChecks, checks + 1);
+        expect(widget.updates, hasLength(sent));
+
+        widget.hasWidget = false;
+        _wait(async, coordinator.resume());
+        async.flushMicrotasks();
+        expect(widget.updates.last.slotsJson, '{"480":[[$sid]]}');
+        expect(widget.updates.last.detailsJson, '{}');
+        coordinator.dispose();
+      }, initialTime: DateTime(2026, 12, 2, 7));
+    },
+  );
+
   test('xóa toàn bộ dữ liệu: xóa dữ liệu của widget', () async {
     final state = await _ready();
     addTearDown(state.dispose);

@@ -44,7 +44,7 @@ flowchart LR
 - **Chạm phần còn lại của dòng:** chọn hoạt động như hiện nay (ô phút điền số lần trước, sửa được, rồi Lưu).
 - **Giờ chưa tới** (nút Lưu đổi thành "Đặt lịch"): không có nút "Ghi"; dòng phụ trở về như cũ.
 - **Chữ từ 130%:** nút xuống dưới tên.
-- **Sau khi ghi:** đóng màn, thông báo nhỏ "Đã ghi Đi bộ · 45 phút" kèm "Hoàn tác". Hoàn tác xóa buổi tập vừa ghi (nếu buổi đó đánh dấu một buổi theo lịch thì buổi theo lịch trở về chưa đánh dấu).
+- **Sau khi ghi:** đóng màn, thông báo nhỏ "Đã ghi Đi bộ · 45 phút" kèm "Hoàn tác". Lần ghi đánh dấu buổi theo lịch (lệch không quá 2 giờ) thì "Đã ghi Đi bộ · 45 phút, tính cho buổi 18:00 theo lịch" ([kiểm toán S24 22/12/2026](kiem-toan-s24-muc-2-9-10.md), mục 9). Hoàn tác xóa buổi tập vừa ghi (nếu buổi đó đánh dấu một buổi theo lịch thì buổi theo lịch trở về chưa đánh dấu).
 - **Lỗi ghi:** ở lại màn, thông báo "Chưa lưu được".
 
 ## Nội dung chữ
@@ -55,3 +55,4 @@ flowchart LR
 | Trình đọc màn hình | Ghi {tên} {phút} phút |
 | Dòng phụ | {phút} phút · {kcal} kcal / {phút} phút |
 | Thông báo | Đã ghi {tên} · {phút} phút |
+| Thông báo, có đánh dấu buổi theo lịch | Đã ghi {tên} · {phút} phút, tính cho buổi {giờ} theo lịch |

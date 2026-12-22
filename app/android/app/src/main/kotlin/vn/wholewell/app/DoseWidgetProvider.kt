@@ -19,15 +19,21 @@ class DoseWidgetProvider : AppWidgetProvider() {
         private fun prefs(ctx: Context) = ctx.getSharedPreferences("wholewell_dose_widget", Context.MODE_PRIVATE)
 
         fun update(ctx: Context, slots: String, hasSchedule: Boolean, handled: HandledDay, details: String = "{}") {
-            prefs(ctx).edit()
+            // Phần giờ luôn lưu để widget mới đặt hiện ngay giờ và nút ghi; chi tiết chỉ khi có widget (đặc tả
+            // kiem-toan-s24-muc-2-9-10, mục 10). App cũng không gửi chi tiết khi chưa có widget.
+            val kept = DoseWidgetLogic.storedDetails(details, widgetCount(ctx))
+            val editor = prefs(ctx).edit()
                 .putString("slots", slots)
-                .putString("details", details)
                 .putBoolean("has_schedule", hasSchedule)
                 .putString("day", handled.day)
                 .putString("handled", ReminderLogic.encodeHandled(handled))
-                .apply()
+            if (kept == null) editor.remove("details") else editor.putString("details", kept)
+            editor.apply()
             refresh(ctx)
         }
+
+        fun widgetCount(ctx: Context): Int =
+            AppWidgetManager.getInstance(ctx).getAppWidgetIds(ComponentName(ctx, DoseWidgetProvider::class.java)).size
 
         fun markHandled(ctx: Context, handled: HandledDay) {
             val store = prefs(ctx)
@@ -181,5 +187,9 @@ class DoseWidgetProvider : AppWidgetProvider() {
         if (intent.action == REFRESH) refresh(context)
     }
 
-    override fun onDisabled(context: Context) = context.getSystemService(AlarmManager::class.java).cancel(refreshIntent(context))
+    override fun onDisabled(context: Context) {
+        context.getSystemService(AlarmManager::class.java).cancel(refreshIntent(context))
+        // Gỡ widget cuối: xóa tên sản phẩm, lượng uống, thành phần; giữ phần giờ (đặc tả kiem-toan-s24-muc-2-9-10, mục 10).
+        prefs(context).edit().remove("details").apply()
+    }
 }

@@ -143,4 +143,22 @@ class DoseWidgetLogicTest {
         assertEquals(WidgetTone.NEUTRAL, DoseWidgetLogic.present(DoseWidgetState.NoSchedule).tone)
         assertEquals(WidgetTone.NEUTRAL, DoseWidgetLogic.present(DoseWidgetState.Stale).tone)
     }
+
+    // Kiểm toán S24 22/12/2026, mục 10: chi tiết chỉ lưu khi có widget; widget vừa đặt (chưa có chi tiết) mời mở app.
+    @Test fun keepsDetailsOnlyWhileAWidgetExists() {
+        val details = "{\"4\":{\"name\":\"Omega 3\"}}"
+        assertEquals(details, DoseWidgetLogic.storedDetails(details, 1))
+        assertEquals(details, DoseWidgetLogic.storedDetails(details, 2))
+        assertNull(DoseWidgetLogic.storedDetails(details, 0))
+    }
+
+    @Test fun withoutDetailsShowsCountAndAsksToOpenTheApp() {
+        val next = DoseWidgetLogic.state(mapOf(480 to listOf(listOf(1), listOf(2))), true, day, emptySet(), day, 490) as DoseWidgetState.Next
+        val ui = DoseWidgetLogic.present(next)
+        assertEquals("Đến giờ · 2 loại", ui.statusText)
+        assertEquals("2 sản phẩm", ui.titleText)
+        assertEquals("Mở app để hiện tên và thành phần", ui.detailText)
+        assertEquals("Đã uống cả 2", ui.buttonText)
+        assertEquals("08:00, Đến giờ · 2 loại, 2 sản phẩm, Mở app để hiện tên và thành phần", DoseWidgetLogic.contentDescription(ui))
+    }
 }
