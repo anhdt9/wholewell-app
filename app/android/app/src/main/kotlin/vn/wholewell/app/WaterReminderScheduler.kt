@@ -66,7 +66,8 @@ object WaterReminderScheduler {
             .putString(KEY_SLOTS, WaterReminderLogic.encodeSlots(slots))
             .putString(KEY_HANDLED, ReminderLogic.encodeHandled(handled))
             .apply()
-        ReminderScheduler.forgetRung(ctx, ReminderLogic.RUNG_WATER, slots.map { it.slotId }.toSet())
+        // Giờ vừa bỏ hay vừa dời: quên lần đã kêu của giờ cũ, giờ mới được kêu.
+        ReminderScheduler.forgetRung(ctx, ReminderLogic.RUNG_WATER, WaterReminderLogic.rungIds(slots))
         val now = System.currentTimeMillis()
         fun stillDue(slotId: Int, slotDay: String) =
             WaterReminderLogic.shouldShow(slots.firstOrNull { it.slotId == slotId }, slotDay, handled, now)
@@ -120,14 +121,15 @@ object WaterReminderScheduler {
         val slot = loadSlots(ctx).firstOrNull { it.slotId == slotId }
         val now = System.currentTimeMillis()
         if (prefs(ctx).getBoolean(KEY_ON, false) &&
+            slot != null &&
             WaterReminderLogic.shouldShow(slot, day, loadHandled(ctx), now) &&
             // Đã kêu cho lần này (đổi múi giờ hay chỉnh giờ máy lùi lại) thì không kêu lần hai.
-            ReminderScheduler.firstRing(ctx, ReminderLogic.RUNG_WATER, slotId, day)
+            ReminderScheduler.firstRing(ctx, ReminderLogic.RUNG_WATER, WaterReminderLogic.rungId(slot), day)
         ) {
             // Giờ mới thay lần nhắc lại của giờ trước: mỗi lúc chỉ một thông báo nước.
             cancelSnooze(ctx)
             // Trùng giờ với nhắc uống bổ sung: hai thông báo, chỉ thông báo bổ sung kêu.
-            show(ctx, slot!!, day, silent = doseReminderRings(ctx, slot.timeOfDayMinutes, day))
+            show(ctx, slot, day, silent = doseReminderRings(ctx, slot.timeOfDayMinutes, day))
         }
         arm(ctx)
     }

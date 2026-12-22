@@ -4,8 +4,10 @@
 /// `maxA11yExceptions`; test kiểm toán chặn việc thêm.
 library;
 
-import 'dart:ui' show Size;
+import 'dart:async' show FutureOr;
+import 'dart:ui' show SemanticsAction, Size, Tristate;
 
+import 'package:flutter/rendering.dart' show SemanticsNode;
 import 'package:flutter_test/flutter_test.dart';
 
 /// Vùng chạm tối thiểu của app: 32 dp (thiết kế dai-tu-giao-dien, chủ dự án quyết 10/12/2026), thay 48 dp của
@@ -15,15 +17,54 @@ const AccessibilityGuideline appTapTargetGuideline = MinimumTapTargetGuideline(
   link: 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html',
 );
 
+/// Nút đang bật (cờ button, không tắt) phải có thao tác chạm cho trình đọc màn hình. `excludeSemantics` ở lớp ngoài bỏ
+/// luôn thao tác chạm của widget con (InkWell, IconButton), nên lớp đó phải gắn lại `onTap`; thiếu thì TalkBack đọc được
+/// tên nút mà không bấm được (kiểm toán S24 22/12/2026, mục 8). Ô nhập không xét (như hướng dẫn nhãn của Flutter):
+/// `DropdownMenu` là ô nhập chỉ đọc có cờ button, mở bằng thao tác mở rộng.
+class ButtonTapGuideline extends AccessibilityGuideline {
+  const ButtonTapGuideline();
+
+  @override
+  String get description => 'Nút đang bật phải có thao tác chạm cho trình đọc màn hình';
+
+  @override
+  FutureOr<Evaluation> evaluate(WidgetTester tester) {
+    var result = const Evaluation.pass();
+    for (final view in tester.binding.renderViews) {
+      result += _traverse(view.owner!.semanticsOwner!.rootSemanticsNode!);
+    }
+    return result;
+  }
+
+  Evaluation _traverse(SemanticsNode node) {
+    var result = const Evaluation.pass();
+    node.visitChildren((child) {
+      result += _traverse(child);
+      return true;
+    });
+    final flags = node.flagsCollection;
+    if (node.isMergedIntoParent || node.isInvisible || flags.isHidden || flags.isTextField || !flags.isButton) {
+      return result;
+    }
+    if (flags.isEnabled == Tristate.isFalse) return result;
+    if (!node.getSemanticsData().hasAction(SemanticsAction.tap)) {
+      result += Evaluation.fail('$node: nút "${node.label}" chưa có thao tác chạm (trình đọc màn hình không bấm được)');
+    }
+    return result;
+  }
+}
+
 enum A11yGuideline {
   tapTarget,
   labeledTapTarget,
-  textContrast;
+  textContrast,
+  buttonTap;
 
   AccessibilityGuideline get guideline => switch (this) {
     A11yGuideline.tapTarget => appTapTargetGuideline,
     A11yGuideline.labeledTapTarget => labeledTapTargetGuideline,
     A11yGuideline.textContrast => textContrastGuideline,
+    A11yGuideline.buttonTap => const ButtonTapGuideline(),
   };
 }
 

@@ -90,6 +90,30 @@ class WaterReminderLogicTest {
     }
 
     @Test
+    fun doiGioChuaDanhDauSauKhiDaKeu_gioMoiVanKeu() {
+        // Kiểm toán S24 22/12/2026, mục 5: giờ mã 3 đã kêu lúc 09:00, chưa đánh dấu; 09:05 dời sang 09:30 cùng ngày.
+        val day = "2026-12-22"
+        val old = WaterSlotEntry(3, 9 * 60, "200 ml", "2026-12-01")
+        fun key(slot: WaterSlotEntry, d: String = day) =
+            ReminderLogic.rungKey(ReminderLogic.RUNG_WATER, WaterReminderLogic.rungId(slot), d)
+        val rung = ReminderLogic.addRung(emptySet(), key(old), day)
+
+        val moved = listOf(old.copy(timeOfDayMinutes = 9 * 60 + 30))
+        val kept = ReminderLogic.keepRung(rung, ReminderLogic.RUNG_WATER, WaterReminderLogic.rungIds(moved))
+        val alarm = next(at(22, 9, 5), list = moved)!!
+        assertEquals(at(22, 9, 30), alarm.triggerAt)
+        assertTrue(WaterReminderLogic.shouldShow(alarm.slot, alarm.day, null, alarm.triggerAt, tz))
+        assertFalse("giờ mới chưa từng kêu", key(alarm.slot, alarm.day) in kept)
+
+        // Chỉ đổi lượng (hay đổi múi giờ, chỉnh giờ máy lùi lại): vẫn là lần đã kêu, không kêu lần hai.
+        val amountOnly = listOf(old.copy(amountText = "300 ml"))
+        val keptAmount = ReminderLogic.keepRung(rung, ReminderLogic.RUNG_WATER, WaterReminderLogic.rungIds(amountOnly))
+        assertTrue(key(amountOnly.single()) in keptAmount)
+        // Bỏ giờ: quên luôn lần đã kêu.
+        assertEquals(emptySet<String>(), ReminderLogic.keepRung(rung, ReminderLogic.RUNG_WATER, emptySet()))
+    }
+
+    @Test
     fun chuTrenThongBao() {
         assertEquals("Đến giờ uống nước · 10:00", WaterReminderLogic.title(600))
         assertEquals("Đã ghi 200 ml nước", WaterReminderLogic.loggedToast("200 ml"))

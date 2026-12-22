@@ -1,6 +1,6 @@
 # Trạng thái dự án
 
-Cập nhật 21/12/2026. Agent cập nhật tệp này khi xong một việc.
+Cập nhật 22/12/2026. Agent cập nhật tệp này khi xong một việc.
 
 Người mới nhận dự án: đọc [handoff.md](handoff.md) trước.
 
@@ -10,6 +10,7 @@ Bảng duy nhất cho biết lỗi nào còn mở từ các báo cáo rà soát 
 
 | Báo cáo | Mục | Trạng thái |
 |---|---|---|
+| [Kiểm toán S24 Ultra 22/12/2026](audit-s24-2026-12-22.md) | 1–10 | Mục 1, 3, 5, 6, 7, 8 đã sửa (mục 313). Mục 2 (lượng hợp chất trên widget), 9 (ghi nhanh buổi tập đánh dấu cả buổi theo lịch cách xa), 10 (bản chụp khi chưa đặt widget): đặc tả, thiết kế đã duyệt (mục 314), đang code. Mục 4 (đọc nhãn giống ảnh chụp chưa đạt ngưỡng): giới hạn đã biết, còn đo trên nhãn thật. |
 | [Rà soát luồng và UX 21/12/2026](audit-luong-ux-2026-12-21.md) | 1–7; ba đề xuất UX cuối báo cáo | Mục 1–3 đã sửa (mục 297), mục 4–7 đã sửa (mục 298). Ba đề xuất UX (ghi lại bữa phụ, dòng chưa nhận ra khi xác nhận nhãn, "Ghi bù"): thiết kế đã duyệt (mục 299), đã làm (mục 301). |
 | [Kiểm toán 02/12/2026](audit-2026-12-02.md) | C2: ngắt giữa lúc đang mã hóa tại chỗ khi khôi phục | Giới hạn đã biết: bỏ bản tạm (mục 87, sửa sau tái kiểm 03/12) |
 | [Rà soát Flutter best practices 08/12/2026](audit-flutter-best-practices-2026-12-08.md) | 6–8 (hiệu năng, giao diện, trải nghiệm); 9.2 đo trên máy tầm trung; 9.3 và 10 (giao diện, trải nghiệm, máy tính bảng, Predictive Back, tổng quan 7 ngày) | Lỗi thật đã sửa (mục 156, 158, 160); phần còn lại là việc mới hoặc đổi thiết kế, cần đặc tả hoặc chủ dự án quyết (lý do từng mục ở mục 158, 160). Mục 9.1 xong (mục 256, 257); điều hướng ở 3.5, Predictive Back ở 4.3, màu cứng và bản chính sách ở 9.3 xong (mục 261); màu dòng vượt ở 9.3 chốt giữ (mục 257); thống nhất thẻ vượt giới hạn ở 9.3 xong (mục 258); tiến độ đọc nhiều ảnh nhãn xong (mục 259); màn rộng, kiểu kiểm lỗi biểu mẫu, đóng khung danh sách ở 7.2 và 9.3 xong (mục 264). Việc còn chờ chủ dự án quyết gom ở [cho-quyet-2026-12-17.md](cho-quyet-2026-12-17.md). Tổng quan 7 ngày, ghi nhiều món, chép bữa trước: đặc tả và thiết kế đã duyệt, đang code (mục 161) |
@@ -1562,6 +1563,16 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 311. **Test: đóng màn thì ngừng theo dõi dữ liệu** (22/12/2026, nhánh `kiem-thu/tn03-huy-dang-ky`; thêm test, không đổi hành vi).
     - Checklist review Flutter, mục TN03. `CacheHandle.debugLiveCount` (chỉ để test) đếm người nghe chưa rời của mọi `TableCache`.
     - `subscriptions_released_test`: mở rồi đóng 24 màn từ Hôm nay (Nhật ký, Lần uống hôm nay, Lịch uống, Thời gian biểu uống nước, Thêm buổi tập, Ghi món, các màn ở Tôi…), số người nghe về đúng như trước khi mở. Hiện mọi màn đều đạt; thử bỏ một `cancel()` trong `dispose()` thì test báo đúng màn.
-314. **Đặc tả, thiết kế nháp cho mục 2, 9, 10 của [kiểm toán S24](audit-s24-2026-12-22.md)** (22/12/2026, nhánh `thiet-ke/kiem-toan-s24-muc-2-9-10`; chỉ tài liệu, chờ chủ dự án duyệt).
-    - [Đặc tả](specs/kiem-toan-s24-muc-2-9-10.md), [thiết kế](design/kiem-toan-s24-muc-2-9-10.md). Mục 2: widget hiện lượng nguyên tố đã quy đổi cho thành phần nhập theo hợp chất. Mục 10: tên sản phẩm, lượng uống, thành phần chỉ lưu khi có widget; widget mới đặt hiện giờ, số sản phẩm, nút ghi và dòng mời mở app. Mục 9: ba phương án cho ghi nhanh buổi tập, đề xuất C (dùng lại mốc 2 giờ của lịch uống).
-    - Chờ chủ dự án: chọn phương án mục 9; mục 10 có giữ phần giờ khi chưa có widget không.
+312. **[Kiểm toán WholeWell trên S24 Ultra và mã nguồn](audit-s24-2026-12-22.md)** (22/12/2026, bản `89be39f`, chỉ tài liệu).
+    - Đối chiếu APK prod và điều hướng qua ADB trên S24. Phân tích tĩnh, định dạng, 2.567 test Dart/Flutter, 58 test JVM và 5 test tích hợp đều qua. Máy ảo Android 15 qua cả hai luồng thông báo khi app đã đóng và khi màn hình khóa. Kiểm riêng bộ OCR, gói dữ liệu và truy vấn 730 ngày giả.
+    - Báo cáo có cách tái hiện, ca đối chứng và đề xuất kiểm lại. Các mục cần xử lý nằm trong bảng Đang mở. Chưa sửa hành vi ứng dụng hoặc công cụ.
+313. **Sửa sáu lỗi của [kiểm toán S24](audit-s24-2026-12-22.md): mục 1, 3, 5, 6, 7, 8** (22/12/2026, nhánh `sua-loi/kiem-toan-s24`; sửa lỗi, không đổi giao diện hay hành vi đã duyệt).
+    - Mục 1: ghi cả nhóm ở Lần uống hôm nay, ghi bù ở Chưa đánh dấu, nếu dòng vừa bấm rời màn trước khi có kết quả (số liệu cập nhật ngay khi ghi xong) thì bảng "Vừa vượt giới hạn an toàn" và thông báo có Hoàn tác không hiện, dù chất đã bị coi là đã đọc. Nay phản hồi hiện trên ngữ cảnh của Navigator (`scheduled_dose_flow.dart`). Ghi một lần mà lỗi thì không rung nữa.
+    - Mục 6: đọc sản phẩm lỗi khi bấm "Đã uống" theo lịch bị coi như sản phẩm đã xóa, màn im lặng. Nay báo "Chưa lưu được. Thử lại" (đầy bộ nhớ báo riêng) và ghi nhật ký lỗi; chỉ sản phẩm đã xóa mới bỏ qua. Ghi cả nhóm đọc hết sản phẩm trước khi ghi nên không ghi dở.
+    - Mục 3: `tools/device_flows.sh` chọn đúng một máy ảo trước mọi thao tác (`ANDROID_SERIAL` hoặc máy duy nhất đang nối; tên `emulator-*`, trạng thái `device`, `ro.boot.qemu` hoặc `ro.kernel.qemu` bằng 1), mọi lệnh adb kèm `-s`. Chỉ xóa mã PIN khi chính script đã đặt; bỏ bước xóa khóa trước khi chạy. Test `tools/ci/device_flows_guard_test.sh` (adb giả, 10 ca: máy thật qua USB và không dây, không có máy, máy ảo offline, hai máy, máy ảo Android 11) chạy trong CI; script cũ hỏng cả 10 ca. Không nối được VM service lúc nạp bài test (máy ảo API 35 trên CI, bài sau khi mở khóa, đã gặp 18/12, 20/12, 22/12) nay được thử lại như lỗi không khởi được DDS; bài chưa chạy nên dữ liệu chưa đổi.
+    - Mục 5: nhắc uống nước nhớ "đã kêu" theo giờ trong ngày thay vì mã dòng, như nhắc bổ sung và buổi tập; dời một giờ đã kêu sang giờ sau trong ngày vẫn kêu. Thêm test JVM.
+    - Mục 7: Drive đã tạo tệp nhưng lỗi khi liệt kê để dọn bản cũ, hoặc mất phản hồi của lệnh tạo, thì app báo chưa tải lên. Nay lỗi khi dọn chỉ ghi nhật ký lỗi, lần tải sau dọn tiếp; mất kết nối sau khi gửi thì tìm tệp theo tên, có rồi thì báo đã tải lên, không tạo bản trùng. Test HTTP giả với lớp Drive thật.
+    - Mục 8: ô chọn Giao diện ở Tôi, nút đèn pin, ô màu thành viên, gợi ý hãng, ảnh nhãn ở dòng xác nhận, chuông và "Đánh dấu đã đọc" ở bảng cảnh báo có nhãn đọc riêng nhưng trình đọc màn hình không bấm được. Nay thao tác gắn ở lớp có nhãn. Thêm quy tắc `ButtonTapGuideline` vào kiểm trợ năng của `pumpApp`: nút có nhãn mà thiếu thao tác bấm thì test hỏng (với code cũ bắt được Tôi, Thêm sản phẩm, Hôm nay, Thêm thành viên).
+314. **Đặc tả, thiết kế cho mục 2, 9, 10 của [kiểm toán S24](audit-s24-2026-12-22.md)** (22/12/2026, nhánh `thiet-ke/kiem-toan-s24-muc-2-9-10`; chỉ tài liệu; chủ dự án duyệt cùng ngày: mục 9 phương án C, mục 10 giữ phần giờ).
+    - [Đặc tả](specs/kiem-toan-s24-muc-2-9-10.md), [thiết kế](design/kiem-toan-s24-muc-2-9-10.md). Mục 2: widget hiện lượng nguyên tố đã quy đổi cho thành phần nhập theo hợp chất. Mục 10: tên sản phẩm, lượng uống, thành phần chỉ lưu khi có widget; widget mới đặt hiện giờ, số sản phẩm, nút ghi và dòng mời mở app. Mục 9: ghi nhanh buổi tập chỉ đánh dấu buổi theo lịch lệch không quá 2 giờ (dùng lại mốc của lịch uống); thông báo nêu buổi đã đánh dấu.
+    - Code ở PR sau.

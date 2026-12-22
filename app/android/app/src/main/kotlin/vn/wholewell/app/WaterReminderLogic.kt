@@ -32,6 +32,16 @@ object WaterReminderLogic {
         }.timeInMillis
     }
 
+    /**
+     * Mã của lần nhắc trong danh sách đã kêu ([ReminderLogic.rungKey]): giờ trong ngày, như nhắc bổ sung và nhắc tập.
+     * Hai giờ uống nước không trùng giờ, nên dời một giờ chưa đánh dấu sang giờ khác là lần nhắc mới và được kêu; chỉ
+     * đổi lượng, đổi múi giờ hay chỉnh giờ máy lùi lại thì vẫn là lần đã kêu (kiểm toán S24 22/12/2026, mục 5).
+     */
+    fun rungId(slot: WaterSlotEntry): Int = slot.timeOfDayMinutes
+
+    /** Mã của các giờ còn nhắc: các lần đã kêu khác (giờ đã bỏ, giờ cũ của giờ vừa dời) được quên. */
+    fun rungIds(slots: List<WaterSlotEntry>): Set<Int> = slots.map(::rungId).toSet()
+
     fun isHandled(slotId: Int, day: String, handled: HandledDay?): Boolean =
         handled != null && handled.day == day && slotId in handled.scheduleIds
 

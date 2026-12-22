@@ -100,6 +100,15 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
   static const _failed = DoseLogged(FoodLogFeedback(summary: SaveFailedSummary(), failed: true));
   static const _full = DoseLogged(FoodLogFeedback(summary: StorageFullSummary(), failed: true));
 
+  /// Không đọc được sản phẩm trước khi ghi lần theo lịch. Sản phẩm vừa bị xóa (lịch đi theo): null, không còn gì để
+  /// ghi. Bộ nhớ đầy hay lỗi đọc: "chưa lưu", nhật ký giữ nguyên, bấm lại được (kiểm toán S24 22/12/2026, mục 6).
+  static DoseLogOutcome? _readFailure(Object e, StackTrace st) {
+    if (e is StateError) return null;
+    if (e is StorageFullException) return _full;
+    ErrorReporter.report(e, st, source: 'supplement_dose_repository');
+    return _failed;
+  }
+
   @override
   Future<Result<DoseLogOutcome?>> recordScheduledDose({
     required Schedule schedule,
@@ -114,8 +123,7 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
     try {
       detail = await j.productDetail(schedule.productId);
     } on Object catch (e, st) {
-      ErrorReporter.report(e, st, source: 'supplement_dose_repository');
-      return const Result.ok(null);
+      return Result.ok(_readFailure(e, st));
     }
     return Result.ok(
       await _record(
@@ -150,8 +158,8 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
       try {
         details[pid] ??= await j.productDetail(pid);
       } on Object catch (e, st) {
-        ErrorReporter.report(e, st, source: 'supplement_dose_repository');
-        return const Result.ok(null);
+        // Chưa ghi lần nào: đọc hết sản phẩm của nhóm trước khi mở giao dịch.
+        return Result.ok(_readFailure(e, st));
       }
     }
     if (expiredBoxes == ExpiredBoxChoice.ask && _groupNeedsExpiredChoice(items, details, whenOf)) {
