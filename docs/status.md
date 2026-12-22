@@ -1549,3 +1549,8 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Thấy khi rà checklist review Flutter (mục NV02): ô Thời lượng của Thêm buổi tập nhận mọi số dương, kể cả số lẻ và số rất lớn, trong khi lịch tập chỉ nhận số nguyên 1–600.
     - Nay ô phút dùng chung `validWorkoutMinutes` (`journal_db/models.dart`) với lịch tập và bảng ghi buổi theo lịch; sai thì báo "Số phút từ 1 đến 600." (thay "Nhập số > 0"); bàn phím số không có dấu thập phân. Điền sẵn số phút lần trước và ghi nhanh làm tròn buổi cũ ghi số lẻ, bỏ số ngoài khoảng (điền 30). Buổi cũ ghi số lẻ khi sửa phải nhập lại số nguyên.
     - Liều bổ sung chưa có giới hạn trên: chờ chủ dự án chọn mức.
+310. **Icon app "W lá non"** (22/12/2026, nhánh `tinh-nang/icon-w-la-non`; chủ dự án duyệt bản thiết kế lại cùng ngày, thay "Giọt lá" của mục 307).
+    - Chữ W lấy từ tên WholeWell, nét cuối mở thành lá non. Thiết kế và SVG ở [design/icon-wholewell](design/icon-wholewell/README.md): SVG màu (nền `#041916`), SVG một màu, PNG 512 và 1024 px.
+    - `tools/icon/gen_icon.py` nay đọc thẳng hai SVG, sinh icon thích ứng (giữ gradient), icon một màu cho Android 13+, `ic_stat_wholewell` cho thanh thông báo. Designer đổi SVG thì chạy lại script.
+    - Màn chờ Android 12+ chỉ lấy lớp chữ W: thêm `windowSplashScreenIconBackgroundColor` (nền tròn màu nền icon) để lá xanh chanh rõ trên nền sáng của app.
+    - Đã build bản prod và cài lên S24. Xem lại trên máy thật: icon ngoài màn hình chính, icon thông báo nhỏ trên thanh trạng thái.

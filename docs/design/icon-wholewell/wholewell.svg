@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1360 1360"
+     role="img" aria-labelledby="title desc">
+  <title id="title">WholeWell · W lá non</title>
+  <desc id="desc">Dải xanh ngọc uốn thành chữ W trên nền xanh đen. Một chiếc lá non vươn lên ở đầu nét phải.</desc>
+  <defs>
+    <linearGradient id="left" gradientUnits="userSpaceOnUse" x1="198" y1="437" x2="386" y2="795">
+      <stop stop-color="#18efa8"/>
+      <stop offset=".42" stop-color="#01c688"/>
+      <stop offset=".78" stop-color="#00a470"/>
+      <stop offset="1" stop-color="#007b57"/>
+    </linearGradient>
+    <linearGradient id="back" gradientUnits="userSpaceOnUse" x1="605" y1="556" x2="785" y2="815">
+      <stop stop-color="#00864e"/>
+      <stop offset=".4" stop-color="#00aa6b"/>
+      <stop offset=".75" stop-color="#00c586"/>
+      <stop offset="1" stop-color="#00ab70"/>
+    </linearGradient>
+    <linearGradient id="rise" gradientUnits="userSpaceOnUse" x1="534" y1="474" x2="444" y2="952">
+      <stop stop-color="#9afdc6"/>
+      <stop offset=".34" stop-color="#80f9b9"/>
+      <stop offset=".67" stop-color="#41f1a2"/>
+      <stop offset="1" stop-color="#00ce88"/>
+    </linearGradient>
+    <linearGradient id="tip" gradientUnits="userSpaceOnUse" x1="906" y1="521" x2="812" y2="961">
+      <stop stop-color="#009b54"/>
+      <stop offset=".12" stop-color="#39d979"/>
+      <stop offset=".25" stop-color="#6ffba1"/>
+      <stop offset=".48" stop-color="#54f7a7"/>
+      <stop offset=".72" stop-color="#28ed9d"/>
+      <stop offset="1" stop-color="#00d38c"/>
+    </linearGradient>
+    <linearGradient id="blade" gradientUnits="userSpaceOnUse" x1="835" y1="584" x2="1092" y2="312">
+      <stop stop-color="#a0ffae"/>
+      <stop offset=".59" stop-color="#86f53b"/>
+      <stop offset="1" stop-color="#c5fa46"/>
+    </linearGradient>
+    <linearGradient id="leaf" gradientUnits="userSpaceOnUse" x1="956" y1="327" x2="1029" y2="513">
+      <stop stop-color="#d0fd60"/>
+      <stop offset=".45" stop-color="#9df464"/>
+      <stop offset="1" stop-color="#49d943"/>
+    </linearGradient>
+    <linearGradient id="vein" gradientUnits="userSpaceOnUse" x1="820" y1="595" x2="960" y2="410">
+      <stop stop-color="#00c477"/>
+      <stop offset="1" stop-color="#009d57"/>
+    </linearGradient>
+  </defs>
+  <rect width="1360" height="1360" fill="#041916"/>
+  <g id="mark" transform="translate(65 15)">
+    <path fill="url(#left)" d="M243 779 155 543
+        C134 485 183 426 249 426
+        C297 426 332 450 349 496
+        L422 687 417 803 331 864 260 820Z"/>
+    <path fill="url(#back)" d="M540 538 596 491
+        Q681 479 724 553
+        C748 607 766 655 790 718
+        L756 888 667 891 642 841 579 653Z"/>
+    <path fill="url(#rise)" d="M243 779
+        C257 804 285 818 312 818
+        C368 818 385 755 425 652
+        C460 562 485 457 596 457
+        C655 457 698 492 724 553
+        C714 538 701 530 685 530
+        C641 530 602 597 582 662
+        L523 844
+        C499 919 457 960 394 960
+        C336 960 293 916 267 843Z"/>
+    <path fill="url(#tip)" d="M642 841
+        C650 854 663 861 678 861
+        C736 861 769 760 808 632
+        L830 563 914 486 1011 512
+        C969 555 956 648 895 840
+        C870 919 830 960 768 960
+        C706 960 666 910 642 841Z"/>
+    <path fill="url(#blade)" d="M817 605
+        C853 491 960 410 1104 296
+        C1112 415 1068 492 995 519
+        C946 537 862 541 817 605Z"/>
+    <path fill="url(#leaf)" d="M829 573
+        C831 472 841 362 980 325
+        C1034 311 1081 315 1104 296
+        C1085 335 1043 369 1009 390
+        C941 409 862 476 829 573Z"/>
+    <path fill="url(#vein)" d="M817 605
+        C847 488 923 410 1009 390
+        C938 416 879 496 817 605Z"/>
+  </g>
+</svg>

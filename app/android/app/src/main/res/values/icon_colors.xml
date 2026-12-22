@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nền icon app "Giọt lá". Sinh bằng tools/icon/gen_icon.py, không sửa tay. -->
+<!-- Nền icon app, cũng là nền tròn sau icon ở màn chờ Android 12+. Sinh bằng tools/icon/gen_icon.py từ docs/design/icon-wholewell, không sửa tay. -->
 <resources>
-    <color name="ww_icon_background">#FF0B0E0D</color>
+    <color name="ww_icon_background">#FF041916</color>
 </resources>
