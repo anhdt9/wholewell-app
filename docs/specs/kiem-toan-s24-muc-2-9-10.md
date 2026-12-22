@@ -75,7 +75,7 @@ Chủ dự án chọn **C** ngày 22/12/2026 (màn và chữ ở [thiết kế](
 **Mục 10**
 
 - [x] Chưa đặt widget: bản chụp không có `details` _(test Dart với bản giả, test JVM cho hàm quyết định; máy ảo API 35 bản dev 22/12/2026: mở app khi chưa có widget, tệp `wholewell_dose_widget` chỉ có phần giờ)_.
-- [x] Vừa đặt widget: widget hiện ngay giờ, số sản phẩm, nút ghi và dòng "Mở app để hiện tên và thành phần". Mở app thì có tên, lượng, chất _(test JVM, test Dart; máy ảo API 35 bản dev 22/12/2026, đặt bằng launcher: "21:22 · Sắp tới · 1 sản phẩm · Mở app để hiện tên và thành phần", quay lại app thì "Canxi D3 thử widget · 1 viên", "Canxi 600 mg · Vitamin D 1.000 IU")_.
+- [x] Vừa đặt widget: widget hiện ngay giờ, số sản phẩm, nút ghi và dòng "Mở app để hiện tên và thành phần". Mở app thì có tên, lượng, chất _(test JVM, test Dart; máy ảo API 35 bản dev 22/12/2026, đặt bằng launcher: "21:22 · Sắp tới · 1 sản phẩm · Mở app để hiện tên và thành phần", quay lại app thì "Canxi D3 thử widget · 1 viên", "Canxi 600 mg · Vitamin D 1.000 IU"; S24 bản prod, chủ dự án tự thử, đúng như thiết kế)_.
 - [x] Gỡ widget cuối: `details` bị xóa, phần giờ còn _(test Dart; máy ảo API 35 bản dev 22/12/2026: gỡ widget khi app ở nền, không mở lại, tệp mất `details`, còn phần giờ; đặt lại widget thì hiện dòng "Mở app để hiện tên và thành phần")_.
 - [x] Chính sách quyền riêng tư khớp; `privacy_rules_test` qua.
 
