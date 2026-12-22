@@ -3,7 +3,6 @@
 /// "Thêm hoạt động", đặc tả custom-activity). Sửa: biểu mẫu ngắn.
 library;
 
-
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
