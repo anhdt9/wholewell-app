@@ -1562,3 +1562,6 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 311. **Test: đóng màn thì ngừng theo dõi dữ liệu** (22/12/2026, nhánh `kiem-thu/tn03-huy-dang-ky`; thêm test, không đổi hành vi).
     - Checklist review Flutter, mục TN03. `CacheHandle.debugLiveCount` (chỉ để test) đếm người nghe chưa rời của mọi `TableCache`.
     - `subscriptions_released_test`: mở rồi đóng 24 màn từ Hôm nay (Nhật ký, Lần uống hôm nay, Lịch uống, Thời gian biểu uống nước, Thêm buổi tập, Ghi món, các màn ở Tôi…), số người nghe về đúng như trước khi mở. Hiện mọi màn đều đạt; thử bỏ một `cancel()` trong `dispose()` thì test báo đúng màn.
+314. **Đặc tả, thiết kế nháp cho mục 2, 9, 10 của [kiểm toán S24](audit-s24-2026-12-22.md)** (22/12/2026, nhánh `thiet-ke/kiem-toan-s24-muc-2-9-10`; chỉ tài liệu, chờ chủ dự án duyệt).
+    - [Đặc tả](specs/kiem-toan-s24-muc-2-9-10.md), [thiết kế](design/kiem-toan-s24-muc-2-9-10.md). Mục 2: widget hiện lượng nguyên tố đã quy đổi cho thành phần nhập theo hợp chất. Mục 10: tên sản phẩm, lượng uống, thành phần chỉ lưu khi có widget; widget mới đặt hiện giờ, số sản phẩm, nút ghi và dòng mời mở app. Mục 9: ba phương án cho ghi nhanh buổi tập, đề xuất C (dùng lại mốc 2 giờ của lịch uống).
+    - Chờ chủ dự án: chọn phương án mục 9; mục 10 có giữ phần giờ khi chưa có widget không.
