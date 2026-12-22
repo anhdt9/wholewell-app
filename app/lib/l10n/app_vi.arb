@@ -2428,6 +2428,11 @@
     "description": "Sau khi ghi nhanh buổi tập (kèm Hoàn tác).",
     "placeholders": {"name": {"type": "String"}, "minutes": {"type": "String"}}
   },
+  "workoutQuickLoggedPlanSnack": "Đã ghi {name} · {minutes} phút, tính cho buổi {time} theo lịch",
+  "@workoutQuickLoggedPlanSnack": {
+    "description": "Sau khi ghi nhanh buổi tập mà lần ghi đánh dấu buổi theo lịch lệch không quá 2 giờ (kèm Hoàn tác).",
+    "placeholders": {"name": {"type": "String"}, "minutes": {"type": "String"}, "time": {"type": "String"}}
+  },
   "workoutLoggedSnack": "Đã ghi {name}",
   "@workoutLoggedSnack": {
     "description": "Sau khi ghi buổi tập.",

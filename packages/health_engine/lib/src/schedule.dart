@@ -233,6 +233,10 @@ List<ScheduleNotice> evaluateScheduleRules(ReferencePack pack, MealTimes mealTim
   return out;
 }
 
+/// Khung "ghi gần giờ lịch" (quy tắc của app, đặc tả planner): lần ghi lệch giờ theo lịch không quá 2 giờ, tính cả hai
+/// chiều, đúng 2 giờ vẫn tính. Ghi nhanh buổi tập dùng cùng khung (đặc tả kiem-toan-s24-muc-2-9-10, mục 9).
+const scheduleMatchWindowMinutes = 120;
+
 /// Khớp một lần ghi [doseAt] của [productId] với lần uống theo lịch chưa đánh dấu
 /// trong khung ±2 giờ (kể cả lịch ngày trước kéo qua nửa đêm). Chọn lần gần giờ nhất.
 ScheduleMatch? matchDoseToScheduleWindow(DateTime doseAt, int productId, List<ScheduleCandidate> unmarkedCandidates) {
@@ -252,7 +256,7 @@ ScheduleMatch? matchDoseToScheduleWindow(DateTime doseAt, int productId, List<Sc
       c.timeOfDay % 60,
     );
     final diffMin = doseAt.difference(schedAt).inSeconds.abs() / 60.0;
-    if (diffMin <= 120.0 + 1e-9) {
+    if (diffMin <= scheduleMatchWindowMinutes + 1e-9) {
       final better =
           best == null ||
           diffMin < bestDiff! - 1e-9 ||

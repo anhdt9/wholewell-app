@@ -16,7 +16,7 @@ Ghi lại một hoạt động đã tập gần đây với đúng số phút l�
 
 - Chỉ chép số phút của lần ghi gần nhất của chính người dùng (`lastWorkoutMinutes`); không gợi ý số phút, không gợi ý hoạt động.
 - Ghi theo giờ ở dòng Giờ của màn (mặc định giờ hiện tại trên ngày đang xem). Giờ chưa tới (sẽ thành lịch một lần) thì không có nút ghi nhanh.
-- Có buổi theo lịch chưa đánh dấu cùng hoạt động gần giờ đó thì ghi nhanh đánh dấu buổi đó, như khi bấm Lưu mặc định ("Thay cho buổi theo lịch").
+- Có buổi theo lịch chưa đánh dấu cùng hoạt động, lệch giờ ghi không quá 2 giờ (như ghi lần uống gần giờ lịch), thì ghi nhanh đánh dấu buổi đó như "Thay cho buổi theo lịch", thông báo nêu buổi. Xa hơn thì ghi thêm: buổi theo lịch vẫn chờ, vẫn nhắc ([kiểm toán S24 22/12/2026](kiem-toan-s24-muc-2-9-10.md), mục 9).
 - Calo tính như khi Lưu (MET theo hồ sơ, hoạt động tự thêm theo số người dùng nhập).
 
 ## Nguồn
@@ -35,7 +35,7 @@ Không có số hay quy tắc mới.
 - [x] Đi bộ lần trước 45 phút: dòng Đi bộ ở "Gần đây" có nút "Ghi"; bấm thì ghi 45 phút đúng giờ ở dòng Giờ, đóng màn, báo "Đã ghi Đi bộ · 45 phút" kèm Hoàn tác; Hoàn tác xóa buổi đó.
 - [x] Đổi giờ sang giờ chưa tới: không có nút "Ghi".
 - [x] Màn Sửa buổi tập, màn chọn hoạt động cho lịch tập: không có nút.
-- [x] Có buổi theo lịch chưa đánh dấu cùng hoạt động: ghi nhanh đánh dấu buổi đó.
+- [x] Có buổi theo lịch chưa đánh dấu cùng hoạt động, lệch không quá 2 giờ: ghi nhanh đánh dấu buổi đó; xa hơn thì ghi thêm.
 - [x] Trình đọc màn hình đọc nút "Ghi Đi bộ 45 phút"; dòng vẫn là ô chọn một.
 - [x] Đang ghi: mọi nút "Ghi" tắt, bấm hai lần không ghi đôi.
 

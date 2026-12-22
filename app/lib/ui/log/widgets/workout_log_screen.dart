@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/listenable_memo.dart';
 import '../../../domain/activity_choice.dart';
+import '../../../domain/workout_plans.dart' show PlanSession;
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../../common/delete_undo.dart';
@@ -52,8 +53,9 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   bool _minutesTouched = false;
   bool _readingMinutes = false;
 
-  /// Có buổi theo lịch cùng hoạt động: true là "Thay cho buổi theo lịch" (chọn sẵn), false là "Ghi thêm".
-  bool _replacePlan = true;
+  /// Có buổi theo lịch cùng hoạt động: true là "Thay cho buổi theo lịch", false là "Ghi thêm". null khi chưa chọn: chọn
+  /// sẵn "Thay cho" khi buổi lệch giờ chọn không quá 2 giờ, xa hơn chọn sẵn "Ghi thêm" (kiểm toán S24 22/12/2026, mục 9).
+  bool? _replacePlanChoice;
   bool _pickError = false;
 
   /// Giá trị lúc mở, để biết người dùng đã sửa chưa (hỏi "Bỏ thay đổi?").
@@ -149,7 +151,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
       _code = code;
       _readingMinutes = !_vm.isEditing && !_minutesTouched;
       _pickError = false;
-      _replacePlan = true;
+      _replacePlanChoice = null;
     });
     if (_readingMinutes) unawaited(_prefillMinutes(code));
   }
@@ -193,7 +195,8 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     if (selected == null || minutes == null) return;
     final match = _vm.matchingSession(selected.code);
     final oneOff = _vm.plansOneOff;
-    await _vm.save.execute((entry: selected.entry(minutes), replace: _replacePlan ? match : null));
+    final replace = match != null && _replacesPlan(match);
+    await _vm.save.execute((entry: selected.entry(minutes), replace: replace ? match : null));
     if (!mounted || _vm.save.result == null) return;
     if (_vm.save.completed) {
       final l10n = AppLocalizations.of(context);
@@ -296,9 +299,9 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
         child: Text(l10n.workoutPlanMatch(plan.name ?? l10n.planDefaultName, formatMinutesHhMm(plan.timeOfDay))),
       ),
       RadioGroup<bool>(
-        groupValue: _replacePlan,
+        groupValue: _replacesPlan(match),
         onChanged: (v) {
-          if (v != null) setState(() => _replacePlan = v);
+          if (v != null) setState(() => _replacePlanChoice = v);
         },
         child: Column(
           children: [
@@ -493,6 +496,8 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     );
   }
 
+  bool _replacesPlan(PlanSession match) => _replacePlanChoice ?? _vm.isNearSession(match);
+
   /// Ghi nhanh [a] với số phút lần trước: ghi được thì đóng màn, màn trước báo kèm Hoàn tác; lỗi thì ở lại màn.
   Future<void> _quickLog(ActivityChoice a) async {
     final vm = _vm;
@@ -508,9 +513,17 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
         unawaited(HapticFeedback.lightImpact());
         final messenger = ScaffoldMessenger.of(context);
         Navigator.of(context).pop();
+        // Đã đánh dấu buổi theo lịch (lệch không quá 2 giờ) thì nêu buổi đó (kiểm toán S24 22/12/2026, mục 9).
+        final plan = vm.quickLoggedPlan;
         AppFeedback.show(
           messenger,
-          l10n.workoutQuickLoggedSnack(activityLabel(a.name), fmt(minutes)),
+          plan == null
+              ? l10n.workoutQuickLoggedSnack(activityLabel(a.name), fmt(minutes))
+              : l10n.workoutQuickLoggedPlanSnack(
+                  activityLabel(a.name),
+                  fmt(minutes),
+                  formatMinutesHhMm(plan.plan.timeOfDay),
+                ),
           action: SnackBarAction(
             label: l10n.undoAction,
             onPressed: undoReporting(messenger, l10n, vm.undoQuickLog(value)),

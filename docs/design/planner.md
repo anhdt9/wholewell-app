@@ -1017,7 +1017,7 @@ Cùng danh sách và ô tìm của "Thêm buổi tập" (Gần đây, Hoạt đ�
 ```
 
 - **Giờ chưa tới** (chỉ khi đang ghi cho hôm nay): thay lỗi "giờ chưa tới" bằng lời báo trên; nút lưu thành "Đặt lịch"; lưu tạo lịch một lần (một hoạt động, số phút đã nhập), không ghi nhật ký. Lịch một lần hiện ở Lịch tập (nhóm Hôm nay, dòng "Chỉ hôm nay" ở Các lịch) và thẻ ở Hôm nay; hôm sau không còn.
-- **Có buổi theo lịch chưa đánh dấu cùng ngày, gồm hoạt động vừa chọn:** hiện khối chọn, chọn sẵn "Thay cho buổi theo lịch". "Thay cho" thì buổi vừa ghi thuộc buổi theo lịch đó và buổi theo lịch thành đã tập (các hoạt động khác của buổi không tự ghi). "Ghi thêm" thì buổi theo lịch vẫn chờ và vẫn nhắc. Nhiều buổi khớp thì lấy buổi gần giờ chọn nhất.
+- **Có buổi theo lịch chưa đánh dấu cùng ngày, gồm hoạt động vừa chọn:** hiện khối chọn, chọn sẵn "Thay cho buổi theo lịch" khi buổi lệch giờ chọn không quá 2 giờ, xa hơn chọn sẵn "Ghi thêm" (theo giờ đang chọn tới khi người dùng tự chọn; [kiểm toán S24 22/12/2026](kiem-toan-s24-muc-2-9-10.md), mục 9). "Thay cho" thì buổi vừa ghi thuộc buổi theo lịch đó và buổi theo lịch thành đã tập (các hoạt động khác của buổi không tự ghi). "Ghi thêm" thì buổi theo lịch vẫn chờ và vẫn nhắc. Nhiều buổi khớp thì lấy buổi gần giờ chọn nhất.
 
 #### Sửa buổi tập
 

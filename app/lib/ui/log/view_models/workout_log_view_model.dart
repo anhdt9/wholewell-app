@@ -221,10 +221,21 @@ class WorkoutLogViewModel extends ChangeNotifier {
     final minutes = quickMinutes(activity.code);
     if (minutes == null) return const Result.error(FormatException('quickLog'));
     _quickActivity = activity;
-    // Như Lưu mặc định: có buổi theo lịch chưa đánh dấu cùng hoạt động thì đánh dấu buổi đó.
+    // Buổi theo lịch chưa đánh dấu cùng hoạt động, lệch không quá 2 giờ: đánh dấu buổi đó như "Thay cho buổi theo lịch".
+    // Xa hơn thì ghi thêm, buổi theo lịch vẫn chờ và vẫn nhắc (kiểm toán S24 22/12/2026, mục 9).
     final match = matchingSession(activity.code);
-    return _journalDay.addWorkout(_at, activity.entry(minutes), plan: match?.ref);
+    final plan = match != null && isNearPlanSession(match, _at) ? match : null;
+    _quickLoggedPlan = plan;
+    return _journalDay.addWorkout(_at, activity.entry(minutes), plan: plan?.ref);
   }
+
+  PlanSession? _quickLoggedPlan;
+
+  /// Buổi theo lịch mà lần ghi nhanh gần nhất đánh dấu; null khi lần đó là ghi thêm.
+  PlanSession? get quickLoggedPlan => _quickLoggedPlan;
+
+  /// Buổi [session] lệch giờ đang chọn không quá 2 giờ: Thêm buổi tập chọn sẵn "Thay cho buổi theo lịch".
+  bool isNearSession(PlanSession session) => isNearPlanSession(session, _at);
 
   /// Hoàn tác ghi nhanh: xóa buổi tập [id] vừa ghi.
   UndoAction undoQuickLog(int id) =>
