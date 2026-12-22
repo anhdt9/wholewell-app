@@ -22,10 +22,7 @@ class PlanItemDraft {
   String minutesText;
 
   /// Số phút hợp lệ (số nguyên 1–600); null khi trống hay sai.
-  int? get minutes {
-    final v = int.tryParse(minutesText.trim());
-    return v != null && v >= 1 && v <= maxWorkoutPlanMinutes ? v : null;
-  }
+  int? get minutes => validWorkoutMinutes(int.tryParse(minutesText.trim()));
 }
 
 class WorkoutPlanFormViewModel extends ChangeNotifier {

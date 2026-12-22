@@ -3,7 +3,6 @@
 /// "Thêm hoạt động", đặc tả custom-activity). Sửa: biểu mẫu ngắn.
 library;
 
-import '../../../domain/number_input.dart';
 
 import 'dart:async';
 
@@ -83,11 +82,8 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     super.dispose();
   }
 
-  /// Số phút hợp lệ (lớn hơn 0), null khi trống hay sai.
-  double? get _parsedMinutes {
-    final v = parseNumberInput(_minutes.text);
-    return v != null && v.isFinite && v > 0 ? v : null;
-  }
+  /// Số phút hợp lệ (số nguyên 1–600, như lịch tập; chủ dự án chốt 22/12/2026), null khi trống hay sai.
+  double? get _parsedMinutes => validWorkoutMinutes(int.tryParse(_minutes.text.trim()))?.toDouble();
 
   /// Calo của [a] theo số phút đang nhập; null khi chưa tính được hoặc đang ẩn calo.
   int? _kcal(ActivityChoice a) {
@@ -164,7 +160,8 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   Future<void> _prefillMinutes(String code) async {
     final last = await _vm.lastMinutesOf(code);
     if (!mounted || _minutesTouched || _code != code) return;
-    final next = last == null ? _defaultMinutes : fmt(last);
+    final valid = last == null ? null : validWorkoutMinutes(last.round());
+    final next = valid == null ? _defaultMinutes : '$valid';
 
     setState(() {
       _readingMinutes = false;
@@ -182,11 +179,8 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     if (_readingMinutes || _vm.save.running || _vm.delete.running) return;
     final selected = _selected;
     final minutes = _parsedMinutes;
-    // Lịch một lần lưu số phút nguyên trong khoảng của lịch tập: ngoài khoảng thì báo dưới ô, không để lưu hỏng.
-    final rounded = minutes?.round() ?? 0;
-    final outOfPlanRange = _vm.plansOneOff && (rounded < 1 || rounded > maxWorkoutPlanMinutes);
     setState(() {
-      _minutesError = minutes == null || outOfPlanRange;
+      _minutesError = minutes == null;
       _pickError = selected == null;
     });
     if (_vm.isEditing && (_minutesError || _pickError || _vm.timeNotYet)) revealFirstError(context);
@@ -197,7 +191,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
       }
       return;
     }
-    if (selected == null || minutes == null || outOfPlanRange) return;
+    if (selected == null || minutes == null) return;
     final match = _vm.matchingSession(selected.code);
     final oneOff = _vm.plansOneOff;
     await _vm.save.execute((entry: selected.entry(minutes), replace: _replacePlan ? match : null));
@@ -256,15 +250,11 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   Widget _minutesField(AppLocalizations l10n) => Gutter(
     child: TextField(
       controller: _minutes,
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      keyboardType: TextInputType.number,
       decoration: InputDecoration(
         labelText: l10n.workoutDuration,
         suffixText: l10n.workoutMinutesSuffix,
-        errorText: !_minutesError
-            ? null
-            : _vm.plansOneOff && _parsedMinutes != null
-            ? l10n.planMinutesError
-            : l10n.labelInvalidPos,
+        errorText: _minutesError ? l10n.planMinutesError : null,
       ),
       onChanged: (_) => setState(() {
         _minutesError = false;

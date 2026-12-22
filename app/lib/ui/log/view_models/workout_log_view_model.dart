@@ -204,7 +204,9 @@ class WorkoutLogViewModel extends ChangeNotifier {
     for (final code in codes) {
       final m = await _journalDay.lastWorkoutMinutes(code);
       if (_disposed) return;
-      if (m != null && m > 0) _recentMinutes[code] = m;
+      // Ghi nhanh chỉ dùng số phút hợp lệ như ô nhập (số nguyên 1–600); buổi cũ ghi số lẻ thì làm tròn.
+      final valid = m == null ? null : validWorkoutMinutes(m.round());
+      if (valid != null) _recentMinutes[code] = valid.toDouble();
     }
     if (_recentMinutes.isNotEmpty) notifyListeners();
   }

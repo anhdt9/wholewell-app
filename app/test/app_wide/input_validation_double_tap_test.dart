@@ -120,7 +120,7 @@ void main() {
       }
     });
 
-    testWidgets('WorkoutLogScreen chống double-tap Lưu và chặn NaN/Infinity/0', (tester) async {
+    testWidgets('WorkoutLogScreen chống double-tap Lưu, chỉ nhận số phút nguyên 1–600', (tester) async {
       final slowRepo = _SlowWorkoutRepo();
       final state = await _makeReadyState(pack, repo: slowRepo);
       addTearDown(state.dispose);
@@ -132,12 +132,13 @@ void main() {
       await tester.pumpAndSettle();
 
       final minutesField = find.widgetWithText(TextField, 'Thời lượng');
-      for (final bad in ['', 'NaN', 'Infinity', '0', '-15']) {
+      // Số nguyên 1–600 như lịch tập (chủ dự án chốt 22/12/2026): số lẻ, vượt 600 cũng báo lỗi.
+      for (final bad in ['', 'NaN', 'Infinity', '0', '-15', '45,5', '45.5', '601', '99999999']) {
         await tester.enterText(minutesField, bad);
         await tester.pump();
         await tester.tap(find.text('Lưu'));
         await tester.pumpAndSettle();
-        expect(find.text('Nhập số > 0'), findsOneWidget, reason: 'minutes="$bad" phải báo lỗi');
+        expect(find.text('Số phút từ 1 đến 600.'), findsOneWidget, reason: 'minutes="$bad" phải báo lỗi');
         expect(await state.todayWorkouts(), isEmpty);
       }
 

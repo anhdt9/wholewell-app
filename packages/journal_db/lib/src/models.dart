@@ -851,6 +851,11 @@ class WorkoutRecord {
 const maxWorkoutPlanItems = 10;
 const maxWorkoutPlanMinutes = 600;
 
+/// [minutes] nếu là số phút hợp lệ của một buổi tập (số nguyên 1–[maxWorkoutPlanMinutes], dùng chung cho lịch tập và
+/// Thêm, Sửa buổi tập; chủ dự án chốt 22/12/2026), không thì null.
+int? validWorkoutMinutes(int? minutes) =>
+    minutes != null && minutes >= 1 && minutes <= maxWorkoutPlanMinutes ? minutes : null;
+
 /// Độ dài tối đa của tên lịch tập.
 const workoutPlanNameMax = 40;
 
