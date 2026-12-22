@@ -19,6 +19,12 @@ import '../../../routing/app_router.dart';
 import '../view_models/scheduled_dose_actions.dart';
 import '../../../domain/schedule_phase.dart';
 
+/// Nơi hiện phản hồi sau khi ghi: ngữ cảnh của Navigator, còn nguyên khi nút vừa bấm đã rời cây. Nút "Đã uống cả N"
+/// bỏ đi ngay khi không còn lần chờ, dòng và mục ngày ở Chưa đánh dấu bỏ đi khi đã ghi, nên nút có thể mất trước khi
+/// lưu xong. Repository đã ghi chất mới vượt là đã đọc, nên bảng cảnh báo phải hiện được (kiểm toán S24 22/12/2026,
+/// mục 1). Đã rời màn thì phản hồi hiện ở màn đang mở; Hoàn tác chỉ gọi repository nên vẫn dùng được.
+BuildContext _feedbackHost(BuildContext context) => Navigator.of(context).context;
+
 Future<void> logScheduledDose(
   BuildContext context, {
   required ScheduledDoseActions actions,
@@ -29,35 +35,37 @@ Future<void> logScheduledDose(
   required Product? product,
   bool asExtra = false,
 }) async {
+  final host = _feedbackHost(context);
+  final router = GoRouter.maybeOf(context);
   var expired = ExpiredBoxChoice.ask;
   while (true) {
     await actions.take.execute((schedule: schedule, day: scheduleDay, at: at, asExtra: asExtra, expiredBoxes: expired));
     final result = actions.take.result;
-    if (result == null || !context.mounted) return; // đang ghi lần khác (bấm hai lần) hoặc màn đã đóng
+    if (result == null || !host.mounted) return; // đang ghi lần khác (bấm hai lần) hoặc app đã đóng
     actions.take.clearResult();
-    final l10n = AppLocalizations.of(context);
+    final l10n = AppLocalizations.of(host);
     final DoseLogOutcome? outcome;
     switch (result) {
       case Ok(:final value):
         outcome = value;
       case Err():
-        AppFeedback.showSnack(context, l10n.saveFailedSnack);
+        AppFeedback.showSnack(host, l10n.saveFailedSnack);
         return;
     }
     switch (outcome) {
       case null:
         return;
       case DoseNeedsExpiredChoice():
+        // Chưa ghi gì: nút đã rời cây (lần này vừa được ghi ở nơi khác, màn đã đóng) thì thôi, không hỏi nữa.
+        if (!context.mounted) return;
         final choice = await askExpiredBox(context);
         if (choice == null || !context.mounted) return;
         expired = choice;
       case DoseLogged(:final feedback):
-        unawaited(HapticFeedback.lightImpact());
-        if (!context.mounted) return;
+        if (!feedback.failed) unawaited(HapticFeedback.lightImpact());
         final doseId = feedback.savedDoseId;
-        final router = GoRouter.maybeOf(context);
         await presentFoodFeedback(
-          context,
+          host,
           feedback: feedback,
           pack: pack,
           onUndo: doseId == null ? null : actions.undoFor(doseId),
@@ -95,36 +103,38 @@ Future<void> logScheduledDoses(
     );
   }
   final group = [for (final it in items) (schedule: it.schedule, day: it.day)];
+  final host = _feedbackHost(context);
+  final router = GoRouter.maybeOf(context);
   var expired = ExpiredBoxChoice.ask;
   while (true) {
     await actions.takeGroup.execute((items: group, at: at, expiredBoxes: expired, atScheduleTime: atScheduleTime));
     final result = actions.takeGroup.result;
-    if (result == null || !context.mounted) return; // đang ghi (bấm hai lần) hoặc màn đã đóng
+    if (result == null || !host.mounted) return; // đang ghi (bấm hai lần) hoặc app đã đóng
     actions.takeGroup.clearResult();
-    final l10n = AppLocalizations.of(context);
+    final l10n = AppLocalizations.of(host);
     final DoseLogOutcome? outcome;
     switch (result) {
       case Ok(:final value):
         outcome = value;
       case Err():
-        AppFeedback.showSnack(context, l10n.saveFailedSnack);
+        AppFeedback.showSnack(host, l10n.saveFailedSnack);
         return;
     }
     switch (outcome) {
       case null:
         return;
       case DoseNeedsExpiredChoice():
+        // Chưa ghi gì: nút đã rời cây (nhóm vừa đổi, màn đã đóng) thì thôi, không hỏi nữa.
+        if (!context.mounted) return;
         final choice = await askExpiredBox(context);
         if (choice == null || !context.mounted) return;
         expired = choice;
       case DoseLogged(:final feedback):
         if (!feedback.failed) unawaited(HapticFeedback.lightImpact());
-        if (!context.mounted) return;
         final ids = feedback.savedDoseIds;
         final shortProduct = feedback.shortfallProductId;
-        final router = GoRouter.maybeOf(context);
         await presentFoodFeedback(
-          context,
+          host,
           feedback: feedback,
           pack: pack,
           onUndo: ids.isEmpty ? null : actions.undoGroup(ids),

@@ -9,7 +9,9 @@
 # nguyên dữ liệu. Thông báo, khóa máy, tắt tiến trình điều khiển bằng adb.
 #
 # CHỈ chạy trên máy ảo: kịch bản gỡ bản dev (mất dữ liệu bản dev), đặt rồi xóa mã PIN 1111. Không chạy trên máy thật.
-# Chạy từ thư mục app/:  bash ../tools/device_flows.sh   (biến ADB, FLUTTER, ANDROID_SERIAL nếu cần)
+# Chạy từ thư mục app/:  bash ../tools/device_flows.sh   (biến ADB, FLUTTER nếu cần). Đang nối nhiều thiết bị thì chọn
+# máy ảo bằng ANDROID_SERIAL=emulator-…; đích khác máy ảo thì dừng trước mọi lệnh đổi trạng thái (kiểm toán S24
+# 22/12/2026, mục 3; tools/ci/device_flows_guard_test.sh kiểm bằng adb giả).
 set -euo pipefail
 export MSYS_NO_PATHCONV=1
 
@@ -31,7 +33,10 @@ done
 
 log() { echo "== $(date +%H:%M:%S) $*"; }
 fail() { echo "LỖI: $*" >&2; exit 1; }
-sh_() { "$ADB" shell "$@" | tr -d '\r'; }
+# Mọi lệnh tới thiết bị đi qua đích [SERIAL] đã kiểm là máy ảo (đặt ở bước chọn đích bên dưới).
+SERIAL=
+adb_() { "$ADB" -s "$SERIAL" "$@"; }
+sh_() { adb_ shell "$@" | tr -d '\r'; }
 
 # Chờ tới khi lệnh [2..] thành công, tối đa [1] giây.
 wait_for() {
@@ -43,7 +48,6 @@ wait_for() {
   done
 }
 
-serial_is_emulator() { [[ "$("$ADB" get-serialno | tr -d '\r')" == emulator-* ]]; }
 app_running() { [ -n "$(sh_ pidof "$PKG" || true)" ]; }
 app_stopped() { ! app_running; }
 has_notification() { sh_ dumpsys notification --noredact | grep "pkg=$PKG" >/dev/null; }
@@ -55,9 +59,10 @@ app_resumed() { sh_ dumpsys activity activities | grep -E 'mResumedActivity|topR
 key_sum() { sh_ run-as "$PKG" md5sum "$KEY_FILE" | cut -d' ' -f1; }
 
 # adb trên máy CI đôi khi mất máy ảo vài giây (flutter báo không khởi được DDS hay không thấy thiết bị): chờ thấy lại.
+# Chỉ trên CI mới nối lại thiết bị ngoại tuyến (lệnh này đụng mọi thiết bị, máy dev có thể đang nối máy thật).
 device_ready() {
-  "$ADB" reconnect offline >/dev/null 2>&1 || true
-  timeout 120 "$ADB" wait-for-device
+  if [ -n "${CI:-}" ]; then "$ADB" reconnect offline >/dev/null 2>&1 || true; fi
+  timeout 120 "$ADB" -s "$SERIAL" wait-for-device
   wait_for 120 booted
 }
 booted() { [ "$(sh_ getprop sys.boot_completed 2>/dev/null)" = 1 ]; }
@@ -69,11 +74,13 @@ run_flow() {
     device_ready || fail "adb không thấy máy ảo"
     log "flutter test $1 (lần $attempt)"
     if "$FLUTTER" test "integration_test/device_flows/$1" --flavor dev --no-uninstall \
-      ${ANDROID_SERIAL:+-d "$ANDROID_SERIAL"} 2>&1 | tee "$out"; then
+      -d "$SERIAL" 2>&1 | tee "$out"; then
       return 0
     fi
-    # Chỉ thử lại khi lỗi xảy ra lúc nạp bài test (bài test chưa chạy nên dữ liệu chưa đổi).
-    grep -E "Failed to start Dart Development Service|No supported devices found" "$out" >/dev/null || return 1
+    # Chỉ thử lại khi lỗi xảy ra lúc nạp bài test (bài test chưa chạy nên dữ liệu chưa đổi): không khởi được DDS, không
+    # thấy thiết bị, hay không nối được VM service (máy ảo API 35 trên CI hay gặp ở bài sau khi mở khóa).
+    grep -E "Failed to start Dart Development Service|No supported devices found|Failed to load .*(Connecting to the VM Service timed out|Service connection disposed)" \
+      "$out" >/dev/null || return 1
     sleep 10
   done
   return 1
@@ -81,7 +88,7 @@ run_flow() {
 
 install_dev() {
   log "cài bản dev thật"
-  "$ADB" install -r -t "$APK" >/dev/null
+  adb_ install -r -t "$APK" >/dev/null
   local api; api=$(sh_ getprop ro.build.version.sdk)
   [ "$api" -ge 33 ] && sh_ pm grant "$PKG" android.permission.POST_NOTIFICATIONS
   sh_ appops set "$PKG" SCHEDULE_EXACT_ALARM allow
@@ -102,7 +109,7 @@ open_then_close_app() {
 tap_text() {
   sh_ uiautomator dump /sdcard/ww_ui.xml >/dev/null
   local xy
-  xy=$("$ADB" exec-out cat /sdcard/ww_ui.xml | "$PY" -c '
+  xy=$(adb_ exec-out cat /sdcard/ww_ui.xml | "$PY" -c '
 import re, sys
 want = sys.argv[1].casefold()
 xml = sys.stdin.buffer.read().decode("utf-8")
@@ -120,19 +127,35 @@ for m in re.finditer(r"<node [^>]*>", xml):
   sh_ input tap $xy
 }
 
-cleanup() {
-  sh_ locksettings clear --old "$PIN" >/dev/null 2>&1 || true
-  sh_ cmd statusbar collapse >/dev/null 2>&1 || true
-}
-trap cleanup EXIT
+# --- Chọn đích: đúng một máy ảo, cố định cho cả phiên. Tới hết bước này chỉ có lệnh đọc (get-serialno, get-state,
+# getprop); đích bị từ chối thì không có lệnh đổi trạng thái nào.
+SERIAL=${ANDROID_SERIAL:-}
+if [ -z "$SERIAL" ]; then
+  SERIAL=$("$ADB" get-serialno 2>/dev/null | tr -d '\r') ||
+    fail "không chọn được thiết bị: nối đúng một máy ảo, hoặc đặt ANDROID_SERIAL=emulator-…"
+fi
+[[ "$SERIAL" == emulator-* ]] || fail "chỉ chạy trên máy ảo (serial emulator-*), đích hiện tại: ${SERIAL:-không có}"
+[ "$(adb_ get-state 2>/dev/null | tr -d '\r')" = device ] || fail "máy ảo $SERIAL chưa sẵn sàng (ngoại tuyến hay đã tắt)"
+qemu=$(sh_ getprop ro.boot.qemu)
+[ "$qemu" = 1 ] || qemu=$(sh_ getprop ro.kernel.qemu)
+[ "$qemu" = 1 ] || fail "$SERIAL không báo là máy ảo (ro.boot.qemu, ro.kernel.qemu)"
+export ANDROID_SERIAL=$SERIAL
+log "đích: $SERIAL"
 
-serial_is_emulator || fail "chỉ chạy trên máy ảo (serial emulator-*)"
 API=$(sh_ getprop ro.build.version.sdk)
 if [ "$API" -lt 31 ]; then
   log "Android API $API: nút \"Đã uống\" mở app (không ghi nền), bỏ qua kịch bản này"
   exit 0
 fi
-sh_ locksettings clear --old "$PIN" >/dev/null 2>&1 || true
+
+# Chỉ gỡ mã PIN do chính phiên này đặt thành công; máy ảo đã có khóa từ trước thì bước đặt mã báo lỗi, không gỡ.
+PIN_SET=0
+cleanup() {
+  if [ "$PIN_SET" = 1 ]; then sh_ locksettings clear --old "$PIN" >/dev/null 2>&1 || true; fi
+  sh_ cmd statusbar collapse >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+
 sh_ settings put system screen_off_timeout 1800000
 sh_ svc power stayon true
 sh_ input keyevent KEYCODE_WAKEUP
@@ -142,7 +165,7 @@ log "dựng bản dev thật"
 "$FLUTTER" build apk --debug --flavor dev --target-platform android-x64
 mkdir -p "$(dirname "$APK")"
 cp "$BUILT" "$APK"
-"$ADB" uninstall "$PKG" >/dev/null 2>&1 || true
+adb_ uninstall "$PKG" >/dev/null 2>&1 || true
 
 # --- Luồng 1: "Đã uống" khi app đã đóng ---
 run_flow seed_flow.dart
@@ -164,7 +187,8 @@ run_flow after_closed_app_flow.dart
 install_dev
 open_then_close_app
 before=$(key_sum)
-sh_ locksettings set-pin "$PIN" >/dev/null
+sh_ locksettings set-pin "$PIN" >/dev/null || fail "không đặt được mã PIN $PIN (máy ảo đã có khóa màn hình? gỡ rồi chạy lại)"
+PIN_SET=1
 sh_ svc power stayon false
 sh_ input keyevent KEYCODE_SLEEP
 wait_for 20 device_locked || fail "máy chưa khóa"
@@ -184,7 +208,8 @@ sh_ input keyevent KEYCODE_ENTER
 wait_for 20 device_unlocked || fail "chưa mở khóa được máy"
 [ "$(key_sum)" = "$before" ] || fail "tệp khóa CSDL đổi"
 sh_ locksettings clear --old "$PIN" >/dev/null
+PIN_SET=0
 run_flow after_unlock_flow.dart
 
-"$ADB" uninstall "$PKG" >/dev/null 2>&1 || true
+adb_ uninstall "$PKG" >/dev/null 2>&1 || true
 log "xong: cả hai luồng qua"

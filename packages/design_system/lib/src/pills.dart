@@ -144,6 +144,9 @@ class _PillCell extends StatelessWidget {
       enabled: enabled,
       label: semanticLabel,
       excludeSemantics: semanticLabel != null,
+      // Nhãn riêng bỏ ngữ nghĩa của widget con, kể cả thao tác chạm của InkWell: gắn lại thao tác ở lớp này, chỉ một lớp
+      // (kiểm toán S24 22/12/2026, mục 8).
+      onTap: semanticLabel != null ? onTap : null,
       child: InkWell(
         onTap: onTap,
         customBorder: const StadiumBorder(),

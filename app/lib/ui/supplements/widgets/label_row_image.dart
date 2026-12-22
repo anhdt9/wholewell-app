@@ -123,6 +123,7 @@ class _LabelRowStripState extends State<LabelRowStrip> {
             button: true,
             label: l10n.labelRowImageSemantics(widget.text),
             excludeSemantics: true,
+            onTap: () => showLabelImageDialog(context, image: img, region: region),
             child: InkWell(
               borderRadius: AppRadius.smallRadius,
               onTap: () => showLabelImageDialog(context, image: img, region: region),

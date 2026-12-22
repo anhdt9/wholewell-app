@@ -211,34 +211,74 @@ class GoogleDriveBackupFiles implements DriveBackupFiles {
       ..name = fileName
       ..parents = ['appDataFolder']
       ..mimeType = 'application/octet-stream';
-    final created = await api.files
-        .create(
-          meta,
-          uploadMedia: drive.Media(Stream<List<int>>.value(encryptedBackupBytes), encryptedBackupBytes.length),
-          $fields: 'id, name, modifiedTime, size',
-        )
-        .timeout(transferTimeout);
+    drive.File created;
+    try {
+      created = await api.files
+          .create(
+            meta,
+            uploadMedia: drive.Media(Stream<List<int>>.value(encryptedBackupBytes), encryptedBackupBytes.length),
+            $fields: 'id, name, modifiedTime, size',
+          )
+          .timeout(transferTimeout);
+    } on Exception catch (e) {
+      if (!_lostConnection(e)) rethrow;
+      // Mất kết nối trước khi biết kết quả: Drive có thể đã nhận tệp. Tìm theo tên trước khi báo chưa tải được, để bấm
+      // lại không tạo thêm bản (kiểm toán S24 22/12/2026, mục 7). Vẫn không tìm được thì báo lỗi ban đầu.
+      final found = await _findByName(api, fileName);
+      if (found == null) rethrow;
+      created = found;
+    }
 
-    // Chỉ giữ tối đa 3 bản gần nhất sau khi đã tải lên thành công bản mới.
+    // Drive đã nhận tệp: tải lên đã xong. Dọn bản cũ là việc phụ; lỗi (kể cả mất mạng khi lấy danh sách) thì lần tải lên
+    // sau dọn tiếp, không báo tải lên hỏng (kiểm toán S24 22/12/2026, mục 7).
+    try {
+      await _pruneOld(api, keepId: created.id);
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'google_drive');
+    }
+    return _toInfo(created);
+  });
+
+  /// Lỗi đường truyền (không phải câu trả lời của Drive): không biết yêu cầu đã tới Drive hay chưa.
+  static bool _lostConnection(Exception e) =>
+      e is http.ClientException || e is SocketException || e is TimeoutException || e is HttpException;
+
+  /// Tệp tên [name] trong `appDataFolder`; null khi không có hoặc chưa hỏi được Drive.
+  static Future<drive.File?> _findByName(drive.DriveApi api, String name) async {
+    try {
+      final list = await api.files
+          .list(
+            spaces: 'appDataFolder',
+            q: "name = '$name'",
+            pageSize: 1,
+            $fields: 'files(id, name, modifiedTime, size)',
+          )
+          .timeout(requestTimeout);
+      return list.files?.where((f) => f.id != null).firstOrNull;
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'google_drive');
+      return null;
+    }
+  }
+
+  /// Chỉ giữ [maxRetainedBackups] bản gần nhất (không xóa [keepId], bản vừa tải lên). Xóa một bản lỗi thì vẫn xóa tiếp
+  /// các bản còn lại.
+  static Future<void> _pruneOld(drive.DriveApi api, {required String? keepId}) async {
     final list = await api.files
         .list(spaces: 'appDataFolder', orderBy: 'modifiedTime desc', pageSize: 20, $fields: 'files(id, modifiedTime)')
         .timeout(requestTimeout);
     final existing = list.files ?? const <drive.File>[];
-    if (existing.length > maxRetainedBackups) {
-      for (final old in existing.skip(maxRetainedBackups)) {
-        final oldId = old.id;
-        if (oldId != null && oldId != created.id) {
-          try {
-            await api.files.delete(oldId).timeout(requestTimeout);
-          } on Object catch (e, st) {
-            ErrorReporter.report(e, st, source: 'google_drive');
-            // Không làm hỏng thao tác tải lên chính nếu dọn bản thừa thất bại nhẹ.
-          }
-        }
+    if (existing.length <= maxRetainedBackups) return;
+    for (final old in existing.skip(maxRetainedBackups)) {
+      final oldId = old.id;
+      if (oldId == null || oldId == keepId) continue;
+      try {
+        await api.files.delete(oldId).timeout(requestTimeout);
+      } on Object catch (e, st) {
+        ErrorReporter.report(e, st, source: 'google_drive');
       }
     }
-    return _toInfo(created);
-  });
+  }
 
   @override
   Future<Uint8List> download(String id) => _withDrive((api) async {
