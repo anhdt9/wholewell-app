@@ -397,6 +397,12 @@ abstract class AppLocalizations {
   /// **'Chưa bật'**
   String get meRemindersOff;
 
+  /// Tab Tôi: nhắc giờ đã bật nhưng máy chưa cho app gửi thông báo (đặc tả ui-fixes-batch-3, mục A).
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang bật · chưa có quyền thông báo'**
+  String get meRemindersNoPermission;
+
   /// Tab Tôi: nhắc giờ đã bật nhưng máy chưa cho nhắc đúng giờ, hôm nay có lịch uống.
   ///
   /// In vi, this message translates to:
@@ -2220,6 +2226,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đánh dấu'**
   String get doseMark;
+
+  /// Nhãn trình đọc màn hình của nút trên dòng lần uống, giờ uống nước: chữ nút, tên dòng, giờ (đặc tả ui-fixes-batch-3, mục C).
+  ///
+  /// In vi, this message translates to:
+  /// **'{action}, {row}, {time}'**
+  String rowActionSemantics(String action, String row, String time);
+
+  /// Như rowActionSemantics, cho lần uống không có giờ cố định.
+  ///
+  /// In vi, this message translates to:
+  /// **'{action}, {row}'**
+  String rowActionSemanticsNoTime(String action, String row);
 
   /// Lần uống: nút bỏ qua.
   ///

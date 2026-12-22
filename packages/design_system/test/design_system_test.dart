@@ -409,6 +409,27 @@ void main() {
     });
   });
 
+  group('BusyLabel', () {
+    testWidgets('semanticsLabel: trình đọc màn hình đọc nhãn này cả lúc quay; chữ nhìn thấy giữ nguyên', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      for (final busy in [false, true]) {
+        await _pumpHome(
+          tester,
+          (_) => OutlinedButton(
+            onPressed: () {},
+            child: BusyLabel('Bỏ qua', busy: busy, semanticsLabel: 'Bỏ qua, Vitamin D3, 08:00'),
+          ),
+        );
+        expect(find.text('Bỏ qua'), findsOneWidget);
+        expect(find.bySemanticsLabel('Bỏ qua, Vitamin D3, 08:00'), findsOneWidget, reason: 'busy=$busy');
+        expect(find.bySemanticsLabel('Bỏ qua'), findsNothing, reason: 'busy=$busy');
+      }
+      semantics.dispose();
+    });
+  });
+
   group('RangeProgressBar (activity-weekly)', () {
     test('thang đo tới 1,2 lần mức trên; vượt thang thì đầy, số lạ về 0', () {
       expect(RangeProgressBar.fractionOf(180, 300), closeTo(0.5, 1e-9));

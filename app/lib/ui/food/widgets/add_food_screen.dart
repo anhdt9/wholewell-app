@@ -98,7 +98,15 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
     if (vm.listening) return;
     final l10n = AppLocalizations.of(context);
     if (!await vm.ensureVoicePermission()) {
-      if (mounted) AppFeedback.showSnack(context, l10n.voicePermissionDenied);
+      // Kèm nút mở cài đặt ở mọi lần từ chối: Android không cho biết chắc đã chọn "Không hỏi lại" (đặc tả
+      // ui-fixes-batch-3, mục B).
+      if (mounted) {
+        AppFeedback.showSnack(
+          context,
+          l10n.voicePermissionDenied,
+          action: SnackBarAction(label: l10n.openSettingsAction, onPressed: () => unawaited(vm.openVoiceSettings())),
+        );
+      }
       return;
     }
     if (!mounted) return;

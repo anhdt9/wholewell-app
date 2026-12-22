@@ -18,6 +18,7 @@ const _hiddenSnack = 'Đã ẩn. Cần thì vào Tôi, mục Nhắc giờ.';
 const _meOn = 'Đang bật';
 const _meOff = 'Chưa bật';
 const _meLate = 'Đang bật · có thể trễ';
+const _meNoPermission = 'Đang bật · chưa có quyền thông báo';
 
 /// Giờ lịch: đúng phút lúc chạy test, để thẻ lần uống kế tiếp luôn hiện (thẻ chỉ hiện từ 1 giờ trước giờ uống, đặc tả
 /// next-dose-card); lịch cố định 07:00 làm test hỏng khi chạy trước 06:00.
@@ -100,7 +101,7 @@ void main() {
       () => FakeNotificationService(granted: false, exactAlarmsGranted: false),
       true,
       false,
-      _meOn,
+      _meNoPermission,
     ),
     ('hôm nay không có lịch uống', () => FakeNotificationService(exactAlarmsGranted: false), true, true, _meOn),
     ('đã được đặt báo thức chính xác', FakeNotificationService.new, true, false, _meOn),
@@ -135,6 +136,26 @@ void main() {
     await state.setDay(clock.now());
     await tester.pumpAndSettle();
     expect(find.text(_title), findsOneWidget);
+  });
+
+  // Đặc tả ui-fixes-batch-3, mục A.
+  testWidgets('thiếu quyền thông báo: tab Tôi báo (ưu tiên hơn có thể trễ); cấp rồi quay lại thì về "Đang bật"', (
+    tester,
+  ) async {
+    final notifications = FakeNotificationService(granted: false, exactAlarmsGranted: false);
+    final state = await _readyState(notifications);
+    await pumpWholeWellApp(tester, state);
+    await tester.pumpAndSettle();
+    await _openTab(tester, 'Tôi');
+    expect(find.text(_meNoPermission), findsOneWidget);
+    expect(find.text(_meLate), findsNothing);
+
+    notifications
+      ..granted = true
+      ..exactAlarmsGranted = true;
+    await _resume(tester);
+    expect(find.text(_meOn), findsOneWidget);
+    expect(find.text(_meNoPermission), findsNothing);
   });
 
   testWidgets('"Cho phép nhắc đúng giờ" mở cài đặt; cấp rồi quay lại thì thẻ mất, tab Tôi về "Đang bật"', (

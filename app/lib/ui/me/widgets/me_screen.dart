@@ -122,6 +122,8 @@ class _MeScreenState extends State<MeScreen> {
                 title: l10n.meReminders,
                 subtitle: !vm.notificationsEnabled
                     ? l10n.meRemindersOff
+                    : vm.remindersNoPermission
+                    ? l10n.meRemindersNoPermission
                     : vm.remindersMayBeLate
                     ? l10n.meRemindersMayBeLate
                     : l10n.meRemindersOn,

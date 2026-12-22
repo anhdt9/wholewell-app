@@ -178,6 +178,8 @@ class _Row extends StatelessWidget {
     final p = row.product;
     final writing = viewModel.writing;
     final rowBusy = writing != null && writing.schedule.id == s.id && writing.day == row.dose.day;
+    // Nhãn đọc của nút: kèm tên sản phẩm và giờ (đặc tả ui-fixes-batch-3, mục C).
+    String spoken(String action) => l10n.rowActionSemantics(action, p.name, formatMinutesHhMm(s.timeOfDay));
     final busy = rowBusy || viewModel.writingDay == row.dose.day;
     return DoseTimeSlot(
       time: s.timeOfDay,
@@ -188,13 +190,24 @@ class _Row extends StatelessWidget {
             children: [
               FilledButton.tonal(
                 onPressed: busy ? null : () => unawaited(_take(context)),
-                child: BusyLabel(l10n.doseTaken, busy: rowBusy && !viewModel.skipping),
+                child: BusyLabel(
+                  l10n.doseTaken,
+                  busy: rowBusy && !viewModel.skipping,
+                  semanticsLabel: spoken(l10n.doseTaken),
+                ),
               ),
               OutlinedButton(
                 onPressed: busy ? null : () => unawaited(_skip(context)),
-                child: BusyLabel(l10n.doseSkip, busy: rowBusy && viewModel.skipping),
+                child: BusyLabel(
+                  l10n.doseSkip,
+                  busy: rowBusy && viewModel.skipping,
+                  semanticsLabel: spoken(l10n.doseSkip),
+                ),
               ),
-              OutlinedButton(onPressed: busy ? null : () => _edit(context), child: Text(l10n.editAction)),
+              OutlinedButton(
+                onPressed: busy ? null : () => _edit(context),
+                child: Text(l10n.editAction, semanticsLabel: spoken(l10n.editAction)),
+              ),
             ],
           ),
         ),

@@ -4,7 +4,9 @@ library;
 
 import 'dart:async';
 
+import 'package:app_core/app_core.dart';
 import 'package:flutter/services.dart' show PlatformException;
+import 'package:platform_bridge/platform_bridge.dart';
 
 import '../../platform/messages.g.dart';
 
@@ -46,6 +48,9 @@ abstract interface class SpeechInputService {
   /// Có quyền micro (chưa có thì hỏi).
   Future<bool> ensurePermission();
 
+  /// Mở trang thông tin app trong cài đặt của máy, để cấp lại quyền micro đã từ chối (đặc tả ui-fixes-batch-3, mục B).
+  Future<void> openAppSettings();
+
   /// Bắt đầu nghe. Luồng đóng sau [SpeechFinal] hay [SpeechFailed], hay khi [cancel].
   Stream<SpeechEvent> listen();
 
@@ -82,6 +87,16 @@ class PigeonSpeechInputService implements SpeechInputService, SpeechFlutterApi {
       return await _api.ensureMicPermission();
     } on PlatformException {
       return false;
+    }
+  }
+
+  @override
+  Future<void> openAppSettings() async {
+    try {
+      await SystemSettingsApi().openAppSettings();
+    } on Object catch (e, st) {
+      // Không mở được thì thôi (như Ghi nhãn ảnh): người dùng vẫn gõ tên món được.
+      ErrorReporter.report(e, st, source: 'speech_input_service');
     }
   }
 
@@ -150,6 +165,7 @@ class FakeSpeechInputService implements SpeechInputService {
   int listenCalls = 0;
   int stopCalls = 0;
   int cancelCalls = 0;
+  int openSettingsCalls = 0;
   StreamController<SpeechEvent>? _events;
 
   /// Đang nghe.
@@ -160,6 +176,9 @@ class FakeSpeechInputService implements SpeechInputService {
 
   @override
   Future<bool> ensurePermission() async => permission;
+
+  @override
+  Future<void> openAppSettings() async => openSettingsCalls++;
 
   @override
   Stream<SpeechEvent> listen() {

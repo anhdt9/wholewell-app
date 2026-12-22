@@ -453,8 +453,14 @@ void main() {
           pack: testPack,
         );
         addTearDown(vm.dispose);
+        final semantics = tester.ensureSemantics();
         await pumpScreen(tester, UnmarkedDosesScreen(viewModel: vm));
         expect(find.text('Chưa đánh dấu'), findsOneWidget);
+        // Đặc tả ui-fixes-batch-3, mục C: nút đọc kèm tên sản phẩm và giờ.
+        expect(find.bySemanticsLabel('Đã uống, Sản phẩm B, 20:00'), findsNWidgets(2));
+        expect(find.bySemanticsLabel('Bỏ qua, Sản phẩm B, 20:00'), findsNWidgets(2));
+        expect(find.bySemanticsLabel('Sửa, Sản phẩm B, 20:00'), findsNWidgets(2));
+        semantics.dispose();
         expect(find.text('Lần theo lịch trong 7 ngày trước hôm nay. Chưa đánh dấu thì không trừ kho.'), findsOneWidget);
         expect(find.text('Hôm qua, thứ sáu 04/12'), findsOneWidget);
         expect(find.text('Thứ năm 03/12'), findsOneWidget);
