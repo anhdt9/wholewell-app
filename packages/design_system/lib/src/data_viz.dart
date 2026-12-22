@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
 import 'ds_colors.dart';
+import 'text_size.dart';
 import 'text_styles.dart';
 import 'tokens.dart';
 
@@ -677,20 +678,11 @@ class _RangeLabels extends StatelessWidget {
   Widget build(BuildContext context) {
     final ds = context.dsColors;
     final style = tabularNumberStyle(Theme.of(context).textTheme.labelSmall?.copyWith(color: ds.textSecondary));
-    final scaler = MediaQuery.textScalerOf(context);
-    final direction = Directionality.of(context);
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final sizes = [
-          for (final t in texts)
-            (TextPainter(
-              text: TextSpan(text: t, style: style),
-              textDirection: direction,
-              textScaler: scaler,
-              maxLines: 1,
-            )..layout()).size,
-        ];
+        // dsSpanSize hủy TextPainter sau khi đo (không để lại đoạn chữ đã dựng trong bộ nhớ).
+        final sizes = [for (final t in texts) dsSpanSize(context, TextSpan(text: t, style: style))];
         final lefts = <double>[];
         for (var i = 0; i < texts.length; i++) {
           final x = i == 0 ? 0.0 : width * fractions[i] - sizes[i].width / 2;

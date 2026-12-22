@@ -19,3 +19,5 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # Bật theo dõi rò rỉ cho từng test (TextPainter, ChangeNotifier chưa hủy); bản do flutter_test ghim.
+  leak_tracker_flutter_testing: ^3.0.10
