@@ -1554,3 +1554,8 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - A: tab Tôi ghi "Đang bật · chưa có quyền thông báo" khi máy chưa cho gửi thông báo. B: từ chối micro thì thông báo ngắn có nút "Mở cài đặt". C: nút trên dòng lần uống, giờ uống nước đọc kèm tên dòng và giờ. D: trình đọc màn hình không đọc chú giải màu trước tiêu đề "Vi chất".
     - Code: A đọc `NotificationService.hasPermission()` trong `MeViewModel.refreshReminderAccess()` (mở tab, quay lại app). B thêm `SpeechInputService.openAppSettings()` (`platform_bridge`). C thêm `semanticsLabel` cho `BusyLabel` (`design_system`) và chuỗi `rowActionSemantics`. D bọc chú giải trong `ExcludeSemantics`.
     - Test: `exact_reminder_notice_test` (thiếu quyền, cấp rồi quay lại), `voice_input_test` (nút "Mở cài đặt"), `row_action_semantics_test` và `planner_stock_test` (nhãn đọc ba màn), `nutrient_legend_semantics_test` (hỏng với code cũ), `design_system_test` (`BusyLabel`).
+310. **Icon app "W lá non"** (22/12/2026, nhánh `tinh-nang/icon-w-la-non`; chủ dự án duyệt bản thiết kế lại cùng ngày, thay "Giọt lá" của mục 307).
+    - Chữ W lấy từ tên WholeWell, nét cuối mở thành lá non. Thiết kế và SVG ở [design/icon-wholewell](design/icon-wholewell/README.md): SVG màu (nền `#041916`), SVG một màu, PNG 512 và 1024 px.
+    - `tools/icon/gen_icon.py` nay đọc thẳng hai SVG, sinh icon thích ứng (giữ gradient), icon một màu cho Android 13+, `ic_stat_wholewell` cho thanh thông báo. Designer đổi SVG thì chạy lại script.
+    - Màn chờ Android 12+ chỉ lấy lớp chữ W: thêm `windowSplashScreenIconBackgroundColor` (nền tròn màu nền icon) để lá xanh chanh rõ trên nền sáng của app.
+    - Đã build bản prod và cài lên S24. Xem lại trên máy thật: icon ngoài màn hình chính, icon thông báo nhỏ trên thanh trạng thái.

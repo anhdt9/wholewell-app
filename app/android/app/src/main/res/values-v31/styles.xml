@@ -5,6 +5,8 @@
     <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">@drawable/launch_background</item>
         <item name="android:windowSplashScreenBackground">@color/ww_background</item>
+        <!-- Màn chờ chỉ lấy lớp foreground của icon: đặt nền tối của icon sau chữ W cho rõ trên nền sáng (icon W lá non). -->
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/ww_icon_background</item>
     </style>
     <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">@color/ww_background</item>

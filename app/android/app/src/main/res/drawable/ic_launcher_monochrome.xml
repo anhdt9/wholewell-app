@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Icon app một màu (Android 13+ tô theo màu hình nền): giọt, lá khoét rỗng. Sinh bằng tools/icon/gen_icon.py, không sửa tay. -->
+<!-- Icon app một màu (Android 13+ tô theo màu hình nền): W lá non. Sinh bằng tools/icon/gen_icon.py từ docs/design/icon-wholewell, không sửa tay. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M54,29.6L69.62,49.96A19.69,19.69 0 1,1 38.38,49.96ZM49.67,72.43L50.89,71.75L52.1,71.07L53.28,70.38L54.42,69.67L55.5,68.94L56.51,68.19L57.44,67.4L58.28,66.59L59.02,65.73L59.66,64.84L60.19,63.91L60.61,62.94L60.91,61.93L61.1,60.88L61.19,59.79L61.16,58.66L61.05,57.49L60.84,56.29L60.55,55.07L60.19,53.81L59.77,52.54L59.32,51.25L58.83,49.95L58.33,48.65L57.11,49.32L55.9,50.01L54.72,50.7L53.58,51.41L52.5,52.14L51.49,52.89L50.56,53.68L49.72,54.49L48.98,55.34L48.34,56.23L47.81,57.16L47.39,58.13L47.09,59.15L46.9,60.2L46.81,61.29L46.84,62.42L46.95,63.59L47.16,64.79L47.45,66.01L47.81,67.27L48.23,68.54L48.68,69.83L49.17,71.13Z" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M49.9,70.36L57.17,50.38L58.1,50.72L50.83,70.7Z" />
+    android:viewportWidth="2040"
+    android:viewportHeight="2040">
+    <group
+        android:translateX="405"
+        android:translateY="355">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M155 543 C134 485 183 426 249 426 C297 426 332 450 349 496 L417 673 C455 578 480 457 596 457 C655 457 698 492 724 553 C746 603 763 648 785 705 C793 682 800 658 808 632 L823 585 C878 490 932 427 1010 390 C935 405 883 444 833 506 C844 414 887 350 980 325 C1034 311 1081 315 1104 296 C1111 406 1074 480 1011 512 C969 555 956 648 895 840 C870 919 830 960 768 960 C706 960 666 910 642 841 L582 662 523 844 C499 919 457 960 394 960 C336 960 293 916 267 843Z" />
+    </group>
 </vector>
