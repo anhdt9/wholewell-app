@@ -333,7 +333,7 @@ object ReminderLogic {
     const val RUNG_WATER = "water"
     const val RUNG_WORKOUT = "workout"
 
-    /** Khóa của lần nhắc [kind] (bổ sung: giờ; nước: mã giờ; tập: giờ) trong [day]. */
+    /** Khóa của lần nhắc [kind] trong [day]; [id] là giờ trong ngày (phút) với cả bổ sung, nước và tập. */
     fun rungKey(kind: String, id: Int, day: String): String = "$kind:$id:$day"
 
     /** Thêm [key], bỏ các lần trước hôm qua của [today] (múi giờ lệch nhau không quá một ngày). */
