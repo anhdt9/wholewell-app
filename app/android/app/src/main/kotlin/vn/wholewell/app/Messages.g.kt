@@ -1366,6 +1366,45 @@ interface LabelImageHostApi {
   }
 }
 /**
+ * Quyền camera cho khung quét mã vạch.
+ *
+ * Generated interface from Pigeon that represents a handler of messages from Flutter.
+ */
+interface CameraHostApi {
+  /**
+   * Đã có quyền camera. Chỉ kiểm, không hỏi: khung quét dùng để biết người dùng vừa cấp quyền trong Cài đặt mà không
+   * bật hộp hỏi quyền mỗi lần app quay lại.
+   */
+  fun hasCameraPermission(): Boolean
+
+  companion object {
+    /** The codec used by CameraHostApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      MessagesPigeonCodec()
+    }
+    /** Sets up an instance of `CameraHostApi` to handle messages through the `binaryMessenger`. */
+    @JvmOverloads
+    fun setUp(binaryMessenger: BinaryMessenger, api: CameraHostApi?, messageChannelSuffix: String = "") {
+      val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.wholewell.CameraHostApi.hasCameraPermission$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.hasCameraPermission())
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+    }
+  }
+}
+/**
  * Nhận giọng nói tiếng Việt **chỉ trên máy** (đặc tả voice-input): `SpeechRecognizer.createOnDeviceSpeechRecognizer`,
  * từ Android 13. Không dùng bộ nhận dạng mặc định (có thể gửi âm thanh ra ngoài).
  *
