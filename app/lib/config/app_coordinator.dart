@@ -261,8 +261,30 @@ class AppCoordinator {
       await _sessionLifecycle.checkAgeBump();
       _deductHousehold();
       _armHouseholdDue();
+      await _refreshWidgetPresence();
     }
     await _drive.checkState(fromResume: true);
+  }
+
+  /// Quay lại app: người dùng có thể vừa đặt hay gỡ widget. Đổi thì gửi lại bản chụp, có hay không có chi tiết (kiểm toán
+  /// S24 22/12/2026, mục 10).
+  Future<void> _refreshWidgetPresence() async {
+    final widget = _homeWidget;
+    if (widget == null || _hasDoseWidget == null) return;
+    final has = await _askHasWidget(widget);
+    if (_disposed || has == _hasDoseWidget) return;
+    _hasDoseWidget = has;
+    _onReminderData();
+  }
+
+  /// Đọc lỗi thì coi như chưa có widget: không lưu tên sản phẩm ra ngoài CSDL mã hóa.
+  static Future<bool> _askHasWidget(HomeWidgetService widget) async {
+    try {
+      return await widget.hasDoseWidget();
+    } on Object catch (e, st) {
+      ErrorReporter.report(e, st, source: 'app_coordinator');
+      return false;
+    }
   }
 
   // ---------------------------------------------------------------------------------------------------------------
@@ -425,6 +447,10 @@ class AppCoordinator {
 
   /// Lần báo phần native gần nhất: các lịch đã đánh dấu của ngày (`ngày|mã,mã`); null: chưa báo.
   String? _sentHandled;
+
+  /// Màn hình chính có widget lần uống không (null: chưa hỏi). Hỏi lại mỗi lần quay lại app vì người dùng đặt, gỡ widget
+  /// ngoài app.
+  bool? _hasDoseWidget;
 
   /// Lần gửi widget gần nhất (để không gửi lại khi không đổi).
   ({String slotsJson, String day, bool hasSchedule, String handled, String detailsJson})? _sentWidget;
@@ -749,6 +775,9 @@ class AppCoordinator {
   Future<void> _applyWidget(ScheduleDay data, String day, bool hasSchedule, SupplementCatalog catalog) async {
     final widget = _homeWidget;
     if (widget == null || _session.status != DataStatus.ready || _journalDb.journal == null) return;
+    // Chưa có widget: chỉ gửi phần giờ, không gửi tên sản phẩm, lượng uống, thành phần (kiểm toán S24 22/12/2026, mục 10).
+    final withDetails = _hasDoseWidget ??= await _askHasWidget(widget);
+    if (_disposed) return;
     final productsById = {for (final p in catalog.products) p.product.id: p.product};
     final l10n = lookupAppLocalizations(const Locale('vi'));
     final slots = <int, Map<int, List<int>>>{};
@@ -757,6 +786,7 @@ class AppCoordinator {
       if (schedule.anytime && !schedule.remind) continue;
       final products = slots.putIfAbsent(schedule.timeOfDay, () => {});
       products.putIfAbsent(schedule.productId, () => []).add(schedule.id);
+      if (!withDetails) continue;
       details['${schedule.id}'] = _widgetScheduleDetail(
         schedule,
         product: productsById[schedule.productId],
@@ -807,8 +837,11 @@ class AppCoordinator {
         null => ing.freeName?.trim().replaceAll(RegExp(r'\s+'), ' ') ?? '',
       };
       if (nutName.isEmpty) continue;
-      final rawAmt = ing.labelAmount ?? ing.amountPerServing;
-      final rawUnit = ing.labelUnit ?? ing.unit;
+      // Hợp chất: số trên nhãn là khối lượng hợp chất, không phải lượng chất. Dùng lượng nguyên tố app đã quy đổi (cùng số
+      // với chi tiết sản phẩm, nhật ký); chưa quy đổi được thì chỉ hiện tên chất (kiểm toán S24 22/12/2026, mục 2).
+      final (rawAmt, rawUnit) = ing.isCompound
+          ? (ing.amountPerServing, ing.unit)
+          : (ing.labelAmount ?? ing.amountPerServing, ing.labelUnit ?? ing.unit);
       final String part;
       if (rawAmt != null && rawAmt > 0) {
         final val = fmtGrouped(rawAmt * schedule.servings);

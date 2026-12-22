@@ -32,7 +32,8 @@ Không có con số hay quy tắc dinh dưỡng mới. Hành vi nền tảng: [A
 - **Dữ liệu & Bản chụp (`wholewell_dose_widget`):**
   - Ngoài `day`, `has_schedule`, `handled` và các khung giờ `slots`, bản chụp lưu thêm thông tin hiển thị theo từng `scheduleId` trong ngày (dưới dạng JSON nhẹ) để Android luôn ghép đúng phần còn lại khi một khung có nhiều sản phẩm:
     - Tên sản phẩm + số đơn vị của lần uống đó (vd. `Vitamin D3 + K2 · 1 viên`, dùng `doseUnits(servings, unitsPerServing)` + `countUnit`).
-    - Danh sách chất đã xác nhận (`confirmed == true`) của lần uống đó: tên chất tiếng Việt (`ReferencePack.nutrients[id].nameVi` hoặc `freeName`) và hàm lượng nhân theo `servings` (ưu tiên `labelAmount`/`labelUnit`, thiếu thì `amountPerServing`/`unit`, định dạng qua `fmt` và `unitLabel`).
+    - Danh sách chất đã xác nhận (`confirmed == true`) của lần uống đó: tên chất tiếng Việt (`ReferencePack.nutrients[id].nameVi` hoặc `freeName`) và hàm lượng nhân theo `servings` (ưu tiên `labelAmount`/`labelUnit`, thiếu thì `amountPerServing`/`unit`, định dạng qua `fmt` và `unitLabel`). Ngoại lệ hợp chất (`isCompound`): số trên nhãn là khối lượng hợp chất nên dùng `amountPerServing`/`unit` (lượng nguyên tố đã quy đổi); chưa quy đổi được thì chỉ tên chất ([kiểm toán S24 22/12/2026](kiem-toan-s24-muc-2-9-10.md), mục 2).
+  - Chi tiết (tên sản phẩm, lượng uống, thành phần) chỉ gửi và lưu khi màn hình chính có widget (`HomeWidgetHostApi.hasDoseWidget`, hỏi lại mỗi lần quay lại app); gỡ widget cuối (`onDisabled`) thì xóa. Phần giờ luôn lưu ([kiểm toán S24 22/12/2026](kiem-toan-s24-muc-2-9-10.md), mục 10).
   - Các mã lịch cùng sản phẩm trong một khung vẫn nhóm để đếm đúng số sản phẩm và tránh trùng tên khi có hai lịch trùng sản phẩm. Không lưu mã sản phẩm; xóa dữ liệu hoặc rút đồng ý sẽ xóa toàn bộ bản chụp.
 - **Interface & Thuần logic:**
   - Mở rộng `HomeWidgetSnapshot` và kênh Pigeon `HomeWidgetHost` để nhận dữ liệu mô tả từng lần uống (hoặc giữ tương thích ngược nếu đọc bản chụp cũ chưa có trường mới thì rơi về hiển thị giờ + số sản phẩm).
@@ -55,7 +56,7 @@ Không có con số hay quy tắc dinh dưỡng mới. Hành vi nền tảng: [A
 - **Lỗi và biên:**
   - Sản phẩm chưa nhập thành phần (hoặc chỉ có dòng chưa `confirmed`): chỉ hiện giờ + tên sản phẩm · lượng uống, ẩn dòng chất để không thừa dòng trống.
   - Sản phẩm đa vi chất (10–20 chất) hoặc khung có 3+ sản phẩm: giới hạn số chất hiển thị trong chuỗi tóm tắt + `+N chất`, bật `ellipsize="end"`, chạm vùng chữ để mở `Lần uống hôm nay` xem đầy đủ.
-  - Bản chụp cũ chưa có trường chi tiết (khi nâng cấp app từ bản trước): hiển thị an toàn như bản cũ (`07:00 · N sản phẩm`) tới lần mở app kế tiếp.
+  - Bản chụp chưa có chi tiết (widget vừa đặt, hay bản chụp cũ khi nâng cấp app): hiển thị an toàn như bản cũ (`07:00 · N sản phẩm`) kèm dòng phụ `Mở app để hiện tên và thành phần` tới lần mở app kế tiếp.
   - JSON hỏng: `runCatching` rơi về rỗng an toàn, không crash launcher widget.
 
 ## Tiêu chí đạt
@@ -77,5 +78,5 @@ Không có con số hay quy tắc dinh dưỡng mới. Hành vi nền tảng: [A
 ## Quyết định đã chốt (18/12/2026)
 
 1. **Quyền riêng tư (1A):** Widget luôn hiện tên sản phẩm, lượng uống và thành phần chất (vì người dùng chủ động đặt widget ra màn hình chính); sẽ cập nhật [privacy-policy.md](../privacy-policy.md), [privacy_policy_text.dart](../../app/lib/ui/privacy_policy_text.dart) và [privacy_rules_test.dart](../../app/test/app_wide/privacy_rules_test.dart) nói rõ điều này kể cả khi tắt nhắc giờ.
-2. **Định dạng chất (2A):** Hiện cả **tên chất + hàm lượng theo lần uống** (`Vitamin D 2.000 IU · Vitamin K2 100 µg`, tối đa 3 chất + `+N chất`).
+2. **Định dạng chất (2A):** Hiện cả **tên chất + hàm lượng theo lần uống** (`Vitamin D 2.000 IU · Vitamin K2 100 µg`, tối đa 3 chất + `+N chất`). Hợp chất hiện lượng nguyên tố đã quy đổi (chốt 22/12/2026, [kiểm toán S24 22/12/2026](kiem-toan-s24-muc-2-9-10.md)).
 3. **Nhiều sản phẩm cùng khung giờ (3A):** Gộp tên sản phẩm ở dòng trên (`Sắt, Vitamin C · 2 loại`) và gộp các chất ở dòng dưới (`Sắt 30 mg · Vitamin C 500 mg`).

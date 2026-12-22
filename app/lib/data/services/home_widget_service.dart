@@ -14,6 +14,9 @@ typedef DoseWidgetUpdate = ({
 abstract interface class HomeWidgetService {
   Future<void> updateDoseWidget(DoseWidgetUpdate snapshot);
   Future<void> clearDoseWidget();
+
+  /// Màn hình chính đang có widget lần uống: chỉ khi có mới gửi chi tiết (tên sản phẩm, lượng uống, thành phần).
+  Future<bool> hasDoseWidget();
 }
 
 class PigeonHomeWidgetService implements HomeWidgetService {
@@ -30,12 +33,19 @@ class PigeonHomeWidgetService implements HomeWidgetService {
 
   @override
   Future<void> clearDoseWidget() => _api.clearDoseWidget();
+
+  @override
+  Future<bool> hasDoseWidget() => _api.hasDoseWidget();
 }
 
 class FakeHomeWidgetService implements HomeWidgetService {
   final updates = <DoseWidgetUpdate>[];
   int clears = 0;
   Exception? nextError;
+
+  /// Màn hình chính có widget (mặc định có, để các test cũ vẫn thấy chi tiết).
+  bool hasWidget = true;
+  int widgetChecks = 0;
 
   @override
   Future<void> updateDoseWidget(DoseWidgetUpdate snapshot) async {
@@ -48,4 +58,10 @@ class FakeHomeWidgetService implements HomeWidgetService {
 
   @override
   Future<void> clearDoseWidget() async => clears++;
+
+  @override
+  Future<bool> hasDoseWidget() async {
+    widgetChecks++;
+    return hasWidget;
+  }
 }

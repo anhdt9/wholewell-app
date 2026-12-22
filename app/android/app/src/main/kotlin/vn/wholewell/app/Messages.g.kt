@@ -1593,6 +1593,11 @@ interface HomeWidgetHostApi {
   fun updateDoseWidget(slotsJson: String, day: String, hasSchedule: Boolean, handledScheduleIds: List<Long>, detailsJson: String)
   /** Xóa toàn bộ dữ liệu, rút đồng ý: widget về "Chưa có lịch". */
   fun clearDoseWidget()
+  /**
+   * Màn hình chính đang có ít nhất một widget lần uống. Chỉ khi có mới gửi tên sản phẩm, lượng uống, thành phần (đặc tả
+   * kiem-toan-s24-muc-2-9-10, mục 10).
+   */
+  fun hasDoseWidget(): Boolean
 
   companion object {
     /** The codec used by HomeWidgetHostApi. */
@@ -1632,6 +1637,21 @@ interface HomeWidgetHostApi {
             val wrapped: List<Any?> = try {
               api.clearDoseWidget()
               listOf(null)
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.wholewell.HomeWidgetHostApi.hasDoseWidget$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.hasDoseWidget())
             } catch (exception: Throwable) {
               MessagesPigeonUtils.wrapError(exception)
             }

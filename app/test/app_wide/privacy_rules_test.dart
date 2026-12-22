@@ -25,6 +25,9 @@ void main() {
       expect(kPrivacyPolicyMarkdown, contains('drive.appdata'));
       expect(kPrivacyPolicyMarkdown, contains('widget lần uống'));
       expect(kPrivacyPolicyMarkdown, contains('thành phần chất đã xác nhận'));
+      // Chi tiết trên widget chỉ lưu khi có widget (kiểm toán S24 22/12/2026, mục 10).
+      expect(kPrivacyPolicyMarkdown, contains('Chỉ khi màn hình chính có widget'));
+      expect(kPrivacyPolicyMarkdown, contains('gỡ widget cuối cùng thì phần này bị xóa'));
     });
 
     test('pubspec.yaml không chứa SDK quảng cáo, phân tích hành vi hay báo lỗi bên thứ ba', () {

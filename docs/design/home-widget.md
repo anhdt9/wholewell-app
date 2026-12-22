@@ -129,6 +129,7 @@ Hôm nay không có / Chưa có lịch / Sang ngày mới:
 | Chip & chữ `DoneToday` | Chip: `Hôm nay` · Nhãn: `Đã xong` · Chính: `Đã hoàn thành hôm nay` · Phụ: `Chạm để xem lịch uống` |
 | Chip & chữ `NothingToday` | Chip: `Hôm nay` · Nhãn: `Nghỉ` · Chính: `Hôm nay không có lần uống` · Phụ: `Chạm để xem lịch uống` |
 | Chip & chữ `NoSchedule` | Chip: `Lịch uống` · Nhãn: `Trống` · Chính: `Chưa có lịch uống` · Phụ: `Chạm để đặt lịch bổ sung` |
+| Dòng phụ khi bản chụp chưa có chi tiết (widget vừa đặt, chưa mở app) | `Mở app để hiện tên và thành phần` (dòng chính `{N} sản phẩm`; [kiểm toán S24 22/12/2026](kiem-toan-s24-muc-2-9-10.md), mục 10) |
 | Chip & chữ `Stale` | Chip: `Hôm nay` · Nhãn: `Cần làm mới` · Chính: `Mở app để tải lịch hôm nay` · Phụ: `Chạm để mở Lần uống hôm nay` |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)

@@ -52,6 +52,15 @@ object DoseWidgetLogic {
     const val EARLY_OFFER_MINUTES = 60
     const val WINDOW_MINUTES = 120
 
+    /** Dòng phụ khi bản chụp chưa có chi tiết: widget vừa đặt, hay bản chụp cũ sau khi nâng cấp app. */
+    const val MISSING_DETAILS_HINT = "Mở app để hiện tên và thành phần"
+
+    /**
+     * Chi tiết (tên sản phẩm, lượng uống, thành phần) chỉ lưu khi màn hình chính có widget; null: xóa (đặc tả
+     * kiem-toan-s24-muc-2-9-10, mục 10).
+     */
+    fun storedDetails(details: String, widgetCount: Int): String? = if (widgetCount > 0) details else null
+
     fun phase(timeMinutes: Int, nowMinutes: Int): WidgetDosePhase = when {
         nowMinutes < timeMinutes - EARLY_OFFER_MINUTES -> WidgetDosePhase.EARLY_HIDDEN
         nowMinutes < timeMinutes -> WidgetDosePhase.EARLY_OFFER
@@ -139,7 +148,7 @@ object DoseWidgetLogic {
                 chipText = ReminderLogic.formatHhMm(state.minutes),
                 statusText = statusText,
                 titleText = state.productLine ?: if (state.count == 1) "1 sản phẩm" else "${state.count} sản phẩm",
-                detailText = state.detailLine,
+                detailText = if (state.productLine == null) MISSING_DETAILS_HINT else state.detailLine,
                 tone = tone,
                 buttonText = actionButtonText(state.phase, state.count),
                 buttonDescription = actionButtonDescription(state.phase, state.minutes, state.count),
