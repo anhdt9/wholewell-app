@@ -34,16 +34,19 @@ class TodayAlertsBell extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final hasUl = vm.unseenUlFlags.isNotEmpty;
     final count = vm.alertsBadgeCount;
+    void open() {
+      unawaited(HapticFeedback.selectionClick());
+      unawaited(showTodayAlertsSheet(context, vm));
+    }
+
     return Semantics(
       button: true,
       label: l10n.todayAlertsBellSemantics(vm.ulFlags.length, vm.groupedScheduleNotices.length, count),
       excludeSemantics: true,
+      onTap: open,
       child: IconButton(
         iconSize: AppSize.barIcon,
-        onPressed: () {
-          unawaited(HapticFeedback.selectionClick());
-          unawaited(showTodayAlertsSheet(context, vm));
-        },
+        onPressed: open,
         icon: Badge(
           isLabelVisible: count > 0,
           label: Text('$count'),
@@ -115,7 +118,9 @@ class _AlertsHeaderState extends State<_AlertsHeader> {
     final visibleButton = Semantics(
       button: true,
       label: l10n.todayAlertsMarkAllReadSemantics,
+      enabled: !_busy,
       excludeSemantics: true,
+      onTap: _busy ? null : _markAll,
       child: TextButton.icon(
         onPressed: _busy ? null : _markAll,
         icon: const Icon(AppIcons.checkAll),

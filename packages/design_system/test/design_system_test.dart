@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' show SemanticsAction;
 
 import 'package:design_system/design_system.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
@@ -1040,6 +1041,47 @@ void main() {
       expect(find.bySemanticsLabel('Theo hệ thống'), findsOneWidget);
       await expectLater(tester, meetsGuideline(_tapTarget));
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      handle.dispose();
+    });
+
+    testWidgets('ô có tên đọc riêng: trình đọc màn hình chạm được, chạy đúng một lần, đúng ô, cập nhật đã chọn '
+        '(kiểm toán S24 22/12/2026, mục 8)', (tester) async {
+      _phone(tester);
+      int? picked = 0;
+      final calls = <int>[];
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        app(
+          StatefulBuilder(
+            builder: (context, setState) => Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: PillSegmented<int>(
+                expand: false,
+                segments: const [
+                  PillSegment(value: 0, icon: Icon(AppIcons.themeSystem), semanticLabel: 'Theo hệ thống'),
+                  PillSegment(value: 1, icon: Icon(AppIcons.themeLight), semanticLabel: 'Sáng'),
+                  PillSegment(value: 2, icon: Icon(AppIcons.themeDark), semanticLabel: 'Tối'),
+                ],
+                selected: picked,
+                onChanged: (v) => setState(() {
+                  calls.add(v);
+                  picked = v;
+                }),
+              ),
+            ),
+          ),
+        ),
+      );
+      final dark = find.semantics.byLabel('Tối');
+      expect(dark.evaluate().single.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      tester.semantics.tap(dark);
+      await tester.pumpAndSettle();
+      expect(calls, [2]);
+      expect(tester.getSemantics(find.bySemanticsLabel('Tối')), isSemantics(isSelected: true, isButton: true));
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Theo hệ thống')),
+        isSemantics(isSelected: false, isButton: true),
+      );
       handle.dispose();
     });
 

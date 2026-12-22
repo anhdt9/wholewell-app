@@ -216,6 +216,19 @@ void main() {
       expect(sourceLine(), findsNothing);
     });
 
+    testWidgets('trợ năng: chạm Semantics vào một hãng cũng chọn hãng đó (kiểm toán S24 22/12/2026, mục 8)', (
+      tester,
+    ) async {
+      await pump(tester);
+      await type(tester, 'sports');
+      final handle = tester.ensureSemantics();
+      await tester.pump();
+      tester.semantics.tap(find.semantics.byLabel('Chọn hãng Sports Research'));
+      await tester.pumpAndSettle();
+      expect(nameField(tester).textEditingValue.text, 'Sports Research ');
+      handle.dispose();
+    });
+
     testWidgets('chạm ra ngoài thì đóng, ô giữ tiêu điểm; gõ tiếp thì xổ lại', (tester) async {
       await pump(tester);
       await type(tester, 'sports');

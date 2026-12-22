@@ -215,6 +215,8 @@ void main() {
     final handle = tester.ensureSemantics();
     await expectLater(tester, meetsGuideline(appTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    // Nút có nhãn đọc riêng vẫn bấm được bằng trình đọc màn hình (kiểm toán S24 22/12/2026, mục 8).
+    await expectLater(tester, meetsGuideline(const ButtonTapGuideline()));
     handle.dispose();
     expect(tester.takeException(), isNull);
   });

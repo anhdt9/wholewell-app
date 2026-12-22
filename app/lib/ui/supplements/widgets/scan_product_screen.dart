@@ -561,6 +561,7 @@ class _ScanOverlay extends StatelessWidget {
                   button: true,
                   label: on ? l10n.scanTorchOff : l10n.scanTorchOn,
                   excludeSemantics: true,
+                  onTap: () => unawaited(torch.toggle()),
                   child: IconButton(
                     style: IconButton.styleFrom(
                       minimumSize: const Size(48, 48),

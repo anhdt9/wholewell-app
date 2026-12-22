@@ -206,6 +206,7 @@ class _BrandRow extends StatelessWidget {
       button: true,
       label: AppLocalizations.of(context).brandSuggestItemSemantics(s.brand),
       excludeSemantics: true,
+      onTap: onTap,
       child: InkWell(
         onTap: onTap,
         child: ConstrainedBox(

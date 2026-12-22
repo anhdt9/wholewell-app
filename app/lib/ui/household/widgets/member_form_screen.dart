@@ -169,6 +169,7 @@ class _MemberFormScreenState extends State<MemberFormScreen> {
                   selected: vm.color == i,
                   label: l10n.householdColor(i + 1),
                   excludeSemantics: true,
+                  onTap: () => vm.setColor(i),
                   child: InkResponse(
                     onTap: () => vm.setColor(i),
                     child: Padding(

@@ -146,6 +146,18 @@ void main() {
       expect(find.text('Ảnh nhãn'), findsNothing);
     });
 
+    testWidgets('trợ năng: chạm Semantics vào dải ảnh cũng mở hộp thoại (kiểm toán S24 22/12/2026, mục 8)', (
+      tester,
+    ) async {
+      await open(tester);
+      final handle = tester.ensureSemantics();
+      await tester.pump();
+      tester.semantics.tap(find.semantics.byLabel('Ảnh hàng trên nhãn: Vitamin C 90 mg. Chạm để phóng to.'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ảnh nhãn'), findsOneWidget);
+      handle.dispose();
+    });
+
     testWidgets('bảng Sửa dòng có dải ảnh của hàng; xác nhận thì dòng giữ vùng của hàng', (tester) async {
       final vm = await open(tester);
       await tester.tap(find.byTooltip('Sửa').first);
