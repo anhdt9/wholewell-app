@@ -505,6 +505,9 @@ class AddFoodViewModel extends ChangeNotifier {
   /// Có quyền micro (chưa có thì hỏi). Gọi trước [listenVoice].
   Future<bool> ensureVoicePermission() async => await _speech?.ensurePermission() ?? false;
 
+  /// Mở cài đặt của máy để cấp lại quyền micro (nút trên thông báo từ chối quyền).
+  Future<void> openVoiceSettings() async => _speech?.openAppSettings();
+
   /// Nghe tên món tới khi có chữ cuối, lỗi hay bị hủy. Chữ nhận được do màn điền vào ô tìm; app không lưu âm thanh.
   Future<VoiceResult> listenVoice() async {
     final speech = _speech;

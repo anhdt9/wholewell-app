@@ -615,17 +615,27 @@ class _DelayedProgressState extends State<DelayedProgress> {
 
 /// Nhãn nút đang xử lý: giữ nguyên bề rộng, thay chữ bằng [ButtonSpinner].
 class BusyLabel extends StatelessWidget {
-  const BusyLabel(this.label, {super.key, required this.busy});
+  const BusyLabel(this.label, {super.key, required this.busy, this.semanticsLabel});
 
   final String label;
   final bool busy;
+
+  /// Nhãn trình đọc màn hình đọc thay cho [label] (cả lúc đang quay), vd. kèm tên dòng của nút; chữ nhìn thấy giữ
+  /// nguyên.
+  final String? semanticsLabel;
 
   @override
   Widget build(BuildContext context) => Stack(
     alignment: Alignment.center,
     children: [
-      Visibility(visible: !busy, maintainSize: true, maintainAnimation: true, maintainState: true, child: Text(label)),
-      if (busy) ButtonSpinner(semanticsLabel: label),
+      Visibility(
+        visible: !busy,
+        maintainSize: true,
+        maintainAnimation: true,
+        maintainState: true,
+        child: Text(label, semanticsLabel: semanticsLabel),
+      ),
+      if (busy) ButtonSpinner(semanticsLabel: semanticsLabel ?? label),
     ],
   );
 }

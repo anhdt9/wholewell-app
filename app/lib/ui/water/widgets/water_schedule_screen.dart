@@ -473,7 +473,12 @@ class _WaterScheduleScreenState extends State<WaterScheduleScreen> {
     }
     Widget button(String label, Object action, VoidCallback onPressed, {bool main = false}) {
       final busy = _busySlot == slot.id && _busyAction == action;
-      final child = BusyLabel(label, busy: busy);
+      // Nhãn đọc kèm lượng nước và giờ để biết nút thuộc giờ nào (đặc tả ui-fixes-batch-3, mục C).
+      final child = BusyLabel(
+        label,
+        busy: busy,
+        semanticsLabel: l10n.rowActionSemantics(label, title, formatMinutesHhMm(slot.timeOfDay)),
+      );
       // Không nút nào mờ đi khi một nút đang ghi; chạm thêm thì bỏ qua (`_guard`).
       return main
           ? FilledButton.tonal(onPressed: onPressed, child: child)

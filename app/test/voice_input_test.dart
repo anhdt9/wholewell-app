@@ -108,13 +108,18 @@ void main() {
     expect(find.byType(SnackBar), findsNothing);
   });
 
-  testWidgets('từ chối quyền micro: báo, không nghe, gõ vẫn dùng được', (tester) async {
+  testWidgets('từ chối quyền micro: báo kèm "Mở cài đặt", không nghe, gõ vẫn dùng được', (tester) async {
     final speech = FakeSpeechInputService(available: true, permission: false);
     await pumpScreen(tester, AddFoodScreen(viewModel: _vm(speech)));
     await _openMic(tester);
     expect(speech.listenCalls, 0);
     expect(find.text('Chưa có quyền micro. Bạn vẫn gõ tên món được.'), findsOneWidget);
     expect(find.byType(SearchBar), findsOneWidget);
+
+    // Đặc tả ui-fixes-batch-3, mục B: nút mở cài đặt của máy.
+    await tester.tap(find.widgetWithText(SnackBarAction, 'Mở cài đặt'));
+    await tester.pumpAndSettle();
+    expect(speech.openSettingsCalls, 1);
   });
 
   test('phần Android chỉ dùng bộ nhận dạng trên máy (âm thanh không rời máy)', () {

@@ -136,7 +136,13 @@ class _TodayNutrientSectionState extends State<TodayNutrientSection> with Automa
             ],
           ),
         ),
-        const Gutter(top: AppSpacing.sm, bottom: AppSpacing.sm, child: TwoSegmentLegend()),
+        // Chú giải chỉ nói màu nào là nguồn nào; nhãn đọc của dòng chất không theo màu nên trình đọc màn hình bỏ qua. Không
+        // bỏ thì chữ gộp vào nút của cả mục, đọc trước tiêu đề "Vi chất" (đặc tả ui-fixes-batch-3, mục D).
+        const Gutter(
+          top: AppSpacing.sm,
+          bottom: AppSpacing.sm,
+          child: ExcludeSemantics(child: TwoSegmentLegend()),
+        ),
         // Bảy nhóm hay dùng gập mở, rồi các chất còn lại (đặc tả nutrient-groups).
         _list!,
       ],

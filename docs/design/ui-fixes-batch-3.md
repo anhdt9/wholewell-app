@@ -1,6 +1,6 @@
 # Thiết kế UX: Đợt sửa lỗi 3 (quyền của máy, trình đọc màn hình)
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Đặc tả: [docs/specs/ui-fixes-batch-3.md](../specs/ui-fixes-batch-3.md)
 
 ## Luồng người dùng

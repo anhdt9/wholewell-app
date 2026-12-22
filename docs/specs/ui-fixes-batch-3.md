@@ -1,6 +1,6 @@
 # Đặc tả: Đợt sửa lỗi 3 (quyền của máy, trình đọc màn hình)
 
-Trạng thái: Nháp
+Trạng thái: Đã duyệt
 Thiết kế UX: [docs/design/ui-fixes-batch-3.md](../design/ui-fixes-batch-3.md)
 Thứ tự MVP: mục 309 trong docs/status.md
 

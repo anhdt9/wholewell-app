@@ -35,6 +35,7 @@ class MeViewModel extends ChangeNotifier {
   }) : _settings = settings,
        _householdRepo = household,
        _schedules = schedules,
+       _notifications = notifications,
        _lateReminder = LateReminderUseCase(notifications: notifications, settings: settings),
        _journalDay = journalDay {
     setHideCalories = Command1<void, bool>(_settings.setHideCalories);
@@ -71,6 +72,7 @@ class MeViewModel extends ChangeNotifier {
   /// Bật, tắt kho dùng chung ngay trên dòng của tab Tôi (chủ dự án 20/12/2026).
   late final Command1<void, bool> setHouseholdEnabled;
 
+  final NotificationService _notifications;
   final LateReminderUseCase _lateReminder;
   CacheHandle<SettingsData>? _handle;
 
@@ -117,6 +119,9 @@ class MeViewModel extends ChangeNotifier {
   /// Chưa đọc xong quyền thì coi là không trễ.
   bool _deviceMayDelay = false;
 
+  /// Máy chưa cho gửi thông báo. Chưa đọc xong hay đọc lỗi thì coi là có quyền (đặc tả ui-fixes-batch-3, mục A).
+  bool _noPermission = false;
+
   /// Đọc lại quyền của máy và nghe lịch của hôm nay (mở tab, quay lại app, có thể đã sang ngày mới).
   Future<void> refreshReminderAccess() async {
     if (_disposed) return;
@@ -129,8 +134,18 @@ class MeViewModel extends ChangeNotifier {
     final mayDelay = await _lateReminder.readDeviceMayDelay();
     if (_disposed) return;
     _deviceMayDelay = mayDelay;
+    try {
+      final granted = await _notifications.hasPermission();
+      if (_disposed) return;
+      _noPermission = !granted;
+    } on Exception {
+      // Giữ giá trị cũ: không báo thiếu quyền khi không chắc.
+    }
     notifyListeners();
   }
+
+  /// Nhắc giờ đang bật mà máy chưa cho gửi thông báo: dòng "Nhắc giờ" ở tab Tôi báo, ưu tiên hơn "có thể trễ".
+  bool get remindersNoPermission => notificationsEnabled && _noPermission;
 
   /// Nhắc giờ đang bật mà thông báo có thể trễ (đặc tả exact-reminder-notice); "Để sau" ở Hôm nay không đổi giá trị
   /// này.

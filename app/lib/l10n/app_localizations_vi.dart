@@ -194,6 +194,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get meRemindersOff => 'Chưa bật';
 
   @override
+  String get meRemindersNoPermission => 'Đang bật · chưa có quyền thông báo';
+
+  @override
   String get meRemindersMayBeLate => 'Đang bật · có thể trễ';
 
   @override
@@ -1189,6 +1192,16 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get doseMark => 'Đánh dấu';
+
+  @override
+  String rowActionSemantics(String action, String row, String time) {
+    return '$action, $row, $time';
+  }
+
+  @override
+  String rowActionSemanticsNoTime(String action, String row) {
+    return '$action, $row';
+  }
 
   @override
   String get doseSkip => 'Bỏ qua';
