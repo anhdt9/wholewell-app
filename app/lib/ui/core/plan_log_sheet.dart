@@ -65,10 +65,7 @@ class _PlanLogFormState extends State<_PlanLogForm> {
     super.dispose();
   }
 
-  int? _parsed(int i) {
-    final v = int.tryParse(_minutes[i].text.trim());
-    return v != null && v >= 1 && v <= maxWorkoutPlanMinutes ? v : null;
-  }
+  int? _parsed(int i) => validWorkoutMinutes(int.tryParse(_minutes[i].text.trim()));
 
   bool get _noneChecked => !_checked.contains(true);
 

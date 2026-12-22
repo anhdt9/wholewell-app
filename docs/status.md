@@ -1545,3 +1545,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Giọt nước xanh lá, trong có chiếc lá (uống đủ, ăn đủ), nền tối. Thay logo Flutter mặc định ở icon app, màn chờ Android 12+ và icon trên thanh thông báo (mục chưa sửa ghi ở mục 204).
     - Toàn bộ là vector sinh bằng `tools/icon/gen_icon.py`: icon thích ứng (`mipmap-anydpi-v26/ic_launcher.xml`, foreground trong vùng an toàn 66 dp), icon một màu cho Android 13+ (lá khoét rỗng), `ic_stat_wholewell` trắng. Bỏ các PNG `mipmap-*/ic_launcher.png` vì minSdk 28 luôn dùng icon thích ứng.
     - Bản dev dùng cùng icon (tên "WholeWell Dev" phân biệt). Chưa có ảnh 512 px cho cửa hàng (chưa phát hành).
+308. **Thêm, Sửa buổi tập chỉ nhận số phút nguyên 1–600** (22/12/2026, nhánh `sua-loi/phut-buoi-tap-1-600`; chủ dự án chốt mức 22/12/2026, đổi hành vi nhỏ).
+    - Thấy khi rà checklist review Flutter (mục NV02): ô Thời lượng của Thêm buổi tập nhận mọi số dương, kể cả số lẻ và số rất lớn, trong khi lịch tập chỉ nhận số nguyên 1–600.
+    - Nay ô phút dùng chung `validWorkoutMinutes` (`journal_db/models.dart`) với lịch tập và bảng ghi buổi theo lịch; sai thì báo "Số phút từ 1 đến 600." (thay "Nhập số > 0"); bàn phím số không có dấu thập phân. Điền sẵn số phút lần trước và ghi nhanh làm tròn buổi cũ ghi số lẻ, bỏ số ngoài khoảng (điền 30). Buổi cũ ghi số lẻ khi sửa phải nhập lại số nguyên.
+    - Liều bổ sung chưa có giới hạn trên: chờ chủ dự án chọn mức.
