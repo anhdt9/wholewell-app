@@ -1537,3 +1537,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Lỗi thấy khi rà checklist review Flutter trên S24 (mục VD04): từ chối camera, bấm "Mở cài đặt", cấp quyền rồi quay về thì khung quét vẫn báo "Chưa có quyền máy ảnh" tới khi thoát màn và vào lại. Khung chỉ chạy lại camera khi quay lại tiền cảnh nếu đã có quyền từ trước.
     - Thêm `CameraHostApi.hasCameraPermission()` (Pigeon, chỉ kiểm quyền, không hỏi). Quay lại tiền cảnh mà khung đang báo thiếu quyền thì kiểm; đã có quyền mới gọi `start()`. Không gọi `start()` khi chưa có quyền vì `start()` của mobile_scanner hỏi lại quyền, hộp hỏi quyền sẽ hiện mỗi lần quay lại.
     - Thử trên S24 (bản prod): từ chối thì không hiện lại hộp hỏi quyền, kể cả khi kéo rồi đóng thanh thông báo; cấp trong Cài đặt rồi quay về thì camera chạy ngay; ra màn hình chính rồi vào lại vẫn chạy.
+307. **Icon app "Giọt lá"** (22/12/2026, nhánh `tinh-nang/icon-giot-la`; chủ dự án chọn phương án C trong 4 phương án vẽ thử).
+    - Giọt nước xanh lá, trong có chiếc lá (uống đủ, ăn đủ), nền tối. Thay logo Flutter mặc định ở icon app, màn chờ Android 12+ và icon trên thanh thông báo (mục chưa sửa ghi ở mục 204).
+    - Toàn bộ là vector sinh bằng `tools/icon/gen_icon.py`: icon thích ứng (`mipmap-anydpi-v26/ic_launcher.xml`, foreground trong vùng an toàn 66 dp), icon một màu cho Android 13+ (lá khoét rỗng), `ic_stat_wholewell` trắng. Bỏ các PNG `mipmap-*/ic_launcher.png` vì minSdk 28 luôn dùng icon thích ứng.
+    - Bản dev dùng cùng icon (tên "WholeWell Dev" phân biệt). Chưa có ảnh 512 px cho cửa hàng (chưa phát hành).
