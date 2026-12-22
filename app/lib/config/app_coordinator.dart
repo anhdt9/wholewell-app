@@ -261,7 +261,8 @@ class AppCoordinator {
       await _sessionLifecycle.checkAgeBump();
       _deductHousehold();
       _armHouseholdDue();
-      await _refreshWidgetPresence();
+      // Chưa gửi widget lần nào thì lần gửi đầu tự hỏi; không chờ thêm ở đây (giữ thứ tự các bước của lần quay lại).
+      if (_hasDoseWidget != null) await _refreshWidgetPresence();
     }
     await _drive.checkState(fromResume: true);
   }
@@ -270,7 +271,7 @@ class AppCoordinator {
   /// S24 22/12/2026, mục 10).
   Future<void> _refreshWidgetPresence() async {
     final widget = _homeWidget;
-    if (widget == null || _hasDoseWidget == null) return;
+    if (widget == null) return;
     final has = await _askHasWidget(widget);
     if (_disposed || has == _hasDoseWidget) return;
     _hasDoseWidget = has;
