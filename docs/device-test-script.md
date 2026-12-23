@@ -1,6 +1,6 @@
 # Kịch bản thử trên máy thật (Cổng 2)
 
-Cập nhật 19/12/2026. Đây là các bước làm tay cho những mục còn mở trong [checklist thử nghiệm kín](closed-beta-checklist.md), mục 1. Máy chính là Galaxy S24 Ultra, cài bản prod `vn.wholewell.app` với dữ liệu thử.
+Cập nhật 24/12/2026. Đây là các bước làm tay cho những mục còn mở trong [checklist thử nghiệm kín](closed-beta-checklist.md), mục 1. Máy chính là Galaxy S24 Ultra, cài bản prod `vn.wholewell.app` với dữ liệu thử.
 
 Mỗi bài ghi: ngày, phiên bản app (Cài đặt Android → Ứng dụng → WholeWell, số phiên bản ở cuối trang), đạt hay không, và điều thấy khác với "Kết quả đúng". Gửi kết quả cho agent để cập nhật checklist và `status.md`. Có lỗi thì xuất nhật ký lỗi (Tôi → Quyền riêng tư → Xuất nhật ký lỗi) gửi kèm.
 
@@ -83,13 +83,16 @@ Cần máy khác S24. Nối máy qua adb vào máy tính dev rồi báo agent: a
 
 ## Bảng ghi kết quả
 
+Bản dev trên máy ảo dùng dữ liệu giả; bài nào ghi "còn máy thật" thì vẫn phải làm trên S24.
+
 | Bài | Ngày | Phiên bản | Đạt? | Ghi chú |
 |---|---|---|---|---|
-| 1. Đã uống khi app đóng | 21/12/2026 | 0.1.0 (prod, sau #334) | Đạt một phần | Agent làm qua adb, máy đang mở khóa: chuông đúng 21:11, không tên chất hay liều; "Đã uống" ghi khi app đã đóng hẳn, app không bật lên, gắn đúng lần theo lịch, kho trừ 1 viên; vượt giới hạn có "Có thông tin mới cần xem". Chưa thử bấm trên màn hình khóa (cần mã PIN). |
-| 2. Khởi động lại | | | | |
+| 1. Đã uống khi app đóng | 21/12/2026 | 0.1.0 (prod, sau #334) | Đạt | S24, agent làm qua adb, máy đang mở khóa: chuông đúng 21:11, không tên chất hay liều; "Đã uống" ghi khi app đã đóng hẳn, app không bật lên, gắn đúng lần theo lịch, kho trừ 1 viên; vượt giới hạn có "Có thông tin mới cần xem". Bấm khi máy khóa: đã đạt trên S24 05/12/2026 cùng chủ dự án (status mục 104). |
+| 1. Thử thêm | 23–24/12/2026 | 0.1.0 (dev, sau #352) | Đạt trên máy ảo | API 36: bấm khi app ở nền thì ghi, app không bật lên; chỉ còn hộp hết hạn thì thông báo "Chưa ghi vì có hộp đã hết hạn. Chạm để chọn cách ghi.", chạm thì app hỏi "Trừ vào hộp đã hết hạn?". Android 11: bấm thì app mở bảng "Đến giờ uống"; máy khóa thì phải nhập mã PIN trước, chưa mở khóa thì chưa ghi. |
+| 2. Khởi động lại | 23/12/2026 | 0.1.0 (dev, sau #352) | Máy ảo đạt, còn máy thật | API 35, 36: chưa mở khóa thì Android không cho mở app; mở khóa xong dữ liệu còn nguyên. API 36: chưa mở app mà chuông đã được đặt lại đủ. |
 | 3. Đổi múi giờ | 21/12/2026 | 0.1.0 (prod, sau #334) | Đạt sau khi sửa | Bangkok: chuông giữ nguyên. Tokyo: chuông xếp lại theo giờ đồng hồ, lịch thử 23:19 kêu đúng một lần, lần đã qua không kêu bù. Về Việt Nam: lần 23:19 đã kêu ở Tokyo được đặt chuông lại, kêu lần hai; đã sửa (mục 303). Thử lại bản sửa: Kathmandu → Kolkata (lùi 15 phút), chuông 20:24 tới lần hai nhưng không hiện thông báo lần hai, đặt tiếp cho ngày mai: đạt. App đang chạy giữ giờ theo múi cũ tới khi tắt hẳn app: đã sửa (mục 304), thử Việt Nam → Kolkata → Việt Nam, giờ "Đã ghi hôm nay" đổi đúng hai chiều không cần tắt app. |
-| 4. Khóa màn hình | | | | |
-| 5. Tệp sao lưu | | | | |
+| 4. Khóa màn hình | 23/12/2026 | 0.1.0 (dev, sau #352) | Máy ảo đạt, còn máy thật | API 35, 36 (`tools/device_lock_flows.sh`): đổi mã PIN, xóa khóa màn hình, đặt mã PIN khi đã có dữ liệu; lần nào app cũng mở được, dữ liệu còn nguyên. |
+| 5. Tệp sao lưu | 24/12/2026 | 0.1.0 (dev, sau #352) | Máy ảo đạt, còn máy thật | API 36, tệp ở Downloads. Sai mã: "Mã khôi phục hoặc mật khẩu không đúng, hoặc tệp đã bị hỏng.", không đổi gì, cả khi máy trống lẫn khi đang có dữ liệu. Đúng mã: khoảng 4 giây, hồ sơ, 3 sản phẩm, kho, 2 lần uống, chuông về đủ. Dữ liệu thử không có món ăn, nước. Lỗi thấy thêm: app mở ra ở "Hôm qua" vì đã qua 0 giờ trong lúc ở màn khôi phục (status mục 322). |
 | 6. Google Drive | | | | |
 | 7. Nhãn và mã vạch | | | | |
 | 8. Giọng nói | | | | |
