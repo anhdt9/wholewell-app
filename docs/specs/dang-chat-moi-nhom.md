@@ -1,7 +1,7 @@
 # Đặc tả: Dòng dạng chất ở mọi dòng chất của Hôm nay
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
-Thiết kế UX: [docs/design/dang-chat-moi-nhom.md](../design/dang-chat-moi-nhom.md) (viết sau khi đặc tả được duyệt)
+Trạng thái: Đã duyệt (chủ dự án 23/12/2026, theo đề xuất)  <!-- Nháp | Đã duyệt -->
+Thiết kế UX: [docs/design/dang-chat-moi-nhom.md](../design/dang-chat-moi-nhom.md)
 Thứ tự MVP: việc thêm sau [đặc tả dạng chất](dang-chat-hap-thu.md) (mục 317), chủ dự án chọn 23/12/2026 ("1, 3" sau đề xuất mở rộng dòng dạng ra nhóm một chất).
 
 ## Mục tiêu
@@ -38,7 +38,7 @@ Không có số hay quy tắc mới. Chữ dạng lấy nguyên từ nhãn ngư�
   - "Các chất khác" (`others`): mỗi chất kèm dòng dạng. Thêm `NutrientGroupsView.otherFormLines` (theo id chất).
   - Bỏ hằng `multivitaminGroupId` nếu không còn chỗ dùng.
 - **Hôm nay** (`app/lib/ui/today/widgets/nutrient_group_list.dart`): `NutrientRow` đã nhận `formLines`; truyền vào cho dòng của nhóm một chất, dòng trong nhóm nhiều dòng và dòng của "Các chất khác". Bố cục, tối đa 3 dòng rồi "+n dạng khác", trợ năng ("Dạng trên nhãn: …") như đã có.
-- **Nhóm một chất mở ra** (từ hai nguồn): dòng dạng vẫn nằm dưới thanh của dòng chất (thuộc dòng, không đổi khi mở hay đóng). Hàng nguồn bên dưới giữ như hiện nay: tên sản phẩm, dạng có tên tiếng Việt trong gói (vd. "canxi carbonat") hay "Chưa rõ dạng", lượng. Xem Câu hỏi còn mở 1.
+- **Nhóm một chất mở ra** (từ hai nguồn): dòng dạng vẫn nằm dưới thanh của dòng chất (thuộc dòng, không đổi khi mở hay đóng). Hàng nguồn bên dưới giữ như hiện nay: tên sản phẩm, dạng có tên tiếng Việt trong gói (vd. "canxi carbonat") hay "Chưa rõ dạng", lượng. Chủ dự án chọn giữ cả hai (23/12/2026).
 - **Bỏ mảnh chỉ là tên chất:** hàm bỏ mảnh tên chất (`_bareVitaminName`) thêm tên khoáng chất đứng một mình: "Magnesium", "Calcium", "Zinc", "Iron", "Selenium", "Iodine", "Copper", "Manganese", "Chromium", "Potassium", "Molybdenum", "Phosphorus" (DSLD có khoảng 70 dòng ghi tên khoáng chất trong trường dạng, vd. "Chromium"). "Vitamin D3", "D3", "Vitamin K2" vẫn giữ vì là dạng.
 - **Lỗi và biên:**
   - Chữ dạng là nguồn nguyên liệu hay tên thương mại (vd. "Lanolin", "Lichen", "Kelp" ở vitamin D3 và iốt): hiện đúng như nhãn, như nhóm "Vitamin tổng hợp" đã làm (vd. "Quatrefolic"). App không thêm hay bớt chữ, không gắn với nhãn hàng.
@@ -64,9 +64,9 @@ Không có số hay quy tắc mới. Chữ dạng lấy nguyên từ nhãn ngư�
 - Thêm dạng vào danh sách làm nổi bật (khoáng chất, vitamin D, C…): danh sách là ngoại lệ đã chốt chỉ cho vitamin nhóm B.
 - Câu so sánh dạng cạnh dòng dạng ở Hôm nay.
 - Dòng dạng ở Chi tiết sản phẩm, thông báo, widget.
-- Đổi hàng nguồn của nhóm một chất (xem Câu hỏi còn mở 1).
+- Đổi hàng nguồn của nhóm một chất.
 
-## Câu hỏi còn mở
+## Đã chốt (chủ dự án, 23/12/2026, theo đề xuất)
 
-1. **Nhóm một chất đang mở có cả dòng dạng (dưới thanh) và hàng nguồn (tên sản phẩm, dạng tiếng Việt):** dạng hiện hai lần khi mở. Đề xuất **giữ cả hai** (dòng dạng là chữ nhãn kèm lượng theo dạng; hàng nguồn là theo sản phẩm). Cách khác: khi nhóm đang mở thì ẩn dòng dạng dưới thanh.
-2. **Giới hạn 3 dòng:** giữ 3 dòng rồi "+n dạng khác" như nhóm "Vitamin tổng hợp" (đề xuất), hay nhóm một chất chỉ 2 dòng cho màn đỡ dài.
+1. Nhóm một chất đang mở: **giữ cả hai**, dòng dạng dưới thanh (chữ nhãn kèm lượng theo dạng) và hàng nguồn theo sản phẩm như hiện nay.
+2. Tối đa **3 dòng** dạng mỗi chất rồi "+n dạng khác", như nhóm "Vitamin tổng hợp".
