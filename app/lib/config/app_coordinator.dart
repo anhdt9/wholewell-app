@@ -185,7 +185,8 @@ class AppCoordinator {
     _journal = _journalDb.journal;
     _dbSub = _journalDb.changes.listen((_) => _onJournalChange());
     _sessionLifecycle.journalLoads.addListener(_onJournalLoaded);
-    _session.addListener(_maybeTakePending);
+    _wasReady = _sessionReady;
+    _session.addListener(_onSessionChange);
     _router.routerDelegate.addListener(_maybeTakePending);
     if (_sessionLifecycle.journalLoads.value > 0) _onJournalLoaded();
     WidgetsBinding.instance.addPostFrameCallback((_) => _maybeTakePending());
@@ -199,6 +200,21 @@ class AppCoordinator {
     _backgroundedAt ??= clock.now();
     _householdDue?.cancel();
     _householdDue = null;
+  }
+
+  /// Phiên đã mở và xong khai báo: vào được màn chính.
+  bool get _sessionReady => _session.status == DataStatus.ready && _session.stage == SessionStage.ready;
+
+  /// [_sessionReady] ở lần phiên báo đổi trước.
+  bool _wasReady = false;
+
+  /// Vừa vào được màn chính (xong khai báo, khôi phục từ Chào mừng, mở khóa máy) thì xem hôm nay: ngày đang xem lấy lúc
+  /// app khởi động, qua 0 giờ trong lúc chờ thì còn là hôm qua (thử trên máy ảo 24/12/2026).
+  void _onSessionChange() {
+    final ready = _sessionReady;
+    if (ready && !_wasReady) _viewedDay.setDay(clock.now());
+    _wasReady = ready;
+    _maybeTakePending();
   }
 
   /// Kết nối nhật ký đang gắn; đổi sang kết nối khác là dữ liệu được thay.
@@ -254,7 +270,7 @@ class AppCoordinator {
       await _sessionLifecycle.start();
       return;
     }
-    if (status == DataStatus.ready && _session.stage == SessionStage.ready) {
+    if (_sessionReady) {
       if (_atRootScreen() && (crossedMidnight || longBackground) && dayKey(_viewedDay.day) != today) {
         _viewedDay.setDay(now);
       }
@@ -294,10 +310,7 @@ class AppCoordinator {
   bool _pendingChecked = false;
 
   /// Màn chính đang trong cây (như trước PR 5d: `HomeScreen` nghe thông báo khi nó đang hiện).
-  bool get _homeActive =>
-      _session.status == DataStatus.ready &&
-      _session.stage == SessionStage.ready &&
-      isHomeLocation(_router.routerDelegate.currentConfiguration.uri.path);
+  bool get _homeActive => _sessionReady && isHomeLocation(_router.routerDelegate.currentConfiguration.uri.path);
 
   /// Khởi động nguội: lấy thao tác đang chờ một lần, sau khung hình đầu của màn chính đã có dữ liệu.
   void _maybeTakePending() {
@@ -892,7 +905,7 @@ class AppCoordinator {
     _householdData?.cancel();
     if (_started) {
       _sessionLifecycle.journalLoads.removeListener(_onJournalLoaded);
-      _session.removeListener(_maybeTakePending);
+      _session.removeListener(_onSessionChange);
       _router.routerDelegate.removeListener(_maybeTakePending);
     }
     _today?.cancel();
