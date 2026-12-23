@@ -240,11 +240,11 @@ Màn "Cần cập nhật": "Cần cập nhật WholeWell. Dữ liệu của bạ
 
 **Thử máy thật:**
 
-- [ ] Truy vấn một ngày với 2 năm dữ liệu giả lập dưới 50 ms trên máy tầm trung.
-- [ ] Android 12+: mở khóa và khóa máy, khởi động lại máy, cài đè bản mới.
-- [ ] Máy không đặt khóa màn hình: tạo và đọc khóa được (máy ảo API 30, 31, 33, 34, 35 trong `integration.yml`).
-- [ ] Đổi mã khóa màn hình, xóa khóa màn hình: ghi lại khóa có còn đọc được không; nếu nền tảng vô hiệu khóa thì app ra `KeyLost` (màn "Không mở được"), không tự tạo khóa mới.
-- [ ] Tiến trình app được dựng lại khi máy đang khóa (nhắc giờ, khởi động máy): không đọc khóa, không mở CSDL, không tạo khóa; mở khóa máy rồi mở app thì dữ liệu còn nguyên.
+- [ ] Truy vấn một ngày với 2 năm dữ liệu giả lập dưới 50 ms trên máy tầm trung. (Trên máy tính đã có `packages/journal_db/test/two_year_query_test.dart`; còn đo trên máy Android tầm trung.)
+- [x] Android 12+: mở khóa và khóa máy, khởi động lại máy, cài đè bản mới. (máy ảo API 35 và 36, `tools/device_lock_flows.sh`, 23/12/2026); cài đè trên S24 từ 25/11/2026.
+- [x] Máy không đặt khóa màn hình: tạo và đọc khóa được (máy ảo API 30, 31, 33, 34, 35 trong `integration.yml`); tạo khi không khóa rồi đặt mã PIN, khởi động lại vẫn đọc được (máy ảo API 35 và 36, `tools/device_lock_flows.sh`, 23/12/2026).
+- [x] Đổi mã khóa màn hình, xóa khóa màn hình: ghi lại khóa có còn đọc được không; nếu nền tảng vô hiệu khóa thì app ra `KeyLost` (màn "Không mở được"), không tự tạo khóa mới. Kết quả (máy ảo API 35 và 36, `tools/device_lock_flows.sh`, 23/12/2026): đổi mã PIN, xóa khóa màn hình, khởi động lại khi không có khóa: khóa vẫn đọc được, dữ liệu còn nguyên; bước kiểm vẫn giữ nhánh `KeyLost` cho máy khác.
+- [x] Tiến trình app được dựng lại khi máy đang khóa (nhắc giờ, khởi động máy): không đọc khóa, không mở CSDL, không tạo khóa; mở khóa máy rồi mở app thì dữ liệu còn nguyên. Nhắc giờ: `tools/device_flows.sh`. Khởi động máy: trước lần mở khóa đầu tiên Android không cho mở app (app không hỗ trợ khởi động trực tiếp), không crash; mở khóa rồi mở thì dữ liệu còn nguyên (máy ảo API 35 và 36, `tools/device_lock_flows.sh`, 23/12/2026).
 
 ## Ngoài phạm vi
 
