@@ -1,6 +1,6 @@
 # Thiết kế UX: Dòng dạng chất ở mọi dòng chất của Hôm nay
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án 23/12/2026)  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/dang-chat-moi-nhom.md](../specs/dang-chat-moi-nhom.md) (đã duyệt 23/12/2026)
 
 Một chỗ đổi, không thêm màn: ở Hôm nay, **dòng dạng** của nhóm "Vitamin tổng hợp" ([thiết kế dạng chất](dang-chat-hap-thu.md)) có thêm ở mọi dòng chất có lượng từ viên bổ sung. Hình dạng, chữ, cách gộp, giới hạn 3 dòng, cỡ chữ lớn, trợ năng giữ đúng như dòng dạng đã duyệt. Thiết kế này chỉ vẽ những chỗ dòng dạng mới xuất hiện và cách nó đi cùng phần mở của nhóm một chất.
