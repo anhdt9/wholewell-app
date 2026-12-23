@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' show SemanticsAction;
 
 import 'package:design_system/design_system.dart';
@@ -407,6 +408,65 @@ void main() {
         );
         expect(tester.takeException(), isNull);
       }
+    });
+  });
+
+  group('FormNameText (dang-chat-hap-thu)', () {
+    testWidgets('tên nổi bật đậm hơn, màu nhấn; tên thường giữ chữ nền; lượng ở cuối; trợ năng đọc nhãn riêng', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await _pumpHome(
+        tester,
+        (_) => const FormNameText(
+          names: [FormNameSpan('Pyridoxal 5-Phosphate', highlight: true), FormNameSpan('Pyridoxine HCl')],
+          trailing: '75 mg',
+          semanticsLabel: 'Pyridoxal 5-Phosphate, dạng hoạt động, Pyridoxine HCl, 75 miligam',
+        ),
+      );
+      final p = tester.renderObject<RenderParagraph>(find.byType(RichText));
+      final root = p.text as TextSpan;
+      expect(root.toPlainText(), 'Pyridoxal 5-Phosphate · Pyridoxine HCl 75 mg');
+      final all = <TextSpan>[];
+      root.visitChildren((s) {
+        if (s is TextSpan) all.add(s);
+        return true;
+      });
+      final hi = all.firstWhere((s) => s.text == 'Pyridoxal 5-Phosphate');
+      final plain = all.firstWhere((s) => s.text == 'Pyridoxine HCl');
+      expect(hi.style?.fontWeight, FontWeight.w600);
+      expect(hi.style?.color, testPalette.light.brand.text);
+      expect(plain.style, isNull, reason: 'tên thường dùng kiểu chữ nền');
+      expect(
+        find.bySemanticsLabel('Pyridoxal 5-Phosphate, dạng hoạt động, Pyridoxine HCl, 75 miligam'),
+        findsOneWidget,
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('màu nhấn đạt tương phản AA trên nền thẻ (sáng, tối)', (tester) async {
+      double lum(Color c) {
+        double ch(double v) => v <= 0.03928 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
+        return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
+      }
+
+      for (final c in [testPalette.light, testPalette.dark]) {
+        final a = lum(c.brand.text);
+        final b = lum(c.card);
+        final ratio = (math.max(a, b) + 0.05) / (math.min(a, b) + 0.05);
+        expect(ratio, greaterThanOrEqualTo(4.5));
+      }
+    });
+
+    testWidgets('tên dài cắt "…" sau maxLines dòng', (tester) async {
+      _phone(tester, const Size(200, 400));
+      await _pumpHome(
+        tester,
+        (_) => FormNameText(names: [FormNameSpan('L-5-Methyltetrahydrofolic acid, calcium salt ' * 4)], maxLines: 1),
+      );
+      final p = tester.renderObject<RenderParagraph>(find.byType(RichText));
+      expect(p.didExceedMaxLines, isTrue);
+      expect(tester.takeException(), isNull);
     });
   });
 
