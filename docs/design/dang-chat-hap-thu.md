@@ -5,10 +5,10 @@ Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
 
 Hai chỗ đổi, không thêm màn mới:
 
-1. **Hôm nay, nhóm "Vitamin tổng hợp" khi mở:** dưới dòng chất có dòng dạng thụt vào, ghi tên dạng trên nhãn và lượng; tên là dạng hoạt động thì chữ nổi bật.
-2. **Chi tiết chất:** tên dạng ở thẻ "Đóng góp" nổi bật như trên; thêm hai mục tham khảo "Dạng hoạt động" và "Dạng trong viên bổ sung", mỗi câu có nút "Nguồn".
+1. **Hôm nay, nhóm "Vitamin tổng hợp" khi mở:** dưới dòng chất có dòng dạng thụt vào, ghi tên dạng trên nhãn và lượng; tên thuộc danh sách dạng được làm nổi bật (đặc tả, mục Nguồn; chủ dự án chọn theo video) thì chữ nổi bật.
+2. **Chi tiết chất:** tên dạng ở thẻ "Đóng góp" nổi bật như trên; thêm hai mục tham khảo "Dạng được làm nổi bật" và "Dạng trong viên bổ sung"; câu nào lấy từ NIH ODS có nút "Nguồn".
 
-Ký hiệu trong wireframe: `«Tên»` là chữ nổi bật (độ đậm cao hơn và màu nhấn của theme, qua thành phần mới `FormNameText` của `design_system`); chữ không có `« »` là chữ phụ thường.
+Ký hiệu trong wireframe: `«Tên»` là chữ nổi bật (mọi dạng trong danh sách, kể cả dạng không phải dạng hoạt động, cùng một kiểu) (độ đậm cao hơn và màu nhấn của theme, qua thành phần mới `FormNameText` của `design_system`); chữ không có `« »` là chữ phụ thường.
 
 ## Luồng người dùng
 
@@ -18,7 +18,7 @@ flowchart LR
   B --> C[Dòng chất + dòng dạng thụt vào]
   C -->|chạm dòng chất hay dòng dạng| D[Chi tiết chất]
   D --> E[Thẻ Đóng góp: tên dạng nổi bật]
-  D --> F[Mục Dạng hoạt động]
+  D --> F[Mục Dạng được làm nổi bật]
   D --> G[Mục Dạng trong viên bổ sung]
   F -->|Nguồn| H[Trang NIH ODS trong trình duyệt]
   G -->|Nguồn| H
@@ -49,11 +49,15 @@ Ví dụ: đã ghi uống 1 viên B-complex và 2 viên multi.
 │     Thiamine HCl               75 mg │ ← dòng dạng: thụt so với tên chất, chữ phụ
 │ Vitamin B2               52 / 1,3 mg›│
 │ ▓▓▓▓▓▓▓▓▓▓                           │
-│     «Riboflavin 5'-phosphate» 50 mg  │ ← dạng hoạt động: chỉ tên nổi bật, lượng thường
+│     «Riboflavin 5'-phosphate» 50 mg  │ ← dạng trong danh sách: chỉ tên nổi bật, lượng thường
 │     Riboflavin                  2 mg │ ← lượng lớn trước
-│ Vitamin B3                18 / 16 mg›│
+│ Vitamin B3 (niacin)       20 / 16 mg›│
 │ ▓▓▓▓▓▓▓▓▓▓                           │
-│     Niacinamide                18 mg │ ← không có nhãn hoạt động (NIH ODS không xác nhận)
+│     «Niacinamide»              20 mg │ ← trong danh sách (nicotinamid); trợ năng đọc
+│                                      │   "dạng được làm nổi bật", không "dạng hoạt động"
+│ Vitamin B5 (axit pantothenic) 25 / 5 mg›│
+│ ▓▓▓▓▓▓▓▓▓▓                           │
+│     «D-Calcium Pantothenate»   25 mg │ ← đồng phân D; "DL-…" thì chữ thường
 │ Vitamin B6               77 / 1,3 mg›│
 │ ▓▓▓▓▓▓▓▓▓▓                           │
 │     «Pyridoxal 5-Phosphate» ·        │ ← nhãn ghi chung một lượng cho hai dạng:
@@ -69,6 +73,9 @@ Ví dụ: đã ghi uống 1 viên B-complex và 2 viên multi.
 │ ▓▓▓▓▓▓▓▓▓▓                           │
 │     «Methylcobalamin»         300 µg │
 │     Cyanocobalamin             24 µg │
+│ Biotin                 300 / 30 µg  ›│
+│ ▓▓▓▓▓▓▓▓▓▓                           │
+│     «D-Biotin»                300 µg │
 │ Choline                 40 / 550 mg ›│ ← chất có lượng từ bổ sung nhưng nhãn không
 │ ▓░░░░░░░░░                           │   ghi dạng: không có dòng dạng, giữ như cũ
 │ Vitamin A            450 / 900 µg RAE›│
@@ -81,7 +88,7 @@ Ví dụ: đã ghi uống 1 viên B-complex và 2 viên multi.
 
 - **Dòng dạng** thuộc vùng chạm của dòng chất phía trên: chạm dòng chất hay dòng dạng đều mở Chi tiết chất của chất đó. Dòng dạng không có mũi tên, không có thanh, không chạm riêng.
 - **Thụt vào:** bằng lề của hàng nguồn ở nhóm một chất (`nutrient-groups.md`, "Hàng nguồn" thụt vào), để mắt thấy dòng thuộc chất phía trên. Khoảng cách giữa các dòng dạng là khoảng cách dòng phụ, không đường kẻ.
-- **Chữ:** cỡ và màu chữ phụ (như dòng phụ dạng ở hàng nguồn). Tên dạng hoạt động dùng `FormNameText(highlight: true)`: độ đậm cao hơn một bậc và màu nhấn của theme; không gạch chân, không nền, không chip, để dòng vẫn gọn. Lượng luôn chữ phụ thường, số canh bảng (`tabularNumberStyle`).
+- **Chữ:** cỡ và màu chữ phụ (như dòng phụ dạng ở hàng nguồn). Tên trong danh sách dùng `FormNameText(highlight: true)`: độ đậm cao hơn một bậc và màu nhấn của theme; không gạch chân, không nền, không chip, để dòng vẫn gọn. Lượng luôn chữ phụ thường, số canh bảng (`tabularNumberStyle`).
 - **Tên:** đúng chữ dạng trên nhãn (`labelForm`), viết hoa chữ đầu nếu nhãn viết thường hết; không dịch, không đổi sang tên tiếng Việt, để người dùng so được với chữ in trên lọ.
 - **Lượng:** cùng đơn vị với dòng chất (µg DFE, µg RAE, mg…), cùng số với phần đóng góp ở Chi tiết chất. Dòng thành phần không có lượng thì chỉ có tên.
 - **Thứ tự:** lượng lớn trước; dòng không có lượng xếp cuối, theo thứ tự trên nhãn.
@@ -99,7 +106,7 @@ Ví dụ: đã ghi uống 1 viên B-complex và 2 viên multi.
 ```
 
 - "+{n} dạng khác" cùng vùng chạm của dòng chất (mở Chi tiết chất), không mở tại chỗ.
-- Ba dòng hiện là ba dòng lượng lớn nhất, kể cả khi dạng hoạt động nằm ở dòng thứ tư (không đẩy dạng hoạt động lên trước, để không ngầm xếp hạng).
+- Ba dòng hiện là ba dòng lượng lớn nhất, kể cả khi dạng được làm nổi bật nằm ở dòng thứ tư (không đẩy nó lên trước, để không ngầm xếp hạng).
 
 ### Hôm nay: chế độ "7 ngày"
 
@@ -158,12 +165,14 @@ Ví dụ: đã ghi uống 1 viên B-complex và 2 viên multi.
 │ ┌──────────────────────────────────┐ │
 │ │ (biểu đồ như cũ)                 │ │
 │ └──────────────────────────────────┘ │
-│ Dạng hoạt động                       │ ← mục mới, tiêu đề như "Đóng góp hôm nay"
+│ Dạng được làm nổi bật                │ ← mục mới, tiêu đề như "Đóng góp hôm nay"
 │ ┌──────────────────────────────────┐ │
 │ │ «Methylcobalamin»                │ │
-│ │ «Adenosylcobalamin»              │ │
-│ │ Cyanocobalamin, hydroxocobalamin:│ │ ← câu đi kèm (chữ ghi chú), chỉ khi NIH ODS nói
-│ │ cơ thể chuyển sang hai dạng trên.│ │
+│ │ Dạng hoạt động                   │ │ ← chữ ghi chú: "Dạng hoạt động" (mục active)
+│ │ «Adenosylcobalamin»              │ │   hoặc câu NIH ODS của mục
+│ │ Dạng hoạt động                   │ │
+│ │ Cyanocobalamin, hydroxocobalamin:│ │ ← câu chuyển đổi (chữ ghi chú, không nổi bật)
+│ │ cơ thể chuyển sang dạng hoạt động│ │
 │ │ Nguồn: NIH ODS, Vitamin B12     ↗│ │ ← dòng chạm ≥ 48 dp, mở trình duyệt
 │ └──────────────────────────────────┘ │
 │ ┌──────────────────────────────────┐ │
@@ -172,12 +181,42 @@ Ví dụ: đã ghi uống 1 viên B-complex và 2 viên multi.
 └──────────────────────────────────────┘
 ```
 
-- **Thẻ "Đóng góp":** dòng phụ của dòng bổ sung đang là một chuỗi ("bổ sung · dạng … · nhãn … · tính giới hạn"); chỉ phần tên dạng đổi sang `FormNameText(highlight: true)` khi khớp dạng hoạt động. Nhãn ghi nhiều tên ("Pyridoxal 5-Phosphate, Pyridoxine Hydrochloride") thì chỉ tên khớp nổi bật. Nhóm nhiều lần uống có dòng phụ "nhiều dạng" thì không nổi bật gì ở dòng nhóm; mở ra từng lần cũng không (dòng từng lần không ghi dạng).
+- **Thẻ "Đóng góp":** dòng phụ của dòng bổ sung đang là một chuỗi ("bổ sung · dạng … · nhãn … · tính giới hạn"); chỉ phần tên dạng đổi sang `FormNameText(highlight: true)` khi khớp danh sách. Nhãn ghi nhiều tên ("Pyridoxal 5-Phosphate, Pyridoxine Hydrochloride") thì chỉ tên khớp nổi bật. Nhóm nhiều lần uống có dòng phụ "nhiều dạng" thì không nổi bật gì ở dòng nhóm; mở ra từng lần cũng không (dòng từng lần không ghi dạng).
 - **Dòng "Cơ thể chuyển sang dạng hoạt động"** là dòng cuối của dòng phụ, kiểu chữ ghi chú (`context.noteText`), không nổi bật, không biểu tượng.
 - Tên dạng khác: giữ như hiện nay, không chữ "không hoạt động", không chữ chê, không màu cảnh báo.
-- **Mục "Dạng hoạt động":** chỉ có khi chất có trong danh sách (B1, B2, B6, folate, B12). Danh sách tên dạng viết theo tên hóa học chung, nổi bật như ở Hôm nay để người dùng nhận ra cùng kiểu chữ; câu đi kèm chỉ khi đặc tả có (B1 benfotiamin, B12 cyano/hydroxo). Hiện cả khi người dùng chưa uống gì: đây là phần tham khảo, như mức khuyến nghị.
+- **Mục "Dạng được làm nổi bật":** có ở B1, B2, B3, B5, B6, biotin, folate, B12 (B8 inositol chưa có Chi tiết chất). Mỗi dạng: tên (`nameVi`, nổi bật như ở Hôm nay để người dùng nhận ra cùng kiểu chữ), dưới là chữ ghi chú "Dạng hoạt động" (mục `active`) hoặc câu NIH ODS của mục (benfotiamin, nicotinamid). Dạng không có câu NIH ODS (D-pantothenat, D-biotin) chỉ có tên. Không nêu vì sao dạng nằm trong danh sách, không nêu tên người hay video. Hiện cả khi người dùng chưa uống gì: đây là phần tham khảo, như mức khuyến nghị.
 - **Dòng "Nguồn":** `ListRow` có biểu tượng mở ngoài (thêm vào `AppIcons` nếu chưa có), chạm mở trang NIH ODS bằng `WebLinkService`. Trình đọc màn hình đọc "Nguồn: NIH ODS, Vitamin B12, mở trình duyệt".
-- Thứ tự các mục: thẻ tổng, Đóng góp, 7 ngày qua, **Dạng hoạt động**, **Dạng trong viên bổ sung**, Nguồn số liệu. Hai mục mới ở cuối vì là tham khảo, không đẩy số liệu của người dùng xuống.
+- Thứ tự các mục: thẻ tổng, Đóng góp, 7 ngày qua, **Dạng được làm nổi bật**, **Dạng trong viên bổ sung**, Nguồn số liệu. Hai mục mới ở cuối vì là tham khảo, không đẩy số liệu của người dùng xuống.
+
+### Chi tiết chất: Vitamin B3, Vitamin B5, Biotin (dạng không phải dạng hoạt động)
+
+```
+│ Dạng được làm nổi bật                │  (Vitamin B3 (niacin))
+│ ┌──────────────────────────────────┐ │
+│ │ «Nicotinamid»                    │ │
+│ │ Không gây đỏ bừng da.            │ │ ← câu NIH ODS, chữ ghi chú
+│ │ Nguồn: NIH ODS, Niacin          ↗│ │
+│ └──────────────────────────────────┘ │
+
+│ Dạng được làm nổi bật                │  (Vitamin B5 (axit pantothenic))
+│ ┌──────────────────────────────────┐ │
+│ │ «Đồng phân D (D-pantothenat,     │ │
+│ │ D-panthenol)»                    │ │ ← không câu, không nút "Nguồn"
+│ └──────────────────────────────────┘ │
+│ Dạng trong viên bổ sung              │
+│ ┌──────────────────────────────────┐ │
+│ │ Chưa có nghiên cứu so sánh các   │ │
+│ │ dạng.                            │ │
+│ │ Nguồn: NIH ODS, Pantothenic Acid↗│ │
+│ └──────────────────────────────────┘ │
+
+│ Dạng được làm nổi bật                │  (Biotin)
+│ ┌──────────────────────────────────┐ │
+│ │ «D-biotin»                       │ │
+│ └──────────────────────────────────┘ │
+```
+
+- Thẻ chỉ có tên khi mục không có câu NIH ODS; vẫn đủ vùng chạm vì thẻ không chạm được.
 
 ### Chi tiết chất: Magie (chỉ có "Dạng trong viên bổ sung")
 
@@ -206,9 +245,10 @@ Ví dụ: đã ghi uống 1 viên B-complex và 2 viên multi.
 ### Chi tiết chất: Folate (hai mục, hai câu)
 
 ```
-│ Dạng hoạt động                       │
+│ Dạng được làm nổi bật                │
 │ ┌──────────────────────────────────┐ │
 │ │ «5-MTHF (L-methylfolat)»         │ │
+│ │ Dạng hoạt động                   │ │
 │ │ Nguồn: NIH ODS, Folate          ↗│ │
 │ └──────────────────────────────────┘ │
 │ Dạng trong viên bổ sung              │
@@ -258,15 +298,18 @@ Biên:
 | Dòng dạng (Hôm nay) | {tên dạng trên nhãn} {lượng} {đơn vị}; không có lượng thì chỉ {tên} |
 | Dòng dạng nhiều tên chung lượng | {tên 1} · {tên 2} {lượng} {đơn vị} |
 | Dòng còn lại | +{n} dạng khác |
-| Trợ năng, dòng dạng hoạt động | {tên}, dạng hoạt động, {lượng đọc đủ chữ} (vd. "Methylcobalamin, dạng hoạt động, 300 microgam") |
+| Trợ năng, dòng dạng hoạt động (mục `active`) | {tên}, dạng hoạt động, {lượng đọc đủ chữ} (vd. "Methylcobalamin, dạng hoạt động, 300 microgam") |
+| Trợ năng, dòng dạng nổi bật khác | {tên}, dạng được làm nổi bật, {lượng đọc đủ chữ} (vd. "Niacinamide, dạng được làm nổi bật, 20 miligam") |
 | Trợ năng, dòng dạng thường | {tên}, {lượng đọc đủ chữ} |
 | Trợ năng, dòng chất có dòng dạng | đọc dòng chất như cũ, rồi "Dạng trên nhãn:" và từng dòng dạng, rồi "chạm để xem chi tiết" |
 | Đóng góp, dòng phụ (đã có) | bổ sung · dạng {tên} · nhãn {lượng} {đơn vị} · tính giới hạn |
 | Đóng góp, dòng chuyển đổi | Cơ thể chuyển sang dạng hoạt động |
-| Tiêu đề mục | Dạng hoạt động |
+| Tiêu đề mục | Dạng được làm nổi bật |
+| Ghi chú dưới tên (mục `active`) | Dạng hoạt động |
+| Câu kèm B3 | Không gây đỏ bừng da. |
 | Tiêu đề mục | Dạng trong viên bổ sung |
-| Câu đi kèm B1 | Benfotiamin: dạng tổng hợp, cơ thể chuyển thành thiamin. |
-| Câu đi kèm B12 | Cyanocobalamin, hydroxocobalamin: cơ thể chuyển sang hai dạng trên. |
+| Câu kèm benfotiamin | Dạng tổng hợp, cơ thể chuyển thành thiamin. |
+| Câu chuyển đổi B12 | Cyanocobalamin, hydroxocobalamin: cơ thể chuyển sang dạng hoạt động. |
 | Ghi chú mục hấp thu/hoạt tính | Lượng app tính không đổi theo dạng. |
 | Ghi chú mục vitamin E | App đã tính theo dạng trên nhãn khi nhãn ghi rõ. |
 | Dòng nguồn | Nguồn: NIH ODS, {tên trang} |
@@ -274,11 +317,11 @@ Biên:
 | Lỗi mở nguồn (đã có, `sourcesLinkFailed`) | Không mở được trang này. |
 | Câu so sánh | `textVi` trong gói, theo bảng "So sánh dạng" của đặc tả (vd. "Magie aspartat, citrat, lactat, clorid hấp thu tốt hơn magie oxid và magie sulfat.") |
 
-Tên dạng trong mục "Dạng hoạt động" là `nameVi` trong gói: Thiamin diphosphat (TDP, TPP); Riboflavin 5'-phosphat (FMN); Flavin adenin dinucleotit (FAD); Pyridoxal 5'-phosphat (PLP, P5P); Pyridoxamin 5'-phosphat (PMP); 5-MTHF (L-methylfolat); Methylcobalamin; Adenosylcobalamin. "NIH ODS" là tên cơ quan nguồn, đã dùng ở "Nguồn số liệu", không phải tên viết tắt của chuẩn.
+Tên dạng trong mục "Dạng được làm nổi bật" là `nameVi` trong gói: Thiamin pyrophosphat; Benfotiamin; Riboflavin 5'-phosphat (FMN); Flavin adenin dinucleotit (FAD); Nicotinamid; Đồng phân D (D-pantothenat, D-panthenol); Pyridoxal 5'-phosphat (P5P, PLP); D-biotin; Myo-inositol, chiro-inositol (chưa có chỗ hiện); 5-MTHF (L-methylfolat); Methylcobalamin; Adenosylcobalamin. "NIH ODS" là tên cơ quan nguồn, đã dùng ở "Nguồn số liệu", không phải tên viết tắt của chuẩn.
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
 
-- [x] Lời lẽ đúng vai tham chiếu, không viết tắt chuẩn: chỉ thuật lại NIH ODS; không "nên chọn", "nên tránh", "tốt nhất", "chuẩn"; dạng khác không bị chê; không xếp dạng hoạt động lên trước trong danh sách.
+- [x] Lời lẽ đúng vai tham chiếu, không viết tắt chuẩn: danh sách làm nổi bật theo chủ dự án, không kèm lý do, không nêu tên người hay video; câu kèm theo chỉ từ NIH ODS; chỉ gọi "dạng hoạt động" khi NIH ODS gọi vậy; không "nên chọn", "ưu tiên", "bắt buộc", "nên tránh", "tốt nhất", "chuẩn"; dạng khác không bị chê; không xếp dạng hoạt động lên trước trong danh sách.
 - [x] Ẩn số calo được tôn trọng: phần này không có số calo.
 - [x] Tối đa 3 lần chạm cho thao tác chính: xem dạng 1 chạm, xem câu nguồn 2 chạm; không đổi thao tác ghi.
 - [x] Cỡ chữ 200%, vùng chạm 32 dp, tương phản AA: lượng xuống dòng từ 130%; dòng dạng nằm trong vùng chạm của dòng chất; dòng "Nguồn" ≥ 48 dp; màu nhấn của theme đạt AA trên nền thẻ (kiểm trong test của `FormNameText`); không chỉ dựa vào màu (độ đậm khác và trợ năng đọc "dạng hoạt động").
