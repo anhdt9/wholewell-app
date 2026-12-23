@@ -248,6 +248,58 @@ void main() {
       expect(find.byType(TodayScreen), findsOneWidget);
     });
 
+    // Lỗi thấy trên máy ảo 24/12/2026: app mở ra ở "Hôm qua".
+    testWidgets('Khôi phục từ Chào mừng qua nửa đêm: vào app thì xem hôm nay', (tester) async {
+      var now = DateTime(2026, 12, 23, 23, 50);
+      await withClock(Clock(() => now), () async {
+        final src = FakeBackupFileService();
+        final srcState = (await tester.runAsync(
+          () async => seedReadyApp(
+            dir: await makeTempDir('ww_src_midnight_'),
+            keys: FakeSecureKeyStore(),
+            fileProvider: src,
+            autoDispose: false,
+          ),
+        ))!;
+        await tester.runAsync(() async {
+          await srcState.createEncryptedBackupFile(secret: 'mat-khau-bi-mat', memoryKiB: 256, iterations: 1);
+          await srcState.journal.close();
+          srcState.dispose();
+        });
+
+        final files = FakeBackupFileService()
+          ..nextPickFile = PickedBackupFile(name: 'wholewell.wwbackup', bytes: src.savedFiles.single.bytes);
+        final state = testAppWithOpener(
+          makeOpener(await makeTempDir('ww_dst_midnight_'), FakeSecureKeyStore()),
+          pack: pack,
+          backupFiles: files,
+        );
+        await tester.runAsync(state.start);
+        addTearDown(() async {
+          await state.journalDb.journal?.close();
+          state.dispose();
+        });
+        await pumpWholeWellApp(tester, state);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Khôi phục dữ liệu'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Từ tệp trên máy (.wwbackup)'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Chọn tệp sao lưu'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), 'mat-khau-bi-mat');
+        await tester.pumpAndSettle();
+
+        now = DateTime(2026, 12, 24, 0, 8);
+        await tester.tap(find.widgetWithText(TextButton, 'Khôi phục'));
+        await tester.pump();
+        await _drainUntil(tester, () => state.status == DataStatus.ready);
+        expect(find.byType(TodayScreen), findsOneWidget);
+        expect(dayKey(state.day), '2026-12-24');
+        expect(find.bySemanticsLabel('Hôm nay, 24/12'), findsOneWidget);
+      });
+    });
+
     testWidgets('Khôi phục từ màn lỗi DataStatus.cannotOpen hoạt động', (tester) async {
       final srcDir = await makeTempDir('ww_src_err_');
       final srcFiles = FakeBackupFileService();

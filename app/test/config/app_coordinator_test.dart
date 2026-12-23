@@ -1,6 +1,7 @@
 // AppCoordinator (refactor-plan 3.2, PR 5d): hẹn giờ 0 giờ, thao tác từ thông báo qua go_router, màn gốc đọc từ
 // router, đồng bộ nhắc giờ chỉ khi khung giờ đổi.
 import 'dart:async';
+import 'dart:io';
 
 import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
@@ -176,6 +177,100 @@ void main() {
         expect(scheduler.syncedSlots.map((s) => s.timeOfDayMinutes), [480, 1200]);
         coordinator.dispose();
       }, initialTime: DateTime(2026, 11, 29, 10));
+    });
+  });
+
+  // Lỗi thấy trên máy ảo 24/12/2026: ngày đang xem lấy lúc app khởi động, vào app sau 0 giờ thì mở ra ở "Hôm qua".
+  group('qua 0 giờ trước khi vào được app: vào rồi thì xem hôm nay', () {
+    final evening = DateTime(2026, 12, 23, 23, 50);
+    final morning = DateTime(2026, 12, 24, 7);
+
+    test('khai báo dở tối hôm trước, sáng hôm sau quay lại làm nốt', () async {
+      var now = evening;
+      await withClock(Clock(() => now), () async {
+        final state = testApp();
+        await state.start();
+        expect(state.stage, isNot(SessionStage.ready));
+        final coordinator = startTestCoordinator(state, atRootScreen: () => true)..markBackgrounded();
+        now = morning;
+        await coordinator.resume();
+        await state.completeFirstConsent(ageYears: 30, caution: false);
+        await state.saveOnboardingBodyProfile(_profile);
+        expect(state.stage, SessionStage.ready);
+        expect(dayKey(state.day), '2026-12-24');
+      });
+    });
+
+    test('đang khai báo thì qua 0 giờ, app không ra nền', () async {
+      var now = evening;
+      await withClock(Clock(() => now), () async {
+        final state = testApp();
+        await state.start();
+        startTestCoordinator(state);
+        await state.completeFirstConsent(ageYears: 30, caution: false);
+        now = morning;
+        await state.saveOnboardingBodyProfile(_profile);
+        expect(state.stage, SessionStage.ready);
+        expect(dayKey(state.day), '2026-12-24');
+      });
+    });
+
+    test('chờ mở khóa máy từ tối hôm trước', () async {
+      var now = evening;
+      final dir = Directory.systemTemp.createTempSync('ww_unlock_next_day_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      await withClock(Clock(() => now), () async {
+        final keys = FakeSecureKeyStore();
+        final opener = DbOpener(
+          files: DbFiles(dir),
+          keys: keys,
+          executorFactory: sameIsolateExecutor,
+          retryDelay: Duration.zero,
+        );
+        final created = await opener.createNew(
+          const ConsentInput(contentVersion: mvpConsentVersion, ageYears: 30, sex: Sex.male, caution: false),
+        );
+        final seed = (created as Opened).repository;
+        await seed.saveProfile(_profile);
+        await seed.saveHideCalories(false);
+        await seed.saveOnboardingStep(OnboardingStep.done);
+        await seed.close();
+
+        keys
+          ..unlocked = false
+          ..unavailableReads = -1;
+        final state = testAppWithOpener(opener);
+        addTearDown(() async {
+          await state.journalDb.journal?.close();
+          state.dispose();
+        });
+        await state.start();
+        expect(state.status, DataStatus.waitingForUnlock);
+        final coordinator = startTestCoordinator(state, atRootScreen: () => true)..markBackgrounded();
+
+        now = morning;
+        keys
+          ..unlocked = true
+          ..unavailableReads = 0;
+        await coordinator.resume();
+        expect(state.stage, SessionStage.ready);
+        expect(dayKey(state.day), '2026-12-24');
+        await pumpEventQueue(); // dữ liệu vừa nạp đọc xong rồi mới đóng CSDL
+      });
+    });
+
+    test('đã ở trong app, phiên báo đổi mà không phải vừa vào: giữ ngày đang xem', () async {
+      await withClock(Clock.fixed(morning), () async {
+        final state = await _readyState(FakeNotificationService());
+        startTestCoordinator(state);
+        await state.setDay(evening);
+        var notified = 0;
+        state.sessionRepository.addListener(() => notified++);
+        await state.sessionRepository.upgradeHealthConsent(ageYears: 30, sex: Sex.male, caution: true);
+        expect(notified, greaterThan(0));
+        expect(state.stage, SessionStage.ready);
+        expect(dayKey(state.day), '2026-12-23');
+      });
     });
   });
 

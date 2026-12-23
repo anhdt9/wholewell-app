@@ -10,6 +10,8 @@ Người dùng xem một ngày cũ ở tab Hôm nay hoặc Nhật ký, chuyển 
 
 **Đổi ngày 05/12/2026** (chủ dự án: "sửa cả 3 trong PR này luôn đi"): ngày về hôm nay **ngay khi sang** tab Bổ sung hoặc Tôi, không đợi lúc quay lại. Trước đó màn mở từ hai tab này (vd. "Ghi lần uống" ở Chi tiết sản phẩm) vẫn ghi vào ngày cũ mà không hiện ngày.
 
+**Thêm ngày 24/12/2026** (sửa lỗi, chủ dự án duyệt): vừa vào được app (xong khai báo ban đầu, khôi phục từ Chào mừng, mở khóa máy) thì luôn xem hôm nay. Trước đó app khởi động từ hôm trước mà vào sau 0 giờ thì mở ra ở "Hôm qua", ghi gì cũng vào ngày đó.
+
 ## Người dùng và tình huống
 
 - Người dùng lùi về hôm qua để xem lại, rồi sang tab Bổ sung để uống viên. Khi quay về tab Hôm nay, họ mong thấy hôm nay. Nếu app vẫn giữ hôm qua, họ dễ ghi nhầm ngày hoặc đọc nhầm số.
@@ -46,6 +48,7 @@ Không có số liệu hay quy tắc chuẩn; đây chỉ là thay đổi giao d
 - [ ] Đang xem hôm kia ở tab Hôm nay, sang tab Nhật ký: vẫn là hôm kia (test màn).
 - [ ] Đang xem hôm kia, sang tab Tôi rồi có yêu cầu mở tab Hôm nay (từ thông báo): hiện hôm nay (test màn).
 - [ ] Đang xem hôm kia, sang tab Bổ sung hoặc Tôi: ngày đã về hôm nay ngay (test màn).
+- [x] App khởi động từ hôm trước, qua 0 giờ mới khai báo xong, khôi phục xong hoặc mở khóa máy: hiện hôm nay (`app_coordinator_test`, `backup_privacy_test`).
 - [ ] Ghi lần uống mới cho ngày khác hôm nay: bước chọn sản phẩm và biểu mẫu hiện "Ghi cho {thứ ngày}"; ghi cho hôm nay và sửa lần uống thì không (test màn).
 
 ## Ngoài phạm vi
