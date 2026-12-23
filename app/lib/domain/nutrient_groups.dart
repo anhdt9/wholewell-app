@@ -42,9 +42,6 @@ class NutrientGroupDef {
   bool get isMulti => nutrientIds.length > 1 || freeLines.isNotEmpty;
 }
 
-/// Nhóm "Vitamin tổng hợp": chỉ nhóm này có dòng dạng dưới từng chất (đặc tả dang-chat-hap-thu).
-const multivitaminGroupId = 'multivitamin';
-
 /// Bảy nhóm mặc định, theo thứ tự chủ dự án chọn (07/12/2026).
 const defaultNutrientGroups = <NutrientGroupDef>[
   NutrientGroupDef(id: 'magnesium', titleVi: 'Magie', nutrientIds: ['magnesium']),
@@ -52,7 +49,7 @@ const defaultNutrientGroups = <NutrientGroupDef>[
   NutrientGroupDef(id: 'vitD', titleVi: 'Vitamin D3', nutrientIds: ['vitD']),
   // Mọi vitamin ngoài C và D, nhóm B trước (chủ dự án xác nhận 07/12/2026).
   NutrientGroupDef(
-    id: multivitaminGroupId,
+    id: 'multivitamin',
     titleVi: 'Vitamin tổng hợp',
     nutrientIds: [
       'thiamin',
@@ -339,10 +336,13 @@ sealed class NutrientGroupView {
 
 /// Nhóm một chất: dòng chất như trước, mở ra các nguồn khi có từ hai nguồn trở lên.
 final class SingleNutrientGroupView extends NutrientGroupView {
-  const SingleNutrientGroupView(super.def, {required this.entry, required this.sources});
+  const SingleNutrientGroupView(super.def, {required this.entry, required this.sources, this.formLines = const []});
 
   final NutrientEntry entry;
   final List<NutrientSource> sources;
+
+  /// Dòng dạng dưới dòng chất (đặc tả dang-chat-moi-nhom); không đổi khi nhóm mở hay đóng.
+  final List<FormLine> formLines;
 
   /// Chỉ một nguồn thì không có tầng con: chạm dòng mở Chi tiết chất như trước.
   bool get expandable => sources.length >= 2;
@@ -367,8 +367,8 @@ final class MultiNutrientGroupView extends NutrientGroupView {
   /// Tổng EPA + DHA (mg) trong ngày khi dòng này hiện; null khi nhóm không có dòng này hoặc bộ lọc ẩn nó.
   final double? epaDhaMg;
 
-  /// Dòng dạng dưới từng chất (chỉ nhóm "Vitamin tổng hợp"; đặc tả dang-chat-hap-thu), theo id chất; chất không có dòng
-  /// dạng nào thì không có khóa.
+  /// Dòng dạng dưới từng chất (đặc tả dang-chat-hap-thu, dang-chat-moi-nhom), theo id chất; chất không có dòng dạng nào
+  /// thì không có khóa. Dòng EPA + DHA không có dòng dạng.
   final Map<String, List<FormLine>> formLines;
 
   int get total => members.length;
@@ -386,7 +386,12 @@ final class MultiNutrientGroupView extends NutrientGroupView {
 
 /// Danh sách vi chất của ngày: các nhóm theo thứ tự, dòng "Không có mức khuyến nghị", rồi các chất còn lại.
 class NutrientGroupsView {
-  const NutrientGroupsView({required this.groups, required this.others, this.noTarget = const []});
+  const NutrientGroupsView({
+    required this.groups,
+    required this.others,
+    this.noTarget = const [],
+    this.otherFormLines = const {},
+  });
 
   static const empty = NutrientGroupsView(groups: [], others: []);
 
@@ -395,6 +400,9 @@ class NutrientGroupsView {
   /// Dòng của "Không có mức khuyến nghị (n)" (đã lọc): chất ghi theo tên, rồi chất chỉ có giới hạn.
   final List<NoTargetLine> noTarget;
   final List<NutrientEntry> others;
+
+  /// Dòng dạng của các chất còn lại, theo id chất (đặc tả dang-chat-moi-nhom); chất không có dòng dạng thì không có khóa.
+  final Map<String, List<FormLine>> otherFormLines;
 
   bool get isEmpty => groups.isEmpty && noTarget.isEmpty && others.isEmpty;
 
@@ -416,8 +424,9 @@ class NutrientGroupsView {
 /// - [sevenDays] ([statuses] là trung bình 7 ngày; đặc tả nutrients-7-day-view): không có dòng nguồn theo món, lần uống,
 ///   dòng EPA + DHA và chất ghi theo tên, vì các dòng này tính từ món và lần uống của một ngày; nhóm một chất chạm là mở
 ///   Chi tiết chất.
-/// - Nhóm "Vitamin tổng hợp" có dòng dạng dưới từng chất ([formLinesFor]) từ lần uống trong ngày; [sevenDays] thì từ
-///   [doses7] (mọi lần uống 7 ngày), chia cho [loggedDays].
+/// - Mọi dòng chất (nhóm một chất, chất của nhóm nhiều dòng, chất còn lại) có dòng dạng ([formLinesFor]) từ lần uống
+///   trong ngày; [sevenDays] thì từ [doses7] (mọi lần uống 7 ngày), chia cho [loggedDays] (đặc tả dang-chat-hap-thu,
+///   dang-chat-moi-nhom).
 NutrientGroupsView buildNutrientGroups({
   required ReferencePack pack,
   required List<NutrientStatus> statuses,
@@ -438,6 +447,8 @@ NutrientGroupsView buildNutrientGroups({
     overLimit: overLimitIds.contains(s.nutrientId) || (s.ulNutrientId != null && overLimitIds.contains(s.ulNutrientId)),
     noFoodData: noFoodData(s),
   );
+  List<FormLine> formLinesOf(String id) =>
+      sevenDays ? formLinesFor(pack, id, doses7, divisor: loggedDays) : formLinesFor(pack, id, doses);
   final entries = <String, NutrientEntry>{
     for (final s in statuses)
       if (entryOf(s) case final e when s.target != null || e.overLimit) s.nutrientId: e,
@@ -459,6 +470,7 @@ NutrientGroupsView buildNutrientGroups({
           sources: sevenDays
               ? const []
               : nutrientSources(pack, e.nutrientId, foods: foods, doses: doses, productName: productName),
+          formLines: formLinesOf(e.nutrientId),
         ),
       );
       continue;
@@ -479,13 +491,8 @@ NutrientGroupsView buildNutrientGroups({
     ];
     if (shown.isEmpty && free == null) continue;
     final formLines = <String, List<FormLine>>{
-      if (g.id == multivitaminGroupId)
-        for (final m in shown)
-          if (sevenDays
-                  ? formLinesFor(pack, m.nutrientId, doses7, divisor: loggedDays)
-                  : formLinesFor(pack, m.nutrientId, doses)
-              case final lines when lines.isNotEmpty)
-            m.nutrientId: lines,
+      for (final m in shown)
+        if (formLinesOf(m.nutrientId) case final lines when lines.isNotEmpty) m.nutrientId: lines,
     };
     views.add(
       MultiNutrientGroupView(
@@ -533,5 +540,9 @@ NutrientGroupsView buildNutrientGroups({
     groups: List.unmodifiable(views),
     noTarget: List.unmodifiable(noTarget),
     others: List.unmodifiable(others),
+    otherFormLines: Map.unmodifiable({
+      for (final e in others)
+        if (formLinesOf(e.nutrientId) case final lines when lines.isNotEmpty) e.nutrientId: lines,
+    }),
   );
 }

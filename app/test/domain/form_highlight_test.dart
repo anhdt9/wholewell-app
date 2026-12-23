@@ -155,6 +155,17 @@ void main() {
       expect(texts('vitD', 'Vitamin D3'), ['Vitamin D3']);
       expect(texts('vitK', 'Vitamin K2, Menaquinone-7'), ['Vitamin K2', 'Menaquinone-7']);
     });
+
+    test('mảnh chỉ là tên khoáng chất: bỏ; "D3" giữ (đặc tả dang-chat-moi-nhom)', () {
+      List<String> texts(String id, String label) => [for (final n in formNamesOf(pack, id, label)) n.text];
+      expect(texts('magnesium', 'Magnesium'), isEmpty);
+      expect(texts('chromium', 'Chromium'), isEmpty);
+      expect(texts('calcium', 'Calcium, Calcium Carbonate'), ['Calcium Carbonate']);
+      expect(texts('iodine', 'Iodine, Potassium Iodide'), ['Potassium Iodide']);
+      expect(texts('magnesium', 'Magnesium Citrate, Magnesium Oxide'), ['Magnesium Citrate', 'Magnesium Oxide']);
+      expect(texts('vitD', 'D3'), ['D3']);
+      expect(texts('vitD', 'Cholecalciferol, Lanolin'), ['Cholecalciferol', 'Lanolin']);
+    });
   });
 
   test('chuỗi của tính năng và câu trong gói không có chữ khuyên, tên người hay video nguồn', () {

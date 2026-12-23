@@ -84,7 +84,7 @@ class NutrientRow extends StatelessWidget {
   /// Dòng gập mở được (nhóm có từ hai nguồn): `true` đang mở, `false` đang đóng. null: chạm mở Chi tiết chất.
   final bool? expanded;
 
-  /// Dòng dạng thụt vào dưới thanh (nhóm "Vitamin tổng hợp"; đặc tả dang-chat-hap-thu), cùng vùng chạm với dòng chất.
+  /// Dòng dạng thụt vào dưới thanh (đặc tả dang-chat-hap-thu, dang-chat-moi-nhom), cùng vùng chạm với dòng chất.
   final List<FormLine> formLines;
 
   @override
@@ -222,7 +222,7 @@ class NutrientGroupList extends StatelessWidget {
       final rows = isPinned ? pinned : rest;
       if (!isPinned) restCount++;
       switch (g) {
-        case SingleNutrientGroupView(:final entry):
+        case SingleNutrientGroupView(:final entry, :final formLines):
           final id = entry.nutrientId;
           final def = pack.nutrients[id]!;
           final open = g.expandable && openGroups.contains(g.def.id);
@@ -233,6 +233,7 @@ class NutrientGroupList extends StatelessWidget {
               overLimit: entry.overLimit,
               noFoodData: entry.noFoodData,
               expanded: g.expandable ? open : null,
+              formLines: formLines,
               onTap: g.expandable ? () => onToggleGroup(g.def.id) : () => onOpenNutrient(id),
             ),
           );
@@ -303,7 +304,7 @@ class NutrientGroupList extends StatelessWidget {
     }
 
     restCount += view.others.length;
-    rows.addAll([for (final e in view.others) row(e)]);
+    rows.addAll([for (final e in view.others) row(e, formLines: view.otherFormLines[e.nutrientId] ?? const [])]);
     if (rest.isNotEmpty) {
       // Gập, mở như "Thành phần mỗi khẩu phần" ở Chi tiết sản phẩm: chạm cả dòng (chủ dự án yêu cầu 07/12/2026).
       pinned.add(
