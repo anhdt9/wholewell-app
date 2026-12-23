@@ -1,6 +1,6 @@
 # Thiết kế UX: Dạng chất trong viên bổ sung (hấp thu, hoạt tính)
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án 23/12/2026)  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/dang-chat-hap-thu.md](../specs/dang-chat-hap-thu.md) (đã duyệt 23/12/2026)
 
 Hai chỗ đổi, không thêm màn mới:
