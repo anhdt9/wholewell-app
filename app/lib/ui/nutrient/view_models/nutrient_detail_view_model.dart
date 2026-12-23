@@ -22,12 +22,14 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../data/repositories/viewed_day_repository.dart';
+import '../../../domain/form_highlight.dart';
 import '../../../domain/models/food_data_coverage.dart';
 import '../../../domain/supplement_label_parser.dart';
 import '../../../domain/use_cases/daily_report_use_case.dart';
 import '../../../domain/use_cases/nutrient_history_use_case.dart';
 import '../../../domain/home_recipe_food.dart' show isEstimateFoodRef;
 
+export '../../../domain/form_highlight.dart' show FormName;
 export '../../../domain/use_cases/nutrient_history_use_case.dart' show NutrientHistoryDay, nutrientHistoryDays;
 
 /// Một mục trong ngày góp vào chất đang xem.
@@ -56,6 +58,7 @@ class DoseContribution extends NutrientContribution {
     required this.labelUnit,
     required super.amount,
     required super.countsTowardUl,
+    this.formNames = const [],
   });
 
   final int doseId;
@@ -76,6 +79,51 @@ class DoseContribution extends NutrientContribution {
   /// Lượng và đơn vị ghi trên nhãn, khi khác cách app quy đổi.
   final double? labelAmount;
   final String? labelUnit;
+
+  /// Các tên trong chữ dạng trên nhãn, kèm kết quả so với danh sách làm nổi bật và câu chuyển đổi (đặc tả
+  /// dang-chat-hap-thu); rỗng khi nhãn không ghi dạng.
+  final List<FormName> formNames;
+
+  /// Có tên là dạng cơ thể chuyển sang dạng hoạt động (vd. cyanocobalamin).
+  bool get converts => formNames.any((n) => n.conversion != null);
+}
+
+/// Một dạng ở mục "Dạng được làm nổi bật" của Chi tiết chất.
+class HighlightFormItem {
+  const HighlightFormItem({required this.nameVi, required this.active, this.noteVi, this.url, this.pageName});
+
+  final String nameVi;
+
+  /// NIH ODS gọi là dạng hoạt động: dưới tên ghi "Dạng hoạt động".
+  final bool active;
+
+  /// Câu NIH ODS đi kèm (vd. "Không gây đỏ bừng da."); null khi không có.
+  final String? noteVi;
+
+  /// Trang NIH ODS và tên trang cho dòng "Nguồn"; null khi mục không có câu NIH ODS.
+  final String? url;
+  final String? pageName;
+}
+
+/// Một câu tham khảo có nguồn NIH ODS (câu chuyển đổi, câu so sánh dạng).
+class FormReference {
+  const FormReference({required this.textVi, required this.url, required this.pageName, this.amountNote});
+
+  final String textVi;
+  final String url;
+  final String pageName;
+
+  /// Ghi chú về lượng app tính ([FormAmountNote.same] hay [FormAmountNote.vitaminE]); null khi không cần.
+  final FormAmountNote? amountNote;
+}
+
+/// Ghi chú về lượng app tính dưới câu so sánh dạng.
+enum FormAmountNote {
+  /// "Lượng app tính không đổi theo dạng."
+  same,
+
+  /// Vitamin E: "App đã tính theo dạng trên nhãn khi nhãn ghi rõ."
+  vitaminE,
 }
 
 /// Một món ăn (cộng mọi dòng của món).
@@ -363,6 +411,51 @@ class NutrientDetailViewModel extends ChangeNotifier {
   /// null khi gói dữ liệu không có chất này.
   NutrientDef? get def => _pack.nutrients[nutrientId];
 
+  /// Tên trang NIH ODS của nguồn [sourceId] (vd. "Vitamin B12"), lấy từ tiêu đề nguồn trong gói.
+  String _pageName(String? sourceId) {
+    final title = _pack.sources[sourceId]?.title ?? '';
+    final m = RegExp(r'–\s*(.+?)\s+Fact Sheet').firstMatch(title);
+    return m?.group(1) ?? title;
+  }
+
+  /// Mục "Dạng được làm nổi bật" (đặc tả dang-chat-hap-thu); rỗng khi chất không có dạng nào trong danh sách.
+  late final List<HighlightFormItem> highlightForms = List.unmodifiable([
+    for (final h in _pack.highlightForms)
+      if (h.nutrientId == nutrientId)
+        HighlightFormItem(
+          nameVi: h.nameVi,
+          active: h.active,
+          noteVi: h.noteVi,
+          url: h.url,
+          pageName: h.url == null ? null : _pageName(h.source),
+        ),
+  ]);
+
+  /// Câu chuyển đổi của chất (vd. cyanocobalamin), hiện cuối mục "Dạng được làm nổi bật".
+  late final List<FormReference> formConversions = List.unmodifiable([
+    for (final c in _pack.formConversions)
+      if (c.nutrientId == nutrientId)
+        FormReference(textVi: c.textVi, url: c.url, pageName: _pageName(_sourceOfUrl(c.url))),
+  ]);
+
+  /// Mục "Dạng trong viên bổ sung": câu NIH ODS so sánh các dạng; rỗng khi chất không có câu nào.
+  late final List<FormReference> formNotes = List.unmodifiable([
+    for (final n in _pack.formNotes)
+      if (n.nutrientId == nutrientId)
+        FormReference(
+          textVi: n.textVi,
+          url: n.url,
+          pageName: _pageName(n.source),
+          amountNote: switch (n.kind) {
+            FormNoteKind.absorption ||
+            FormNoteKind.activity => n.sameAmount ? FormAmountNote.same : FormAmountNote.vitaminE,
+            FormNoteKind.same || FormNoteKind.noData => null,
+          },
+        ),
+  ]);
+
+  String? _sourceOfUrl(String url) => _pack.sources.values.where((s) => s.url == url).firstOrNull?.id;
+
   bool get caution => _settings.value.caution;
 
   /// Nhóm tham chiếu theo hồ sơ; null khi chưa có hồ sơ.
@@ -547,6 +640,7 @@ class NutrientDetailViewModel extends ChangeNotifier {
             labelUnit: l.labelAmount == null ? null : l.labelUnit,
             amount: amt,
             countsTowardUl: lineCountsTowardUl(d, source: l.source, amounts: l.amounts, ulAmounts: l.ulAmounts),
+            formNames: formNamesOf(_pack, d.id, l.labelForm),
           ),
         );
       }

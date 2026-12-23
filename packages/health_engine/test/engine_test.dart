@@ -771,6 +771,39 @@ void main() {
     }
   });
 
+  group('dạng chất trong viên bổ sung (đặc tả dang-chat-hap-thu)', () {
+    test('đọc dạng được làm nổi bật, câu chuyển đổi, câu so sánh dạng', () {
+      expect(pack.highlightForms, hasLength(12));
+      final b12 = pack.highlightForms.where((h) => h.nutrientId == 'vitB12').map((h) => h.id);
+      expect(b12, ['methylcobalamin', 'adenosylcobalamin']);
+      for (final h in pack.highlightForms) {
+        if (h.active || h.noteVi != null) {
+          expect(h.url, startsWith('https://ods.od.nih.gov/'), reason: h.id);
+          expect(h.quote, isNotEmpty, reason: h.id);
+        } else {
+          expect(h.url, isNull, reason: h.id);
+        }
+      }
+      expect(pack.highlightForms.firstWhere((h) => h.id == 'nicotinamide').active, isFalse);
+      expect(pack.formConversions.single.patterns, contains('cyanocobalamin'));
+      final mg = pack.formNotes.singleWhere((n) => n.nutrientId == 'magnesium');
+      expect(mg.kind, FormNoteKind.absorption);
+      expect(pack.formNotes.where((n) => n.nutrientId == 'zinc'), isEmpty);
+      expect(pack.formNotes.singleWhere((n) => n.nutrientId == 'vitE').sameAmount, isFalse);
+    });
+
+    test('gói cũ không có các khóa này: danh sách rỗng', () {
+      final j = jsonDecode(File('assets/reference_pack.json').readAsStringSync()) as Map<String, dynamic>
+        ..remove('highlightForms')
+        ..remove('formConversions')
+        ..remove('formNotes');
+      final old = ReferencePack.fromJson(j);
+      expect(old.highlightForms, isEmpty);
+      expect(old.formConversions, isEmpty);
+      expect(old.formNotes, isEmpty);
+    });
+  });
+
   group('scheduleRules và khớp khung ±2 giờ', () {
     test('đọc đủ 5 scheduleRules từ reference_pack.json', () {
       expect(pack.scheduleRules, hasLength(5));

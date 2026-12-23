@@ -813,6 +813,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                 ),
                 builder: (context, _) => NutrientDetailScreen(
                   viewModel: context.read<NutrientDetailViewModel>(),
+                  openUrl: context.read<WebLinkService>().open,
                   initialMode: switch (state.uri.queryParameters['mode']) {
                     '7d' => NutrientDetailMode.sevenDays,
                     '30d' => NutrientDetailMode.thirtyDays,

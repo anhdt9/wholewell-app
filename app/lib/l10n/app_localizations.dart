@@ -10008,6 +10008,78 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Ngày sau'**
   String get householdNextDay;
+
+  /// Trợ năng sau tên dạng được làm nổi bật mà NIH ODS gọi là dạng hoạt động (đặc tả dang-chat-hap-thu).
+  ///
+  /// In vi, this message translates to:
+  /// **'dạng hoạt động'**
+  String get formActive;
+
+  /// Trợ năng sau tên dạng được làm nổi bật mà NIH ODS không gọi là dạng hoạt động (đặc tả dang-chat-hap-thu).
+  ///
+  /// In vi, this message translates to:
+  /// **'dạng được làm nổi bật'**
+  String get formHighlighted;
+
+  /// Hôm nay, nhóm Vitamin tổng hợp: dòng cuối khi chất có hơn 3 dòng dạng (đặc tả dang-chat-hap-thu).
+  ///
+  /// In vi, this message translates to:
+  /// **'+{count} dạng khác'**
+  String todayFormMore(int count);
+
+  /// Hôm nay: phần trợ năng đọc thêm sau dòng chất có dòng dạng; {lines} là các dòng dạng nối bằng dấu chấm phẩy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dạng trên nhãn: {lines}'**
+  String todayFormLinesSemantics(String lines);
+
+  /// Chi tiết chất: dòng phụ của dòng đóng góp có dạng cơ thể chuyển sang dạng hoạt động (vd. cyanocobalamin).
+  ///
+  /// In vi, this message translates to:
+  /// **'Cơ thể chuyển sang dạng hoạt động'**
+  String get nutrientFormConverts;
+
+  /// Chi tiết chất: tiêu đề mục liệt kê các dạng được làm nổi bật của chất.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dạng được làm nổi bật'**
+  String get nutrientHighlightHeader;
+
+  /// Chi tiết chất, mục Dạng được làm nổi bật: ghi chú dưới tên dạng mà NIH ODS gọi là dạng hoạt động.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dạng hoạt động'**
+  String get nutrientHighlightActive;
+
+  /// Chi tiết chất: tiêu đề mục câu NIH ODS so sánh các dạng trong viên bổ sung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dạng trong viên bổ sung'**
+  String get nutrientFormNotesHeader;
+
+  /// Chi tiết chất, mục Dạng trong viên bổ sung: ghi chú dưới câu so sánh hấp thu hay hoạt tính.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lượng app tính không đổi theo dạng.'**
+  String get nutrientFormSameAmount;
+
+  /// Chi tiết chất vitamin E, mục Dạng trong viên bổ sung: ghi chú thay cho nutrientFormSameAmount.
+  ///
+  /// In vi, this message translates to:
+  /// **'App đã tính theo dạng trên nhãn khi nhãn ghi rõ.'**
+  String get nutrientFormVitEAmount;
+
+  /// Chi tiết chất: dòng mở trang NIH ODS của câu tham khảo; {page} là tên trang (vd. Vitamin B12).
+  ///
+  /// In vi, this message translates to:
+  /// **'Nguồn: NIH ODS, {page}'**
+  String nutrientFormSource(String page);
+
+  /// Chi tiết chất: trợ năng của dòng nguồn NIH ODS.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nguồn: NIH ODS, {page}, mở trình duyệt'**
+  String nutrientFormSourceSemantics(String page);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -8632,5 +8632,41 @@
   "householdPrevDay": "Ngày trước",
   "@householdPrevDay": {"description": "Nút lùi một ngày ở lịch sử uống."},
   "householdNextDay": "Ngày sau",
-  "@householdNextDay": {"description": "Nút tiến một ngày ở lịch sử uống."}
+  "@householdNextDay": {"description": "Nút tiến một ngày ở lịch sử uống."},
+  "formActive": "dạng hoạt động",
+  "@formActive": {"description": "Trợ năng sau tên dạng được làm nổi bật mà NIH ODS gọi là dạng hoạt động (đặc tả dang-chat-hap-thu)."},
+  "formHighlighted": "dạng được làm nổi bật",
+  "@formHighlighted": {"description": "Trợ năng sau tên dạng được làm nổi bật mà NIH ODS không gọi là dạng hoạt động (đặc tả dang-chat-hap-thu)."},
+  "todayFormMore": "+{count} dạng khác",
+  "@todayFormMore": {
+    "description": "Hôm nay, nhóm Vitamin tổng hợp: dòng cuối khi chất có hơn 3 dòng dạng (đặc tả dang-chat-hap-thu).",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "todayFormLinesSemantics": "Dạng trên nhãn: {lines}",
+  "@todayFormLinesSemantics": {
+    "description": "Hôm nay: phần trợ năng đọc thêm sau dòng chất có dòng dạng; {lines} là các dòng dạng nối bằng dấu chấm phẩy.",
+    "placeholders": {"lines": {"type": "String"}}
+  },
+  "nutrientFormConverts": "Cơ thể chuyển sang dạng hoạt động",
+  "@nutrientFormConverts": {"description": "Chi tiết chất: dòng phụ của dòng đóng góp có dạng cơ thể chuyển sang dạng hoạt động (vd. cyanocobalamin)."},
+  "nutrientHighlightHeader": "Dạng được làm nổi bật",
+  "@nutrientHighlightHeader": {"description": "Chi tiết chất: tiêu đề mục liệt kê các dạng được làm nổi bật của chất."},
+  "nutrientHighlightActive": "Dạng hoạt động",
+  "@nutrientHighlightActive": {"description": "Chi tiết chất, mục Dạng được làm nổi bật: ghi chú dưới tên dạng mà NIH ODS gọi là dạng hoạt động."},
+  "nutrientFormNotesHeader": "Dạng trong viên bổ sung",
+  "@nutrientFormNotesHeader": {"description": "Chi tiết chất: tiêu đề mục câu NIH ODS so sánh các dạng trong viên bổ sung."},
+  "nutrientFormSameAmount": "Lượng app tính không đổi theo dạng.",
+  "@nutrientFormSameAmount": {"description": "Chi tiết chất, mục Dạng trong viên bổ sung: ghi chú dưới câu so sánh hấp thu hay hoạt tính."},
+  "nutrientFormVitEAmount": "App đã tính theo dạng trên nhãn khi nhãn ghi rõ.",
+  "@nutrientFormVitEAmount": {"description": "Chi tiết chất vitamin E, mục Dạng trong viên bổ sung: ghi chú thay cho nutrientFormSameAmount."},
+  "nutrientFormSource": "Nguồn: NIH ODS, {page}",
+  "@nutrientFormSource": {
+    "description": "Chi tiết chất: dòng mở trang NIH ODS của câu tham khảo; {page} là tên trang (vd. Vitamin B12).",
+    "placeholders": {"page": {"type": "String"}}
+  },
+  "nutrientFormSourceSemantics": "Nguồn: NIH ODS, {page}, mở trình duyệt",
+  "@nutrientFormSourceSemantics": {
+    "description": "Chi tiết chất: trợ năng của dòng nguồn NIH ODS.",
+    "placeholders": {"page": {"type": "String"}}
+  }
 }

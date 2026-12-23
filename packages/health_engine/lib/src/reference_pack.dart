@@ -195,6 +195,126 @@ class ScheduleRule {
   );
 }
 
+/// Dạng được làm nổi bật trên nhãn (đặc tả dang-chat-hap-thu): danh sách do chủ dự án chọn (ngoại lệ ghi ở AGENTS.md).
+/// Chỉ [active] mới được gọi "dạng hoạt động"; [noteVi] và nguồn chỉ có khi NIH ODS có câu tương ứng.
+class HighlightForm {
+  final String id;
+  final String nutrientId;
+  final String nameVi;
+
+  /// Mẫu chữ (đã chuẩn hóa) phải bắt đầu ở đầu một từ của chữ dạng trên nhãn.
+  final List<String> patterns;
+
+  /// Mẫu trong [patterns] phải khớp cả từ.
+  final Set<String> wholeWord;
+
+  /// Mẫu loại trừ: khớp thì tên không được làm nổi bật.
+  final List<String> exclude;
+  final bool active;
+  final String? noteVi;
+  final String? source;
+  final String? url;
+  final String? accessedDate;
+  final String? quote;
+
+  const HighlightForm({
+    required this.id,
+    required this.nutrientId,
+    required this.nameVi,
+    required this.patterns,
+    this.wholeWord = const {},
+    this.exclude = const [],
+    required this.active,
+    this.noteVi,
+    this.source,
+    this.url,
+    this.accessedDate,
+    this.quote,
+  });
+
+  factory HighlightForm.fromJson(Map<String, dynamic> j) => HighlightForm(
+    id: j['id'] as String,
+    nutrientId: j['nutrient'] as String,
+    nameVi: j['nameVi'] as String,
+    patterns: [for (final s in (j['patterns'] as List)) s as String],
+    wholeWord: {for (final s in ((j['wholeWord'] as List?) ?? const [])) s as String},
+    exclude: [for (final s in ((j['exclude'] as List?) ?? const [])) s as String],
+    active: j['active'] as bool,
+    noteVi: j['noteVi'] as String?,
+    source: j['source'] as String?,
+    url: j['url'] as String?,
+    accessedDate: j['accessedDate'] as String?,
+    quote: j['quote'] as String?,
+  );
+}
+
+/// Dạng cơ thể chuyển sang dạng hoạt động (NIH ODS), vd. cyanocobalamin.
+class FormConversion {
+  final String id;
+  final String nutrientId;
+  final List<String> patterns;
+  final String textVi;
+  final String url;
+
+  const FormConversion({
+    required this.id,
+    required this.nutrientId,
+    required this.patterns,
+    required this.textVi,
+    required this.url,
+  });
+
+  factory FormConversion.fromJson(Map<String, dynamic> j) => FormConversion(
+    id: j['id'] as String,
+    nutrientId: j['nutrient'] as String,
+    patterns: [for (final s in (j['patterns'] as List)) s as String],
+    textVi: j['textVi'] as String,
+    url: j['url'] as String,
+  );
+}
+
+/// Loại câu so sánh dạng của NIH ODS.
+enum FormNoteKind { absorption, activity, same, noData }
+
+/// Một câu NIH ODS so sánh các dạng trong viên bổ sung; chỉ để xem, không đổi lượng tính.
+class FormNote {
+  final String id;
+  final String nutrientId;
+  final FormNoteKind kind;
+  final String textVi;
+
+  /// Hiện dòng "Lượng app tính không đổi theo dạng." (loại hấp thu, hoạt tính); false với vitamin E.
+  final bool sameAmount;
+  final String source;
+  final String url;
+
+  const FormNote({
+    required this.id,
+    required this.nutrientId,
+    required this.kind,
+    required this.textVi,
+    this.sameAmount = true,
+    required this.source,
+    required this.url,
+  });
+
+  factory FormNote.fromJson(Map<String, dynamic> j) => FormNote(
+    id: j['id'] as String,
+    nutrientId: j['nutrient'] as String,
+    kind: switch (j['kind'] as String) {
+      'absorption' => FormNoteKind.absorption,
+      'activity' => FormNoteKind.activity,
+      'same' => FormNoteKind.same,
+      'no_data' => FormNoteKind.noData,
+      final k => throw FormatException('formNotes: kind lạ $k'),
+    },
+    textVi: j['textVi'] as String,
+    sameAmount: j['sameAmount'] as bool? ?? true,
+    source: j['source'] as String,
+    url: j['url'] as String,
+  );
+}
+
 /// Daily Value của FDA cho một chất trên nhãn (21 CFR 101.9(c)(8)(iv), (c)(9)), theo một bảng: hiện hành hay trước năm
 /// 2016. Chỉ dùng để bắt lỗi đọc số trên nhãn, không so với mức khuyến nghị.
 class LabelDailyValue {
@@ -247,6 +367,12 @@ class ReferencePack {
   final Map<String, Map<String, CompoundMeta>> compoundMeta;
   final List<ScheduleRule> scheduleRules;
 
+  /// Dạng được làm nổi bật, câu chuyển đổi, câu so sánh dạng (đặc tả dang-chat-hap-thu). Gói cũ thiếu thì rỗng: màn không
+  /// hiện phần này.
+  final List<HighlightForm> highlightForms;
+  final List<FormConversion> formConversions;
+  final List<FormNote> formNotes;
+
   /// Daily Value trên nhãn theo chất (mọi bảng). Gói thiếu thì rỗng: app chỉ bỏ bước kiểm số theo % in trên nhãn.
   final Map<String, List<LabelDailyValue>> labelDailyValues;
 
@@ -283,6 +409,9 @@ class ReferencePack {
     required this.compounds,
     required this.compoundMeta,
     required this.scheduleRules,
+    this.highlightForms = const [],
+    this.formConversions = const [],
+    this.formNotes = const [],
     required this.labelDailyValues,
     required this.labelDvMismatchFactor,
   });
@@ -442,6 +571,17 @@ class ReferencePack {
       scheduleRules: [
         for (final r in ((j['scheduleRules'] as List?) ?? const []).cast<Map<String, dynamic>>())
           ScheduleRule.fromJson(r),
+      ],
+      highlightForms: [
+        for (final h in ((j['highlightForms'] as List?) ?? const []).cast<Map<String, dynamic>>())
+          HighlightForm.fromJson(h),
+      ],
+      formConversions: [
+        for (final c in ((j['formConversions'] as List?) ?? const []).cast<Map<String, dynamic>>())
+          FormConversion.fromJson(c),
+      ],
+      formNotes: [
+        for (final n in ((j['formNotes'] as List?) ?? const []).cast<Map<String, dynamic>>()) FormNote.fromJson(n),
       ],
       labelDailyValues: labelDailyValues,
       labelDvMismatchFactor: (ldv?['mismatchFactor'] as num?)?.toDouble() ?? 3,

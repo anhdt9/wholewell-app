@@ -18,6 +18,9 @@ class DayJournalData {
   final List<({DateTime day, List<IntakeItem> items})> window7Days;
   final List<WorkoutEntry> workouts7;
 
+  /// Mọi lần uống trong 7 ngày (dòng dạng trung bình 7 ngày ở nhóm "Vitamin tổng hợp", đặc tả dang-chat-hap-thu).
+  final List<DoseEntry> doses7;
+
   const DayJournalData({
     required this.foods,
     required this.doses,
@@ -25,6 +28,7 @@ class DayJournalData {
     required this.last7,
     this.window7Days = const [],
     required this.workouts7,
+    this.doses7 = const [],
   });
 
   static const empty = DayJournalData(foods: [], doses: [], workouts: [], last7: [], window7Days: [], workouts7: []);
@@ -74,6 +78,7 @@ Future<DayJournalData> loadDayJournalData(JournalRepository repo, DateTime day) 
     last7: last7,
     window7Days: window7,
     workouts7: [for (final w in allWorkouts) w.workout],
+    doses7: allDoses,
   );
 }
 

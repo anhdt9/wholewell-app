@@ -89,7 +89,7 @@ Ví dụ: đã ghi uống 1 viên B-complex và 2 viên multi.
 - **Dòng dạng** thuộc vùng chạm của dòng chất phía trên: chạm dòng chất hay dòng dạng đều mở Chi tiết chất của chất đó. Dòng dạng không có mũi tên, không có thanh, không chạm riêng.
 - **Thụt vào:** bằng lề của hàng nguồn ở nhóm một chất (`nutrient-groups.md`, "Hàng nguồn" thụt vào), để mắt thấy dòng thuộc chất phía trên. Khoảng cách giữa các dòng dạng là khoảng cách dòng phụ, không đường kẻ.
 - **Chữ:** cỡ và màu chữ phụ (như dòng phụ dạng ở hàng nguồn). Tên trong danh sách dùng `FormNameText(highlight: true)`: độ đậm cao hơn một bậc và màu nhấn của theme; không gạch chân, không nền, không chip, để dòng vẫn gọn. Lượng luôn chữ phụ thường, số canh bảng (`tabularNumberStyle`).
-- **Tên:** đúng chữ dạng trên nhãn (`labelForm`), viết hoa chữ đầu nếu nhãn viết thường hết; không dịch, không đổi sang tên tiếng Việt, để người dùng so được với chữ in trên lọ.
+- **Tên:** đúng chữ dạng trên nhãn (`labelForm`), viết hoa chữ đầu (nhãn hay ghi "thiamine HCl"); không dịch, không đổi sang tên tiếng Việt, để người dùng so được với chữ in trên lọ.
 - **Lượng:** cùng đơn vị với dòng chất (µg DFE, µg RAE, mg…), cùng số với phần đóng góp ở Chi tiết chất. Dòng thành phần không có lượng thì chỉ có tên.
 - **Thứ tự:** lượng lớn trước; dòng không có lượng xếp cuối, theo thứ tự trên nhãn.
 - **Thanh, số, màu cảnh báo, tóm tắt nhóm** không đổi. Nhóm khi gập không đổi.

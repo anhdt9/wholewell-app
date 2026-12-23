@@ -67,6 +67,7 @@ class NutrientRow extends StatelessWidget {
     this.noFoodData = false,
     this.inset = false,
     this.expanded,
+    this.formLines = const [],
   });
 
   final NutrientStatus status;
@@ -82,6 +83,9 @@ class NutrientRow extends StatelessWidget {
 
   /// Dòng gập mở được (nhóm có từ hai nguồn): `true` đang mở, `false` đang đóng. null: chạm mở Chi tiết chất.
   final bool? expanded;
+
+  /// Dòng dạng thụt vào dưới thanh (nhóm "Vitamin tổng hợp"; đặc tả dang-chat-hap-thu), cùng vùng chạm với dòng chất.
+  final List<FormLine> formLines;
 
   @override
   Widget build(BuildContext context) {
@@ -107,9 +111,12 @@ class NutrientRow extends StatelessWidget {
     // Một nhãn trợ năng cho cả dòng (như dòng nhóm): trước đây chữ trên dòng và nhãn của thanh tiến độ cùng được đọc,
     // nên tên và số đọc hai lần (thử trên S24 11/12/2026).
     final spokenValue = overLimit ? '$valueText, ${l10n.todayNutrientOverTag}' : valueText;
-    final semanticsLabel = open == null
+    final rowLabel = open == null
         ? l10n.todayNutrientSemantics(name, spokenValue)
         : l10n.todayGroupSemantics(name, spokenValue, open ? l10n.todayGroupOpen : l10n.todayGroupClosed);
+    final semanticsLabel = formLines.isEmpty
+        ? rowLabel
+        : '$rowLabel. ${l10n.todayFormLinesSemantics(_FormLines.spoken(l10n, nu, def, formLines))}';
 
     return _NutrientRowFrame(
       onTap: onTap,
@@ -157,6 +164,7 @@ class NutrientRow extends StatelessWidget {
               targetAmount: target?.value ?? (status.ul ?? status.totalAmount),
               overLimit: overLimit,
             ),
+            if (formLines.isNotEmpty) _FormLines(def: def, lines: formLines),
           ],
         ),
       ),
@@ -193,12 +201,13 @@ class NutrientGroupList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    Widget row(NutrientEntry e, {bool inset = false}) => NutrientRow(
+    Widget row(NutrientEntry e, {bool inset = false, List<FormLine> formLines = const []}) => NutrientRow(
       status: e.status,
       def: pack.nutrients[e.nutrientId]!,
       overLimit: e.overLimit,
       noFoodData: e.noFoodData,
       inset: inset,
+      formLines: formLines,
       onTap: () => onOpenNutrient(e.nutrientId),
     );
 
@@ -242,7 +251,7 @@ class NutrientGroupList extends StatelessWidget {
               ),
             );
           }
-        case MultiNutrientGroupView(:final shown, :final epaDhaMg):
+        case MultiNutrientGroupView(:final shown, :final epaDhaMg, :final formLines):
           final open = openGroups.contains(g.def.id);
           rows.add(_MultiGroupRow(group: g, open: open, onTap: () => onToggleGroup(g.def.id)));
           rows.add(
@@ -252,7 +261,7 @@ class NutrientGroupList extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final m in shown) row(m, inset: true),
+                  for (final m in shown) row(m, inset: true, formLines: formLines[m.nutrientId] ?? const []),
                   if (epaDhaMg != null)
                     // Chỉ lượng, không thanh, không cờ (chuẩn Mỹ chưa có mức tham chiếu).
                     ListSubRow(
@@ -402,6 +411,77 @@ class _StatusStrip extends StatelessWidget {
               ),
             ),
           ),
+      ],
+    );
+  }
+}
+
+/// Dòng dạng dưới dòng chất (đặc tả dang-chat-hap-thu): thụt so với tên chất, chữ phụ, tên được làm nổi bật qua
+/// [FormNameText], lượng ở cuối (từ 130% chữ thì xuống dòng dưới tên). Tối đa [maxShown] dòng, còn lại "+n dạng khác";
+/// không chạm riêng (thuộc vùng chạm của dòng chất).
+class _FormLines extends StatelessWidget {
+  const _FormLines({required this.def, required this.lines});
+
+  final NutrientDef def;
+  final List<FormLine> lines;
+
+  static const maxShown = 3;
+
+  static List<FormNameSpan> _spans(FormLine l) => [
+    for (final n in l.names) FormNameSpan(n.text, highlight: n.highlighted),
+  ];
+
+  /// Chữ trợ năng của các dòng dạng: tên, "dạng hoạt động" hay "dạng được làm nổi bật", lượng; nối bằng dấu chấm phẩy.
+  static String spoken(AppLocalizations l10n, NutrientUnits nu, NutrientDef def, List<FormLine> lines) => [
+    for (final l in lines.take(maxShown))
+      [
+        for (final n in l.names)
+          n.active
+              ? '${n.text}, ${l10n.formActive}'
+              : n.highlighted
+              ? '${n.text}, ${l10n.formHighlighted}'
+              : n.text,
+        '${nu.text(def.id, l.amount)} ${nu.unit(def)}',
+      ].join(', '),
+    if (lines.length > maxShown) l10n.todayFormMore(lines.length - maxShown),
+  ].join('; ');
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final nu = NutrientUnits.of(context);
+    final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
+    final style = tabularNumberStyle(context.secondaryText);
+    final indent = large ? AppSpacing.sm : AppSpacing.lg;
+    Widget line(Widget child) => Padding(
+      padding: EdgeInsetsDirectional.only(start: indent, top: AppSpacing.xs),
+      child: child,
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final l in lines.take(maxShown))
+          line(
+            large
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      FormNameText(names: _spans(l), style: style),
+                      Text('${nu.text(def.id, l.amount)} ${nu.unit(def)}', style: style),
+                    ],
+                  )
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: FormNameText(names: _spans(l), style: style),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Text('${nu.text(def.id, l.amount)} ${nu.unit(def)}', style: style),
+                    ],
+                  ),
+          ),
+        if (lines.length > maxShown) line(Text(l10n.todayFormMore(lines.length - maxShown), style: style)),
       ],
     );
   }

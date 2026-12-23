@@ -15,6 +15,7 @@ export 'src/dialog_scaffold.dart';
 export 'src/dropdown.dart';
 export 'src/ds_colors.dart';
 export 'src/fab_and_search.dart';
+export 'src/form_name_text.dart';
 export 'src/icons.dart';
 export 'src/pills.dart';
 export 'src/row_menu.dart';

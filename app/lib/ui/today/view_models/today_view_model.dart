@@ -62,6 +62,7 @@ export '../../../domain/nutrient_groups.dart'
         NutrientSource,
         SingleNutrientGroupView,
         SupplementNutrientSource;
+export '../../../domain/form_highlight.dart' show FormLine, FormName;
 export '../../../domain/number_format.dart' show fmtGrouped;
 export '../../../domain/workout_plans.dart' show PlanSession, PlanSessionLog, planLogTime;
 
@@ -796,6 +797,8 @@ class TodayViewModel extends ChangeNotifier {
         productName: (id) => productOf(id)?.name,
         productIngredients: [for (final list in ingredients.values) ...list],
         sevenDays: avg != null,
+        doses7: data.doses7,
+        loggedDays: avg?.loggedDaysCount ?? 1,
       );
     }
     return _groupsView;

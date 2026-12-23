@@ -12,6 +12,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
 import 'fold_text.dart';
+import 'form_highlight.dart';
 import 'omega3_purity.dart' show isEpaOrDhaName, massInMg;
 
 /// Dòng tên tự do (chất chưa có trong gói dữ liệu, không có mức tham chiếu) gom vào một nhóm.
@@ -41,6 +42,9 @@ class NutrientGroupDef {
   bool get isMulti => nutrientIds.length > 1 || freeLines.isNotEmpty;
 }
 
+/// Nhóm "Vitamin tổng hợp": chỉ nhóm này có dòng dạng dưới từng chất (đặc tả dang-chat-hap-thu).
+const multivitaminGroupId = 'multivitamin';
+
 /// Bảy nhóm mặc định, theo thứ tự chủ dự án chọn (07/12/2026).
 const defaultNutrientGroups = <NutrientGroupDef>[
   NutrientGroupDef(id: 'magnesium', titleVi: 'Magie', nutrientIds: ['magnesium']),
@@ -48,7 +52,7 @@ const defaultNutrientGroups = <NutrientGroupDef>[
   NutrientGroupDef(id: 'vitD', titleVi: 'Vitamin D3', nutrientIds: ['vitD']),
   // Mọi vitamin ngoài C và D, nhóm B trước (chủ dự án xác nhận 07/12/2026).
   NutrientGroupDef(
-    id: 'multivitamin',
+    id: multivitaminGroupId,
     titleVi: 'Vitamin tổng hợp',
     nutrientIds: [
       'thiamin',
@@ -346,7 +350,13 @@ final class SingleNutrientGroupView extends NutrientGroupView {
 
 /// Nhóm nhiều dòng: mở ra từng chất và các dòng tên tự do.
 final class MultiNutrientGroupView extends NutrientGroupView {
-  const MultiNutrientGroupView(super.def, {required this.members, required this.shown, required this.epaDhaMg});
+  const MultiNutrientGroupView(
+    super.def, {
+    required this.members,
+    required this.shown,
+    required this.epaDhaMg,
+    this.formLines = const {},
+  });
 
   /// Mọi chất của nhóm có trong danh sách (để tóm tắt), theo thứ tự của nhóm.
   final List<NutrientEntry> members;
@@ -356,6 +366,10 @@ final class MultiNutrientGroupView extends NutrientGroupView {
 
   /// Tổng EPA + DHA (mg) trong ngày khi dòng này hiện; null khi nhóm không có dòng này hoặc bộ lọc ẩn nó.
   final double? epaDhaMg;
+
+  /// Dòng dạng dưới từng chất (chỉ nhóm "Vitamin tổng hợp"; đặc tả dang-chat-hap-thu), theo id chất; chất không có dòng
+  /// dạng nào thì không có khóa.
+  final Map<String, List<FormLine>> formLines;
 
   int get total => members.length;
   int get adequate => members.where((m) => m.adequate).length;
@@ -402,6 +416,8 @@ class NutrientGroupsView {
 /// - [sevenDays] ([statuses] là trung bình 7 ngày; đặc tả nutrients-7-day-view): không có dòng nguồn theo món, lần uống,
 ///   dòng EPA + DHA và chất ghi theo tên, vì các dòng này tính từ món và lần uống của một ngày; nhóm một chất chạm là mở
 ///   Chi tiết chất.
+/// - Nhóm "Vitamin tổng hợp" có dòng dạng dưới từng chất ([formLinesFor]) từ lần uống trong ngày; [sevenDays] thì từ
+///   [doses7] (mọi lần uống 7 ngày), chia cho [loggedDays].
 NutrientGroupsView buildNutrientGroups({
   required ReferencePack pack,
   required List<NutrientStatus> statuses,
@@ -414,6 +430,8 @@ NutrientGroupsView buildNutrientGroups({
   required String? Function(int productId) productName,
   List<ProductIngredient> productIngredients = const [],
   bool sevenDays = false,
+  List<DoseEntry> doses7 = const [],
+  int loggedDays = 1,
 }) {
   NutrientEntry entryOf(NutrientStatus s) => NutrientEntry(
     status: s,
@@ -460,8 +478,23 @@ NutrientGroupsView buildNutrientGroups({
         if (m.matches(filter)) m,
     ];
     if (shown.isEmpty && free == null) continue;
+    final formLines = <String, List<FormLine>>{
+      if (g.id == multivitaminGroupId)
+        for (final m in shown)
+          if (sevenDays
+                  ? formLinesFor(pack, m.nutrientId, doses7, divisor: loggedDays)
+                  : formLinesFor(pack, m.nutrientId, doses)
+              case final lines when lines.isNotEmpty)
+            m.nutrientId: lines,
+    };
     views.add(
-      MultiNutrientGroupView(g, members: List.unmodifiable(members), shown: List.unmodifiable(shown), epaDhaMg: free),
+      MultiNutrientGroupView(
+        g,
+        members: List.unmodifiable(members),
+        shown: List.unmodifiable(shown),
+        epaDhaMg: free,
+        formLines: Map.unmodifiable(formLines),
+      ),
     );
   }
 

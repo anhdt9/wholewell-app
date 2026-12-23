@@ -77,6 +77,9 @@ abstract final class AppIcons {
   static const IconData arrowUp = PhosphorIconsRegular.arrowUp;
   static const IconData arrowDown = PhosphorIconsRegular.arrowDown;
 
+  /// Mở trang ngoài bằng trình duyệt (dòng "Nguồn: NIH ODS" ở Chi tiết chất, đặc tả dang-chat-hap-thu).
+  static const IconData openExternal = PhosphorIconsRegular.arrowSquareOut;
+
   /// Nói tên món (đặc tả voice-input).
   static const IconData microphone = PhosphorIconsRegular.microphone;
 
