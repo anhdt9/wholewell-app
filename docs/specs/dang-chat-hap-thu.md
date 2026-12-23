@@ -62,7 +62,7 @@ Danh sách đúng theo video số 141 và 144 của kênh bác sĩ Trần Văn P
 | Magie | hấp thu | Aspartat, citrat, lactat, clorid hấp thu tốt hơn oxid và sulfat | Magnesium (06/01/2026) |
 | Vitamin D | hoạt tính | D3 làm tăng và giữ nồng độ vitamin D trong máu tốt hơn D2; cả hai đều hấp thu tốt | Vitamin D (27/06/2025) |
 | Vitamin E | hoạt tính | Dạng tự nhiên (d-, RRR-) có hoạt tính gấp khoảng hai lần dạng tổng hợp (dl-, all-rac-) cùng số mg | Vitamin E (19/10/2026) |
-| Omega-3 | hấp thu | Triglycerid tự nhiên, triglycerid tái ester hóa, axit béo tự do hấp thu tốt hơn ethyl ester một chút; mọi dạng đều làm tăng EPA, DHA rõ rệt | Omega-3 (22/08/2025) |
+| Omega-3 (chưa làm: EPA, DHA không có Chi tiết chất) | hấp thu | Triglycerid tự nhiên, triglycerid tái ester hóa, axit béo tự do hấp thu tốt hơn ethyl ester một chút; mọi dạng đều làm tăng EPA, DHA rõ rệt | Omega-3 (22/08/2025) |
 | Niacin | hấp thu | Inositol hexanicotinat hấp thu trung bình kém hơn khoảng 30% so với axit nicotinic và nicotinamid | Niacin (18/11/2022) |
 | Sắt | hấp thu | Sắt hai (ferrous) hấp thu tốt hơn sắt ba (ferric) | Iron (04/09/2025) |
 | Vitamin K | như nhau | K1 và MK-7 đều hấp thu tốt; MK-7 lưu trong máu lâu hơn | Vitamin K (22/10/2026) |
@@ -98,21 +98,21 @@ Không đưa vào: kẽm, B1, B2, vitamin A, chất không có trang NIH ODS. C�
 
 ## Tiêu chí đạt
 
-- [ ] Hôm nay đã ghi uống một khẩu phần viên có B12 "methylcobalamin" 300 µg: nhóm "Vitamin tổng hợp" mở ra, dưới "Vitamin B12" có dòng thụt vào "Methylcobalamin 300 µg", tên được làm nổi bật. Uống hai khẩu phần thì "600 µg".
-- [ ] Viên ghi B6 "Pyridoxal 5-Phosphate, Pyridoxine Hydrochloride" 75 mg: một dòng "Pyridoxal 5-Phosphate · Pyridoxine Hydrochloride 75 mg", chỉ tên đầu nổi bật, không chia lượng. Viên ghi B1 "thiamine HCl" 75 mg: "Thiamine HCl 75 mg" chữ thường. B3 "Niacinamide" nổi bật, "Nicotinamide Riboside" không. B5 "D-Calcium Pantothenate" nổi bật, "DL-Calcium Pantothenate" không. B6 "Pyridoxamine 5'-Phosphate" không nổi bật. B1 "Benfotiamine" nổi bật.
-- [ ] Hai sản phẩm cùng ghi "methylcobalamin": một dòng, lượng cộng lại. Bốn dạng: ba dòng và "+1 dạng khác".
-- [ ] Trợ năng đọc tên, "dạng hoạt động" hoặc "dạng được làm nổi bật" (nếu có) và lượng.
-- [ ] Chưa ghi uống gì, chỉ ăn thực phẩm, hay nhãn không ghi dạng: các dòng giữ đúng như hiện tại (golden test của Hôm nay không đổi).
-- [ ] Lịch uống chưa đánh dấu không làm hiện tên dạng.
-- [ ] Chi tiết chất "Vitamin B12": tên "Methylcobalamin" ở dòng đóng góp được làm nổi bật; dòng "Cyanocobalamin" có dòng phụ "Cơ thể chuyển sang dạng hoạt động".
-- [ ] Chữ "Pyridoxal 5'-Phosphate", "pyridoxal-5-phosphate", "P5P", "riboflavin 5'-phosphate sodium", "L-5-Methyltetrahydrofolate", "L-5-methyltetrahydrofolic acid, calcium salt", "D-Biotin", "Calcium D-Pantothenate", "Niacinamide", "Benfotiamine", "Myo-Inositol" đều nhận ra (mẫu là gốc từ, vd. `"methyltetrahydrofol"`, vì nhãn ghi cả dạng muối và dạng axit; thử với nhãn thật 23/12/2026); dạng không có trong danh sách không bị nhận nhầm (test bảng mẫu nhãn thật từ DSLD).
-- [ ] Chi tiết chất "Vitamin B12" liệt kê Methylcobalamin, Adenosylcobalamin, mỗi dòng ghi "Dạng hoạt động" kèm nút "Nguồn". "Vitamin B3 (niacin)" liệt kê Nicotinamid với câu "Không gây đỏ bừng da" và nút "Nguồn". "Biotin" liệt kê D-biotin, không câu, không nút "Nguồn".
-- [ ] `build_pack.py` có `highlightForms` đúng 12 mục của bảng trên, `formNotes` cho đúng các chất chủ dự án duyệt; `verify_pack.py` báo lỗi khi thiếu link, câu gốc, ngày tra hoặc `kind` sai.
-- [ ] Chi tiết chất "Magie" hiện mục "Dạng trong viên bổ sung" với câu về citrat và oxid, nút "Nguồn" mở trang Magnesium của NIH ODS.
-- [ ] Chất không có mục (vd. Kẽm) không hiện phần này, không có khoảng trống.
-- [ ] Không chuỗi nào trong mục chứa "nên chọn", "nên tránh", "chuẩn", "tốt nhất", tên nhãn hàng, tên tổ chức chứng nhận, tên người hay video nguồn của danh sách, "ưu tiên", "bắt buộc" (test quét chuỗi ARB, `textVi`, `noteVi`, `nameVi`).
-- [ ] Mức khuyến nghị, giới hạn an toàn, lượng tính của mọi ca test hiện có không đổi (fixtures giữ nguyên).
-- [ ] `pumpApp` qua kiểm trợ năng ở Hôm nay và Chi tiết chất.
+- [x] Hôm nay đã ghi uống một khẩu phần viên có B12 "methylcobalamin" 300 µg: nhóm "Vitamin tổng hợp" mở ra, dưới "Vitamin B12" có dòng thụt vào "Methylcobalamin 300 µg", tên được làm nổi bật. Uống hai khẩu phần thì "600 µg".
+- [x] Viên ghi B6 "Pyridoxal 5-Phosphate, Pyridoxine Hydrochloride" 75 mg: một dòng "Pyridoxal 5-Phosphate · Pyridoxine Hydrochloride 75 mg", chỉ tên đầu nổi bật, không chia lượng. Viên ghi B1 "thiamine HCl" 75 mg: "Thiamine HCl 75 mg" chữ thường. B3 "Niacinamide" nổi bật, "Nicotinamide Riboside" không. B5 "D-Calcium Pantothenate" nổi bật, "DL-Calcium Pantothenate" không. B6 "Pyridoxamine 5'-Phosphate" không nổi bật. B1 "Benfotiamine" nổi bật.
+- [x] Hai sản phẩm cùng ghi "methylcobalamin": một dòng, lượng cộng lại. Bốn dạng: ba dòng và "+1 dạng khác".
+- [x] Trợ năng đọc tên, "dạng hoạt động" hoặc "dạng được làm nổi bật" (nếu có) và lượng.
+- [x] Chưa ghi uống gì, chỉ ăn thực phẩm, hay nhãn không ghi dạng: các dòng giữ đúng như hiện tại (golden test của Hôm nay không đổi).
+- [x] Lịch uống chưa đánh dấu không làm hiện tên dạng.
+- [x] Chi tiết chất "Vitamin B12": tên "Methylcobalamin" ở dòng đóng góp được làm nổi bật; dòng "Cyanocobalamin" có dòng phụ "Cơ thể chuyển sang dạng hoạt động".
+- [x] Chữ "Pyridoxal 5'-Phosphate", "pyridoxal-5-phosphate", "P5P", "riboflavin 5'-phosphate sodium", "L-5-Methyltetrahydrofolate", "L-5-methyltetrahydrofolic acid, calcium salt", "D-Biotin", "Calcium D-Pantothenate", "Niacinamide", "Benfotiamine", "Myo-Inositol" đều nhận ra (mẫu là gốc từ, vd. `"methyltetrahydrofol"`, vì nhãn ghi cả dạng muối và dạng axit; thử với nhãn thật 23/12/2026); dạng không có trong danh sách không bị nhận nhầm (test bảng mẫu nhãn thật từ DSLD).
+- [x] Chi tiết chất "Vitamin B12" liệt kê Methylcobalamin, Adenosylcobalamin, mỗi dòng ghi "Dạng hoạt động" kèm nút "Nguồn". "Vitamin B3 (niacin)" liệt kê Nicotinamid với câu "Không gây đỏ bừng da" và nút "Nguồn". "Biotin" liệt kê D-biotin, không câu, không nút "Nguồn".
+- [x] `build_pack.py` có `highlightForms` đúng 12 mục của bảng trên, `formNotes` cho đúng các chất chủ dự án duyệt; `verify_pack.py` báo lỗi khi thiếu link, câu gốc, ngày tra hoặc `kind` sai.
+- [x] Chi tiết chất "Magie" hiện mục "Dạng trong viên bổ sung" với câu về citrat và oxid, nút "Nguồn" mở trang Magnesium của NIH ODS.
+- [x] Chất không có mục (vd. Kẽm) không hiện phần này, không có khoảng trống.
+- [x] Không chuỗi nào trong mục chứa "nên chọn", "nên tránh", "chuẩn", "tốt nhất", tên nhãn hàng, tên tổ chức chứng nhận, tên người hay video nguồn của danh sách, "ưu tiên", "bắt buộc" (test quét chuỗi ARB, `textVi`, `noteVi`, `nameVi`).
+- [x] Mức khuyến nghị, giới hạn an toàn, lượng tính của mọi ca test hiện có không đổi (fixtures giữ nguyên).
+- [x] `pumpApp` qua kiểm trợ năng ở Hôm nay và Chi tiết chất.
 
 ## Ngoài phạm vi
 

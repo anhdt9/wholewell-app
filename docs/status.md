@@ -1,6 +1,6 @@
 # Trạng thái dự án
 
-Cập nhật 22/12/2026. Agent cập nhật tệp này khi xong một việc.
+Cập nhật 23/12/2026. Agent cập nhật tệp này khi xong một việc.
 
 Người mới nhận dự án: đọc [handoff.md](handoff.md) trước.
 
@@ -1586,3 +1586,10 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Chưa đặt widget, mở app: tệp chỉ có phần giờ (`slots`, `day`, `has_schedule`, `handled`). Đặt widget bằng launcher, chưa mở app: widget hiện "21:22 · Sắp tới · 1 sản phẩm · Mở app để hiện tên và thành phần", tệp vẫn không có `details`. Quay lại app: widget hiện "Canxi D3 thử widget · 1 viên" và "Canxi 600 mg · Vitamin D 1.000 IU", tệp có `details`. Gỡ widget cuối khi app ở nền: tệp mất `details`, còn phần giờ; đặt lại widget thì hiện lại dòng nhắc mở app.
     - S24 (bản prod dựng từ `main` sau #346, launcher One UI): chủ dự án tự làm ba bước (đặt widget khi chưa mở app, mở app, gỡ rồi đặt lại) và xác nhận đúng như thiết kế.
     - Đánh dấu đạt ba tiêu chí còn lại của mục 10 trong [đặc tả](specs/kiem-toan-s24-muc-2-9-10.md). Đã xóa máy ảo tạm.
+317. **Dạng chất trong viên bổ sung** (23/12/2026, nhánh `tinh-nang/dang-chat-hap-thu`; [đặc tả](specs/dang-chat-hap-thu.md), [thiết kế](design/dang-chat-hap-thu.md), chủ dự án duyệt 23/12/2026).
+    - AGENTS.md: thêm ngoại lệ nguồn duy nhất. Danh sách dạng vitamin B được làm nổi bật do chủ dự án chọn theo video, ghi ở đặc tả. App không nêu tên người hay video, không kèm lời khuyên, chỉ gọi "dạng hoạt động" khi NIH ODS gọi vậy.
+    - Gói dữ liệu (`build_pack.py`): `highlightForms` (12 mục: TPP, benfotiamin, FMN, FAD, nicotinamid, đồng phân D của B5, P5P, D-biotin, myo- và chiro-inositol, 5-MTHF, methylcobalamin, adenosylcobalamin), `formConversions` (cyanocobalamin, hydroxocobalamin), `formNotes` (14 câu so sánh dạng của NIH ODS). Câu gốc tra bằng Claude in Chrome 22–23/12/2026, thêm 13 nguồn NIH ODS. `verify_pack.py` kiểm nguồn, câu gốc, `kind`, chữ cấm, có ca âm. Fixtures không đổi.
+    - Engine: `ReferencePack` đọc `HighlightForm`, `FormConversion`, `FormNote`; gói cũ thiếu khóa thì rỗng.
+    - `design_system`: `FormNameText` (tên dạng, tên nổi bật đậm hơn và màu nhấn), biểu tượng `AppIcons.openExternal`.
+    - App: `domain/form_highlight.dart` tách chữ dạng trên nhãn và so mẫu (bảng chữ dạng thật từ DSLD trong test). Hôm nay, nhóm "Vitamin tổng hợp": dòng dạng thụt vào dưới từng chất kèm lượng, tối đa 3 dòng rồi "+n dạng khác"; chế độ 7 ngày lấy trung bình (thêm `DayJournalData.doses7`). Chi tiết chất: tên dạng nổi bật ở phần đóng góp, dòng "Cơ thể chuyển sang dạng hoạt động", mục "Dạng được làm nổi bật" và "Dạng trong viên bổ sung" với dòng "Nguồn: NIH ODS" mở trình duyệt.
+    - Chưa có chỗ hiện: B8 inositol (app không có dòng inositol). Không có câu so sánh cho omega-3 (EPA, DHA không có Chi tiết chất).

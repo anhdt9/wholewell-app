@@ -5981,4 +5981,48 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get householdNextDay => 'Ngày sau';
+
+  @override
+  String get formActive => 'dạng hoạt động';
+
+  @override
+  String get formHighlighted => 'dạng được làm nổi bật';
+
+  @override
+  String todayFormMore(int count) {
+    return '+$count dạng khác';
+  }
+
+  @override
+  String todayFormLinesSemantics(String lines) {
+    return 'Dạng trên nhãn: $lines';
+  }
+
+  @override
+  String get nutrientFormConverts => 'Cơ thể chuyển sang dạng hoạt động';
+
+  @override
+  String get nutrientHighlightHeader => 'Dạng được làm nổi bật';
+
+  @override
+  String get nutrientHighlightActive => 'Dạng hoạt động';
+
+  @override
+  String get nutrientFormNotesHeader => 'Dạng trong viên bổ sung';
+
+  @override
+  String get nutrientFormSameAmount => 'Lượng app tính không đổi theo dạng.';
+
+  @override
+  String get nutrientFormVitEAmount => 'App đã tính theo dạng trên nhãn khi nhãn ghi rõ.';
+
+  @override
+  String nutrientFormSource(String page) {
+    return 'Nguồn: NIH ODS, $page';
+  }
+
+  @override
+  String nutrientFormSourceSemantics(String page) {
+    return 'Nguồn: NIH ODS, $page, mở trình duyệt';
+  }
 }

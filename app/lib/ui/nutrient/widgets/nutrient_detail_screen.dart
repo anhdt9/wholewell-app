@@ -26,9 +26,18 @@ import '../../core/system_bar_padding.dart';
 enum NutrientDetailMode { day, sevenDays, thirtyDays }
 
 class NutrientDetailScreen extends StatefulWidget {
-  const NutrientDetailScreen({super.key, required this.viewModel, this.initialMode = NutrientDetailMode.day});
+  const NutrientDetailScreen({
+    super.key,
+    required this.viewModel,
+    this.initialMode = NutrientDetailMode.day,
+    this.openUrl,
+  });
 
   final NutrientDetailViewModel viewModel;
+
+  /// Mở trang nguồn NIH ODS bằng trình duyệt (`WebLinkService`); false khi không mở được. null: dòng "Nguồn" không chạm
+  /// được.
+  final Future<bool> Function(String url)? openUrl;
 
   /// Chế độ lúc mở: 7 ngày khi mở từ mục vi chất của Hôm nay ở chế độ 7 ngày (đặc tả nutrients-7-day-view), 30 ngày
   /// khi route có `?mode=30d`.
@@ -353,6 +362,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                 ],
               ),
             ),
+            ..._formSections(l10n, vm),
             Gutter(
               top: AppSpacing.lg,
               child: Text(_groupDescription(l10n, group), style: context.noteText),
@@ -687,6 +697,9 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
     required bool scopedUl,
     required TextTheme t,
   }) {
+    if (c is DoseContribution && c.formName != null && (c.converts || c.formNames.any((n) => n.highlighted))) {
+      return _doseTileWithForms(l10n, c, u, scopedUl: scopedUl, t: t);
+    }
     final (title, detail) = switch (c) {
       DoseContribution() => (
         _doseTitle(l10n, c.name ?? l10n.nutrientDoseDefaultName, c),
@@ -717,6 +730,184 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
       subtitleMaxLines: null,
       trailing: large ? null : Text(amount, style: tabularNumberStyle(t.titleSmall)),
     );
+  }
+
+  /// Dòng bổ sung có tên dạng trong danh sách làm nổi bật hay dạng chuyển đổi (đặc tả dang-chat-hap-thu): như dòng
+  /// thường, nhưng tên dạng nổi bật trong dòng phụ, và dòng "Cơ thể chuyển sang dạng hoạt động" ở cuối khi có.
+  Widget _doseTileWithForms(
+    AppLocalizations l10n,
+    DoseContribution c,
+    String u, {
+    required bool scopedUl,
+    required TextTheme t,
+  }) {
+    final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
+    final amount = '${_amt(c.amount)} $u';
+    return ListRow(
+      title: _doseTitle(l10n, c.name ?? l10n.nutrientDoseDefaultName, c),
+      subtitleWidget: _formSubtitle(
+        l10n,
+        before: [if (large) amount, l10n.nutrientSourceSupplement],
+        names: c.formNames,
+        after: [
+          if (c.labelAmount != null && c.labelUnit != null)
+            l10n.nutrientLabelAmount(fmt(c.labelAmount!), unitLabel(c.labelUnit!)),
+          if (scopedUl) c.countsTowardUl ? l10n.nutrientCountsUl : l10n.nutrientNotCountsUl,
+        ],
+      ),
+      trailing: large ? null : Text(amount, style: tabularNumberStyle(t.titleSmall)),
+    );
+  }
+
+  /// Dòng phụ "… · dạng {tên} · …" với tên trong danh sách được làm nổi bật ([FormNameText]); trợ năng đọc thêm "dạng
+  /// hoạt động" hay "dạng được làm nổi bật" sau tên. Có tên chuyển đổi thì thêm dòng ghi chú "Cơ thể chuyển sang dạng
+  /// hoạt động".
+  Widget _formSubtitle(
+    AppLocalizations l10n, {
+    required List<String> before,
+    required List<FormName> names,
+    required List<String> after,
+  }) {
+    const marker = '\u0001';
+    final form = l10n.nutrientForm(marker);
+    final i = form.indexOf(marker);
+    final head = [...before, form.substring(0, i)].join(' · ');
+    final tail = [form.substring(i + marker.length), ...after].join(' · ');
+    final spoken = [
+      ...before,
+      form.replaceFirst(
+        marker,
+        [
+          for (final n in names)
+            n.active
+                ? '${n.text}, ${l10n.formActive}'
+                : n.highlighted
+                ? '${n.text}, ${l10n.formHighlighted}'
+                : n.text,
+        ].join(', '),
+      ),
+      ...after,
+    ].join(' · ');
+    return Builder(
+      builder: (context) {
+        final base = DefaultTextStyle.of(context).style;
+        final converts = names.any((n) => n.conversion != null);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: head),
+                  ...FormNameText.spans(
+                    context,
+                    [for (final n in names) FormNameSpan(n.text, highlight: n.highlighted)],
+                    base,
+                    join: ', ',
+                  ),
+                  TextSpan(text: tail),
+                ],
+              ),
+              semanticsLabel: spoken,
+            ),
+            if (converts) Text(l10n.nutrientFormConverts, style: context.noteText),
+          ],
+        );
+      },
+    );
+  }
+
+  /// Mục "Dạng được làm nổi bật" và "Dạng trong viên bổ sung" (đặc tả và thiết kế dang-chat-hap-thu); không có dữ liệu
+  /// thì không có gì.
+  List<Widget> _formSections(AppLocalizations l10n, NutrientDetailViewModel vm) {
+    final highlights = vm.highlightForms;
+    final conversions = vm.formConversions;
+    final notes = vm.formNotes;
+    Widget sourceRow(String url, String page) => _FormSourceRow(url: url, page: page, openUrl: widget.openUrl);
+    return [
+      if (highlights.isNotEmpty) ...[
+        SectionHeader.aboveCard(l10n.nutrientHighlightHeader),
+        Gutter(
+          child: GroupCard(
+            children: [
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  GroupCard.textRowTextInset,
+                  AppSpacing.sm,
+                  AppSpacing.md,
+                  AppSpacing.xs,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final h in highlights)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            FormNameText(
+                              names: [FormNameSpan(h.nameVi, highlight: true)],
+                              style: Theme.of(context).textTheme.bodyMedium,
+                              semanticsLabel: h.active ? '${h.nameVi}, ${l10n.formActive}' : h.nameVi,
+                            ),
+                            if (h.active)
+                              Text(l10n.nutrientHighlightActive, style: context.noteText)
+                            else if (h.noteVi != null)
+                              Text(h.noteVi!, style: context.noteText),
+                          ],
+                        ),
+                      ),
+                    for (final c in conversions)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                        child: Text(c.textVi, style: context.noteText),
+                      ),
+                  ],
+                ),
+              ),
+              for (final (url, page) in {
+                for (final h in highlights)
+                  if (h.url != null) (h.url!, h.pageName ?? ''),
+                for (final c in conversions) (c.url, c.pageName),
+              })
+                sourceRow(url, page),
+            ],
+          ),
+        ),
+      ],
+      if (notes.isNotEmpty) ...[
+        SectionHeader.aboveCard(l10n.nutrientFormNotesHeader),
+        Gutter(
+          child: GroupCard(
+            children: [
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  GroupCard.textRowTextInset,
+                  AppSpacing.sm,
+                  AppSpacing.md,
+                  AppSpacing.xs,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final n in notes) ...[
+                      Text(n.textVi, style: Theme.of(context).textTheme.bodyMedium),
+                      if (n.amountNote case final note?)
+                        Text(switch (note) {
+                          FormAmountNote.same => l10n.nutrientFormSameAmount,
+                          FormAmountNote.vitaminE => l10n.nutrientFormVitEAmount,
+                        }, style: context.noteText),
+                    ],
+                  ],
+                ),
+              ),
+              for (final (url, page) in {for (final n in notes) (n.url, n.pageName)}) sourceRow(url, page),
+            ],
+          ),
+        ),
+      ],
+    ];
   }
 
   /// Nhóm từ 2 dòng: tên, số lần, loại, dạng và lượng trên nhãn khi mọi lần giống nhau; chạm (khi từ 2 lần) mở ra
@@ -758,13 +949,34 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
     final expanded = expandable && _expanded.contains(g.key);
     final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
     final amount = '${_amt(g.amount)} $u';
+    // Mọi lần cùng một dạng, và dạng có tên trong danh sách làm nổi bật hay chuyển đổi: dòng phụ có tên nổi bật.
+    final doses = g.isDose ? g.lines.cast<DoseContribution>().toList() : const <DoseContribution>[];
+    final oneForm = doses.isNotEmpty && {for (final d in doses) d.formName}.length == 1 ? doses.first : null;
+    final formSubtitle =
+        oneForm != null && oneForm.formName != null && (oneForm.converts || oneForm.formNames.any((n) => n.highlighted))
+        ? _formSubtitle(
+            l10n,
+            before: [if (large) amount, l10n.nutrientGroupDoseCount(g.count), l10n.nutrientSourceSupplement],
+            names: oneForm.formNames,
+            after: [
+              if ({for (final d in doses) (d.labelAmount, d.labelUnit)}.length == 1 &&
+                  oneForm.labelAmount != null &&
+                  oneForm.labelUnit != null)
+                l10n.nutrientLabelAmount(fmt(oneForm.labelAmount!), unitLabel(oneForm.labelUnit!)),
+              if (scopedUl) g.countsTowardUl ? l10n.nutrientCountsUl : l10n.nutrientNotCountsUl,
+            ],
+          )
+        : null;
     final header = ListRow(
       title: g.name ?? l10n.nutrientDoseDefaultName,
-      subtitle: [
-        if (large) amount,
-        detail,
-        if (scopedUl) g.countsTowardUl ? l10n.nutrientCountsUl : l10n.nutrientNotCountsUl,
-      ].join(' · '),
+      subtitleWidget: formSubtitle,
+      subtitle: formSubtitle != null
+          ? null
+          : [
+              if (large) amount,
+              detail,
+              if (scopedUl) g.countsTowardUl ? l10n.nutrientCountsUl : l10n.nutrientNotCountsUl,
+            ].join(' · '),
       subtitleMaxLines: null,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1107,5 +1319,38 @@ class _SevenDayColumnsPainter extends CustomPainter {
         gridColor != oldDelegate.gridColor ||
         targetLineColor != oldDelegate.targetLineColor ||
         ulLineColor != oldDelegate.ulLineColor;
+  }
+}
+
+/// Dòng "Nguồn: NIH ODS, {trang}" mở trang nguồn bằng trình duyệt (đặc tả dang-chat-hap-thu); không mở được thì báo
+/// bằng thông báo nhỏ như màn "Nguồn số liệu".
+class _FormSourceRow extends StatelessWidget {
+  const _FormSourceRow({required this.url, required this.page, required this.openUrl});
+
+  final String url;
+  final String page;
+  final Future<bool> Function(String url)? openUrl;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final open = openUrl;
+    return Semantics(
+      label: l10n.nutrientFormSourceSemantics(page),
+      button: open != null,
+      excludeSemantics: true,
+      onTap: open == null ? null : () => _open(context, open),
+      child: ListRow(
+        title: l10n.nutrientFormSource(page),
+        trailing: Icon(AppIcons.openExternal, color: context.dsColors.textSecondary),
+        onTap: open == null ? null : () => _open(context, open),
+      ),
+    );
+  }
+
+  Future<void> _open(BuildContext context, Future<bool> Function(String) open) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = AppLocalizations.of(context).sourcesLinkFailed;
+    if (!await open(url)) AppFeedback.show(messenger, failed);
   }
 }
