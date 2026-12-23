@@ -1,7 +1,7 @@
 # Đặc tả: Dạng chất trong viên bổ sung (hấp thu, hoạt tính)
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
-Thiết kế UX: [docs/design/dang-chat-hap-thu.md](../design/dang-chat-hap-thu.md) (viết sau khi đặc tả được duyệt)
+Trạng thái: Đã duyệt (chủ dự án 23/12/2026)  <!-- Nháp | Đã duyệt -->
+Thiết kế UX: [docs/design/dang-chat-hap-thu.md](../design/dang-chat-hap-thu.md)
 Thứ tự MVP: việc thêm, chủ dự án yêu cầu 23/12/2026 sau khi đối chiếu bảng "25 vi chất chuẩn" với NIH ODS (22/12/2026). Phần "Dạng hoạt động" thêm cùng ngày: chủ dự án muốn người dùng biết lọ của mình có dạng hoạt động như các video về vitamin B nêu, chỉ liệt kê, không lấy lời khuyên.
 
 ## Mục tiêu
@@ -39,7 +39,7 @@ Chỉ những dạng NIH ODS gọi rõ là dạng hoạt động (active form, c
 | B1 | Thiamin diphosphat (thiamin pyrophosphat, TDP, TPP) | Benfotiamin: dạng tổng hợp, cơ thể chuyển thành thiamin | Thiamin (09/02/2023) |
 | B2 | Riboflavin 5'-phosphat (FMN), flavin adenin dinucleotit (FAD) | — | Riboflavin (11/05/2022) |
 | B6 | Pyridoxal 5'-phosphat (PLP, P5P), pyridoxamin 5'-phosphat (PMP) | — | Vitamin B6 (16/06/2023) |
-| B9 | 5-MTHF (L-methylfolat) | Xem Câu hỏi 1 | Folate (30/11/2022) |
+| B9 | 5-MTHF (L-methylfolat) | — (câu về axit folic ở bảng So sánh dạng) | Folate (30/11/2022) |
 | B12 | Methylcobalamin, adenosylcobalamin | Cyanocobalamin, hydroxocobalamin: cơ thể chuyển sang hai dạng hoạt động này | Vitamin B12 (02/07/2025) |
 
 Không có nhãn (video có nêu, NIH ODS không xác nhận):
@@ -65,7 +65,7 @@ Không có nhãn (video có nêu, NIH ODS không xác nhận):
 | Biotin | như nhau | Biotin tự do hấp thu gần như hoàn toàn | Biotin (10/01/2022) |
 | Axit pantothenic | chưa có dữ liệu | Chưa có nghiên cứu so sánh các dạng | Pantothenic Acid (01/05/2026) |
 | Boron | chưa có dữ liệu | Chưa có dữ liệu so sánh các dạng | Boron (09/06/2022) |
-| Folate | xem Câu hỏi 1 | 5-MTHF hấp thu bằng hoặc hơn axit folic; CDC vẫn khuyên người có thể mang thai dùng 400 µg axit folic, kể cả khi có đột biến MTHFR | Folate (30/11/2022) |
+| Folate | bằng hoặc hơn, lưu `kind: same` để không xếp dạng nào trên; kèm câu CDC | 5-MTHF hấp thu bằng hoặc hơn axit folic; CDC vẫn khuyên người có thể mang thai dùng 400 µg axit folic, kể cả khi có đột biến MTHFR | Folate (30/11/2022) |
 
 Không đưa vào: kẽm, B1, B2, vitamin A, chất không có trang NIH ODS. Các trang này không so sánh hấp thu giữa các dạng. Riêng vitamin A, NIH ODS chỉ ghi kết quả thử nghiệm CARET ở người hút thuốc, không phải so sánh dạng.
 
@@ -119,8 +119,5 @@ Không đưa vào: kẽm, B1, B2, vitamin A, chất không có trang NIH ODS. C�
 
 - Liệt kê dạng hoạt động như các video về vitamin B nêu, để người dùng biết lọ của mình có dạng hoạt động; chỉ liệt kê, không lấy lời khuyên.
 - Chỗ hiện: Hôm nay, nhóm "Vitamin tổng hợp": dòng phụ thụt vào dưới tên chất, ghi tên dạng của sản phẩm đã uống kèm lượng nếu nhà sản xuất ghi, tên nào là dạng hoạt động thì làm nổi bật chữ đó (vd. B12 "Methylcobalamin"); không có dạng thì để như hiện tại. Chi tiết chất cũng thế. Nguồn của từng dạng vẫn là NIH ODS; dạng NIH ODS không xác nhận thì không có nhãn.
-
-## Câu hỏi còn mở
-
-1. **Folate:** hiện cả hai câu (5-MTHF hấp thu bằng hoặc hơn; CDC vẫn khuyên axit folic cho người có thể mang thai), hay bỏ hẳn folate? Đề xuất: **hiện cả hai câu cùng một mục**, vì chỉ hiện câu đầu dễ khiến người dùng bỏ axit folic.
-2. **Tên mục:** "Dạng trong viên bổ sung" hay "Các dạng và hấp thu"?
+- Folate: hiện cả hai câu trong cùng một mục ở Chi tiết chất (5-MTHF hấp thu bằng hoặc hơn axit folic; CDC vẫn khuyên người có thể mang thai dùng 400 µg axit folic mỗi ngày, kể cả khi có đột biến MTHFR), vì chỉ hiện câu đầu dễ khiến người dùng bỏ axit folic.
+- Tên mục tham khảo ở Chi tiết chất: "Dạng trong viên bổ sung".
