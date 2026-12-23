@@ -85,7 +85,7 @@ Không đưa vào: kẽm, B1, B2, vitamin A, chất không có trang NIH ODS. C�
 ## Tiêu chí đạt
 
 - [ ] Dòng "Vitamin B12 (as methylcobalamin)" có nhãn "Dạng hoạt động"; "cyanocobalamin" có dòng "Cơ thể chuyển sang dạng hoạt động"; "pyridoxine HCl", "nicotinamide", "D-biotin" không có nhãn, không có chữ nào khác.
-- [ ] Chữ "Pyridoxal 5'-Phosphate", "pyridoxal-5-phosphate", "P5P" đều nhận ra; dạng không có trong danh sách không bị nhận nhầm (test bảng mẫu nhãn thật từ DSLD).
+- [ ] Chữ "Pyridoxal 5'-Phosphate", "pyridoxal-5-phosphate", "P5P", "riboflavin 5'-phosphate sodium", "L-5-Methyltetrahydrofolate", "L-5-methyltetrahydrofolic acid, calcium salt" đều nhận ra (mẫu là gốc từ, vd. `"methyltetrahydrofol"`, vì nhãn ghi cả dạng muối và dạng axit; thử với nhãn thật 23/12/2026); dạng không có trong danh sách không bị nhận nhầm (test bảng mẫu nhãn thật từ DSLD).
 - [ ] Chi tiết chất "Vitamin B12" liệt kê methylcobalamin, adenosylcobalamin kèm nút "Nguồn".
 - [ ] `build_pack.py` có `activeForms`, `formNotes` cho đúng các chất chủ dự án duyệt; `verify_pack.py` báo lỗi khi thiếu link, câu gốc, ngày tra hoặc `kind` sai.
 - [ ] Chi tiết chất "Magie" hiện mục "Dạng trong viên bổ sung" với câu về citrat và oxid, nút "Nguồn" mở trang Magnesium của NIH ODS.
