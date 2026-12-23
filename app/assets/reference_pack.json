@@ -313,6 +313,97 @@
    "title": "NIH ODS – Vitamin D Fact Sheet for Health Professionals",
    "url": "https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/",
    "retrieved": "2026-11-23"
+  },
+  {
+   "id": "nih_ods_thiamin",
+   "label": "A",
+   "title": "NIH ODS – Thiamin Fact Sheet for Health Professionals",
+   "url": "https://ods.od.nih.gov/factsheets/Thiamin-HealthProfessional/",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "nih_ods_riboflavin",
+   "label": "A",
+   "title": "NIH ODS – Riboflavin Fact Sheet for Health Professionals",
+   "url": "https://ods.od.nih.gov/factsheets/Riboflavin-HealthProfessional/",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "nih_ods_niacin",
+   "label": "A",
+   "title": "NIH ODS – Niacin Fact Sheet for Health Professionals",
+   "url": "https://ods.od.nih.gov/factsheets/Niacin-HealthProfessional/",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "nih_ods_pantothenic",
+   "label": "A",
+   "title": "NIH ODS – Pantothenic Acid Fact Sheet for Health Professionals",
+   "url": "https://ods.od.nih.gov/factsheets/PantothenicAcid-HealthProfessional/",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "nih_ods_vit_b6",
+   "label": "A",
+   "title": "NIH ODS – Vitamin B6 Fact Sheet for Health Professionals",
+   "url": "https://ods.od.nih.gov/factsheets/VitaminB6-HealthProfessional/",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "nih_ods_biotin",
+   "label": "A",
+   "title": "NIH ODS – Biotin Fact Sheet for Health Professionals",
+   "url": "https://ods.od.nih.gov/factsheets/Biotin-HealthProfessional/",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "nih_ods_folate",
+   "label": "A",
+   "title": "NIH ODS – Folate Fact Sheet for Health Professionals",
+   "url": "https://ods.od.nih.gov/factsheets/Folate-HealthProfessional/",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "nih_ods_vit_b12",
+   "label": "A",
+   "title": "NIH ODS – Vitamin B12 Fact Sheet for Health Professionals",
+   "url": "https://ods.od.nih.gov/factsheets/VitaminB12-HealthProfessional/",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "nih_ods_magnesium",
+   "label": "A",
+   "title": "NIH ODS – Magnesium Fact Sheet for Health Professionals",
+   "url": "https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "nih_ods_vit_k",
+   "label": "A",
+   "title": "NIH ODS – Vitamin K Fact Sheet for Health Professionals",
+   "url": "https://ods.od.nih.gov/factsheets/VitaminK-HealthProfessional/",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "nih_ods_vit_c",
+   "label": "A",
+   "title": "NIH ODS – Vitamin C Fact Sheet for Health Professionals",
+   "url": "https://ods.od.nih.gov/factsheets/VitaminC-HealthProfessional/",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "nih_ods_selenium",
+   "label": "A",
+   "title": "NIH ODS – Selenium Fact Sheet for Health Professionals",
+   "url": "https://ods.od.nih.gov/factsheets/Selenium-HealthProfessional/",
+   "retrieved": "2026-12-23"
+  },
+  {
+   "id": "nih_ods_boron",
+   "label": "A",
+   "title": "NIH ODS – Boron Fact Sheet for Health Professionals",
+   "url": "https://ods.od.nih.gov/factsheets/Boron-HealthProfessional/",
+   "retrieved": "2026-12-23"
   }
  ],
  "nutrients": [
@@ -2892,6 +2983,414 @@
    "url": "https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/",
    "accessedDate": "2026-11-23",
    "quote": "Vitamin D is fat soluble; taking it with a meal containing some fat improves absorption, though some is absorbed without dietary fat."
+  }
+ ],
+ "highlightForms": [
+  {
+   "id": "thiamin_pyrophosphate",
+   "nutrient": "thiamin",
+   "nameVi": "Thiamin pyrophosphat",
+   "patterns": [
+    "thiamine pyrophosphate",
+    "thiamin pyrophosphate",
+    "thiamine diphosphate",
+    "thiamin diphosphate",
+    "cocarboxylase"
+   ],
+   "active": true,
+   "source": "nih_ods_thiamin",
+   "url": "https://ods.od.nih.gov/factsheets/Thiamin-HealthProfessional/",
+   "accessedDate": "2026-12-23",
+   "quote": "thiamin diphosphate (TDP; also known as thiamin pyrophosphate), the main metabolically active form of thiamin",
+   "selectedBy": "chủ dự án 23/12/2026"
+  },
+  {
+   "id": "benfotiamine",
+   "nutrient": "thiamin",
+   "nameVi": "Benfotiamin",
+   "patterns": [
+    "benfotiamin"
+   ],
+   "active": false,
+   "noteVi": "Dạng tổng hợp, cơ thể chuyển thành thiamin.",
+   "source": "nih_ods_thiamin",
+   "url": "https://ods.od.nih.gov/factsheets/Thiamin-HealthProfessional/",
+   "accessedDate": "2026-12-23",
+   "quote": "Benfotiamine is a synthetic thiamin derivative that is used in some dietary supplements. Benfotiamine is not water soluble and is converted to thiamin in the body",
+   "selectedBy": "chủ dự án 23/12/2026"
+  },
+  {
+   "id": "riboflavin_5_phosphate",
+   "nutrient": "riboflavin",
+   "nameVi": "Riboflavin 5'-phosphat (FMN)",
+   "patterns": [
+    "riboflavin 5",
+    "riboflavin5",
+    "flavin mononucleotide"
+   ],
+   "active": true,
+   "source": "nih_ods_riboflavin",
+   "url": "https://ods.od.nih.gov/factsheets/Riboflavin-HealthProfessional/",
+   "accessedDate": "2026-12-23",
+   "quote": "two major coenzymes, flavin mononucleotide (FMN; also known as riboflavin-5’-phosphate) and flavin adenine dinucleotide (FAD)",
+   "selectedBy": "chủ dự án 23/12/2026"
+  },
+  {
+   "id": "fad",
+   "nutrient": "riboflavin",
+   "nameVi": "Flavin adenin dinucleotit (FAD)",
+   "patterns": [
+    "flavin adenine dinucleotide",
+    "fad"
+   ],
+   "wholeWord": [
+    "fad"
+   ],
+   "active": true,
+   "source": "nih_ods_riboflavin",
+   "url": "https://ods.od.nih.gov/factsheets/Riboflavin-HealthProfessional/",
+   "accessedDate": "2026-12-23",
+   "quote": "two major coenzymes, flavin mononucleotide (FMN; also known as riboflavin-5’-phosphate) and flavin adenine dinucleotide (FAD)",
+   "selectedBy": "chủ dự án 23/12/2026"
+  },
+  {
+   "id": "nicotinamide",
+   "nutrient": "niacin",
+   "nameVi": "Nicotinamid",
+   "patterns": [
+    "nicotinamide",
+    "niacinamide"
+   ],
+   "exclude": [
+    "nicotinamide riboside",
+    "nicotinamide mononucleotide",
+    "nicotinamide adenine"
+   ],
+   "active": false,
+   "noteVi": "Không gây đỏ bừng da.",
+   "source": "nih_ods_niacin",
+   "url": "https://ods.od.nih.gov/factsheets/Niacin-HealthProfessional/",
+   "accessedDate": "2026-12-23",
+   "quote": "Nicotinamide does not produce skin flushing because of its slightly different chemical structure",
+   "selectedBy": "chủ dự án 23/12/2026"
+  },
+  {
+   "id": "pantothenic_d",
+   "nutrient": "pantothenic",
+   "nameVi": "Đồng phân D (D-pantothenat, D-panthenol)",
+   "patterns": [
+    "d pantothen",
+    "dpantothen",
+    "d calcium pantothen",
+    "dcalcium pantothen",
+    "d panthenol",
+    "dpanthenol",
+    "dexpanthenol"
+   ],
+   "active": false,
+   "selectedBy": "chủ dự án 23/12/2026"
+  },
+  {
+   "id": "pyridoxal_5_phosphate",
+   "nutrient": "vitB6",
+   "nameVi": "Pyridoxal 5'-phosphat (P5P, PLP)",
+   "patterns": [
+    "pyridoxal 5",
+    "pyridoxal5",
+    "pyridoxal phosphate",
+    "p5p",
+    "p 5 p",
+    "plp"
+   ],
+   "wholeWord": [
+    "plp"
+   ],
+   "active": true,
+   "source": "nih_ods_vit_b6",
+   "url": "https://ods.od.nih.gov/factsheets/VitaminB6-HealthProfessional/",
+   "accessedDate": "2026-12-23",
+   "quote": "Pyridoxal 5’ phosphate (PLP) and pyridoxamine 5’ phosphate (PMP) are the active coenzyme forms of vitamin B6",
+   "selectedBy": "chủ dự án 23/12/2026"
+  },
+  {
+   "id": "biotin_d",
+   "nutrient": "biotin",
+   "nameVi": "D-biotin",
+   "patterns": [
+    "d biotin",
+    "dbiotin"
+   ],
+   "active": false,
+   "selectedBy": "chủ dự án 23/12/2026"
+  },
+  {
+   "id": "inositol_myo_chiro",
+   "nutrient": "inositol",
+   "nameVi": "Myo-inositol, chiro-inositol",
+   "patterns": [
+    "myo inositol",
+    "myoinositol",
+    "chiro inositol",
+    "chiroinositol"
+   ],
+   "active": false,
+   "selectedBy": "chủ dự án 23/12/2026"
+  },
+  {
+   "id": "methylfolate",
+   "nutrient": "folate",
+   "nameVi": "5-MTHF (L-methylfolat)",
+   "patterns": [
+    "methyltetrahydrofol",
+    "methylfolate",
+    "levomefol",
+    "5 mthf",
+    "5mthf",
+    "mthf"
+   ],
+   "wholeWord": [
+    "mthf"
+   ],
+   "active": true,
+   "source": "nih_ods_folate",
+   "url": "https://ods.od.nih.gov/factsheets/Folate-HealthProfessional/",
+   "accessedDate": "2026-12-23",
+   "quote": "a reduced ability to convert folate to one of its active forms, 5-MTHF",
+   "selectedBy": "chủ dự án 23/12/2026"
+  },
+  {
+   "id": "methylcobalamin",
+   "nutrient": "vitB12",
+   "nameVi": "Methylcobalamin",
+   "patterns": [
+    "methylcobalamin",
+    "mecobalamin"
+   ],
+   "active": true,
+   "source": "nih_ods_vit_b12",
+   "url": "https://ods.od.nih.gov/factsheets/VitaminB12-HealthProfessional/",
+   "accessedDate": "2026-12-23",
+   "quote": "Methylcobalamin and 5-deoxyadenosylcobalamin are the metabolically active forms of vitamin B12.",
+   "selectedBy": "chủ dự án 23/12/2026"
+  },
+  {
+   "id": "adenosylcobalamin",
+   "nutrient": "vitB12",
+   "nameVi": "Adenosylcobalamin",
+   "patterns": [
+    "adenosylcobalamin",
+    "deoxyadenosylcobalamin",
+    "dibencozide",
+    "cobamamide"
+   ],
+   "active": true,
+   "source": "nih_ods_vit_b12",
+   "url": "https://ods.od.nih.gov/factsheets/VitaminB12-HealthProfessional/",
+   "accessedDate": "2026-12-23",
+   "quote": "Methylcobalamin and 5-deoxyadenosylcobalamin are the metabolically active forms of vitamin B12.",
+   "selectedBy": "chủ dự án 23/12/2026"
+  }
+ ],
+ "formConversions": [
+  {
+   "id": "cobalamin_conversion",
+   "nutrient": "vitB12",
+   "patterns": [
+    "cyanocobalamin",
+    "hydroxocobalamin",
+    "hydroxycobalamin"
+   ],
+   "textVi": "Cyanocobalamin, hydroxocobalamin: cơ thể chuyển sang dạng hoạt động.",
+   "source": "nih_ods_vit_b12",
+   "url": "https://ods.od.nih.gov/factsheets/VitaminB12-HealthProfessional/",
+   "accessedDate": "2026-12-23",
+   "quote": "hydroxycobalamin and cyanocobalamin, become biologically active after they are converted to methylcobalamin or 5-deoxyadenosylcobalamin"
+  }
+ ],
+ "formNotes": [
+  {
+   "id": "magnesium_absorption",
+   "nutrient": "magnesium",
+   "kind": "absorption",
+   "higher": [
+    "aspartate",
+    "citrate",
+    "lactate",
+    "chloride"
+   ],
+   "lower": [
+    "oxide",
+    "sulfate"
+   ],
+   "textVi": "Magie aspartat, citrat, lactat, clorid hấp thu tốt hơn magie oxid và magie sulfat.",
+   "source": "nih_ods_magnesium",
+   "url": "https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/",
+   "accessedDate": "2026-12-22",
+   "quote": "the aspartate, citrate, lactate, and chloride forms of magnesium tend to have higher bioavailability than magnesium oxide and magnesium sulfate"
+  },
+  {
+   "id": "vitd_activity",
+   "nutrient": "vitD",
+   "kind": "activity",
+   "higher": [
+    "cholecalciferol",
+    "d3"
+   ],
+   "lower": [
+    "ergocalciferol",
+    "d2"
+   ],
+   "textVi": "Vitamin D3 làm tăng nồng độ vitamin D trong máu nhiều hơn và lâu hơn D2; cả hai đều hấp thu tốt.",
+   "source": "nih_ods_vit_d",
+   "url": "https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/",
+   "accessedDate": "2026-12-22",
+   "quote": "vitamin D3 increases serum 25(OH)D levels to a greater extent and maintains these higher levels longer than vitamin D2, even though both forms are well absorbed"
+  },
+  {
+   "id": "vite_activity",
+   "nutrient": "vitE",
+   "kind": "activity",
+   "higher": [
+    "d alpha",
+    "rrr"
+   ],
+   "lower": [
+    "dl alpha",
+    "all rac"
+   ],
+   "textVi": "Vitamin E tổng hợp (dl-, all-rac-) có hoạt tính khoảng một nửa dạng tự nhiên (d-, RRR-) cùng số mg.",
+   "sameAmount": false,
+   "source": "nih_ods_vit_e",
+   "url": "https://ods.od.nih.gov/factsheets/VitaminE-HealthProfessional/",
+   "accessedDate": "2026-12-22",
+   "quote": "the synthetic form, designated as all-rac, dl, or DL, is about half as active as the natural form, designated as RRR, d, or D"
+  },
+  {
+   "id": "niacin_absorption",
+   "nutrient": "niacin",
+   "kind": "absorption",
+   "higher": [
+    "nicotinic acid",
+    "nicotinamide",
+    "niacinamide"
+   ],
+   "lower": [
+    "inositol hexanicotinate",
+    "inositol hexaniacinate"
+   ],
+   "textVi": "Niacin từ inositol hexanicotinat hấp thu trung bình kém hơn khoảng 30% so với axit nicotinic và nicotinamid.",
+   "source": "nih_ods_niacin",
+   "url": "https://ods.od.nih.gov/factsheets/Niacin-HealthProfessional/",
+   "accessedDate": "2026-12-22",
+   "quote": "The absorption of niacin from inositol hexanicotinate varies widely but on average is 30% lower than from nicotinic acid or nicotinamide"
+  },
+  {
+   "id": "iron_absorption",
+   "nutrient": "iron",
+   "kind": "absorption",
+   "higher": [
+    "ferrous"
+   ],
+   "lower": [
+    "ferric"
+   ],
+   "textVi": "Sắt hai (ferrous) trong viên bổ sung hấp thu tốt hơn sắt ba (ferric).",
+   "source": "nih_ods_iron",
+   "url": "https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/",
+   "accessedDate": "2026-12-22",
+   "quote": "Because of its higher solubility, ferrous iron in dietary supplements is more bioavailable than ferric iron"
+  },
+  {
+   "id": "vitk_same",
+   "nutrient": "vitK",
+   "kind": "same",
+   "textVi": "Vitamin K1 (phytonadion) và MK-7 đều hấp thu tốt; MK-7 lưu trong máu lâu hơn.",
+   "source": "nih_ods_vit_k",
+   "url": "https://ods.od.nih.gov/factsheets/VitaminK-HealthProfessional/",
+   "accessedDate": "2026-12-22",
+   "quote": "both phytonadione and MK-7 supplements are well absorbed, but MK-7 has a longer half-life"
+  },
+  {
+   "id": "calcium_same",
+   "nutrient": "calcium",
+   "kind": "same",
+   "textVi": "Canxi citrat uống không cần bữa ăn; nhìn chung viên canxi hấp thu tốt hơn khi uống cùng bữa.",
+   "source": "nih_ods_calcium",
+   "url": "https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/",
+   "accessedDate": "2026-12-22",
+   "quote": "In general, however, absorption of calcium supplements is greater when they are taken with food",
+   "quote2": "than calcium carbonate, so it can be taken without food"
+  },
+  {
+   "id": "vitc_same",
+   "nutrient": "vitC",
+   "kind": "same",
+   "textVi": "Axit ascorbic trong viên bổ sung hấp thu như vitamin C có sẵn trong thực phẩm.",
+   "source": "nih_ods_vit_c",
+   "url": "https://ods.od.nih.gov/factsheets/VitaminC-HealthProfessional/",
+   "accessedDate": "2026-12-22",
+   "quote": "ascorbic acid, which has equivalent bioavailability to that of naturally occurring ascorbic acid in foods"
+  },
+  {
+   "id": "selenium_same",
+   "nutrient": "selenium",
+   "kind": "same",
+   "textVi": "Selenomethionin, men giàu selen, natri selenit, natri selenat: cơ thể hấp thu tới khoảng 90%.",
+   "source": "nih_ods_selenium",
+   "url": "https://ods.od.nih.gov/factsheets/Selenium-HealthProfessional/",
+   "accessedDate": "2026-12-22",
+   "quote": "The body is able to absorb up to about 90% of the selenium from these forms."
+  },
+  {
+   "id": "vitb6_same",
+   "nutrient": "vitB6",
+   "kind": "same",
+   "textVi": "Vitamin B6 trong viên bổ sung hấp thu tương tự từ thực phẩm, không khác nhiều giữa các dạng.",
+   "source": "nih_ods_vit_b6",
+   "url": "https://ods.od.nih.gov/factsheets/VitaminB6-HealthProfessional/",
+   "accessedDate": "2026-12-22",
+   "quote": "Absorption of vitamin B6 from supplements is similar to that from food sources"
+  },
+  {
+   "id": "biotin_same",
+   "nutrient": "biotin",
+   "kind": "same",
+   "textVi": "Biotin tự do uống vào được hấp thu gần như hoàn toàn.",
+   "source": "nih_ods_biotin",
+   "url": "https://ods.od.nih.gov/factsheets/Biotin-HealthProfessional/",
+   "accessedDate": "2026-12-22",
+   "quote": "The absorption rate of oral, free biotin is 100%, even when people consume pharmacologic doses of up to 20 mg/day biotin"
+  },
+  {
+   "id": "folate_same",
+   "nutrient": "folate",
+   "kind": "same",
+   "textVi": "5-MTHF trong viên bổ sung hấp thu bằng hoặc hơn axit folic. Tuy vậy, người có thể mang thai vẫn được khuyên dùng 400 µg axit folic mỗi ngày (CDC), kể cả khi có đột biến MTHFR.",
+   "source": "nih_ods_folate",
+   "url": "https://ods.od.nih.gov/factsheets/Folate-HealthProfessional/",
+   "accessedDate": "2026-12-22",
+   "quote": "The bioavailability of 5-MTHF in supplements is the same as or greater than that of folic acid",
+   "quote2": "Consuming 400 mcg/day folic acid helps prevent NTDs, even in women with the 677C>T MTHFR polymorphism"
+  },
+  {
+   "id": "pantothenic_no_data",
+   "nutrient": "pantothenic",
+   "kind": "no_data",
+   "textVi": "Chưa có nghiên cứu so sánh các dạng.",
+   "source": "nih_ods_pantothenic",
+   "url": "https://ods.od.nih.gov/factsheets/PantothenicAcid-HealthProfessional/",
+   "accessedDate": "2026-12-22",
+   "quote": "No studies have compared the relative bioavailability of pantothenic acid from these different forms."
+  },
+  {
+   "id": "boron_no_data",
+   "nutrient": "boron",
+   "kind": "no_data",
+   "textVi": "Chưa có dữ liệu so sánh các dạng.",
+   "source": "nih_ods_boron",
+   "url": "https://ods.od.nih.gov/factsheets/Boron-HealthProfessional/",
+   "accessedDate": "2026-12-22",
+   "quote": "no data are available on the relative bioavailability of different forms"
   }
  ]
 }

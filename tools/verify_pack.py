@@ -334,6 +334,94 @@ for sr in s_rules:
         if nid not in N:
             err(f"scheduleRule {sr.get('id')}: chất lạ {nid}")
 
+# ---- dạng chất trong viên bổ sung (đặc tả dang-chat-hap-thu)
+BANNED_WORDS = ("nên chọn", "nên tránh", "chuẩn", "tốt nhất", "ưu tiên", "bắt buộc", "bác sĩ", "video", "Phúc")
+
+
+def form_errors(pack):
+    out = []
+    nids = {n["id"] for n in pack["nutrients"]}
+    srcs = {s["id"] for s in pack["sources"]}
+    date_re = __import__("re").compile(r"^\d{4}-\d{2}-\d{2}$")
+
+    def has_evidence(it, where):
+        for k in ("source", "url", "accessedDate", "quote"):
+            if not it.get(k):
+                out.append(f"{where}: thiếu {k}")
+        if it.get("source") and it["source"] not in srcs:
+            out.append(f"{where}: nguồn lạ {it['source']}")
+        if it.get("accessedDate") and not date_re.match(it["accessedDate"]):
+            out.append(f"{where}: ngày tra sai dạng")
+        for k in ("quote", "quote2"):
+            if len(it.get(k) or "") > 200:
+                out.append(f"{where}: {k} phải ngắn (≤ 200 ký tự)")
+
+    def banned(text, where):
+        for w in BANNED_WORDS:
+            if w.lower() in (text or "").lower():
+                out.append(f"{where}: chứa chữ cấm \"{w}\"")
+
+    hl = pack.get("highlightForms") or []
+    conv = pack.get("formConversions") or []
+    notes = pack.get("formNotes") or []
+    if not hl:
+        out.append("highlightForms trống")
+    hl_patterns = set()
+    for h in hl:
+        where = f"highlightForms[{h.get('id')}]"
+        if not h.get("selectedBy"):
+            out.append(f"{where}: thiếu selectedBy")
+        if not h.get("patterns"):
+            out.append(f"{where}: thiếu mẫu")
+        if h.get("nutrient") not in nids and h.get("nutrient") != "inositol":
+            out.append(f"{where}: chất lạ {h.get('nutrient')}")
+        if not isinstance(h.get("active"), bool):
+            out.append(f"{where}: active phải là true/false")
+        if h.get("active") or h.get("noteVi"):
+            has_evidence(h, where)
+        elif any(h.get(k) for k in ("source", "url", "quote")):
+            out.append(f"{where}: mục không có câu NIH ODS thì không có trường nguồn")
+        for w in h.get("wholeWord", []) + h.get("exclude", []):
+            if w not in h["patterns"] and w not in h.get("exclude", []):
+                out.append(f"{where}: wholeWord {w} không nằm trong patterns")
+        hl_patterns.update(h.get("patterns", []))
+        banned(h.get("nameVi"), where)
+        banned(h.get("noteVi"), where)
+    for c in conv:
+        where = f"formConversions[{c.get('id')}]"
+        has_evidence(c, where)
+        if c.get("nutrient") not in nids:
+            out.append(f"{where}: chất lạ {c.get('nutrient')}")
+        if not c.get("patterns") or not c.get("textVi"):
+            out.append(f"{where}: thiếu mẫu hay textVi")
+        for ptn in c.get("patterns", []):
+            if ptn in hl_patterns:
+                out.append(f"{where}: mẫu {ptn} trùng với highlightForms")
+        banned(c.get("textVi"), where)
+    seen = set()
+    for n in notes:
+        where = f"formNotes[{n.get('id')}]"
+        has_evidence(n, where)
+        if n.get("nutrient") not in nids:
+            out.append(f"{where}: chất lạ {n.get('nutrient')}")
+        kind = n.get("kind")
+        if kind not in ("absorption", "activity", "same", "no_data"):
+            out.append(f"{where}: kind lạ {kind}")
+        if kind in ("absorption", "activity") and (not n.get("higher") or not n.get("lower")):
+            out.append(f"{where}: {kind} phải có cả higher và lower")
+        if kind in ("same", "no_data") and (n.get("higher") or n.get("lower")):
+            out.append(f"{where}: {kind} không có higher, lower")
+        if (n.get("nutrient"), kind) in seen:
+            out.append(f"{where}: mỗi chất tối đa một mục mỗi loại")
+        seen.add((n.get("nutrient"), kind))
+        if not n.get("textVi"):
+            out.append(f"{where}: thiếu textVi")
+        banned(n.get("textVi"), where)
+    return out
+
+
+errors.extend(form_errors(p))
+
 # ---- bằng chứng nguồn (kiểm toán 02/12/2026, phần E)
 DATE_RE = __import__("re").compile(r"^\d{4}-\d{2}-\d{2}$")
 SOURCE_KEYS = ("source", "ulSource", "ulCrossRefSource")
@@ -442,6 +530,29 @@ def self_test():
     q = copy.deepcopy(p)
     next(s for s in q["sources"] if s["id"] == "dga_2025_2030_sodium").pop("quote")
     cases.append(("giới hạn natri thiếu câu gốc", q, "nguồn dga_2025_2030_sodium chưa có câu gốc"))
+    form_cases = []
+    q = copy.deepcopy(p)
+    q["formNotes"][0].pop("url")
+    form_cases.append(("so sánh dạng thiếu link", q, "thiếu url"))
+    q = copy.deepcopy(p)
+    q["formNotes"][0].pop("quote")
+    form_cases.append(("so sánh dạng thiếu câu gốc", q, "thiếu quote"))
+    q = copy.deepcopy(p)
+    q["formNotes"][0].pop("accessedDate")
+    form_cases.append(("so sánh dạng thiếu ngày tra", q, "thiếu accessedDate"))
+    q = copy.deepcopy(p)
+    q["formNotes"][0]["kind"] = "better"
+    form_cases.append(("kind sai", q, "kind lạ"))
+    q = copy.deepcopy(p)
+    next(h for h in q["highlightForms"] if h["active"]).pop("quote")
+    form_cases.append(("dạng hoạt động thiếu câu gốc", q, "thiếu quote"))
+    q = copy.deepcopy(p)
+    q["formNotes"][0]["textVi"] = "Dạng này tốt nhất"
+    form_cases.append(("chữ cấm", q, "chữ cấm"))
+    for name, pack, want in form_cases:
+        got = form_errors(pack)
+        assert any(want in e for e in got), (name, got)
+        print(f"self-test OK: {name}")
     for name, pack, want in cases:
         got = evidence_errors(pack)
         assert any(want in e for e in got), (name, got)
