@@ -8,12 +8,13 @@ Thứ tự MVP: việc thêm, chủ dự án yêu cầu 23/12/2026 sau khi đố
 
 Hai phần, đều chỉ thuật lại NIH ODS, không phải lời khuyên chọn hay bỏ sản phẩm:
 
-1. **Dạng hoạt động:** người dùng biết dòng thành phần trong lọ của mình có phải dạng hoạt động trong cơ thể không (vd. "Methylcobalamin · Dạng hoạt động"), và Chi tiết chất liệt kê các dạng hoạt động của chất đó.
+1. **Dạng hoạt động:** ở Hôm nay, nhóm "Vitamin tổng hợp", dòng của chất nào có lượng đến từ dạng hoạt động (theo sản phẩm đã ghi uống) thì được làm nổi bật bằng nhãn "Dạng hoạt động"; không có thì dòng giữ như hiện tại. Chi tiết chất cũng làm nổi bật như vậy ở phần đóng góp theo dạng và sản phẩm.
 2. **So sánh dạng:** Chi tiết chất cho xem NIH ODS nói gì về các dạng trong viên bổ sung: dạng nào hấp thu tốt hơn, có hoạt tính cao hơn, như nhau, hay chưa có dữ liệu so sánh.
 
 ## Người dùng và tình huống
 
-- Người đang uống B-complex mở Chi tiết sản phẩm: dòng "Vitamin B12 (methylcobalamin)" có nhãn "Dạng hoạt động"; dòng "Vitamin B6 (pyridoxine HCl)" không có nhãn, không có chữ chê.
+- Người đã ghi uống một viên B-complex hôm nay, mở Hôm nay, nhóm "Vitamin tổng hợp": dòng "Vitamin B12" có nhãn "Dạng hoạt động" (viên ghi methylcobalamin); dòng "Vitamin B6" có "Dạng hoạt động · một phần" (viên ghi cả P5P và pyridoxine HCl); dòng "Vitamin B1" (thiamine HCl) giữ như cũ. Bấm "Vitamin B12" mở Chi tiết chất: dòng đóng góp "Methylcobalamin" của sản phẩm đó có cùng nhãn.
+- Hôm chưa ghi uống gì, hay chỉ uống viên không có dạng hoạt động: nhóm và Chi tiết chất giữ nguyên như hiện tại.
 - Người đang uống magie, mở Chi tiết chất "Magie": thấy mục "Dạng trong viên bổ sung" ghi magie citrat, aspartat, lactat, clorid hấp thu tốt hơn magie oxid và sulfat, kèm nguồn.
 - Người đang uống vitamin B5 mở Chi tiết chất: thấy NIH ODS chưa có nghiên cứu so sánh các dạng, nên không có dạng nào được xếp trên.
 
@@ -77,14 +78,17 @@ Không đưa vào: kẽm, B1, B2, vitamin A, chất không có trang NIH ODS. C�
 - **`verify_pack.py`:** mục dạng hoạt động và chuyển đổi có đủ nguồn, link, câu gốc, ngày tra, `nutrient` có trong gói, ít nhất một mẫu; không mẫu nào trùng giữa dạng hoạt động và chuyển đổi. Mục so sánh có đủ nguồn, link, câu gốc ngắn (≤ 200 ký tự), ngày tra; `nutrient` có trong gói; `kind` hợp lệ; `absorption`/`activity` phải có cả `higher` và `lower`; mỗi chất tối đa một mục mỗi loại.
 - **Engine:** `ReferencePack` đọc `activeForms`, `formConversions` và `formNotes` thành `List<ActiveForm>`, `List<FormConversion>`, `List<FormNote>` (model viết tay, không codegen). Không có phép tính mới, không đổi `reference_engine.py` hay fixtures (chỉ thêm dữ liệu).
 - **Nhận dạng:** hàm thuần `activeFormOf(nutrientId, labelForm, freeName)` trong `app/lib/domain/` so mẫu (chữ thường, bỏ dấu, bỏ ký tự ' ’ -) với chữ dạng trên nhãn (`labelForm`, kể cả tên trong ngoặc như "Vitamin B12 (as methylcobalamin)"). Trả dạng hoạt động, câu chuyển đổi, hoặc không gì. Nhãn ghi hai dạng (vd. "methylcobalamin, cyanocobalamin") thì hiện nhãn "Dạng hoạt động" kèm "một phần".
-- **Chi tiết sản phẩm:** dòng thành phần khớp dạng hoạt động có nhãn nhỏ "Dạng hoạt động" (thành phần `design_system`), bấm vào thì có câu nguồn và nút "Nguồn". Dòng khớp `conversions` có dòng phụ nhạt, vd. "Cơ thể chuyển sang dạng hoạt động". Dòng khác không có gì: không nhãn "không hoạt động", không chữ chê.
-- **Màn Chi tiết chất** (`NutrientDetailScreen`): thêm mục "Dạng hoạt động" (danh sách tên dạng) khi chất có `activeForms`, và mục "Dạng trong viên bổ sung" khi chất có `formNotes`; mỗi dòng một câu `textVi` và nút "Nguồn" mở trang NIH ODS qua `WebLinkService`. ViewModel lấy dữ liệu từ gói, không qua repository mới.
-- **Câu so sánh ở sản phẩm (xem Câu hỏi 2):** nếu làm, Chi tiết sản phẩm so `labelForm` của từng dòng thành phần với `lower`/`higher` (không phân biệt hoa thường, bỏ dấu) và hiện một dòng trung tính, vd. "Magie oxid: NIH ODS ghi dạng này hấp thu kém hơn citrat", kèm "Nguồn". Không nhận ra dạng thì không hiện gì.
-- **Lỗi và biên:** gói cũ không có `formNotes` thì không hiện mục; `labelForm` trống hoặc lạ thì không hiện dòng ở sản phẩm; một dòng khớp cả `higher` và `lower` (vd. "magnesium oxide, citrate") thì không hiện dòng nào.
+- **Hôm nay, nhóm "Vitamin tổng hợp":** mỗi dòng chất (B1, B2, B6, folate, B12) tính từ các dòng lượng nạp của ngày (hay khoảng 7 ngày) đang xem, đúng nguồn số liệu dòng đang dùng (`formNames` ở `nutrient_groups.dart`). Có ít nhất một dòng đóng góp khớp dạng hoạt động thì dòng chất có nhãn nhỏ "Dạng hoạt động" (thành phần `design_system`, màu nhấn nhẹ, không đổi màu thanh tiến độ hay số). Mọi phần đóng góp từ bổ sung của chất đều là dạng hoạt động thì chỉ "Dạng hoạt động"; có cả dạng khác (cùng viên ghi hai dạng, hay viên khác) thì "Dạng hoạt động · một phần". Không có thì dòng giữ như hiện tại. Lịch chưa đánh dấu đã uống không tính (như mọi số liệu ở Hôm nay). Dòng nhóm "Vitamin tổng hợp" khi gập không đổi.
+- **Chi tiết chất, phần đóng góp:** dòng đóng góp theo dạng và sản phẩm (`formName` lấy từ `labelForm`) khớp dạng hoạt động có cùng nhãn "Dạng hoạt động"; khớp `conversions` có dòng phụ nhạt "Cơ thể chuyển sang dạng hoạt động". Dòng khác giữ như hiện tại: không nhãn "không hoạt động", không chữ chê.
+- **Chi tiết chất, mục tham khảo** (`NutrientDetailScreen`): thêm mục "Dạng hoạt động" (danh sách tên dạng, kèm nút "Nguồn") khi chất có `activeForms`, và mục "Dạng trong viên bổ sung" khi chất có `formNotes`; mỗi dòng một câu `textVi` và nút "Nguồn" mở trang NIH ODS qua `WebLinkService`. ViewModel lấy dữ liệu từ gói, không qua repository mới.
+- **Lỗi và biên:** gói cũ không có `formNotes` thì không hiện mục; `labelForm` trống hoặc lạ thì không có nhãn; một dòng khớp cả `higher` và `lower` (vd. "magnesium oxide, citrate") thì không hiện dòng nào.
 
 ## Tiêu chí đạt
 
-- [ ] Dòng "Vitamin B12 (as methylcobalamin)" có nhãn "Dạng hoạt động"; "cyanocobalamin" có dòng "Cơ thể chuyển sang dạng hoạt động"; "pyridoxine HCl", "nicotinamide", "D-biotin" không có nhãn, không có chữ nào khác.
+- [ ] Hôm nay đã ghi uống viên có B12 "methylcobalamin": nhóm "Vitamin tổng hợp" mở ra, dòng "Vitamin B12" có nhãn "Dạng hoạt động". Viên ghi B6 "pyridoxal 5'-phosphate, pyridoxine HCl": dòng "Vitamin B6" có "Dạng hoạt động · một phần".
+- [ ] Chưa ghi uống gì, hay chỉ có thiamine HCl, nicotinamide, D-biotin, cyanocobalamin: các dòng giữ đúng như hiện tại (golden test của Hôm nay không đổi).
+- [ ] Lịch uống chưa đánh dấu không làm hiện nhãn.
+- [ ] Chi tiết chất "Vitamin B12": dòng đóng góp "Methylcobalamin" có nhãn "Dạng hoạt động"; dòng "Cyanocobalamin" có dòng phụ "Cơ thể chuyển sang dạng hoạt động".
 - [ ] Chữ "Pyridoxal 5'-Phosphate", "pyridoxal-5-phosphate", "P5P", "riboflavin 5'-phosphate sodium", "L-5-Methyltetrahydrofolate", "L-5-methyltetrahydrofolic acid, calcium salt" đều nhận ra (mẫu là gốc từ, vd. `"methyltetrahydrofol"`, vì nhãn ghi cả dạng muối và dạng axit; thử với nhãn thật 23/12/2026); dạng không có trong danh sách không bị nhận nhầm (test bảng mẫu nhãn thật từ DSLD).
 - [ ] Chi tiết chất "Vitamin B12" liệt kê methylcobalamin, adenosylcobalamin kèm nút "Nguồn".
 - [ ] `build_pack.py` có `activeForms`, `formNotes` cho đúng các chất chủ dự án duyệt; `verify_pack.py` báo lỗi khi thiếu link, câu gốc, ngày tra hoặc `kind` sai.
@@ -99,14 +103,16 @@ Không đưa vào: kẽm, B1, B2, vitamin A, chất không có trang NIH ODS. C�
 - Xếp hạng sản phẩm, gợi ý mua, chứng nhận chất lượng, so sánh giá.
 - Chất không có trang NIH ODS; nguồn khác ngoài NIH ODS (LPI chỉ dùng cho ODA).
 - Đổi lượng tính theo dạng (ngoài hệ số đã có: vitamin E, hợp chất canxi, sắt).
+- Câu so sánh dạng (vd. "magie oxid hấp thu kém hơn citrat") cạnh dòng thành phần hay dòng chất: chỉ ở mục tham khảo của Chi tiết chất.
+- Nhãn "Dạng hoạt động" ở Chi tiết sản phẩm, ở các nhóm khác ngoài "Vitamin tổng hợp", ở thông báo, widget.
 - Tác dụng phụ theo dạng (vd. canxi carbonat gây đầy hơi, sắt chelat có thể ít tác dụng phụ): là tính năng khác nếu cần.
 
 ## Đã chốt (chủ dự án, 23/12/2026)
 
-- Liệt kê dạng hoạt động như các video về vitamin B nêu, ở cả Chi tiết sản phẩm, để người dùng biết lọ của mình có dạng hoạt động; chỉ liệt kê, không lấy lời khuyên. Nguồn của từng dạng vẫn là NIH ODS; dạng NIH ODS không xác nhận thì không có nhãn.
+- Liệt kê dạng hoạt động như các video về vitamin B nêu, để người dùng biết lọ của mình có dạng hoạt động; chỉ liệt kê, không lấy lời khuyên.
+- Chỗ hiện: Hôm nay, nhóm "Vitamin tổng hợp", làm nổi bật dòng chất có dạng hoạt động nếu sản phẩm đã uống có, không có thì để như hiện tại; Chi tiết chất cũng thế. Nguồn của từng dạng vẫn là NIH ODS; dạng NIH ODS không xác nhận thì không có nhãn.
 
 ## Câu hỏi còn mở
 
 1. **Folate:** hiện cả hai câu (5-MTHF hấp thu bằng hoặc hơn; CDC vẫn khuyên axit folic cho người có thể mang thai), hay bỏ hẳn folate? Đề xuất: **hiện cả hai câu cùng một mục**, vì chỉ hiện câu đầu dễ khiến người dùng bỏ axit folic.
-2. **Câu so sánh dạng ở Chi tiết sản phẩm** (vd. "Magie oxid: NIH ODS ghi hấp thu kém hơn citrat"): có hiện cạnh dòng thành phần không, hay chỉ ở Chi tiết chất? Đề xuất: **chỉ Chi tiết chất**. Nhãn "Dạng hoạt động" chỉ nói thêm điều tốt, còn câu "kém hơn" ngay trên lọ của người dùng gần với chấm điểm sản phẩm.
-3. **Tên mục:** "Dạng trong viên bổ sung" hay "Các dạng và hấp thu"?
+2. **Tên mục:** "Dạng trong viên bổ sung" hay "Các dạng và hấp thu"?
