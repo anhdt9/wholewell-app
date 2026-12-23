@@ -145,6 +145,16 @@ void main() {
       expect(formNamesOf(pack, 'vitB12', '  '), isEmpty);
       expect(formNamesOf(pack, 'thiamin', 'thiamine HCl').single.text, 'Thiamine HCl');
     });
+
+    test('mảnh chỉ là tên chất không phải dạng: bỏ; "Vitamin D3", "Vitamin K2" là dạng nên giữ (thử trên S24)', () {
+      List<String> texts(String id, String label) => [for (final n in formNamesOf(pack, id, label)) n.text];
+      expect(texts('thiamin', 'Thiamine Hydrochloride, Vitamin B1'), ['Thiamine Hydrochloride']);
+      expect(texts('vitB12', 'Vitamin B-12, Methylcobalamin'), ['Methylcobalamin']);
+      expect(texts('vitB12', 'Vitamin B12'), isEmpty);
+      expect(texts('vitD', 'Vitamin D, Cholecalciferol'), ['Cholecalciferol']);
+      expect(texts('vitD', 'Vitamin D3'), ['Vitamin D3']);
+      expect(texts('vitK', 'Vitamin K2, Menaquinone-7'), ['Vitamin K2', 'Menaquinone-7']);
+    });
   });
 
   test('chuỗi của tính năng và câu trong gói không có chữ khuyên, tên người hay video nguồn', () {
@@ -196,17 +206,20 @@ void main() {
       expect(two.single.amount, 600);
     });
 
-    test('cùng chữ dạng từ hai sản phẩm gộp, cộng lượng; lượng lớn trước; nhãn không ghi dạng thì bỏ', () {
-      final lines = formLinesFor(pack, 'vitB12', [
-        _dose(1, [_line('vitB12', 300, 'Methylcobalamin')]),
-        _dose(2, [_line('vitB12', 500, 'methylcobalamin'), _line('vitB12', 24, 'Cyanocobalamin')]),
-        _dose(3, [_line('vitB12', 1000, null), _line('vitB12', 5, '')]),
-      ]);
-      expect(
-        [for (final l in lines) (l.names.single.text, l.amount)],
-        [('Methylcobalamin', 800), ('Cyanocobalamin', 24)],
-      );
-    });
+    test(
+      'cùng chữ dạng từ hai sản phẩm gộp, cộng lượng; lượng lớn trước; nhãn không ghi dạng hay chỉ ghi tên chất thì bỏ',
+      () {
+        final lines = formLinesFor(pack, 'vitB12', [
+          _dose(1, [_line('vitB12', 300, 'Methylcobalamin')]),
+          _dose(2, [_line('vitB12', 500, 'methylcobalamin'), _line('vitB12', 24, 'Cyanocobalamin')]),
+          _dose(3, [_line('vitB12', 1000, null), _line('vitB12', 5, ''), _line('vitB12', 7, 'Vitamin B12')]),
+        ]);
+        expect(
+          [for (final l in lines) (l.names.single.text, l.amount)],
+          [('Methylcobalamin', 800), ('Cyanocobalamin', 24)],
+        );
+      },
+    );
 
     test('nhiều dạng chung một lượng: một dòng, không chia lượng', () {
       final lines = formLinesFor(pack, 'vitB6', [

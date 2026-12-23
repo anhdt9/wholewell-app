@@ -12,6 +12,7 @@ import 'package:journal_db/models.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:wholewell/domain/dsld_ingredient_mapper.dart';
 import 'package:wholewell/domain/label_food_builder.dart';
+import 'package:wholewell/domain/models/editable_ingredient.dart';
 import 'package:wholewell/domain/supplement_ingredient_helper.dart';
 import 'package:wholewell/domain/supplement_label_parser.dart';
 
@@ -104,6 +105,79 @@ void main() {
             (i) => i.nutrientId == 'folate' && i.labelUnit == LabelUnit.ugDfe && i.form == NutrientForm.naturalFolate,
           );
           expect(methyl, isNotEmpty, reason: 'DSLD $id');
+        }
+      },
+    );
+  });
+  group('folate DSLD: dạng methylfolate ở trường dạng, tên dòng chỉ ghi "Folate" (thử trên S24 23/12/2026)', () {
+    ConvertedIntakeLine convert(EditableIngredient l) => UnitConverter(testPack).convertIntakeLine(
+      IntakeLineInput(
+        nutrientId: l.nutrientId,
+        source: IntakeSource.supplement,
+        form: l.form,
+        amount: l.labelAmount!,
+        unit: l.labelUnit!,
+      ),
+    );
+
+    test(
+      'Life Extension BioActive Complete B-Complex (232592): 680 µg DFE 5-MTHF, không vào giới hạn axit folic',
+      () async {
+        final m = DsldIngredientMapper.mapProduct((await lib.getDetail(232592))!, testPack);
+        final folate = m.ingredients.singleWhere((i) => i.nutrientId == 'folate');
+        expect(folate.labelForm, contains('Methyltetrahydrofolate'));
+        expect(
+          (folate.labelAmount, folate.labelUnit, folate.form),
+          (680.0, LabelUnit.ugDfe, NutrientForm.naturalFolate),
+        );
+        final c = convert(folate);
+        expect(c.amounts['folate'], closeTo(680, 1e-9));
+        expect(c.amounts['folicAcid'] ?? 0, 0);
+      },
+    );
+
+    test('mọi nhãn chỉ có methylfolate ở trường dạng, không có dòng axit folic: dạng folate tự nhiên', () async {
+      final ids = [
+        for (final r in raw.select('''
+          SELECT DISTINCT dsld_id FROM facts a
+          WHERE a.ingredient = 'Folate' AND lower(a.unit) = 'mcg dfe' AND CAST(a.amount AS REAL) > 0
+            AND (lower(a.form) LIKE '%methyltetrahydrofol%' OR lower(a.form) LIKE '%methylfolate%')
+            AND lower(a.form) NOT LIKE '%folic acid%'
+            AND NOT EXISTS (SELECT 1 FROM facts b WHERE b.dsld_id = a.dsld_id
+              AND lower(b.ingredient || ' ' || b.form) LIKE '%folic acid%')
+          LIMIT 200'''))
+          r['dsld_id'] as int,
+      ];
+      expect(ids.length, greaterThan(50));
+      for (final id in ids) {
+        final m = DsldIngredientMapper.mapProduct((await lib.getDetail(id))!, testPack);
+        final folate = m.ingredients.where((i) => i.nutrientId == 'folate' && i.labelUnit == LabelUnit.ugDfe);
+        expect(folate, isNotEmpty, reason: 'DSLD $id');
+        for (final f in folate) {
+          expect(f.form, NutrientForm.naturalFolate, reason: 'DSLD $id ${f.labelForm}');
+        }
+      }
+    });
+
+    test(
+      'DSLD ghi nhầm "Vitamin D 50 mcg DFE" (228111): dòng vitamin D, đơn vị để trống, không thành folate',
+      () async {
+        final m = DsldIngredientMapper.mapProduct((await lib.getDetail(228111))!, testPack);
+        final d = m.ingredients.singleWhere((i) => i.nutrientId == 'vitD');
+        expect((d.labelAmount, d.labelUnit), (50.0, null));
+        final folate = m.ingredients.where((i) => i.nutrientId == 'folate' && i.labelUnit == LabelUnit.ugDfe);
+        expect(folate.single.form, NutrientForm.naturalFolate);
+      },
+    );
+
+    test(
+      'trường dạng methylfolate nhưng sản phẩm có dòng axit folic: giữ cách tính cũ (gộp hoặc thận trọng)',
+      () async {
+        for (final id in [183842, 214418, 214432]) {
+          final m = DsldIngredientMapper.mapProduct((await lib.getDetail(id))!, testPack);
+          for (final f in m.ingredients.where((i) => i.nutrientId == 'folate')) {
+            expect(f.form, isNot(NutrientForm.naturalFolate), reason: 'DSLD $id');
+          }
         }
       },
     );

@@ -98,18 +98,23 @@ FormConversion? conversionOf(ReferencePack pack, String nutrientId, String name)
   return null;
 }
 
-/// Các tên trong chữ dạng [labelForm] của chất [nutrientId], kèm kết quả so; rỗng khi nhãn không ghi dạng.
+/// Các tên trong chữ dạng [labelForm] của chất [nutrientId], kèm kết quả so; rỗng khi nhãn không ghi dạng. Mảnh chỉ là
+/// tên chất ("Vitamin B1", "Vitamin B-12", "Vitamin D") không nói dạng nên bỏ (DSLD hay ghi kèm, thử trên S24
+/// 23/12/2026); "Vitamin D3", "Vitamin K2" là dạng nên giữ.
 List<FormName> formNamesOf(ReferencePack pack, String nutrientId, String? labelForm) {
   if (labelForm == null || labelForm.trim().isEmpty) return const [];
   return [
     for (final name in splitLabelForm(labelForm))
-      FormName(
-        _displayName(name),
-        highlight: highlightOf(pack, nutrientId, name),
-        conversion: conversionOf(pack, nutrientId, name),
-      ),
+      if (!_bareVitaminName.hasMatch(normalizeFormText(name)))
+        FormName(
+          _displayName(name),
+          highlight: highlightOf(pack, nutrientId, name),
+          conversion: conversionOf(pack, nutrientId, name),
+        ),
   ];
 }
+
+final _bareVitaminName = RegExp(r'^vitamin (?:a|c|d|e|k|b ?(?:1|2|3|5|6|7|8|9|12))$');
 
 String _displayName(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
@@ -127,7 +132,7 @@ class FormLine {
 
 /// Các dòng dạng của chất [nutrientId] từ các lần uống [doses] (chỉ lần đã ghi uống): mỗi chữ dạng một dòng, cùng chữ
 /// (không phân biệt hoa thường, dấu) từ nhiều sản phẩm thì gộp và cộng lượng, tên lấy theo phần có lượng lớn hơn.
-/// Lượng lớn trước. [divisor]: số ngày có ghi khi xem trung bình 7 ngày. Dòng không ghi dạng thì bỏ.
+/// Lượng lớn trước. [divisor]: số ngày có ghi khi xem trung bình 7 ngày. Dòng không ghi dạng, hay chỉ ghi tên chất, thì bỏ.
 List<FormLine> formLinesFor(ReferencePack pack, String nutrientId, List<DoseEntry> doses, {int divisor = 1}) {
   final byKey = <String, _FormTotal>{};
   for (final d in doses) {
@@ -141,7 +146,9 @@ List<FormLine> formLinesFor(ReferencePack pack, String nutrientId, List<DoseEntr
   }
   final d = divisor < 1 ? 1 : divisor;
   final lines = [
-    for (final t in byKey.values) FormLine(names: formNamesOf(pack, nutrientId, t.label), amount: t.amount / d),
+    for (final t in byKey.values)
+      if (formNamesOf(pack, nutrientId, t.label) case final names when names.isNotEmpty)
+        FormLine(names: names, amount: t.amount / d),
   ]..sort((a, b) => b.amount.compareTo(a.amount));
   return List.unmodifiable(lines);
 }

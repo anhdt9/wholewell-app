@@ -82,6 +82,11 @@ class DsldIngredientMapper {
       lines.add(mapped);
     }
     _foldFolicAcidIntoFolate(lines);
+    // Mọi nhóm giá trị hằng ngày, không chỉ nhóm người lớn: có nhãn ghi axit folic ở nhóm khác (DSLD 214418).
+    _methylFolateFromLabelForm(
+      lines,
+      folicAcidOnLabel: detail.facts.any((f) => _folicAcidRe.hasMatch('${f.ingredient} ${f.form}'.toLowerCase())),
+    );
 
     return DsldMappedProduct(
       displayName: displayName,
@@ -121,6 +126,28 @@ class DsldIngredientMapper {
       if ((folate.folicAcidUg ?? 0) < ug) folate.folicAcidUg = ug;
     }
   }
+
+  /// DSLD ghi "Folate 680 mcg DFE" và dạng ở trường riêng ("L-5-Methyltetrahydrofolate, Calcium Salt"): tên dòng không
+  /// nói dạng nên bộ đọc nhãn để chưa rõ. Trường dạng nói methylfolate, không kèm axit folic, và nhãn không nhắc axit
+  /// folic ở đâu ([folicAcidOnLabel]) thì không tính vào giới hạn axit folic, như dòng ghi dạng trong tên (chủ dự án duyệt 11/12/2026;
+  /// 893 sản phẩm DSLD, thử trên S24 23/12/2026). Ghi theo khối lượng vẫn chưa rõ, giới hạn tính thận trọng.
+  static void _methylFolateFromLabelForm(List<EditableIngredient> lines, {required bool folicAcidOnLabel}) {
+    if (folicAcidOnLabel || lines.any((l) => l.nutrientId == 'folicAcid')) return;
+    for (final l in lines) {
+      final labelForm = l.labelForm;
+      if (l.nutrientId == 'folate' &&
+          l.labelUnit == LabelUnit.ugDfe &&
+          l.form == NutrientForm.unknown &&
+          l.folicAcidUg == null &&
+          labelForm != null &&
+          SupplementLabelParser.isMethylFolateOnly(labelForm)) {
+        l.form = NutrientForm.naturalFolate;
+      }
+    }
+  }
+
+  /// "Folic acid" (không khớp "Quatrefolic", tên thương mại của 5-MTHF).
+  static final _folicAcidRe = RegExp(r'\bfolic\s+acid\b');
 
   static String _ingredientKey(DsldFact f) => '${f.ingredient.trim().toLowerCase()}|${f.unit.trim().toLowerCase()}';
 
@@ -317,12 +344,22 @@ class DsldIngredientMapper {
     final rawAmount = double.tryParse(f.amount.trim().replaceAll(',', '.'));
     final amount = (!isPercent && rawAmount != null && rawAmount.isFinite && rawAmount >= 0) ? rawAmount : null;
     // Đơn vị lạ để trống cho người dùng chọn theo nhãn, không lấy đơn vị chuẩn của chất.
-    final unit = isPercent ? null : LabelUnitText.parse(f.unit);
+    var unit = isPercent ? null : LabelUnitText.parse(f.unit);
 
     // Tận dụng SupplementLabelParser để ánh xạ tên chất + dạng.
     final fakeLine = '$ing ${f.amount} ${f.unit}'.trim();
     final parsed = SupplementLabelParser.parseLines([fakeLine]);
-    final p = parsed.isNotEmpty ? parsed.first : null;
+    var p = parsed.isNotEmpty ? parsed.first : null;
+    // DSLD ghi nhầm đơn vị DFE cho chất khác (vd. 228111 "Vitamin D 50 mcg DFE", 36 sản phẩm): chữ "DFE" làm bộ đọc
+    // nhãn xếp dòng thành folate, vitamin D mất khỏi giới hạn. Tên dòng là chất khác thì theo tên, đơn vị để trống cho
+    // người dùng chọn theo nhãn (thử trên S24 23/12/2026).
+    if (p?.nutrientId == 'folate' && unit == LabelUnit.ugDfe) {
+      final byName = SupplementLabelParser.parseLines(['$ing ${f.amount}']).firstOrNull;
+      if (byName != null && byName.nutrientId != null && byName.nutrientId != 'folate') {
+        p = byName;
+        unit = null;
+      }
+    }
     final nutrientId =
         (p != null && p.nutrientId != null && (pack.nutrients.containsKey(p.nutrientId) || isAddedSugar(p.nutrientId)))
         ? p.nutrientId

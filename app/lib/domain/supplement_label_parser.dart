@@ -536,6 +536,13 @@ class SupplementLabelParser {
   );
   static final _folicAcidWordRe = RegExp(r'\bfolic\s+acid\b');
 
+  /// Chữ dạng [text] nói methylfolate và không nhắc axit folic (vd. trường dạng của NIH DSLD "L-5-Methyltetrahydrofolate,
+  /// Calcium Salt").
+  static bool isMethylFolateOnly(String text) {
+    final lower = text.toLowerCase();
+    return _methylFolateRe.hasMatch(lower) && !_folicAcidWordRe.hasMatch(lower);
+  }
+
   /// OCR đọc liền "VitaminC", "VitaminB12" (thiếu dấu cách): tách thành "vitamin c" để khớp tên chất, nếu không dòng
   /// thành tên tự do và không kiểm giới hạn (thử trên máy 11/12/2026). Không tách "Vitamina C", "Vitamine C" (tiếng
   /// Tây Ban Nha, Pháp): chữ cái ngay sau "vitamin" ở đó không phải tên chất.
