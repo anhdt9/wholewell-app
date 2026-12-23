@@ -120,6 +120,8 @@ cd app && flutter build apk --release --flavor prod --target-platform android-ar
 cd app && flutter test integration_test --flavor dev
 # "Đã uống" khi app đã đóng, chuông khi máy khóa (từ Android 12; chỉ máy ảo: gỡ bản dev, đặt rồi xóa mã PIN)
 cd app && bash ../tools/device_flows.sh
+# CSDL mã hóa khi khởi động lại máy, đổi hay xóa khóa màn hình (chỉ máy ảo: gỡ bản dev, đặt rồi xóa mã PIN, khởi động lại máy)
+cd app && bash ../tools/device_lock_flows.sh
 
 # Đo hiệu năng trên máy thật (chạy từ app/, chỉ cài đè bản dev)
 python ../tools/perf/run_perf.py --flavor dev --flutter <flutter> --adb <adb> --device <serial>

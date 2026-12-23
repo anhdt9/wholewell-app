@@ -42,7 +42,9 @@ jobs:
           python3 tools/check_food_library.py
           git diff --exit-code -- packages/health_engine/assets app/assets packages/health_engine/test/fixtures
       - name: Kịch bản máy ảo từ chối máy thật, không đổi gì trên đích bị từ chối (adb giả)
-        run: bash tools/ci/device_flows_guard_test.sh
+        run: |
+          bash tools/ci/device_flows_guard_test.sh
+          DEVICE_FLOWS_SCRIPT=tools/device_lock_flows.sh OLD_API_SKIPS=0 bash tools/ci/device_flows_guard_test.sh
       - uses: subosito/flutter-action@v2
         with:
           flutter-version-file: .fvmrc

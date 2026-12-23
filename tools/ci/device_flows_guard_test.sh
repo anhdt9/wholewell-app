@@ -5,11 +5,15 @@
 #   - máy ảo Android cũ thì bỏ qua mà không đụng khóa màn hình;
 #   - lỗi giữa chừng trước khi đặt mã PIN thì không gỡ khóa; mọi lệnh tới thiết bị đều ghi rõ đích là máy ảo.
 # Chạy từ bất kỳ đâu: bash tools/ci/device_flows_guard_test.sh
+# Kịch bản khác cùng cách chọn đích: DEVICE_FLOWS_SCRIPT=tools/device_lock_flows.sh OLD_API_SKIPS=0 (kịch bản không bỏ
+# qua máy ảo Android cũ).
 set -euo pipefail
 export MSYS_NO_PATHCONV=1
 
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 SCRIPT=${DEVICE_FLOWS_SCRIPT:-$ROOT/tools/device_flows.sh}
+[[ "$SCRIPT" == /* ]] || SCRIPT=$ROOT/$SCRIPT
+OLD_API_SKIPS=${OLD_API_SKIPS:-1}
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 
@@ -125,9 +129,11 @@ expect_read_only
 run_case "chọn máy ảo không còn nối" 1 "R5CX4294SFK=device" emulator-5556
 expect_read_only
 
-run_case "máy ảo Android 11 (bỏ qua kịch bản)" 0 "emulator-5554=device R5CX4294SFK=device" emulator-5554 30
-expect_only_target emulator-5554
-expect_no_lock_change
+if [ "$OLD_API_SKIPS" = 1 ]; then
+  run_case "máy ảo Android 11 (bỏ qua kịch bản)" 0 "emulator-5554=device R5CX4294SFK=device" emulator-5554 30
+  expect_only_target emulator-5554
+  expect_no_lock_change
+fi
 run_case "máy ảo Android 15, dựng bản dev lỗi trước khi đặt mã PIN" 1 "emulator-5554=device R5CX4294SFK=device" \
   emulator-5554 35
 expect_only_target emulator-5554
@@ -135,7 +141,7 @@ expect_no_lock_change
 grep -q 'flutter build apk' "$LOG" || fail_case "chưa tới bước dựng bản dev"
 
 if [ "$failures" -gt 0 ]; then
-  echo "device_flows_guard_test: $failures lỗi" >&2
+  echo "device_flows_guard_test ($(basename "$SCRIPT")): $failures lỗi" >&2
   exit 1
 fi
-echo "device_flows_guard_test: qua"
+echo "device_flows_guard_test ($(basename "$SCRIPT")): qua"
