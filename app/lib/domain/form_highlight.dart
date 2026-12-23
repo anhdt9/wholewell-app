@@ -99,13 +99,13 @@ FormConversion? conversionOf(ReferencePack pack, String nutrientId, String name)
 }
 
 /// Các tên trong chữ dạng [labelForm] của chất [nutrientId], kèm kết quả so; rỗng khi nhãn không ghi dạng. Mảnh chỉ là
-/// tên chất ("Vitamin B1", "Vitamin B-12", "Vitamin D") không nói dạng nên bỏ (DSLD hay ghi kèm, thử trên S24
-/// 23/12/2026); "Vitamin D3", "Vitamin K2" là dạng nên giữ.
+/// tên chất ("Vitamin B1", "Vitamin B-12", "Vitamin D", "Magnesium", "Chromium") không nói dạng nên bỏ (DSLD hay ghi
+/// kèm, thử trên S24 23/12/2026; đặc tả dang-chat-moi-nhom); "Vitamin D3", "D3", "Vitamin K2" là dạng nên giữ.
 List<FormName> formNamesOf(ReferencePack pack, String nutrientId, String? labelForm) {
   if (labelForm == null || labelForm.trim().isEmpty) return const [];
   return [
     for (final name in splitLabelForm(labelForm))
-      if (!_bareVitaminName.hasMatch(normalizeFormText(name)))
+      if (!_bareNutrientName.hasMatch(normalizeFormText(name)))
         FormName(
           _displayName(name),
           highlight: highlightOf(pack, nutrientId, name),
@@ -114,7 +114,10 @@ List<FormName> formNamesOf(ReferencePack pack, String nutrientId, String? labelF
   ];
 }
 
-final _bareVitaminName = RegExp(r'^vitamin (?:a|c|d|e|k|b ?(?:1|2|3|5|6|7|8|9|12))$');
+final _bareNutrientName = RegExp(
+  r'^(?:vitamin (?:a|c|d|e|k|b ?(?:1|2|3|5|6|7|8|9|12))'
+  r'|magnesium|calcium|zinc|iron|selenium|iodine|copper|manganese|chromium|potassium|molybdenum|phosphorus)$',
+);
 
 String _displayName(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
