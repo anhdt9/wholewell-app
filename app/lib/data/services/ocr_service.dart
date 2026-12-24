@@ -2,6 +2,7 @@
 library;
 
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
@@ -12,6 +13,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:platform_bridge/platform_bridge.dart';
 
+import '../../domain/label_ocr/dl_alpha_check.dart';
 import '../../domain/label_ocr/label_row_region.dart';
 import '../../domain/label_ocr/label_second_read.dart';
 import '../../domain/label_ocr/label_table_builder.dart';
@@ -242,7 +244,7 @@ class MlKitOcrService implements OcrService {
   Future<OcrLabelResult> recognizeLabelFromImage(String imagePath) async {
     try {
       final rec = _recognizer ??= TextRecognizer(script: TextRecognitionScript.latin);
-      final page = pageFromRecognizedText(await rec.processImage(InputImage.fromFilePath(imagePath)));
+      final page = await _read(rec, imagePath);
       final rows = LabelTableBuilder.build(page);
       final angle = LabelTableBuilder.angleOf(page);
       // Ảnh cho dải ảnh hàng; không đọc được tệp thì chỉ mất dải ảnh, chữ vẫn dùng.
@@ -289,30 +291,69 @@ class MlKitOcrService implements OcrService {
     }
   }
 
-  /// Đọc lại vùng bảng đã cắt riêng, phóng khi chữ nhỏ (xem `LabelSecondRead`). Null khi không cần hay không làm được;
-  /// lỗi ở bước này không làm hỏng lần đọc đầu.
+  Future<OcrPage> _read(TextRecognizer rec, String imagePath) async =>
+      _checkDlAlpha(imagePath, pageFromRecognizedText(await rec.processImage(InputImage.fromFilePath(imagePath))));
+
+  /// Đọc lại vùng bảng đã cắt riêng, phóng khi chữ nhỏ (xem `LabelSecondRead`). Null khi không cần hay không làm được.
   Future<({OcrPage page, Uint8List bytes})?> _secondRead(TextRecognizer rec, String imagePath, OcrPage page) async {
     final region = LabelTableBuilder.tableRegion(page);
     if (region == null || region.textHeight <= 0) return null;
+    final scale = (secondReadTextHeight / region.textHeight).clamp(1.0, 4.0);
+    return _withCrop(
+      imagePath,
+      region.box,
+      scale,
+      (file) async => (page: await _read(rec, file.path), bytes: await file.readAsBytes()),
+    );
+  }
+
+  /// Nhìn lại trên ảnh từng chỗ đọc ra "d-alpha": ML Kit hay bỏ mất chữ "l" của "dl-alpha" (xem [DlAlphaCheck]).
+  Future<OcrPage> _checkDlAlpha(String imagePath, OcrPage page) async => DlAlphaCheck.apply(page, [
+    for (final m in DlAlphaCheck.find(page))
+      (
+        m,
+        await _withCrop(imagePath, m.crop, DlAlphaCheck.readHeight / m.textHeight, (file) async {
+              final (gray, width, height) = await _grayscale(await file.readAsBytes());
+              return DlAlphaCheck.read(gray, width, height, angle: m.angle, capital: m.capital);
+            }) ??
+            AlphaPrefix.unclear,
+      ),
+  ]);
+
+  static Future<(Uint8List, int, int)> _grayscale(Uint8List jpeg) async {
+    final codec = await ui.instantiateImageCodec(jpeg);
+    final image = (await codec.getNextFrame()).image;
+    try {
+      final rgba = Uint8List.sublistView((await image.toByteData())!);
+      final gray = Uint8List(image.width * image.height);
+      for (var i = 0; i < gray.length; i++) {
+        gray[i] = (rgba[4 * i] * 299 + rgba[4 * i + 1] * 587 + rgba[4 * i + 2] * 114) ~/ 1000;
+      }
+      return (gray, image.width, image.height);
+    } finally {
+      image.dispose();
+      codec.dispose();
+    }
+  }
+
+  /// Cắt [box] của ảnh, phóng [scale] lần, đưa tệp tạm cho [use] rồi xóa. Null khi không cắt được hay có lỗi: lần đọc đầu
+  /// vẫn dùng được.
+  Future<T?> _withCrop<T>(String imagePath, OcrBox box, double scale, Future<T> Function(File file) use) async {
     File? out;
     try {
       final dir = await (await _labelDir()).create(recursive: true);
-      out = File('${dir.path}/${clock.now().microsecondsSinceEpoch}_${_seq++}_bang.jpg');
-      final b = region.box;
-      final scale = (secondReadTextHeight / region.textHeight).clamp(1.0, 4.0);
+      out = File('${dir.path}/${clock.now().microsecondsSinceEpoch}_${_seq++}_cat.jpg');
       final ok = await _labelImage.cropForOcr(
         imagePath,
-        b.left,
-        b.top,
-        b.right,
-        b.bottom,
+        box.left,
+        box.top,
+        box.right,
+        box.bottom,
         scale,
         secondReadMaxSide,
         out.path,
       );
-      if (!ok) return null;
-      final page2 = pageFromRecognizedText(await rec.processImage(InputImage.fromFilePath(out.path)));
-      return (page: page2, bytes: await out.readAsBytes());
+      return ok ? await use(out) : null;
     } on Object catch (e, st) {
       ErrorReporter.report(e, st, source: 'ocr_service');
       return null;

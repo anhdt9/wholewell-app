@@ -6,6 +6,10 @@ library;
 
 import 'dart:math' as math;
 
+/// Đứng sau một chữ mà trên ảnh có thể còn chữ khác không đọc được: "d\uFFFD-alpha" là "d-alpha" hay "dl-alpha" (xem
+/// `DlAlphaCheck`). Bộ đọc nhãn bỏ ký tự này khỏi chữ, chỉ nhớ hàng nào có.
+const unreadableChar = '\uFFFD';
+
 class OcrPoint {
   final double x;
   final double y;

@@ -141,6 +141,17 @@ Dựa vào khuôn chung của bảng Supplement Facts: tiêu đề, khẩu phầ
   - ghép từng tên với lượng theo thứ tự vị trí sau khi đã xoay thẳng;
   - số lượng không khớp số tên thì mọi dòng của hàng đó là "cần kiểm", không gán.
 - Khớp mờ tên dạng, như đang làm với tên chất. Vd. `methytetrahydrofolic` vẫn là methylfolate. Giữ quy tắc an toàn: không chắc thì thận trọng.
+- **Nhìn lại chữ "d-alpha" trên ảnh** (thêm 24/12/2026; lỗi tìm ra khi sửa D02 của [kiểm toán dinh dưỡng](../audit-dinh-duong-2026-12-24.md)).
+  - Lý do: vitamin E ghi "d-alpha" là tự nhiên, "dl-alpha" là tổng hợp, hai loại tính vào giới hạn an toàn khác nhau. ML Kit hay làm mất chữ "l" gầy của "dl-alpha". Khi đó vitamin E tổng hợp thành tự nhiên mà không báo gì, và với nhãn ghi mg thì phần so với giới hạn chỉ còn khoảng một nửa.
+  - Chữ ML Kit trả về không cho biết chữ "l" có bị mất hay không, nên app phải nhìn lại ảnh.
+  - Cách làm:
+    - Mỗi chỗ ML Kit đọc ra "d-alpha", cắt riêng từ đó trong ảnh rồi đếm nét đứng ngay trước dấu gạch nối. Một nét kèm bụng chữ là "d", hai nét sát nhau là "dl". Chữ hoa thì xem chữ sát gạch nối là "D" hay "L".
+    - Nhìn rõ thì sửa chữ thành "d-alpha" hay "dl-alpha" trước khi dựng bảng. Hai lần đọc đều làm vậy, mỗi lần trên ảnh của lần đó.
+    - Nhìn không rõ (ảnh mờ, nét dính nhau, không cắt được ảnh) thì dòng là **chưa rõ dạng**, tính thận trọng như vitamin E không ghi dạng. Nếu lần đọc hai nhìn rõ thì theo lần hai. Lần đầu ra "d" mà lần hai ra "dl" thì cũng là chưa rõ dạng.
+    - ML Kit đọc ra "di-alpha", "d1-alpha", "d|-alpha" thì coi là "dl-alpha", không cần nhìn ảnh. Trong hơn 200 lần đọc, chưa nhãn "d-alpha" nào bị đọc như vậy.
+  - Không thêm chữ hay màn mới: dòng chưa rõ dạng hiện "tính thận trọng" như trước, và vẫn đổi được ở ô "Vitamin E tính theo".
+  - Chỉ áp cho ảnh nhãn. Quét mã vạch và gõ tay không đổi.
+  - Ô chữ cắt ra là tệp tạm, xóa ngay sau khi nhìn.
 - Khớp mờ tên chất và đơn vị theo độ dài từ, có danh sách lỗi OCR hay gặp lấy từ bộ thử: `80 ma` là mg, `Nacin` là niacin, `Cacum` là calcium, `Naçnesium` là magnesium. Danh sách có test, không đoán rộng: tên không đủ giống thì thành tên tự do, hoặc thành hàng trong mục "Chưa nhận ra".
 
 ### 3. Lưu và hiện dạng trên nhãn
@@ -184,7 +195,7 @@ Dựa vào khuôn chung của bảng Supplement Facts: tiêu đề, khẩu phầ
   - khoảng 1.500 sản phẩm ngẫu nhiên, có phân tầng theo dạng bào chế (viên, nang, bột, nước, kẹo dẻo…);
   - mỗi sản phẩm lấy bản ghi nhãn từ API v9 làm đáp án (tên, dạng, lượng, đơn vị, %DV) và ảnh JPEG trong PDF nhãn;
   - nghỉ giữa các yêu cầu để không quá giới hạn của API (khoảng 3 giờ cho 1.500 nhãn);
-  - ảnh chỉ để trong `tools/.cache`, không commit.
+  - ảnh chỉ để trong `tools/.cache`, không commit. Ngoại lệ (24/12/2026): `app/test/fixtures/dl_alpha/` có 26 ô ảnh nhỏ, mỗi ô chỉ gồm chữ quanh "d-alpha" hay "dl-alpha", và chữ ML Kit đọc ra của bốn nhãn, để test bước nhìn lại ở mục 2.
 - **Ảnh như chụp điện thoại.** Nhãn DSLD phẳng và rõ, còn ảnh người dùng chụp thì không. Mỗi nhãn tạo thêm vài bản bằng Pillow:
   - cắt quanh khung bảng (như người dùng chỉ chụp phần bảng);
   - nghiêng 3–10°;
@@ -245,6 +256,45 @@ Bản giống chụp đọc hai lần như app (`photo+pcs`, 69 nhãn, 298 dòng
 - Bộ giống chụp vẫn chưa đạt ngưỡng bỏ sót 10%: phần lớn do OCR không đọc ra chữ (mục "Đo ảnh chụp"). Ảnh giống chụp là ảnh mô phỏng, còn phải đo trên nhãn chụp thật.
 - Giới hạn: bảng cong mạnh mà tên chất ngắn, cột số ở rất xa thì vẫn có thể lệch hàng.
 
+## Nhìn lại "d-alpha" trên ảnh (24/12/2026)
+
+Đáp án là dạng vitamin E mà DSLD ghi cho nhãn đó.
+
+**Dạng của dòng vitamin E**, đường đọc của app, bộ phẳng `flat+crop2`, các nhãn đọc đúng lượng, trước và sau khi thêm bước nhìn lại:
+
+| Nhãn in | Ra tự nhiên | Ra tổng hợp | Chưa rõ dạng (tính thận trọng) |
+|---|---|---|---|
+| "dl-alpha", 25 nhãn | 4 → **0** | 7 → 17 | 14 → 8 |
+| "d-alpha", 54 nhãn | 42 → 43 | 0 → **0** | 12 → 11 |
+
+- Ngoài dạng và chữ của vitamin E, không dòng nào trong 1.418 nhãn đổi lượng, đơn vị hay dấu "cần kiểm". Hai nhãn đổi tên sản phẩm gợi ý, vì tên đó lấy từ chữ có "d-alpha".
+
+**Riêng bước nhìn ảnh**, ở mọi chỗ ML Kit đọc ra "d-alpha" trong bộ nhãn:
+
+| Nhãn in | Số chỗ | Nhìn ra "d" | Nhìn ra "dl" | Không rõ |
+|---|---|---|---|---|
+| "dl-alpha", ảnh phẳng | 29 | **0** | 27 | 2 |
+| "d-alpha", ảnh phẳng | 209 | 203 | **0** | 6 |
+| "d-alpha", ảnh giống chụp | 24 | 19 | **0** | 5 |
+| DSLD không ghi dạng, xem bằng mắt | 48 | 19 | 12 | 17 |
+
+- Các ngưỡng đặt theo ba hàng đầu. Hàng cuối không dùng để đặt ngưỡng: cả 31 chỗ nhìn ra "d" hay "dl" đều đúng với chữ trên ảnh.
+- Thử thêm 2.433 ảnh chữ tự vẽ (khoảng 60 phông, chữ nhỏ, mờ, nhiễu, nghiêng): "dl" nhìn nhầm thành "d" 3 trên 1.360, "d" nhầm thành "dl" 8 trên 1.073.
+
+**Trên máy ảo**, bằng ML Kit và bước cắt ảnh thật của app. Bộ thử chỉ có hai nhãn "dl-alpha" ở bản giống chụp, nên tạo thêm bản này cho cả 30 nhãn "dl-alpha", cùng cách với bộ thử (mục 6):
+
+| Nhãn in | Ảnh | Ra tự nhiên | Ra tổng hợp | Chưa rõ dạng | Không ra dòng vitamin E |
+|---|---|---|---|---|---|
+| "dl-alpha", giống chụp | 30 | **0** | 10 | 12 | 8 |
+| "dl-alpha", phẳng | 10 | **0** | 7 | 3 | 0 |
+| "d-alpha", giống chụp | 18 | 8 | **0** | 5 | 5 |
+| "d-alpha", phẳng | 9 | 7 | **0** | 2 | 0 |
+
+- Trong 30 ảnh giống chụp của nhãn "dl-alpha", ML Kit đọc ra "d-alpha" ở 9 ảnh. App sửa 5 ảnh thành tổng hợp, để 4 ảnh là chưa rõ dạng.
+- Cái giá: hai ảnh nhãn "d-alpha" (331109 và ảnh giống chụp của 74834) trước đây ra đúng tự nhiên, nay thành chưa rõ dạng vì chữ mờ.
+- Mỗi chỗ nhìn lại thêm khoảng 0,15 giây, lâu nhất 0,3 giây. Đọc cả ảnh trên máy ảo này thường mất 3–20 giây.
+- Ảnh giống chụp là ảnh mô phỏng, còn phải đo trên nhãn chụp thật.
+
 ## Tiêu chí đạt
 
 - [ ] Nhãn B-complex (một cột): đủ 10 dòng, đúng chất và lượng (6,5 mg riboflavin, 8,5 mg B6, 12 µg B12, 300 µg biotin), có dạng của 9 dòng. Riêng 6,5 và 8,5: nếu OCR vẫn mất dấu chấm thì dòng là "cần kiểm" có số ngụ ý, không được hiện như đã đúng.
@@ -257,6 +307,7 @@ Bản giống chụp đọc hai lần như app (`photo+pcs`, 69 nhãn, 298 dòng
   - **Bỏ sót ≤ 10%.** Không tính hàng nằm trong "Chưa nhận ra". Hiện là 51,9%.
   - Tỷ lệ dòng đúng hoàn toàn báo con số trước và sau, không đặt ngưỡng.
 - [ ] Tập con của bộ thử chạy trong CI, không được tụt so với lần ghi trước.
+- [ ] Vitamin E (24/12/2026): trên bộ thử DSLD, không nhãn "dl-alpha" nào ra dạng tự nhiên, không nhãn "d-alpha" nào ra dạng tổng hợp. Nhìn ảnh không rõ thì dòng là chưa rõ dạng.
 
 ## Ngoài phạm vi
 

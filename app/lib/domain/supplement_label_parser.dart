@@ -6,6 +6,8 @@ import 'dart:math' as math;
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
+import 'label_ocr/ocr_page.dart';
+
 class ParsedIngredientLine {
   final String rawLine;
   final String? nutrientId;
@@ -1029,8 +1031,17 @@ class SupplementLabelParser {
 
   static final _letterOInNumberRe = RegExp(r'(?<=\d)[oO](?=\d|\s*(?:mg|mcg|ma|iu)\b)', caseSensitive: false);
 
-  /// [uncertainRows]: chỉ số hàng trong [rawLines] mà bước dựng bảng không chắc lượng thuộc hàng nào.
-  static ParsedLabelPackage parsePackage(List<String> rawLines, {Set<int> uncertainRows = const {}}) {
+  /// "d-alpha" là một từ riêng: không khớp "mixed alpha".
+  static final _dAlphaRe = RegExp(r'\bd[- ]alpha');
+
+  /// [uncertainRows]: chỉ số hàng trong [rows] mà bước dựng bảng không chắc lượng thuộc hàng nào.
+  static ParsedLabelPackage parsePackage(List<String> rows, {Set<int> uncertainRows = const {}}) {
+    // "d\uFFFD-alpha": nhìn trên ảnh không rõ là "d" hay "dl" (`DlAlphaCheck`), nên hàng đó không nhận dạng tự nhiên.
+    final unclearAlpha = {
+      for (final (i, l) in rows.indexed)
+        if (l.contains(unreadableChar)) i,
+    };
+    final rawLines = unclearAlpha.isEmpty ? rows : [for (final l in rows) l.replaceAll(unreadableChar, '')];
     // Nhãn kẻ dấu chấm dẫn dòng ("Biotin........ 300 mcg"): OCR hay để sót một dấu chấm trước lượng (" .5000 mcg").
     final dotLeaders = rawLines.where(_leaderRunRe.hasMatch).length >= 3;
     final indexed = _splitSegmentsIndexed([
@@ -1341,7 +1352,7 @@ class SupplementLabelParser {
       } else if (matchedNid == 'vitE') {
         if (lower.contains('dl-alpha') || lower.contains('dl alpha')) {
           form = NutrientForm.synthetic2r;
-        } else if (lower.contains('d-alpha') || lower.contains('d alpha')) {
+        } else if (_dAlphaRe.hasMatch(lower) && !rawRows.any(unclearAlpha.contains)) {
           form = NutrientForm.natural2r;
         }
       } else if (matchedNid == 'vitA') {

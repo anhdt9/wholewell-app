@@ -7,6 +7,7 @@
 library;
 
 import 'package:health_engine/health_engine.dart';
+import 'package:wholewell/domain/label_ocr/ocr_page.dart';
 import 'package:wholewell/domain/supplement_label_parser.dart';
 
 /// Kết quả gộp: các hàng đưa vào bộ đọc nhãn, chỉ số hàng không chắc, và mỗi hàng lấy từ lần đọc nào, hàng thứ mấy.
@@ -35,6 +36,17 @@ abstract final class LabelSecondRead {
       final k = _key(q);
       if (k != null) (byKey[k] ??= []).add(q);
     }
+    // Vitamin E "d" hay "dl" (`DlAlphaCheck`): lần đầu nhìn ảnh không rõ thì theo lần hai, nhìn trên ảnh đã phóng; lần
+    // đầu ra "d" mà lần hai ra "dl" thì không rõ.
+    final forms = {for (final q in byKey['vitE'] ?? const <ParsedIngredientLine>[]) q.form};
+    final base = switch (forms.singleOrNull) {
+      NutrientForm.natural2r => [for (final l in first) l.replaceAll(_unclearPrefixRe, '-')],
+      NutrientForm.synthetic2r => [
+        for (final l in first)
+          l.replaceAll(_unclearPrefixRe, 'l-').replaceAllMapped(_naturalPrefixRe, (m) => '${m[0]}$unreadableChar'),
+      ],
+      _ => first,
+    };
     final uncertain = {...firstUncertain};
     final firstKeys = <String>{};
     for (final p in a) {
@@ -50,7 +62,7 @@ abstract final class LabelSecondRead {
       for (final q in b)
         if (_key(q) case final k? when !firstKeys.contains(k)) ...q.rawRows,
     }.toList()..sort();
-    final lines = [...first];
+    final lines = [...base];
     for (final j in picked) {
       if (secondUncertain.contains(j)) uncertain.add(lines.length);
       lines.add(second[j]);
@@ -58,6 +70,9 @@ abstract final class LabelSecondRead {
     }
     return SecondReadMerge(lines, uncertain, sources);
   }
+
+  static final _unclearPrefixRe = RegExp('$unreadableChar[-–— ]*');
+  static final _naturalPrefixRe = RegExp(r'\bd(?=[- ]alpha)', caseSensitive: false);
 
   /// Axit folic và folate là một chất khi so hai lần đọc.
   static String? _key(ParsedIngredientLine p) => p.nutrientId == 'folicAcid' ? 'folate' : p.nutrientId;
