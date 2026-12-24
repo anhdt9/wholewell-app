@@ -1,6 +1,6 @@
 # Trạng thái dự án
 
-Cập nhật 23/12/2026. Agent cập nhật tệp này khi xong một việc.
+Cập nhật 24/12/2026. Agent cập nhật tệp này khi xong một việc.
 
 Người mới nhận dự án: đọc [handoff.md](handoff.md) trước.
 
@@ -1624,3 +1624,9 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - `AppCoordinator` nghe phiên: vừa vào được màn chính (xong khai báo, khôi phục từ Chào mừng, mở khóa máy) thì đưa ngày đang xem về hôm nay. Đang ở trong app thì như cũ: qua 0 giờ không tự đổi ngày đang xem.
     - Ghi thêm vào [đặc tả tab-return-today](specs/tab-return-today.md).
     - Test: `app_coordinator_test` (khai báo dở qua đêm, qua 0 giờ khi đang khai báo, chờ mở khóa máy qua đêm, giữ ngày đang xem khi đã ở trong app), `backup_privacy_test` (cả app, khôi phục từ Chào mừng qua nửa đêm). Bốn ca lỗi đều hỏng với code cũ.
+325. **Thử trên máy ảo bốn bài còn lại của checklist thử nghiệm kín** (24/12/2026, nhánh `kiem-thu/bon-bai-may-ao`; chỉ tài liệu, không đổi code). Bản dev release dựng từ `2ea691e`, dữ liệu giả, bấm qua giao diện trên hai máy ảo tạm API 36 và Android 11. Cả bốn bài đạt, không tìm ra lỗi mới. Kết quả ở [checklist](closed-beta-checklist.md) và [bảng kết quả](device-test-script.md).
+    - Khởi động lại (API 36, Android 11): trước lần mở khóa đầu tiên Android không cho mở app, app không chạy, không crash. Giờ uống rơi vào lúc máy còn khóa thì mở khóa xong, chưa mở app, được nhắc bù sau 1 phút (API 36) và 36 giây (Android 11); chuông được đặt lại đủ, dữ liệu còn nguyên. Khoảng chờ là lúc Android báo lần lượt cho từng app rằng máy đã bật xong (`BOOT_COMPLETED`); app nhận được thì hiện thông báo trong khoảng 3 giây.
+    - Đổi, xóa khóa màn hình (Android 11; API 35, 36 đã đạt ở mục 321): đổi mã PIN, xóa khóa, khởi động lại khi không khóa, đặt lại mã PIN; lần nào app cũng mở được, bản xuất JSON trước và sau chỉ khác các thay đổi tự nhập trong lúc thử.
+    - Sao lưu tệp (Android 11), dữ liệu có ở cả 29 bảng: tạo tệp, nhập sai mã, xóa toàn bộ, khôi phục; bản xuất JSON giống hệt nhau. Khép lại phần "dữ liệu thử không có món ăn, nước" của mục 322.
+    - Màn hình tắt lâu (API 36): app đã đóng, màn hình tắt 1 giờ 22 phút, máy ngủ sâu (Doze, ép bằng lệnh), chuông 09:05 tới lúc 09:05:00. Thêm bài 10 vào [kịch bản thử](device-test-script.md) cho máy thật.
+    - Các ô trong checklist vẫn để trống: chỉ đánh dấu khi đạt trên máy thật. Bốn bài này còn phải làm trên S24 vì máy ảo không có phần cứng giữ khóa (Keystore) và chế độ tiết kiệm pin của Samsung. Tệp ở app Google Drive cũng chưa thử. Đã xóa hai máy ảo tạm.
