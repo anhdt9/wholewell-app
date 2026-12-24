@@ -240,6 +240,47 @@ void main() {
     }
   });
 
+  test('thư viện thật: món thiếu số không mất phần đã biết (kiểm toán 24/12/2026, D08, D09)', () async {
+    final repo = await SqliteFoodLibraryRepository.openVerifiedPath(
+      path: '../../app/assets/food_library.db',
+      expectedSha256: 'test',
+      alreadyVerified: true,
+    );
+    addTearDown(repo.close);
+    Future<IntakeItem> bowl(String id, double grams) async {
+      final food = (await repo.getById(id))!;
+      return itemFromLines(
+        label: food.nameVi,
+        source: IntakeSource.food,
+        lines: repo.computeLines(food, grams, pack: _pack),
+        meal: MealSlot.lunch,
+        at: DateTime(2026, 12, 25, 12),
+        addedSugarKnown: food.addedSugarKnown,
+        entryId: '$id-$grams',
+      );
+    }
+
+    // Canh chua: 6 g đường trắng mỗi bát đã biết, nước dùng chưa rõ.
+    final one = sugarCheck(_pack, [await bowl('recipe:canh-chua-ca', 300)]);
+    expect(one.addedSugarG, closeTo(5.9976, 1e-3));
+    expect(one.mealsOverLimit, isEmpty);
+    expect(one.unknownSugarFoods, ['Canh chua cá'], reason: 'vẫn ghi là chưa rõ');
+    final two = sugarCheck(_pack, [
+      await bowl('recipe:canh-chua-ca', 300),
+      await bowl('recipe:canh-chua-ca', 300.0001),
+    ]);
+    expect(two.mealsOverLimit.single.grams, closeTo(11.9952, 1e-3));
+
+    // Phở bò: không nguyên liệu nào rõ là có đường, không ghi dòng 0.
+    final pho = (await repo.getById('recipe:pho-bo'))!;
+    expect(pho.addedSugarKnown, isFalse);
+    expect(pho.nutrientsPer100g.where((n) => n.nutrientId == 'addedSugar'), isEmpty);
+
+    // Kem tươi béo: USDA chỉ ghi retinol, tổng vitamin A ít nhất bằng lượng đó.
+    final cream = await bowl('usda:2346386', 100);
+    expect((cream.amount('vitA'), cream.amount('retinol')), (327, 327));
+  });
+
   test('truy vấn khớp trọn từ: bỏ dấu sao, giữ dấu khi gõ có dấu, bỏ tầng có dấu khi không cần', () {
     expect(buildSafeFts5MatchQuery('Cá  mú', prefix: false), '"ca" "mu"');
     expect(buildSafeFts5MatchQuery('Cá mú'), '"ca"* "mu"*');

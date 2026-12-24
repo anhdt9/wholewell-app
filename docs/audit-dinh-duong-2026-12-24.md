@@ -93,6 +93,8 @@ Hai sản phẩm, mỗi sản phẩm 600 µg axit folic. `byNutrient` trả hai 
 
 ### D07 · P1 · Hôm nay cộng EPA và DHA hai lần
 
+> **Đã sửa 25/12/2026**, xem mục 331 trong [status.md](status.md). Phần bên dưới mô tả bản trước khi sửa. Tổng tính lại từ lần uống đã ghi nên các ngày cũ cũng hiện đúng.
+
 Nhãn giả có 1.000 mg dầu cá, tổng EPA + DHA 600 mg, EPA 360 mg và DHA 240 mg. Chi tiết sản phẩm lấy **600 mg** và hiện 60%, Hôm nay lấy **1.200 mg** cho đúng một lần uống. Quét theo tên dòng tìm thấy 36 nhãn có cả dòng chung và hai thành phần riêng, cần kiểm từng nhãn trước khi kết luận. Ví dụ DSLD 64203 có tổng 1.000 và hai phần 734, 267 mg.
 
 `omega3_purity.dart:118–160` đã tách dòng chung, `nutrient_groups.dart:239–249,480` cộng tất cả. Dùng cùng cách chọn dòng trong từng lần uống, rồi mới cộng các lần. Tỷ lệ trên nhãn chỉ mô tả hàm lượng, không đánh giá chất lượng sản phẩm.
@@ -101,11 +103,15 @@ Nhãn giả có 1.000 mg dầu cá, tổng EPA + DHA 600 mg, EPA 360 mg và DHA 
 
 ### D08 · P1 · Mất phần đường đã biết trong công thức mẫu
 
+> **Đã sửa 25/12/2026**, xem mục 331 trong [status.md](status.md). Phần bên dưới mô tả bản trước khi sửa. Món và lần uống đã ghi không tự đổi.
+
 Một bát `recipe:canh-chua-ca` 300 g gồm 6 g đường trắng USDA 2710258, tương ứng **5,9976 g đường bổ sung**. Nước dùng USDA 171609 chưa rõ đường bổ sung. `tools/build_food_library.py:356–419` xóa toàn bộ dòng đường của công thức khi một nguyên liệu thiếu số. Hai bát cùng bữa đã có ít nhất **11,9952 g** từ đường trắng. App báo chưa rõ nhưng không phát cờ vượt 10 g từ hai bát đó. Chép thành món nhà nấu lại giữ phần đường đã biết theo `app/lib/domain/home_recipe_food.dart:37–67`.
 
 Cần giữ đồng thời tổng tối thiểu đã biết và cờ còn thiếu. Nếu phần đã biết vượt mốc thì vẫn phải báo. Nếu phần đã biết chưa vượt thì không kết luận cả bữa dưới mốc. Thử một bát kèm 5 g đã biết từ món khác, hai bát, món nhà nấu và ghi lại bữa. [Hướng dẫn về đường bổ sung](https://www.realfood.gov/documents/DGA.pdf) và [phương pháp FPED của USDA](https://www.ars.usda.gov/ARSUserFiles/80400530/pdf/fped/FPED_1718.pdf#page=52).
 
 ### D09 · P1 · Có retinol nhưng tổng vitamin A bằng 0
+
+> **Đã sửa 25/12/2026**, xem mục 331 trong [status.md](status.md). Phần bên dưới mô tả bản trước khi sửa. Món và lần uống đã ghi không tự đổi.
 
 Có **26 món USDA** chứa retinol dương, thiếu dòng vitamin A tổng. Ví dụ `usda:2346386` kem tươi béo có 327 µg retinol/100 g, chỉ sinh khóa `retinol`. Engine đưa 327 vào giới hạn mà tổng vitamin A là 0. Khi đây là nguồn duy nhất, phần đóng góp ở Chi tiết còn bỏ món do tổng khóa `vitA` bằng 0.
 

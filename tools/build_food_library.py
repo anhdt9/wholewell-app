@@ -28,8 +28,8 @@ RECIPES_PATH = DATA / "vn_recipes.json"
 OUT_DB = ROOT / "app/assets/food_library.db"
 OUT_MANIFEST = ROOT / "app/assets/food_library_manifest.json"
 
-LIBRARY_VERSION = "2026.12.12-4"
-BUILT_AT = "2026-12-12"
+LIBRARY_VERSION = "2026.12.25-1"
+BUILT_AT = "2026-12-25"
 USDA_RELEASE = "FDC Foundation 2026-10 / SR Legacy 2018-04 / FNDDS 2021-2023"
 FPED_RELEASE = "FPED 2021-2023"
 
@@ -213,6 +213,13 @@ def extract_nutrients(food_obj: dict, added_sugar_g: float | None) -> tuple[list
         form = "retinol" if pack_id == "retinol" else None
         if val > 0:
             rows.append((pack_id, "food", form, val, None, unit))
+
+    # Món có retinol mà USDA không ghi vitamin A tổng (Foundation: phô mai, kem, sữa chua…): 1 µg retinol = 1 µg RAE
+    # (FDA, hướng dẫn đổi đơn vị 2019), nên tổng ít nhất bằng lượng retinol. Không có dòng tổng thì app hiện vitamin A
+    # bằng 0 dù vẫn so retinol với giới hạn (kiểm toán 24/12/2026, D09). USDA có tổng thì giữ nguyên, không cộng thêm.
+    retinol = by_id[1105][0] if 1105 in by_id else 0.0
+    if retinol > 0 and 1106 not in by_id:
+        rows.append(("vitA", "food", None, retinol, None, "ug_RAE"))
 
     # Folate: 1186/1187 (SR Legacy, FNDDS) hoặc fallback 1177 (Foundation & fallback SR Legacy)
     folate_unsep = False
@@ -411,9 +418,10 @@ def build_recipe_record(rec: dict, by_fdc: dict[str, list[tuple]], by_fdc_meta: 
         if not any(k[0] == "addedSugar" for k in acc):
             acc[("addedSugar", "food", None, "g")] = 0.0
     else:
-        # Có nguyên liệu chưa rõ: không ghi tổng dở (app hiện "chưa rõ đường bổ sung").
-        acc = {k: v for k, v in acc.items() if k[0] != "addedSugar"}
-        ul_acc = {k: v for k, v in ul_acc.items() if k[0] != "addedSugar"}
+        # Có nguyên liệu chưa rõ: giữ phần đã biết (vd. đường trắng) để vẫn báo khi riêng phần này đã vượt mức mỗi bữa;
+        # added_sugar_known = 0 nên app vẫn hiện "chưa rõ đường bổ sung" (kiểm toán 24/12/2026, D08). Phần đã biết bằng 0
+        # thì không ghi dòng 0.
+        acc = {k: v for k, v in acc.items() if k[0] != "addedSugar" or v > 0}
     if not energy_known:
         # Không ghi tổng dở: app hiện "chưa rõ năng lượng".
         acc = {k: v for k, v in acc.items() if k[0] != "energyKcal"}
