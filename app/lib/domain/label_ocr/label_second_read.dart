@@ -58,9 +58,16 @@ abstract final class LabelSecondRead {
       if (others == null || amount == null || p.rawRows.isEmpty) continue;
       if (!others.any((q) => _same(q, p.unit, amount))) uncertain.add(p.rawRows.last);
     }
+    // Hàng nêu dạng ở dưới một chất có thể kèm lượng của chất khác (bảng hai cột): không thêm, để chất kia không thành hai
+    // dòng.
+    final amountRows = {
+      for (final q in b)
+        if (q.rawRows.isNotEmpty) q.rawRows.last,
+    };
     final picked = <int>{
       for (final q in b)
-        if (_key(q) case final k? when !firstKeys.contains(k)) ...q.rawRows,
+        if (_key(q) case final k? when !firstKeys.contains(k))
+          ...q.rawRows.where((j) => j <= q.rawRows.last || !amountRows.contains(j)),
     }.toList()..sort();
     final lines = [...base];
     for (final j in picked) {

@@ -152,6 +152,12 @@ Dựa vào khuôn chung của bảng Supplement Facts: tiêu đề, khẩu phầ
   - Không thêm chữ hay màn mới: dòng chưa rõ dạng hiện "tính thận trọng" như trước, và vẫn đổi được ở ô "Vitamin E tính theo".
   - Chỉ áp cho ảnh nhãn. Quét mã vạch và gõ tay không đổi.
   - Ô chữ cắt ra là tệp tạm, xóa ngay sau khi nhìn.
+- **Dạng in ở hàng dưới lượng** (thêm 24/12/2026, chủ dự án yêu cầu sửa).
+  - Nhiều nhãn in "Vitamin E 90 mg 600%" rồi xuống hàng "(as dl-alpha tocopheryl acetate)". Trước đây hàng dưới chỉ được giữ làm chữ để xem, còn cách tính vẫn là chưa rõ dạng. Nay tính như in cùng hàng, cho vitamin E, folate, vitamin A, canxi, sắt.
+  - Chỉ nhận khi hàng ngay dưới nêu tên của đúng chất đó, và hàng có lượng chưa nêu dạng. Hàng dưới có tên chất khác đứng trước ("Silicon (as Choline-…"), hay có lượng riêng, thì không nhận.
+  - Phần nêu dạng chưa có dấu đóng ngoặc thì đọc tiếp tối đa hai hàng.
+  - Dạng tính nhẹ hơn "chưa rõ" (vitamin E tự nhiên, methylfolate, beta-caroten) cần chắc hơn. Ngoặc mở từ hàng có lượng, hay gần đó có nhắc "dl-alpha" hoặc axit folic, thì vẫn là chưa rõ dạng. Beta-caroten còn phải nằm trọn trong ngoặc mở và đóng ở các hàng dưới, không có chữ đứng trước.
+  - Lần đọc hai có hàng dạng nằm chung với lượng của chất khác thì không ghép hàng đó, để chất kia không thành hai dòng.
 - Khớp mờ tên chất và đơn vị theo độ dài từ, có danh sách lỗi OCR hay gặp lấy từ bộ thử: `80 ma` là mg, `Nacin` là niacin, `Cacum` là calcium, `Naçnesium` là magnesium. Danh sách có test, không đoán rộng: tên không đủ giống thì thành tên tự do, hoặc thành hàng trong mục "Chưa nhận ra".
 
 ### 3. Lưu và hiện dạng trên nhãn
@@ -295,6 +301,19 @@ Bản giống chụp đọc hai lần như app (`photo+pcs`, 69 nhãn, 298 dòng
 - Mỗi chỗ nhìn lại thêm khoảng 0,15 giây, lâu nhất 0,3 giây. Đọc cả ảnh trên máy ảo này thường mất 3–20 giây.
 - Ảnh giống chụp là ảnh mô phỏng, còn phải đo trên nhãn chụp thật.
 
+## Dạng in ở hàng dưới lượng (24/12/2026)
+
+So mọi dòng của 1.418 nhãn trong bộ thử, trước và sau, theo đường đọc của app (bản phẳng và bản giống chụp):
+
+- 28 dòng từ chưa rõ dạng thành có dạng, đều khớp dạng NIH DSLD ghi: vitamin E 14 (8 tự nhiên, 6 tổng hợp), folate 3, vitamin A 3, canxi 6, sắt 2.
+- 10 dòng khác có thêm chữ dạng để xem.
+- Vitamin E bản phẳng, các dòng đọc đúng lượng: đúng tự nhiên 43 → 51, đúng tổng hợp 18 → 24, chưa rõ dạng dù DSLD có ghi 19 → 5. Không dòng nào ra ngược loại.
+- Không dòng nào đổi lượng, đơn vị hay dấu "cần kiểm"; số dòng không đổi.
+- Quét mã vạch: 94.612 sản phẩm, 0 sản phẩm đổi.
+- Thử 16.104 cách ngắt hàng của nhãn trộn nguồn, có dấu ngoặc bị đọc sai hay mất: quy tắc mới không làm thêm cách nào ra dạng tính nhẹ hơn.
+
+Chưa làm: phần nêu dạng bắt đầu ở hàng có lượng rồi tràn xuống dưới (folate ở nhãn 249760, 320533).
+
 ## Tiêu chí đạt
 
 - [ ] Nhãn B-complex (một cột): đủ 10 dòng, đúng chất và lượng (6,5 mg riboflavin, 8,5 mg B6, 12 µg B12, 300 µg biotin), có dạng của 9 dòng. Riêng 6,5 và 8,5: nếu OCR vẫn mất dấu chấm thì dòng là "cần kiểm" có số ngụ ý, không được hiện như đã đúng.
@@ -308,6 +327,7 @@ Bản giống chụp đọc hai lần như app (`photo+pcs`, 69 nhãn, 298 dòng
   - Tỷ lệ dòng đúng hoàn toàn báo con số trước và sau, không đặt ngưỡng.
 - [ ] Tập con của bộ thử chạy trong CI, không được tụt so với lần ghi trước.
 - [ ] Vitamin E (24/12/2026): trên bộ thử DSLD, không nhãn "dl-alpha" nào ra dạng tự nhiên, không nhãn "d-alpha" nào ra dạng tổng hợp. Nhìn ảnh không rõ thì dòng là chưa rõ dạng.
+- [ ] Dạng ở hàng dưới lượng (24/12/2026): ra cùng dạng như in cùng hàng. Nhãn trộn hai nguồn, ngắt hàng ở chỗ nào cũng không thành dạng tính nhẹ hơn.
 
 ## Ngoài phạm vi
 
