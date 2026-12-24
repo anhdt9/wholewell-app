@@ -372,7 +372,7 @@ class DsldIngredientMapper {
     return EditableIngredient(
       nutrientId: nutrientId,
       freeName: nutrientId == null ? ing : null,
-      form: p?.form ?? NutrientForm.unknown,
+      form: p == null ? NutrientForm.unknown : _formOf(f, p),
       labelAmount: amount,
       labelUnit: unit,
       isCompound: p != null && p.compoundKind != CompoundKind.elemental,
@@ -382,7 +382,42 @@ class DsldIngredientMapper {
     );
   }
 
-  /// Dạng trên nhãn từ DSLD (chỉ để xem, không đổi cách tính); rỗng thì null, dài quá thì cắt như ô "Dạng trên nhãn".
+  /// Chất mà app dùng dạng: vitamin A, E, folate (phần vào giới hạn an toàn, hệ số đổi IU và DFE), canxi (lời nhắc uống
+  /// canxi carbonat cùng bữa), sắt (tên dạng ở nguồn của chất). Chất khác thì dạng chỉ là chữ để xem. Tên dòng phải là
+  /// tên chất: lượng của "Mixed Tocopherols" không phải lượng vitamin E, "Quatrefolic" không phải axit folic dù trường
+  /// dạng ghi vậy (đặc tả dsld-library, mục 5).
+  static final _formMatters = {
+    'vitA': RegExp(r'\bvitamin a\b', caseSensitive: false),
+    'vitE': RegExp(r'\bvitamin e\b', caseSensitive: false),
+    'folate': RegExp(r'\bfolate\b', caseSensitive: false),
+    'calcium': RegExp(r'\bcalcium\b', caseSensitive: false),
+    'iron': RegExp(r'\biron\b', caseSensitive: false),
+  };
+
+  /// Dạng để tính của dòng [f] mà tên và lượng đã đọc ra [p]. DSLD ghi dạng ở trường riêng, nên đọc lại cả dòng như nhãn
+  /// in, vd. "Vitamin A (as Beta-Carotene) 7500 mcg RAE", bằng chính bộ đọc nhãn: cùng một nhãn thì mã vạch và ảnh cho
+  /// cùng dạng (kiểm toán 24/12/2026, D02). Chỉ lấy dạng, và chỉ khi dòng vẫn đọc ra đúng chất, lượng, đơn vị như [p];
+  /// không thì dạng chưa rõ, tính giới hạn thận trọng.
+  static String _formOf(DsldFact f, ParsedIngredientLine p) {
+    final name = f.ingredient.trim();
+    final label = f.form.trim();
+    if (p.form != NutrientForm.unknown || label.isEmpty) return p.form;
+    if (!(_formMatters[p.nutrientId]?.hasMatch(name) ?? false)) return p.form;
+    final form = SupplementLabelParser.parseLines(['$name (as $label) ${f.amount} ${f.unit}'])
+        .where(
+          (l) =>
+              l.nutrientId == p.nutrientId &&
+              l.amount == p.amount &&
+              l.unit == p.unit &&
+              l.compoundKind == p.compoundKind,
+        )
+        .firstOrNull
+        ?.form;
+    // Methylfolate còn phải xét cả nhãn, xem [_methylFolateFromLabelForm].
+    return form == null || form == NutrientForm.naturalFolate ? NutrientForm.unknown : form;
+  }
+
+  /// Dạng trên nhãn từ DSLD, đúng chữ để xem; rỗng thì null, dài quá thì cắt như ô "Dạng trên nhãn".
   static String? _labelForm(String raw) {
     final t = raw.trim();
     if (t.isEmpty) return null;

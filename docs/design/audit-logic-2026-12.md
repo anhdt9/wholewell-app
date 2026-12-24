@@ -53,9 +53,10 @@ Dòng trùng dùng đúng kiểu hiển thị của các lý do "cần kiểm" h
 ```
 
 - Hai dòng cùng chất, cùng dạng đều bị đánh dấu, dù lượng khác hay giống nhau (cùng lượng là nhãn in lặp, vẫn bị cộng gấp đôi).
+- Một dòng rõ dạng, một dòng chưa rõ dạng cũng bị đánh dấu cả hai, cùng câu lý do (thêm 24/12/2026, kiểm toán dinh dưỡng D02).
 - Xóa một trong hai dòng thì dòng còn lại hết lý do và chọn được ngay.
 - Bảng Sửa của dòng trùng có thêm câu giải thích phía trên nút "Xác nhận dòng này". Bấm nút này thì dòng đó được chọn, không còn lý do.
-- Hai dòng khác dạng chất (vd. vitamin A dạng có sẵn và beta-caroten) không bị đánh dấu.
+- Hai dòng đã rõ hai dạng khác nhau (vd. vitamin A dạng có sẵn và beta-caroten) không bị đánh dấu.
 
 ### Mục 4. Sao lưu và khôi phục
 

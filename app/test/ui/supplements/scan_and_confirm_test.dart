@@ -426,16 +426,10 @@ void main() {
 
   test('Chọn tất cả không tự tích dòng có số khá lớn; người dùng tích riêng dòng đó (mục 3.3)', () {
     final vm = _confirm([
-      EditableIngredient(nutrientId: 'zinc', labelAmount: 15, labelUnit: LabelUnit.mg),
-      EditableIngredient(
-        nutrientId: 'zinc',
-        labelAmount: 500,
-        labelUnit: LabelUnit.mg,
-        form: 'x',
-        duplicateReviewed: true,
-      ),
+      EditableIngredient(nutrientId: 'copper', labelAmount: 1, labelUnit: LabelUnit.mg),
+      EditableIngredient(nutrientId: 'zinc', labelAmount: 500, labelUnit: LabelUnit.mg),
     ]);
-    expect(vm.largeAmountWarning(vm.lines[1]), isTrue);
+    expect([for (final l in vm.lines) vm.largeAmountWarning(l)], [false, true]);
     vm.setAllConfirmed(true);
     expect([for (final l in vm.lines) l.confirmed], [true, false]);
     vm.setConfirmed(1, true);

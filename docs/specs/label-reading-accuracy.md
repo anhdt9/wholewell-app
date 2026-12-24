@@ -78,7 +78,7 @@ Nguyên nhân chính là chung cho mọi nhãn, không riêng nhãn nào:
 ## Ràng buộc
 
 - Áp dụng quy tắc trong AGENTS.md: OCR chạy trên máy, không dùng AI tạo sinh (đã bỏ Gemini Nano ở PR #255), người dùng xác nhận từng dòng, engine quyết định mọi số và cảnh báo.
-- Dạng trên nhãn là **chữ để xem**, không đổi cách tính. Cách tính vẫn chỉ theo các dạng engine đã biết, như hiện nay.
+- Dạng trên nhãn là **chữ để xem**, sửa chữ này không đổi cách tính. Cách tính vẫn chỉ theo các dạng engine đã biết, như hiện nay. Quét mã vạch: app đọc dạng DSLD ghi để chọn sẵn cách tính, như khi đọc ảnh (sửa 24/12/2026, [dsld-library](dsld-library.md) mục 5).
 - Không gợi ý dạng nào tốt hơn, không so giá, không gợi ý nhãn hàng.
 - Sản phẩm đã lưu không tự đổi. Muốn có dạng thì người dùng sửa dòng hoặc chụp lại.
 

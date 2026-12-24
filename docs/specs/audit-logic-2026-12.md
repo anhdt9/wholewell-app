@@ -40,6 +40,7 @@ Không có nguồn mới. 50 MiB và 512 MiB là giới hạn kỹ thuật của
 - `DsldIngredientMapper` giữ nguyên danh sách dòng.
 - `ConfirmIngredientsViewModel.reviewReason` thêm lý do `duplicateNutrient`.
   - Lý do này áp dụng khi danh sách hiện tại có từ hai dòng trở lên cùng `nutrientId` và cùng `form` (khác lượng hay cùng lượng đều tính), và dòng chưa được người dùng xác nhận riêng.
+  - Thêm 24/12/2026 (kiểm toán dinh dưỡng D02): một dòng rõ dạng và một dòng chưa rõ dạng của cùng chất cũng tính là trùng. Vd. "Folate 667 mcg DFE" và "L-Methylfolate 400 mcg" là một lượng ghi hai lần. Hai dòng đã rõ hai dạng khác nhau vẫn hợp lệ.
   - Dòng đã qua bảng Sửa và bấm "Xác nhận dòng này" thì có cờ `duplicateReviewed`, không còn lý do này.
   - Lý do được tính lại mỗi lần danh sách đổi. Xóa một dòng thì dòng còn lại hết lý do.
 - Áp dụng cho mọi nguồn dòng chất (DSLD, đọc nhãn, nhập tay), vì nhập trùng cũng gây cộng nhầm.
@@ -63,6 +64,7 @@ Không có nguồn mới. 50 MiB và 512 MiB là giới hạn kỹ thuật của
   - Xóa dòng canxi 1.200 mg thì dòng 400 mg hết lý do và chọn được. Lưu rồi ghi 1 khẩu phần: lượng lưu là 400 mg, lượng xét giới hạn là 400 mg.
   - Sửa và xác nhận từng dòng thì lưu được cả hai. Lượng ghi là tổng, như hiện nay.
   - Vitamin A dạng retinol cùng beta-caroten không bị đánh dấu.
+  - Một dòng rõ dạng và một dòng chưa rõ dạng của cùng chất: cả hai bị đánh dấu.
 - [ ] **Mục 4:**
   - Test codec ở đúng ngưỡng và vượt 1 byte, cho cả hai giới hạn (dùng tham số nhỏ trong test).
   - Vượt giới hạn: không mở chỗ lưu, không tải lên Drive, không ghi mốc sao lưu, hiện thông báo mới.

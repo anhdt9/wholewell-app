@@ -8,6 +8,7 @@ library;
 import 'package:health_engine/health_engine.dart';
 import 'package:wholewell/domain/label_ocr/ocr_page.dart';
 import 'package:wholewell/domain/label_percent_check.dart';
+import 'package:wholewell/domain/models/editable_ingredient.dart';
 import 'package:wholewell/domain/supplement_ingredient_helper.dart';
 import 'package:wholewell/domain/supplement_label_parser.dart';
 
@@ -300,18 +301,18 @@ bool _amountMatches(GotLine g, TruthRow w) {
 
 /// Chấm một nhãn. Dòng sai mà đã đánh dấu cần kiểm tính là "cần kiểm".
 LabelScore scoreLabel(List<TruthRow> want, List<GotLine> parsed) {
-  // Hai dòng cùng chất, cùng dạng: màn Xác nhận đánh dấu cả hai (có thể gấp đôi).
-  final dup = <(String?, String), int>{};
-  for (final p in parsed) {
-    dup[(p.id, p.form)] = (dup[(p.id, p.form)] ?? 0) + 1;
-  }
+  // Hai dòng cùng chất có thể là cùng lượng: màn Xác nhận đánh dấu cả hai (có thể gấp đôi).
+  bool repeated(int i) => parsed.indexed.any(
+    (other) =>
+        other.$1 != i && other.$2.id == parsed[i].id && EditableIngredient.formsMayMatch(other.$2.form, parsed[i].form),
+  );
   final gotIndex = [
     for (final (i, p) in parsed.indexed)
       if (_trackedIds.contains(p.id)) i,
   ];
   final got = [
     for (final i in gotIndex)
-      (dup[(parsed[i].id, parsed[i].form)]! > 1)
+      repeated(i)
           ? (id: parsed[i].id, form: parsed[i].form, amount: parsed[i].amount, unit: parsed[i].unit, flagged: true)
           : parsed[i],
   ];

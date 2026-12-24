@@ -14,26 +14,28 @@ import '../../helpers/pump_app.dart';
 
 const _adult = 'Adults and children 4 or more years of age';
 
-DsldFact _fact(String ing, String amount, String unit, {String cat = 'mineral'}) =>
-    DsldFact(ingredient: ing, category: cat, amount: amount, unit: unit, dvGroup: _adult);
+DsldFact _fact(String ing, String amount, String unit, {String cat = 'mineral', String form = ''}) =>
+    DsldFact(ingredient: ing, category: cat, amount: amount, unit: unit, dvGroup: _adult, form: form);
 
 /// Cùng cấu trúc sản phẩm DSLD 2955: một nhóm đối tượng, 2 viên một khẩu phần, hai dòng canxi và hai dòng vitamin D.
-DsldProductDetail _like2955() => DsldProductDetail(
-  dsldId: 2955,
+DsldProductDetail _like2955() => _product([
+  _fact('Calcium', '400', 'mg'),
+  _fact('Calcium', '1200', 'mg'),
+  _fact('Vitamin D', '133', 'IU', cat: 'vitamin'),
+  _fact('Vitamin D', '400', 'IU', cat: 'vitamin'),
+  _fact('Magnesium', '100', 'mg'),
+]);
+
+DsldProductDetail _product(List<DsldFact> facts) => DsldProductDetail(
+  dsldId: 1,
   barcode: '',
-  productName: 'Thử 2955',
+  productName: 'Thử',
   brandName: '',
   servingSize: '2 Capsule(s)',
   supplementForm: 'Capsule',
   suggestedUse: '',
   otherIngredients: '',
-  facts: [
-    _fact('Calcium', '400', 'mg'),
-    _fact('Calcium', '1200', 'mg'),
-    _fact('Vitamin D', '133', 'IU', cat: 'vitamin'),
-    _fact('Vitamin D', '400', 'IU', cat: 'vitamin'),
-    _fact('Magnesium', '100', 'mg'),
-  ],
+  facts: facts,
 );
 
 ConfirmIngredientsViewModel _confirm(List<EditableIngredient> lines) {
@@ -136,6 +138,56 @@ void main() {
         ),
       ]);
       expect([for (final l in vm.lines) vm.reviewReason(l)], [null, null]);
+    });
+
+    test('một dòng rõ dạng, một dòng chưa rõ: vẫn có thể là cùng lượng, phải kiểm (kiểm toán 24/12/2026, D02)', () {
+      // Cấu trúc nhãn thật: dòng chất và dòng phần nằm trong nó hay chất khác tên gần giống.
+      for (final facts in [
+        // 298450: tổng folate theo µg DFE và chính lượng đó theo µg.
+        [
+          _fact('Folate', '667', 'mcg DFE', form: 'Calcium L-5-Methyltetrahydrofolate'),
+          _fact('L-Methylfolate', '400', 'mcg'),
+        ],
+        // 272971: tổng vitamin A, phần beta-caroten, phần palmitate.
+        [
+          _fact('Vitamin A', '7500', 'mcg'),
+          _fact('Beta-Carotene', '4500', 'mcg'),
+          _fact('Vitamin A Palmitate', '3000', 'mcg'),
+        ],
+        // 216928: hỗn hợp tocopherol không phải vitamin E thêm vào.
+        [_fact('Vitamin E', '100', 'mg', form: 'D-Alpha-Tocopherol'), _fact('Mixed Tocopherols', '60', 'mg')],
+        // 332194: sắt và khối lượng của hợp chất chứa nó.
+        [_fact('Iron', '65', 'mg', form: 'Ferrous Sulfate'), _fact('Ferrous Sulfate', '325', 'mg')],
+      ]) {
+        final vm = _confirm(DsldIngredientMapper.mapProduct(_product(facts), testPack).ingredients);
+        vm.setAllConfirmed(true);
+        final names = facts.map((f) => f.ingredient).join(' + ');
+        expect(vm.lines, hasLength(facts.length), reason: names);
+        for (final l in vm.lines) {
+          expect(vm.reviewReason(l), IngredientReviewReason.duplicateNutrient, reason: '$names: ${l.form}');
+        }
+        expect(vm.confirmedCount, 0, reason: names);
+        // Xóa dòng thừa thì dòng còn lại hết lý do.
+        while (vm.lines.length > 1) {
+          vm.removeLine(vm.lines.length - 1);
+        }
+        expect(vm.reviewCount, 0, reason: names);
+      }
+    });
+
+    test('hai dòng đã rõ hai dạng khác nhau từ thư viện thì xác nhận được ngay', () {
+      // 33841: vitamin A 500 IU retinyl palmitate và 12.000 IU beta-caroten.
+      final vm = _confirm(
+        DsldIngredientMapper.mapProduct(
+          _product([
+            _fact('Vitamin A', '500', 'IU', form: 'Retinyl Palmitate'),
+            _fact('Pro Vitamin A', '12000', 'IU', form: 'Betatene(R), natural Mixed Carotenoids'),
+          ]),
+          testPack,
+        ).ingredients,
+      );
+      expect([for (final l in vm.lines) l.form], [NutrientForm.retinol, NutrientForm.betaCarotene]);
+      expect(vm.reviewCount, 0);
     });
 
     testWidgets('màn: dòng trùng hiện lý do, ô chọn khóa', (tester) async {

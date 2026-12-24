@@ -35,8 +35,8 @@ class EditableIngredient {
   /// qua bảng sửa dòng.
   bool groupsDiffer;
 
-  /// Người dùng đã xác nhận riêng dòng này qua bảng sửa dòng dù danh sách có dòng khác cùng chất, cùng dạng (đặc tả
-  /// audit-logic-2026-12, mục 3). Chưa xác nhận riêng thì dòng trùng là "cần kiểm".
+  /// Người dùng đã xác nhận riêng dòng này qua bảng sửa dòng dù danh sách có dòng khác cùng chất có thể là cùng lượng
+  /// ([formsMayMatch], đặc tả audit-logic-2026-12, mục 3). Chưa xác nhận riêng thì dòng trùng là "cần kiểm".
   bool duplicateReviewed;
 
   /// Dòng folate µg DFE: lượng axit folic (µg mỗi khẩu phần) nhãn ghi kèm; null khi nhãn không ghi. Bảng sửa dòng bỏ số
@@ -63,6 +63,11 @@ class EditableIngredient {
 
   /// Chữ đọc được của hàng có [labelRegion], cho trình đọc màn hình của dải ảnh.
   String? labelRowText;
+
+  /// Hai dòng cùng chất, dạng [a] và [b], có thể là một lượng ghi hai lần: cùng dạng, hay có dòng chưa rõ dạng (dòng
+  /// tổng "Folate 667 mcg DFE" kèm dòng "L-Methylfolate 400 mcg"). Hai dạng đã rõ mà khác nhau (vd. vitamin A có sẵn và
+  /// beta-caroten) là hai dòng hợp lệ.
+  static bool formsMayMatch(String a, String b) => a == b || a == NutrientForm.unknown || b == NutrientForm.unknown;
 
   EditableIngredient({
     this.nutrientId,

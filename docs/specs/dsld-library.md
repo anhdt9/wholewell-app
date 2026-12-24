@@ -32,7 +32,7 @@ Cho phép người dùng quét mã vạch (hoặc tìm theo tên) các sản ph�
 - Ánh xạ tên chất DSLD → `nutrient_id` của `reference_pack.json` (tái sử dụng từ điển ánh xạ chuẩn, tách `Vitamin A` / `beta-caroten` / `retinol`, `Folate` µg DFE vs `Folic Acid` µg, `Vitamin E` d-alpha vs dl-alpha, hợp chất canxi/sắt). Chất không có trong gói giữ `free_name`.
 - Xuất `app/assets/dsld_library.db.gz` (nén gzip từ SQLite chỉ đọc có index trên `barcode`, `facts(dsld_id)` và `FTS5` trên `product_name`, `brand_name`) và `app/assets/dsld_library_manifest.json` (chứa `sha256` bản nén và bản giải nén, số lượng sản phẩm, ngày dữ liệu DSLD).
 - Theo khảo sát thực tế bản CSV ngày 16/01/2026: `94.612` sản phẩm `On Market` có mã vạch 8–14 số, `819.817` dòng thành phần, `88.160` dòng `other_ingredients` → file SQLite chưa nén `107,68 MB`.
-- Cột `facts.form` (thêm 13/12/2026, [label-reading-accuracy](label-reading-accuracy.md) mục 3): dạng trên nhãn của từng dòng lấy từ bản JSON đầy đủ cùng đợt (`ingredientRows[].forms[].name`, kể cả dòng con), ghép với dòng CSV theo tên và thứ tự; nhiều dạng nối bằng dấu phẩy. Ghép được 819.817/819.817 dòng, 233.860 dòng có dạng; tệp nén 23,8 → 25,3 MB. Không có CSV thì `python tools/build_dsld.py --forms-only` lấy thư viện đang đóng gói (kiểm mã băm theo manifest) rồi điền lại cột dạng.
+- Cột `facts.form` (thêm 13/12/2026, [label-reading-accuracy](label-reading-accuracy.md) mục 3): dạng trên nhãn của từng dòng lấy từ bản JSON đầy đủ cùng đợt (`ingredientRows[].forms[].name`, kể cả dòng con), ghép với dòng CSV theo tên và thứ tự; nhiều dạng nối bằng dấu phẩy; vitamin A, E giữ thêm phần nhãn ghi (mục 5). Ghép được 819.817/819.817 dòng, 233.860 dòng có dạng; tệp nén 23,8 → 25,3 MB. Không có CSV thì `python tools/build_dsld.py --forms-only` lấy thư viện đang đóng gói (kiểm mã băm theo manifest) rồi điền lại cột dạng.
 
 ### 2. Gói Dart `packages/dsld_library`
 - Tương tự `packages/food_library`: kiểm tra `SHA-256` từ `dsld_library_manifest.json` trước khi mở chỉ đọc (`OpenMode.readOnly`).
@@ -50,13 +50,32 @@ Cho phép người dùng quét mã vạch (hoặc tìm theo tên) các sản ph�
 ### 4. Lỗi và biên
 - Tệp `dsld_library.db` hỏng / sai SHA-256: báo trạng thái nhẹ không mở thư viện DSLD, app vẫn chạy bình thường với OCR và nhập tay (không crash).
 - Mã vạch có nhiều phiên bản/lô `On Market` trên DSLD (cùng UPC): cho chọn phiên bản trên sheet (toàn bộ `dsld_library.db.gz` chỉ chứa `On Market`, loại bỏ hoàn toàn `Off Market`).
-- Sản phẩm DSLD có chất không rõ dạng (`vitE`, `calcium` dạng chưa rõ...): giữ `form = unknown` để engine tính thận trọng và đánh dấu trên màn xác nhận.
+- Sản phẩm DSLD có chất không rõ dạng (`vitE`, `calcium` dạng chưa rõ...): giữ `form = unknown` để engine tính thận trọng và đánh dấu trên màn xác nhận. Khi nào thì coi là rõ dạng: mục 5.
+
+### 5. Dạng chất để tính (thêm 24/12/2026, kiểm toán dinh dưỡng D02)
+
+Trước đó app hiện đúng dạng DSLD ghi nhưng phép tính luôn dùng "chưa rõ dạng". Viên chỉ có beta-caroten bị tính hết là vitamin A có sẵn (retinol), có thể báo vượt giới hạn nhầm.
+
+- **Chất dùng dạng:** vitamin A, vitamin E, folate (phần tính vào giới hạn, hệ số đổi đơn vị), canxi (lời nhắc uống canxi carbonat cùng bữa), sắt (tên dạng ở nguồn của chất). Chất khác: dạng chỉ là chữ để xem.
+- **Cách đọc:** ghép tên, dạng, lượng, đơn vị của dòng thành chữ như nhãn in, vd. "Vitamin A (as Beta-Carotene) 7500 mcg RAE", rồi đọc bằng chính bộ đọc nhãn. Cùng một chữ nhãn thì quét mã vạch và chụp ảnh cho cùng dạng. Lần đọc này chỉ lấy dạng; chất, lượng, đơn vị giữ như trước.
+- **Vẫn là "chưa rõ dạng"**, giới hạn tính thận trọng, khi:
+  - tên dòng không phải tên chất: lượng của "Mixed Tocopherols" không phải lượng vitamin E;
+  - nhãn chỉ nêu một phần ("60% Beta-Carotene") hoặc có thêm nguồn retinol;
+  - đọc lại ra chất, lượng hay đơn vị khác;
+  - folate ghi theo µg DFE và có axit folic; methylfolate ghi theo khối lượng.
+- **Chữ dạng của vitamin A, E giữ thêm phần nhãn ghi mà tên dạng của DSLD bỏ mất.** `tools/build_dsld.py` lấy từ `forms[].percent`, `notes`, `description`:
+  - vitamin A: số phần trăm khác 100%, nguồn retinol chỉ có trong ghi chú, và chữ nối ("and Beta Carotene" thành "Vitamin A and Beta-Carotene");
+  - vitamin E: nhãn ghi "DL-Alpha" mà tên dạng ghi "D-Alpha" thì theo nhãn.
+- **Dòng trùng:** một dòng rõ dạng và một dòng chưa rõ dạng của cùng chất cũng phải kiểm, vì thường là tổng và phần nằm trong tổng ([audit-logic-2026-12](audit-logic-2026-12.md), mục 3).
+- **Sản phẩm đã lưu không tự đổi.** Sửa dạng ở thành phần của sản phẩm.
+- **Giới hạn đã biết:** ở 814 sản phẩm, dòng beta-caroten trong DSLD không có số phần trăm lẫn ghi chú. Nếu nhãn thật ghi "một phần" thì app không biết. "Thành phần khác" của các sản phẩm này không nhắc nguồn retinol nào.
 
 ## Tiêu chí đạt
 - [ ] `tools/build_dsld.py` dựng được `dsld_library.db` + `dsld_library_manifest.json` từ dữ liệu bulk NIH DSLD thật, kèm script kiểm tra mẫu ngẫu nhiên.
 - [ ] `packages/dsld_library` kiểm `SHA-256`, tra cứu `findByBarcode` (UPC-A 12 số & EAN-13 13 số) và `searchByName`, có unit test pass.
 - [ ] `ScanProductScreen` tra tuần tự: máy → DSLD → OCR → nhập tay, có widget test với `FakeDsldLibrary` / DB mẫu nhỏ.
 - [ ] Toàn bộ CI (`dart analyze/test`, `flutter analyze/test`) pass và dung lượng APK nằm trong giới hạn hợp lý.
+- [x] Mục 5: cùng chữ nhãn cho cùng dạng dù quét mã vạch hay đọc ảnh. Nhãn chỉ nêu một phần là beta-caroten hoặc có thêm nguồn retinol vẫn tính cả vào giới hạn.
 
 ## Ngoài phạm vi
 - **Gọi API mạng `dsldapi.od.nih.gov` lúc chạy app:** App giữ 100% offline ở MVP (nếu muốn tra API online khi không có trong gói sẽ bàn riêng).
