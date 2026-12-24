@@ -105,6 +105,14 @@ void main() {
         ['Vitamin A (as beta-carotene and 900 mcg RAE 100%', 'Vitamin C (as ascorbic acid) 60 mg'],
         ['Vitamin A (as beta-carotene, 900 mcg RAE 100%'],
         ['Vitamin A as beta-carotene & 900 mcg RAE 100%'],
+        // Hàng có lượng không nêu dạng: hàng dưới phải nêu trọn, trong ngoặc của chính nó.
+        ['Vitamin A 900 mcg RAE 100%', '(as beta-carotene and', 'vitamin A palmitate)'],
+        ['Vitamin A 900 mcg RAE 100%', '(as beta-carotene)', '(and vitamin A palmitate)'],
+        ['Vitamin A 900 mcg RAE 100%', '(as beta-carotene'],
+        ['Vitamin A 900 mcg RAE 100% 40%', 'as beta-carotene)'],
+        ['Vitamin A 900 mcg RAE 100%', '40% (as beta-carotene)'],
+        ['Vitamin A 900 mcg RAE 100%', 'Palmitate (as beta-carotene)'],
+        ['Vitamin A 900 mcg RAE 100%', '(as beta-carotene) 300 mcg RAE'],
       ]) {
         expect(_forms(rows).first, NutrientForm.unknown, reason: rows.join(' / '));
       }
@@ -135,6 +143,10 @@ void main() {
             ['Vitamin A $a $amount', '$b $b6'],
             ['Vitamin A $a $amount $b6', b],
             ['Vitamin A $a $amount', b6, b],
+            // Hàng có lượng không nêu dạng, cả phần đó ở hai hàng dưới.
+            ['Vitamin A $amount', a, b],
+            ['Vitamin A $amount', '$a $b6', b],
+            ['Vitamin A $amount', a, b6, b],
           ]) {
             expect(_forms([...rows, ...below]), isNot(contains(NutrientForm.betaCarotene)), reason: rows.join(' / '));
           }
@@ -197,6 +209,8 @@ void main() {
     test('phần nêu dạng tràn xuống hàng dưới mà vẫn chỉ có beta-caroten', () {
       _expectBeta(['Vitamin A (as natural beta- 900 mcg RAE 50%', 'carotene from Dunaliella salina)']);
       _expectBeta(['Vitamin A (as beta-carotene)', '900 mcg RAE 100%']);
+      _expectBeta(['Vitamin A 835 IU 17% 1,670 IU 33%', '(as Beta-Carotene)', 'Sodium 0 mg <1% 5 mg <1%']); // 63128
+      _expectBeta(['Vitamin A 900 mcg RAE 100%', '(as natural beta-carotene', 'from D. salina)']);
     });
 
     test('acetate, palmitate của chất khác ở cột bên cạnh hay hàng dưới không làm đổi dạng', () {

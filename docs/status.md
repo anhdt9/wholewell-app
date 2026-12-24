@@ -1666,3 +1666,9 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Còn lại: chưa đo trên nhãn chụp thật. Khi nhãn in "(as dl-alpha …)" ở hàng dưới lượng, bộ đọc không nối hàng đó vào vitamin E nên dòng vẫn chưa rõ dạng.
     - Quét mã vạch và gõ tay không đổi (8.182 dòng vitamin E của thư viện DSLD: 0 dòng đổi).
     - Test: `dl_alpha_check_test` (26 ô chữ cắt từ nhãn thật; chữ OCR thật của bốn nhãn từng ra tự nhiên), `ocr_service_test` (cả hai lần đọc đều nhìn lại ảnh, cắt ảnh lỗi thì thành chưa rõ dạng, tệp tạm được xóa).
+330. **Nối dạng in ở hàng dưới lượng vào đúng chất** (24/12/2026, nhánh `sua-loi/dang-o-hang-duoi`; phần còn lại của mục 329, chủ dự án yêu cầu 24/12/2026, không đổi giao diện, không đổi engine).
+    - Nhãn in "Vitamin E 90 mg 600%" rồi "(as dl-alpha tocopheryl acetate)" ở hàng dưới thì trước đây vẫn là chưa rõ dạng. Nay tính như in cùng hàng, cho cả folate, vitamin A, canxi, sắt. Quy tắc ở [đặc tả](specs/label-reading-accuracy.md), mục 2, "Dạng in ở hàng dưới lượng".
+    - Đo trên 1.418 nhãn DSLD: 28 dòng từ chưa rõ thành có dạng, đều khớp DSLD. Không dòng nào đổi lượng, đơn vị hay dấu "cần kiểm". Quét mã vạch: 0 sản phẩm đổi.
+    - Không chắc thì vẫn là chưa rõ dạng, nhất là các dạng tính nhẹ hơn (vitamin E tự nhiên, methylfolate, beta-caroten).
+    - Còn lại: phần nêu dạng bắt đầu ở hàng có lượng rồi tràn xuống dưới chưa được đọc hết với folate; chưa đo trên nhãn chụp thật.
+    - Test: `form_row_below_test` (mới), thêm ca ngắt hàng vào `vitamin_a_form_test`.
