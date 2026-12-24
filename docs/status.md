@@ -10,7 +10,7 @@ Bảng duy nhất cho biết lỗi nào còn mở từ các báo cáo rà soát 
 
 | Báo cáo | Mục | Trạng thái |
 |---|---|---|
-| [Kiểm toán dinh dưỡng 24/12/2026](audit-dinh-duong-2026-12-24.md) | D01–D19, Q1–Q4 | D01 (vitamin A hỗn hợp) đã sửa (mục 326); còn phần sản phẩm đã lưu trước đó, không tự đổi. D02–D19, Q1–Q4 chưa sửa. Ưu tiên D19 về nhầm hàng OCR (magie 133 mg thành 5 mg). [Phụ lục tái hiện](audit-dinh-duong-2026-12-24-tai-hien.md) có các ca Dart và truy vấn thư viện. |
+| [Kiểm toán dinh dưỡng 24/12/2026](audit-dinh-duong-2026-12-24.md) | D01–D19, Q1–Q4 | D01 (vitamin A hỗn hợp) đã sửa (mục 326); còn phần sản phẩm đã lưu trước đó, không tự đổi. D19 đã sửa phần lấy nhầm số hàng dưới (mục 327); còn niacin mất dấu thập phân (6,3 thành 63 mg) và đo trên nhãn chụp thật. D02–D18, Q1–Q4 chưa sửa. [Phụ lục tái hiện](audit-dinh-duong-2026-12-24-tai-hien.md) có các ca Dart và truy vấn thư viện. |
 | [Kiểm toán S24 Ultra 22/12/2026](audit-s24-2026-12-22.md) | 1–10 | Mục 1, 3, 5, 6, 7, 8 đã sửa (mục 313). Mục 2, 9, 10 đã làm theo đặc tả, thiết kế đã duyệt (mục 314, 315), đã kiểm đặt, gỡ widget trên máy ảo và S24 (mục 316). Mục 4 (đọc nhãn giống ảnh chụp chưa đạt ngưỡng): giới hạn đã biết, còn đo trên nhãn thật. |
 | [Rà soát luồng và UX 21/12/2026](audit-luong-ux-2026-12-21.md) | 1–7; ba đề xuất UX cuối báo cáo | Mục 1–3 đã sửa (mục 297), mục 4–7 đã sửa (mục 298). Ba đề xuất UX (ghi lại bữa phụ, dòng chưa nhận ra khi xác nhận nhãn, "Ghi bù"): thiết kế đã duyệt (mục 299), đã làm (mục 301). |
 | [Kiểm toán 02/12/2026](audit-2026-12-02.md) | C2: ngắt giữa lúc đang mã hóa tại chỗ khi khôi phục | Giới hạn đã biết: bỏ bản tạm (mục 87, sửa sau tái kiểm 03/12) |
@@ -1639,3 +1639,10 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Thử 22.764 cách xếp hàng của nhãn có nguồn khác hoặc chỉ nêu một phần, dựng từ các dạng trong thư viện DSLD (ngắt hàng ở mọi chỗ, đổi chỗ của lượng, chen hàng của chất khác): code cũ xếp nhầm 7.098 cách thành beta-caroten, nay không cách nào. Nhãn chỉ ghi "Beta-Carotene" cho kết quả như cũ ở mọi cách xếp.
     - Còn lại: sản phẩm đã lưu trước đó với dạng sai không tự đổi, cần quét lại hoặc sửa dạng ở thành phần. Nhãn thuần beta-caroten mà phần dạng nằm trọn ở hàng dưới vẫn là chưa rõ như trước.
     - Test: `vitamin_a_form_test` (chữ nhãn thật, ngắt hàng, hàng ghép hai cột), `supplement_label_amounts_test` (lưu rồi xem trước có cảnh báo vượt). Tám ca lỗi đều hỏng với code cũ.
+327. **Sửa lỗi lấy nhầm số của hàng dưới khi đọc nhãn cong** (24/12/2026, nhánh `sua-loi/nham-so-hang-duoi`; kiểm toán dinh dưỡng D19, chủ dự án yêu cầu 24/12/2026, không đổi giao diện, không đổi engine).
+    - Lỗi: nhãn dán quanh lọ hay ảnh chụp chéo làm hàng chữ cong đi, cột số lệch cả một hàng so với tên chất. Bộ đọc ghép theo độ cao nên magie nhận 5 mg của kẽm ở hàng dưới (đúng là 133 mg) mà không báo cần kiểm.
+    - Nay ước một độ cong chung cho cả bảng từ vị trí từng từ, nắn thẳng rồi mới ghép hàng (`label_bend.dart`). Bảng phẳng giữ nguyên cách cũ. Quy tắc ở [đặc tả](specs/label-reading-accuracy.md), mục 1, "Nắn bảng cong".
+    - Đo trên bộ nhãn DSLD, đường đọc của app: phẳng đúng 2.567 → 2.616 dòng, sai lọt 14 → 9; giống chụp đúng 151 → 178 dòng, sai lọt 3 → 0. Không còn dòng sai lọt nào lấy số của hàng dưới. Bài thử uốn cong 600 nhãn ở mức vừa: đúng 57% → 81%, sai lọt 4,8% → 1,2%.
+    - So mọi trường của mọi dòng trước và sau: không dòng nào cùng lượng mà mất phần tính vào giới hạn an toàn.
+    - Còn lại: niacin 6,3 mg đọc thành 63 mg (OCR mất dấu thập phân, lỗi khác của D19). Ảnh giống chụp vẫn sót 24,8% dòng, trên ngưỡng 10%, phần lớn do OCR không đọc ra chữ. Chưa đo trên nhãn chụp thật.
+    - Test: `label_bend_test`; `label_table_builder_test` (tọa độ OCR thật của nhãn 273642, 56187 và bảng uốn cong bốn kiểu); `label_fixtures_test` thêm bản `bottle` (69 nhãn mẫu uốn hai chiều) và nâng mốc. Năm bài hỏng với code cũ.

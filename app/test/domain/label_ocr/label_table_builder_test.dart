@@ -5,6 +5,8 @@ import 'package:wholewell/domain/label_ocr/label_table_builder.dart';
 import 'package:wholewell/domain/label_ocr/ocr_page.dart';
 import 'package:wholewell/domain/supplement_label_parser.dart';
 
+import 'bent_label.dart';
+
 /// Dòng OCR dựng tay: chữ bắt đầu ở (x, y) trên nhãn phẳng, cao [h], mỗi ký tự rộng 0,5h, rồi cả nhãn xoay [deg] độ
 /// quanh gốc tọa độ (như ảnh chụp nghiêng). Từ cách nhau một ký tự; hộp từ là hộp thẳng của ảnh (như ML Kit).
 OcrTextLine _line(String text, double x, double y, {double h = 20, double deg = 0}) {
@@ -25,11 +27,45 @@ OcrTextLine _line(String text, double x, double y, {double h = 20, double deg = 
 
 List<String> _rows(List<OcrTextLine> lines) => LabelTableBuilder.buildLines(OcrPage(lines));
 
+/// Dòng OCR thật chép từ kết quả ML Kit: chữ, bốn góc (x, y nối tiếp), hộp từng từ (trái, trên, phải, dưới).
+OcrTextLine _real(String text, List<double> corners, List<List<double>> boxes) {
+  final words = text.split(' ');
+  return OcrTextLine(
+    text: text,
+    corners: [for (var i = 0; i < 8; i += 2) OcrPoint(corners[i], corners[i + 1])],
+    words: [for (final (i, b) in boxes.indexed) OcrWord(words[i], OcrBox(b[0], b[1], b[2], b[3]))],
+  );
+}
+
+/// Bảng một cột tên ở x=0, lượng ở x=620, số % ở x=760, hàng cách nhau 28 px (chữ cao 20); cong theo [dy].
+List<OcrTextLine> _bentTable(double Function(double x) dy) => [
+  for (final l in [
+    _line('Supplement Facts', 0, 0, h: 40),
+    _line('Serving Size 1 Tablet', 0, 60),
+    _line('Amount Per Serving', 0, 90),
+    for (final (i, r) in _bentRows.indexed) ...[
+      _line(r.$1, 0, 130 + 28.0 * i),
+      _line(r.$2, 620, 130 + 28.0 * i),
+      _line(r.$3, 760, 130 + 28.0 * i),
+    ],
+    _line('Daily Value not established.', 0, 310),
+  ])
+    movedLine(l, (p) => OcrPoint(p.x, p.y + dy(p.x))),
+];
+
+const _bentRows = [
+  ('Vitamin C (as ascorbic acid)', '90 mg', '100%'),
+  ('Calcium (as calcium carbonate)', '260 mg', '20%'),
+  ('Magnesium (as magnesium oxide)', '133 mg', '32%'),
+  ('Zinc (as zinc sulfate)', '5 mg', '45%'),
+  ('Copper (as copper gluconate)', '2 mg', '222%'),
+  ('Iron (as ferrous fumarate)', '18 mg', '101%'),
+];
+
 void main() {
   group('LabelTableBuilder', () {
-    test('ảnh chụp có phối cảnh (tọa độ OCR thật, nhãn DSLD 56187): lượng lệch sang hàng dưới thì phải đánh dấu', () {
-      // Tên nghiêng khoảng 6°, cột số khoảng 10°: gom theo đáy chữ thì mỗi tên nhận lượng của hàng ngay dưới. Kéo dài
-      // từng hàng tên theo độ nghiêng riêng thấy lượng gần hàng khác hơn: hàng đó phải "cần kiểm", không sai im lặng.
+    test('ảnh chụp có phối cảnh (tọa độ OCR thật, nhãn DSLD 56187): mỗi tên nhận đúng lượng của hàng mình', () {
+      // Tên nghiêng khoảng 6°, cột số khoảng 10°: gom theo đáy chữ thì mỗi tên nhận lượng của hàng ngay dưới.
       final rows = LabelTableBuilder.build(OcrPage(_perspective56187));
       const truth = {
         'Magnesium': '250 mg',
@@ -41,11 +77,81 @@ void main() {
       };
       for (final MapEntry(key: name, value: amount) in truth.entries) {
         final row = rows.firstWhere((r) => r.text.startsWith(name));
-        final right = row.text.contains(' $amount');
-        // Không nhận lượng nào là sót (người dùng tự nhập), không phải sai im lặng.
-        final none = !RegExp(r'\d+\s*(mg|mcg)').hasMatch(row.text);
-        expect(right || none || row.uncertain, isTrue, reason: row.text);
+        expect(row.text, contains(' $amount'));
+        expect(row.uncertain, isFalse, reason: row.text);
       }
+    });
+
+    test('nhãn dán quanh lọ (tọa độ OCR thật, nhãn DSLD 273642): magie không nhận 5 mg của kẽm', () {
+      // Tên chất võng xuống, cột số vểnh lên khoảng một hàng rưỡi so với đầu hàng.
+      final rows = LabelTableBuilder.build(OcrPage(_bottle273642));
+      expect(rows.where((r) => r.uncertain), isEmpty);
+      final parsed = SupplementLabelParser.parsePackage([for (final r in rows) r.text]).ingredients;
+      expect([
+        for (final p in parsed) (p.nutrientId, p.amount),
+      ], containsAll([('calcium', 333.0), ('magnesium', 133.0), ('zinc', 5.0)]));
+    });
+
+    for (final (name, dy) in <(String, double Function(double))>[
+      ('cột số vểnh lên', (x) => -45 * math.pow(x / 800, 2).toDouble()),
+      ('cột số võng xuống', (x) => 45 * math.pow(x / 800, 2).toDouble()),
+      ('giữa bảng võng xuống', (x) => 60 * (1 - math.pow((x - 400) / 400, 2)).toDouble()),
+      ('nghiêng thêm', (x) => 0.08 * x),
+    ]) {
+      test('bảng cong, $name quá một hàng: mỗi tên nhận đúng lượng, hộp hàng vẫn theo ảnh', () {
+        final lines = _bentTable(dy);
+        final rows = LabelTableBuilder.build(OcrPage(lines));
+        for (final (label, amount, percent) in _bentRows) {
+          final row = rows.firstWhere((r) => r.text.startsWith(label), orElse: () => fail('mất hàng $label'));
+          expect(row.text, '$label $amount $percent');
+          expect(row.uncertain, isFalse, reason: row.text);
+        }
+        // Dải ảnh hàng cắt từ ảnh chưa nắn: hộp phải ôm cả tên lẫn số của hàng trên ảnh.
+        final angle = LabelTableBuilder.angleOf(OcrPage(lines));
+        OcrPoint upright(OcrPoint p) =>
+            OcrPoint(p.x * math.cos(angle) + p.y * math.sin(angle), -p.x * math.sin(angle) + p.y * math.cos(angle));
+        final zinc = rows.firstWhere((r) => r.text.startsWith('Zinc')).box;
+        for (final l in lines.where((l) => l.text.startsWith('Zinc') || l.text == '5 mg' || l.text == '45%')) {
+          for (final w in l.words) {
+            final center = upright(OcrPoint(w.box.centerX, w.box.centerY));
+            expect(center.x, inInclusiveRange(zinc.left, zinc.right));
+            expect(center.y, inInclusiveRange(zinc.top + 8, zinc.bottom - 8));
+          }
+        }
+      });
+    }
+
+    test('nhãn phẳng: lượng ngắn bị OCR báo nghiêng không làm lệch bảng', () {
+      // ML Kit báo "30 mg" nghiêng 2-4° dù nhãn phẳng, vì đuôi chữ g thấp hơn các chữ số.
+      final flat = _bentTable((x) => 0);
+      final tilted = [
+        for (final l in flat)
+          l.text.endsWith('mg')
+              ? OcrTextLine(
+                  text: l.text,
+                  corners: [
+                    l.corners[0],
+                    OcrPoint(l.corners[1].x, l.corners[1].y + 3),
+                    OcrPoint(l.corners[2].x, l.corners[2].y + 3),
+                    l.corners[3],
+                  ],
+                  words: [
+                    l.words.first,
+                    OcrWord(
+                      'mg',
+                      OcrBox(
+                        l.words[1].box.left,
+                        l.words[1].box.top + 3,
+                        l.words[1].box.right,
+                        l.words[1].box.bottom + 3,
+                      ),
+                    ),
+                  ],
+                )
+              : l,
+      ];
+      expect(_rows(tilted), _rows(flat));
+      expect(LabelTableBuilder.build(OcrPage(tilted)).where((r) => r.uncertain), isEmpty);
     });
 
     test('ảnh nghiêng 4°: hai hàng sát nhau không dính (lỗi B12 nhận số của biotin)', () {
@@ -296,6 +402,112 @@ void main() {
     });
   });
 }
+
+/// Bảng của ảnh giống chụp (bản `photo`) nhãn DSLD 273642, dán quanh lọ, chép từ kết quả ML Kit.
+final _bottle273642 = [
+  _real(
+    'Supplement Facts',
+    [112, 184, 710, 91, 729, 214, 131, 307],
+    [
+      [121, 183, 540, 245],
+      [575, 113, 720, 200],
+    ],
+  ),
+  _real(
+    'Sering Size:1 Tablet',
+    [111, 237, 290, 259, 286, 288, 107, 266],
+    [
+      [107, 237, 164, 272],
+      [165, 245, 229, 280],
+      [224, 252, 290, 287],
+    ],
+  ),
+  _real(
+    'Amount Per Serving',
+    [116, 280, 277, 305, 272, 331, 111, 306],
+    [
+      [111, 280, 173, 314],
+      [169, 289, 202, 319],
+      [202, 294, 277, 330],
+    ],
+  ),
+  _real(
+    '(from Calcium Carbonate)',
+    [185, 325, 435, 334, 433, 367, 183, 358],
+    [
+      [184, 331, 236, 357],
+      [240, 335, 316, 362],
+      [332, 333, 434, 362],
+    ],
+  ),
+  _real(
+    'Magnesim (from Magnesium Oxide)',
+    [129, 346, 465, 361, 462, 406, 126, 391],
+    [
+      [127, 346, 222, 393],
+      [222, 366, 271, 394],
+      [281, 365, 399, 398],
+      [408, 361, 463, 391],
+    ],
+  ),
+  _real(
+    'nc (trom Zinc Sulfate)',
+    [146, 382, 329, 404, 325, 429, 142, 407],
+    [
+      [142, 382, 166, 409],
+      [165, 385, 209, 414],
+      [215, 391, 252, 420],
+      [261, 397, 329, 428],
+    ],
+  ),
+  _real(
+    '333 mg',
+    [528, 316, 598, 300, 602, 320, 532, 336],
+    [
+      [528, 307, 568, 336],
+      [572, 301, 602, 326],
+    ],
+  ),
+  _real(
+    '133 mg',
+    [532, 347, 599, 331, 603, 350, 536, 366],
+    [
+      [532, 338, 570, 366],
+      [574, 331, 603, 356],
+    ],
+  ),
+  _real(
+    '5 mg',
+    [555, 374, 598, 358, 604, 376, 561, 392],
+    [
+      [555, 370, 574, 392],
+      [571, 358, 604, 386],
+    ],
+  ),
+  _real(
+    '% Daiy lale',
+    [624, 248, 696, 214, 705, 234, 633, 268],
+    [
+      [624, 246, 638, 268],
+      [638, 227, 675, 261],
+      [669, 214, 705, 246],
+    ],
+  ),
+  _real(
+    '265',
+    [658, 273, 686, 257, 694, 272, 666, 288],
+    [
+      [658, 257, 694, 288],
+    ],
+  ),
+  _real(
+    '459',
+    [657, 333, 681, 318, 690, 334, 666, 349],
+    [
+      [657, 318, 690, 349],
+    ],
+  ),
+];
 
 /// Vùng bảng của ảnh giống chụp (bản `pcs`) của nhãn DSLD 56187, chép từ kết quả ML Kit.
 final _perspective56187 = [

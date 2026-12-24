@@ -105,6 +105,15 @@ Dựa vào khuôn chung của bảng Supplement Facts: tiêu đề, khẩu phầ
   - Chữ ngoài khung bỏ qua.
   - Không thấy tiêu đề (nhãn không theo khuôn FDA, hoặc ảnh chỉ chụp phần bảng) thì dùng cả ảnh như hiện nay.
 - **Xoay thẳng.** Ước góc nghiêng từ `TextLine.angle` (lấy trung vị) hoặc từ `cornerPoints`. Xoay mọi tọa độ về thẳng rồi mới gom hàng.
+- **Nắn bảng cong** (thêm 24/12/2026, sửa D19 của [kiểm toán dinh dưỡng](../audit-dinh-duong-2026-12-24.md)).
+  - Lý do: nhãn dán quanh lọ hay ảnh chụp chéo làm hàng chữ thành đường cong. Xoay thẳng chỉ sửa được góc nghiêng chung, nên cột số vẫn lệch lên hay xuống cả một hàng so với tên chất.
+  - Các hàng trong một bảng cong gần giống nhau, nên ước **một độ cong chung cho cả bảng** từ vị trí từng từ (ML Kit báo hộp từng từ), rồi trừ đi trước khi gom hàng. Không kéo dài từng hàng theo góc riêng: cách đó đã thử và bỏ (mục "Đo lại và ảnh chụp có phối cảnh").
+  - Bước 1: ước theo các dòng chữ dài (tên chất, khẩu phần, chú thích). Cụm ngắn như "30 mg" không dùng, vì ML Kit báo nghiêng 2–4° dù nhãn phẳng.
+  - Bước 2: nối lượng rồi số % vào hàng tên gần nhất, ước lại trên cả hàng. Vòng đầu chỉ nối cột số gần tên nhất. Số nằm giữa hai hàng tên thì không nối.
+  - Bước 3: chọn lại khung bảng sau khi nắn, vì số lệch hàng đã bị bỏ ra ngoài khung ở lần chọn đầu.
+  - **Bảng phẳng giữ nguyên:** ít hơn 4 dòng chữ dài, cả bảng lệch chưa tới 1/4 chiều cao chữ, hay độ cong không rõ hơn sai số vị trí từ thì không nắn.
+  - Hàng nào nhận lượng nào chỉ quyết định bằng vị trí. Không dùng Daily Value để chọn hàng: Daily Value chỉ để bắt số đọc sai (mục 4).
+  - Dải ảnh hàng vẫn cắt từ ảnh chưa nắn, nên hàng cong thì dải ảnh cao hơn và có thể thấy cả chữ hàng bên cạnh.
 - **Tách cột.** Bảng hai cột (các khối chữ chia hai nhóm theo trục ngang, có khoảng trống dọc giữa) thì đọc hết cột trái rồi tới cột phải. Không nối chữ ngang qua hai cột.
 - **Gom hàng theo đường cơ sở**, không theo dòng đầu tiên của hàng. Hàng có hai tên chất mà chỉ có một lượng thì tách lại theo vị trí.
 - **Cột số.** Gom tọa độ ngang của các cụm "số + đơn vị" và "số %" thành cột lượng và cột %DV. Mỗi lượng gán cho tên gần nhất ở bên trái, cùng hàng sau khi xoay thẳng. Lượng không có tên cùng hàng thì lấy tên ở hàng ngay trên còn thiếu lượng.
@@ -209,7 +218,32 @@ Bản giống chụp đọc hai lần như app (`photo+pcs`, 69 nhãn, 298 dòng
 - Lỗi tìm ra ở bộ giống chụp: tên nghiêng khác cột số (phối cảnh), gom hàng theo đáy chữ thì cả dãy tên nhận lượng của hàng ngay dưới, không bị đánh dấu (nhãn 56187).
 - Thử kéo dài từng hàng tên theo độ nghiêng riêng để ghép lại: bộ giống chụp tốt lên (sai lọt 4 → 2) nhưng bộ phẳng kém đi (14 → 18), vì trên nhãn cong ML Kit báo góc dòng tên lệch dù nhãn phẳng. Bỏ cách này.
 - Giữ cách ghép cũ, chỉ thêm đánh dấu "cần kiểm" khi kéo dài hàng tên (cụm tên dài, không có lượng) theo độ nghiêng riêng mà lượng gần hàng tên khác hơn. Sai lọt: `flat+crop2` 14 → 14, `photo+pcs` 4 → 3, `flat` 37 → 36, `photo` 7 → 6; số dòng đúng không đổi.
-- Còn lọt ở nhãn 56187: đồng nhận "10 mg 500%" của mangan, và % đó vẫn khớp vì đồng và mangan cùng mức 2 mg trong bảng Daily Value trước năm 2016, nên dòng được coi là đã đối chiếu. Không tách được bằng luật chung.
+- Còn lọt ở nhãn 56187: đồng nhận "10 mg 500%" của mangan, và % đó vẫn khớp vì đồng và mangan cùng mức 2 mg trong bảng Daily Value trước năm 2016, nên dòng được coi là đã đối chiếu. Không tách được bằng số %; từ 24/12/2026 đọc đúng nhờ nắn bảng cong (mục dưới).
+
+## Nắn bảng cong (24/12/2026)
+
+Đo trên cùng bộ ảnh, theo đường đọc của app (đọc hai lần), trước và sau khi thêm bước nắn:
+
+| Bộ đo | Dòng đúng | Sai lọt | Cần kiểm | Bỏ sót theo mục 5 |
+|---|---|---|---|---|
+| Phẳng `flat+crop2`, 629 nhãn, 3.267 dòng | 2.567 → 2.616 (80,1%) | 14 → 9 (0,28%) | 346 → 313 | 309 → 304 (9,3%) |
+| Giống chụp `photo+pcs`, 69 nhãn, 298 dòng | 151 → 178 (59,7%) | 3 → **0** | 63 → 43 | 78 → 74 (24,8%) |
+
+- Ba dòng lấy nhầm số hàng dưới trong báo cáo kiểm toán nay đọc đúng và không cần kiểm: magie 133 mg (nhãn 273642), đồng 2 mg và kali 99 mg (nhãn 56187).
+- Chín dòng còn lọt ở bộ phẳng là loại lỗi khác, không dòng nào lấy số của hàng dưới. Sáu dòng do OCR đọc sai chữ số hay mất dấu thập phân ("6,3 mg" thành "63 mg"). Ba dòng còn lại: mất đơn vị ở bảng có hai cột khẩu phần, dòng dạng bị nhận thành tên chất, và câu quảng cáo ngoài bảng.
+- Thử thêm bằng cách uốn tọa độ OCR của khoảng 600 nhãn phẳng thành nhãn dán quanh lọ (3 lần mỗi mức, cùng bộ số ngẫu nhiên cho hai bản). Dòng đúng / sai lọt:
+
+| Mức uốn | Trước | Sau |
+|---|---|---|
+| Chỉ nghiêng tới 12° | 78,9% / 1,6% | 81,6% / 1,2% |
+| Cong nhẹ (lệch tới 1,5 lần chiều cao chữ) | 68,6% / 2,8% | 81,5% / 1,2% |
+| Cong vừa (tới 3 lần) | 57,1% / 4,8% | 81,1% / 1,2% |
+| Cong mạnh (tới 5 lần) | 48,9% / 7,2% | 79,5% / 1,5% |
+
+- So mọi trường của mọi dòng trước và sau: 3.294 dòng giữ nguyên lượng, dạng và lượng tính vào giới hạn an toàn. Hai dòng cùng lượng mà đổi dạng hay phần axit folic, cả hai vẫn tính vào giới hạn. Tám chất không còn đọc ra vốn là dòng sai hay không có số, trước đó đã bị đánh dấu cần kiểm.
+- Kém đi ở hai nhãn phẳng: magie (nhãn 259923) và axit pantothenic (nhãn 322955) trước đọc đúng, nay thiếu lượng và bị đánh dấu cần kiểm.
+- Bộ giống chụp vẫn chưa đạt ngưỡng bỏ sót 10%: phần lớn do OCR không đọc ra chữ (mục "Đo ảnh chụp"). Ảnh giống chụp là ảnh mô phỏng, còn phải đo trên nhãn chụp thật.
+- Giới hạn: bảng cong mạnh mà tên chất ngắn, cột số ở rất xa thì vẫn có thể lệch hàng.
 
 ## Tiêu chí đạt
 
