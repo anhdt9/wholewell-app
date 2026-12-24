@@ -2,17 +2,25 @@
   "flat": {
     "labels": 69,
     "rows": 304,
-    "ok": 199,
-    "wrong": 7,
-    "flagged": 23,
-    "missing": 75
+    "ok": 206,
+    "wrong": 6,
+    "flagged": 18,
+    "missing": 74
   },
   "photo": {
     "labels": 69,
     "rows": 304,
-    "ok": 133,
-    "wrong": 8,
-    "flagged": 47,
-    "missing": 116
+    "ok": 158,
+    "wrong": 4,
+    "flagged": 29,
+    "missing": 113
+  },
+  "bottle": {
+    "labels": 138,
+    "rows": 608,
+    "ok": 410,
+    "wrong": 14,
+    "flagged": 36,
+    "missing": 148
   }
 }

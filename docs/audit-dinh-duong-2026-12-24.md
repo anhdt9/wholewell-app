@@ -167,6 +167,8 @@ Kiểm khả năng đi vào từ dữ liệu cũ và bản khôi phục. Khi mô
 
 ### D19 · P0 · Ảnh mô phỏng chụp có thể ghép nhầm lượng giữa các hàng
 
+> **Đã sửa phần lấy nhầm hàng 24/12/2026** (magie nhãn 273642, đồng và kali nhãn 56187), xem mục 327 trong [status.md](status.md). Dòng niacin 6,3 mg thành 63 mg (nhãn 319134) do OCR mất dấu thập phân, chưa sửa. Ảnh giống chụp vẫn chưa đạt ngưỡng bỏ sót và chưa đo trên nhãn chụp thật. Phần bên dưới mô tả bản `2ea691e` trước khi sửa.
+
 Đã chạy riêng `label_corpus_eval_test.dart`, ca bị bỏ qua khi chạy test mặc định. Dùng dữ liệu OCR lưu sẵn trong `tools/.cache/label_corpus`, ghép lần đọc thứ hai khi có. [Đặc tả đọc nhãn](specs/label-reading-accuracy.md#L221) đặt ngưỡng tối đa 0,5% dòng sai không bị đánh dấu cần kiểm và 10% dòng bỏ sót sau khi trừ các dòng đã hiện ở mục Chưa nhận ra.
 
 | Bộ đo | Nhãn được chấm | Dòng đúng theo bộ chấm | Sai lọt | Sót theo đặc tả | Kết quả |
