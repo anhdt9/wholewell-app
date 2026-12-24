@@ -29,7 +29,7 @@ Thử thêm khi có thời gian:
 3. Vẫn chưa mở khóa: mở app từ thông báo hoặc phím tắt nếu máy cho.
 4. Mở khóa máy, mở app.
 
-Kết quả đúng: không có hộp thoại "đã dừng". Trước khi mở khóa, app không đọc dữ liệu (có thể chỉ hiện màn chờ hoặc không mở). Sau khi mở khóa, app vào thẳng Hôm nay, dữ liệu còn nguyên, **không** hiện "Không mở được dữ liệu đã lưu trên máy." Chuông của lịch vẫn tới sau khi khởi động lại (nếu tới trước lúc mở khóa thì ghi lại).
+Kết quả đúng: không có hộp thoại "đã dừng". Trước khi mở khóa, app không đọc dữ liệu (có thể chỉ hiện màn chờ hoặc không mở). Sau khi mở khóa, app vào thẳng Hôm nay, dữ liệu còn nguyên, **không** hiện "Không mở được dữ liệu đã lưu trên máy." Giờ uống tới trong lúc chưa mở khóa thì màn hình khóa chưa có thông báo; mở khóa xong, chưa cần mở app, thông báo tới bù. Ghi lại mất bao lâu (máy ảo: 36 giây tới 1 phút). App chỉ nhắc bù các giờ lỡ không quá 2 giờ và chưa đánh dấu.
 
 ## 3. Đổi múi giờ
 
@@ -81,6 +81,13 @@ Ghi món → bấm micro → nói 10 tên món (vd. "phở bò", "cơm tấm", "
 
 Cần máy khác S24. Nối máy qua adb vào máy tính dev rồi báo agent: agent chạy `tools/perf/run_perf.py` với bản dev (không đụng bản prod) và thử bấm widget 4×1 mở app trên Android 9–11.
 
+## 10. Màn hình tắt hơn 1 giờ
+
+1. Đặt lịch vào khoảng 1 giờ 15 phút sau. Vuốt app khỏi danh sách ứng dụng gần đây.
+2. Rút sạc, tắt màn hình, để máy nằm yên, không chạm tới lúc có chuông.
+
+Kết quả đúng: thông báo tới đúng giờ đã đặt (trễ không quá 1 phút). Ghi lại giờ thông báo thực tế và chế độ tiết kiệm pin đang bật hay tắt.
+
 ## Bảng ghi kết quả
 
 Bản dev trên máy ảo dùng dữ liệu giả; bài nào ghi "còn máy thật" thì vẫn phải làm trên S24.
@@ -89,11 +96,12 @@ Bản dev trên máy ảo dùng dữ liệu giả; bài nào ghi "còn máy th�
 |---|---|---|---|---|
 | 1. Đã uống khi app đóng | 21/12/2026 | 0.1.0 (prod, sau #334) | Đạt | S24, agent làm qua adb, máy đang mở khóa: chuông đúng 21:11, không tên chất hay liều; "Đã uống" ghi khi app đã đóng hẳn, app không bật lên, gắn đúng lần theo lịch, kho trừ 1 viên; vượt giới hạn có "Có thông tin mới cần xem". Bấm khi máy khóa: đã đạt trên S24 05/12/2026 cùng chủ dự án (status mục 104). |
 | 1. Thử thêm | 23–24/12/2026 | 0.1.0 (dev, sau #352) | Đạt trên máy ảo | API 36: bấm khi app ở nền thì ghi, app không bật lên; chỉ còn hộp hết hạn thì thông báo "Chưa ghi vì có hộp đã hết hạn. Chạm để chọn cách ghi.", chạm thì app hỏi "Trừ vào hộp đã hết hạn?". Android 11: bấm thì app mở bảng "Đến giờ uống"; máy khóa thì phải nhập mã PIN trước, chưa mở khóa thì chưa ghi. |
-| 2. Khởi động lại | 23/12/2026 | 0.1.0 (dev, sau #352) | Máy ảo đạt, còn máy thật | API 35, 36: chưa mở khóa thì Android không cho mở app; mở khóa xong dữ liệu còn nguyên. API 36: chưa mở app mà chuông đã được đặt lại đủ. |
+| 2. Khởi động lại | 23–24/12/2026 | 0.1.0 (dev, sau #352 và #355) | Máy ảo đạt, còn máy thật | API 35, 36, Android 11: chưa mở khóa thì Android không cho mở app, app không chạy, không crash; mở khóa xong dữ liệu còn nguyên. API 36, Android 11: chưa mở app mà chuông đã được đặt lại đủ; giờ uống rơi vào lúc máy còn khóa thì mở khóa xong được nhắc bù, sau 1 phút (API 36) và 36 giây (Android 11), do Android báo lần lượt cho từng app là máy đã bật xong. |
 | 3. Đổi múi giờ | 21/12/2026 | 0.1.0 (prod, sau #334) | Đạt sau khi sửa | Bangkok: chuông giữ nguyên. Tokyo: chuông xếp lại theo giờ đồng hồ, lịch thử 23:19 kêu đúng một lần, lần đã qua không kêu bù. Về Việt Nam: lần 23:19 đã kêu ở Tokyo được đặt chuông lại, kêu lần hai; đã sửa (mục 303). Thử lại bản sửa: Kathmandu → Kolkata (lùi 15 phút), chuông 20:24 tới lần hai nhưng không hiện thông báo lần hai, đặt tiếp cho ngày mai: đạt. App đang chạy giữ giờ theo múi cũ tới khi tắt hẳn app: đã sửa (mục 304), thử Việt Nam → Kolkata → Việt Nam, giờ "Đã ghi hôm nay" đổi đúng hai chiều không cần tắt app. |
-| 4. Khóa màn hình | 23/12/2026 | 0.1.0 (dev, sau #352) | Máy ảo đạt, còn máy thật | API 35, 36 (`tools/device_lock_flows.sh`): đổi mã PIN, xóa khóa màn hình, đặt mã PIN khi đã có dữ liệu; lần nào app cũng mở được, dữ liệu còn nguyên. |
-| 5. Tệp sao lưu | 24/12/2026 | 0.1.0 (dev, sau #352) | Máy ảo đạt, còn máy thật | API 36, tệp ở Downloads. Sai mã: "Mã khôi phục hoặc mật khẩu không đúng, hoặc tệp đã bị hỏng.", không đổi gì, cả khi máy trống lẫn khi đang có dữ liệu. Đúng mã: khoảng 4 giây, hồ sơ, 3 sản phẩm, kho, 2 lần uống, chuông về đủ. Dữ liệu thử không có món ăn, nước. Lỗi thấy thêm: app mở ra ở "Hôm qua" vì đã qua 0 giờ trong lúc ở màn khôi phục; đã sửa (status mục 323). |
+| 4. Khóa màn hình | 23–24/12/2026 | 0.1.0 (dev, sau #352 và #355) | Máy ảo đạt, còn máy thật | API 35, 36 (`tools/device_lock_flows.sh`): đổi mã PIN, xóa khóa màn hình, đặt mã PIN khi đã có dữ liệu; lần nào app cũng mở được, dữ liệu còn nguyên. Android 11: đổi mã PIN, xóa khóa màn hình, khởi động lại khi không khóa, đặt lại mã PIN; bản xuất JSON trước và sau giống nhau ở mọi bảng, trừ các thay đổi tự nhập trong lúc thử. |
+| 5. Tệp sao lưu | 24/12/2026 | 0.1.0 (dev, sau #352) | Máy ảo đạt, còn máy thật | API 36, tệp ở Downloads. Sai mã: "Mã khôi phục hoặc mật khẩu không đúng, hoặc tệp đã bị hỏng.", không đổi gì, cả khi máy trống lẫn khi đang có dữ liệu. Đúng mã: khoảng 4 giây, hồ sơ, 3 sản phẩm, kho, 2 lần uống, chuông về đủ. Android 11 (sau #355), tệp ở Downloads, dữ liệu có ở cả 29 bảng, 108 dòng (gồm món ăn, nước, buổi tập, kho dùng chung): sai mã thì báo lỗi, không đổi gì, cả khi đang có dữ liệu lẫn khi máy trống; xóa toàn bộ thì hết chuông và thông báo; đúng mã thì bản xuất JSON trước khi xóa và sau khi khôi phục giống hệt nhau, 8 chuông về đủ. Tệp tạo ở máy khác (106 dòng) cũng khôi phục được. Lỗi thấy thêm: app mở ra ở "Hôm qua" vì đã qua 0 giờ trong lúc ở màn khôi phục; đã sửa (status mục 323). |
 | 6. Google Drive | | | | |
 | 7. Nhãn và mã vạch | | | | |
 | 8. Giọng nói | | | | |
 | 9. Máy 60 Hz, Android 9–11 | | | | |
+| 10. Màn hình tắt hơn 1 giờ | 24/12/2026 | 0.1.0 (dev, sau #355) | Máy ảo đạt, còn máy thật | API 36: app đã đóng, không cắm sạc, màn hình tắt từ 07:42:55, máy ngủ sâu (Doze, ép bằng lệnh vì máy ảo không có cảm biến chuyển động) từ 07:49; chuông 09:05 tới lúc 09:05:00, màn hình vẫn tắt. |
