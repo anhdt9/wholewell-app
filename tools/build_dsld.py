@@ -11,7 +11,8 @@ Lược đồ gọn (đặc tả docs/specs/dsld-slim.md): `facts.category`, `fa
 Đầu vào:
   - tools/.cache/dsld/csv/DSLD-full-database-CSV/*.csv
   - tools/.cache/dsld/json/DSLD-full-database-JSON.zip (bản JSON đầy đủ cùng đợt phát hành): dạng trên nhãn của từng
-    dòng (`ingredientRows[].forms[].name`, kể cả dòng con), đặc tả label-reading-accuracy mục 3
+    dòng (`ingredientRows[].forms[].name`, kể cả dòng con), đặc tả label-reading-accuracy mục 3. Dòng vitamin A, E lấy
+    thêm phần nhãn ghi mà tên dạng bỏ mất (`forms[].percent`, `notes`, `description`), đặc tả dsld-library mục 5
 Đầu ra:
   - app/assets/dsld_library.db.gz
   - app/assets/dsld_library_manifest.json
@@ -34,9 +35,9 @@ TMP_DB = CACHE_DSLD / "dsld_library.db"
 OUT_GZ = ROOT / "app/assets/dsld_library.db.gz"
 OUT_MANIFEST = ROOT / "app/assets/dsld_library_manifest.json"
 
-LIBRARY_VERSION = "2026.01.16-4"
+LIBRARY_VERSION = "2026.01.16-5"
 DSLD_RELEASE = "NIH DSLD Bulk CSV 2026-01-16 (On Market + Valid Barcode); forms and net contents from Bulk JSON 2026-01-16"
-BUILT_AT = "2026-12-18"
+BUILT_AT = "2026-12-24"
 
 
 def sha256_file(path: pathlib.Path) -> str:
@@ -65,13 +66,66 @@ def _flat_rows(rows: list) -> list:
 
 
 def _form_text(row: dict) -> str:
-    """Các dạng của một dòng, đúng chữ DSLD, nối bằng dấu phẩy theo thứ tự trên nhãn; bỏ tên trùng."""
+    """Các dạng của một dòng, đúng chữ DSLD, nối bằng dấu phẩy theo thứ tự trên nhãn; bỏ tên trùng.
+
+    Vitamin A, E: app dùng chữ này để biết phần nào tính vào giới hạn an toàn, nên giữ cả phần nhãn ghi mà tên dạng bỏ
+    mất (đặc tả dsld-library, mục 5)."""
     names: list[str] = []
+    percents: list[float | None] = []
     for f in row.get("forms") or []:
         name = re.sub(r"\s+", " ", (f.get("name") or "")).strip()
         if name and name not in names:
             names.append(name)
+            percents.append(f.get("percent"))
+    label = re.sub(r"\s+", " ", f"{row.get('notes') or ''} {row.get('description') or ''}").strip()
+    nutrient = _norm_name(row.get("name") or "")
+    if re.match(r"vitamin a\b", nutrient):
+        names = _vitamin_a_forms(names, percents, label)
+    elif re.match(r"vitamin e\b", nutrient):
+        names = _vitamin_e_forms(names, label)
     return ", ".join(names)
+
+
+_CAROTENE_RE = re.compile(r"caroten|betatene", re.I)
+_RETINOL_RE = re.compile(
+    r"\b(?:retinyl|vitamin a) (?:palmitate|acetate)\b|\bretinol\b(?! activity)|\b(?:cod|fish) liver oil\b", re.I
+)
+_SHARE_RE = re.compile(r"(\d+(?:\.\d+)?) ?%")
+
+# Dạng mở đầu bằng chữ nối, vd. "Vitamin A (Form: and Beta Carotene)": beta-caroten là phần thêm vào vitamin A.
+_ADDED_FORM_RE = re.compile(r"^[^(]*\(Form: (?:and|plus|&|\+) ", re.I)
+
+
+def _vitamin_a_forms(names: list[str], percents: list[float | None], label: str) -> list[str]:
+    """Beta-caroten không tính vào giới hạn an toàn, còn retinol thì có. Tên dạng của DSLD chỉ nêu "Beta-Carotene" cả
+    khi nhãn ghi "29% as Beta-Carotene" hay "Beta-Carotene (…, and Vitamin A Acetate)": giữ số phần trăm và nguồn
+    retinol đó. Nhãn ghi 100% hay không ghi phần trăm thì giữ nguyên tên."""
+    if not any(_CAROTENE_RE.search(n) for n in names) or any(_RETINOL_RE.search(n) for n in names):
+        return names
+    out = [f"{p:g}% {n}" if p is not None and p != 100 else n for n, p in zip(names, percents)]
+    share = next((s for s in _SHARE_RE.findall(label) if float(s) != 100), None)
+    if out == names and share is not None:
+        at = next(i for i, n in enumerate(names) if _CAROTENE_RE.search(n))
+        out[at] = f"{share}% {names[at]}"
+    if _ADDED_FORM_RE.search(label):
+        out[0] = f"Vitamin A and {out[0]}"
+    retinol = _RETINOL_RE.search(label)
+    if retinol:
+        out.append(retinol[0])
+    return out
+
+
+_D_ALPHA_RE = re.compile(r"\bd[ -]?alpha", re.I)
+_DL_ALPHA_RE = re.compile(r"\bdl[ -]?alpha[ -]tocopher(?:ol|yl(?: acetate| succinate)?)", re.I)
+
+
+def _vitamin_e_forms(names: list[str], label: str) -> list[str]:
+    """Vài dòng DSLD ghi tên dạng "D-Alpha" (tự nhiên) mà chữ chép từ nhãn là "DL-Alpha" (tổng hợp, tính vào giới hạn
+    nhiều hơn): theo chữ trên nhãn."""
+    synthetic = _DL_ALPHA_RE.search(label)
+    if not synthetic or not any(_D_ALPHA_RE.search(n) for n in names) or any(re.match(r"dl\b", n, re.I) for n in names):
+        return names
+    return [synthetic[0]] + [n for n in names if not _D_ALPHA_RE.search(n)]
 
 
 def add_forms(conn: sqlite3.Connection) -> tuple[int, int]:

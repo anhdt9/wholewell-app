@@ -43,7 +43,8 @@ enum IngredientReviewReason {
   percentMismatch,
   groupsDiffer,
 
-  /// Danh sách có dòng khác cùng chất, cùng dạng: cộng cả hai có thể gấp đôi lượng (đặc tả audit-logic-2026-12, mục 3).
+  /// Danh sách có dòng khác cùng chất, cùng dạng hay có dòng chưa rõ dạng: cộng cả hai có thể gấp đôi lượng (đặc tả
+  /// audit-logic-2026-12, mục 3).
   duplicateNutrient,
 }
 
@@ -184,13 +185,16 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
     alternatives: l.altAmounts,
   );
 
-  /// Danh sách có dòng khác (không phải [l]) cùng chất và cùng dạng với [l]. Khác dạng (vd. vitamin A có sẵn và
-  /// beta-caroten) là hai dòng hợp lệ, không tính.
+  /// Danh sách có dòng khác (không phải [l]) cùng chất với [l], mà dạng không cho biết là hai lượng riêng
+  /// ([EditableIngredient.formsMayMatch]).
   bool hasDuplicate(EditableIngredient l) => hasDuplicateOf(l.nutrientId, l.form, except: l);
 
   /// Như [hasDuplicate] cho chất [nutrientId], dạng [form] đang chọn ở màn sửa, không tính dòng [except].
   bool hasDuplicateOf(String? nutrientId, String form, {EditableIngredient? except}) =>
-      nutrientId != null && _lines.any((o) => !identical(o, except) && o.nutrientId == nutrientId && o.form == form);
+      nutrientId != null &&
+      _lines.any(
+        (o) => !identical(o, except) && o.nutrientId == nutrientId && EditableIngredient.formsMayMatch(o.form, form),
+      );
 
   int get reviewCount => _lines.where((l) => reviewReason(l) != null).length;
   int get confirmedCount => _lines.where((l) => l.confirmed && reviewReason(l) == null).length;

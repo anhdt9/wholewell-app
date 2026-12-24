@@ -46,6 +46,8 @@ Các ví dụ hàm lượng cao dùng để kiểm biên, không phải liều d
 
 ### D02 · P1 · Luồng mã vạch hiện tên dạng nhưng phép tính vẫn dùng dạng chưa rõ
 
+> **Đã sửa 24/12/2026**, xem mục 328 trong [status.md](status.md). Phần bên dưới mô tả bản `2ea691e` trước khi sửa. Sản phẩm đã lưu trước đó không tự đổi.
+
 `app/lib/domain/dsld_ingredient_mapper.dart:65–96` và `_mapFact` tạo dòng giả từ tên, số và đơn vị, lưu riêng `f.form` để hiển thị. Có xử lý riêng cho methylfolate DFE. Các ví dụ dưới đã chạy bằng dữ liệu đóng gói, một khẩu phần mỗi nhãn.
 
 | Mã DSLD và trường dạng | Kết quả mặc định | Điểm cần kiểm |
@@ -60,6 +62,8 @@ Các ví dụ hàm lượng cao dùng để kiểm biên, không phải liều d
 **Cách kiểm khi sửa** Cho hai luồng dùng chung cách nhận dạng. Khi chữ tên, dạng và đơn vị mâu thuẫn, phải giữ nguyên văn và yêu cầu so nhãn. Chỉ ghép dữ liệu khi chắc cùng chất, cùng khẩu phần và đúng đối tượng.
 
 ### D03 · P1 · Một nhãn có thể bị tính cả dòng tổng lẫn thành phần con
+
+> **Mới giảm một phần 24/12/2026**, xem mục 328 trong [status.md](status.md). Ba dòng của DSLD 272971 nay đều phải kiểm riêng, "Xác nhận tất cả" bỏ qua. Người dùng xác nhận cả ba thì app vẫn cộng cả ba.
 
 DSLD 272971 có Vitamin A 7.500 µg, Beta-Carotene 4.500 µg, Vitamin A Palmitate 3.000 µg. Bộ ánh xạ trả ba dòng vitamin A. Nếu giữ cả ba thì tổng là **15.000**, phần so giới hạn là **10.500**. Hai số thành phần cộng đúng bằng tổng là tín hiệu phải kiểm, chưa chứng minh đơn vị của mọi dòng giống nhau. Giao diện có kiểm trùng cùng chất và cùng dạng, nên có thể yêu cầu duyệt riêng, nhưng xác nhận cả ba dòng vẫn cộng cả ba.
 
