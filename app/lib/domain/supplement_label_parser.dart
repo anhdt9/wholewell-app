@@ -438,8 +438,8 @@ class SupplementLabelParser {
     };
   }
 
-  /// Dạng vitamin A theo chữ trên nhãn: chỉ beta-caroten, chỉ retinol, hay hỗn hợp (chưa rõ tỷ lệ: dạng chưa rõ, engine
-  /// tính cả vào giới hạn).
+  /// Dạng vitamin A theo chữ trên nhãn: có beta-caroten mà không thấy retinol, chỉ retinol, hay hỗn hợp (chưa rõ tỷ lệ:
+  /// dạng chưa rõ, engine tính cả vào giới hạn). Beta-caroten ở đây mới là khả năng, còn phải qua [_onlyBetaCarotene].
   static String _vitAForm(String lower) {
     final beta = lower.contains('beta');
     final retinol = lower.contains('retinyl') || lower.contains('retinol') || lower.contains('preformed');
@@ -492,6 +492,167 @@ class SupplementLabelParser {
       }
     }
     return _vitAForm('$context $segmentLower ${raw.toLowerCase()}');
+  }
+
+  static final _betaWordRe = RegExp('beta[^a-z0-9]{0,4}([a-zà-ỹ]{4,})');
+
+  /// Chữ "beta-carotene" trong [lower], kể cả OCR sai một hai chữ. Betatene là tên thương mại của hỗn hợp caroten tự
+  /// nhiên (trường dạng của NIH DSLD). "Beta-alanine", "beta-glucan" không phải.
+  static RegExpMatch? _betaCarotene(String lower) => _betaWordRe
+      .allMatches(lower)
+      .where((m) => m[1]!.startsWith('caroten') || m[1] == 'tene' || _fuzzyEquals(m[1]!, 'carotene', 2))
+      .firstOrNull;
+
+  /// Chữ được đứng cạnh "beta-carotene" mà phần nêu dạng vẫn chỉ nói về caroten: caroten khác, nguồn thực vật và chữ nối
+  /// trong trường dạng của NIH DSLD, cùng chữ tương ứng trên nhãn tiếng Việt.
+  static const _caroteneCompanions = {
+    'alpha', 'gamma', 'lutein', 'zeaxanthin', 'cryptoxanthin', 'lycopene', 'astaxanthin', 'carocare', 'alphabeads', //
+    'mixed', 'other', 'natural', 'organic', 'pure', 'only', 'activity', 'provitamin', 'from', 'with', 'trans', //
+    'plant', 'algae', 'algal', 'dunaliella', 'salina', 'blakeslea', 'trispora', 'spirulina', 'carrot', 'palm', //
+    'annatto',
+    'marigold',
+    'xanthophylls',
+    'extract',
+    'concentrate',
+    'powder',
+    'complex',
+    'blend',
+    'full',
+    'spectrum', //
+    'dưới', 'dạng', 'tiền', 'chất', 'thiên', 'nhiên', 'tổng', 'chiết', 'xuất', 'nguồn',
+  };
+
+  /// Mọi từ (từ 4 chữ cái) trong [lower] đều nói về caroten. Từ khác có thể là retinol, kể cả khi OCR đọc hỏng.
+  static bool _onlyCaroteneWords(String lower) => RegExp('[a-zà-ỹ]{4,}').allMatches(lower).every((m) {
+    final w = m[0]!.replaceFirst(RegExp('^beta'), '');
+    return w.isEmpty ||
+        w == 'tene' ||
+        w.startsWith('caroten') ||
+        _caroteneCompanions.contains(w) ||
+        _fuzzyEquals(w, 'carotene', 2);
+  });
+
+  /// [lower] có chữ của vitamin A có sẵn (retinol và este của nó, dầu gan cá), kể cả OCR sai một hai chữ.
+  static bool _namesRetinol(String lower) => const [
+    ('retinyl', 2),
+    ('retinol', 2),
+    ('preformed', 2),
+    ('palmitate', 2),
+    ('acetate', 1),
+    ('liver', 0),
+  ].any((k) => _fuzzyContains(lower, k.$1, maxDist: k.$2));
+
+  /// Tên "vitamin a" (OCR có thể đọc hỏng chữ "vitamin": "vanin a", "min a", "vitamina").
+  static final _vitANameRe = RegExp(r'(?:\b[a-z]{2,9}[\s\-]+|vit[a-z]{0,6})a\b');
+  static final _proVitaminARe = RegExp(r'pro[\s\-]*vitamin\s*a\b');
+
+  /// Mở đầu phần nêu dạng ngay sau lượng: "(as beta-carotene)", "(5000 IU)", "as beta-carotene".
+  static final _formAfterAmountRe = RegExp(r'[^a-zà-ỹ(\n]*(?:\(|(?=(?:as|from)\s))');
+  static final _leadGroupRe = RegExp(r'^[^a-zà-ỹ(]*\([^()]*\)?');
+  static final _anyLetterRe = RegExp('[a-zà-ỹ]');
+
+  /// Chữ nối còn treo ở cuối: phần nêu dạng chưa hết ("as beta-carotene and"). Dấu phẩy chỉ tính khi còn trong ngoặc
+  /// ("Beta-carotene, 3000 mcg" là đủ).
+  static final _danglingRe = RegExp(r'(?:\b(?:and|with|plus|và)|[&+/])\s*$|\([^()]*,\s*$');
+
+  /// Chữ nối mở đầu: beta-caroten là phần thêm vào vitamin A ("Vitamin A/Beta Carotene complex", "(with beta-carotene)").
+  static final _addedPartRe = RegExp(r'^\s*(?:[,&+/]|(?:and|with|plus|và)\s)');
+
+  /// "100%", "100% natural": trọn phần beta-caroten, không phải một phần.
+  static final _wholeShareRe = RegExp(r'(?<![\d.,])100(?![\d.,])\s*%?');
+  static final _shareRe = RegExp(r'%|(?<![a-z\d])\d');
+
+  /// Nhãn nói rõ lượng vitamin A này chỉ là beta-caroten (kiểm toán 24/12/2026, D01). Beta-caroten không tính vào giới hạn
+  /// an toàn, nên chỉ nhận khi đọc được trọn phần nêu dạng và ở đó chỉ có caroten. Dạng chưa rõ (tính cả vào giới hạn) khi:
+  /// - có nguồn khác hay chữ lạ (OCR đọc hỏng): "as beta-carotene and vitamin A acetate", "… and vitomin A odmitute",
+  ///   "Vitamin A/Beta Carotene";
+  /// - chỉ nêu một phần: "43% as beta-carotene", "5,000 IU as beta-carotene";
+  /// - phần nêu dạng chưa hết: "as beta-carotene and" mà hàng dưới không đọc ra phần còn lại.
+  ///
+  /// [head]: chữ tới trước lượng; [after]: chữ sau lượng, gồm phần còn lại của hàng và vài hàng dưới, mỗi hàng một dòng.
+  /// Phần của chất khác trên hàng ghép (hai cột) không xét.
+  static bool _onlyBetaCarotene(String head, String after) {
+    String norm(String s) => s
+        .toLowerCase()
+        .replaceAll(RegExp(r'[\[{]'), '(')
+        .replaceAll(RegExp(r'[\]}]'), ')')
+        .replaceAll(_proVitaminARe, ' ');
+    // Phần đọc ra tên chất khác thì không nói về vitamin A.
+    bool ofVitaminA(String s) => (_matchNutrientId(s) ?? 'vitA') == 'vitA';
+
+    // Trước lượng: từ sau tên "vitamin A"; không đọc ra tên thì từ ngoặc hay chữ "beta-carotene" đầu tiên.
+    final h = norm(head);
+    final name = _vitANameRe.allMatches(h).where((m) => _depthAt(h, m.start) == 0).firstOrNull;
+    final start =
+        name?.end ?? [h.indexOf('('), _betaCarotene(h)?.start ?? -1].where((i) => i >= 0).fold<int>(h.length, math.min);
+    // Không có tên: chữ bỏ qua nêu retinol, hay ngoặc mở từ hàng trên mà không thấy phần đầu, thì không chắc.
+    if (name == null && (_namesRetinol(h.substring(0, start)) || _closesUnopened(h))) return false;
+    final own = StringBuffer(h.substring(start));
+
+    // Sau lượng: đọc tới dấu đóng của ngoặc đang mở, có thể ở vài hàng dưới, bỏ phần của chất khác. Không thấy dấu đóng
+    // (OCR đọc sót) thì trả null.
+    final flow = norm(after);
+    int? readToClose(int from) {
+      final end = _unopenedCloseAt(flow.substring(from));
+      if (end < 0) return null;
+      flow.substring(from, from + end).split('\n').where(ofVitaminA).forEach((part) => own.write(' $part'));
+      own.write(')');
+      return from + end + 1;
+    }
+
+    var at = 0;
+    if (_openParensBetween([h.substring(start)], 0, 1) > 0) {
+      final closed = readToClose(_percentAfterRe.matchAsPrefix(flow)?.end ?? 0);
+      if (closed == null && _danglingRe.hasMatch(h)) return false;
+      if (closed == null) own.write(')');
+      at = closed ?? 0;
+    } else if (_danglingRe.hasMatch(h)) {
+      return false;
+    }
+    while (true) {
+      final g = _formAfterAmountRe.matchAsPrefix(flow, at);
+      if (g == null) break;
+      final inParens = g[0]!.endsWith('(');
+      final stop = flow.indexOf(RegExp(inParens ? r'[(\n]' : r'[(),;\d\n]'), g.end);
+      final cut = stop < 0 ? flow.length : stop;
+      final close = inParens ? _unopenedCloseAt(flow.substring(g.end)) : -1;
+      final end = close < 0 ? cut : g.end + close + 1;
+      // Ngoặc đứng ngay trước một lượng khác là của lượng đó: "…, (as retinyl palmitate) 500 mcg RAE".
+      final next = flow.indexOf(RegExp('[^ .…*]'), end);
+      if (next >= 0 && _amountUnitRe.matchAsPrefix(flow, next) != null) break;
+      own.write(g[0]);
+      if (close >= 0) {
+        readToClose(g.end);
+      } else {
+        final text = flow.substring(g.end, cut);
+        if (_danglingRe.hasMatch(inParens ? '($text' : text)) return false;
+        own.write(inParens ? '$text)' : text);
+      }
+      at = end;
+    }
+    // Hàng ngay dưới nêu thêm nguồn khác mà không có lượng riêng: "(and vitamin A palmitate)".
+    final under = flow.split('\n').skip(1).firstOrNull ?? '';
+    final lead = _leadGroupRe.stringMatch(under) ?? under;
+    if (_namesRetinol(lead) && ofVitaminA(lead) && !_ignoredHeaderWords.any(under.contains)) {
+      final m = _amountUnitRe.allMatches(under).where((m) => _depthAt(under, m.start) == 0).firstOrNull;
+      final ownAmount = m != null && (lead == under || !_anyLetterRe.hasMatch(under.substring(lead.length, m.start)));
+      if (!ownAmount) return false;
+    }
+
+    var found = false;
+    final text = own.toString().replaceAll(RegExp(r'\s+'), ' ');
+    for (final (i, part) in [_outsideParens(text), ..._outerGroups(text)].indexed) {
+      final beta = _betaCarotene(part);
+      if (beta == null && (!ofVitaminA(part) || _vitaminAliasRe.hasMatch(_formCore(part)))) continue;
+      if (!_onlyCaroteneWords(part)) return false;
+      if (beta == null) continue;
+      if (_addedPartRe.hasMatch(part)) return false;
+      // Ngoài ngoặc, số đứng sau "beta-carotene" là số % của nhãn, không phải phần của beta-caroten.
+      final share = (i == 0 ? part.substring(0, beta.end) : part).replaceAll(_wholeShareRe, ' ');
+      if (_shareRe.hasMatch(share)) return false;
+      found = true;
+    }
+    return found;
   }
 
   static final _parenGroupRe = RegExp(r'\(([^()]*)\)?');
@@ -944,6 +1105,15 @@ class SupplementLabelParser {
     String? pendingNutrientId;
     int pendingIndex = -99;
     final contextBuffer = <String>[];
+    // Đoạn [i] còn gần tên chất đang chờ lượng. Phần ngoặc nêu dạng vitamin A tràn xuống hàng dưới có thể bị tách thành
+    // nhiều đoạn tại dấu phẩy ("Vitamin A (as" rồi "retinyl palmitate, natural, beta-carotene)"): còn trong ngoặc thì vẫn
+    // tính là gần, không thì mất phần retinol.
+    bool inPendingVitA(int i) =>
+        pendingNutrientId == 'vitA' &&
+        indexed[i].$2 - indexed[pendingIndex].$2 <= 2 &&
+        _openParensBetween(contextBuffer, 0, contextBuffer.length) > 0;
+    bool nearPending(int i, int segments) =>
+        pendingNutrientId != null && (i - pendingIndex <= segments || inPendingVitA(i));
     // Dòng OCR gốc của thành phần vừa thêm, để nhận đoạn trong ngoặc ghi lại cùng chất.
     var lastAddedRaw = -1;
     // Chỉ số đoạn của từng thành phần (để chèn dòng chưa có lượng đúng thứ tự trên nhãn).
@@ -1031,12 +1201,11 @@ class SupplementLabelParser {
               !_zeroPercentRe.hasMatch(line)) {
             nameOnly[i] = (bare, line);
           }
+          if (lineNutrient != 'vitA' || !inPendingVitA(i)) contextBuffer.clear();
+          contextBuffer.add(line);
           pendingNutrientId = lineNutrient;
           pendingIndex = i;
-          contextBuffer
-            ..clear()
-            ..add(line);
-        } else if (pendingNutrientId != null && i - pendingIndex <= 2) {
+        } else if (nearPending(i, 2)) {
           contextBuffer.add(line);
         }
         continue;
@@ -1122,12 +1291,12 @@ class SupplementLabelParser {
       String combinedLine = line;
       var rawRows = [rawIndex];
       // Dòng trước nêu cùng chất mà chưa có lượng (OCR ngắt giữa thành phần): chữ đó mô tả dạng của lượng này.
-      final sameNutrientContext = lineNutrient != null && pendingNutrientId == lineNutrient && i - pendingIndex <= 3
+      final sameNutrientContext = lineNutrient != null && pendingNutrientId == lineNutrient && nearPending(i, 3)
           ? contextBuffer.join(' ').toLowerCase()
           : '';
       // Chỉ mượn tên ở trên khi dòng này không có tên riêng ("(as …) 25 mcg", "as … 900 mcg", "25 mcg"); "5-HTP 150 mg"
       // ngay sau "Zinc (as …" chưa có lượng là thành phần khác, mượn thì kẽm nhận 150 mg.
-      if (matchedNid == null && pendingNutrientId != null && i - pendingIndex <= 3 && !_hasOwnName(line, m.start)) {
+      if (matchedNid == null && nearPending(i, 3) && !_hasOwnName(line, m.start)) {
         matchedNid = pendingNutrientId;
         combinedLine = '${contextBuffer.join(' ')} $line';
         rawRows = {for (var k = pendingIndex; k <= i; k++) indexed[k].$2}.toList();
@@ -1176,7 +1345,15 @@ class SupplementLabelParser {
           form = NutrientForm.natural2r;
         }
       } else if (matchedNid == 'vitA') {
-        form = _vitAFormOf(rawLines[indexed[i].$2], lower, amount, unit, sameNutrientContext);
+        form = _vitAFormOf(rawLines[rawIndex], lower, amount, unit, sameNutrientContext);
+        if (form == NutrientForm.betaCarotene) {
+          final head = combinedLine.substring(0, combinedLine.length - line.length + m.start);
+          final after = StringBuffer(line.substring(m.end));
+          for (var k = i + 1; k < lines.length && indexed[k].$2 <= rawIndex + 3; k++) {
+            after.write('${indexed[k].$2 == indexed[k - 1].$2 ? ' ' : '\n'}${lines[k]}');
+          }
+          if (!_onlyBetaCarotene('$sameNutrientContext $head', '$after')) form = NutrientForm.unknown;
+        }
       } else if (matchedNid == 'folicAcid') {
         form = NutrientForm.folicAcid;
       } else if (matchedNid == 'folate' && unit != LabelUnit.ugDfe && _asFolicAcidRe.hasMatch(lower)) {
@@ -1289,16 +1466,16 @@ class SupplementLabelParser {
   }
 
   /// Hàng có ngoặc đóng mà trước đó trong hàng chưa mở: phần cuối của ngoặc mở từ hàng trên.
-  static bool _closesUnopened(String line) {
+  static bool _closesUnopened(String line) => _unopenedCloseAt(line) >= 0;
+
+  /// Vị trí ngoặc đóng đầu tiên mà trước đó trong hàng chưa mở; -1 khi không có.
+  static int _unopenedCloseAt(String line) {
     var depth = 0;
-    for (final ch in line.split('')) {
-      if (ch == '(') depth++;
-      if (ch == ')') {
-        if (depth == 0) return true;
-        depth--;
-      }
+    for (var i = 0; i < line.length; i++) {
+      if (line[i] == '(') depth++;
+      if (line[i] == ')' && --depth < 0) return i;
     }
-    return false;
+    return -1;
   }
 
   static int _depthAt(String s, int index) {
@@ -1361,6 +1538,22 @@ class SupplementLabelParser {
       if (ch == ')' && depth > 0) depth--;
     }
     return out.toString();
+  }
+
+  /// Chữ trong từng cặp ngoặc ngoài cùng, gồm cả ngoặc lồng bên trong: "(as Betatene(R) carotenoids, acetate)" là một
+  /// phần. Ngoặc mở mà OCR mất dấu đóng thì lấy tới hết.
+  static List<String> _outerGroups(String s) {
+    final groups = <StringBuffer>[];
+    var depth = 0;
+    for (final ch in s.split('')) {
+      if (ch == ')' && depth > 0) depth--;
+      if (ch == '(' && depth++ == 0) {
+        groups.add(StringBuffer());
+      } else if (depth > 0) {
+        groups.last.write(ch == '(' || ch == ')' ? ' ' : ch);
+      }
+    }
+    return [for (final g in groups) '$g'];
   }
 
   static final _sourceHeaderRe = RegExp(
