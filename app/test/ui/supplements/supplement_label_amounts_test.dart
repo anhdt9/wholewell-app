@@ -8,6 +8,7 @@ import 'package:wholewell/domain/dose_lines.dart';
 import 'package:wholewell/domain/dsld_ingredient_mapper.dart';
 import 'package:wholewell/domain/supplement_ingredient_helper.dart';
 import 'package:wholewell/domain/supplement_label_parser.dart';
+import 'package:wholewell/domain/ul_preview.dart';
 import 'package:wholewell/ui/supplements/view_models/confirm_ingredients_view_model.dart';
 
 import '../../helpers/pump_app.dart';
@@ -124,6 +125,38 @@ void main() {
       expect(_sum(beta, 'retinol'), 0, reason: 'beta-caroten không tính vào giới hạn');
       expect(_sum(retinyl, 'retinol'), closeTo(900, 1e-9));
       expect(_sum(mixed, 'retinol'), closeTo(5000, 1e-9), reason: 'chưa rõ tỷ lệ: tính cả vào giới hạn');
+    });
+
+    test('kiểm toán 24/12/2026, D01: nhãn hỗn hợp giữ phần retinol tới nhật ký và báo vượt giới hạn', () async {
+      const adult = Profile(
+        ageYears: 30,
+        sex: Sex.male,
+        heightCm: 170,
+        weightKg: 65,
+        activityLevel: ActivityLevel.lowActive,
+      );
+      Iterable<String> over(List<IntakeLine> lines) => ulPreviewFlags(
+        testPack,
+        adult,
+        const [],
+        at: DateTime(2026, 12, 24, 8),
+        lines: lines,
+      ).map((f) => f.nutrientId);
+
+      for (final label in [
+        'Vitamin A (50% as beta-carotene and 50% as vitamin A palmitate) 9000 mcg RAE',
+        'Vitamin A (as vitamin A acetate and beta carotene) 9000 mcg RAE',
+        'Vitamin A (40% as beta-carotene) 9000 mcg RAE',
+      ]) {
+        final lines = await _fromLabel(label);
+        expect(_sum(lines, 'vitA'), closeTo(9000, 1e-9), reason: label);
+        expect(_sum(lines, 'retinol'), closeTo(9000, 1e-9), reason: label);
+        expect(over(lines), ['retinol'], reason: label);
+      }
+      final pure = await _fromLabel('Vitamin A (100% as beta-carotene) 9000 mcg RAE');
+      expect(_sum(pure, 'vitA'), closeTo(9000, 1e-9));
+      expect(_sum(pure, 'retinol'), 0);
+      expect(over(pure), isEmpty);
     });
 
     test('tái kiểm: dấu phẩy giữa hai dạng không làm mất phần retinol (OCR)', () async {
