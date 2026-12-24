@@ -343,6 +343,58 @@ void main() {
     expect(none.epaDhaMg, 0, reason: 'không lọc thì vẫn có dòng EPA + DHA');
   });
 
+  test('EPA + DHA: dòng tổng và hai dòng riêng của cùng nhãn chỉ tính một lần (kiểm toán 24/12/2026, D07)', () {
+    double mg(List<List<IntakeLine>> doses) =>
+        _multi(_build(const [], [for (final (i, l) in doses.indexed) _dose(i + 1, l)]), 'omega3').epaDhaMg!;
+    final total = _free('Total EPA + DHA', 600, 'mg');
+    final epa = _free('EPA', 360, 'mg');
+    final dha = _free('DHA', 240, 'mg');
+    final oil = _free('Fish Oil', 1000, 'mg');
+    expect(
+      mg([
+        [oil, total, epa, dha],
+      ]),
+      600,
+    );
+    expect(
+      mg([
+        [total, epa],
+      ]),
+      600,
+      reason: 'thiếu dòng DHA riêng thì dùng dòng tổng',
+    );
+    expect(
+      mg([
+        [oil, total, epa, dha],
+        [oil, total, epa, dha],
+      ]),
+      1200,
+      reason: 'hai lần uống',
+    );
+    expect(
+      mg([
+        [total],
+        [epa, dha],
+      ]),
+      1200,
+      reason: 'hai nhãn khác nhau: không bỏ dòng nào',
+    );
+    expect(
+      mg([
+        [total, _free('EPA', 360, 'IU'), dha],
+      ]),
+      600,
+      reason: 'dòng riêng sai đơn vị thì dùng dòng tổng',
+    );
+    expect(
+      mg([
+        [_free('EPA', 360, 'IU'), dha],
+      ]),
+      240,
+      reason: 'không có dòng tổng: bỏ qua dòng sai đơn vị',
+    );
+  });
+
   test('chế độ 7 ngày: nhóm một chất không có nguồn (chạm mở Chi tiết chất), không có dòng EPA + DHA; số và dấu '
       'vượt theo trung bình', () {
     final foods = [

@@ -13,7 +13,7 @@ import 'package:journal_db/models.dart';
 
 import 'fold_text.dart';
 import 'form_highlight.dart';
-import 'omega3_purity.dart' show isEpaOrDhaName, massInMg;
+import 'omega3_purity.dart' show EpaDhaSum, isEpaOrDhaName, massInMg;
 
 /// Dòng tên tự do (chất chưa có trong gói dữ liệu, không có mức tham chiếu) gom vào một nhóm.
 enum FreeNutrientLine {
@@ -237,14 +237,17 @@ class _SupplementTotal {
 String? _nonEmpty(String? s) => s == null || s.trim().isEmpty ? null : s.trim();
 
 /// Tổng EPA + DHA (mg) trong ngày từ các dòng tên tự do của lần uống bổ sung; dòng có đơn vị lạ thì bỏ qua.
+/// Mỗi lần uống chọn dòng như Chi tiết sản phẩm ([EpaDhaSum]): không cộng dòng "Total EPA + DHA" với dòng EPA, DHA riêng
+/// của cùng nhãn. Rồi mới cộng các lần uống.
 double epaDhaMgOf(List<DoseEntry> doses) {
   var sum = 0.0;
   for (final d in doses) {
+    final dose = EpaDhaSum();
     for (final l in d.lines) {
       final name = l.freeName;
-      if (name == null || l.nutrientId != null || !isEpaOrDhaName(name)) continue;
-      sum += massInMg(l.labelAmount, l.labelUnit) ?? 0;
+      if (name != null && l.nutrientId == null) dose.add(name, massInMg(l.labelAmount, l.labelUnit));
     }
+    sum += dose.knownMg;
   }
   return sum;
 }

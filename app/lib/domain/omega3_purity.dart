@@ -5,6 +5,8 @@
 /// Mẫu số theo cách tính đó: số **lớn hơn** giữa dòng "Fish Oil" (dầu cá) và "Total Fat" (tổng chất béo).
 library;
 
+import 'dart:math' as math;
+
 import 'package:journal_db/models.dart';
 
 import 'fold_text.dart';
@@ -60,15 +62,15 @@ final class Omega3PurityUnavailable extends Omega3PurityResult {
   final Omega3PurityIssue issue;
 }
 
-final _epa = RegExp(r'(^|[^a-z])epa([^a-z]|$)|eicosapentaenoic');
-final _dha = RegExp(r'(^|[^a-z])dha([^a-z]|$)|docosahexaenoic');
+final _epaName = RegExp(r'(^|[^a-z])epa([^a-z]|$)|eicosapentaenoic');
+final _dhaName = RegExp(r'(^|[^a-z])dha([^a-z]|$)|docosahexaenoic');
 final _fishOil = RegExp(r'fish oil|dau ca');
 final _totalFat = RegExp(r'total fat|tong chat beo|chat beo tong|^chat beo$|^fat$');
 
 /// Tên dòng là EPA hay DHA (kể cả dòng ghi chung "EPA + DHA"), viết tiếng Anh hay tiếng Việt.
 bool isEpaOrDhaName(String name) {
   final folded = foldVietnamese(name);
-  return _epa.hasMatch(folded) || _dha.hasMatch(folded);
+  return _epaName.hasMatch(folded) || _dhaName.hasMatch(folded);
 }
 
 /// Lượng [amount] theo đơn vị khối lượng [unit] (g, mg, µg) đổi ra mg; null khi không có lượng hay đơn vị lạ.
@@ -114,28 +116,54 @@ class _MassSum {
   }
 }
 
+/// Lượng EPA + DHA (mg) của các dòng trên **một** nhãn. Dòng chỉ ghi EPA, chỉ ghi DHA và dòng có cả hai tên ("Total EPA +
+/// DHA") giữ riêng để không cộng dòng tổng với phần nằm trong nó.
+class EpaDhaSum {
+  final _epa = _MassSum();
+  final _dha = _MassSum();
+  final _both = _MassSum();
+
+  bool hasEpa = false;
+  bool hasDha = false;
+
+  /// Thêm dòng tên [name] có lượng [mg] (null khi không có lượng hay đơn vị lạ); false khi không phải dòng EPA hay DHA.
+  bool add(String name, double? mg) {
+    final folded = foldVietnamese(name);
+    final isEpa = _epaName.hasMatch(folded);
+    final isDha = _dhaName.hasMatch(folded);
+    if (!isEpa && !isDha) return false;
+    hasEpa |= isEpa;
+    hasDha |= isDha;
+    (isEpa && isDha ? _both : (isEpa ? _epa : _dha)).add(mg);
+    return true;
+  }
+
+  /// Đủ dòng EPA và dòng DHA riêng thì cộng hai dòng đó; thiếu một trong hai thì dùng dòng có cả hai tên, không có dòng
+  /// đó thì tính phần có (đặc tả omega3-purity, sửa 17/12/2026). Dòng có cả hai tên không bao giờ nhỏ hơn dòng riêng:
+  /// nhỏ hơn thì nó không phải dòng tổng (vd. "omega-3 khác, không gồm EPA, DHA"). Null khi phần cần dùng không đổi được
+  /// ra mg.
+  double? get mg {
+    if (_epa.known && _dha.known) return _epa.sum + _dha.sum;
+    if (_both.known) return _largestKnown;
+    return _epa.unknown || _dha.unknown || _both.unknown ? null : _epa.sum + _dha.sum;
+  }
+
+  /// Như [mg], nhưng dòng không đổi được ra mg thì bỏ qua thay vì không tính được.
+  double get knownMg => mg ?? _largestKnown;
+
+  double get _largestKnown => math.max(_both.largest, _epa.sum + _dha.sum);
+}
+
 /// Độ tinh khiết của sản phẩm có các dòng thành phần [lines]; null khi không có dòng EPA hay DHA nào (không hiện thẻ).
 Omega3PurityResult? omega3Purity(List<ProductIngredient> lines) {
-  var hasEpa = false;
-  var hasDha = false;
-  // Dòng chỉ ghi EPA, chỉ ghi DHA và dòng có cả hai tên ("Total EPA + DHA") tính riêng để không cộng hai lần.
-  final epa = _MassSum();
-  final dha = _MassSum();
-  final both = _MassSum();
+  final sum = EpaDhaSum();
   double? fishOil;
   double? totalFat;
   for (final line in lines) {
     final name = line.freeName;
     if (name == null || line.nutrientId != null) continue;
+    if (sum.add(name, _mg(line))) continue;
     final folded = foldVietnamese(name);
-    final isEpa = _epa.hasMatch(folded);
-    final isDha = _dha.hasMatch(folded);
-    if (isEpa || isDha) {
-      hasEpa |= isEpa;
-      hasDha |= isDha;
-      (isEpa && isDha ? both : (isEpa ? epa : dha)).add(_mg(line));
-      continue;
-    }
     final isFishOil = _fishOil.hasMatch(folded);
     final isTotalFat = !isFishOil && _totalFat.hasMatch(folded);
     if (!isFishOil && !isTotalFat) continue;
@@ -147,17 +175,10 @@ Omega3PurityResult? omega3Purity(List<ProductIngredient> lines) {
       totalFat = totalFat == null || mg > totalFat ? mg : totalFat;
     }
   }
+  final hasEpa = sum.hasEpa;
+  final hasDha = sum.hasDha;
   if (!hasEpa && !hasDha) return null;
-  // Đủ dòng EPA và dòng DHA riêng thì cộng hai dòng đó; thiếu một trong hai thì dùng dòng có cả hai tên, không có dòng đó
-  // thì tính phần có (đặc tả omega3-purity, sửa 17/12/2026).
-  final double? epaDha;
-  if (epa.known && dha.known) {
-    epaDha = epa.sum + dha.sum;
-  } else if (both.known) {
-    epaDha = both.largest;
-  } else {
-    epaDha = epa.unknown || dha.unknown || both.unknown ? null : epa.sum + dha.sum;
-  }
+  final epaDha = sum.mg;
   if (epaDha == null) return Omega3PurityUnavailable(Omega3PurityIssue.unknownUnit, hasEpa: hasEpa, hasDha: hasDha);
   // Mẫu số: số lớn hơn giữa dầu cá và tổng chất béo (bằng nhau thì ghi là dầu cá).
   final (oil, source) = switch ((fishOil, totalFat)) {
