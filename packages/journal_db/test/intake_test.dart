@@ -81,22 +81,60 @@ void main() {
       expect(intakeItemsOfFood(f).map((i) => (i.energyKnown, i.macrosKnown)), [(false, false)]);
     });
 
-    test('món thư viện và công thức: đạm, béo, bột đường coi là đủ; năng lượng theo dòng có trong món', () {
-      for (final ref in ['usda:1', 'recipe:pho-bo']) {
+    test('món thư viện có năng lượng: thiếu dòng đạm, béo, bột đường nghĩa là 0 g, vẫn là đủ', () {
+      for (final ref in ['usda:1', 'recipe:pho-bo', 'home:1']) {
         final f = _food(4, Meal.lunch, [l('energyKcal', 90), l('protein', 20)], foodRef: ref);
         expect(intakeItemsOfFood(f).map((i) => (i.energyKnown, i.macrosKnown)), [(true, true)], reason: ref);
       }
     });
 
-    test(
-      'món thư viện nguồn không có số năng lượng: "chưa rõ", khác 0 kcal nguồn ghi rõ (rà soát 08/12/2026, mục 2)',
-      () {
-        final oil = _food(4, Meal.lunch, [l('fat', 9.37)], foodRef: 'usda:748608');
-        expect(intakeItemsOfFood(oil).map((i) => (i.energyKnown, i.macrosKnown)), [(false, true)]);
-        final water = _food(4, Meal.lunch, [l('energyKcal', 0), l('sodium', 5)], foodRef: 'usda:2710707');
-        expect(intakeItemsOfFood(water).map((i) => i.energyKnown), [true]);
-      },
-    );
+    test('món thư viện nguồn không có số năng lượng: "chưa rõ", khác 0 kcal nguồn ghi rõ (rà soát 08/12/2026, mục 2); '
+        'dòng đạm, bột đường vắng thì không biết là 0 g hay nguồn thiếu số nên cũng chưa rõ (D10)', () {
+      final oil = _food(4, Meal.lunch, [l('fat', 9.37)], foodRef: 'usda:748608');
+      expect(intakeItemsOfFood(oil).map((i) => (i.energyKnown, i.macrosKnown)), [(false, false)]);
+      expect(oil.energyKcal, isNull);
+      final full = _food(4, Meal.lunch, [
+        l('protein', 0),
+        l('fat', 9.37),
+        l('carbohydrate', 0),
+      ], foodRef: 'usda:748608');
+      expect(intakeItemsOfFood(full).map((i) => (i.energyKnown, i.macrosKnown)), [(false, true)]);
+      final water = _food(4, Meal.lunch, [l('energyKcal', 0), l('sodium', 5)], foodRef: 'usda:2710707');
+      expect(intakeItemsOfFood(water).map((i) => (i.energyKnown, i.macrosKnown)), [(true, true)]);
+      expect(water.energyKcal, 0);
+    });
+
+    test('món nhà nấu có nguyên liệu thiếu số: tổng chỉ là phần đã biết, không phải đủ (D10)', () {
+      IntakeLine part(String key, double v) =>
+          IntakeLine(nutrientId: key, source: IntakeSource.food, uncertain: true, amounts: {key: v});
+      (bool, bool) flags(List<IntakeLine> lines) {
+        final f = _food(6, Meal.lunch, lines, foodRef: 'home:1');
+        final items = intakeItemsOfFood(f);
+        expect(items.map((i) => (i.energyKnown, i.macrosKnown)).toSet(), {(f.energyKnown, f.macrosKnown)});
+        return (f.energyKnown, f.macrosKnown);
+      }
+
+      final macros = [l('protein', 2.7), l('fat', 0.3), l('carbohydrate', 28)];
+      expect(flags([part('energyKcal', 129), ...macros]), (false, true));
+      expect(flags([l('energyKcal', 129), l('protein', 2.7), part('fat', 0.3), l('carbohydrate', 28)]), (true, false));
+      // Một dòng chưa đủ là cả số chưa đủ (năng lượng gồm hai nguồn).
+      final fortified = l('energyKcal', 20, source: IntakeSource.fortified);
+      expect(flags([part('energyKcal', 129), fortified, ...macros]), (false, true));
+      expect(_food(6, Meal.lunch, [part('energyKcal', 129), fortified]).energyKcal, 149);
+      // Chất khác chưa rõ dạng (đổi theo cách thận trọng) không làm năng lượng, đạm, béo, bột đường thành chưa rõ.
+      expect(flags([l('energyKcal', 129), ...macros, part('vitE', 3)]), (true, true));
+    });
+
+    test('nhân khẩu phần giữ dấu "chỉ là phần đã biết"', () {
+      const line = IntakeLine(
+        nutrientId: 'energyKcal',
+        source: IntakeSource.food,
+        uncertain: true,
+        amounts: {'energyKcal': 129},
+      );
+      final f = _food(7, Meal.lunch, [line.scaled(2)], foodRef: 'home:1');
+      expect((f.energyKcal, f.energyKnown), (258, false));
+    });
 
     test('món nhãn không có dòng nào vẫn được đếm là thiếu', () {
       final items = intakeItemsOfFood(_food(5, Meal.lunch, const [], addedSugarKnown: false));

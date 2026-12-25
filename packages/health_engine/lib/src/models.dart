@@ -138,11 +138,11 @@ class IntakeItem {
   final DateTime? at;
   final bool addedSugarKnown;
 
-  /// false khi món chưa có số năng lượng (nhập theo nhãn chưa nhập, hay món thư viện mà nguồn không có số):
-  /// [nutrients] không có phần này, không phải bằng 0.
+  /// false khi món chưa có số năng lượng (nhập theo nhãn chưa nhập, hay món thư viện mà nguồn không có số), hoặc mới
+  /// biết một phần (món nhà nấu có nguyên liệu thiếu số): [nutrients] thiếu phần này, không phải bằng 0.
   final bool energyKnown;
 
-  /// false khi món nhập theo nhãn chưa nhập đủ cả đạm, béo, bột đường.
+  /// false khi món chưa rõ hết đạm, béo, bột đường, cùng các trường hợp của [energyKnown].
   final bool macrosKnown;
   final String? entryId;
   final Map<String, double> nutrients;

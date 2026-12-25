@@ -7,10 +7,10 @@ import 'dart:async';
 import 'package:app_core/app_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/number_format.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../common/common_widgets.dart';
 import '../../common/form_dialog.dart';
+import '../../labels.dart';
 import '../view_models/home_recipe_view_model.dart';
 import 'home_ingredient_picker.dart';
 import 'quantity_stepper.dart';
@@ -123,7 +123,8 @@ class _HomeRecipeScreenState extends State<HomeRecipeScreen> {
                       for (final (i, r) in rows.indexed)
                         ListRow(
                           title: r.name,
-                          subtitle: r.missing ? l10n.homeRecipeMissingItem : null,
+                          subtitle: r.missing ? l10n.homeRecipeMissingItem : _unknownAmounts(l10n, r),
+                          subtitleMaxLines: null,
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -190,15 +191,22 @@ class _HomeRecipeScreenState extends State<HomeRecipeScreen> {
                         if (!vm.hideCalories)
                           _valueRow(
                             l10n.homeRecipeEnergy,
-                            portion.kcal == null ? l10n.valueUnknown : l10n.homeRecipeKcal(fmt(portion.kcal!)),
+                            _value(l10n, portion, 'energyKcal', portion.kcal, l10n.homeRecipeKcal),
                           ),
-                        _valueRow(l10n.macroProtein, _grams(l10n, portion.protein)),
-                        _valueRow(l10n.macroFat, _grams(l10n, portion.fat)),
-                        _valueRow(l10n.macroCarbohydrate, _grams(l10n, portion.carb)),
+                        for (final (id, grams) in [
+                          ('protein', portion.protein),
+                          ('fat', portion.fat),
+                          ('carbohydrate', portion.carb),
+                        ])
+                          _valueRow(l10n.macroName(id), _value(l10n, portion, id, grams, l10n.homeRecipeGrams)),
                       ],
                     ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
+                  if (portion.showsPartial(hideCalories: vm.hideCalories)) ...[
+                    SectionNote(l10n.homeRecipePartialNote),
+                    const SizedBox(height: AppSpacing.xs),
+                  ],
                   SectionNote(l10n.homeRecipeRawNote),
                 ],
               ],
@@ -206,11 +214,35 @@ class _HomeRecipeScreenState extends State<HomeRecipeScreen> {
     );
   }
 
-  static String _grams(AppLocalizations l10n, double? v) =>
-      v == null ? l10n.valueUnknown : l10n.homeRecipeGrams(fmt(v));
+  /// Số của một phần: "129 kcal", "ít nhất 129 kcal" khi mới cộng được phần đã biết, "chưa rõ" khi không có số nào.
+  static String _value(
+    AppLocalizations l10n,
+    FoodPortionPreview portion,
+    String id,
+    double? v,
+    String Function(String) withUnit,
+  ) {
+    if (v == null) return l10n.valueUnknown;
+    final text = withUnit(fmt(v));
+    return portion.partial.contains(id) ? l10n.valueAtLeast(text) : text;
+  }
 
-  Widget _valueRow(String label, String value) => ListRow(
-    title: label,
-    trailing: Text(value, style: tabularNumberStyle(Theme.of(context).textTheme.bodyMedium)),
-  );
+  /// "Chưa có số năng lượng, đạm, carb" của nguyên liệu mà nguồn thiếu số; bỏ năng lượng khi đang ẩn số calo.
+  String? _unknownAmounts(AppLocalizations l10n, HomeRecipeRow r) {
+    final names = [
+      for (final id in r.unknownAmounts)
+        if (id != 'energyKcal')
+          l10n.macroName(id).toLowerCase()
+        else if (!_vm.hideCalories)
+          l10n.homeRecipeEnergy.toLowerCase(),
+    ];
+    return names.isEmpty ? null : l10n.homeRecipeItemNoData(names.join(', '));
+  }
+
+  /// Tên và số trên một hàng; chữ lớn thì số xuống dưới tên ("ít nhất 129 kcal" không vừa cạnh tên).
+  Widget _valueRow(String label, String value) {
+    final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
+    final number = Text(value, style: tabularNumberStyle(Theme.of(context).textTheme.bodyMedium));
+    return ListRow(title: label, subtitleWidget: large ? number : null, trailing: large ? null : number);
+  }
 }

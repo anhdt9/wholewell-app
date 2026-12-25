@@ -281,6 +281,71 @@ void main() {
     expect((cream.amount('vitA'), cream.amount('retinol')), (327, 327));
   });
 
+  test('knows: không có dòng là 0 g khi món có đủ năng lượng, là chưa rõ khi món thiếu năng lượng (D10)', () {
+    FoodDetail food(Map<String, double> amounts, {Set<String> partial = const {}}) => FoodDetail(
+      id: 'x',
+      kind: FoodKind.usdaSr,
+      nameVi: 'x',
+      isEstimate: false,
+      addedSugarKnown: true,
+      niacinFortifiedUnseparated: false,
+      folateUnseparated: false,
+      portions: const [],
+      nutrientsPer100g: [
+        for (final MapEntry(:key, :value) in amounts.entries)
+          FoodNutrientPer100g(
+            nutrientId: key,
+            source: IntakeSource.food,
+            amount: value,
+            unit: key == 'energyKcal' ? 'kcal' : 'g',
+            partial: partial.contains(key),
+          ),
+      ],
+    );
+    List<String> unknown(FoodDetail f) => [
+      for (final id in mainFoodAmounts)
+        if (!f.knows(id)) id,
+    ];
+
+    expect(unknown(food({'energyKcal': 900, 'fat': 100})), isEmpty);
+    expect(unknown(food({'energyKcal': 0})), isEmpty);
+    expect(unknown(food({'fat': 93.7})), ['energyKcal', 'protein', 'carbohydrate']);
+    expect(unknown(food({'protein': 0, 'fat': 93.7, 'carbohydrate': 0})), ['energyKcal']);
+    expect(unknown(food(const {})), mainFoodAmounts);
+    // Món nhà nấu chỉ cộng được một phần: có dòng nhưng chưa đủ.
+    final partial = food({'energyKcal': 90, 'protein': 5, 'fat': 1}, partial: {'energyKcal', 'fat'});
+    expect(unknown(partial), ['energyKcal', 'fat', 'carbohydrate']);
+    expect(
+      [
+        for (final l in computeFoodIntakeLines(partial, 200, pack: _pack))
+          (l.nutrientId, l.amounts.values.single, l.uncertain),
+      ],
+      [('energyKcal', 180, true), ('protein', 10, false), ('fat', 2, true)],
+    );
+  });
+
+  test('thư viện thật: món tìm được đều có đủ năng lượng, đạm, béo, bột đường; món thiếu năng lượng chỉ còn đọc theo '
+      'mã (D10)', () async {
+    final lib = await SqliteFoodLibraryRepository.openVerifiedPath(
+      path: '../../app/assets/food_library.db',
+      expectedSha256: 'test',
+      alreadyVerified: true,
+    );
+    addTearDown(lib.close);
+    // Dầu ô liu: tên cũ trỏ vào bản ghi không có số năng lượng, nay vào bản ghi có đủ số.
+    final hits = await lib.search('dầu ô liu');
+    expect(hits.first.id, 'usda:2710186');
+    expect(hits.map((h) => h.id), isNot(contains('usda:748608')));
+    for (final h in hits) {
+      final food = (await lib.getById(h.id))!;
+      expect(mainFoodAmounts.where((id) => !food.knows(id)), isEmpty, reason: '${h.id} ${h.nameVi}');
+    }
+    // Món nhà nấu, nhật ký đã lưu bằng mã cũ vẫn đọc được, đúng tên.
+    final old = (await lib.getById('usda:748608'))!;
+    expect(old.nameVi, 'Dầu ô liu');
+    expect(old.knows('energyKcal'), isFalse);
+  });
+
   test('truy vấn khớp trọn từ: bỏ dấu sao, giữ dấu khi gõ có dấu, bỏ tầng có dấu khi không cần', () {
     expect(buildSafeFts5MatchQuery('Cá  mú', prefix: false), '"ca" "mu"');
     expect(buildSafeFts5MatchQuery('Cá mú'), '"ca"* "mu"*');

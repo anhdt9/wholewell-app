@@ -71,7 +71,7 @@ Người dùng gõ tên món, nguyên liệu bằng tiếng Việt (có dấu, k
 
 - `tools/check_food_library.py` (chạy trong CI) kiểm thêm:
   - mỗi `fdcId` trong `vi_food_names.json` có trong thư viện, mô tả USDA khớp `usda`;
-  - không hai món khác nhau trùng tên Việt (kể cả sau khi bỏ dấu);
+  - không hai món tìm được trùng tên Việt (kể cả sau khi bỏ dấu). Món không có số năng lượng không tìm được, giữ tên cho món đã lưu, và phải có bản đủ số cùng tên (25/12/2026, [food-library.md](food-library.md));
   - tên chính và tên gọi khác không rỗng, không chứa chữ tiếng Anh thừa;
   - số món có tên Việt ≥ 500.
 - `tools/check_vietnamese_foods.py` mở rộng danh sách truy vấn tiếng Việt (khoảng 200, có dấu và không dấu, cả tên Bắc và Nam). Mỗi truy vấn kèm `fdcId` mong đợi, phải nằm trong 5 kết quả đầu với cùng cách xếp hạng của app (`bm25` như `sqlite_repository.dart`). Thời gian truy vấn trung bình giữ dưới 20 ms như hiện nay.
@@ -92,7 +92,7 @@ Không đổi. App đã hiện `name_vi` làm tên chính và `name_en` làm dò
 - [ ] Ít nhất 500 món có tên tiếng Việt (mục tiêu 600), phủ đủ 11 nhóm trên.
 - [ ] 83 mục cũ đã rà, tên khớp trạng thái trong mô tả USDA.
 - [ ] Mọi mục trong `vi_food_names.json` khớp `fdcId` và mô tả USDA của bản đang dùng; CI dừng nếu lệch.
-- [ ] Không hai món trùng tên Việt.
+- [ ] Không hai món tìm được trùng tên Việt.
 - [ ] Khoảng 200 truy vấn tiếng Việt (có dấu, không dấu, Bắc và Nam) đều có món mong đợi trong 5 kết quả đầu.
 - [ ] Truy vấn trung bình dưới 20 ms trên thư viện mới (đo như `check_vietnamese_foods.py` hiện nay).
 - [ ] Số liệu chất của mọi món không đổi so với thư viện trước (so `food_nutrients_per_100g` hai bản: chỉ khác bảng `foods`, `foods_fts`, `meta`).

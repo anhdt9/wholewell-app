@@ -9,7 +9,7 @@ import 'package:journal_db/journal_db.dart';
 
 /// Tóm tắt dinh dưỡng xem trước cho màn chọn/sửa khẩu phần.
 class FoodPortionPreview {
-  /// null (cũng như [protein], [fat], [carb]): món nhập theo nhãn chưa nhập số này, khác 0.
+  /// null (cũng như [protein], [fat], [carb]): món chưa có số này (nhãn bỏ trống, nguồn không ghi), khác 0.
   final double? kcal;
   final double? protein;
   final double? fat;
@@ -20,6 +20,13 @@ class FoodPortionPreview {
   final double addedSugar;
   final double? totalSugar;
   final bool sugarKnown;
+
+  /// Các số mới chỉ là phần đã biết (`energyKcal`, `protein`, `fat`, `carbohydrate`): món nhà nấu có nguyên liệu thiếu
+  /// số, màn ghi "ít nhất".
+  final Set<String> partial;
+
+  /// Có số đang hiện trên màn mới chỉ là phần đã biết; [hideCalories]: màn đang ẩn số calo.
+  bool showsPartial({required bool hideCalories}) => partial.any((id) => id != 'energyKcal' || !hideCalories);
 
   /// Dòng chất của món với khẩu phần này (để báo trước vượt giới hạn an toàn).
   final List<IntakeLine> lines;
@@ -33,6 +40,7 @@ class FoodPortionPreview {
     required this.addedSugar,
     this.totalSugar,
     required this.sugarKnown,
+    this.partial = const {},
     this.lines = const [],
   });
 }
@@ -154,9 +162,6 @@ class LabelFoodBuilder {
   static double? _getFiber(LabelFoodDraft d) => d.fiberG;
   static double? _getSodium(LabelFoodDraft d) => d.sodiumMg;
 
-  /// Số 0 người dùng gõ vào các ô này được giữ: 0 khác bỏ trống ("chưa rõ"), đặc tả audit-ux-2026-12-04, mục 3.
-  static const _keepZero = {'energyKcal', 'protein', 'fat', 'carbohydrate'};
-
   static IntakeSource sourceForLabelMicro(LabelMicroEntry m) {
     if (m.nutrientId == 'niacin' || m.nutrientId == 'vitE' || m.nutrientId == 'folicAcid') {
       return IntakeSource.fortified;
@@ -215,7 +220,8 @@ class LabelFoodBuilder {
 
     for (final (id, getter, unit) in _macroLabels) {
       final raw = getter(draft);
-      if (raw == null || raw < 0 || (raw == 0 && !_keepZero.contains(id))) continue;
+      // Số 0 gõ vào ô năng lượng, đạm, béo, bột đường được giữ: 0 khác bỏ trống ("chưa rõ"; audit-ux-2026-12-04, mục 3).
+      if (raw == null || raw < 0 || (raw == 0 && !mainFoodAmounts.contains(id))) continue;
       intakeLines.add(
         IntakeLine(
           nutrientId: id,
@@ -523,8 +529,7 @@ class LabelFoodBuilder {
     return out;
   }
 
-  /// [fromLabel]: món nhập theo nhãn, đạm, béo, bột đường không có dòng nào là "chưa rõ"; món thư viện coi là 0.
-  /// Năng lượng không có dòng nào luôn là "chưa rõ" (thư viện món ghi cả 0 kcal nguồn ghi rõ).
+  /// Số không có dòng nào là "chưa rõ" (null) hay 0 theo [foodAmountKnown]; [fromLabel]: món nhập theo nhãn.
   static FoodPortionPreview previewFromLines(
     List<IntakeLine> lines, {
     required bool sugarKnown,
@@ -533,16 +538,21 @@ class LabelFoodBuilder {
   }) {
     double sum(String key) => lines.fold(0, (s, l) => s + (l.amounts[key] ?? 0));
     bool has(String key) => lines.any((l) => l.amounts.containsKey(key));
-    double? known(String key) => fromLabel && !has(key) ? null : sum(key);
+    bool known(String key) => foodAmountKnown(lines, key, fromLabel: fromLabel);
+    double? amount(String key) => has(key) || known(key) ? sum(key) : null;
     return FoodPortionPreview(
-      kcal: has('energyKcal') ? sum('energyKcal') : null,
-      protein: known('protein'),
-      fat: known('fat'),
-      carb: known('carbohydrate'),
+      kcal: amount('energyKcal'),
+      protein: amount('protein'),
+      fat: amount('fat'),
+      carb: amount('carbohydrate'),
       fiber: sum('fiber'),
       addedSugar: sum('addedSugar'),
       totalSugar: totalSugar,
       sugarKnown: sugarKnown,
+      partial: {
+        for (final key in mainFoodAmounts)
+          if (has(key) && !known(key)) key,
+      },
       lines: lines,
     );
   }
@@ -576,8 +586,8 @@ class LabelFoodBuilder {
     return previewFromLines(lines, sugarKnown: f.addedSugarKnown, totalSugar: totalSugar);
   }
 
-  /// Calo của món đã ghi với khẩu phần mới; null khi món chưa có số năng lượng.
-  static double? previewEditEntryKcal(
+  /// Calo của món đã ghi với khẩu phần mới; null khi món chưa có số năng lượng. `partial`: mới chỉ là phần đã biết.
+  static ({double kcal, bool partial})? previewEditEntryKcal(
     FoodEntry entry, {
     required double qty,
     required String unitLabel,
@@ -587,11 +597,12 @@ class LabelFoodBuilder {
       final grams = libraryDetail.gramsForPortion(unitLabel, qty);
       if (grams != null) {
         final per100 = libraryDetail.displayAmountPer100g('energyKcal');
-        return per100 == null ? null : per100 * (grams / 100.0);
+        if (per100 == null) return null;
+        return (kcal: per100 * (grams / 100.0), partial: !libraryDetail.knows('energyKcal'));
       }
     }
-    if (!entry.energyKnown) return null;
-    final baseKcal = entry.lines.fold<double>(0, (s, l) => s + (l.amounts['energyKcal'] ?? 0));
-    return baseKcal * (qty / entry.portionQty);
+    final baseKcal = entry.energyKcal;
+    if (baseKcal == null) return null;
+    return (kcal: baseKcal * (qty / entry.portionQty), partial: !entry.energyKnown);
   }
 }

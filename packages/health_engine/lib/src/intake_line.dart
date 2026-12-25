@@ -8,11 +8,17 @@ import 'dri.dart';
 import 'models.dart';
 import 'reference_pack.dart';
 
+/// Các số chính của một món: năng lượng, đạm, béo, bột đường. Với món ăn, app phân biệt "0" và "chưa rõ" cho bốn số này.
+const mainFoodAmounts = ['energyKcal', 'protein', 'fat', 'carbohydrate'];
+
 class IntakeLine {
   final String? nutrientId;
   final String? freeName;
   final IntakeSource source;
   final String? form;
+
+  /// [amounts] là số nhỏ nhất có thể, lượng thật có thể cao hơn: dạng chưa rõ, đổi đơn vị theo cách thận trọng, hoặc món
+  /// nhà nấu chỉ cộng được phần đã biết vì có nguyên liệu thiếu số.
   final bool uncertain;
   final double? labelAmount;
   final String? labelUnit;

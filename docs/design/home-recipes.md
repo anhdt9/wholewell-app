@@ -63,6 +63,31 @@ flowchart LR
 - **Xem trước** cập nhật ngay khi đổi gam hoặc số phần.
 - **Đóng khi có thay đổi chưa lưu:** hỏi bỏ thay đổi (`UnsavedChangesScope` có sẵn).
 
+### Tạo món có nguyên liệu thiếu số (thêm 25/12/2026, D10)
+
+```
+│ Nguyên liệu (2)                       │
+│ │ Cơm trắng              100 g    ⋮ │
+│ │ Dầu đậu phộng           10 g    ⋮ │
+│ │ Chưa có số năng lượng, đạm, carb  │  ← dòng phụ, chỉ khi nguồn thiếu số
+│ …                                     │
+│ Một phần (110 g) · ước tính           │
+│ │ Năng lượng    ít nhất 129 kcal      │
+│ │ Đạm             ít nhất 2,67 g      │
+│ │ Béo                      9,62 g     │
+│ │ Carb             ít nhất 28 g       │
+│ Có nguyên liệu chưa đủ số, nên số     │  ← SectionNote, trước ghi chú cách tính
+│ thật có thể cao hơn.                  │
+```
+
+- "ít nhất" chỉ đứng trước số còn thiếu. Không nguyên liệu nào có số thì ghi "chưa rõ" như món nhập theo nhãn.
+- **Khẩu phần, Sửa món:** "Ít nhất 129 kcal" thay cho "Khoảng 129 kcal"; Khẩu phần có thêm câu "Có nguyên liệu chưa đủ số…".
+- **Nhật ký, Đã ghi hôm nay, Vừa ghi:** "ít nhất 129 kcal".
+- **Gần đây, Ghi lại bữa:** số ở cuối dòng, "ít nhất" nằm riêng một hàng phía trên để không bóp tên món. Bữa có một món chưa rõ hết (kể cả món nhập theo nhãn bỏ trống năng lượng) thì tổng của bữa cũng ghi "ít nhất".
+- **Ẩn số calo:** không nhắc năng lượng ở bất kỳ chỗ nào; chỉ thiếu năng lượng thì không có dòng phụ, không có câu giải thích.
+- **Chữ từ 130%:** số xuống dưới tên (màn Tạo món, Gần đây, Ghi lại bữa), như dòng Nhật ký.
+- Không dùng màu cảnh báo: đây là thiếu số liệu của nguồn, không phải lỗi của người dùng.
+
 ### Thêm nguyên liệu
 
 ```
@@ -151,6 +176,9 @@ flowchart LR
 | Lỗi quá nhiều nguyên liệu | Tối đa 40 nguyên liệu. |
 | Xem trước | Một phần ({g} g) · ước tính |
 | Ghi chú cách tính | Số tính từ nguyên liệu sống trong thư viện, chưa tính thay đổi khi nấu. |
+| Dòng phụ của nguyên liệu thiếu số | Chưa có số {năng lượng, đạm, béo, carb} |
+| Số mới chỉ là phần đã biết | ít nhất {129 kcal} · đầu câu: Ít nhất {129} kcal |
+| Giải thích "ít nhất" | Có nguyên liệu chưa đủ số, nên số thật có thể cao hơn. |
 | Ô tìm nguyên liệu | Tìm nguyên liệu |
 | Không thấy | Không thấy nguyên liệu nào khớp. |
 | Bảng thêm | Lượng · Hoặc theo khẩu phần · Thêm |

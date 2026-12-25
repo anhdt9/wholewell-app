@@ -4,10 +4,13 @@
 /// Số mỗi 100 g của món = tổng số của nguyên liệu (theo gam) chia tổng gam. Cộng theo chất, nguồn, dạng và đơn vị, không
 /// gộp dạng khác nhau (axit folic tăng cường và folate tự nhiên vẫn là hai dòng); lượng tính giới hạn là tổng lượng tính
 /// giới hạn của nguyên liệu (nguyên liệu không ghi riêng thì lấy lượng thường). Không có hệ số hao hụt khi nấu.
+///
+/// Nguyên liệu mà nguồn thiếu số năng lượng, đạm, béo hay bột đường: món giữ phần đã biết và ghi rõ đó chưa phải tổng
+/// (`FoodNutrientPer100g.partial`), không coi phần thiếu là 0.
 library;
 
 import 'package:food_library/food_library.dart';
-import 'package:health_engine/health_engine.dart' show IntakeSource;
+import 'package:health_engine/health_engine.dart' show IntakeSource, mainFoodAmounts;
 
 /// Mã và nhãn khẩu phần "phần" của món nhà nấu (nồi chia mấy phần).
 const homeServingId = 'serving';
@@ -50,6 +53,10 @@ FoodDetail buildHomeRecipeFood({
       sums[key] = (amount: amount, ul: ul);
     }
   }
+  final incomplete = {
+    for (final id in mainFoodAmounts)
+      if (ingredients.any((i) => !i.food.knows(id))) id,
+  };
   final per100 = 100 / totalGrams;
   return FoodDetail(
     id: foodRef,
@@ -70,6 +77,7 @@ FoodDetail buildHomeRecipeFood({
           amount: value.amount * per100,
           ulAmount: value.ul == null ? null : value.ul! * per100,
           unit: unit,
+          partial: incomplete.contains(id),
         ),
     ],
   );

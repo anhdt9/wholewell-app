@@ -153,12 +153,33 @@ class CalorieText extends StatelessWidget {
   /// Đang bật "Ẩn số calo".
   final bool hide;
 
-  const CalorieText(this.kcal, {super.key, required this.hide, this.prefix = '', this.suffix = ' kcal', this.style});
+  /// [kcal] mới chỉ là phần đã biết (có món chưa rõ hết năng lượng): ghi "ít nhất 129 kcal".
+  final bool atLeast;
+
+  /// Đứng cuối dòng: "ít nhất" nằm riêng một hàng trên số, để tên món không bị bóp trên màn hẹp.
+  final bool trailing;
+
+  const CalorieText(
+    this.kcal, {
+    super.key,
+    required this.hide,
+    this.atLeast = false,
+    this.trailing = false,
+    this.prefix = '',
+    this.suffix = ' kcal',
+    this.style,
+  });
 
   @override
   Widget build(BuildContext context) {
     if (hide || kcal == null) return const SizedBox.shrink();
-    return Text('$prefix${kcal!.round()}$suffix', style: tabularNumberStyle(style));
+    final text = '$prefix${kcal!.round()}$suffix';
+    final l10n = AppLocalizations.of(context);
+    return Text(
+      !atLeast ? text : (trailing ? l10n.valueAtLeastStacked(text) : l10n.valueAtLeast(text)),
+      textAlign: trailing ? TextAlign.end : null,
+      style: tabularNumberStyle(style),
+    );
   }
 }
 
@@ -303,6 +324,9 @@ class EntryTile extends StatelessWidget {
   final String timeText;
   final double? kcal;
 
+  /// [kcal] mới chỉ là phần đã biết: ghi "ít nhất".
+  final bool kcalAtLeast;
+
   /// Đang bật "Ẩn số calo".
   final bool hideCalories;
   final bool isEstimate;
@@ -316,6 +340,7 @@ class EntryTile extends StatelessWidget {
     this.subtitle,
     required this.timeText,
     this.kcal,
+    this.kcalAtLeast = false,
     required this.hideCalories,
     this.isEstimate = false,
     this.onTap,
@@ -325,7 +350,10 @@ class EntryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
     final hasKcal = kcal != null && kcal! > 0;
-    final meta = [Text(timeText, style: tabularNumberStyle(null)), if (hasKcal) CalorieText(kcal, hide: hideCalories)];
+    final meta = [
+      Text(timeText, style: tabularNumberStyle(null)),
+      if (hasKcal) CalorieText(kcal, hide: hideCalories, atLeast: kcalAtLeast),
+    ];
     final note = subtitle;
     return ListRow(
       leading: IconBadge(leadingIcon, tone: tone),

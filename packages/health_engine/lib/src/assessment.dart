@@ -12,7 +12,7 @@ class MacroShare {
   final String macro; // protein | fat | carbohydrate
   final double grams;
 
-  /// null khi không đánh giá tỷ lệ vì có món chưa nhập đủ số ([NotComputedReason.incompleteMacroData]).
+  /// null khi không đánh giá tỷ lệ vì có món chưa rõ đủ số ([NotComputedReason.incompleteMacroData]).
   final double? percentEnergy;
   final Range amdr;
   const MacroShare(this.macro, this.grams, this.percentEnergy, this.amdr);
@@ -86,10 +86,10 @@ class DailyReport {
   /// Khác null khi tỷ lệ trong [macros] không được đánh giá; số gam đã biết vẫn có.
   final NotComputedReason? macroRatioNotComputed;
 
-  /// Số món chưa nhập đủ đạm, béo, bột đường.
+  /// Số món chưa rõ hết đạm, béo, bột đường ([IntakeItem.macrosKnown]).
   final int foodsMissingMacros;
 
-  /// Số món chưa nhập năng lượng; [energyInKcal] chỉ gồm phần đã biết.
+  /// Số món chưa rõ hết năng lượng ([IntakeItem.energyKnown]); [energyInKcal] chỉ gồm phần đã biết.
   final int foodsMissingEnergy;
   final SugarCheck sugar;
   final List<NutrientStatus> nutrients;

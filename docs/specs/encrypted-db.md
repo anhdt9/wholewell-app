@@ -104,7 +104,7 @@ Lưu mọi dữ liệu người dùng trên máy trong một CSDL mã hóa, thay
 - `label_amount`, `label_unit`: số gốc trên nhãn cho một khẩu phần (bổ sung) hoặc cho `label_basis` (món theo nhãn); trống với số từ USDA.
 - `amounts`: lượng theo **khóa của engine** (`IntakeItem.nutrients`), đã đổi đơn vị theo gói đang cài và đã nhân số khẩu phần. Một dòng có thể sinh nhiều khóa.
 - `ul_amounts`: chỉ có khi lượng tính giới hạn khác lượng so mức khuyến nghị (vitamin E tổng hợp, dạng chưa rõ); chỉ chứa các khóa khác `amounts`. `ul_amounts` chỉ xét **dạng**; **phạm vi** (vd. magie từ thức ăn không tính) vẫn do `source` quyết định như engine hiện nay (`amountForUl`).
-- `uncertain`: dòng "chưa chắc" (dạng chưa rõ, hoặc đổi đơn vị theo cách thận trọng).
+- `uncertain`: dòng "chưa chắc" (dạng chưa rõ, đổi đơn vị theo cách thận trọng, hoặc món nhà nấu mới chỉ cộng được phần đã biết vì có nguyên liệu thiếu số; [home-recipes.md](home-recipes.md), "Nguyên liệu thiếu số").
 
 **Nguyên tắc cho dạng chưa rõ** (câu hỏi 4): khi nhãn không đủ để biết dạng hay cách ghi, `amounts` lấy **số nhỏ nhất** có thể (không làm "đủ" giả), `ul_amounts` lấy **số lớn nhất** có thể (plan: tính giới hạn theo cách thận trọng nhất), dòng ghi `uncertain`. Phía giới hạn theo plan; phía mức khuyến nghị là **quy tắc của app**, không phải chuẩn.
 

@@ -95,6 +95,33 @@ void main() {
     expect(recipe.addedSugarKnown, isTrue);
   });
 
+  test('nguyên liệu thiếu số (kiểm toán 24/12/2026, D10): món giữ phần đã biết và ghi rõ chưa phải tổng', () {
+    // _b có đạm nhưng nguồn không có số năng lượng, béo, bột đường.
+    expect(_line(recipe, 'energyKcal').amount, closeTo(200 * 200 / 300, 1e-9));
+    expect(_line(recipe, 'energyKcal').partial, isTrue);
+    expect(_line(recipe, _protein).partial, isFalse);
+    // Chất khác không phân biệt được "0" và "thiếu số": giữ như cũ.
+    expect(_line(recipe, 'folate').partial, isFalse);
+    expect([for (final id in mainFoodAmounts) recipe.knows(id)], [false, true, false, false]);
+
+    final lines = computeFoodIntakeLines(recipe, 150, pack: testPack);
+    expect(lines.where((l) => l.uncertain).map((l) => l.nutrientId), ['energyKcal']);
+  });
+
+  test('mọi nguyên liệu đủ số thì món đủ số; không nguyên liệu nào có số thì món không có dòng đó', () {
+    HomeIngredient ing(FoodDetail f) => (food: f, grams: 100);
+    FoodDetail build(List<FoodDetail> foods) =>
+        buildHomeRecipeFood(foodRef: 'home:5', name: 'X', servings: 1, ingredients: [for (final f in foods) ing(f)]);
+    final full = build([_a, _a]);
+    expect(mainFoodAmounts.every(full.knows), isTrue);
+    expect(full.nutrientsPer100g.any((n) => n.partial), isFalse);
+
+    final none = build([_b, _b]);
+    expect(none.displayAmountPer100g('energyKcal'), isNull);
+    expect(none.knows('energyKcal'), isFalse);
+    expect(none.knows(_protein), isTrue);
+  });
+
   test('không có nguyên liệu thì báo lỗi', () {
     expect(
       () => buildHomeRecipeFood(foodRef: 'home:3', name: 'X', servings: 1, ingredients: const []),

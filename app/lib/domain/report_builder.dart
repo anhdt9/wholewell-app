@@ -158,7 +158,7 @@ class _DayNumbers {
 
   bool get hasFood => items.any(_isFood);
 
-  /// Có món ghi số của [id]. Đạm, béo, bột đường của món đã đủ số (món thư viện luôn coi là đủ) mà không có dòng thì là 0.
+  /// Có món ghi số của [id]. Đạm, béo, bột đường của món đã đủ số mà không có dòng thì là 0 (thư viện không ghi dòng 0 g).
   bool food(String id) =>
       items.any((it) => _isFood(it) && (it.nutrients.containsKey(id) || (_macros.contains(id) && it.macrosKnown)));
 

@@ -161,6 +161,7 @@ class _FoodPortionScreenState extends State<FoodPortionScreen> {
         bottom: AppSpacing.sm,
         child: MealChips(selected: vm.meal, settings: vm.dayTimes, alwaysInclude: vm.meal, onSelected: vm.setMeal),
       ),
+      if (preview.showsPartial(hideCalories: vm.hideCalories)) _note(l10n.homeRecipePartialNote),
       if (!preview.sugarKnown) _note(l10n.portionSugarUnknown),
       if (lib != null && lib.folateUnseparated) _note(l10n.portionFolateNote),
       if (lib != null && lib.niacinFortifiedUnseparated) _note(l10n.portionNiacinNote),
@@ -238,7 +239,12 @@ class _NutritionPreviewCard extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final p = preview;
     final totalSugar = p.totalSugar;
-    String grams(double? v) => v == null ? l10n.valueUnknown : l10n.previewGrams(fmt(v));
+    String grams(double? v, String key) {
+      if (v == null) return l10n.valueUnknown;
+      final text = l10n.previewGrams(fmt(v));
+      // Dấu cách không ngắt: hết hàng thì cả "ít nhất 28 g" xuống hàng, không rớt lại chữ "g" một mình.
+      return p.partial.contains(key) ? l10n.valueAtLeast(text).replaceAll(' ', '\u00A0') : text;
+    }
 
     return AppCard(
       child: AnimatedSwitcher(
@@ -256,14 +262,14 @@ class _NutritionPreviewCard extends StatelessWidget {
                 CalorieText(
                   p.kcal,
                   hide: hideCalories,
-                  prefix: l10n.kcalApproxPrefix,
+                  prefix: p.partial.contains('energyKcal') ? l10n.kcalAtLeastPrefix : l10n.kcalApproxPrefix,
                   suffix: l10n.kcalSuffix,
                   style: tabularNumberStyle(t.titleMedium),
                 ),
               const SizedBox(height: AppSpacing.xs),
             ],
             Text(
-              l10n.previewMacros(grams(p.protein), grams(p.fat), grams(p.carb)),
+              l10n.previewMacros(grams(p.protein, 'protein'), grams(p.fat, 'fat'), grams(p.carb, 'carbohydrate')),
               style: tabularNumberStyle(t.bodyMedium),
             ),
             if (p.fiber > 0) ...[
