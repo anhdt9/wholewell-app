@@ -146,7 +146,7 @@ Không bữa nào vượt                    Có bữa vượt
 - **Dòng chính:** tổng trong ngày.
 - **Dòng cảnh báo:** một dòng gom mọi bữa vượt, xếp theo giờ.
 - **Màu thẻ:** giữ quy tắc hiện tại (tông cảnh báo khi có bữa vượt).
-- **Còn món chưa tính được đường bổ sung:** giữ dòng "Chưa tính đường bổ sung của {n} món (nhãn không ghi riêng)."
+- **Còn món chưa tính được đường bổ sung:** dòng "Có {n} món chưa rõ hết đường bổ sung, số thật có thể cao hơn." (chủ dự án duyệt 25/12/2026; trước đó là "Chưa tính đường bổ sung của {n} món (nhãn không ghi riêng).", sai khi phần đã biết của món đã được tính).
 
 ### Tiêu đề vi chất
 

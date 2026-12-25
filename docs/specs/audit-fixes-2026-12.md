@@ -50,7 +50,7 @@ Sửa mọi lỗi kiểm toán còn mở trước khi thử với người ngoà
 
 ### Phần B: Đường bổ sung trong công thức món Việt (PR 2)
 
-- `tools/build_food_library.py`: công thức chỉ `added_sugar_known = 1` khi **mọi** nguyên liệu đã biết đường bổ sung; lượng đường bổ sung của công thức = tổng phần đường bổ sung của nguyên liệu theo gam (như các chất khác). Nguyên liệu chưa rõ thì công thức "chưa rõ đường bổ sung" (giao diện sẵn có).
+- `tools/build_food_library.py`: công thức chỉ `added_sugar_known = 1` khi **mọi** nguyên liệu đã biết đường bổ sung; lượng đường bổ sung của công thức = tổng phần đường bổ sung của nguyên liệu theo gam (như các chất khác). Nguyên liệu chưa rõ thì công thức "chưa rõ đường bổ sung" (giao diện sẵn có). Từ 25/12/2026 phần đã biết vẫn được giữ, xem [food-library.md](food-library.md).
 - Đường cát và nguyên liệu khác chưa có FPED: thay bằng món FNDDS tương ứng có số FPED khi có món tương đương (vd. đường trắng hạt), ghi trong `tools/data/vn_recipes.json`; không có món tương đương thì để "chưa rõ".
 - Sinh lại `app/assets/food_library.db` và manifest (cần tải lại bộ dữ liệu USDA FDC và FPED vào `tools/.cache`, đều CC0 / U.S. Public Domain). Thêm kiểm trong CI hoặc `tools/check_vietnamese_foods.py`: công thức có nguyên liệu chưa rõ thì không được đánh dấu đã biết.
 

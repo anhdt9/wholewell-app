@@ -3,8 +3,9 @@
 
 Chạy trong CI, không cần tải dữ liệu USDA:
   - Công thức chỉ "đã biết đường bổ sung" khi mọi nguyên liệu có lượng đều đã biết.
-  - Công thức đã biết: lượng đường bổ sung mỗi 100 g bằng trung bình theo gam của nguyên liệu; chưa biết: không có dòng
-    đường bổ sung (không ghi tổng dở).
+  - Công thức đã biết: lượng đường bổ sung mỗi 100 g bằng trung bình theo gam của nguyên liệu; chưa biết: cùng cách
+    tính cho phần đã biết, không có phần nào thì không có dòng đường bổ sung.
+  - Món có retinol thì có vitamin A tổng, không nhỏ hơn retinol.
   - Tên khẩu phần USDA dạng "{số} {tên tiếng Việt} ({gam} g)", không còn NLEA, RACC.
 """
 import json
@@ -73,17 +74,29 @@ def main() -> int:
                 continue
             if fr[0] != 1:
                 all_known = False
-            known_ings.append(i)
+            if fr[0] == 1:
+                known_ings.append(i)
         recipe_known = row[0] == 1
         if recipe_known != all_known:
             err(f"{rid}: added_sugar_known={row[0]} nhưng nguyên liệu {'đều' if all_known else 'không đều'} đã biết")
         got = added_sugar(rid)
-        if all_known:
-            want = sum((added_sugar(f"usda:{i['fdcId']}") or 0.0) * i["grams"] / total for i in known_ings)
+        want = sum((added_sugar(f"usda:{i['fdcId']}") or 0.0) * i["grams"] / total for i in known_ings)
+        if all_known or want > 0:
             if got is None or abs(got - want) > 1e-3:
                 err(f"{rid}: đường bổ sung {got} g/100 g, mong {want:.5f}")
         elif got is not None:
-            err(f"{rid}: chưa rõ đường bổ sung nhưng vẫn có dòng {got} g/100 g")
+            err(f"{rid}: không nguyên liệu nào rõ là có đường bổ sung nhưng vẫn có dòng {got} g/100 g")
+
+    # Vitamin A tổng gồm cả retinol (kiểm toán 24/12/2026, D09); cho lệch 1 µg vì USDA làm tròn từng dòng.
+    for fid, retinol, vit_a in con.execute(
+        """
+        SELECT r.food_id, r.amount,
+          (SELECT v.amount FROM food_nutrients_per_100g v WHERE v.food_id = r.food_id AND v.nutrient_id = 'vitA')
+        FROM food_nutrients_per_100g r WHERE r.nutrient_id = 'retinol' AND r.amount > 0
+        """
+    ):
+        if vit_a is None or vit_a < retinol - 1:
+            err(f"{fid}: retinol {retinol} µg/100 g nhưng vitamin A tổng {vit_a}")
 
     # Năng lượng (rà soát chất lượng 08/12/2026, mục 2): 0 kcal nguồn ghi rõ có dòng số 0; nguồn không có số thì không
     # có dòng (app hiện "chưa rõ"). Công thức có năng lượng khi và chỉ khi mọi nguyên liệu có lượng đều có.

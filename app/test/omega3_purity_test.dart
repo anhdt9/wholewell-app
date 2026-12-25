@@ -78,6 +78,11 @@ void main() {
       expect(_ok([_line('EPA + DHA', 600, 'mg'), _line('EPA', 360, 'mg'), oil]).epaDhaMg, 600);
     });
 
+    test('dòng có cả hai tên nhỏ hơn dòng riêng thì không phải dòng tổng: giữ dòng riêng', () {
+      final p = _ok([_line('EPA', 500, 'mg'), _line('Other Omega-3 (excluding EPA and DHA)', 100, 'mg'), oil]);
+      expect(p.epaDhaMg, 500);
+    });
+
     test('dòng "omega-3 khác (không gồm EPA, DHA)" không lẫn vào khi có đủ hai dòng riêng', () {
       final p = _ok([
         _line('EPA', 360, 'mg'),
