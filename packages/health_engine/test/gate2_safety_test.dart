@@ -49,6 +49,40 @@ void main() {
       expect(unkSup.uncertain, isTrue);
     });
 
+    // Kiểm toán dinh dưỡng 24/12/2026 (D04): trước đây 1 µg beta-caroten tính bằng 1 µg vitamin A, gấp đôi số đúng.
+    test('Beta-caroten theo khối lượng: 2 µg = 1 µg RAE, không tính UL; µg RAE, IU không phải khối lượng', () {
+      IntakeLineInput input(double amount, LabelUnit unit) => IntakeLineInput(
+        nutrientId: 'vitA',
+        source: IntakeSource.supplement,
+        form: NutrientForm.betaCaroteneMass,
+        amount: amount,
+        unit: unit,
+      );
+      for (final (amount, unit, rae) in [
+        (6.0, LabelUnit.mg, 3000.0),
+        (4200.0, LabelUnit.ug, 2100.0),
+        (0.0156, LabelUnit.g, 7800.0),
+      ]) {
+        final r = conv.convertIntakeLine(input(amount, unit));
+        expect(r.amounts, {'vitA': closeTo(rae, 1e-9)}, reason: '$amount ${unit.name}');
+        expect((r.ulAmounts, r.uncertain, r.amountsNotComputed), (null, false, null));
+      }
+      for (final unit in [LabelUnit.ugRae, LabelUnit.iu, LabelUnit.ugDfe, LabelUnit.mgNe]) {
+        expect(() => conv.convertIntakeLine(input(900, unit)), throwsArgumentError, reason: unit.name);
+      }
+      // Dòng "Vitamin A (as beta-carotene) 900 mcg" ghi lượng vitamin A, không phải khối lượng beta-caroten: giữ 1 : 1.
+      final asVitaminA = conv.convertIntakeLine(
+        const IntakeLineInput(
+          nutrientId: 'vitA',
+          source: IntakeSource.supplement,
+          form: NutrientForm.betaCarotene,
+          amount: 900,
+          unit: LabelUnit.ug,
+        ),
+      );
+      expect(asVitaminA.amounts, {'vitA': 900.0});
+    });
+
     test('Vitamin E: phân biệt tổng hợp (0.45 RDA / 0.90 UL mỗi IU) vs tự nhiên (0.67 mỗi IU)', () {
       final syn = conv.convertIntakeLine(
         const IntakeLineInput(

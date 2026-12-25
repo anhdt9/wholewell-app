@@ -58,6 +58,9 @@ class UnitConverter {
   /// Beta-caroten trong thực phẩm bổ sung: IU → µg RAE.
   double vitABetaCaroteneSupplementIuToUgRae(double iu) => iu * _c['vitA_supplemental_betacarotene_IU_to_ug_RAE']!;
 
+  /// Beta-caroten trong thực phẩm bổ sung ghi theo khối lượng: µg beta-caroten → µg RAE.
+  double vitABetaCaroteneSupplementUgToUgRae(double ug) => ug * _c['vitA_supplemental_betacarotene_ug_to_ug_RAE']!;
+
   /// Vitamin E: IU → mg alpha-tocopherol cho RDA, theo dạng tự nhiên (d-) hay tổng hợp (dl-).
   double vitEIuToMg(double iu, VitaminEForm form) =>
       iu * (form == VitaminEForm.natural ? _c['vitE_natural_IU_to_mg']! : _c['vitE_synthetic_IU_to_mg']!);
@@ -164,6 +167,18 @@ class UnitConverter {
           );
         }
         return ConvertedIntakeLine(amounts: {'vitA': amt * foodFactor});
+      }
+      // Khối lượng beta-caroten (không phải µg RAE): chỉ có hệ số cho thực phẩm bổ sung. µg RAE, IU không phải khối
+      // lượng nên báo đơn vị không hợp.
+      if (form == NutrientForm.betaCaroteneMass) {
+        final ug = _toTargetUnit(amt, unit, 'ug');
+        if (input.source != IntakeSource.supplement) {
+          return const ConvertedIntakeLine(
+            amounts: {},
+            amountsNotComputed: NotComputedReason.missingFoodBetaCaroteneFactor,
+          );
+        }
+        return ConvertedIntakeLine(amounts: {'vitA': vitABetaCaroteneSupplementUgToUgRae(ug)});
       }
       // Dạng unknown
       if (unit != LabelUnit.iu) {

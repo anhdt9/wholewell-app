@@ -91,6 +91,11 @@ for sk in ("source", "ulSource", "ulCrossRefSource"):
         err(f"unitConversions.{sk} không có trong sources")
 if uc.get("vitA_food_betacarotene_IU_to_ug_RAE") != 0.05:
     err(f"vitA_food_betacarotene_IU_to_ug_RAE sai: {uc.get('vitA_food_betacarotene_IU_to_ug_RAE')}")
+# 21 CFR 101.9(c)(8)(iv), chú thích 3: 1 µg RAE = 2 µg beta-caroten bổ sung.
+if uc.get("vitA_supplemental_betacarotene_ug_to_ug_RAE") != 0.5:
+    err(f"vitA_supplemental_betacarotene_ug_to_ug_RAE sai: {uc.get('vitA_supplemental_betacarotene_ug_to_ug_RAE')}")
+if "2 micrograms supplemental β-carotene" not in (uc.get("vitA_supplemental_betacarotene_mass") or {}).get("quote", ""):
+    err("vitA_supplemental_betacarotene_mass thiếu câu gốc của FDA")
 if uc.get("vitE_ul_natural_IU_to_mg") != 0.67:
     err(f"vitE_ul_natural_IU_to_mg sai: {uc.get('vitE_ul_natural_IU_to_mg')}")
 if abs(uc.get("vitE_ul_synthetic_IU_to_mg", 0) - 1000 / 1100) > 1e-12:
@@ -438,6 +443,8 @@ def required_source_refs(pack):
     for e in editions:
         refs.append((f"pack.labelDailyValues.editions[{e.get('id')}].source", e.get("source")))
     refs.append(("pack.unitConversions.ulSource", (pack.get("unitConversions") or {}).get("ulSource")))
+    beta = (pack.get("unitConversions") or {}).get("vitA_supplemental_betacarotene_mass") or {}
+    refs.append(("pack.unitConversions.vitA_supplemental_betacarotene_mass.source", beta.get("source")))
     for name in ("nutrients", "activities", "scheduleRules"):
         items = pack.get(name) or []
         if not items:
@@ -527,6 +534,10 @@ def self_test():
     q = copy.deepcopy(p)
     q["unitConversions"].pop("ulSource")
     cases.append(("bỏ ulSource", q, "pack.unitConversions.ulSource: thiếu tham chiếu nguồn"))
+    q = copy.deepcopy(p)
+    q["unitConversions"].pop("vitA_supplemental_betacarotene_mass")
+    cases.append(("bỏ nguồn hệ số khối lượng beta-caroten", q,
+                  "pack.unitConversions.vitA_supplemental_betacarotene_mass.source: thiếu tham chiếu nguồn"))
     q = copy.deepcopy(p)
     next(s for s in q["sources"] if s["id"] == "dga_2025_2030_sodium").pop("quote")
     cases.append(("giới hạn natri thiếu câu gốc", q, "nguồn dga_2025_2030_sodium chưa có câu gốc"))
