@@ -94,6 +94,7 @@ Số lần chạm của luồng chính không đổi. Dạng trên nhãn đượ
 | Có dạng trên nhãn, hợp chất có tỷ lệ nguyên tố (canxi, sắt, magie…) | `calcium carbonate · nhãn 500 mg → nguyên tố 200 mg`. Dạng trên nhãn thế chỗ tên hợp chất tiếng Việt, không ghi hai lần. |
 | Có dạng trên nhãn, app không xác định được cách tính (vitamin E, folate, hợp chất lạ) | `400 µg DFE · folate · tính thận trọng` |
 | Folate có axit folic | giữ câu "trong đó axit folic …" hiện có, dạng trên nhãn đứng trước |
+| Beta-caroten ghi theo khối lượng (thêm 25/12/2026, [đặc tả](../specs/label-scan-inventory.md) mục B1.8) | `6 mg · Beta-Carotene · tính là 3000 µg RAE`. Nhãn không ghi chữ dạng thì dùng tên của app: `6 mg · Beta-caroten · tính là 3000 µg RAE` |
 | Không có dạng trên nhãn | như hiện nay |
 
 - Dạng trên nhãn ghi **đúng chữ trên nhãn**, không dịch, vì người dùng so với chữ trên lọ. Nhiều dạng thì nối bằng dấu phẩy như trên nhãn: `calcium carbonate, calcium citrate`.
@@ -157,6 +158,7 @@ Số lần chạm của luồng chính không đổi. Dạng trên nhãn đượ
 - Ô **"Dạng trên nhãn"** là ô chữ một dòng, tự xuống dòng khi dài, tối đa 120 ký tự, có nút xóa chữ. Có với mọi dòng, kể cả "Chất khác".
 - Ô chọn cách tính hiện có đang tên "Dạng trên nhãn", đổi thành **"Số trên nhãn tính theo"** để khỏi trùng. Lựa chọn giữ nguyên: "Nguyên tố (elemental)", tên hợp chất, "Chưa rõ dạng (tính thận trọng)".
 - "Dạng vitamin E", "Dạng vitamin A" đổi thành **"Vitamin E tính theo"**, **"Vitamin A tính theo"**, cùng lý do.
+- Ô "Vitamin A tính theo" có thêm lựa chọn **"Khối lượng beta-caroten (2 µg = 1 µg vitamin A)"** (thêm 25/12/2026, kiểm toán dinh dưỡng D04). Chọn cách này thì ô Đơn vị có mg, µg, g thay cho µg RAE, µg, IU. Đơn vị đang chọn không còn hợp thì về đơn vị trên nhãn nếu hợp, không thì để trống cho người dùng chọn. App không tự đổi số.
 - Gõ dạng trên nhãn **không** tự đổi ô cách tính. Khi chụp nhãn, bộ đọc điền cả hai từ cùng chữ trên nhãn. Sau đó người dùng sửa ô nào thì chỉ ô đó đổi, để không có thay đổi ngầm ảnh hưởng tới cảnh báo.
 - Câu cần kiểm hiện thành thẻ cảnh báo ở đầu bảng, như các câu cần kiểm hiện có.
 
@@ -187,6 +189,7 @@ Số lần chạm của luồng chính không đổi. Dạng trên nhãn đượ
 - Có dạng trên nhãn: thế chỗ tên dạng tiếng Việt ở đầu dòng phụ. Phần còn lại giữ như cũ: số trên nhãn khi khác số app dùng, câu "chưa rõ dạng" của vitamin E.
 - Chất không có mức tham chiếu: hiện nay không có dòng phụ. Có dạng trên nhãn thì dòng phụ chỉ ghi dạng.
 - Sản phẩm lưu trước bản này không có dạng trên nhãn: hiện như cũ.
+- Không có dạng trên nhãn mà app đã xếp dạng cho vitamin A, vitamin E, folate: ghi tên dạng bằng tiếng Việt, không ghi mã nội bộ như `beta_carotene` (sửa 25/12/2026). Chi tiết chất cũng vậy. Các tên ở bảng "Nội dung chữ".
 
 ### Chi tiết chất: đóng góp theo nguồn
 
@@ -217,6 +220,7 @@ Số lần chạm của luồng chính không đổi. Dạng trên nhãn đượ
 | Dòng phụ có dạng | `{lượng} {đơn vị} · {dạng trên nhãn}` |
 | Dòng phụ hợp chất | `{dạng trên nhãn} · nhãn {lượng} → nguyên tố {lượng} {đơn vị}` |
 | Dòng phụ không rõ cách tính | `{lượng} {đơn vị} · {dạng trên nhãn} · tính thận trọng` |
+| Dòng phụ beta-caroten ghi theo khối lượng (duyệt cùng PR beta-caroten) | `{lượng} {đơn vị} · {dạng trên nhãn} · tính là {số} µg RAE` |
 | Câu cần kiểm: số lệch % | Số này chưa khớp với % in trên nhãn ({phần trăm}%): theo đó khoảng {số} {đơn vị}. Bấm Sửa để so với nhãn. |
 | Câu cần kiểm: đã đọc theo % (duyệt 13/12/2026) | Số này đọc theo % in trên nhãn ({phần trăm}%): {số} {đơn vị}. Bấm Sửa nếu khác nhãn. |
 | Thẻ ở bảng Sửa dòng: đã đọc theo % | Số này đọc theo % in trên nhãn ({phần trăm}%): {số} {đơn vị}. So với nhãn rồi bấm Xác nhận. |
@@ -234,6 +238,8 @@ Số lần chạm của luồng chính không đổi. Dạng trên nhãn đượ
 | Ô chọn hợp chất (đổi tên) | Số trên nhãn tính theo |
 | Ô chọn vitamin E (đổi tên) | Vitamin E tính theo |
 | Ô chọn vitamin A (đổi tên) | Vitamin A tính theo |
+| Lựa chọn thêm ở ô vitamin A (duyệt cùng PR beta-caroten) | Khối lượng beta-caroten (2 µg = 1 µg vitamin A) |
+| Tên dạng khi nhãn không ghi dạng, ở Chi tiết sản phẩm và Chi tiết chất (duyệt cùng PR beta-caroten) | Retinol / Beta-caroten / Axit folic / Folate tự nhiên, methylfolate / Tự nhiên (d-alpha) / Tổng hợp (dl-alpha) |
 | Ô chọn folate (thêm 17/12/2026) | Folate tính theo: Axit folic (tính giới hạn) / Folate tự nhiên, methylfolate (không tính giới hạn) / Chưa rõ dạng (tính thận trọng) |
 | Chi tiết chất | dạng {dạng trên nhãn} (dùng chuỗi `nutrientForm` hiện có) |
 

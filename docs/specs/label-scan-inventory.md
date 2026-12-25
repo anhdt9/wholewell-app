@@ -317,7 +317,30 @@ Mỗi dòng thành ít nhất một test (`app/test/label_ai_safety_test.dart` m
 - **Thư viện DSLD:** hàng thuộc nhóm "hỗn hợp" (`Tocopherol Blend 667 mg`) hay không có lượng rõ (`<16 mg`) thì không hiện, như mọi thành phần khác ngoài danh sách chất của app.
 - **Sản phẩm đã lưu không tự đổi.** Thêm lại sản phẩm hoặc sửa dòng thì có số mới.
 
-**Chưa làm:** beta-caroten ghi theo khối lượng (phần còn lại của D04).
+**Beta-caroten ghi theo khối lượng** (thêm 25/12/2026, [kiểm toán dinh dưỡng](../audit-dinh-duong-2026-12-24.md) D04; duyệt cùng PR). Vitamin A trên nhãn ghi bằng µg RAE hoặc IU. Hàng mang tên beta-caroten mà ghi mg hay µg thì số đó là khối lượng beta-caroten, và 2 µg beta-caroten mới bằng 1 µg vitamin A. Trước đó app xử lý sai cả hai cách ghi:
+
+- Hàng ghi µg: coi là µg vitamin A, tức gấp đôi.
+- Hàng ghi mg: báo đơn vị không hợp, mà bảng Sửa dòng không có lựa chọn nào đúng.
+
+**Nguồn (nhãn A):** 21 CFR 101.9(c)(8)(iv), chú thích 3: "1 microgram RAE = 1 microgram retinol, 2 micrograms supplemental β-carotene". Tra 25/12/2026 qua API chính thức của eCFR. Hệ số nằm trong gói dữ liệu ([engine-v2](engine-v2.md), hàng 5c). Quy tắc dùng cả khi đọc ảnh nhãn và khi lấy từ thư viện DSLD.
+
+| Nhãn ghi | Ví dụ | App làm |
+|---|---|---|
+| Tên hàng là beta-caroten, lượng ghi mg, g hay µg | `Beta-Carotene 6 mg`, `Natural Beta-Carotene 15 mg`, `Beta-carotene 600 mcg` | Khối lượng beta-caroten: tính là 3.000, 7.500, 300 µg vitamin A |
+| Hàng ghi µg nhưng số đó là lượng vitamin A | `Beta-Carotene 900 mcg 100%`, `Beta-Carotene 240 mcg RE`, `Beta-Carotene (as Vitamin A) 900 mcg` | µg vitamin A, như trước |
+| Hàng ghi µg, cạnh một dòng vitamin A có lượng bằng hoặc lớn hơn | `Vitamin A 1500 mcg 167%`, dưới là `Beta-Carotene 900 mcg` | Phần của tổng ở dòng kia: µg vitamin A, như trước |
+| Hàng ghi µg RAE hay IU | `Beta-Carotene 25000 IU`, `Beta-Carotene 900 mcg RAE` | Vitamin A, như trước |
+| Tên hàng là vitamin A | `Vitamin A (as beta-carotene) 900 mcg` | Vitamin A, như trước. Ghi mg thì không rõ là vitamin A hay beta-caroten: đơn vị không hợp, người dùng phải chọn |
+| Số có thể là của nguyên liệu hay hỗn hợp | `Beta-Carotene Powder 20 mg`, `Beta-Carotene 10% 20 mg`, `Beta-Carotene with Alpha-Carotene 15 mg` | Không đổi theo hệ số. Đơn vị mg không hợp nên người dùng phải kiểm, như trước |
+| Có thêm nguồn retinol | `Beta-Carotene and Retinyl Palmitate 6 mg` | Chưa rõ dạng, như trước |
+
+- **Không tính vào giới hạn an toàn:** giới hạn của vitamin A chỉ đặt cho retinol.
+- **Vì sao xét số %:** chỉ vitamin A có giá trị hằng ngày, beta-caroten thì không. Hàng ghi µg có số % thì số đó là vitamin A.
+- **Ngoặc nêu lại lượng vitamin A** (`Beta-Carotene 3 mg (5000 IU Vitamin A)`): giữ một dòng, tính theo khối lượng.
+- **Số % in cạnh lượng mg** được so sau khi đổi sang µg vitamin A.
+- **Một lượng ghi hai lần** (DSLD 217249: 25.000 IU và 15 mg): cả hai dòng phải kiểm, như các dòng trùng khác.
+- **Người dùng chọn được** ở ô "Vitamin A tính theo": "Khối lượng beta-caroten (2 µg = 1 µg vitamin A)". Màn Xác nhận ghi rõ số được tính, vd. "6 mg · Beta-Carotene · tính là 3000 µg RAE".
+- **Sản phẩm đã lưu không tự đổi.** Thêm lại sản phẩm hoặc sửa dòng thì có số mới.
 
 ### B1.9. Ngoài phạm vi
 

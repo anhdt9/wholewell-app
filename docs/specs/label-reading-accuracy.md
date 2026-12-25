@@ -169,7 +169,7 @@ Dựa vào khuôn chung của bảng Supplement Facts: tiêu đề, khẩu phầ
   - lần uống mới lưu dạng trên nhãn kèm các số của lần đó; lần uống đã ghi không đổi.
 - **Hiện ở:**
   - Xác nhận thành phần: dòng phụ ghi "6 mg · thiamine HCl";
-  - bảng Sửa dòng: ô chữ "Dạng trên nhãn". Ba ô chọn cách tính hiện có đổi tên để khỏi trùng: "Số trên nhãn tính theo", "Vitamin E tính theo", "Vitamin A tính theo". Thêm 17/12/2026 (chủ dự án duyệt, [cho-quyet-2026-12-17](../cho-quyet-2026-12-17.md) mục 6): ô "Folate tính theo" cho dòng folate: "Axit folic (tính giới hạn)", "Folate tự nhiên, methylfolate (không tính giới hạn)", "Chưa rõ dạng (tính thận trọng)"; dùng đúng ba dạng engine đã có (`folic_acid`, `natural_folate`, `unknown`). Chọn dạng khác dạng ban đầu thì bỏ lượng axit folic đọc từ nhãn;
+  - bảng Sửa dòng: ô chữ "Dạng trên nhãn". Ba ô chọn cách tính hiện có đổi tên để khỏi trùng: "Số trên nhãn tính theo", "Vitamin E tính theo", "Vitamin A tính theo". Thêm 17/12/2026 (chủ dự án duyệt, [cho-quyet-2026-12-17](../cho-quyet-2026-12-17.md) mục 6): ô "Folate tính theo" cho dòng folate: "Axit folic (tính giới hạn)", "Folate tự nhiên, methylfolate (không tính giới hạn)", "Chưa rõ dạng (tính thận trọng)"; dùng đúng ba dạng engine đã có (`folic_acid`, `natural_folate`, `unknown`). Chọn dạng khác dạng ban đầu thì bỏ lượng axit folic đọc từ nhãn. Thêm 25/12/2026 (kiểm toán dinh dưỡng D04, duyệt cùng PR): ô "Vitamin A tính theo" có thêm "Khối lượng beta-caroten (2 µg = 1 µg vitamin A)" với đơn vị mg, µg, g ([label-scan-inventory](label-scan-inventory.md), mục B1.8);
   - Chi tiết sản phẩm: danh sách thành phần;
   - Chi tiết chất: phần "đóng góp theo nguồn", lấy dạng từ lần uống.
 - **Ảnh hàng trên nhãn:** dưới mỗi dòng đọc từ ảnh (màn Xác nhận, bảng Sửa dòng, mục "Chưa nhận ra") có dải ảnh cắt đúng vùng của hàng sau khi xoay thẳng, lấy từ bước dựng bảng (mục 1). Ảnh chỉ trong bộ nhớ tới khi rời màn, không lưu.
@@ -183,7 +183,7 @@ Dựa vào khuôn chung của bảng Supplement Facts: tiêu đề, khẩu phầ
 ### 4. Bắt số nghi sai
 
 - **Dòng có %DV và chất có Daily Value của FDA** (bảng DV, xem mục Nguồn):
-  - tính lượng mà %DV ngụ ý;
+  - tính lượng mà %DV ngụ ý (beta-caroten ghi theo khối lượng thì đổi sang µg vitamin A trước khi so);
   - nếu lệch với số đọc được từ khoảng 3 lần trở lên (vd. 65 mg so với 6,5 mg ngụ ý từ 500%) thì dòng là "cần kiểm", kèm câu gợi ý số ngụ ý;
   - **chọn cách đọc khớp với %** (chủ dự án duyệt 13/12/2026): khi số lệch như trên, bộ đọc thử các cách đọc khác của **cùng chữ số trên nhãn**: thêm dấu thập phân bị mất ("65" thành 6,5 hay 0,65), bỏ dấu chấm đầu số không có số 0 (".25" thành 25). Đúng **một** cách đọc khớp chặt với % (chỉ lệch do làm tròn số %) thì dòng lấy số đó, vẫn là "cần kiểm", kèm câu nói rõ số đã đọc theo % trên nhãn. Không cách nào khớp, hay khớp nhiều cách, thì giữ số đọc được và câu gợi ý như trên. App không tạo số ngoài các cách đọc của chữ số trên nhãn, không đổi đơn vị.
   - số đọc được không lệch mà một cách đọc khác của cùng chữ số cũng khớp chặt với % (nhãn "Iron 1.4 mg 7%", OCR "Iron 14 ma 70": dấu % đọc thành 0, nên 14 mg gần 70% và 1,4 mg khớp 7%) thì không biết cách nào đúng: dòng "cần kiểm" với câu số có thể thiếu dấu thập phân, giữ số đọc được (15/12/2026).

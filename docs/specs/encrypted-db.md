@@ -117,6 +117,7 @@ Lưu mọi dữ liệu người dùng trên máy trong một CSDL mã hóa, thay
 | Folate chỉ ghi µg DFE, không rõ dạng | `folate` = số DFE, `folicAcid` = DFE ÷ 1,7 (coi toàn bộ là axit folic); `uncertain` | – |
 | Vitamin A dạng retinol | `vitA` = µg RAE, `retinol` = µg RAE | – |
 | Vitamin A dạng beta-caroten | `vitA` = µg RAE; không có `retinol` | – |
+| Beta-caroten bổ sung ghi theo khối lượng, vd. "Beta-Carotene 6 mg" (thêm 25/12/2026, kiểm toán dinh dưỡng D04) | `vitA` = µg beta-caroten ÷ 2; không có `retinol` | – |
 | Vitamin A ghi µg RAE, không rõ dạng | `vitA` = µg RAE, `retinol` = toàn bộ; `uncertain` | – |
 | Vitamin A ghi IU, không rõ dạng, thực phẩm bổ sung | `vitA` = IU × 0,3, `retinol` = IU × 0,3 (retinol và beta-caroten bổ sung cùng hệ số); `uncertain` | – |
 | Vitamin A ghi IU, không rõ dạng, món theo nhãn | `vitA` = IU × hệ số beta-caroten trong thức ăn (nhỏ nhất); `uncertain` | `retinol` = IU × hệ số retinol |
