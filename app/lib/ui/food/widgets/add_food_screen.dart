@@ -703,14 +703,15 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
       title: f.name,
       subtitle: l10n.foodEntrySubtitle(f, withMeal: true),
       timeText: fmtTime24(f.at),
-      kcal: f.lines.fold<double>(0, (s, l) => s + (l.amounts['energyKcal'] ?? 0)),
+      kcal: f.energyKcal,
+      kcalAtLeast: !f.energyKnown,
       isEstimate: isEstimateFoodRef(f.foodRef),
       onTap: () => unawaited(_editLogged(f)),
     ),
   );
 
   Widget _buildRecentTile(AppLocalizations l10n, FoodEntry r) {
-    final kcal = r.lines.fold<double>(0, (s, l) => s + (l.amounts['energyKcal'] ?? 0));
+    final calories = _calories(r.energyKcal ?? 0, atLeast: !r.energyKnown);
     final isRecipe = isEstimateFoodRef(r.foodRef);
     final isCustom = r.foodRef?.startsWith('custom:') ?? r.labelBasisQty != null;
     return ListRow(
@@ -721,15 +722,21 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         if (isRecipe) const EstimateChip(),
         if (isCustom) EstimateChip(label: l10n.addFoodSelfEntered),
       ],
-      trailing: _loggingRecentId == r.id
-          ? const ButtonSpinner()
-          : (kcal > 0 ? CalorieText(kcal, hide: _vm.hideCalories) : null),
+      subtitleWidget: _largeText ? calories : null,
+      trailing: _loggingRecentId == r.id ? const ButtonSpinner() : (_largeText ? null : calories),
       enabled: !_busy || _loggingRecentId == r.id,
       onTap: _busy ? null : () => _tapRecent(r),
     );
   }
 
   static Widget _logNowBadge(BuildContext context) => IconBadge(AppDuotone.addCircle, tone: context.dsColors.brand);
+
+  /// Chữ lớn: calo xuống dưới tên món, như dòng "Đã ghi hôm nay".
+  bool get _largeText => MediaQuery.textScalerOf(context).scale(1) >= 1.3;
+
+  /// Calo của dòng ghi lại; null khi 0, chưa có số hoặc đang ẩn số calo.
+  Widget? _calories(double kcal, {required bool atLeast}) =>
+      kcal > 0 && !_vm.hideCalories ? CalorieText(kcal, hide: false, atLeast: atLeast, trailing: !_largeText) : null;
 
   /// Dòng "Ghi lại {n} món bữa {bữa} hôm qua" (hoặc "{d/m}"; số món trong tiêu đề vì dòng phụ dài bị cắt, thiết kế
   /// ux-ra-soat-21-12): ⊕ vì chạm là ghi ngay cả bữa; dòng phụ là tên các món, tối đa hai
@@ -741,9 +748,9 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         ? l10n.addFoodRepeatYesterday(source.foods.length, meal)
         : l10n.addFoodRepeatDay(source.foods.length, meal, source.day.day, source.day.month);
     final names = source.foods.map((f) => f.name).join(', ');
-    final kcal = source.foods.fold<double>(
-      0,
-      (sum, f) => f.lines.fold<double>(sum, (s, l) => s + (l.amounts['energyKcal'] ?? 0)),
+    final calories = _calories(
+      source.foods.fold(0, (sum, f) => sum + (f.energyKcal ?? 0)),
+      atLeast: source.foods.any((f) => !f.energyKnown),
     );
     final onTap = _busy ? null : () => unawaited(_tapRepeatMeal(source));
     return Semantics(
@@ -756,7 +763,16 @@ class _AddFoodScreenState extends State<AddFoodScreen> {
         leading: _logNowBadge(context),
         title: title,
         subtitle: names,
-        trailing: _repeatingMeal ? const ButtonSpinner() : (kcal > 0 ? CalorieText(kcal, hide: vm.hideCalories) : null),
+        subtitleWidget: _largeText && calories != null
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(names, maxLines: 2, overflow: TextOverflow.ellipsis),
+                  calories,
+                ],
+              )
+            : null,
+        trailing: _repeatingMeal ? const ButtonSpinner() : (_largeText ? null : calories),
         onTap: onTap,
       ),
     );

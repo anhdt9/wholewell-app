@@ -46,6 +46,7 @@ List<IntakeLine> computeFoodIntakeLines(FoodDetail food, double grams, {required
         nutrientId: n.nutrientId,
         source: n.source,
         form: n.form,
+        uncertain: n.partial,
         labelAmount: val,
         labelUnit: n.unit,
         amounts: amounts,

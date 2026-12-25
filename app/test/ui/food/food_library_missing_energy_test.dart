@@ -43,8 +43,11 @@ void main() {
       final oil = LabelFoodBuilder.previewFromLines([_l('fat', 9.37)], sugarKnown: true);
       expect(oil.kcal, isNull);
       expect(oil.fat, 9.37);
+      // Thiếu năng lượng thì không biết dòng đạm, bột đường vắng là 0 g hay nguồn thiếu số (D10).
+      expect((oil.protein, oil.carb), (null, null));
+      expect(oil.partial, isEmpty);
       final water = LabelFoodBuilder.previewFromLines([_l('energyKcal', 0), _l('sodium', 5)], sugarKnown: true);
-      expect(water.kcal, 0);
+      expect((water.kcal, water.protein, water.fat, water.carb), (0, 0, 0, 0));
     });
 
     test('sửa khẩu phần món thư viện thiếu năng lượng: "chưa rõ", không phải 0 kcal', () {
@@ -70,6 +73,7 @@ void main() {
         ...intakeItemsOfFood(_food('recipe:com-trang', [_l('energyKcal', 195), _l('carbohydrate', 42)])),
       ]);
       expect(report.foodsMissingEnergy, 1);
+      expect(report.foodsMissingMacros, 1);
       expect(report.energyInKcal, 195);
     });
   });

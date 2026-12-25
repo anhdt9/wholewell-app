@@ -896,6 +896,19 @@ class AppLocalizationsVi extends AppLocalizations {
   String get kcalApproxPrefix => 'Khoảng ';
 
   @override
+  String get kcalAtLeastPrefix => 'Ít nhất ';
+
+  @override
+  String valueAtLeastStacked(String value) {
+    return 'ít nhất\n$value';
+  }
+
+  @override
+  String valueAtLeast(String value) {
+    return 'ít nhất $value';
+  }
+
+  @override
   String get kcalSuffix => ' kcal';
 
   @override
@@ -2962,12 +2975,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String todayMissingEnergy(int count) {
-    return 'Chưa gồm năng lượng của $count món chưa nhập.';
+    return 'Có $count món chưa rõ hết năng lượng, số thật có thể cao hơn.';
   }
 
   @override
   String todayMacroNotRated(int count) {
-    return 'Chưa đánh giá tỷ lệ: $count món chưa nhập đủ đạm, béo, carb.';
+    return 'Chưa đánh giá tỷ lệ: $count món chưa rõ hết đạm, béo, carb.';
   }
 
   @override
@@ -3345,7 +3358,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get reasonMissingNutrientInPack => 'Chất này chưa có trong gói dữ liệu tham chiếu.';
 
   @override
-  String get reasonIncompleteMacroData => 'Có món chưa nhập đủ đạm, béo, carb.';
+  String get reasonIncompleteMacroData => 'Có món chưa rõ hết đạm, béo, carb.';
 
   @override
   String get reasonCustomActivityNoKcal => 'Hoạt động tự thêm chưa có số calo.';
@@ -5326,6 +5339,14 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String homeRecipeKcal(String kcal) {
     return '$kcal kcal';
+  }
+
+  @override
+  String get homeRecipePartialNote => 'Có nguyên liệu chưa đủ số, nên số thật có thể cao hơn.';
+
+  @override
+  String homeRecipeItemNoData(String amounts) {
+    return 'Chưa có số $amounts';
   }
 
   @override

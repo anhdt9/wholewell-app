@@ -140,8 +140,8 @@ void main() {
       await _eat(state, await _custom(state, {'calcium': 300}, name: 'Viên sữa'));
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
-      expect(find.text('Chưa gồm năng lượng của 1 món chưa nhập.'), findsOneWidget);
-      expect(find.text('Chưa đánh giá tỷ lệ: 2 món chưa nhập đủ đạm, béo, carb.'), findsOneWidget);
+      expect(find.text('Có 1 món chưa rõ hết năng lượng, số thật có thể cao hơn.'), findsOneWidget);
+      expect(find.text('Chưa đánh giá tỷ lệ: 2 món chưa rõ hết đạm, béo, carb.'), findsOneWidget);
       expect(find.text('Thấp hơn'), findsNothing);
       expect(find.text('Cao hơn'), findsNothing);
     });
@@ -153,8 +153,8 @@ void main() {
       await _eat(state, await _custom(state, {'calcium': 300}));
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
-      expect(find.textContaining('Chưa gồm năng lượng'), findsNothing);
-      expect(find.text('Chưa đánh giá tỷ lệ: 1 món chưa nhập đủ đạm, béo, carb.'), findsOneWidget);
+      expect(find.textContaining('chưa rõ hết năng lượng'), findsNothing);
+      expect(find.text('Chưa đánh giá tỷ lệ: 1 món chưa rõ hết đạm, béo, carb.'), findsOneWidget);
     });
 
     testWidgets('Hôm nay chỉ có món đủ số: tỷ lệ như thường', (tester) async {
@@ -163,7 +163,7 @@ void main() {
       await _eat(state, await _custom(state, _complete));
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
-      expect(find.textContaining('Chưa gồm năng lượng'), findsNothing);
+      expect(find.textContaining('chưa rõ hết năng lượng'), findsNothing);
       expect(find.textContaining('Chưa đánh giá tỷ lệ'), findsNothing);
       // Bảng ("Đạm") hoặc, khi cả ba trong khoảng, hàng chú thích ("Đạm 20%"; đặc tả today-compact, phần 3).
       expect(find.textContaining(RegExp(r'^Đạm')), findsWidgets);

@@ -52,6 +52,21 @@ Thư viện món có thực phẩm USDA (đã có tên tiếng Việt) và 34 c�
   - **Món một nguyên liệu:** cho phép.
   - **Giới hạn:** tối đa 40 nguyên liệu mỗi món; gam mỗi nguyên liệu tới 10.000 g; số phần tới 50.
   - **Trùng tên:** cho phép, như món tự tạo hiện nay (kiểm lại ở bước thiết kế).
+  - **Nguyên liệu thiếu số năng lượng, đạm, béo, bột đường:** xem mục dưới.
+
+### Nguyên liệu thiếu số (thêm 25/12/2026, sửa D10 của [kiểm toán dinh dưỡng](../audit-dinh-duong-2026-12-24.md))
+
+USDA không ghi năng lượng cho 50 món (dầu ăn, hành lá, cải thảo… bản Foundation Foods). Cộng những số có rồi coi là đủ thì 100 g cơm với 10 g dầu đậu phộng ra đúng 129 kcal của cơm, thiếu 90 kcal của dầu.
+
+- **Thư viện món** không cho tìm thấy món thiếu năng lượng; tên tiếng Việt chuyển sang bản có đủ số ([food-library.md](food-library.md), "Món USDA không có số năng lượng"). Người dùng chỉ còn gặp món thiếu số qua món nhà nấu, lần ghi đã lưu trước đó.
+- **Món đủ số hay thiếu số**, xét riêng cho năng lượng, đạm, béo, bột đường (`mainFoodAmounts`; `FoodDetail.knows` cho món thư viện, `foodAmountKnown` cho lần ghi):
+  - Có dòng thì đủ, số 0 cũng là đủ.
+  - Không có dòng đạm, béo, bột đường: món có đủ năng lượng thì là 0 g (thư viện không ghi dòng 0 g, và USDA luôn có đủ ba chất khi có năng lượng; `build_food_library.py` dừng nếu không còn đúng). Món thiếu năng lượng thì là chưa rõ.
+- **Món nhà nấu** giữ tổng đã biết. Có ít nhất một nguyên liệu chưa rõ một số thì số đó của món "chỉ là phần đã biết": `FoodNutrientPer100g.partial`, lưu vào cột `uncertain` có sẵn của `intake_lines` (không đổi lược đồ). Nhờ nằm ở dòng nên sửa khẩu phần, ghi lại món, ghi lại bữa, sao lưu đều giữ.
+- **Màn hình** ghi "ít nhất" trước số đó. **Hôm nay** đếm món vào "chưa rõ hết năng lượng" và không đánh giá tỷ lệ đạm, béo, carb. **Tệp CSV** đếm vào hai cột món chưa rõ.
+- **Không tự điền số thiếu** (vd. không lấy gam béo nhân 9): nguồn không ghi thì app nói chưa rõ.
+- **Chất khác** (vitamin, khoáng, chất xơ) không đổi: thư viện không ghi dòng 0 nên không phân biệt được 0 với thiếu số.
+- **Món nhà nấu đã lưu bằng bản cũ** của dầu, hành lá…: hiện "ít nhất". Muốn có đủ số thì xóa nguyên liệu đó rồi thêm lại, tên như cũ. App không tự đổi nguyên liệu. Lần ghi cũ giữ số cũ.
 
 ## Tiêu chí đạt
 
@@ -65,6 +80,9 @@ Thư viện món có thực phẩm USDA (đã có tên tiếng Việt) và 34 c�
 - [ ] Món nhà nấu luôn có nhãn ước tính ở Ghi món, nhật ký, Chi tiết chất.
 - [ ] Nâng lược đồ: CSDL cũ mở được; sao lưu rồi khôi phục giữ món nhà nấu.
 - [ ] Tìm "canh" ra món nhà nấu tên "Canh chua nhà mình" (tìm không dấu như thư viện).
+- [x] 100 g cơm `usda:2708403` và 10 g dầu đậu phộng: bản cũ `usda:1750348` ra "ít nhất 129 kcal", bản đủ số `usda:2710187` ra 219 kcal.
+- [x] Món có nguyên liệu thiếu số: lưu rồi đọc lại, sửa số phần, ghi lại món, ghi lại bữa đều giữ "ít nhất"; Hôm nay và CSV đếm là món chưa rõ hết năng lượng.
+- [x] Nguồn ghi rõ 0 (nước lọc 0 kcal, dầu ăn 0 g đạm) vẫn là đủ số.
 
 ## Ngoài phạm vi
 

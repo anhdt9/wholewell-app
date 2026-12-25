@@ -140,7 +140,7 @@ class EnergyAndMacroCard extends StatelessWidget {
       ],
       if (!hasFood)
         Text(isToday ? l10n.todayNoFood : l10n.todayNoFoodDay, style: context.secondaryText)
-      // Có món chưa nhập đủ số: không đánh giá tỷ lệ, chỉ nói lý do (đặc tả audit-ux-2026-12-04, mục 3).
+      // Có món chưa rõ đủ số: không đánh giá tỷ lệ, chỉ nói lý do (đặc tả audit-ux-2026-12-04, mục 3).
       else if (r.macroRatioNotComputed != null)
         Text(l10n.todayMacroNotRated(r.foodsMissingMacros), style: context.secondaryText)
       else

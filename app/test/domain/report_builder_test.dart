@@ -363,13 +363,13 @@ void main() {
         _food(3, DateTime(2026, 12, 4, 19), 'Dầu ô liu', {'fat': 9}),
       ];
       final shown = rowsOf(_journal(foods: foods, doses: []));
-      // Dầu ô liu (thư viện) chưa rõ năng lượng nhưng đủ đạm, béo, carb.
-      expect(energy(shown, '2026-12-04'), ['200', '16', '14', '30', '', '2', '1']);
+      // Dầu ô liu (thư viện, bản ghi cũ) chưa rõ năng lượng, nên đạm và carb vắng cũng chưa rõ.
+      expect(energy(shown, '2026-12-04'), ['200', '16', '14', '30', '', '2', '2']);
       final sodium = daily(shown, '2026-12-04')[name('sodium')]!;
       expect((sodium[3], sodium[11]), ('700', 'Không'));
 
       final hidden = rowsOf(_journal(foods: foods, doses: [], hideCalories: true));
-      expect(energy(hidden, '2026-12-04'), ['16', '14', '30', '', '1']);
+      expect(energy(hidden, '2026-12-04'), ['16', '14', '30', '', '2']);
       expect(_section(hidden, 'Năng lượng và đa lượng theo ngày', withHeader: true).first, hasLength(6));
     });
 

@@ -151,18 +151,38 @@ class FoodEntry {
     required this.lines,
   });
 
-  /// Món nhập theo nhãn hoặc món đã lưu. Đạm, béo, bột đường chỉ loại này có thể thiếu số: món thư viện (kể cả công
-  /// thức) coi là đủ (đặc tả audit-ux-2026-12-04, mục 3).
+  /// Món nhập theo nhãn hoặc món đã lưu: số người dùng bỏ trống là "chưa rõ" (đặc tả audit-ux-2026-12-04, mục 3).
   bool get fromLabel => foodRef == null || foodRef!.startsWith('custom:');
 
-  /// false: chưa có số năng lượng, khác 0 kcal. Mọi loại món: thư viện món ghi cả 0 kcal nguồn ghi rõ, món nguồn không
-  /// có số năng lượng thì không có dòng (rà soát chất lượng 08/12/2026, mục 2).
-  bool get energyKnown => _hasAmount('energyKcal');
+  /// false: chưa có số năng lượng (khác 0 kcal), hoặc món nhà nấu mới chỉ cộng được phần đã biết ([energyKcal]).
+  bool get energyKnown => foodAmountKnown(lines, 'energyKcal', fromLabel: fromLabel);
 
-  /// false: chưa nhập đủ cả đạm, béo, bột đường.
-  bool get macrosKnown => !fromLabel || const ['protein', 'fat', 'carbohydrate'].every(_hasAmount);
+  /// false: chưa rõ đủ cả đạm, béo, bột đường.
+  bool get macrosKnown =>
+      const ['protein', 'fat', 'carbohydrate'].every((k) => foodAmountKnown(lines, k, fromLabel: fromLabel));
 
-  bool _hasAmount(String key) => lines.any((l) => l.amounts.containsKey(key));
+  /// Năng lượng đã ghi (kcal); là phần đã biết khi [energyKnown] là false. Null khi món không có số năng lượng nào.
+  double? get energyKcal {
+    double? sum;
+    for (final l in lines) {
+      final v = l.amounts['energyKcal'];
+      if (v != null) sum = (sum ?? 0) + v;
+    }
+    return sum;
+  }
+}
+
+/// Các dòng [lines] của **một món** có đủ số [key] (một trong [mainFoodAmounts]) không; số 0 cũng là đủ. Dòng `uncertain`
+/// chỉ là phần đã biết (món nhà nấu có nguyên liệu thiếu số).
+///
+/// Không có dòng nào của [key]: món nhập theo nhãn ([fromLabel]) là chưa nhập. Món thư viện không ghi dòng 0 g, nên đạm,
+/// béo, bột đường là 0 g khi món có đủ năng lượng, và là nguồn không có số khi món thiếu năng lượng (cùng quy tắc với
+/// `FoodDetail.knows`; đặc tả home-recipes, "Nguyên liệu thiếu số").
+bool foodAmountKnown(List<IntakeLine> lines, String key, {required bool fromLabel}) {
+  assert(mainFoodAmounts.contains(key), 'Chất khác không có dòng thì không biết là 0 hay thiếu số: $key');
+  final own = lines.where((l) => l.amounts.containsKey(key));
+  if (own.isNotEmpty) return own.every((l) => !l.uncertain);
+  return !fromLabel && key != 'energyKcal' && foodAmountKnown(lines, 'energyKcal', fromLabel: false);
 }
 
 /// Lần theo lịch mà lần uống gắn vào.

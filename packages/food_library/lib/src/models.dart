@@ -49,6 +49,10 @@ class FoodNutrientPer100g {
   final double? ulAmount;
   final String unit;
 
+  /// [amount] chỉ là phần đã biết: món nhà nấu có nguyên liệu mà nguồn không có số của chất này, nên lượng thật có thể
+  /// cao hơn. Món của thư viện luôn là false.
+  final bool partial;
+
   const FoodNutrientPer100g({
     required this.nutrientId,
     required this.source,
@@ -56,6 +60,7 @@ class FoodNutrientPer100g {
     required this.amount,
     this.ulAmount,
     required this.unit,
+    this.partial = false,
   });
 }
 
@@ -121,6 +126,25 @@ class FoodDetail {
       if (p.id == defaultPortionId) return p;
     }
     return portions.first;
+  }
+
+  /// Món có đủ số [nutrientId] (một trong [mainFoodAmounts]) không; số 0 cũng là đủ.
+  ///
+  /// Thư viện không ghi dòng 0 g đạm, béo, bột đường, và món USDA có năng lượng luôn có đủ ba chất này
+  /// (`build_food_library.py` kiểm). Vì vậy không có dòng nghĩa là 0 g khi món có đủ năng lượng, và nghĩa là nguồn không
+  /// có số khi món thiếu năng lượng (đặc tả home-recipes, "Nguyên liệu thiếu số").
+  bool knows(String nutrientId) {
+    assert(
+      mainFoodAmounts.contains(nutrientId),
+      'Chất khác không có dòng thì không biết là 0 hay thiếu số: $nutrientId',
+    );
+    var found = false;
+    for (final n in nutrientsPer100g) {
+      if (n.nutrientId != nutrientId) continue;
+      if (n.partial) return false;
+      found = true;
+    }
+    return found || (nutrientId != 'energyKcal' && knows('energyKcal'));
   }
 
   /// Giá trị / 100 g theo khóa hiển thị (kể cả `totalSugar` không đưa vào engine).

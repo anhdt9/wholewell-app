@@ -1687,6 +1687,24 @@ abstract class AppLocalizations {
   /// **'Khoảng '**
   String get kcalApproxPrefix;
 
+  /// Đứng trước số kcal khi mới chỉ biết một phần: món nhà nấu có nguyên liệu thiếu số năng lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ít nhất '**
+  String get kcalAtLeastPrefix;
+
+  /// Như valueAtLeast, xuống hàng trước số: đứng cuối dòng Gần đây, Ghi lại bữa trên màn hẹp.
+  ///
+  /// In vi, this message translates to:
+  /// **'ít nhất\n{value}'**
+  String valueAtLeastStacked(String value);
+
+  /// Số mới chỉ là phần đã biết (món nhà nấu có nguyên liệu thiếu số); {value} kèm đơn vị, vd. 129 kcal.
+  ///
+  /// In vi, this message translates to:
+  /// **'ít nhất {value}'**
+  String valueAtLeast(String value);
+
   /// Đứng sau số kcal.
   ///
   /// In vi, this message translates to:
@@ -1699,13 +1717,13 @@ abstract class AppLocalizations {
   /// **'{grams} g'**
   String previewGrams(String grams);
 
-  /// Khẩu phần: món nhập theo nhãn chưa nhập số này.
+  /// Khẩu phần, Món nhà nấu: món chưa có số này (nhãn bỏ trống hoặc nguồn không ghi).
   ///
   /// In vi, this message translates to:
   /// **'chưa rõ'**
   String get valueUnknown;
 
-  /// Khẩu phần, Sửa món: món chưa nhập năng lượng.
+  /// Khẩu phần, Sửa món: món chưa có số năng lượng nào.
   ///
   /// In vi, this message translates to:
   /// **'Năng lượng: chưa rõ'**
@@ -5167,16 +5185,16 @@ abstract class AppLocalizations {
   /// **'Chưa gồm {count} buổi tập chưa có số calo.'**
   String todayWorkoutMissingKcal(int count);
 
-  /// Hôm nay, dưới vòng năng lượng: có món nhập theo nhãn chưa nhập năng lượng.
+  /// Hôm nay, dưới vòng năng lượng: có món chưa có số năng lượng, hoặc mới biết một phần.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa gồm năng lượng của {count} món chưa nhập.'**
+  /// **'Có {count} món chưa rõ hết năng lượng, số thật có thể cao hơn.'**
   String todayMissingEnergy(int count);
 
   /// Hôm nay, phần Năng lượng đến từ: không đánh giá tỷ lệ vì thiếu số.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa đánh giá tỷ lệ: {count} món chưa nhập đủ đạm, béo, carb.'**
+  /// **'Chưa đánh giá tỷ lệ: {count} món chưa rõ hết đạm, béo, carb.'**
   String todayMacroNotRated(int count);
 
   /// Hôm nay: tiêu đề thanh chồng tỷ lệ năng lượng từ đạm, béo, carb.
@@ -5809,10 +5827,10 @@ abstract class AppLocalizations {
   /// **'Chất này chưa có trong gói dữ liệu tham chiếu.'**
   String get reasonMissingNutrientInPack;
 
-  /// Lý do chưa đánh giá tỷ lệ: món nhập theo nhãn thiếu số.
+  /// Lý do chưa đánh giá tỷ lệ: có món thiếu số.
   ///
   /// In vi, this message translates to:
-  /// **'Có món chưa nhập đủ đạm, béo, carb.'**
+  /// **'Có món chưa rõ hết đạm, béo, carb.'**
   String get reasonIncompleteMacroData;
 
   /// Lý do chưa tính: hoạt động tự thêm để trống số calo.
@@ -8958,6 +8976,18 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{kcal} kcal'**
   String homeRecipeKcal(String kcal);
+
+  /// Món nhà nấu, Khẩu phần: một số trong phần xem trước mới chỉ cộng được nguyên liệu đã có số
+  ///
+  /// In vi, this message translates to:
+  /// **'Có nguyên liệu chưa đủ số, nên số thật có thể cao hơn.'**
+  String get homeRecipePartialNote;
+
+  /// Món nhà nấu: dòng phụ của nguyên liệu mà nguồn thiếu số; {amounts} là năng lượng, đạm, béo, carb
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có số {amounts}'**
+  String homeRecipeItemNoData(String amounts);
 
   /// Món nhà nấu (đặc tả home-recipes): ghi chú cách tính
   ///

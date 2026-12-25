@@ -6,7 +6,7 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
-import 'package:health_engine/health_engine.dart' show ReferencePack;
+import 'package:health_engine/health_engine.dart' show ReferencePack, mainFoodAmounts;
 import 'package:journal_db/models.dart';
 
 import '../../../data/repositories/food_repository.dart';
@@ -18,6 +18,7 @@ import '../../../domain/portion_steps.dart';
 
 export '../../../data/repositories/food_repository.dart' show FoodDetail, FoodSummary, HomeIngredient;
 export '../../../domain/home_recipe_food.dart' show homeRecipeMaxGrams;
+export '../../../domain/label_food_builder.dart' show FoodPortionPreview;
 
 /// Một nguyên liệu trên màn; [food] null khi thư viện không còn món đó (chỉ còn tên lúc thêm).
 class HomeRecipeRow {
@@ -29,6 +30,12 @@ class HomeRecipeRow {
   final FoodDetail? food;
 
   bool get missing => food == null;
+
+  /// Các số ([mainFoodAmounts]) mà nguồn không có cho nguyên liệu này; rỗng khi đủ hoặc khi món không còn trong thư viện.
+  List<String> get unknownAmounts => [
+    for (final id in mainFoodAmounts)
+      if (!(food?.knows(id) ?? true)) id,
+  ];
 }
 
 class HomeRecipeViewModel extends ChangeNotifier {

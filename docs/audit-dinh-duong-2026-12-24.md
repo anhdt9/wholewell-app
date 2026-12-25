@@ -119,6 +119,8 @@ Kiểm `tools/build_food_library.py:145–146,204–215`, `packages/food_library
 
 ### D10 · P1 · Món nhà nấu có thể hiện đủ calo dù thiếu nguyên liệu
 
+> **Đã sửa 25/12/2026**, xem mục 333 trong [status.md](status.md). Phần bên dưới mô tả bản trước khi sửa. Áp dụng cho năng lượng, đạm, béo, bột đường; vi chất chưa phân biệt được 0 với thiếu số. Lần ghi cũ giữ số cũ.
+
 Ghép 100 g cơm `usda:2708403` (129 kcal) với 10 g dầu đậu phộng `usda:1750348` (93,4 g béo/100 g, thiếu trường năng lượng). Khẩu phần trọn món có thêm 9,34 g béo nhưng báo **129 kcal, đã biết năng lượng**. Có 50 món USDA thiếu dòng năng lượng. Dùng cùng nguyên liệu trên đường công thức mẫu thì script bỏ tổng năng lượng chưa đủ.
 
 `home_recipe_food.dart:37–78` cộng trường nào có rồi giữ dấu đầy đủ riêng cho đường. `packages/journal_db/lib/src/models.dart:157–165` suy có năng lượng từ việc tồn tại một dòng và mặc định món thư viện đủ ba chất. Cần truyền trạng thái từng thành phần qua lưu, sửa, chép bữa và CSV. Giữ riêng trường hợp nguồn công bố 0. Không tự điền số thiếu. [Tài liệu Foundation Foods](https://fdc.nal.usda.gov/Foundation_Foods_Documentation/).
@@ -131,7 +133,7 @@ Khi tổng năng lượng bằng 0, hàm còn trả ba tỷ lệ 0 và trạng t
 
 ### D12 · P1 · CSV biến dữ liệu chưa biết thành 0 hoặc “không vượt”
 
-> **Đã sửa 25/12/2026**, xem mục 332 trong [status.md](status.md). Phần bên dưới mô tả bản trước khi sửa. Màn Hôm nay không đổi. Món nhà nấu thiếu năng lượng (D10) và phần tăng cường chưa tách (D13) vẫn vào tệp như trong app.
+> **Đã sửa 25/12/2026**, xem mục 332 trong [status.md](status.md). Phần bên dưới mô tả bản trước khi sửa. Màn Hôm nay không đổi. Phần tăng cường chưa tách (D13) vẫn vào tệp như trong app.
 
 **Đã xuất CSV bằng hàm thật với nhật ký giả.** Nam 30 tuổi, có một món chỉ khai retinol và 1.500 ml nước. Phần vi chất ghi tổng nước 0 L, mức 3,7 L, đạt 0%, trong khi phần Nước ghi 1.500 ml. Phần năng lượng ra 0 kcal. Không có dữ liệu natri vẫn ra 0 mg và “không” vượt. Tổng nước trong bảng NASEM bao gồm nước từ thức ăn. Nhật ký nước uống riêng không đủ để tính tỷ lệ này.
 

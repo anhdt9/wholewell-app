@@ -167,15 +167,16 @@ class _EditFoodScreenState extends State<EditFoodScreen> {
           if (!vm.hideCalories)
             Gutter(
               top: AppSpacing.sm,
-              child: vm.currentKcal == null
-                  ? Text(l10n.previewEnergyUnknown, style: t.titleMedium)
-                  : CalorieText(
-                      vm.currentKcal,
-                      hide: vm.hideCalories,
-                      prefix: l10n.kcalApproxPrefix,
-                      suffix: l10n.kcalSuffix,
-                      style: t.titleMedium,
-                    ),
+              child: switch (vm.currentKcal) {
+                null => Text(l10n.previewEnergyUnknown, style: t.titleMedium),
+                (:final kcal, :final partial) => CalorieText(
+                  kcal,
+                  hide: vm.hideCalories,
+                  prefix: partial ? l10n.kcalAtLeastPrefix : l10n.kcalApproxPrefix,
+                  suffix: l10n.kcalSuffix,
+                  style: t.titleMedium,
+                ),
+              },
             ),
           if (vm.missingFromLibrary)
             Gutter(

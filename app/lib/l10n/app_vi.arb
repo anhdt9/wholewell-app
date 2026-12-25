@@ -1238,6 +1238,28 @@
   "@kcalApproxPrefix": {
     "description": "Đứng trước số kcal ước tính."
   },
+  "kcalAtLeastPrefix": "Ít nhất ",
+  "@kcalAtLeastPrefix": {
+    "description": "Đứng trước số kcal khi mới chỉ biết một phần: món nhà nấu có nguyên liệu thiếu số năng lượng."
+  },
+  "valueAtLeastStacked": "ít nhất\n{value}",
+  "@valueAtLeastStacked": {
+    "description": "Như valueAtLeast, xuống hàng trước số: đứng cuối dòng Gần đây, Ghi lại bữa trên màn hẹp.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "valueAtLeast": "ít nhất {value}",
+  "@valueAtLeast": {
+    "description": "Số mới chỉ là phần đã biết (món nhà nấu có nguyên liệu thiếu số); {value} kèm đơn vị, vd. 129 kcal.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "kcalSuffix": " kcal",
   "@kcalSuffix": {
     "description": "Đứng sau số kcal."
@@ -1253,11 +1275,11 @@
   },
   "valueUnknown": "chưa rõ",
   "@valueUnknown": {
-    "description": "Khẩu phần: món nhập theo nhãn chưa nhập số này."
+    "description": "Khẩu phần, Món nhà nấu: món chưa có số này (nhãn bỏ trống hoặc nguồn không ghi)."
   },
   "previewEnergyUnknown": "Năng lượng: chưa rõ",
   "@previewEnergyUnknown": {
-    "description": "Khẩu phần, Sửa món: món chưa nhập năng lượng."
+    "description": "Khẩu phần, Sửa món: món chưa có số năng lượng nào."
   },
   "previewMacros": "Đạm {protein} · Béo {fat} · Carb {carb}",
   "@previewMacros": {
@@ -4399,16 +4421,16 @@
       }
     }
   },
-  "todayMissingEnergy": "Chưa gồm năng lượng của {count} món chưa nhập.",
+  "todayMissingEnergy": "Có {count} món chưa rõ hết năng lượng, số thật có thể cao hơn.",
   "@todayMissingEnergy": {
-    "description": "Hôm nay, dưới vòng năng lượng: có món nhập theo nhãn chưa nhập năng lượng.",
+    "description": "Hôm nay, dưới vòng năng lượng: có món chưa có số năng lượng, hoặc mới biết một phần.",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "todayMacroNotRated": "Chưa đánh giá tỷ lệ: {count} món chưa nhập đủ đạm, béo, carb.",
+  "todayMacroNotRated": "Chưa đánh giá tỷ lệ: {count} món chưa rõ hết đạm, béo, carb.",
   "@todayMacroNotRated": {
     "description": "Hôm nay, phần Năng lượng đến từ: không đánh giá tỷ lệ vì thiếu số.",
     "placeholders": {
@@ -5040,9 +5062,9 @@
   "@reasonMissingNutrientInPack": {
     "description": "Lý do chưa tính: chất chưa có trong gói."
   },
-  "reasonIncompleteMacroData": "Có món chưa nhập đủ đạm, béo, carb.",
+  "reasonIncompleteMacroData": "Có món chưa rõ hết đạm, béo, carb.",
   "@reasonIncompleteMacroData": {
-    "description": "Lý do chưa đánh giá tỷ lệ: món nhập theo nhãn thiếu số."
+    "description": "Lý do chưa đánh giá tỷ lệ: có món thiếu số."
   },
   "reasonCustomActivityNoKcal": "Hoạt động tự thêm chưa có số calo.",
   "@reasonCustomActivityNoKcal": {
@@ -8074,6 +8096,19 @@
     "description": "Món nhà nấu (đặc tả home-recipes): số năng lượng",
     "placeholders": {
       "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "homeRecipePartialNote": "Có nguyên liệu chưa đủ số, nên số thật có thể cao hơn.",
+  "@homeRecipePartialNote": {
+    "description": "Món nhà nấu, Khẩu phần: một số trong phần xem trước mới chỉ cộng được nguyên liệu đã có số"
+  },
+  "homeRecipeItemNoData": "Chưa có số {amounts}",
+  "@homeRecipeItemNoData": {
+    "description": "Món nhà nấu: dòng phụ của nguyên liệu mà nguồn thiếu số; {amounts} là năng lượng, đạm, béo, carb",
+    "placeholders": {
+      "amounts": {
         "type": "String"
       }
     }
