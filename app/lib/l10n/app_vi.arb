@@ -7334,6 +7334,33 @@
       }
     }
   },
+  "overlapCounted": "{value} tính vào giới hạn",
+  "@overlapCounted": {
+    "description": "Màn Chất trùng: dòng phụ của sản phẩm khi phần tính vào giới hạn khác lượng của nó (vitamin E tổng hợp, canxi hay sắt chưa rõ dạng); value gồm đơn vị.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "overlapUnitFolicAcid": "{unit} axit folic",
+  "@overlapUnitFolicAcid": {
+    "description": "Màn Chất trùng: đơn vị của tổng folate và phần tính vào giới hạn, vd. \"µg axit folic\".",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "overlapUnitRetinol": "{unit} retinol",
+  "@overlapUnitRetinol": {
+    "description": "Màn Chất trùng: đơn vị của tổng vitamin A và phần tính vào giới hạn, vd. \"µg retinol\".",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "overlapTotal": "Tổng theo lịch {value}",
   "@overlapTotal": {
     "description": "Màn Chất trùng: dòng tổng; value là \"45 mg/ngày\" hoặc kèm \"(ngày nhiều nhất)\".",

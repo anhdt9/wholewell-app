@@ -50,6 +50,46 @@ IngredientDraft _mg(String nutrient, double amount) => IngredientDraft(
   confirmed: true,
 );
 
+IngredientDraft _line(
+  String nutrient,
+  double amount,
+  LabelUnit unit, {
+  String form = NutrientForm.unknown,
+  bool isCompound = false,
+}) => IngredientDraft(
+  nutrientId: nutrient,
+  form: form,
+  amountPerServing: amount,
+  unit: unit.name,
+  labelAmount: amount,
+  labelUnit: unit.name,
+  isCompound: isCompound,
+  origin: IngredientOrigin.manual,
+  confirmed: true,
+);
+
+/// Hai sản phẩm có lịch hằng ngày, mỗi sản phẩm một khẩu phần: "Viên tổng hợp" và "B-complex".
+Future<({AppBootstrap app, int multi, int bComplex})> _twoProducts(
+  List<IngredientDraft> multi,
+  List<IngredientDraft> bComplex,
+) async {
+  final app = testApp();
+  await app.saveProfile(_profile);
+  final ids = <int>[];
+  for (final (name, ings) in [('Viên tổng hợp', multi), ('B-complex', bComplex)]) {
+    final id = await app.createProductWithIngredientsAndBox(
+      name: name,
+      countUnit: CountUnit.tablet,
+      unitsPerServing: 1,
+      ingredients: ings,
+      initialBoxRemaining: 30,
+    );
+    await app.addSchedule(id, 8 * 60, 1, validFrom: _today);
+    ids.add(id);
+  }
+  return (app: app, multi: ids[0], bComplex: ids[1]);
+}
+
 typedef _Setup = ({AppBootstrap app, int zinc, int multi, int bComplex, int noSchedule});
 
 /// Viên kẽm 25 mg, Viên tổng hợp (kẽm 15 mg, B6 2 mg), B-complex (kẽm 5 mg, B6 25 mg) đều có lịch; Kẽm dự phòng không
@@ -105,6 +145,9 @@ const _newKeys = [
   'overlapTitle',
   'overlapNote',
   'overlapPerDay',
+  'overlapCounted',
+  'overlapUnitFolicAcid',
+  'overlapUnitRetinol',
   'overlapTotal',
   'overlapMaxDay',
   'overlapLimit',
@@ -148,6 +191,71 @@ void main() {
       });
     },
   );
+
+  group('phần tính vào giới hạn (kiểm toán 24/12/2026, D06)', () {
+    Finder row(String nutrient, int productId, String text) =>
+        find.descendant(of: find.byKey(ValueKey('overlap-$nutrient-$productId')), matching: find.text(text));
+
+    testWidgets('folate: tổng và giới hạn ghi theo axit folic, từng sản phẩm có phần axit folic', (tester) async {
+      await withClock(Clock.fixed(_now), () async {
+        final s = await tester.runAsync(
+          () => _twoProducts(
+            [_line('folicAcid', 600, LabelUnit.ug)],
+            [_line('folate', 1020, LabelUnit.ugDfe, form: NutrientForm.folicAcid)],
+          ),
+        );
+        await pumpApp(tester, s!.app, SupplementOverlapScreen(viewModel: _overlapVm(s.app)));
+        for (final id in [s.multi, s.bComplex]) {
+          expect(row('folate', id, '1020 µg DFE/ngày'), findsOneWidget);
+          expect(row('folate', id, '600\u00a0µg axit folic'), findsOneWidget);
+        }
+        expect(find.text('Tổng theo lịch 1200 µg axit folic/ngày'), findsOneWidget);
+        expect(
+          find.textContaining('Vượt giới hạn an toàn 1000\u00a0µg (vượt 20%) · chỉ tính axit folic'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('DFE'), findsNWidgets(2), reason: 'chỉ lượng của từng sản phẩm theo µg DFE');
+        await expectA11yGuidelines(tester);
+      });
+    });
+
+    testWidgets('vitamin A: beta-caroten là 0 µg retinol; sắt chưa rõ dạng ghi phần tính vào giới hạn', (tester) async {
+      await withClock(Clock.fixed(_now), () async {
+        final s = await tester.runAsync(
+          () => _twoProducts(
+            [_line('vitA', 1800, LabelUnit.ugRae, form: NutrientForm.retinol), _line('iron', 14, LabelUnit.mg)],
+            [
+              _line('vitA', 1500, LabelUnit.ugRae, form: NutrientForm.betaCarotene),
+              _line('iron', 60, LabelUnit.mg, isCompound: true),
+            ],
+          ),
+        );
+        await pumpApp(tester, s!.app, SupplementOverlapScreen(viewModel: _overlapVm(s.app)));
+        expect(row('iron', s.multi, '14\u00a0mg tính vào giới hạn'), findsOneWidget);
+        expect(row('iron', s.bComplex, '60\u00a0mg tính vào giới hạn'), findsOneWidget);
+        expect(find.text('Tổng theo lịch 74 mg/ngày'), findsOneWidget);
+
+        await tester.scrollUntilVisible(find.textContaining('chỉ tính retinol'), 200);
+        expect(row('vitA', s.multi, '1800\u00a0µg retinol'), findsOneWidget);
+        expect(row('vitA', s.bComplex, '1500 µg RAE/ngày'), findsOneWidget);
+        expect(row('vitA', s.bComplex, '0\u00a0µg retinol'), findsOneWidget);
+        expect(find.text('Tổng theo lịch 1800 µg retinol/ngày'), findsOneWidget);
+        expect(find.textContaining('Giới hạn an toàn 3000\u00a0µg · chỉ tính retinol'), findsOneWidget);
+      });
+    });
+
+    testWidgets('Chi tiết sản phẩm ghi "axit folic": mục "Cũng có trong sản phẩm khác" có folate', (tester) async {
+      usePhoneViewport(tester, size: const Size(412, 2400));
+      await withClock(Clock.fixed(_now), () async {
+        final s = await tester.runAsync(
+          () => _twoProducts([_line('folicAcid', 600, LabelUnit.ug)], [_line('folicAcid', 400, LabelUnit.ug)]),
+        );
+        await pumpScreen(tester, ProductDetailScreen(viewModel: _detailVm(s!.app, s.bComplex)));
+        await tester.scrollUntilVisible(find.text('Cũng có trong sản phẩm khác'), 200);
+        expect(find.text('Viên tổng hợp · 1020 µg DFE/khẩu phần'), findsOneWidget);
+      });
+    });
+  });
 
   testWidgets('màn Chất trùng trống khi không có lịch; Thời gian biểu chỉ có dòng khi có chất trùng', (tester) async {
     await withClock(Clock.fixed(_now), () async {

@@ -19,19 +19,28 @@ const _today = '2026-12-14'; // thứ hai
 
 var _ingId = 1;
 
-ProductIngredient _ing(int productId, String nutrientId, double amount, String unit) => ProductIngredient(
+ProductIngredient _ing(
+  int productId,
+  String nutrientId,
+  double amount,
+  String unit, {
+  String form = NutrientForm.unknown,
+  bool isCompound = false,
+  double? folicAcidUg,
+}) => ProductIngredient(
   id: _ingId++,
   productId: productId,
   nutrientId: nutrientId,
   freeName: null,
-  form: 'unknown',
+  form: form,
   amountPerServing: amount,
   unit: unit,
   labelAmount: amount,
   labelUnit: unit,
-  isCompound: false,
+  isCompound: isCompound,
   origin: IngredientOrigin.manual,
   confirmed: true,
+  folicAcidUg: folicAcidUg,
 );
 
 ProductSummary _summary(int id, String name, {bool archived = false}) => ProductSummary(
@@ -116,6 +125,149 @@ void main() {
     final zinc = list.single;
     expect(zinc.total, 75);
     expect(zinc.varies, isTrue);
+  });
+
+  group('phần tính vào giới hạn khác lượng của chất (kiểm toán 24/12/2026, D06)', () {
+    /// Thẻ duy nhất của hai sản phẩm A (mã 1) và B (mã 2), mỗi sản phẩm một dòng, uống mỗi ngày một khẩu phần.
+    NutrientOverlap card(ProductIngredient a, ProductIngredient b) {
+      final list = useCase.byNutrient(
+        profile: _profile,
+        schedules: [_schedule(1, 1), _schedule(2, 2)],
+        products: [_summary(1, 'A'), _summary(2, 'B')],
+        ingredients: {
+          1: [a],
+          2: [b],
+        },
+        today: _today,
+      );
+      return list.single;
+    }
+
+    List<double> perDay(NutrientOverlap o) => [for (final p in o.products) p.perDay];
+    List<double> counted(NutrientOverlap o) => [for (final p in o.products) p.counted];
+
+    test('folate: lượng theo µg DFE, tổng và giới hạn theo µg axit folic', () {
+      final o = card(_ing(1, 'folicAcid', 600, 'ug'), _ing(2, 'folicAcid', 600, 'ug'));
+      expect(o.nutrientId, 'folate');
+      expect(o.limitId, 'folicAcid');
+      expect(testPack.nutrients[o.nutrientId]!.unit, 'ug_DFE');
+      expect(testPack.nutrients[o.limitId]!.unit, 'ug');
+      expect(perDay(o), [1020, 1020]);
+      expect(counted(o), [600, 600]);
+      expect(o.countedDiffers, isTrue);
+      expect(o.total, 1200);
+      expect(o.ul, 1000);
+      expect(o.flag!.percentOver, closeTo(20, 1e-9));
+      expect(o.scope, OverlapUlScope.folicAcid);
+    });
+
+    test('phần tính vào giới hạn của các sản phẩm cộng lại đúng bằng tổng', () {
+      final cases = <String, (ProductIngredient, ProductIngredient, List<double>)>{
+        'folate có một phần axit folic, và methylfolate': (
+          _ing(1, 'folate', 680, 'ugDfe', folicAcidUg: 300),
+          _ing(2, 'folate', 500, 'ugDfe', form: NutrientForm.naturalFolate),
+          [300, 0],
+        ),
+        'retinol và beta-caroten': (
+          _ing(1, 'vitA', 1800, 'ugRae', form: NutrientForm.retinol),
+          _ing(2, 'vitA', 1500, 'ugRae', form: NutrientForm.betaCarotene),
+          [1800, 0],
+        ),
+        'vitamin E tổng hợp và tự nhiên': (
+          _ing(1, 'vitE', 400, 'iu', form: NutrientForm.synthetic2r),
+          _ing(2, 'vitE', 15, 'mg', form: NutrientForm.natural2r),
+          [400 * 1000 / 1100, 15],
+        ),
+        'canxi nguyên tố và canxi chưa rõ dạng': (
+          _ing(1, 'calcium', 200, 'mg'),
+          _ing(2, 'calcium', 500, 'mg', isCompound: true),
+          [200, 500],
+        ),
+        'sắt nguyên tố và sắt chưa rõ dạng': (
+          _ing(1, 'iron', 14, 'mg'),
+          _ing(2, 'iron', 60, 'mg', isCompound: true),
+          [14, 60],
+        ),
+      };
+      for (final MapEntry(key: name, value: (a, b, expected)) in cases.entries) {
+        final o = card(a, b);
+        expect([for (final p in o.products) p.name], ['A', 'B'], reason: name);
+        expect(o.countedDiffers, isTrue, reason: name);
+        for (final (i, v) in counted(o).indexed) {
+          expect(v, closeTo(expected[i], 1e-9), reason: '$name, sản phẩm ${o.products[i].name}');
+        }
+        expect(counted(o).reduce((x, y) => x + y), closeTo(o.total, 1e-9), reason: name);
+        final unit = testPack.nutrients[o.limitId]!.unit;
+        expect(unit, anyOf('ug', 'mg'), reason: '$name: tổng không mang đơn vị quy đổi (DFE, RAE)');
+      }
+    });
+
+    test('sản phẩm chỉ có phần tính vào giới hạn vẫn có dòng, để cộng lại đúng bằng tổng', () {
+      // Magie ghi theo hợp chất chưa rõ dạng (dữ liệu cũ): không đổi được ra lượng magie, vẫn tính vào giới hạn.
+      final o = useCase
+          .byNutrient(
+            profile: _profile,
+            schedules: [_schedule(1, 1), _schedule(2, 2), _schedule(3, 3)],
+            products: [_summary(1, 'A'), _summary(2, 'B'), _summary(3, 'C')],
+            ingredients: {
+              1: [_ing(1, 'magnesium', 100, 'mg')],
+              2: [_ing(2, 'magnesium', 50, 'mg')],
+              3: [_ing(3, 'magnesium', 400, 'mg', isCompound: true), _ing(3, 'zinc', 5, 'mg')],
+            },
+            today: _today,
+          )
+          .single;
+      expect(
+        [for (final p in o.products) (p.name, p.perDay, p.counted)],
+        [('A', 100, 100), ('B', 50, 50), ('C', 0, 400)],
+      );
+      expect(o.countedDiffers, isTrue);
+      expect(o.total, 550);
+    });
+
+    test('phần tính vào giới hạn bằng đúng lượng thì không cần ghi thêm', () {
+      final cases = <String, (ProductIngredient, ProductIngredient)>{
+        'kẽm': (_ing(1, 'zinc', 25, 'mg'), _ing(2, 'zinc', 15, 'mg')),
+        'niacin': (_ing(1, 'niacin', 20, 'mg'), _ing(2, 'niacin', 16, 'mg')),
+        'retinol': (
+          _ing(1, 'vitA', 900, 'ugRae', form: NutrientForm.retinol),
+          _ing(2, 'vitA', 600, 'ugRae', form: NutrientForm.retinol),
+        ),
+        'không có giới hạn': (_ing(1, 'vitB12', 500, 'ug'), _ing(2, 'vitB12', 25, 'ug')),
+      };
+      for (final MapEntry(key: name, value: (a, b)) in cases.entries) {
+        final o = card(a, b);
+        expect(o.countedDiffers, isFalse, reason: name);
+        expect(counted(o), perDay(o), reason: name);
+        expect(perDay(o).reduce((x, y) => x + y), o.total, reason: name);
+      }
+      final b12 = card(_ing(1, 'vitB12', 500, 'ug'), _ing(2, 'vitB12', 25, 'ug'));
+      expect(b12.limitId, 'vitB12');
+      expect(b12.ul, isNull);
+    });
+
+    test('chi tiết sản phẩm: nhãn ghi "axit folic" vẫn thấy trùng folate, ở cả hai phía', () {
+      final folicAcid = [_ing(1, 'folicAcid', 400, 'ug')];
+      final folate = [_ing(2, 'folate', 500, 'ugDfe')];
+      List<ProductOverlap> detail(int id, Map<int, List<ProductIngredient>> ingredients) => useCase.forProduct(
+        productId: id,
+        profile: _profile,
+        schedules: [_schedule(1, 1), _schedule(2, 2)],
+        products: [_summary(1, 'A'), _summary(2, 'B')],
+        ingredients: ingredients,
+        today: _today,
+      );
+      for (final (id, ingredients, other) in [
+        (1, {1: folicAcid, 2: folicAcid}, 680),
+        (1, {1: folicAcid, 2: folate}, 500),
+        (2, {1: folicAcid, 2: folate}, 680),
+        (1, {1: folate, 2: folate}, 500),
+      ]) {
+        final o = detail(id, ingredients).single;
+        expect(o.nutrientId, 'folate');
+        expect(o.others.single.perServing, closeTo(other, 1e-9));
+      }
+    });
   });
 
   test('chi tiết sản phẩm: chất trùng với sản phẩm khác đang có lịch, kèm lượng mỗi khẩu phần', () {
