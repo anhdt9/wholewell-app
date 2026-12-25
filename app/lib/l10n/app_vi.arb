@@ -5546,6 +5546,24 @@
   "@editLineDuplicateNutrient": {
     "description": "Bảng sửa dòng thành phần: dòng đang trùng chất với dòng khác."
   },
+  "reviewCompoundName": "Nhãn ghi tên hợp chất, số này có thể nhiều hơn lượng {nutrient} thật. Bấm Sửa để so với nhãn.",
+  "@reviewCompoundName": {
+    "description": "Dòng cần kiểm: nhãn chỉ ghi tên hợp chất khoáng, vd. Magnesium oxide 400 mg (đặc tả label-scan-inventory, mục B1.8).",
+    "placeholders": {
+      "nutrient": {
+        "type": "String"
+      }
+    }
+  },
+  "editLineCompoundName": "Số này có thể là của cả hợp chất, nhiều hơn lượng {nutrient} thật. Nhãn có ghi riêng lượng {nutrient} thì nhập số đó. Nếu không, bấm Xác nhận: app tính cả số này là {nutrient}.",
+  "@editLineCompoundName": {
+    "description": "Sửa dòng: nhãn chỉ ghi tên hợp chất khoáng, app không tự quy đổi (đặc tả label-scan-inventory, mục B1.8).",
+    "placeholders": {
+      "nutrient": {
+        "type": "String"
+      }
+    }
+  },
   "reviewGroupsDiffer": "Nhãn ghi lượng khác nhau cho từng nhóm đối tượng. Bấm Sửa để nhập lượng cho người lớn.",
   "@reviewGroupsDiffer": {
     "description": "Dòng cần kiểm: DSLD có nhiều nhóm đối tượng, lượng khác nhau."

@@ -478,7 +478,7 @@ void main() {
     testWidgets('OCR nhiều chất có nút Chọn tất cả / Bỏ chọn tất cả mà không tự lưu', (tester) async {
       final ocr = FakeOcrService(
         nextGalleryResult: const OcrImagePickResult(paths: ['/fake/multi.jpg']),
-        nextOcrResult: const OcrLabelResult(lines: ['Vitamin C 500 mg', 'Zinc Gluconate 15 mg']),
+        nextOcrResult: const OcrLabelResult(lines: ['Vitamin C 500 mg', 'Zinc (as zinc gluconate) 15 mg']),
       );
       final state = await makeReadyState(ocr: ocr, scanner: FakeBarcodeService());
 

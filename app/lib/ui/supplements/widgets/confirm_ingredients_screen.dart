@@ -332,6 +332,7 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
         ),
       ),
       IngredientReviewReason.groupsDiffer => _LineNote(l10n.reviewGroupsDiffer),
+      IngredientReviewReason.compoundName => _LineNote(l10n.reviewCompoundName(title.toLowerCase())),
       IngredientReviewReason.duplicateNutrient => _LineNote(l10n.reviewDuplicateNutrient),
       null => _vm.largeAmountWarning(l) ? _LineNote(l10n.largeAmountWarning) : null,
     };

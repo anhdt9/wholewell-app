@@ -369,6 +369,9 @@ class DsldIngredientMapper {
       return null;
     }
 
+    // Tên dòng là tên hợp chất ("Magnesium Oxide 500 mg") thì như nhãn đọc từ ảnh: dòng cần kiểm, và tên đó hiện ở chỗ
+    // dạng trên nhãn; trường dạng của DSLD khi ấy thường trống hay chỉ là tên chất ("Zinc") (kiểm toán 24/12/2026, D04).
+    final compoundNameOnly = p != null && p.compoundNameOnly;
     return EditableIngredient(
       nutrientId: nutrientId,
       freeName: nutrientId == null ? ing : null,
@@ -378,7 +381,8 @@ class DsldIngredientMapper {
       isCompound: p != null && p.compoundKind != CompoundKind.elemental,
       origin: IngredientOrigin.barcode,
       confirmed: false,
-      labelForm: _labelForm(f.form),
+      compoundNameOnly: compoundNameOnly,
+      labelForm: (compoundNameOnly ? p.labelForm : null) ?? _labelForm(f.form),
     );
   }
 

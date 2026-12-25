@@ -3620,6 +3620,16 @@ class AppLocalizationsVi extends AppLocalizations {
       'Danh sách có dòng khác cùng chất này. Chỉ xác nhận khi nhãn thật sự ghi cả hai lượng cho một khẩu phần.';
 
   @override
+  String reviewCompoundName(String nutrient) {
+    return 'Nhãn ghi tên hợp chất, số này có thể nhiều hơn lượng $nutrient thật. Bấm Sửa để so với nhãn.';
+  }
+
+  @override
+  String editLineCompoundName(String nutrient) {
+    return 'Số này có thể là của cả hợp chất, nhiều hơn lượng $nutrient thật. Nhãn có ghi riêng lượng $nutrient thì nhập số đó. Nếu không, bấm Xác nhận: app tính cả số này là $nutrient.';
+  }
+
+  @override
   String get reviewGroupsDiffer =>
       'Nhãn ghi lượng khác nhau cho từng nhóm đối tượng. Bấm Sửa để nhập lượng cho người lớn.';
 

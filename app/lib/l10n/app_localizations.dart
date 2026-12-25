@@ -6241,6 +6241,18 @@ abstract class AppLocalizations {
   /// **'Danh sách có dòng khác cùng chất này. Chỉ xác nhận khi nhãn thật sự ghi cả hai lượng cho một khẩu phần.'**
   String get editLineDuplicateNutrient;
 
+  /// Dòng cần kiểm: nhãn chỉ ghi tên hợp chất khoáng, vd. Magnesium oxide 400 mg (đặc tả label-scan-inventory, mục B1.8).
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhãn ghi tên hợp chất, số này có thể nhiều hơn lượng {nutrient} thật. Bấm Sửa để so với nhãn.'**
+  String reviewCompoundName(String nutrient);
+
+  /// Sửa dòng: nhãn chỉ ghi tên hợp chất khoáng, app không tự quy đổi (đặc tả label-scan-inventory, mục B1.8).
+  ///
+  /// In vi, this message translates to:
+  /// **'Số này có thể là của cả hợp chất, nhiều hơn lượng {nutrient} thật. Nhãn có ghi riêng lượng {nutrient} thì nhập số đó. Nếu không, bấm Xác nhận: app tính cả số này là {nutrient}.'**
+  String editLineCompoundName(String nutrient);
+
   /// Dòng cần kiểm: DSLD có nhiều nhóm đối tượng, lượng khác nhau.
   ///
   /// In vi, this message translates to:
