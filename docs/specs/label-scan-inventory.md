@@ -303,7 +303,21 @@ Mỗi dòng thành ít nhất một test (`app/test/label_ai_safety_test.dart` m
 - **Người dùng xác nhận** qua bảng Sửa dòng thì app tính cả số là lượng của chất.
 - **Giữ cách tính cũ:** canxi, sắt có tỷ lệ hợp chất trong gói và nhãn không ghi lượng của chất thì theo bảng ở trên; bo, vanadi là chưa rõ dạng (duyệt 05/12/2026).
 - **Sản phẩm đã lưu không tự đổi.**
-- **Chưa làm:** beta-caroten ghi theo khối lượng, tocopherol hỗn hợp tính là vitamin E (phần còn lại của D04).
+
+**Vitamin E chỉ tính alpha-tocopherol** (thêm 25/12/2026, [kiểm toán dinh dưỡng](../audit-dinh-duong-2026-12-24.md) D04; duyệt cùng PR). Mức khuyến nghị và giới hạn của vitamin E đặt cho alpha-tocopherol ([NASEM 2000](https://doi.org/10.17226/9810), đã đối chiếu ở [engine-v2](engine-v2.md)). Trước đó hàng `Gamma-Tocopherol 270 mg` hay `Mixed Tocopherols 60 mg` cũng cộng vào vitamin E, và vì chưa rõ dạng nên phần so với giới hạn còn bị nhân hơn hai lần: DSLD 295674 có 268 mg vitamin E mà app tính 1.024 mg, vượt 1.000 mg. Quy tắc dùng cả khi đọc ảnh nhãn và khi lấy từ thư viện DSLD.
+
+| Nhãn ghi | Ví dụ | App làm |
+|---|---|---|
+| Tên hàng là tocopherol khác alpha hay hỗn hợp | `Gamma-Tocopherol 270 mg`, `Mixed Tocopherols 60 mg`, `Gamma-Vitamin E Complex 67 mg` | Thành phần khác: hiện tên và lượng, không cộng vào vitamin E |
+| Tên hàng là vitamin E hay alpha-tocopherol | `Vitamin E (as mixed tocopherols) 15 mg`, `d-Alpha-Tocopherol 269 mg` | Vitamin E, như trước |
+| Tên hàng không nói loại nào | `Tocopheryl Acetate 10 mg` | Vitamin E chưa rõ dạng, như trước |
+| Hàng ghi IU hay có số % giá trị hằng ngày | `Mixed Tocopherols 100 IU`, `Mixed Tocopherols 15 mg 100%` | Vitamin E, như trước. IU là đơn vị của vitamin E, và trong nhóm này chỉ vitamin E có số % |
+
+- **Hỗn hợp có thể chứa alpha-tocopherol**, nhưng nhãn không ghi bao nhiêu nên app không tính và không đoán tỷ lệ. Có 44 sản phẩm DSLD chỉ khai các hàng này nên không còn dòng vitamin E nào (nhiều nhất là DSLD 35291, 600 mg mỗi khẩu phần).
+- **Thư viện DSLD:** hàng thuộc nhóm "hỗn hợp" (`Tocopherol Blend 667 mg`) hay không có lượng rõ (`<16 mg`) thì không hiện, như mọi thành phần khác ngoài danh sách chất của app.
+- **Sản phẩm đã lưu không tự đổi.** Thêm lại sản phẩm hoặc sửa dòng thì có số mới.
+
+**Chưa làm:** beta-caroten ghi theo khối lượng (phần còn lại của D04).
 
 ### B1.9. Ngoài phạm vi
 

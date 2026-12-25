@@ -388,8 +388,7 @@ class DsldIngredientMapper {
 
   /// Chất mà app dùng dạng: vitamin A, E, folate (phần vào giới hạn an toàn, hệ số đổi IU và DFE), canxi (lời nhắc uống
   /// canxi carbonat cùng bữa), sắt (tên dạng ở nguồn của chất). Chất khác thì dạng chỉ là chữ để xem. Tên dòng phải là
-  /// tên chất: lượng của "Mixed Tocopherols" không phải lượng vitamin E, "Quatrefolic" không phải axit folic dù trường
-  /// dạng ghi vậy (đặc tả dsld-library, mục 5).
+  /// tên chất: "Quatrefolic" không phải axit folic dù trường dạng ghi vậy (đặc tả dsld-library, mục 5).
   static final _formMatters = {
     'vitA': RegExp(r'\bvitamin a\b', caseSensitive: false),
     'vitE': RegExp(r'\bvitamin e\b', caseSensitive: false),

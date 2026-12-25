@@ -154,8 +154,6 @@ void main() {
           _fact('Beta-Carotene', '4500', 'mcg'),
           _fact('Vitamin A Palmitate', '3000', 'mcg'),
         ],
-        // 216928: hỗn hợp tocopherol không phải vitamin E thêm vào.
-        [_fact('Vitamin E', '100', 'mg', form: 'D-Alpha-Tocopherol'), _fact('Mixed Tocopherols', '60', 'mg')],
         // 332194: sắt và khối lượng của hợp chất chứa nó.
         [_fact('Iron', '65', 'mg', form: 'Ferrous Sulfate'), _fact('Ferrous Sulfate', '325', 'mg')],
       ]) {

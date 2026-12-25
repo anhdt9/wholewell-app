@@ -121,8 +121,15 @@ String? _idByName(String group, String name) {
   return null;
 }
 
+/// Tên dòng nói rõ không phải alpha-tocopherol: "Gamma-Tocopherol", "Mixed Tocopherols", "Tocotrienols".
+final _notAlphaRe = RegExp(
+  '^(?!.*(?:alpha|vitamin e)).*(?:tocotrienol|(?:mixed|gamma|delta|beta|total).*tocopherol|tocopherols)',
+  caseSensitive: false,
+);
+
 /// Bỏ dòng đáp án DSLD tách riêng mà trên nhãn chỉ là một dòng, hay không phải chất app tính:
-/// - tocotrienol: DSLD xếp vào nhóm vitamin E, app (theo NASEM) chỉ tính alpha-tocopherol;
+/// - tocotrienol, tocopherol khác alpha, hỗn hợp tocopherol: DSLD xếp vào nhóm vitamin E, app (theo NASEM) chỉ tính
+///   alpha-tocopherol;
 /// - "Folate 680 mcg DFE (400 mcg folic acid)": DSLD ghi thêm dòng 400 mcg, app giữ trong dòng folate;
 /// - "Vitamin D 20 mcg (800 IU)": DSLD ghi cả hai, app ra một dòng.
 List<TruthRow> _withoutRestatements(List<TruthRow> rows) {
@@ -133,7 +140,7 @@ List<TruthRow> _withoutRestatements(List<TruthRow> rows) {
   };
   return [
     for (final r in rows)
-      if (!(r.nutrientId == 'vitE' && r.name.toLowerCase().contains('tocotrienol')) &&
+      if (!(r.nutrientId == 'vitE' && r.unit != LabelUnit.iu && _notAlphaRe.hasMatch(r.name)) &&
           !(hasDfe && r.nutrientId == 'folate' && r.unit == LabelUnit.ug) &&
           !(r.nutrientId == 'vitD' && r.unit == LabelUnit.iu && vitDUg.any((ug) => (ug * 40 - r.amount).abs() < 1)))
         r,

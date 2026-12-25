@@ -59,7 +59,7 @@ Trước đó app hiện đúng dạng DSLD ghi nhưng phép tính luôn dùng "
 - **Chất dùng dạng:** vitamin A, vitamin E, folate (phần tính vào giới hạn, hệ số đổi đơn vị), canxi (lời nhắc uống canxi carbonat cùng bữa), sắt (tên dạng ở nguồn của chất). Chất khác: dạng chỉ là chữ để xem.
 - **Cách đọc:** ghép tên, dạng, lượng, đơn vị của dòng thành chữ như nhãn in, vd. "Vitamin A (as Beta-Carotene) 7500 mcg RAE", rồi đọc bằng chính bộ đọc nhãn. Cùng một chữ nhãn thì quét mã vạch và chụp ảnh cho cùng dạng. Lần đọc này chỉ lấy dạng; chất, lượng, đơn vị giữ như trước.
 - **Vẫn là "chưa rõ dạng"**, giới hạn tính thận trọng, khi:
-  - tên dòng không phải tên chất: lượng của "Mixed Tocopherols" không phải lượng vitamin E;
+  - tên dòng không phải tên chất, vd. "Quatrefolic" mà trường dạng ghi "Folic Acid";
   - nhãn chỉ nêu một phần ("60% Beta-Carotene") hoặc có thêm nguồn retinol;
   - đọc lại ra chất, lượng hay đơn vị khác;
   - folate ghi theo µg DFE và có axit folic; methylfolate ghi theo khối lượng.
@@ -68,6 +68,7 @@ Trước đó app hiện đúng dạng DSLD ghi nhưng phép tính luôn dùng "
   - vitamin E: nhãn ghi "DL-Alpha" mà tên dạng ghi "D-Alpha" thì theo nhãn.
 - **Dòng trùng:** một dòng rõ dạng và một dòng chưa rõ dạng của cùng chất cũng phải kiểm, vì thường là tổng và phần nằm trong tổng ([audit-logic-2026-12](audit-logic-2026-12.md), mục 3).
 - **Tên dòng là tên hợp chất khoáng** ("Magnesium Oxide 500 mg", thêm 25/12/2026, D04): số có thể là của cả hợp chất nên dòng phải kiểm, tên hợp chất hiện ở chỗ dạng trên nhãn. Quy tắc chung với ảnh nhãn ở [label-scan-inventory](label-scan-inventory.md), mục B1.8. Có 1.818 dòng như vậy ở 1.361 sản phẩm.
+- **Tên dòng là tocopherol khác alpha hay hỗn hợp** ("Gamma-Tocopherol 270 mg", "Mixed Tocopherols 60 mg", thêm 25/12/2026, D04): là thành phần khác, không cộng vào vitamin E. Quy tắc cũng ở mục B1.8 nói trên. Có 692 dòng như vậy ở 509 sản phẩm.
 - **Sản phẩm đã lưu không tự đổi.** Sửa dạng ở thành phần của sản phẩm.
 - **Giới hạn đã biết:** ở 814 sản phẩm, dòng beta-caroten trong DSLD không có số phần trăm lẫn ghi chú. Nếu nhãn thật ghi "một phần" thì app không biết. "Thành phần khác" của các sản phẩm này không nhắc nguồn retinol nào.
 
