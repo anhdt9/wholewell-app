@@ -761,23 +761,70 @@ class SupplementLabelParser {
   );
   static final _parenTextRe = RegExp(r'\([^()]*\)?');
 
-  static String? _matchNutrientId(String raw) {
+  static final _otherTocopherolRe = RegExp('mixed|gamma|delta|beta|tocotri|total|blend|complex|hỗn hợp|[βγδ]');
+  static final _gammaVitaminERe = RegExp(r'(?:gamma|delta|beta)[\s\-–]*vit(?:amin)?\.?\s*e(?![a-z])');
+
+  static bool _tocopherolWord(String w) =>
+      w.contains('tocopher') || _fuzzyEquals(w, 'tocopherol', 2) || _fuzzyEquals(w, 'tocopherols', 2);
+
+  /// "alpha", kể cả OCR sai một chữ, hay "α-tocopherol" mà OCR đọc thành "a-tocopherol".
+  static bool _namesAlpha(String text) =>
+      _alphaSignRe.hasMatch(text) ||
+      _wordRe.allMatches(text).any((m) => m[0]!.contains('alpha') || _fuzzyEquals(m[0]!, 'alpha', 1));
+  static final _alphaSignRe = RegExp(r'α|(?<![a-z])a[\s\-–]*tocoph');
+
+  /// Hàng [lower] mang tên tocopherol khác alpha hay hỗn hợp tocopherol: "Gamma-Tocopherol 270 mg", "Mixed Tocopherols
+  /// 60 mg", "Gamma-Vitamin E Complex". Mức khuyến nghị và giới hạn của vitamin E chỉ tính alpha-tocopherol (NASEM
+  /// 2000), nên hàng này là thành phần khác, không cộng vào vitamin E (kiểm toán 24/12/2026, D04).
+  ///
+  /// Chỉ khi tên nói rõ. Vẫn là vitamin E, giới hạn tính thận trọng, khi:
+  /// - tên có "vitamin E" hay alpha, hoặc không nói loại ("Tocopheryl Acetate");
+  /// - tocopherol chỉ ở phần nguồn: trong ngoặc, sau "as", "from", trước ngoặc đóng mở từ hàng trên;
+  /// - lượng ghi IU, đơn vị hoạt tính của vitamin E.
+  static bool _isOtherTocopherol(String lower) {
+    final t = lower.substring(_unopenedCloseAt(lower) + 1);
+    final outside = _outsideParens(t);
+    final source = _wordRe.allMatches(outside).where((m) => _isSourceWord(foldVietnameseChars(m[0]!))).firstOrNull;
+    final name = outside.substring(0, source?.start);
+    final tocopherols = [for (final m in _wordRe.allMatches(name)) m[0]!].where(_tocopherolWord);
+    final gammaE = _gammaVitaminERe.hasMatch(name);
+    if ((tocopherols.isEmpty && !gammaE) || _namesAlpha(name)) return false;
+    if (!gammaE && (_hasKey(t, 'vitamin e') || _hasKey(t, 'vit e') || _misreadVitamin(t) == 'vitE')) return false;
+    if (_amountUnitRe.allMatches(t).any((m) => _ocrUnit(m[2]!) == LabelUnit.iu)) return false;
+    // "Tocopherols (as d-alpha tocopherol)": nguồn chỉ có alpha.
+    if (_outerGroups(t).any((g) => _namesAlpha(g) && !_namesOther(g))) return false;
+    return gammaE || tocopherols.any((w) => w.endsWith('s')) || _namesOther(name);
+  }
+
+  /// [text] nói tocopherol khác alpha, hỗn hợp hay tổng, kể cả OCR sai một chữ.
+  static bool _namesOther(String text) =>
+      _otherTocopherolRe.hasMatch(text) ||
+      _wordRe.allMatches(text).any((m) => const ['mixed', 'gamma', 'delta'].any((k) => _fuzzyEquals(m[0]!, k, 1)));
+
+  /// Chất mà [raw] nêu tên. [ownRow]: [raw] là tên của chính hàng, không phải phần nguồn của chất khác, nên hàng mang tên
+  /// tocopherol khác alpha không phải vitamin E ([_isOtherTocopherol]).
+  static String? _matchNutrientId(String raw, {bool ownRow = false}) {
     if (_nonNutrientNameRe.hasMatch(raw.replaceAll(_parenTextRe, ' ').split(RegExp(r'\d')).first)) return null;
     final lower = _foldLatin(raw).replaceAllMapped(_joinedVitaminRe, (m) => 'vitamin ${m[1]}');
     if (lower.contains('dfe') || _methylFolateRe.hasMatch(lower)) return 'folate';
+    final nid = _nutrientOf(lower);
+    return ownRow && nid == 'vitE' && _isOtherTocopherol(lower) ? _nutrientOf(lower, notE: true) : nid;
+  }
+
+  static String? _nutrientOf(String lower, {bool notE = false}) {
     // "Chất (as nguồn)": chất đứng trước ngoặc là chất của dòng (21 CFR 101.36(d)), vd. "Manganese (as manganese
     // ascorbate)" là mangan, không phải vitamin C của chữ "ascorbate".
     final paren = lower.indexOf('(');
     // Đoạn mở đầu bằng ngoặc của hàng trên rồi tới tên chất ("(14% as beta-carotene) Vitamin B6 3 mg"): tên ngoài ngoặc.
     if (paren == 0) {
-      final outside = _matchName(_outsideParens(lower));
+      final outside = _matchName(_outsideParens(lower), notE: notE);
       if (outside != null) return outside;
     }
     if (paren > 0) {
-      final head = _matchName(lower.substring(0, paren));
+      final head = _matchName(lower.substring(0, paren), notE: notE);
       if (head != null) return head;
     }
-    return _matchName(lower);
+    return _matchName(lower, notE: notE);
   }
 
   static final _letterRe = RegExp('[a-zA-ZÀ-ỹ]');
@@ -864,8 +911,9 @@ class SupplementLabelParser {
     return words >= 2;
   }
 
-  static String? _matchName(String lower) {
+  static String? _matchName(String lower, {bool notE = false}) {
     for (final (nid, keys) in _nutrientPatterns) {
+      if (notE && nid == 'vitE') continue;
       if (keys.any((k) => _hasKey(lower, k))) return nid;
     }
     for (final (nid, re) in _regexPatterns) {
@@ -875,6 +923,7 @@ class SupplementLabelParser {
     if (_misreadFiber(lower)) return 'fiber';
     // Fuzzy matching cho các lỗi OCR mất/sai 1–2 ký tự.
     for (final (kw, nid) in _fuzzyKeywords) {
+      if (notE && nid == 'vitE') continue;
       if (_fuzzyContains(lower, kw)) return nid;
     }
     for (final kw in _oneEditKeywords) {
@@ -1604,8 +1653,18 @@ class SupplementLabelParser {
       var m = _amountOf(line);
       // Tên chất đứng trước lượng là tên của lượng đó; chữ sau lượng có thể là tên ở cột bên cạnh ("Vitamin A
       // (Beta Carotene) 11,000 IU 220% Folate (5-MTHF)"). Không có tên trước lượng thì xét cả đoạn.
-      final headNutrient = m == null ? null : _matchNutrientId(line.substring(0, m.end).toLowerCase());
-      var lineNutrient = headNutrient ?? _matchNutrientId(lowerLine);
+      // Tocopherol trên hàng này là nguồn của vitamin E khi hàng có số % giá trị hằng ngày (chỉ vitamin E có số đó), hay
+      // khi phần nguồn mở từ hàng trên chưa hết ("Vitamin E (as d-alpha tocopherol and").
+      final context = contextBuffer.join(' ');
+      final sourceOfE =
+          (_percentAfterRe.matchAsPrefix(line, m?.end ?? line.length)?[1] ?? '0') != '0' ||
+          (pendingNutrientId == 'vitE' &&
+              nearPending(i, 3) &&
+              (_openParensBetween([context], 0, 1) > 0 || _danglingRe.hasMatch(context)));
+      final headNutrient = m == null
+          ? null
+          : _matchNutrientId(line.substring(0, m.end).toLowerCase(), ownRow: !sourceOfE);
+      var lineNutrient = headNutrient ?? _matchNutrientId(lowerLine, ownRow: !sourceOfE);
       // Tên chất chỉ có sau lượng thì lượng đó của hàng hay cột khác ("|Tanin B:) 24 mg 200%| Iron 18 mg 100%", chữ
       // mặt bên "… 264mg Iodine …"): lấy lượng đầu tiên đứng sau tên; không có thì hàng không chắc. Trừ đường bổ sung:
       // Nutrition Facts in lượng trước tên ("Includes 3g Added Sugars", 21 CFR 101.9(c)(6)(iii)).
@@ -1616,7 +1675,7 @@ class SupplementLabelParser {
         String? afterId;
         for (final x in _amountUnitRe.allMatches(line)) {
           if (x.start < first.end) continue;
-          afterId = _matchNutrientId(line.substring(0, x.end).toLowerCase());
+          afterId = _matchNutrientId(line.substring(0, x.end).toLowerCase(), ownRow: true);
           if (afterId != null) {
             after = x;
             break;
@@ -1855,6 +1914,16 @@ class SupplementLabelParser {
       // Tên hợp chất đứng trước chữ "tương đương": "Kẽm gluconat tương đương 10 mg kẽm".
       final gives = element == null ? null : _givesRe.firstMatch(foldVietnameseChars(head));
       final nameHead = gives == null ? head : head.substring(0, gives.start);
+      // Phần tên: chữ mượn từ hàng trên (nếu có) và chữ trước lượng.
+      final labelForm =
+          _labelFormOf(nameHead) ??
+          _labelFormAfter(line.substring(m.end)) ??
+          (namesSalt ? _compoundNameOf(nameHead) : null);
+      // "Mixed Tocopherols 60 mg": chữ đó đã là tên dòng, không lặp lại ở chỗ dạng.
+      final formIsName =
+          freeName != null &&
+          labelForm == _cleanForm(freeName) &&
+          _wordRe.allMatches(freeName.toLowerCase()).any((w) => _tocopherolWord(w[0]!));
       ingredients.add(
         ParsedIngredientLine(
           rawLine: element?.text ?? combinedLine,
@@ -1884,11 +1953,7 @@ class SupplementLabelParser {
               : null,
           labelPercents: labelPercents.isEmpty && element != null ? _percentsAfter(element.rest, 0) : labelPercents,
           altAmounts: _altReadings(quantity.group(1)!),
-          // Phần tên: chữ mượn từ hàng trên (nếu có) và chữ trước lượng.
-          labelForm:
-              _labelFormOf(nameHead) ??
-              _labelFormAfter(line.substring(m.end)) ??
-              (namesSalt ? _compoundNameOf(nameHead) : null),
+          labelForm: formIsName ? null : labelForm,
           rawRows: {...rawRows, ...?element?.rows}.toList(),
         ),
       );

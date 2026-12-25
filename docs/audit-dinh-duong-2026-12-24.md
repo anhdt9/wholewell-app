@@ -71,7 +71,7 @@ DSLD 272971 có Vitamin A 7.500 µg, Beta-Carotene 4.500 µg, Vitamin A Palmitat
 
 ### D04 · P1 · Nhầm khối lượng chất hoặc hợp chất với lượng tương đương
 
-> **Đã sửa phần khoáng 25/12/2026**, xem mục 335 trong [status.md](status.md). Nhãn có ghi lượng của chính chất thì app lấy số đó; chỉ ghi tên hợp chất thì dòng phải kiểm, app không tự quy đổi. Beta-caroten ghi theo khối lượng và tocopherol hỗn hợp chưa sửa. Phần bên dưới mô tả bản trước khi sửa. Sản phẩm đã lưu trước đó không tự đổi.
+> **Đã sửa phần khoáng và vitamin E 25/12/2026**, xem mục 335 và 337 trong [status.md](status.md). Khoáng: nhãn có ghi lượng của chính chất thì app lấy số đó; chỉ ghi tên hợp chất thì dòng phải kiểm, app không tự quy đổi. Vitamin E: tocopherol khác alpha và hỗn hợp tocopherol là thành phần khác, không cộng vào vitamin E. Beta-caroten ghi theo khối lượng chưa sửa. Phần bên dưới mô tả bản trước khi sửa. Sản phẩm đã lưu trước đó không tự đổi.
 
 | Văn bản thử riêng lẻ | Kết quả | Rủi ro |
 |---|---|---|
