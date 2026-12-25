@@ -7856,6 +7856,14 @@
   "@reportCsvSourcesValue": {
     "description": "Xuất báo cáo CSV, chữ trong tệp: tên tổ chức nguồn (giữ nguyên tên riêng)"
   },
+  "reportCsvNote": "Ghi chú",
+  "@reportCsvNote": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: nhãn"
+  },
+  "reportCsvNoteValue": "Ô trống là app chưa có số liệu, không có nghĩa là bằng 0. Tổng và cột Vượt giới hạn chỉ tính phần đã có số liệu; trung bình chia cho số ngày có ghi.",
+  "@reportCsvNoteValue": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: ô trống nghĩa là gì, tổng tính những gì"
+  },
   "reportCsvYes": "Có",
   "@reportCsvYes": {
     "description": "Xuất báo cáo CSV, chữ trong tệp: giá trị Có"
@@ -7863,6 +7871,10 @@
   "reportCsvNo": "Không",
   "@reportCsvNo": {
     "description": "Xuất báo cáo CSV, chữ trong tệp: giá trị Không"
+  },
+  "reportCsvUnknown": "Chưa rõ",
+  "@reportCsvUnknown": {
+    "description": "Xuất báo cáo CSV, chữ trong tệp: cột Vượt giới hạn khi chưa có số liệu để so"
   },
   "reportCsvAdult": "Người lớn",
   "@reportCsvAdult": {
@@ -7901,17 +7913,17 @@
   "@reportCsvDailyHeaderCaution": {
     "description": "Xuất báo cáo CSV, chữ trong tệp: tên cột ở chế độ thận trọng, đúng 14 cột"
   },
-  "reportCsvAverageHeader": "Chất,Đơn vị,Trung bình mỗi ngày,Số ngày có ghi,Số ngày vượt giới hạn",
+  "reportCsvAverageHeader": "Chất,Đơn vị,Trung bình mỗi ngày,Số ngày có ghi,Số ngày vượt giới hạn,Số ngày có số liệu",
   "@reportCsvAverageHeader": {
-    "description": "Xuất báo cáo CSV, chữ trong tệp: tên cột, đúng 5 cột"
+    "description": "Xuất báo cáo CSV, chữ trong tệp: tên cột, đúng 6 cột"
   },
   "reportCsvEnergyTitle": "Năng lượng và đa lượng theo ngày",
   "@reportCsvEnergyTitle": {
     "description": "Xuất báo cáo CSV, chữ trong tệp: tiêu đề phần"
   },
-  "reportCsvEnergyHeader": "Ngày,Năng lượng (kcal),Đạm (g),Béo (g),Carb (g),Chất xơ (g)",
+  "reportCsvEnergyHeader": "Ngày,Năng lượng (kcal),Đạm (g),Béo (g),Carb (g),Chất xơ (g),Số món chưa rõ năng lượng,Số món chưa rõ đạm/béo/carb",
   "@reportCsvEnergyHeader": {
-    "description": "Xuất báo cáo CSV, chữ trong tệp: tên cột, đúng 6 cột, cột thứ hai là năng lượng"
+    "description": "Xuất báo cáo CSV, chữ trong tệp: tên cột, đúng 8 cột; cột thứ hai và thứ bảy về năng lượng (bỏ khi ẩn số calo)"
   },
   "reportCsvDosesTitle": "Lần uống bổ sung",
   "@reportCsvDosesTitle": {

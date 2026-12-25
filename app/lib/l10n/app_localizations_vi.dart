@@ -5176,10 +5176,20 @@ class AppLocalizationsVi extends AppLocalizations {
   String get reportCsvSourcesValue => 'NASEM; Dietary Guidelines 2025–2030; Physical Activity Guidelines, bản 2';
 
   @override
+  String get reportCsvNote => 'Ghi chú';
+
+  @override
+  String get reportCsvNoteValue =>
+      'Ô trống là app chưa có số liệu, không có nghĩa là bằng 0. Tổng và cột Vượt giới hạn chỉ tính phần đã có số liệu; trung bình chia cho số ngày có ghi.';
+
+  @override
   String get reportCsvYes => 'Có';
 
   @override
   String get reportCsvNo => 'Không';
+
+  @override
+  String get reportCsvUnknown => 'Chưa rõ';
 
   @override
   String get reportCsvAdult => 'Người lớn';
@@ -5206,13 +5216,15 @@ class AppLocalizationsVi extends AppLocalizations {
       'Ngày,Chất,Đơn vị,Tổng mọi nguồn,Từ thực phẩm,Từ bổ sung,Mức tham chiếu,% mức tham chiếu,Ước tính,Phần tính giới hạn,Giới hạn an toàn,Vượt giới hạn,Chất tính giới hạn,Đơn vị giới hạn';
 
   @override
-  String get reportCsvAverageHeader => 'Chất,Đơn vị,Trung bình mỗi ngày,Số ngày có ghi,Số ngày vượt giới hạn';
+  String get reportCsvAverageHeader =>
+      'Chất,Đơn vị,Trung bình mỗi ngày,Số ngày có ghi,Số ngày vượt giới hạn,Số ngày có số liệu';
 
   @override
   String get reportCsvEnergyTitle => 'Năng lượng và đa lượng theo ngày';
 
   @override
-  String get reportCsvEnergyHeader => 'Ngày,Năng lượng (kcal),Đạm (g),Béo (g),Carb (g),Chất xơ (g)';
+  String get reportCsvEnergyHeader =>
+      'Ngày,Năng lượng (kcal),Đạm (g),Béo (g),Carb (g),Chất xơ (g),Số món chưa rõ năng lượng,Số món chưa rõ đạm/béo/carb';
 
   @override
   String get reportCsvDosesTitle => 'Lần uống bổ sung';

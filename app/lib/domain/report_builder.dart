@@ -1,6 +1,7 @@
 /// Báo cáo CSV theo khoảng ngày (đặc tả report-export). Hàm thuần, không I/O: nhận nhật ký đã đọc, tính lại đúng như
 /// app (`dailyReport` mỗi ngày với 7 ngày tới ngày đó, `averageReport` các ngày có ghi) rồi ghi ra chuỗi CSV. Chỉ có số,
-/// mức so sánh, cờ vượt giới hạn và tên cột; không có nhận xét.
+/// mức so sánh, cờ vượt giới hạn và tên cột; không có nhận xét. Chưa có số liệu thì để ô trống, không ghi 0
+/// ([_DayNumbers]).
 library;
 
 import 'package:health_engine/health_engine.dart';
@@ -11,6 +12,10 @@ import 'home_recipe_food.dart' show isEstimateFoodRef;
 
 /// Khoảng dài nhất của một báo cáo.
 const reportMaxDays = 30;
+
+/// Chất không có trong phần vi chất: mức "tổng nước" của NASEM gồm cả nước trong thức ăn, app không so với nước đã uống
+/// (đặc tả water-reference); ml đã ghi ở phần Nước uống.
+const _notCompared = {'water'};
 
 /// Nhật ký cho báo cáo: món, lần uống, buổi tập từ 6 ngày trước ngày đầu (để tính như app), nước trong khoảng.
 typedef ReportJournal = ({
@@ -34,11 +39,15 @@ class ReportLabels {
     required this.cautionMode,
     required this.sources,
     required this.sourcesValue,
+    required this.note,
+    required this.noteValue,
     required this.cautionNote,
     required this.yes,
     required this.no,
+    required this.unknown,
     required this.noLoggedDays,
     required this.group,
+    required this.unit,
     required this.dailyTitle,
     required this.dailyHeader,
     required this.dailyHeaderCaution,
@@ -67,13 +76,23 @@ class ReportLabels {
   final String cautionMode;
   final String sources;
   final String sourcesValue;
+
+  /// Dòng nói ô trống nghĩa là gì, tổng tính những gì.
+  final String note;
+  final String noteValue;
   final String cautionNote;
   final String yes;
   final String no;
+
+  /// Cột vượt giới hạn khi app không có số liệu để so.
+  final String unknown;
   final String noLoggedDays;
 
   /// Nhóm tham chiếu bằng lời ("Nam 31–50 tuổi").
   final String Function(Sex? sex, int minAge, int? maxAge) group;
+
+  /// Đơn vị của gói dữ liệu (`ug_DFE`) bằng ký hiệu người đọc hiểu ("µg DFE").
+  final String Function(String unit) unit;
   final String dailyTitle;
   final List<String> dailyHeader;
 
@@ -83,7 +102,8 @@ class ReportLabels {
   final List<String> averageHeader;
   final String energyTitle;
 
-  /// Cột đầu sau "Ngày" là năng lượng; bỏ khi ẩn số calo.
+  /// Cột đầu sau "Ngày" là năng lượng, hai cột cuối là số món chưa rõ năng lượng và số món chưa rõ đạm, béo, carb. Ẩn số
+  /// calo thì bỏ hai cột về năng lượng.
   final List<String> energyHeader;
   final String dosesTitle;
   final List<String> dosesHeader;
@@ -121,6 +141,43 @@ int reportLoggedDays(ReportJournal j, DateTime from, DateTime to) {
   }.length;
 }
 
+/// App có số liệu gì trong một ngày, để báo cáo phân biệt "chưa có số liệu" với 0 (kiểm toán dinh dưỡng 24/12/2026, D12).
+///
+/// Không mục nào ghi số của một chất thì chưa kết luận là 0: nhãn có thể không ghi chất đó, nguồn của món thư viện có thể
+/// thiếu số (thư viện không lưu số 0 của vi chất nên không phân biệt được), hoặc ngày đó chưa ghi món nào.
+class _DayNumbers {
+  const _DayNumbers(this.items);
+
+  final List<IntakeItem> items;
+
+  static const _macros = {'protein', 'fat', 'carbohydrate'};
+
+  static bool _isFood(IntakeItem it) => it.source != IntakeSource.supplement;
+
+  static bool _hasLimitPart(IntakeItem it, String id) => it.ulNutrients?.containsKey(id) ?? false;
+
+  bool get hasFood => items.any(_isFood);
+
+  /// Có món ghi số của [id]. Đạm, béo, bột đường của món đã đủ số (món thư viện luôn coi là đủ) mà không có dòng thì là 0.
+  bool food(String id) =>
+      items.any((it) => _isFood(it) && (it.nutrients.containsKey(id) || (_macros.contains(id) && it.macrosKnown)));
+
+  /// Biết lượng [id] từ bổ sung. Lần uống trong ngày không có chất này thì đúng là 0; chỉ chưa rõ khi sản phẩm mới có
+  /// phần để so giới hạn (nhãn ghi lượng hợp chất).
+  bool supplement(String id) =>
+      !items.any((it) => !_isFood(it) && !it.nutrients.containsKey(id) && _hasLimitPart(it, id));
+
+  /// Có số để cộng vào tổng của [id].
+  bool total(String id) => food(id) || items.any((it) => !_isFood(it) && it.nutrients.containsKey(id));
+
+  /// Có số để so với giới hạn của [s]. Giới hạn chỉ tính từ bổ sung thì luôn biết, vì các lần uống trong ngày đã ghi đủ.
+  bool limit(NutrientStatus s) {
+    final limitId = s.ulNutrientId ?? s.nutrientId;
+    return s.ulScope == UlScope.supplement ||
+        items.any((it) => {s.nutrientId, limitId}.any((id) => it.nutrients.containsKey(id) || _hasLimitPart(it, id)));
+  }
+}
+
 /// Nội dung CSV (có BOM) của khoảng [from]–[to].
 String buildReportCsv({
   required ReferencePack pack,
@@ -153,14 +210,14 @@ String buildReportCsv({
       intakeItemsFor(foodsByDay[dayKey(d)] ?? const [], dosesByDay[dayKey(d)] ?? const []);
 
   // Báo cáo mỗi ngày có ghi món hay lần uống, tính như màn Hôm nay của ngày đó.
-  final reports = <(DateTime, List<IntakeItem>, DailyReport)>[];
+  final reports = <(DateTime, _DayNumbers, DailyReport)>[];
   for (final d in days) {
     final items = itemsOn(d);
     if (items.isEmpty) continue;
     final window = [for (var i = 6; i >= 0; i--) DateTime(d.year, d.month, d.day - i)];
     reports.add((
       d,
-      items,
+      _DayNumbers(items),
       dailyReport(
         pack,
         p,
@@ -182,11 +239,13 @@ String buildReportCsv({
     ..row([l.referenceGroup, l.group(g.sex, g.minAge, g.maxAge)])
     ..row([l.cautionMode, journal.caution ? l.yes : l.no]);
   if (journal.caution) w.row([l.cautionNote]);
-  w.row([l.sources, l.sourcesValue]);
+  w
+    ..row([l.sources, l.sourcesValue])
+    ..row([l.note, l.noteValue]);
   if (reportLoggedDays(journal, from, to) == 0) w.row([l.noLoggedDays]);
 
   String name(String id) => pack.nutrients[id]?.nameVi ?? id;
-  String unit(String id) => pack.nutrients[id]?.unit ?? '';
+  String unit(String id) => l.unit(pack.nutrients[id]?.unit ?? '');
   bool over(DailyReport r, NutrientStatus s) => r.ulFlags.any(
     (f) => f.kind == UlFlagKind.daily && (f.nutrientId == s.nutrientId || f.nutrientId == s.ulNutrientId),
   );
@@ -196,26 +255,36 @@ String buildReportCsv({
     ..blank()
     ..row([l.dailyTitle])
     ..row(journal.caution ? l.dailyHeaderCaution : l.dailyHeader);
-  for (final (d, _, r) in reports) {
+  for (final (d, has, r) in reports) {
     for (final s in r.nutrients) {
+      final id = s.nutrientId;
+      if (_notCompared.contains(id)) continue;
       final t = s.target;
       final pct = s.percentOfTarget;
+      final knownTotal = has.total(id);
+      final knownLimit = s.ul != null && has.limit(s);
       // Hai cột cuối nói giới hạn áp cho chất nào, đơn vị gì (vd. folate tính theo µg DFE nhưng giới hạn chỉ tính axit
       // folic theo µg): đọc riêng tệp vẫn hiểu đúng (rà soát code và luồng 18/12/2026, mục 6).
-      final limitId = s.ul == null ? null : (s.ulNutrientId ?? s.nutrientId);
+      final limitId = s.ul == null ? null : (s.ulNutrientId ?? id);
       w.row([
         dayKey(d),
-        name(s.nutrientId),
-        unit(s.nutrientId),
-        s.totalAmount,
-        s.foodAmount + s.fortifiedAmount,
-        s.supplementAmount,
+        name(id),
+        unit(id),
+        if (knownTotal) s.totalAmount else null,
+        if (has.food(id)) s.foodAmount + s.fortifiedAmount else null,
+        if (has.supplement(id)) s.supplementAmount else null,
         t?.value,
-        pct?.round(),
+        if (knownTotal) pct?.round() else null,
         t == null ? null : (t.isEstimate ? l.yes : l.no),
-        s.ul == null ? null : s.ulAmount,
+        if (knownLimit) s.ulAmount else null,
         s.ul,
-        s.ul == null ? null : (over(r, s) ? l.yes : l.no),
+        s.ul == null
+            ? null
+            : over(r, s)
+            ? l.yes
+            : knownLimit
+            ? l.no
+            : l.unknown,
         if (limitId != null) name(limitId) else null,
         if (limitId != null) unit(limitId) else null,
       ]);
@@ -228,34 +297,45 @@ String buildReportCsv({
     ..row([l.averageTitle])
     ..row(l.averageHeader);
   if (reports.isNotEmpty) {
-    final avg = averageReport(pack, p, [for (final (_, items, _) in reports) items]);
+    final avg = averageReport(pack, p, [for (final (_, has, _) in reports) has.items]);
     for (final s in avg.nutrients) {
+      final id = s.nutrientId;
+      if (_notCompared.contains(id)) continue;
+      final knownDays = reports.where((x) => x.$2.total(id)).length;
+      final knownLimit = s.ul != null && reports.any((x) => x.$2.limit(s));
       w.row([
-        name(s.nutrientId),
-        unit(s.nutrientId),
-        s.totalAmount,
+        name(id),
+        unit(id),
+        if (knownDays > 0) s.totalAmount else null,
         avg.loggedDaysCount,
-        s.ul == null ? null : reports.where((x) => over(x.$3, s)).length,
+        if (knownLimit) reports.where((x) => over(x.$3, s)).length else null,
+        knownDays,
       ]);
     }
   }
 
-  // 4. Năng lượng và đạm, béo, bột đường theo ngày (ẩn số calo thì bỏ cột năng lượng).
-  final energyHeader = journal.hideCalories ? [l.energyHeader.first, ...l.energyHeader.skip(2)] : l.energyHeader;
+  // 4. Năng lượng và đạm, béo, bột đường theo ngày, kèm số món chưa đủ số như màn Hôm nay (ẩn số calo thì bỏ hai cột về
+  // năng lượng).
+  final energyHeader = [
+    for (final (i, h) in l.energyHeader.indexed)
+      if (!journal.hideCalories || (i != 1 && i != 6)) h,
+  ];
   w
     ..blank()
     ..row([l.energyTitle])
     ..row(energyHeader);
-  for (final (d, _, r) in reports) {
-    double? grams(String macro) => r.macros.where((m) => m.macro == macro).firstOrNull?.grams;
+  for (final (d, has, r) in reports) {
+    double? grams(String macro) => has.total(macro) ? r.macros.where((m) => m.macro == macro).firstOrNull?.grams : null;
     final fiber = r.nutrients.where((n) => n.nutrientId == 'fiber').firstOrNull?.totalAmount;
     w.row([
       dayKey(d),
-      if (!journal.hideCalories) r.energyInKcal,
+      if (!journal.hideCalories) has.total('energyKcal') ? r.energyInKcal : null,
       grams('protein'),
       grams('fat'),
       grams('carbohydrate'),
-      fiber,
+      if (has.total('fiber')) fiber else null,
+      if (!journal.hideCalories) has.hasFood ? r.foodsMissingEnergy : null,
+      if (has.hasFood) r.foodsMissingMacros else null,
     ]);
   }
 

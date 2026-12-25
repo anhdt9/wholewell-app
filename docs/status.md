@@ -10,7 +10,7 @@ Bảng duy nhất cho biết lỗi nào còn mở từ các báo cáo rà soát 
 
 | Báo cáo | Mục | Trạng thái |
 |---|---|---|
-| [Kiểm toán dinh dưỡng 24/12/2026](audit-dinh-duong-2026-12-24.md) | D01–D19, Q1–Q4 | D01 (vitamin A hỗn hợp, mục 326) và D02 (mã vạch tính sai dạng, mục 328) đã sửa; còn phần sản phẩm đã lưu trước đó, không tự đổi. D19 đã sửa phần lấy nhầm số hàng dưới (mục 327); còn niacin mất dấu thập phân (6,3 thành 63 mg) và đo trên nhãn chụp thật. D03 mới giảm một phần (mục 328). D07, D08, D09 đã sửa (mục 331). D04–D06, D10–D18, Q1–Q4 chưa sửa. [Phụ lục tái hiện](audit-dinh-duong-2026-12-24-tai-hien.md) có các ca Dart và truy vấn thư viện. |
+| [Kiểm toán dinh dưỡng 24/12/2026](audit-dinh-duong-2026-12-24.md) | D01–D19, Q1–Q4 | D01 (vitamin A hỗn hợp, mục 326) và D02 (mã vạch tính sai dạng, mục 328) đã sửa; còn phần sản phẩm đã lưu trước đó, không tự đổi. D19 đã sửa phần lấy nhầm số hàng dưới (mục 327); còn niacin mất dấu thập phân (6,3 thành 63 mg) và đo trên nhãn chụp thật. D03 mới giảm một phần (mục 328). D07, D08, D09 đã sửa (mục 331), D12 đã sửa (mục 332). D04–D06, D10, D11, D13–D18, Q1–Q4 chưa sửa. [Phụ lục tái hiện](audit-dinh-duong-2026-12-24-tai-hien.md) có các ca Dart và truy vấn thư viện. |
 | [Kiểm toán S24 Ultra 22/12/2026](audit-s24-2026-12-22.md) | 1–10 | Mục 1, 3, 5, 6, 7, 8 đã sửa (mục 313). Mục 2, 9, 10 đã làm theo đặc tả, thiết kế đã duyệt (mục 314, 315), đã kiểm đặt, gỡ widget trên máy ảo và S24 (mục 316). Mục 4 (đọc nhãn giống ảnh chụp chưa đạt ngưỡng): giới hạn đã biết, còn đo trên nhãn thật. |
 | [Rà soát luồng và UX 21/12/2026](audit-luong-ux-2026-12-21.md) | 1–7; ba đề xuất UX cuối báo cáo | Mục 1–3 đã sửa (mục 297), mục 4–7 đã sửa (mục 298). Ba đề xuất UX (ghi lại bữa phụ, dòng chưa nhận ra khi xác nhận nhãn, "Ghi bù"): thiết kế đã duyệt (mục 299), đã làm (mục 301). |
 | [Kiểm toán 02/12/2026](audit-2026-12-02.md) | C2: ngắt giữa lúc đang mã hóa tại chỗ khi khôi phục | Giới hạn đã biết: bỏ bản tạm (mục 87, sửa sau tái kiểm 03/12) |
@@ -1679,3 +1679,9 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Thư viện món `2026.12.25-1`: dựng lại bằng code cũ ra tệp giống hệt bản đang dùng; với code mới chỉ khác các dòng nêu trên. Máy đã cài sẽ chép lại thư viện một lần.
     - Còn lại: món đã ghi trước đó giữ số cũ, ghi lại mới có số mới. Phần đường đã biết chỉ là mức ít nhất.
     - Test: `nutrient_groups_test`, `omega3_purity_test`, `food_library_test` (thư viện thật); `check_food_library.py` kiểm phần đường đã biết và vitamin A không nhỏ hơn retinol.
+332. **Tệp báo cáo CSV để trống khi chưa có số liệu, không ghi 0** (25/12/2026, nhánh `sua-loi/csv-chua-co-so`; kiểm toán dinh dưỡng D12, chủ dự án yêu cầu 25/12/2026, chỉ đổi nội dung tệp CSV, không đổi màn hình, không đổi engine).
+    - Trước đây chất chưa có số liệu ghi 0 và "Không" vượt giới hạn; ngày chỉ uống bổ sung ghi 0 kcal. Nay để trống, cột "Vượt giới hạn" ghi "Chưa rõ". Số nào đã có thì giữ y như cũ. Quy tắc ở [đặc tả](specs/report-export.md), "Ô trống và số 0".
+    - Bỏ dòng "Tổng nước" khỏi phần vi chất: mức này gồm cả nước trong thức ăn nên không so với nước đã uống. Số ml vẫn ở phần "Nước uống".
+    - Thêm dòng "Ghi chú" ở đầu tệp, cột "Số ngày có số liệu" ở phần trung bình, hai cột đếm món chưa rõ năng lượng và món chưa rõ đạm, béo, carb. Đơn vị viết như trong app ("µg DFE", trước là `ug_DFE`).
+    - Còn lại: thư viện món không lưu số 0 của vi chất, nên món mà USDA công bố đúng là 0 cũng để trống; Hôm nay vẫn hiện 0 ở chỗ này. Món nhà nấu thiếu năng lượng (D10) và phần tăng cường chưa tách (D13) vẫn vào tệp như trong app.
+    - Test: `report_builder_test` thêm 6 ca (ca của báo cáo kiểm toán, số 0 có thật, ngày thiếu một phần, ngày chỉ uống bổ sung, nhãn chỉ ghi lượng hợp chất, trung bình).
