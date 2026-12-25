@@ -1,5 +1,6 @@
 // Báo cáo CSV (đặc tả report-export): số khớp engine (báo cáo ngày, trung bình các ngày có ghi), cờ vượt giới hạn,
-// ẩn số calo, chế độ thận trọng, chống công thức bảng tính, đọc lại được bằng bộ đọc CSV.
+// ẩn số calo, chế độ thận trọng, chống công thức bảng tính, đọc lại được bằng bộ đọc CSV; chưa có số liệu thì để trống,
+// không ghi 0 (kiểm toán dinh dưỡng 24/12/2026, D12).
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
@@ -175,7 +176,7 @@ void main() {
     expect(csv.startsWith(csvBom), isTrue);
     expect(csv, contains('\r\n'));
     final rows = _parse(csv.substring(csvBom.length));
-    expect(rows.take(7).toList(), [
+    expect(rows.take(8).toList(), [
       ['Báo cáo WholeWell'],
       ['Khoảng ngày', '2026-12-04', '2026-12-10'],
       ['Ngày xuất', '2026-12-11'],
@@ -183,6 +184,7 @@ void main() {
       ['Nhóm tham chiếu', 'Nam 31–50 tuổi'],
       ['Chế độ thận trọng', 'Không'],
       ['Nguồn', 'NASEM; Dietary Guidelines 2025–2030; Physical Activity Guidelines, bản 2'],
+      ['Ghi chú', _l10n.reportCsvNoteValue],
     ]);
     // Không có số đo cơ thể trong tệp.
     expect(csv, isNot(contains('170')));
@@ -200,7 +202,8 @@ void main() {
     for (final r in zinc) {
       final s = _engineDay(DateTime.parse(r.first)).nutrients.firstWhere((n) => n.nutrientId == 'zinc');
       expect(r[3], csvNumber(s.totalAmount));
-      expect(r[4], csvNumber(s.foodAmount + s.fortifiedAmount));
+      // Ngày 10/12 chỉ uống bổ sung: phần từ món chưa có số liệu, không phải 0.
+      expect(r[4], r.first == '2026-12-10' ? '' : csvNumber(s.foodAmount + s.fortifiedAmount));
       expect(r[5], csvNumber(s.supplementAmount));
       expect(r[6], csvNumber(s.target!.value));
       expect(r[10], csvNumber(s.ul!));
@@ -222,7 +225,7 @@ void main() {
     ]);
     final s = avg.nutrients.firstWhere((n) => n.nutrientId == 'zinc');
     final row = _section(rows, 'Trung bình các ngày có ghi').firstWhere((r) => r.first == 'Kẽm');
-    expect(row.sublist(2), [csvNumber(s.totalAmount), '3', '1']);
+    expect(row.sublist(2), [csvNumber(s.totalAmount), '3', '1', '3']);
   });
 
   test(
@@ -251,14 +254,23 @@ void main() {
       'Năng lượng và đa lượng theo ngày',
       withHeader: true,
     );
-    expect(shown.first, ['Ngày', 'Năng lượng (kcal)', 'Đạm (g)', 'Béo (g)', 'Carb (g)', 'Chất xơ (g)']);
-    expect(shown.skip(1).every((r) => r.length == 6), isTrue);
+    expect(shown.first, [
+      'Ngày',
+      'Năng lượng (kcal)',
+      'Đạm (g)',
+      'Béo (g)',
+      'Carb (g)',
+      'Chất xơ (g)',
+      'Số món chưa rõ năng lượng',
+      'Số món chưa rõ đạm/béo/carb',
+    ]);
+    expect(shown.skip(1).every((r) => r.length == 8), isTrue);
 
     final csv = _build(_journal(hideCalories: true));
     expect(csv, isNot(contains('kcal')));
     final hidden = _section(_parse(csv.substring(csvBom.length)), 'Năng lượng và đa lượng theo ngày', withHeader: true);
-    expect(hidden.first, ['Ngày', 'Đạm (g)', 'Béo (g)', 'Carb (g)', 'Chất xơ (g)']);
-    expect(hidden.skip(1).every((r) => r.length == 5), isTrue);
+    expect(hidden.first, ['Ngày', 'Đạm (g)', 'Béo (g)', 'Carb (g)', 'Chất xơ (g)', 'Số món chưa rõ đạm/béo/carb']);
+    expect(hidden.skip(1).every((r) => r.length == 6), isTrue);
     expect(hidden[1].first, '2026-12-04');
     expect(hidden[1][1], '20');
   });
@@ -270,6 +282,167 @@ void main() {
     final header = rows.firstWhere((r) => r.first == 'Ngày' && r.length == 14);
     expect(header, containsAll(['Mức tham chiếu', '% mức tham chiếu']));
     expect(header, isNot(contains('Mức khuyến nghị')));
+  });
+
+  group('chưa có số liệu thì để trống, không ghi 0 (kiểm toán dinh dưỡng 24/12/2026, D12)', () {
+    const noon = 12;
+    List<List<String>> rowsOf(ReportJournal j) => _parse(_build(j).substring(csvBom.length));
+    Map<String, List<String>> daily(List<List<String>> rows, String day) => {
+      for (final r in _section(rows, 'Vi chất theo ngày'))
+        if (r.first == day) r[1]: r,
+    };
+    List<String> energy(List<List<String>> rows, String day) =>
+        _section(rows, 'Năng lượng và đa lượng theo ngày').firstWhere((r) => r.first == day).sublist(1);
+    Map<String, List<String>> average(List<List<String>> rows) => {
+      for (final r in _section(rows, 'Trung bình các ngày có ghi')) r.first: r.sublist(2),
+    };
+    String name(String id) => testPack.nutrients[id]!.nameVi;
+
+    // Món nhập theo nhãn thiếu số (`foodRef` trống): khác món thư viện, món thư viện coi là đủ đạm, béo, bột đường.
+    FoodEntry label(int id, DateTime at, Map<String, double> amounts) =>
+        _food(id, at, 'Món theo nhãn $id', amounts, foodRef: null);
+
+    test('ca của báo cáo kiểm toán: món chỉ có retinol, 1.500 ml nước', () {
+      final rows = rowsOf(
+        _journal(
+          foods: [
+            label(1, DateTime(2026, 12, 4, noon), {'retinol': 327}),
+          ],
+          doses: [],
+          workouts: [],
+          water: [WaterRecord(1, DateTime(2026, 12, 4, 9), 1500)],
+        ),
+      );
+      final day = daily(rows, '2026-12-04');
+      // Không so nước đã uống với mức tổng nước; ml vẫn ở phần Nước uống.
+      expect(day.keys, isNot(contains(name('water'))));
+      expect(average(rows).keys, isNot(contains(name('water'))));
+      expect(_section(rows, 'Nước uống'), [
+        ['2026-12-04', '1500'],
+      ]);
+      // Natri: không món nào ghi. Tổng, từ món, % và phần tính giới hạn trống; cờ vượt "Chưa rõ".
+      final sodium = day[name('sodium')]!;
+      expect((sodium[3], sodium[4], sodium[7]), ('', '', ''));
+      expect(sodium[5], '0', reason: 'không uống bổ sung nào có natri');
+      expect(sodium[6], isNotEmpty, reason: 'mức tham chiếu vẫn có');
+      expect((sodium[9], sodium[10], sodium[11]), ('', '2300', 'Chưa rõ'));
+      // Vitamin A: chưa có tổng, nhưng phần retinol để so giới hạn thì có.
+      final vitA = day[name('vitA')]!;
+      expect((vitA[3], vitA[7]), ('', ''));
+      expect((vitA[9], vitA[10], vitA[11], vitA[13]), ('327', '3000', 'Không', 'µg'));
+      // Magie: giới hạn chỉ tính bổ sung, hôm đó không uống nên đúng là 0, không vượt.
+      final magnesium = day[name('magnesium')]!;
+      expect((magnesium[3], magnesium[9], magnesium[11]), ('', '0', 'Không'));
+      // Năng lượng và đa lượng: trống, đếm một món thiếu số.
+      expect(energy(rows, '2026-12-04'), ['', '', '', '', '', '1', '1']);
+      final avg = average(rows);
+      expect(avg[name('sodium')], ['', '1', '', '0']);
+      expect(avg[name('magnesium')], ['', '1', '0', '0']);
+    });
+
+    test('số 0 có thật vẫn ghi 0: 0 kcal nguồn ghi rõ, đạm béo carb của món thư viện, 0 đã gõ', () {
+      final rows = rowsOf(
+        _journal(
+          foods: [
+            _food(1, DateTime(2026, 12, 4, noon), 'Nước lọc', {'energyKcal': 0}),
+            label(2, DateTime(2026, 12, 5, noon), {'energyKcal': 0, 'protein': 0, 'fat': 0, 'carbohydrate': 0}),
+          ],
+          doses: [],
+        ),
+      );
+      for (final day in ['2026-12-04', '2026-12-05']) {
+        expect(energy(rows, day), ['0', '0', '0', '0', '', '0', '0'], reason: day);
+        expect(daily(rows, day)[name('protein')]!.sublist(3, 6), ['0', '0', '0'], reason: day);
+      }
+    });
+
+    test('ngày có món đủ số và món thiếu số: giữ tổng đã biết, đếm món thiếu; ẩn số calo thì không đếm năng lượng', () {
+      final foods = [
+        label(1, DateTime(2026, 12, 4, 7), {'energyKcal': 200, 'protein': 10, 'fat': 5, 'carbohydrate': 30}),
+        label(2, DateTime(2026, 12, 4, noon), {'protein': 6, 'sodium': 700}),
+        _food(3, DateTime(2026, 12, 4, 19), 'Dầu ô liu', {'fat': 9}),
+      ];
+      final shown = rowsOf(_journal(foods: foods, doses: []));
+      // Dầu ô liu (thư viện) chưa rõ năng lượng nhưng đủ đạm, béo, carb.
+      expect(energy(shown, '2026-12-04'), ['200', '16', '14', '30', '', '2', '1']);
+      final sodium = daily(shown, '2026-12-04')[name('sodium')]!;
+      expect((sodium[3], sodium[11]), ('700', 'Không'));
+
+      final hidden = rowsOf(_journal(foods: foods, doses: [], hideCalories: true));
+      expect(energy(hidden, '2026-12-04'), ['16', '14', '30', '', '1']);
+      expect(_section(hidden, 'Năng lượng và đa lượng theo ngày', withHeader: true).first, hasLength(6));
+    });
+
+    test('ngày chỉ uống bổ sung: phần từ món trống, năng lượng trống; chất không có trong viên thì chưa rõ', () {
+      for (final caution in [false, true]) {
+        final rows = rowsOf(_journal(foods: [], caution: caution));
+        final day = daily(rows, '2026-12-10');
+        final zinc = day[name('zinc')]!;
+        expect((zinc[3], zinc[4], zinc[5], zinc[9], zinc[11]), ('5', '', '5', '5', 'Không'));
+        final vitD = day[name('vitD')]!;
+        expect((vitD[3], vitD[4], vitD[5], vitD[7], vitD[9], vitD[11]), ('', '', '0', '', '', 'Chưa rõ'));
+        expect(energy(rows, '2026-12-10'), ['', '', '', '', '', '', '']);
+        // Vượt thì luôn là "Có", kể cả khi chưa ghi món.
+        expect(daily(rows, '2026-12-04')[name('zinc')]![11], 'Có');
+      }
+    });
+
+    test('nhãn bổ sung chỉ ghi lượng hợp chất: lượng từ bổ sung chưa rõ, phần để so giới hạn vẫn tính', () {
+      final rows = rowsOf(
+        _journal(
+          foods: [
+            _food(1, DateTime(2026, 12, 4, noon), 'Cơm', {'magnesium': 20}),
+          ],
+          doses: [
+            DoseEntry(
+              id: 1,
+              at: DateTime(2026, 12, 4, 8),
+              day: '2026-12-04',
+              productId: null,
+              name: 'Magie oxit',
+              kind: DoseKind.oneOff,
+              servings: 1,
+              packVersion: 'test',
+              lines: const [
+                IntakeLine(
+                  nutrientId: 'magnesium',
+                  source: IntakeSource.supplement,
+                  amounts: {},
+                  ulAmounts: {'magnesium': 400},
+                ),
+              ],
+              deductions: const [],
+            ),
+          ],
+        ),
+      );
+      final magnesium = daily(rows, '2026-12-04')[name('magnesium')]!;
+      expect((magnesium[3], magnesium[4], magnesium[5]), ('20', '20', ''));
+      expect((magnesium[9], magnesium[10], magnesium[11]), ('400', '350', 'Có'));
+    });
+
+    test('trung bình: số ngày có số liệu của từng chất; đơn vị bằng ký hiệu người đọc hiểu', () {
+      final rows = rowsOf(
+        _journal(
+          foods: [
+            label(1, DateTime(2026, 12, 4, noon), {'sodium': 900, 'folate': 100}),
+            label(2, DateTime(2026, 12, 5, noon), {'calcium': 300}),
+            label(3, DateTime(2026, 12, 6, noon), {'calcium': 300}),
+          ],
+          doses: [],
+        ),
+      );
+      final avg = average(rows);
+      // Chia cho mọi ngày có ghi như app; cột cuối cho biết mấy ngày có số.
+      expect(avg[name('sodium')], ['300', '3', '0', '1']);
+      expect(avg[name('calcium')], ['200', '3', '0', '2']);
+      final units = {
+        for (final r in _section(rows, 'Vi chất theo ngày')) ...[r[2], if (r[13].isNotEmpty) r[13]],
+        for (final r in _section(rows, 'Trung bình các ngày có ghi')) r[1],
+      };
+      expect(units, {'mg', 'g', 'µg', 'µg RAE', 'µg DFE', 'mg NE'});
+      expect(daily(rows, '2026-12-04')[name('folate')]![2], 'µg DFE');
+    });
   });
 
   test('khoảng không có ngày nào được ghi: vẫn có tệp, có dòng báo', () {
@@ -289,8 +462,8 @@ void main() {
     for (final h in [_labels.dailyHeader, _labels.dailyHeaderCaution]) {
       expect(h, hasLength(14));
     }
-    expect(_labels.averageHeader, hasLength(5));
-    expect(_labels.energyHeader, hasLength(6));
+    expect(_labels.averageHeader, hasLength(6));
+    expect(_labels.energyHeader, hasLength(8));
     expect(_labels.dosesHeader, hasLength(4));
     expect(_labels.foodsHeader, hasLength(6));
     expect(_labels.waterHeader, hasLength(2));

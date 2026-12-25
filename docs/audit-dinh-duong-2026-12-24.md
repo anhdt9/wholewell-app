@@ -131,6 +131,8 @@ Khi tổng năng lượng bằng 0, hàm còn trả ba tỷ lệ 0 và trạng t
 
 ### D12 · P1 · CSV biến dữ liệu chưa biết thành 0 hoặc “không vượt”
 
+> **Đã sửa 25/12/2026**, xem mục 332 trong [status.md](status.md). Phần bên dưới mô tả bản trước khi sửa. Màn Hôm nay không đổi. Món nhà nấu thiếu năng lượng (D10) và phần tăng cường chưa tách (D13) vẫn vào tệp như trong app.
+
 **Đã xuất CSV bằng hàm thật với nhật ký giả.** Nam 30 tuổi, có một món chỉ khai retinol và 1.500 ml nước. Phần vi chất ghi tổng nước 0 L, mức 3,7 L, đạt 0%, trong khi phần Nước ghi 1.500 ml. Phần năng lượng ra 0 kcal. Không có dữ liệu natri vẫn ra 0 mg và “không” vượt. Tổng nước trong bảng NASEM bao gồm nước từ thức ăn. Nhật ký nước uống riêng không đủ để tính tỷ lệ này.
 
 `app/lib/domain/report_builder.dart:155–173,194–260,285–296` duyệt cả nhóm đa lượng trong phần vi chất, ghi tổng và tỷ lệ mà không truyền đủ cờ dữ liệu. Cần loại phép so tổng nước khỏi bảng này, giữ ml đã ghi ở phần nước, phân biệt trống, 0, tổng từng phần và chưa xác định vượt. Đổi tên đơn vị nội bộ như `ug_DFE` sang ký hiệu người đọc hiểu. Thử cả chế độ thận trọng, ẩn calo và ngày chỉ uống bổ sung. [Đặc tả nước](specs/water-reference.md) và [báo cáo](specs/report-export.md).

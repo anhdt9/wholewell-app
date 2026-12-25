@@ -8695,6 +8695,18 @@ abstract class AppLocalizations {
   /// **'NASEM; Dietary Guidelines 2025–2030; Physical Activity Guidelines, bản 2'**
   String get reportCsvSourcesValue;
 
+  /// Xuất báo cáo CSV, chữ trong tệp: nhãn
+  ///
+  /// In vi, this message translates to:
+  /// **'Ghi chú'**
+  String get reportCsvNote;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: ô trống nghĩa là gì, tổng tính những gì
+  ///
+  /// In vi, this message translates to:
+  /// **'Ô trống là app chưa có số liệu, không có nghĩa là bằng 0. Tổng và cột Vượt giới hạn chỉ tính phần đã có số liệu; trung bình chia cho số ngày có ghi.'**
+  String get reportCsvNoteValue;
+
   /// Xuất báo cáo CSV, chữ trong tệp: giá trị Có
   ///
   /// In vi, this message translates to:
@@ -8706,6 +8718,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Không'**
   String get reportCsvNo;
+
+  /// Xuất báo cáo CSV, chữ trong tệp: cột Vượt giới hạn khi chưa có số liệu để so
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa rõ'**
+  String get reportCsvUnknown;
 
   /// Xuất báo cáo CSV, chữ trong tệp: nhóm tham chiếu không theo giới
   ///
@@ -8743,10 +8761,10 @@ abstract class AppLocalizations {
   /// **'Ngày,Chất,Đơn vị,Tổng mọi nguồn,Từ thực phẩm,Từ bổ sung,Mức tham chiếu,% mức tham chiếu,Ước tính,Phần tính giới hạn,Giới hạn an toàn,Vượt giới hạn,Chất tính giới hạn,Đơn vị giới hạn'**
   String get reportCsvDailyHeaderCaution;
 
-  /// Xuất báo cáo CSV, chữ trong tệp: tên cột, đúng 5 cột
+  /// Xuất báo cáo CSV, chữ trong tệp: tên cột, đúng 6 cột
   ///
   /// In vi, this message translates to:
-  /// **'Chất,Đơn vị,Trung bình mỗi ngày,Số ngày có ghi,Số ngày vượt giới hạn'**
+  /// **'Chất,Đơn vị,Trung bình mỗi ngày,Số ngày có ghi,Số ngày vượt giới hạn,Số ngày có số liệu'**
   String get reportCsvAverageHeader;
 
   /// Xuất báo cáo CSV, chữ trong tệp: tiêu đề phần
@@ -8755,10 +8773,10 @@ abstract class AppLocalizations {
   /// **'Năng lượng và đa lượng theo ngày'**
   String get reportCsvEnergyTitle;
 
-  /// Xuất báo cáo CSV, chữ trong tệp: tên cột, đúng 6 cột, cột thứ hai là năng lượng
+  /// Xuất báo cáo CSV, chữ trong tệp: tên cột, đúng 8 cột; cột thứ hai và thứ bảy về năng lượng (bỏ khi ẩn số calo)
   ///
   /// In vi, this message translates to:
-  /// **'Ngày,Năng lượng (kcal),Đạm (g),Béo (g),Carb (g),Chất xơ (g)'**
+  /// **'Ngày,Năng lượng (kcal),Đạm (g),Béo (g),Carb (g),Chất xơ (g),Số món chưa rõ năng lượng,Số món chưa rõ đạm/béo/carb'**
   String get reportCsvEnergyHeader;
 
   /// Xuất báo cáo CSV, chữ trong tệp: tiêu đề phần

@@ -2,6 +2,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../labels.dart' show unitLabel;
 import '../view_models/report_export_view_model.dart';
 
 /// Chữ trong tệp báo cáo, lấy từ ARB. Tên cột mỗi phần là một chuỗi ngăn bằng dấu phẩy.
@@ -16,9 +17,12 @@ ReportLabels reportLabels(AppLocalizations l10n) {
     cautionMode: l10n.reportCsvCautionMode,
     sources: l10n.reportCsvSources,
     sourcesValue: l10n.reportCsvSourcesValue,
+    note: l10n.reportCsvNote,
+    noteValue: l10n.reportCsvNoteValue,
     cautionNote: l10n.cautionBanner,
     yes: l10n.reportCsvYes,
     no: l10n.reportCsvNo,
+    unknown: l10n.reportCsvUnknown,
     noLoggedDays: l10n.reportNoLoggedDays,
     group: (sex, minAge, maxAge) {
       final who = switch (sex) {
@@ -29,6 +33,7 @@ ReportLabels reportLabels(AppLocalizations l10n) {
       final age = maxAge == null ? l10n.reportCsvAgeFrom(minAge) : l10n.reportCsvAgeRange(minAge, maxAge);
       return '$who $age';
     },
+    unit: unitLabel,
     dailyTitle: l10n.reportCsvDailyTitle,
     dailyHeader: cols(l10n.reportCsvDailyHeader),
     dailyHeaderCaution: cols(l10n.reportCsvDailyHeaderCaution),

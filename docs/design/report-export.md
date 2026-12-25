@@ -97,18 +97,21 @@ Phiên bản dữ liệu,{pack version}
 Nhóm tham chiếu,Nam 31–50 tuổi
 Chế độ thận trọng,Không
 Nguồn,"NASEM; Dietary Guidelines 2025–2030; Physical Activity Guidelines, bản 2"
+Ghi chú,"Ô trống là app chưa có số liệu, không có nghĩa là bằng 0. Tổng và cột Vượt giới hạn chỉ tính phần đã có số liệu; trung bình chia cho số ngày có ghi."
 
 Vi chất theo ngày
-Ngày,Chất,Đơn vị,Tổng mọi nguồn,Từ thực phẩm,Từ bổ sung,Mức khuyến nghị,% mức khuyến nghị,Ước tính,Phần tính giới hạn,Giới hạn an toàn,Vượt giới hạn
-2026-12-04,Kẽm,mg,13.5,8.5,5,11,123,Không,13.5,40,Không
+Ngày,Chất,Đơn vị,Tổng mọi nguồn,Từ thực phẩm,Từ bổ sung,Mức khuyến nghị,% mức khuyến nghị,Ước tính,Phần tính giới hạn,Giới hạn an toàn,Vượt giới hạn,Chất tính giới hạn,Đơn vị giới hạn
+2026-12-04,Kẽm,mg,13.5,8.5,5,11,123,Không,13.5,40,Không,Kẽm,mg
+2026-12-04,Biotin,µg,,,0,30,,Có,,,,,
+2026-12-04,Iốt,µg,,,0,150,,Không,,1100,Chưa rõ,Iốt,µg
 …
 
 Trung bình các ngày có ghi
-Chất,Đơn vị,Trung bình mỗi ngày,Số ngày có ghi,Số ngày vượt giới hạn
+Chất,Đơn vị,Trung bình mỗi ngày,Số ngày có ghi,Số ngày vượt giới hạn,Số ngày có số liệu
 …
 
 Năng lượng và đa lượng theo ngày
-Ngày,Năng lượng (kcal),Đạm (g),Béo (g),Carb (g),Chất xơ (g)
+Ngày,Năng lượng (kcal),Đạm (g),Béo (g),Carb (g),Chất xơ (g),Số món chưa rõ năng lượng,Số món chưa rõ đạm/béo/carb
 …
 
 Lần uống bổ sung
@@ -130,8 +133,10 @@ Ngày giờ,Hoạt động,Phút,Mức gắng sức,Tăng cơ
 ```
 
 - Ngày theo dạng `YYYY-MM-DD` trong tệp (bảng tính tự nhận ngày); số dùng dấu chấm thập phân, dấu phẩy ngăn cột, UTF-8 có BOM.
+- **Ô trống là chưa có số liệu, không phải 0** (sửa 25/12/2026). Cột "Vượt giới hạn" có ba giá trị: Có, Không, Chưa rõ (có giới hạn nhưng chưa có số để so). Quy tắc từng cột ở [đặc tả](../specs/report-export.md), mục "Ô trống và số 0".
+- Phần vi chất không có dòng "Tổng nước"; nước đã uống ở phần "Nước uống".
 - Chế độ thận trọng: cột "Mức khuyến nghị" đổi tên thành "Mức tham chiếu"; thêm dòng nhắc chung ở phần đầu tệp (dùng chuỗi nhắc của app).
-- Tắt "Hiện số calo": không có cột "Năng lượng (kcal)".
+- Tắt "Hiện số calo": không có cột "Năng lượng (kcal)" và "Số món chưa rõ năng lượng".
 - Tên tệp: `wholewell-bao-cao-2026-12-04-2026-12-10.csv`.
 
 ## Trạng thái
@@ -157,7 +162,9 @@ Ngày giờ,Hoạt động,Phút,Mức gắng sức,Tăng cơ
 | Hộp thoại | Xuất báo cáo? · Tệp này không được mã hóa. Ai có tệp đều đọc được. (có sẵn) · Hủy · Xuất |
 | Xong | Đã lưu báo cáo. |
 | Lỗi | Chưa lưu được báo cáo. Thử lại, hoặc chọn chỗ lưu khác. |
-| Tiêu đề trong tệp | Báo cáo WholeWell · Khoảng ngày · Ngày xuất · Phiên bản dữ liệu · Nhóm tham chiếu · Chế độ thận trọng · Nguồn · và tên cột như khung trên |
+| Tiêu đề trong tệp | Báo cáo WholeWell · Khoảng ngày · Ngày xuất · Phiên bản dữ liệu · Nhóm tham chiếu · Chế độ thận trọng · Nguồn · Ghi chú · và tên cột như khung trên |
+| Ghi chú trong tệp | Ô trống là app chưa có số liệu, không có nghĩa là bằng 0. Tổng và cột Vượt giới hạn chỉ tính phần đã có số liệu; trung bình chia cho số ngày có ghi. |
+| Cột Vượt giới hạn | Có · Không · Chưa rõ |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
 
