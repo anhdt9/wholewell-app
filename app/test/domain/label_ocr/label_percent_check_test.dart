@@ -130,6 +130,43 @@ void main() {
       expect(pick('riboflavin', 65, [500], const []), isNull);
     });
 
+    test('beta-caroten ghi khối lượng: đổi sang µg vitamin A rồi mới so với số %', () {
+      const mass = NutrientForm.betaCaroteneMass;
+      ({double percent, double implied})? check(double mg, double percent) => LabelPercentCheck.check(
+        testPack,
+        nutrientId: 'vitA',
+        form: mass,
+        amount: mg,
+        unit: LabelUnit.mg,
+        percents: [percent],
+      );
+      bool agrees(String form) => LabelPercentCheck.agrees(
+        testPack,
+        nutrientId: 'vitA',
+        form: form,
+        amount: 6,
+        unit: LabelUnit.mg,
+        percents: const [333],
+      );
+      // 6 mg beta-caroten là 3.000 µg vitamin A, 333% giá trị hằng ngày.
+      expect(check(6, 333), isNull);
+      expect((agrees(mass), agrees(NutrientForm.betaCarotene)), (true, false));
+      // Số đọc sai: lượng gợi ý theo đơn vị của dòng, là khối lượng beta-caroten.
+      expect(check(60, 333)!.implied, closeTo(5.994, 1e-9));
+      expect(
+        LabelPercentCheck.pickReading(
+          testPack,
+          nutrientId: 'vitA',
+          form: mass,
+          amount: 12,
+          unit: LabelUnit.mg,
+          percents: const [67],
+          alternatives: const [0.12, 1.2],
+        ),
+        (amount: 1.2, percent: 67.0),
+      );
+    });
+
     test('khớp chặt (chỉ lệch do làm tròn %) mới coi là bằng chứng lượng đúng', () {
       bool agrees(String id, double amount, LabelUnit unit, List<double> p) =>
           LabelPercentCheck.agrees(testPack, nutrientId: id, amount: amount, unit: unit, percents: p);

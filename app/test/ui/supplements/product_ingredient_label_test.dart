@@ -121,6 +121,7 @@ void main() {
   testWidgets('dạng do app xếp hiện bằng tên thường, không hiện mã nội bộ', (tester) async {
     await _open(tester, [
       _line('vitA', amount: 7500, unit: 'ug_RAE', labelAmount: 25000, labelUnit: 'iu', form: 'beta_carotene'),
+      _line('vitA', amount: 3000, unit: 'ug_RAE', labelAmount: 6, labelUnit: 'mg', form: 'beta_carotene_mass'),
       _line('vitA', amount: 900, unit: 'ug_RAE', labelAmount: 900, labelUnit: 'ugRae', form: 'retinol'),
       _line('vitE', amount: 268, unit: 'mg', labelAmount: 400, labelUnit: 'iu', form: 'natural_2r'),
       _line('vitE', amount: 15, unit: 'mg', labelAmount: 15, labelUnit: 'mg', form: 'synthetic_2r'),
@@ -132,6 +133,7 @@ void main() {
       _line('magnesium', amount: 100, unit: 'mg', labelAmount: 100, labelUnit: 'mg', form: 'magnesium_citrate'),
     ]);
     expect(find.text('Beta-caroten · nhãn 25000 IU'), findsOneWidget);
+    expect(find.text('Beta-caroten · nhãn 6 mg'), findsOneWidget);
     expect(find.text('Retinol'), findsOneWidget);
     expect(find.text('Tự nhiên (d-alpha) · nhãn 400 IU'), findsOneWidget);
     expect(find.text('Tổng hợp (dl-alpha)'), findsOneWidget);

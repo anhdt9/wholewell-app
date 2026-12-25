@@ -16,6 +16,7 @@ abstract final class LabelPercentCheck {
   static ({double percent, double implied})? check(
     ReferencePack pack, {
     required String? nutrientId,
+    String form = NutrientForm.unknown,
     required double? amount,
     required LabelUnit? unit,
     required List<double> percents,
@@ -23,7 +24,14 @@ abstract final class LabelPercentCheck {
     if (percents.isEmpty) return null;
     double? first;
     for (final p in percents) {
-      final implied = impliedIfMismatch(pack, nutrientId: nutrientId, amount: amount, unit: unit, percent: p);
+      final implied = impliedIfMismatch(
+        pack,
+        nutrientId: nutrientId,
+        form: form,
+        amount: amount,
+        unit: unit,
+        percent: p,
+      );
       if (implied == null) return null;
       first ??= implied;
     }
@@ -36,17 +44,20 @@ abstract final class LabelPercentCheck {
   static ({double amount, double percent})? pickReading(
     ReferencePack pack, {
     required String? nutrientId,
+    String form = NutrientForm.unknown,
     required double? amount,
     required LabelUnit? unit,
     required List<double> percents,
     required List<double> alternatives,
   }) {
     if (alternatives.isEmpty) return null;
-    if (check(pack, nutrientId: nutrientId, amount: amount, unit: unit, percents: percents) == null) return null;
+    if (check(pack, nutrientId: nutrientId, form: form, amount: amount, unit: unit, percents: percents) == null) {
+      return null;
+    }
     final hits = <double, double>{};
     for (final a in alternatives) {
       for (final p in percents) {
-        if (_agrees(pack, nutrientId: nutrientId, amount: a, unit: unit, percents: [p])) {
+        if (_agrees(pack, nutrientId: nutrientId, form: form, amount: a, unit: unit, percents: [p])) {
           hits[a] = p;
           break;
         }
@@ -66,15 +77,17 @@ abstract final class LabelPercentCheck {
   static bool agrees(
     ReferencePack pack, {
     required String? nutrientId,
+    String form = NutrientForm.unknown,
     required double? amount,
     required LabelUnit? unit,
     required List<double> percents,
     List<double> alternatives = const [],
   }) =>
-      _agrees(pack, nutrientId: nutrientId, amount: amount, unit: unit, percents: percents) &&
+      _agrees(pack, nutrientId: nutrientId, form: form, amount: amount, unit: unit, percents: percents) &&
       !readingsCompete(
         pack,
         nutrientId: nutrientId,
+        form: form,
         amount: amount,
         unit: unit,
         percents: percents,
@@ -87,30 +100,34 @@ abstract final class LabelPercentCheck {
   static bool readingsCompete(
     ReferencePack pack, {
     required String? nutrientId,
+    String form = NutrientForm.unknown,
     required double? amount,
     required LabelUnit? unit,
     required List<double> percents,
     required List<double> alternatives,
   }) {
     if (alternatives.isEmpty || amount == null || percents.isEmpty) return false;
-    if (check(pack, nutrientId: nutrientId, amount: amount, unit: unit, percents: percents) != null) return false;
+    if (check(pack, nutrientId: nutrientId, form: form, amount: amount, unit: unit, percents: percents) != null) {
+      return false;
+    }
     return alternatives.any(
       (a) =>
           (a - amount).abs() > 1e-9 * amount &&
-          _agrees(pack, nutrientId: nutrientId, amount: a, unit: unit, percents: percents),
+          _agrees(pack, nutrientId: nutrientId, form: form, amount: a, unit: unit, percents: percents),
     );
   }
 
   static bool _agrees(
     ReferencePack pack, {
     required String? nutrientId,
+    String form = NutrientForm.unknown,
     required double? amount,
     required LabelUnit? unit,
     required List<double> percents,
   }) {
     if (nutrientId == null || amount == null || unit == null || amount <= 0) return false;
     final dvs = pack.labelDailyValues[nutrientId == 'folicAcid' ? 'folate' : nutrientId] ?? const [];
-    final base = amount * _toBase(unit);
+    final base = amount * _toBase(unit) * _dvShare(pack, form);
     for (final p in percents) {
       if (p <= 0) continue;
       final tolerance = 0.5 / p + 0.1;
@@ -129,6 +146,7 @@ abstract final class LabelPercentCheck {
   static double? impliedIfMismatch(
     ReferencePack pack, {
     required String? nutrientId,
+    String form = NutrientForm.unknown,
     required double? amount,
     required LabelUnit? unit,
     required double? percent,
@@ -143,7 +161,7 @@ abstract final class LabelPercentCheck {
         if (_family(dv.unit) == family) dv,
     ];
     if (comparable.isEmpty) return null;
-    final base = amount * _toBase(unit);
+    final base = amount * _toBase(unit) * _dvShare(pack, form);
     double impliedBase(LabelDailyValue dv) => percent / 100 * dv.amount * _toBase(dv.unit);
     final factor = pack.labelDvMismatchFactor;
     final matchesOne = comparable.any((dv) {
@@ -153,8 +171,12 @@ abstract final class LabelPercentCheck {
     if (matchesOne) return null;
     // Số gợi ý theo bảng hiện hành nếu cùng loại đơn vị, không thì theo bảng đầu tiên.
     final shown = comparable.firstWhere((dv) => dv.edition == '2016', orElse: () => comparable.first);
-    return impliedBase(shown) / _toBase(unit);
+    return impliedBase(shown) / _toBase(unit) / _dvShare(pack, form);
   }
+
+  /// Phần của khối lượng trên nhãn để so với Daily Value: beta-caroten ghi theo khối lượng đổi sang µg vitamin A trước.
+  static double _dvShare(ReferencePack pack, String form) =>
+      form == NutrientForm.betaCaroteneMass ? UnitConverter(pack).vitABetaCaroteneSupplementUgToUgRae(1) : 1;
 
   /// IU không đổi được sang khối lượng nếu không biết dạng: chỉ so với Daily Value ghi bằng IU.
   static String _family(LabelUnit u) => u == LabelUnit.iu ? 'iu' : 'mass';

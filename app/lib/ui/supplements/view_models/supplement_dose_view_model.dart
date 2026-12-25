@@ -581,7 +581,7 @@ class SupplementDoseViewModel extends ChangeNotifier {
             NutrientForm.dAlphaTocopherylSuccinate => OneOffVitEForm.natural,
             _ => OneOffVitEForm.unknown,
           }
-          ..vitAPreformed = line.form != NutrientForm.betaCarotene,
+          ..vitAPreformed = line.form != NutrientForm.betaCarotene && line.form != NutrientForm.betaCaroteneMass,
       );
       final l = out.last.._original = line;
       l
@@ -634,6 +634,8 @@ class SupplementDoseViewModel extends ChangeNotifier {
     // Danh sách chọn đã bỏ chất không có đơn vị tương ứng; không đoán đơn vị.
     if (unit == null) return null;
     final form = switch (l.nutrientId) {
+      // Khối lượng beta-caroten đổi sang IU: IU là lượng vitamin A, không phải khối lượng.
+      'vitA' when l._sameForm && l.iu && original?.form == NutrientForm.betaCaroteneMass => NutrientForm.betaCarotene,
       // Chỉ đổi đơn vị: giữ dạng đã lưu.
       _ when l._sameForm && original?.form != null => original!.form!,
       'vitE' => switch (l.eForm) {
@@ -645,12 +647,21 @@ class SupplementDoseViewModel extends ChangeNotifier {
       'folicAcid' => NutrientForm.folicAcid,
       _ => NutrientForm.unknown,
     };
+    // Vitamin A chỉ nhận µg, µg RAE, IU; riêng khối lượng beta-caroten ghi được mg, g. Dòng đó đổi sang dạng có sẵn thì
+    // số đang gõ tính sang µg.
+    final toUg = l.nutrientId == 'vitA' && form != NutrientForm.betaCaroteneMass
+        ? switch (unit) {
+            LabelUnit.mg => 1e3,
+            LabelUnit.g => 1e6,
+            _ => null,
+          }
+        : null;
     return SupplementIngredientHelper.toOneOffIntakeLine(
       pack,
       nutrientId: l.nutrientId,
       form: form,
-      amount: amount,
-      unit: unit,
+      amount: amount * (toUg ?? 1),
+      unit: toUg == null ? unit : LabelUnit.ug,
     );
   }
 

@@ -279,7 +279,9 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
         subtitle = '${fmt(amount)} ${unitLabel(unit.name)}';
         // Dạng trên nhãn (chữ in trên nhãn) thế chỗ tên hợp chất tiếng Việt, không ghi hai lần (thiết kế
         // label-reading-accuracy).
-        final labelForm = l.labelForm;
+        // Beta-caroten ghi khối lượng: dòng "tính là" cần tên dạng để hiểu, nhãn không ghi thì dùng tên của app.
+        final counted = _vm.countedVitaminA(l);
+        final labelForm = l.labelForm ?? (counted == null ? null : l10n.vitaminFormName(l.form));
         if (l.isCompound && l.nutrientId != null) {
           final meta = pack.compoundMeta[l.nutrientId!]?[l.form];
           if (meta != null && def != null) {
@@ -308,6 +310,9 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
         }
         final folic = _vm.folicAcidOf(l);
         if (folic != null) subtitle = l10n.ingredientFolicAcidPart(subtitle, fmt(folic));
+        if (counted != null && def != null) {
+          subtitle = l10n.ingredientCountedAs(subtitle, fmt(counted), unitLabel(def.unit));
+        }
       }
     }
 

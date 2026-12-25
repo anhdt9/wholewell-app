@@ -28,7 +28,7 @@ extension SharedLabels on AppLocalizations {
   /// (màn không hiện mã nội bộ). Hợp chất khoáng có tên trong gói dữ liệu (`compoundMeta`).
   String? vitaminFormName(String form) => switch (form) {
     NutrientForm.retinol => formNameRetinol,
-    NutrientForm.betaCarotene => formNameBetaCarotene,
+    NutrientForm.betaCarotene || NutrientForm.betaCaroteneMass => formNameBetaCarotene,
     NutrientForm.folicAcid => formNameFolicAcid,
     NutrientForm.naturalFolate => formNameNaturalFolate,
     NutrientForm.natural2r => vitENatural,
