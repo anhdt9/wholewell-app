@@ -9,7 +9,8 @@ import 'package:wholewell/ui/supplements/view_models/confirm_ingredients_view_mo
 
 import '../../helpers/pump_app.dart';
 
-const _massOption = 'Khối lượng beta-caroten (2 µg = 1 µg vitamin A)';
+// Dấu cách không ngắt: số và đơn vị không bị tách dòng.
+const _massOption = 'Khối lượng beta-caroten (2\u00a0µg = 1\u00a0µg vitamin\u00a0A)';
 const _betaOption = 'Beta-caroten (không tính giới hạn)';
 
 EditableIngredient _beta({String form = NutrientForm.betaCaroteneMass, String? labelForm = 'Beta-Carotene'}) =>
@@ -48,13 +49,13 @@ void main() {
         labelForm: 'beta-carotene',
       ),
     ]);
-    expect(find.text('6 mg · Beta-Carotene · tính là 3000 µg RAE'), findsOneWidget);
+    expect(find.text('6 mg · Beta-Carotene · tính là 3000\u00a0µg RAE'), findsOneWidget);
     expect(find.text('900 µg RAE · beta-carotene'), findsOneWidget);
   });
 
   testWidgets('nhãn không ghi chữ dạng (người dùng tự chọn): dùng tên dạng của app', (tester) async {
     await _open(tester, [_beta(labelForm: null)]);
-    expect(find.text('6 mg · Beta-caroten · tính là 3000 µg RAE'), findsOneWidget);
+    expect(find.text('6 mg · Beta-caroten · tính là 3000\u00a0µg RAE'), findsOneWidget);
   });
 
   testWidgets('bảng Sửa dòng giữ đơn vị mg; xác nhận thì lưu 3.000 µg RAE kèm số trên nhãn', (tester) async {

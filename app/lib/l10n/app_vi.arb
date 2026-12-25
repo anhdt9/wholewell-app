@@ -2814,7 +2814,7 @@
       }
     }
   },
-  "ingredientCountedAs": "{detail} · tính là {amount} {unit}",
+  "ingredientCountedAs": "{detail} · tính là {amount} {unit}",
   "@ingredientCountedAs": {
     "description": "Xác nhận thành phần: lượng app tính khi khác số trên nhãn, vd. \"6 mg · Beta-Carotene · tính là 3000 µg RAE\".",
     "placeholders": {
@@ -2967,7 +2967,7 @@
   "@vitABetaCarotene": {
     "description": "Sửa dòng: vitamin A dạng beta-caroten."
   },
-  "vitABetaCaroteneMass": "Khối lượng beta-caroten (2 µg = 1 µg vitamin A)",
+  "vitABetaCaroteneMass": "Khối lượng beta-caroten (2 µg = 1 µg vitamin A)",
   "@vitABetaCaroteneMass": {
     "description": "Sửa dòng: nhãn ghi khối lượng beta-caroten (mg, µg), không phải µg RAE hay IU của vitamin A."
   },

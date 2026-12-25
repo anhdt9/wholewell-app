@@ -1956,7 +1956,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String ingredientCountedAs(String detail, String amount, String unit) {
-    return '$detail · tính là $amount $unit';
+    return '$detail · tính là $amount $unit';
   }
 
   @override
@@ -2056,7 +2056,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get vitABetaCarotene => 'Beta-caroten (không tính giới hạn)';
 
   @override
-  String get vitABetaCaroteneMass => 'Khối lượng beta-caroten (2 µg = 1 µg vitamin A)';
+  String get vitABetaCaroteneMass => 'Khối lượng beta-caroten (2 µg = 1 µg vitamin A)';
 
   @override
   String get formNameRetinol => 'Retinol';

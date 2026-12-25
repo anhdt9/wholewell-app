@@ -3472,7 +3472,7 @@ abstract class AppLocalizations {
   /// Xác nhận thành phần: lượng app tính khi khác số trên nhãn, vd. "6 mg · Beta-Carotene · tính là 3000 µg RAE".
   ///
   /// In vi, this message translates to:
-  /// **'{detail} · tính là {amount} {unit}'**
+  /// **'{detail} · tính là {amount} {unit}'**
   String ingredientCountedAs(String detail, String amount, String unit);
 
   /// Xác nhận thành phần: app chưa xác định được cách tính theo dạng trên nhãn, tính giới hạn thận trọng.
@@ -3658,7 +3658,7 @@ abstract class AppLocalizations {
   /// Sửa dòng: nhãn ghi khối lượng beta-caroten (mg, µg), không phải µg RAE hay IU của vitamin A.
   ///
   /// In vi, this message translates to:
-  /// **'Khối lượng beta-caroten (2 µg = 1 µg vitamin A)'**
+  /// **'Khối lượng beta-caroten (2 µg = 1 µg vitamin A)'**
   String get vitABetaCaroteneMass;
 
   /// Tên dạng do app xếp, khi nhãn không ghi chữ nêu dạng (Chi tiết sản phẩm, Chi tiết chất): vitamin A dạng retinol.
