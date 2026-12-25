@@ -57,6 +57,27 @@ void main() {
       );
     });
 
+    test('chữ dẫn, dấu đầu dòng trước tên không lẫn vào dạng', () {
+      expect(
+        _forms(const [
+          'Thành phần (1 viên): Vitamin C 60 mg',
+          'Thành phần: Magnesi lactat dihydrat 470 mg',
+          'Mỗi viên chứa Pyridoxin hydroclorid 5 mg',
+          '• Kẽm oxyd 10 mg',
+          '- dl-alpha-tocopherol 450 mg', // nhãn DSLD 311347
+          '1. Calci carbonat 1250 mg',
+        ]),
+        {
+          'vitC': null,
+          'magnesium': 'Magnesi lactat dihydrat',
+          'vitB6': 'Pyridoxin hydroclorid',
+          'zinc': 'Kẽm oxyd',
+          'vitE': 'dl-alpha-tocopherol',
+          'calcium': 'Calci carbonat',
+        },
+      );
+    });
+
     test('không lấy số quy đổi, % hay tên vitamin trong ngoặc làm dạng', () {
       expect(
         _forms(const [

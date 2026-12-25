@@ -326,7 +326,7 @@ Mỗi dòng thành ít nhất một test (`app/test/label_ai_safety_test.dart` m
 
 | Nhãn ghi | Ví dụ | App làm |
 |---|---|---|
-| Tên hàng là beta-caroten, lượng ghi mg, g hay µg | `Beta-Carotene 6 mg`, `Natural Beta-Carotene 15 mg`, `Beta-carotene 600 mcg` | Khối lượng beta-caroten: tính là 3.000, 7.500, 300 µg vitamin A |
+| Tên hàng là beta-caroten, lượng ghi mg, g hay µg | `Beta-Carotene 6 mg`, `Beta Carotene (Vitamin A Precursor) 15 mg`, `Beta-carotene 600 mcg` | Khối lượng beta-caroten: tính là 3.000, 7.500, 300 µg vitamin A |
 | Hàng ghi µg nhưng số đó là lượng vitamin A | `Beta-Carotene 900 mcg 100%`, `Beta-Carotene 240 mcg RE`, `Beta-Carotene (as Vitamin A) 900 mcg` | µg vitamin A, như trước |
 | Hàng ghi µg, cạnh một dòng vitamin A có lượng bằng hoặc lớn hơn | `Vitamin A 1500 mcg 167%`, dưới là `Beta-Carotene 900 mcg` | Phần của tổng ở dòng kia: µg vitamin A, như trước |
 | Hàng ghi µg RAE hay IU | `Beta-Carotene 25000 IU`, `Beta-Carotene 900 mcg RAE` | Vitamin A, như trước |
@@ -338,6 +338,7 @@ Mỗi dòng thành ít nhất một test (`app/test/label_ai_safety_test.dart` m
 - **Vì sao xét số %:** chỉ vitamin A có giá trị hằng ngày, beta-caroten thì không. Hàng ghi µg có số % thì số đó là vitamin A.
 - **Ngoặc nêu lại lượng vitamin A** (`Beta-Carotene 3 mg (5000 IU Vitamin A)`): giữ một dòng, tính theo khối lượng.
 - **Số % in cạnh lượng mg** được so sau khi đổi sang µg vitamin A.
+- **Chữ dẫn và dấu đầu dòng trước tên** (`Thành phần: Beta caroten 3 mg`, `Mỗi viên chứa Beta caroten 600 mcg`, `• `, `1. `) không đổi cách tính. Chữ dẫn có tên một chất thì chất đó là tên hàng: `Vitamin A: Beta-Carotene 900 mcg` là vitamin A.
 - **Một lượng ghi hai lần** (DSLD 217249: 25.000 IU và 15 mg): cả hai dòng phải kiểm, như các dòng trùng khác.
 - **Người dùng chọn được** ở ô "Vitamin A tính theo": "Khối lượng beta-caroten (2 µg = 1 µg vitamin A)". Màn Xác nhận ghi rõ số được tính, vd. "6 mg · Beta-Carotene · tính là 3000 µg RAE".
 - **Sản phẩm đã lưu không tự đổi.** Thêm lại sản phẩm hoặc sửa dòng thì có số mới.

@@ -594,7 +594,10 @@ class SupplementLabelParser {
 
   /// Tên "vitamin a" (OCR có thể đọc hỏng chữ "vitamin": "vanin a", "min a", "vitamina").
   static final _vitANameRe = RegExp(r'(?:\b[a-z]{2,9}[\s\-]+|vit[a-z]{0,6})a\b');
-  static final _proVitaminARe = RegExp(r'(?:pro[\s\-]*|tiền\s+(?:(?:chất|tố)\s+)?(?:của\s+)?)vitamin\s*a\b');
+  static final _proVitaminARe = RegExp(
+    r'(?:pro[\s\-]*|tiền\s+(?:(?:chất|tố)\s+)?(?:của\s+)?|precursor\s+(?:of|to)\s+)vitamin\s*a\b|'
+    r'\bvitamin\s*a\s+precursor\b',
+  );
 
   /// Mở đầu phần nêu dạng ngay sau lượng: "(as beta-carotene)", "(5000 IU)", "as beta-carotene".
   static final _formAfterAmountRe = RegExp(r'[^a-zà-ỹ(\n]*(?:\(|(?=(?:as|from)\s))');
@@ -1218,6 +1221,23 @@ class SupplementLabelParser {
       if (_depthAt(head, m.start) <= 0) from = _percentAfterRe.matchAsPrefix(head, m.end)?.end ?? m.end;
     }
     return head.substring(from);
+  }
+
+  /// Chỗ hết chữ dẫn trước tên (chữ đã bỏ dấu): "Thành phần:", "Mỗi viên chứa", "Each softgel contains".
+  static final _leadInEndRe = RegExp(
+    r'(?::(?!\d)|(?<![a-z])(?:contains?|provides?|co chua|chua|cung cap)(?![a-z]))\s*:?\s*',
+  );
+
+  /// [head] bỏ chữ dẫn đứng trước tên: "Thành phần (1 viên): Beta caroten", "Mỗi viên chứa Beta caroten". Chữ dẫn có
+  /// tên một chất ("Vitamin A: beta-carotene") thì giữ, vì đó mới là tên của dòng.
+  static String _withoutLeadIn(String head) {
+    final folded = foldVietnameseChars(head);
+    final end = _leadInEndRe
+        .allMatches(folded)
+        .where((m) => _depthAt(head, m.start) <= 0 && _anyLetterRe.hasMatch(folded.substring(m.end)))
+        .lastOrNull
+        ?.end;
+    return end == null || _matchName(head.substring(0, end).toLowerCase()) != null ? head : head.substring(end);
   }
 
   /// Ngoặc mà hàng [row] đóng lại mở từ một trong ba hàng ngay trên bằng "as", "from"…, vd. "Potassium (from EDTA
@@ -2017,10 +2037,11 @@ class SupplementLabelParser {
             after.write('${indexed[k].$2 == indexed[k - 1].$2 ? ' ' : '\n'}${lines[k]}');
           }
           // "Vitamin A" ở hàng trên thì "Beta Carotene 900 mcg" là dạng của nó, không phải tên riêng.
-          final name = sameNutrientContext.isEmpty ? _betaCaroteneName(head) : null;
+          final own = _withoutLeadIn(head);
+          final name = sameNutrientContext.isEmpty ? _betaCaroteneName(own) : null;
           if (!(name == null
               ? _onlyBetaCarotene('$sameNutrientContext $head', '$after')
-              : _onlyBetaCarotene(_withoutRestatements(head), _withoutRestatements('$after')))) {
+              : _onlyBetaCarotene(_withoutRestatements(own), _withoutRestatements('$after')))) {
             form = NutrientForm.unknown;
           } else if (name != null) {
             betaName = name;
@@ -2040,7 +2061,7 @@ class SupplementLabelParser {
 
       // Tên hợp chất đứng trước chữ "tương đương": "Kẽm gluconat tương đương 10 mg kẽm".
       final gives = element == null ? null : _givesRe.firstMatch(foldVietnameseChars(head));
-      final nameHead = gives == null ? head : head.substring(0, gives.start);
+      final nameHead = _withoutLeadIn(gives == null ? head : head.substring(0, gives.start));
       // Phần tên: chữ mượn từ hàng trên (nếu có) và chữ trước lượng.
       final labelForm =
           betaName ??
@@ -2457,10 +2478,12 @@ class SupplementLabelParser {
     return !_amountUnitRe.hasMatch(t);
   }
 
+  /// Ngoặc, dấu câu, dấu đầu dòng, số thứ tự ("• ", "1. ") ở hai đầu chữ dạng.
+  static final _formEdgesRe = RegExp(r'^(?:[\s(\[,;:.*†‡•·▪–—-]|\d{1,2}[.)]\s)+|[\s)\],;:.*†‡-]+$');
+
   static String? _cleanForm(String? raw) {
     if (raw == null) return null;
-    var t = _formCore(raw);
-    t = t.replaceAll(RegExp(r'^[\s(\[,;:.*†‡-]+|[\s)\],;:.*†‡-]+$'), '').trim();
+    final t = _formCore(raw).replaceAll(_formEdgesRe, '').trim();
     if (t.length < 3 || !RegExp('[a-zA-ZÀ-ỹ]{3}').hasMatch(t)) return null;
     return t.length > labelFormMaxLength ? t.substring(0, labelFormMaxLength) : t;
   }
