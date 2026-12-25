@@ -131,7 +131,7 @@ Công cụ Python `tools/build_food_library.py` đọc dữ liệu tải về c�
    - Kiểm hợp lý đơn vị trước khi lưu (xem Câu hỏi đã chốt 4): nếu nghi nhầm đơn vị, nhắc ngay dưới ô/hộp thoại xác nhận, không chặn lưu khi người dùng xác nhận đúng.
    - Nếu tick `"Lưu để dùng lại"`: lưu `custom_foods` + `custom_food_lines` cùng giao dịch hoặc trước khi ghi `food_entries` với `food_ref = 'custom:<id>'`. Khi ô Đường bổ sung nhập `0` phải lưu dòng `addedSugar = 0 g` vào `custom_food_lines`; bỏ trống mới không lưu dòng này.
 3. **Sửa món đã ghi (`Sửa mục`):**
-   - Đổi khẩu phần: món theo nhãn gọi `scaleLabelFoodPortion`; món `usda:` / `recipe:` đọc `FoodDetail` từ thư viện tính lại dòng chất theo `pack` hiện tại và gọi `replaceFoodLines(..., packVersion: pack.version)`.
+   - Đổi khẩu phần: món theo nhãn gọi `scaleLabelFoodPortion`; món `usda:` / `recipe:` đọc `FoodDetail` từ thư viện tính lại dòng chất theo `pack` hiện tại và gọi `replaceFoodLines(..., packVersion: pack.version)`. Món nhà nấu (`home:`) không nằm trong thư viện: nhân các dòng đã ghi theo số phần, giữ `packVersion` cũ, không hiện ghi chú "không còn trong thư viện" (sửa 25/12/2026).
    - Đổi giờ/bữa/ngày: cập nhật `at`, `meal`, `day` (và `intake_lines.day`) trong một giao dịch qua `updateFoodMeta` / `moveFood`, tải lại cả ngày cũ và ngày mới nếu đổi ngày, kiểm lại cờ UL và đường bổ sung.
 
 ### 5. Lỗi và biên

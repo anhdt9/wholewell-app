@@ -48,6 +48,12 @@ void main() {
     expect(sugarCheck(_pack, items).unknownSugarFoods, ['Món 9']);
   });
 
+  test('chỉ món thư viện tra lại được theo mã; món nhãn, món đã lưu, món nhà nấu thì không', () {
+    bool fromLibrary(String? ref) => _food(1, Meal.lunch, const [], foodRef: ref).fromLibrary;
+    expect(['usda:1', 'recipe:pho-bo'].map(fromLibrary), [true, true]);
+    expect([null, 'custom:3', 'home:1'].map(fromLibrary), [false, false, false]);
+  });
+
   group('món nhập theo nhãn thiếu số (đặc tả audit-ux-2026-12-04, mục 3)', () {
     IntakeLine l(String key, double v, {IntakeSource source = IntakeSource.food}) =>
         IntakeLine(nutrientId: key, source: source, amounts: {key: v});
