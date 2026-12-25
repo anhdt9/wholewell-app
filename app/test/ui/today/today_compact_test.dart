@@ -165,6 +165,27 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('mục đường bổ sung: món mới biết một phần đường vẫn được cộng, kèm dòng số thật có thể cao hơn', (
+      tester,
+    ) async {
+      usePhoneViewport(tester, size: const Size(412, 4000));
+      final state = await _state();
+      for (final label in ['Canh chua cá', 'Canh chua cá thêm']) {
+        await state.addItem(
+          IntakeItem(
+            label: label,
+            source: IntakeSource.food,
+            meal: MealSlot.lunch,
+            addedSugarKnown: false,
+            nutrients: const {'energyKcal': 200, 'protein': 15, 'fat': 5, 'carbohydrate': 20, 'addedSugar': 6},
+          ),
+        );
+      }
+      await pumpApp(tester, state, testTodayScreen(state));
+      expect(find.text('Vượt 10 g mỗi bữa: bữa trưa 12 g'), findsOneWidget);
+      expect(find.text('Có 2 món chưa rõ hết đường bổ sung, số thật có thể cao hơn.'), findsOneWidget);
+    });
+
     testWidgets('chữ 200% ở 360 dp: mục một chất, mục có phạm vi, mục đường, thẻ Năng lượng hai trạng thái không tràn; '
         'trợ năng đạt', (tester) async {
       usePhoneViewport(tester, size: const Size(360, 8000));

@@ -3018,7 +3018,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String todaySugarUnknown(int count) {
-    return 'Chưa tính đường bổ sung của $count món (nhãn không ghi riêng).';
+    return 'Có $count món chưa rõ hết đường bổ sung, số thật có thể cao hơn.';
   }
 
   @override

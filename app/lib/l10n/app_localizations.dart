@@ -5254,7 +5254,7 @@ abstract class AppLocalizations {
   /// Hôm nay: món chưa rõ đường bổ sung.
   ///
   /// In vi, this message translates to:
-  /// **'Chưa tính đường bổ sung của {count} món (nhãn không ghi riêng).'**
+  /// **'Có {count} món chưa rõ hết đường bổ sung, số thật có thể cao hơn.'**
   String todaySugarUnknown(int count);
 
   /// Hôm nay: chú thích phần thực phẩm.
