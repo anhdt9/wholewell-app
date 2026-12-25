@@ -37,7 +37,8 @@ Hai chỗ người dùng dễ vượt giới hạn an toàn mà chưa thấy rõ
   - **Engine:** không có hàm mới.
   - **`SupplementOverlapUseCase`** (mới, `app/lib/domain/use_cases/`): nhận danh sách sản phẩm (thành phần theo khẩu phần) và lịch đang chạy (thời gian biểu đang bật, lịch chưa kết thúc, không tạm dừng), trả:
     - `byNutrient`: mỗi chất có trong **từ 2 sản phẩm** đang có lịch: danh sách `{productId, tên, lượng mỗi khẩu phần, lượng theo lịch mỗi ngày}`, tổng theo lịch mỗi ngày, phần tính vào giới hạn, giới hạn (nếu có).
-    - `forProduct(productId)`: các chất của sản phẩm này cũng có trong sản phẩm khác đang có lịch.
+      - Tổng, giới hạn và phần tính vào giới hạn của từng sản phẩm (`counted`) tính theo chất mang giới hạn (`limitId`: axit folic của folate, retinol của vitamin A, chất khác là chính nó) và hiện bằng đơn vị của chất đó. Phần tính vào giới hạn của các sản phẩm cộng lại đúng bằng tổng (thêm 25/12/2026, [kiểm toán dinh dưỡng](../audit-dinh-duong-2026-12-24.md) D06; trước đó tổng và giới hạn axit folic mang nhầm đơn vị µg DFE).
+    - `forProduct(productId)`: các chất của sản phẩm này cũng có trong sản phẩm khác đang có lịch. Dòng ghi "axit folic" tính vào folate, như `byNutrient` (thêm 25/12/2026, D06; trước đó bị bỏ sót).
   - Lượng theo lịch mỗi ngày tính như `ScheduleSafetyUseCase` (theo thứ trong tuần thì lấy ngày nhiều nhất), để hai chỗ ra cùng một số.
   - **`AddFoodViewModel`:** thêm `ulPreview` như `SupplementDoseViewModel`: khi khẩu phần đổi, chờ 300 ms rồi gọi `ulPreviewFlags` với dòng chất của món, ngày và giờ đang chọn.
 - **Luồng xử lý:**
@@ -59,6 +60,9 @@ Hai chỗ người dùng dễ vượt giới hạn an toàn mà chưa thấy rõ
 - [ ] Sản phẩm không có lịch hoặc đã lưu trữ không xuất hiện.
 - [ ] Chi tiết B-complex hiện "B6 cũng có trong: Viên tổng hợp …" khi cả hai có lịch; không hiện mục này khi không có chất trùng.
 - [ ] Magie trùng giữa hai sản phẩm: tổng tính giới hạn chỉ gồm bổ sung.
+- [x] Hai sản phẩm, mỗi sản phẩm 600 µg axit folic: mỗi dòng 1020 µg DFE kèm "600 µg axit folic", tổng 1200 µg axit folic, vượt giới hạn 1000 µg (D06).
+- [x] Phần tính vào giới hạn của các sản phẩm cộng lại đúng bằng tổng: folate, vitamin A có beta-caroten, vitamin E tổng hợp, canxi và sắt chưa rõ dạng (D06).
+- [x] Chi tiết sản phẩm có nhãn ghi "axit folic" vẫn hiện folate trong mục "Cũng có trong sản phẩm khác" (D06).
 - [ ] Ghi 100 g gan lợn khi retinol trong ngày đã gần giới hạn: thẻ báo trước hiện với số khớp `ulPreviewFlags`; bấm lưu vẫn lưu được.
 - [ ] Ghi món không có dòng tính giới hạn: không có thẻ, không gọi hàm tính.
 - [ ] Không có chữ khuyên ngừng, giảm hay đổi sản phẩm (test kiểm chuỗi ARB mới).
