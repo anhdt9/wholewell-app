@@ -104,6 +104,7 @@ Số lần chạm của luồng chính không đổi. Dạng trên nhãn đượ
 
 - Số lệch với % in trên nhãn (đặc tả mục 4): như dòng Riboflavin ở trên. Không có nút "Dùng số này": % trên nhãn đã làm tròn nên số ngụ ý chỉ là khoảng, người dùng tự nhập theo nhãn.
 - Hàng có nhiều chất mà số lượng không khớp số tên (đặc tả mục 2): mỗi dòng không có lượng, câu "Hàng này trên nhãn có nhiều chất, app chưa chắc số nào của chất nào. Bấm Sửa và nhập theo nhãn."
+- Nhãn chỉ ghi tên hợp chất khoáng, vd. "Magnesium oxide 400 mg" (thêm 25/12/2026, [đặc tả](../specs/label-scan-inventory.md) mục B1.8): dòng phụ `400 mg · Magnesium oxide`, dưới là câu nhắc. Số % in cạnh lượng khớp thì không nhắc.
 
 **Ảnh hàng trên nhãn** (dưới mỗi dòng đọc từ ảnh):
 
@@ -220,6 +221,8 @@ Số lần chạm của luồng chính không đổi. Dạng trên nhãn đượ
 | Câu cần kiểm: đã đọc theo % (duyệt 13/12/2026) | Số này đọc theo % in trên nhãn ({phần trăm}%): {số} {đơn vị}. Bấm Sửa nếu khác nhãn. |
 | Thẻ ở bảng Sửa dòng: đã đọc theo % | Số này đọc theo % in trên nhãn ({phần trăm}%): {số} {đơn vị}. So với nhãn rồi bấm Xác nhận. |
 | Câu cần kiểm: hàng nhiều chất | Hàng này trên nhãn có nhiều chất, app chưa chắc số nào của chất nào. Bấm Sửa và nhập theo nhãn. |
+| Câu cần kiểm: nhãn ghi tên hợp chất (duyệt cùng PR sửa D04) | Nhãn ghi tên hợp chất, số này có thể nhiều hơn lượng {chất} thật. Bấm Sửa để so với nhãn. |
+| Thẻ ở bảng Sửa dòng: nhãn ghi tên hợp chất (duyệt cùng PR sửa D04) | Số này có thể là của cả hợp chất, nhiều hơn lượng {chất} thật. Nhãn có ghi riêng lượng {chất} thì nhập số đó. Nếu không, bấm Xác nhận: app tính cả số này là {chất}. |
 | Tiêu đề mục | Chưa nhận ra ({số}) |
 | Mô tả mục | Hàng có số trên nhãn nhưng app chưa biết là chất gì. Thêm nếu cần. |
 | Nút ở mỗi hàng | Thêm |

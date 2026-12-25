@@ -43,6 +43,10 @@ enum IngredientReviewReason {
   percentMismatch,
   groupsDiffer,
 
+  /// Nhãn chỉ ghi tên hợp chất khoáng ("Magnesium oxide 400 mg"): số này có thể là của cả hợp chất (đặc tả
+  /// label-scan-inventory, mục B1.8).
+  compoundName,
+
   /// Danh sách có dòng khác cùng chất, cùng dạng hay có dòng chưa rõ dạng: cộng cả hai có thể gấp đôi lượng (đặc tả
   /// audit-logic-2026-12, mục 3).
   duplicateNutrient,
@@ -158,6 +162,7 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
     if (l.groupsDiffer) return IngredientReviewReason.groupsDiffer;
     if (l.ambiguousAmount && !agrees) return IngredientReviewReason.ambiguousNumber;
     if (l.lostDecimal && !agrees) return IngredientReviewReason.lostDecimal;
+    if (compoundNameUnclear(l)) return IngredientReviewReason.compoundName;
     if (!l.duplicateReviewed && hasDuplicate(l)) return IngredientReviewReason.duplicateNutrient;
     return null;
   }
@@ -184,6 +189,10 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
     percents: l.labelPercents,
     alternatives: l.altAmounts,
   );
+
+  /// Dòng khoáng chỉ ghi tên hợp chất mà không biết số là của hợp chất hay của chất. Số % in cạnh lượng khớp với chính
+  /// lượng đó thì nó là của chất.
+  bool compoundNameUnclear(EditableIngredient l) => l.compoundNameOnly && !percentAgrees(l);
 
   /// Danh sách có dòng khác (không phải [l]) cùng chất với [l], mà dạng không cho biết là hai lượng riêng
   /// ([EditableIngredient.formsMayMatch]).

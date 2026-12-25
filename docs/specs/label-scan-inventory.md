@@ -289,6 +289,22 @@ Mỗi dòng thành ít nhất một test (`app/test/label_ai_safety_test.dart` m
 - **Biểu diễn:** lượng nguyên tố là `isCompound = false`, `form` giữ dạng ghi trong `(as …)` (vd. `calcium_carbonate`; engine bỏ qua dạng khi tính lượng nguyên tố); chưa rõ dạng là `isCompound = true`, `form = unknown` (như khi người dùng chọn `Chưa rõ dạng` trong bảng sửa dòng). Không đổi engine.
 - **Hệ quả:** đổi kết quả với nhãn Mỹ có `(as …)` (số tính vào giới hạn tăng) và với dòng như `Iron (ferrous fumarate) 100 mg`. Phải sửa test ở [label_scan_inventory_test.dart:15-38](../../app/test/label_scan_inventory_test.dart#L15-L38), và ghi rõ trong mô tả PR.
 
+**Khoáng ghi bằng tên hợp chất** (thêm 25/12/2026, [kiểm toán dinh dưỡng](../audit-dinh-duong-2026-12-24.md) D04; chủ dự án duyệt cách làm 25/12/2026). Trước đó app lấy số đứng cạnh tên hợp chất làm lượng của chất và coi là chắc chắn: `Ferrous sulfate 325 mg (65 mg elemental iron)` thành 325 mg sắt. Quy tắc dưới đây dùng cả khi đọc ảnh nhãn và khi lấy từ thư viện DSLD, cho mọi khoáng app theo dõi trừ natri, clorua (app chỉ nhận khi tên đứng riêng) và niken (không nhãn nào trong DSLD ghi bằng tên hợp chất).
+
+| Nhãn ghi | Ví dụ | App làm |
+|---|---|---|
+| Lượng của chính chất, bên cạnh lượng hợp chất | `Kẽm gluconat 70 mg (tương đương 10 mg kẽm)`, `Zinc gluconate 35 mg equiv. zinc 5 mg`, `Magnesium oxide 400 mg (241 mg elemental magnesium)` | Lấy lượng của chất: 10, 5, 241 mg. Tên hợp chất là dạng trên nhãn |
+| Chỉ tên hợp chất | `Magnesium oxide 400 mg`, `Zinc (zinc gluconate) 15 mg` | Giữ số trên nhãn, dòng thành "cần kiểm". Không tự quy đổi |
+| Tên hợp chất là nguồn | `Magnesium (as magnesium oxide) 250 mg`, `Kẽm (dưới dạng kẽm gluconat) 10 mg`, `Zinc 15 mg (zinc gluconate)` | Số là lượng của chất, như trước |
+
+- **Nhận lượng của chính chất** khi cạnh số có tên chất hoặc ký hiệu hóa học (`48 mg Mg2+`), kèm "tương đương", "chứa", "cung cấp", "equiv.", "providing", "elemental", "nguyên tố"…, ở cùng hàng hay ở hai hàng dưới. Trong ngoặc sau tên hợp chất thì chỉ cần tên chất: `Zinc sulfate 220 mg (zinc 50 mg)`.
+- **Không lấy số ghi kèm** khi số đó là của một viên ("per capsule", "mỗi viên"), của hợp chất hay chất khác, hoặc nhãn ghi hai số khác nhau. Số ghi kèm lớn hơn cả hợp chất thì một trong hai đã đọc sai: giữ số của dòng, dòng cần kiểm. Nhãn chỉ ghi tỷ lệ ("60% elemental") thì app không tự tính.
+- **Không hỏi lại** khi số % in cạnh lượng khớp với chính lượng đó: số ấy là của chất.
+- **Người dùng xác nhận** qua bảng Sửa dòng thì app tính cả số là lượng của chất.
+- **Giữ cách tính cũ:** canxi, sắt có tỷ lệ hợp chất trong gói và nhãn không ghi lượng của chất thì theo bảng ở trên; bo, vanadi là chưa rõ dạng (duyệt 05/12/2026).
+- **Sản phẩm đã lưu không tự đổi.**
+- **Chưa làm:** beta-caroten ghi theo khối lượng, tocopherol hỗn hợp tính là vitamin E (phần còn lại của D04).
+
 ### B1.9. Ngoài phạm vi
 
 - Nhập tay nhãn thực phẩm ([label_food_screen.dart:41](../../app/lib/ui/label_food_screen.dart#L41)): giữ đơn vị chọn sẵn theo chất. Bảng Nutrition Facts ghi mỗi chất một đơn vị cố định, và người dùng thấy đơn vị trên ô nhập; đây không phải đoán từ dữ liệu.

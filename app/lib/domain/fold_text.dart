@@ -3,17 +3,21 @@
 library;
 
 /// Bỏ dấu tiếng Việt, chữ thường, gộp khoảng trắng.
-String foldVietnamese(String s) {
+String foldVietnamese(String s) =>
+    // Chữ có dấu rời (NFD, vd. từ OCR) thì bỏ luôn các dấu kết hợp U+0300 đến U+036F.
+    foldVietnameseChars(s).replaceAll(_combiningMarks, '').replaceAll(_spaces, ' ').trim();
+
+/// Bỏ dấu và viết thường từng chữ, giữ nguyên độ dài: vị trí trong chuỗi trả về cũng là vị trí trong [s].
+String foldVietnameseChars(String s) {
   const from = 'àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ';
   const to = 'aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd';
-  final lower = s.toLowerCase();
   final out = StringBuffer();
-  for (final ch in lower.split('')) {
-    final i = from.indexOf(ch);
-    out.write(i < 0 ? ch : to[i]);
+  for (final ch in s.split('')) {
+    final lower = ch.toLowerCase();
+    final i = from.indexOf(lower);
+    out.write(i < 0 ? lower[0] : to[i]);
   }
-  // Chữ có dấu rời (NFD, vd. từ OCR) thì bỏ luôn các dấu kết hợp U+0300 đến U+036F.
-  return out.toString().replaceAll(_combiningMarks, '').replaceAll(_spaces, ' ').trim();
+  return out.toString();
 }
 
 final _combiningMarks = RegExp(r'[̀-ͯ]');

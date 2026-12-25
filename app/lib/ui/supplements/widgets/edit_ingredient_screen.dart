@@ -156,6 +156,8 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
       if (widget.initial.ambiguousAmount) l10n.editLineAmbiguousNumber,
       if (widget.initial.lostDecimal) l10n.editLineLostDecimal,
       if (widget.initial.rowUncertain) l10n.editLineRowUnclear,
+      if (widget.initial.nutrientId case final id? when vm.compoundNameUnclear(widget.initial))
+        l10n.editLineCompoundName(l10n.ingredientNutrientName(vm.pack, id).toLowerCase()),
       if (vm.largeAmountWarning(widget.initial)) l10n.largeAmountWarning,
       if (widget.initial.readByPercent case final p?)
         l10n.editLineReadByPercent(fmt(p), fmt(widget.initial.labelAmount!), unitLabel(widget.initial.labelUnit!.name)),

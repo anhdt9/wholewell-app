@@ -31,6 +31,10 @@ class EditableIngredient {
   /// tắt khi người dùng xác nhận qua bảng sửa dòng.
   bool rowUncertain;
 
+  /// Nhãn chỉ ghi tên hợp chất khoáng, không ghi lượng của chính chất (xem `ParsedIngredientLine.compoundNameOnly`): số
+  /// này có thể là của cả hợp chất; tắt khi người dùng xác nhận qua bảng sửa dòng.
+  bool compoundNameOnly;
+
   /// Thư viện nhãn ghi lượng khác nhau cho các nhóm đối tượng mà không có nhóm người lớn; tắt khi người dùng xác nhận
   /// qua bảng sửa dòng.
   bool groupsDiffer;
@@ -81,6 +85,7 @@ class EditableIngredient {
     this.ambiguousAmount = false,
     this.lostDecimal = false,
     this.rowUncertain = false,
+    this.compoundNameOnly = false,
     this.groupsDiffer = false,
     this.duplicateReviewed = false,
     this.folicAcidUg,
@@ -106,6 +111,7 @@ class EditableIngredient {
       ambiguousAmount: p.ambiguousAmount,
       lostDecimal: p.lostDecimal,
       rowUncertain: p.rowUncertain,
+      compoundNameOnly: p.compoundNameOnly,
       folicAcidUg: p.folicAcidUg,
       labelPercents: p.labelPercents,
       altAmounts: p.altAmounts,
