@@ -106,18 +106,22 @@ void main() {
     expect(journal.deleted, ['food:3']);
   });
 
-  test('Sửa món đã lưu (custom:) không tra thư viện', () async {
-    final vm = EditFoodViewModel(
-      food: FakeFoodRepository(),
-      settings: FakeSettingsRepository(),
-      journalDay: FakeJournalDayRepository(),
-      entry: _entry(foodRef: 'custom:7', unit: 'g', qty: 100),
-    );
-    addTearDown(vm.dispose);
-    await pumpEventQueue();
-    expect(vm.missingFromLibrary, isFalse);
-    vm.step(1);
-    expect(vm.qty, 150);
+  test('Sửa món đã lưu (custom:), món nhà nấu (home:): không tra thư viện, không báo món không còn', () async {
+    for (final ref in ['custom:7', 'home:7']) {
+      final food = FakeFoodRepository();
+      final vm = EditFoodViewModel(
+        food: food,
+        settings: FakeSettingsRepository(),
+        journalDay: FakeJournalDayRepository(),
+        entry: _entry(foodRef: ref, unit: 'g', qty: 100),
+      );
+      addTearDown(vm.dispose);
+      await pumpEventQueue();
+      expect(vm.missingFromLibrary, isFalse, reason: ref);
+      expect(food.calls, isEmpty, reason: ref);
+      vm.step(1);
+      expect(vm.qty, 150, reason: ref);
+    }
   });
 
   testWidgets('màn Sửa món: lưu ý món không còn trong thư viện; nút − / + cập nhật ô nhập', (tester) async {

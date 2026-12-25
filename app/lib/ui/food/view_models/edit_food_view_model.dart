@@ -33,8 +33,7 @@ class EditFoodViewModel extends ChangeNotifier {
     _settings = settings.watch(notifyListeners);
     save = Command0(_save);
     delete = Command0(() => _journalDay.deleteEntry((kind: JournalEntryKind.food, id: entry.id)));
-    final ref = entry.foodRef;
-    if (!isLabelFood && ref != null && !ref.startsWith('custom:')) unawaited(_loadLibrary(ref));
+    if (!isLabelFood && entry.fromLibrary) unawaited(_loadLibrary(entry.foodRef!));
   }
 
   static const gramLabel = 'Gram';

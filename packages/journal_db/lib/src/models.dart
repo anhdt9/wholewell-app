@@ -154,6 +154,10 @@ class FoodEntry {
   /// Món nhập theo nhãn hoặc món đã lưu: số người dùng bỏ trống là "chưa rõ" (đặc tả audit-ux-2026-12-04, mục 3).
   bool get fromLabel => foodRef == null || foodRef!.startsWith('custom:');
 
+  /// Món của thư viện món, tra lại được theo mã [foodRef]. Món nhập theo nhãn, món đã lưu và món nhà nấu thì không: ba
+  /// loại này nằm trong nhật ký, không phải "không còn trong thư viện".
+  bool get fromLibrary => !fromLabel && homeRecipeIdOf(foodRef) == null;
+
   /// false: chưa có số năng lượng (khác 0 kcal), hoặc món nhà nấu mới chỉ cộng được phần đã biết ([energyKcal]).
   bool get energyKnown => foodAmountKnown(lines, 'energyKcal', fromLabel: fromLabel);
 

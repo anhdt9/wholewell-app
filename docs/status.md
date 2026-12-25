@@ -1693,3 +1693,6 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - So hai bản thư viện: không dòng chất nào mất; món có sẵn chỉ thêm hai dòng số 0 (muối i-ốt 0 kcal, nước lựu 0 g đạm); thêm 18 món SR Legacy trước đây bị loại vì trùng tên bản thiếu năng lượng.
     - Còn lại: món đã ghi trước đó giữ số cũ. Vi chất chưa phân biệt được 0 với thiếu số. Quả pawpaw không có bản nào đủ số nên không tìm thấy nữa.
     - Test: `home_recipe_partial_amounts_test` (mới, thư viện thật), `home_recipe_food_test`, `food_library_missing_energy_test`, `intake_test`, `food_library_test`; `check_food_library.py` kiểm chỉ mục tìm và tên tiếng Việt.
+334. **Sửa món nhà nấu đã ghi không còn báo nhầm "Món không còn trong thư viện hiện tại"** (25/12/2026, nhánh `sua-loi/sua-mon-nha-nau-bao-nham`; gặp khi sửa D10, chủ dự án duyệt 25/12/2026, chỉ bỏ câu báo sai).
+    - Lỗi có từ khi có món nhà nấu: màn Sửa món tra mã `home:` trong thư viện món nên luôn không thấy. Số tính theo số phần vẫn đúng. Nay chỉ tra mã của món thư viện (`FoodEntry.fromLibrary`, dùng chung cho sửa món và ghi lại món).
+    - Test: `portion_and_edit_test`, `home_recipe_partial_amounts_test` (thư viện thật), `intake_test`.

@@ -293,6 +293,7 @@ void main() {
       final entry = await _cookAndEat(state, _oldOil);
       await pumpApp(tester, state, testEditFoodScreen(state, entry));
       expect(find.text('Ít nhất 129 kcal'), findsOneWidget);
+      expect(find.textContaining('không còn trong thư viện'), findsNothing);
       await tester.tap(find.byIcon(AppIcons.add));
       await tester.pumpAndSettle();
       expect(find.text('Ít nhất 194 kcal'), findsOneWidget);

@@ -302,16 +302,15 @@ class JournalFoodRepository implements FoodRepository {
   }
 
   /// Bản ghi lại của [sample] vào bữa [meal] lúc [at]: món thư viện tính lại theo gói hiện tại; món nhãn, món đã lưu, món
-  /// không còn trong thư viện hoặc khẩu phần không đổi được ra gam thì giữ nguyên dòng chất đã ghi.
+  /// nhà nấu, món không còn trong thư viện hoặc khẩu phần không đổi được ra gam thì giữ nguyên dòng chất đã ghi.
   Future<FoodEntryInput> _repeatInput(
     FoodLibraryRepository? fl,
     FoodEntry sample, {
     required Meal meal,
     required DateTime at,
   }) async {
-    final ref = sample.foodRef;
-    if (ref != null && !ref.startsWith('custom:') && fl != null) {
-      final detail = await fl.getById(ref);
+    if (sample.fromLibrary && fl != null) {
+      final detail = await fl.getById(sample.foodRef!);
       final grams = detail?.gramsForPortion(sample.portionUnit, sample.portionQty);
       if (detail != null && grams != null && grams > 0) {
         return _libraryInput(
@@ -474,11 +473,10 @@ class JournalFoodRepository implements FoodRepository {
             await j.scaleLabelFoodPortion(old.id, newQty, at: newAt, meal: newMeal);
             lines = (await j.foodById(old.id))?.lines ?? lines;
           } else {
-            final ref = old.foodRef;
-            final detail = ref != null && !ref.startsWith('custom:') && fl != null ? await fl.getById(ref) : null;
+            final detail = old.fromLibrary && fl != null ? await fl.getById(old.foodRef!) : null;
             final grams = detail == null ? null : (newGramsIfLibrary ?? detail.gramsForPortion(targetUnit, newQty));
             final fromLibrary = fl != null && detail != null && grams != null && grams > 0;
-            // Món hoặc tên khẩu phần cũ không còn trong thư viện mới: nhân theo tỉ lệ, giữ bản gói cũ.
+            // Món nhà nấu, món hoặc tên khẩu phần cũ không còn trong thư viện mới: nhân theo tỉ lệ, giữ bản gói cũ.
             lines = fl != null && detail != null && grams != null && grams > 0
                 ? fl.computeLines(detail, grams, pack: pack)
                 : [for (final l in old.lines) l.scaled(newQty / old.portionQty)];
