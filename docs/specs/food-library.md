@@ -62,7 +62,12 @@ Công cụ Python `tools/build_food_library.py` đọc dữ liệu tải về c�
     - Các khóa trong `pack.nutrients` (bao gồm cả `retinol`, `folicAcid`, `carbohydrate`, `protein`, `fiber`, `linoleic`, `ala`, các vitamin & khoáng chất);
     - 3 khóa tính toán ngoài `pack.nutrients` của engine (`assessment.dart`): `energyKcal` (`kcal`), `fat` (`g`), `addedSugar` (`g`);
     - 1 khóa chỉ dùng để hiển thị thông tin dinh dưỡng món ăn (không đưa vào tính toán hay giới hạn của engine): `totalSugar` (`g`, từ USDA `2000` / `1063`).
-  - `foods_fts` (`VIRTUAL TABLE ... USING fts5(...)`): chỉ mục trên `name_vi`, `aliases_vi`, `search_ascii`, `name_en` để truy vấn dưới 20 ms trên máy tầm trung mà không nạp toàn bộ bảng vào bộ nhớ.
+  - **Món USDA không có số năng lượng** (thêm 25/12/2026, sửa D10 của [kiểm toán dinh dưỡng](../audit-dinh-duong-2026-12-24.md)): 50 món Foundation Foods.
+    - Vẫn nằm trong `foods` để món nhà nấu và lần ghi đã lưu đọc được theo mã, nhưng không vào chỉ mục tìm. Bản SR Legacy cùng tên có đủ số không bị loại vì trùng.
+    - 18 món có tên tiếng Việt (dầu ăn, hành lá, hành tím, cải thảo, bơ không muối…): tên và tên gọi khác chuyển sang bản có đủ số. Bản cũ giữ tên để món đã lưu hiện như trước.
+    - Muối ăn i-ốt (`746775`) lấy 0 kcal của "Salt, table" (`173468`): cùng thực phẩm, USDA ghi đủ bốn số 0. Build dừng nếu bản kia không còn là 0. Đây là ngoại lệ duy nhất; không suy năng lượng từ gam béo.
+    - Đạm, béo, bột đường bằng 0 g không có dòng khi món có năng lượng; món thiếu năng lượng thì giữ cả số 0 nguồn ghi rõ. Build dừng nếu có món đủ năng lượng mà thiếu một trong ba chất.
+  - `foods_fts` (`VIRTUAL TABLE ... USING fts5(...)`): chỉ mục trên `name_vi`, `aliases_vi`, `search_ascii`, `name_en` để truy vấn dưới 20 ms trên máy tầm trung mà không nạp toàn bộ bảng vào bộ nhớ. Từ 25/12/2026 chỉ gồm món có số năng lượng.
 - **Tách nguồn dinh dưỡng khi nhập USDA FDC + FPED:**
   - **Đạm, béo, bột đường, năng lượng, chất xơ, khoáng chất, vitamin thường:** gán `source = food` theo giá trị /100 g. `Sugars, Total` đọc cả ID `2000` (SR Legacy, FNDDS) lẫn ID `1063` (Foundation Foods) và lưu dưới khóa hiển thị `totalSugar`.
   - **Folate:**

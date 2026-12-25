@@ -28,7 +28,7 @@ RECIPES_PATH = DATA / "vn_recipes.json"
 OUT_DB = ROOT / "app/assets/food_library.db"
 OUT_MANIFEST = ROOT / "app/assets/food_library_manifest.json"
 
-LIBRARY_VERSION = "2026.12.25-1"
+LIBRARY_VERSION = "2026.12.25-2"
 BUILT_AT = "2026-12-25"
 USDA_RELEASE = "FDC Foundation 2026-10 / SR Legacy 2018-04 / FNDDS 2021-2023"
 FPED_RELEASE = "FPED 2021-2023"
@@ -126,6 +126,14 @@ def load_fped_map() -> dict[int, float]:
     return out
 
 
+ENERGY_USDA_IDS = (1008, 2048, 2047)
+MACRO_USDA_IDS = {"protein": (1003,), "fat": (1004, 1085), "carbohydrate": (1005, 1050)}
+
+# Bản USDA không có số năng lượng, nhưng bản khác của đúng thực phẩm đó ghi rõ 0 kcal và 0 g đạm, béo, bột đường: dùng
+# số 0 của bản kia (build dừng nếu bản kia không còn là 0). Chỉ có muối ăn i-ốt, bản duy nhất có số i-ốt; thiếu số 0 này
+# thì mọi món nêm muối i-ốt bị coi là chưa rõ năng lượng.
+ZERO_ENERGY_FROM = {746775: 173468}  # Salt, table, iodized <- Salt, table
+
 # Ánh xạ USDA nutrient.id -> (nutrient_id_trong_pack, unit, scale)
 DIRECT_NUTRIENT_MAP = {
     1003: ("protein", "g", 1.0),
@@ -180,6 +188,7 @@ def extract_nutrients(food_obj: dict, added_sugar_g: float | None) -> tuple[list
             by_id[int(nid)] = (float(amt), fn)
 
     rows = []
+    energy_known = any(i in by_id for i in ENERGY_USDA_IDS)
 
     def add_first(ids, key, unit, keep_zero=False):
         for nid in ids:
@@ -191,9 +200,11 @@ def extract_nutrients(food_obj: dict, added_sugar_g: float | None) -> tuple[list
 
     # Năng lượng giữ cả số 0 nguồn ghi rõ (nước, trà, đồ uống ăn kiêng): không có dòng nào nghĩa là nguồn không có số,
     # app hiện "chưa rõ" thay vì 0 kcal (rà soát chất lượng 08/12/2026, mục 2).
-    add_first((1008, 2048, 2047), "energyKcal", "kcal", keep_zero=True)
-    add_first((1004, 1085), "fat", "g")
-    add_first((1005, 1050), "carbohydrate", "g")
+    # Món có năng lượng thì tệp USDA luôn có đủ đạm, béo, bột đường (build kiểm), nên không có dòng nghĩa là 0. Món thiếu
+    # năng lượng thì không chắc: giữ cả số 0 nguồn ghi rõ, không có dòng nghĩa là nguồn không có số.
+    add_first(ENERGY_USDA_IDS, "energyKcal", "kcal", keep_zero=True)
+    add_first(MACRO_USDA_IDS["fat"], "fat", "g", keep_zero=not energy_known)
+    add_first(MACRO_USDA_IDS["carbohydrate"], "carbohydrate", "g", keep_zero=not energy_known)
     add_first((2000, 1063), "totalSugar", "g")
     add_first((1316, 1269), "linoleic", "g")
     add_first((1404, 1270), "ala", "g")
@@ -206,6 +217,8 @@ def extract_nutrients(food_obj: dict, added_sugar_g: float | None) -> tuple[list
         if usda_id not in by_id:
             continue
         val = by_id[usda_id][0] * scale
+        if pack_id == "protein" and val == 0 and not energy_known:
+            rows.append((pack_id, "food", None, 0.0, None, unit))
         if val <= 0 and pack_id != "fiber":
             continue
         if pack_id == "niacin" and val > 0:
@@ -360,6 +373,25 @@ def extract_portions(food_id: str, food_obj: dict) -> tuple[list[tuple], str | N
     return portions, default_id
 
 
+def macro_gaps(food_obj: dict) -> list[str]:
+    """Đạm, béo, bột đường mà món **có năng lượng** thiếu số trong tệp USDA; rỗng khi đủ hoặc khi món không có năng lượng."""
+    have = {
+        (fn.get("nutrient") or {}).get("id") for fn in food_obj.get("foodNutrients", []) if fn.get("amount") is not None
+    }
+    if have.isdisjoint(ENERGY_USDA_IDS):
+        return []
+    return [key for key, ids in MACRO_USDA_IDS.items() if have.isdisjoint(ids)]
+
+
+def zero_energy_rows(source_obj: dict) -> list[tuple]:
+    """Dòng 0 kcal lấy từ bản cùng loại [source_obj]; dừng build nếu bản đó không ghi đủ bốn số 0."""
+    amounts = {(fn.get("nutrient") or {}).get("id"): fn.get("amount") for fn in source_obj.get("foodNutrients", [])}
+    for ids in (ENERGY_USDA_IDS, *MACRO_USDA_IDS.values()):
+        if next((amounts[i] for i in ids if amounts.get(i) is not None), None) != 0:
+            raise SystemExit(f"ZERO_ENERGY_FROM: {source_obj['fdcId']} không ghi đủ 0 kcal, 0 g đạm, béo, bột đường")
+    return [("energyKcal", "food", None, 0.0, None, "kcal")]
+
+
 def build_recipe_record(rec: dict, by_fdc: dict[str, list[tuple]], by_fdc_meta: dict[str, tuple[bool, bool, bool]]):
     total_grams = sum(ing["grams"] for ing in rec["ingredients"])
     acc: dict[tuple, float] = {}  # (nutrient_id, source, form, unit) -> amount per 100g dish
@@ -489,6 +521,8 @@ def build_db(include_all_sr: bool = True) -> tuple[int, int, int]:
     by_fdc_meta: dict[str, tuple[bool, bool]] = {}
     vi_seen: set[int] = set()
     vi_mismatch: list[str] = []
+    missing_macros: list[str] = []
+    zero_energy = {int(o["fdcId"]): o for o in sr_legacy if int(o["fdcId"]) in ZERO_ENERGY_FROM.values()}
 
     def process_item(kind: str, obj: dict, force_keep: bool = False):
         fdc_id = int(obj["fdcId"])
@@ -521,6 +555,10 @@ def build_db(include_all_sr: bool = True) -> tuple[int, int, int]:
         nuts, niacin_unsep, folate_unsep = extract_nutrients(obj, added_sugar_g)
         if not nuts:
             return
+        if fdc_id in ZERO_ENERGY_FROM:
+            nuts = zero_energy_rows(zero_energy[ZERO_ENERGY_FROM[fdc_id]]) + nuts
+        if gaps := macro_gaps(obj):
+            missing_macros.append(f"{fdc_id} {desc!r}: có năng lượng nhưng thiếu {', '.join(gaps)}")
 
         food_id = f"usda:{fdc_id}"
         by_fdc_nuts[food_id] = nuts
@@ -535,8 +573,10 @@ def build_db(include_all_sr: bool = True) -> tuple[int, int, int]:
             vi_name, aliases_vi = desc, None
         # Chỉ đưa tên tiếng Việt không dấu vào search_ascii; name_en đã được FTS5 đánh chỉ mục riêng.
         search_ascii = norm_ascii(f"{vi_name} {aliases_vi or ''}")
-        seen_norm_names.add(norm_ascii(desc))
-        seen_stems.add(_short_stem(desc))
+        # Bản thiếu năng lượng không hiện khi tìm, nên không được loại bản SR Legacy đủ số cùng tên.
+        if any(row[0] == "energyKcal" for row in nuts):
+            seen_norm_names.add(norm_ascii(desc))
+            seen_stems.add(_short_stem(desc))
 
         p_rows, def_pid = extract_portions(food_id, obj)
         foods_rows.append((
@@ -570,6 +610,11 @@ def build_db(include_all_sr: bool = True) -> tuple[int, int, int]:
         raise SystemExit(
             "vi_food_names.json không khớp bản USDA đang dùng:\n  "
             + "\n  ".join(vi_mismatch + [f"{i}: không có trong bản USDA đang dùng" for i in missing_vi])
+        )
+    if missing_macros:
+        raise SystemExit(
+            "App coi món có năng lượng là đủ đạm, béo, bột đường (không có dòng = 0 g), nhưng USDA thiếu số:\n  "
+            + "\n  ".join(missing_macros)
         )
 
     # Công thức món Việt
@@ -666,8 +711,14 @@ def build_db(include_all_sr: bool = True) -> tuple[int, int, int]:
             for pos, ing in enumerate(rec["ingredients"])
         ],
     )
-    cur.execute("INSERT INTO foods_fts(foods_fts) VALUES ('rebuild')")
-    cur.execute("INSERT INTO foods_fts_vi(foods_fts_vi) VALUES ('rebuild')")
+    # Chỉ đưa món có số năng lượng vào chỉ mục tìm (kiểm toán 24/12/2026, D10): món thiếu vẫn nằm trong `foods` để món nhà
+    # nấu đã lưu và lần ghi cũ đọc được theo mã.
+    for table, columns in (("foods_fts", "name_vi, aliases_vi, search_ascii, name_en"), ("foods_fts_vi", "name_vi, aliases_vi")):
+        cur.execute(
+            f"INSERT INTO {table}(rowid, {columns}) SELECT rowid, {columns} FROM foods WHERE id IN "
+            "(SELECT food_id FROM food_nutrients_per_100g WHERE nutrient_id = 'energyKcal') ORDER BY rowid"
+        )
+        cur.execute(f"INSERT INTO {table}({table}) VALUES ('optimize')")
     conn.commit()
     cur.execute("VACUUM")
     conn.close()

@@ -6,6 +6,7 @@ Chạy trong CI, không cần tải dữ liệu USDA:
   - Công thức đã biết: lượng đường bổ sung mỗi 100 g bằng trung bình theo gam của nguyên liệu; chưa biết: cùng cách
     tính cho phần đã biết, không có phần nào thì không có dòng đường bổ sung.
   - Món có retinol thì có vitamin A tổng, không nhỏ hơn retinol.
+  - Món tìm được luôn có số năng lượng; món thiếu có tên tiếng Việt thì có bản đủ số cùng tên để tìm.
   - Tên khẩu phần USDA dạng "{số} {tên tiếng Việt} ({gam} g)", không còn NLEA, RACC.
 """
 import json
@@ -110,6 +111,16 @@ def main() -> int:
         err(f"usda:2710707 (nước máy): năng lượng {energy('usda:2710707')}, mong 0 (nguồn ghi rõ)")
     if energy("usda:748608") is not None:  # Oil, olive, extra virgin (Foundation): nguồn không có số năng lượng
         err("usda:748608 (dầu ô liu): nguồn không có số năng lượng nhưng thư viện có dòng")
+    if energy("usda:746775") != 0:  # Salt, table, iodized: lấy 0 kcal của Salt, table (ZERO_ENERGY_FROM)
+        err(f"usda:746775 (muối i-ốt): năng lượng {energy('usda:746775')}, mong 0 như muối ăn usda:173468")
+    # Chỉ mục tìm gồm đúng những món có số năng lượng (kiểm toán 24/12/2026, D10). Bảng *_docsize có một dòng cho mỗi món
+    # đã đưa vào chỉ mục; đọc thẳng bảng FTS5 thì ra mọi món vì nội dung lấy từ `foods`.
+    has_energy = "SELECT f.rowid FROM foods f JOIN food_nutrients_per_100g n ON n.food_id = f.id AND n.nutrient_id = 'energyKcal'"
+    for table in ("foods_fts", "foods_fts_vi"):
+        for fid, name in con.execute(
+            f"SELECT id, name_vi FROM foods WHERE (rowid IN (SELECT id FROM {table}_docsize)) != (rowid IN ({has_energy}))"
+        ):
+            err(f"{table}: {fid} ({name}) {'không có' if energy(fid) is None else 'có'} số năng lượng nhưng chỉ mục ngược lại")
     for rec in recipes:
         rid = f"recipe:{rec['slug']}"
         all_energy = all(energy(f"usda:{i['fdcId']}") is not None for i in rec["ingredients"] if i["grams"] > 0)
@@ -267,6 +278,7 @@ def check_vi_names(con: sqlite3.Connection) -> tuple[int, int]:
         err(f"vi_food_names.json: {len(entries)} món, cần ít nhất {MIN_VI_NAMES}")
     seen_ids: set[int] = set()
     seen_names: dict[str, int] = {}
+    hidden: dict[int, str] = {}  # món thiếu năng lượng: không tìm được, giữ tên cho món nhà nấu đã lưu
     for e in entries:
         fid = e["fdcId"]
         if fid in seen_ids:
@@ -277,14 +289,23 @@ def check_vi_names(con: sqlite3.Connection) -> tuple[int, int]:
         if not e["name"].strip() or any(not a.strip() for a in e["aliases"]):
             err(f"usda:{fid}: tên hoặc một tên gọi khác rỗng")
         key = search_ascii(e["name"])
-        if key in seen_names:
-            err(f"usda:{fid}: tên {e['name']!r} trùng với usda:{seen_names[key]} (sau khi bỏ dấu)")
-        seen_names[key] = fid
+        if con.execute(
+            "SELECT 1 FROM food_nutrients_per_100g WHERE food_id = ? AND nutrient_id = 'energyKcal'", (f"usda:{fid}",)
+        ).fetchone():
+            if key in seen_names:
+                err(f"usda:{fid}: tên {e['name']!r} trùng với usda:{seen_names[key]} (sau khi bỏ dấu)")
+            seen_names[key] = fid
+        else:
+            hidden[fid] = e["name"]
         row = con.execute("SELECT name_vi, name_en, aliases_vi FROM foods WHERE id = ?", (f"usda:{fid}",)).fetchone()
         if row is None:
             err(f"usda:{fid}: có trong vi_food_names.json nhưng không có trong thư viện")
         elif row[0] != e["name"] or row[1] != e["usda"] or row[2] != ("; ".join(e["aliases"]) or None):
             err(f"usda:{fid}: thư viện ghi {row!r}, tệp tên ghi {(e['name'], e['usda'])!r}; chạy lại build_food_library.py")
+
+    for fid, name in hidden.items():
+        if search_ascii(name) not in seen_names:
+            err(f"usda:{fid}: {name!r} thiếu năng lượng nên không tìm được, và không có bản đủ số nào cùng tên")
 
     cases = json.loads(VI_SEARCH_CASES_PATH.read_text(encoding="utf-8"))
     for c in cases:
