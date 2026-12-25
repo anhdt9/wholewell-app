@@ -343,6 +343,21 @@ Mỗi dòng thành ít nhất một test (`app/test/label_ai_safety_test.dart` m
 - **Người dùng chọn được** ở ô "Vitamin A tính theo": "Khối lượng beta-caroten (2 µg = 1 µg vitamin A)". Màn Xác nhận ghi rõ số được tính, vd. "6 mg · Beta-Carotene · tính là 3000 µg RAE".
 - **Sản phẩm đã lưu không tự đổi.** Thêm lại sản phẩm hoặc sửa dòng thì có số mới.
 
+**Chất khác có tên gần giống vi chất** (thêm 25/12/2026, chủ dự án yêu cầu sửa 25/12/2026). Bộ đọc nhận cả tên gần đúng để đỡ lỗi OCR, và nhận theo vài chữ khóa ngắn. Vì vậy `Zembrin (Sceletium tortuosum) 25 mg` thành 25 mg selen, gấp hơn 60 lần giới hạn 400 µg, còn `DMAE Bitartrate 250 mg` thành cholin. Quy tắc dùng cả khi đọc ảnh nhãn và khi lấy từ thư viện DSLD.
+
+| Nhãn ghi | Ví dụ | App làm |
+|---|---|---|
+| Tên gần giống tên một vi chất | `Sceletium`, `Inula helenium` (gần "selenium"), `Paradoxine` ("pyridoxine"), `BioVin` ("biotin"), `Diamine Oxidase` ("thiamine"), `Sorbic Acid` ("ascorbic acid"), `Vincamine` ("vitamin E") | Thành phần khác |
+| Hợp chất họ NAD | `Nicotinamide Riboside 300 mg`, `Nicotinamide Mononucleotide 250 mg` | Thành phần khác. `Niacin (as nicotinamide riboside) 20 mg` vẫn là niacin, vì nhãn ghi vậy |
+| Muối bitartrat của chất khác | `DMAE Bitartrate 250 mg` | Thành phần khác. `Choline Bitartrate 250 mg` vẫn là cholin, như trước |
+| Chữ khóa ngắn nằm trong tên khác | `calcified Seaweed`, `Selenicereus`, `Kali Mirch` | Thành phần khác |
+| Chữ "vitamin" đi với từ khác | `Vitamin and Mineral Blend`, `Vitamin Co-Factor Complex` | Không phải vitamin A, vitamin C |
+| Tên vi chất mà OCR đọc sai một, hai chữ | `Selenlum 55 mcg`, `Caicium 500 mg`, `Biotln 300 mcg` | Vi chất đó, như trước |
+
+- **Nguồn của dòng họ NAD (nhãn A):** NIH ODS, [Niacin, tờ cho chuyên gia](https://ods.od.nih.gov/factsheets/Niacin-HealthProfessional/) (cập nhật 18/11/2022, tra 25/12/2026 bằng Claude in Chrome). Nicotinamide riboside và nicotinamide mononucleotide "are not marketed or labeled as sources of niacin". Giới hạn của niacin là cho hai dạng bổ sung nicotinic acid và nicotinamide.
+- **Danh sách tên loại trừ** lấy từ mọi tên hàng trong thư viện NIH DSLD mà cách nhận gần đúng bắt nhầm. Tên chưa gặp vẫn có thể bị nhận nhầm khi đọc ảnh. Khi quét mã vạch thì app còn xét nhóm mà DSLD xếp cho hàng ([dsld-library](dsld-library.md), mục 5).
+- **Sản phẩm đã lưu không tự đổi.** Thêm lại sản phẩm hoặc sửa dòng thì có số mới.
+
 ### B1.9. Ngoài phạm vi
 
 - Nhập tay nhãn thực phẩm ([label_food_screen.dart:41](../../app/lib/ui/label_food_screen.dart#L41)): giữ đơn vị chọn sẵn theo chất. Bảng Nutrition Facts ghi mỗi chất một đơn vị cố định, và người dùng thấy đơn vị trên ô nhập; đây không phải đoán từ dữ liệu.

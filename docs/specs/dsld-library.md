@@ -70,8 +70,17 @@ Trước đó app hiện đúng dạng DSLD ghi nhưng phép tính luôn dùng "
 - **Tên dòng là tên hợp chất khoáng** ("Magnesium Oxide 500 mg", thêm 25/12/2026, D04): số có thể là của cả hợp chất nên dòng phải kiểm, tên hợp chất hiện ở chỗ dạng trên nhãn. Quy tắc chung với ảnh nhãn ở [label-scan-inventory](label-scan-inventory.md), mục B1.8. Có 1.818 dòng như vậy ở 1.361 sản phẩm.
 - **Tên dòng là tocopherol khác alpha hay hỗn hợp** ("Gamma-Tocopherol 270 mg", "Mixed Tocopherols 60 mg", thêm 25/12/2026, D04): là thành phần khác, không cộng vào vitamin E. Quy tắc cũng ở mục B1.8 nói trên. Có 692 dòng như vậy ở 509 sản phẩm.
 - **Tên dòng là beta-caroten, ghi mg hay µg** ("Beta-Carotene 15 mg", thêm 25/12/2026, D04): là khối lượng beta-caroten, 2 µg tính là 1 µg vitamin A. Quy tắc cũng ở mục B1.8 nói trên. Có 70 dòng như vậy ở 68 sản phẩm.
+- **Tên dòng là chất khác có tên gần giống vi chất** ("Zembrin (Sceletium tortuosum)", "Nicotinamide Riboside", thêm 25/12/2026): là thành phần khác, không cộng vào vi chất. Quy tắc cũng ở mục B1.8 nói trên. Có 448 dòng như vậy ở 412 sản phẩm.
+- **App dùng thêm nhóm mà DSLD xếp cho mỗi hàng** (vitamin, khoáng, chất béo, thực vật, hỗn hợp…; thêm 25/12/2026):
+  - Tên sai một, hai chữ ("Magnesuim", "Phosphorous") chỉ nhận là vi chất khi DSLD xếp hàng vào vitamin, khoáng, chất xơ hay đường. Ở nhóm khác, tên phải đúng chữ.
+  - Hàng ở nhóm khác có tên một vi chất, mà nhãn **đã ghi lượng ở hàng của chính chất đó**, thì không cộng thêm. Hợp chất là thành phần khác: "Calcium HMB 1.5 g" cạnh "Calcium 330 mg", "Phosphatidylcholine 25 mg" cạnh "Choline 41 mg" (624 dòng ở 542 sản phẩm). Tổng của hỗn hợp thì bỏ như các tiêu đề hỗn hợp khác: "Velositol Amylopectin Chromium Complex 2 g" cạnh "Chromium 1000 mcg".
+  - Nhãn **không có hàng của chính chất đó** thì số vẫn là lượng của chất như trước, nhưng dòng phải kiểm và hiện tên trên nhãn: "Phosphatidylcholine 420 mg". Thêm 794 dòng phải kiểm ở 718 sản phẩm.
+  - Nguồn (nhãn A): 21 CFR 101.36. Theo (b)(2)(ii)(B), lượng vitamin, khoáng ghi trên nhãn là "the amount of the vitamin or mineral included in one serving of the product". Theo (c)(1), vitamin, khoáng nằm trong hỗn hợp cũng phải ghi ở hàng riêng. Tra 25/12/2026 bằng Claude in Chrome ở [GovInfo](https://www.govinfo.gov/content/pkg/CFR-2023-title21-vol2/xml/CFR-2023-title21-vol2-sec101-36.xml) (bản in 2023; mục này sửa lần cuối 21/12/2018, giống bản hiện hành đã tra 28/11/2026).
+- **Dấu `;` trong tên DSLD** thay cho dấu phẩy ("Vitamin E; Natural", "Chondroitin Sulfate; Sodium"), nên không tách thành hai chất. Riêng ở tên hỗn hợp thì `;` ngăn các chất.
 - **Sản phẩm đã lưu không tự đổi.** Sửa dạng ở thành phần của sản phẩm.
 - **Giới hạn đã biết:** ở 814 sản phẩm, dòng beta-caroten trong DSLD không có số phần trăm lẫn ghi chú. Nếu nhãn thật ghi "một phần" thì app không biết. "Thành phần khác" của các sản phẩm này không nhắc nguồn retinol nào.
+- **Vi chất chưa nhận ra (rà 25/12/2026):** tên thương mại không có chữ của vi chất ("Vitashine" là vitamin D3, "MenaQ7" là vitamin K2) và vài cách gọi khác ("Vitamin B9", "Nicotinic Acid") hiện là thành phần khác nên không tính vào vi chất.
+- **Hàng con nằm dưới hàng tổng của cùng chất**, nếu DSLD xếp vào vitamin hay khoáng ("Magnesium 90 mg", dưới là "Magnesium Citrate 45 mg"), vẫn cộng vào tổng. App đánh dấu các dòng này là trùng để người dùng kiểm.
 
 ## Tiêu chí đạt
 - [ ] `tools/build_dsld.py` dựng được `dsld_library.db` + `dsld_library_manifest.json` từ dữ liệu bulk NIH DSLD thật, kèm script kiểm tra mẫu ngẫu nhiên.
