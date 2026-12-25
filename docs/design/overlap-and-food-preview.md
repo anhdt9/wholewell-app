@@ -100,6 +100,21 @@ flowchart LR
 - Thứ tự thẻ: chất đang vượt giới hạn theo lịch, rồi chất có giới hạn, rồi chất không có giới hạn; trong mỗi nhóm theo tên.
 - "/ngày" là lượng theo lịch mỗi ngày. Lịch theo thứ trong tuần: lấy ngày nhiều nhất và ghi "(ngày nhiều nhất)" sau số, như thẻ "Lịch này vượt giới hạn an toàn" hiện nay.
 - Phạm vi giới hạn hẹp (magie, vitamin A, folate, niacin, vitamin E): dòng giới hạn ghi thêm phạm vi ngắn ("chỉ tính bổ sung", "chỉ tính retinol", "chỉ tính axit folic", "chỉ tính bổ sung và thực phẩm tăng cường"); tổng ở dòng "Tổng theo lịch" là phần tính vào giới hạn.
+- Tổng và giới hạn hiện theo đơn vị của chất mang giới hạn: folate là µg axit folic, vitamin A là µg retinol (sửa 25/12/2026, D06; duyệt cùng PR). Khi phần tính vào giới hạn của một sản phẩm khác lượng của nó (axit folic trong folate, beta-caroten, vitamin E tổng hợp, canxi hay sắt chưa rõ dạng), mọi dòng sản phẩm trong thẻ có thêm dòng phụ ghi phần đó, để cộng lại đúng bằng tổng:
+
+```
+│ │ Folate                          › │ │
+│ │ B-complex     1020 µg DFE/ngày  › │ │
+│ │ 600 µg axit folic                 │ │  ← dòng phụ
+│ │ Viên tổng hợp 1020 µg DFE/ngày  › │ │
+│ │ 600 µg axit folic                 │ │
+│ │ ───────────────────────────────── │ │
+│ │ Tổng theo lịch 1200 µg axit       │ │
+│ │ folic/ngày                        │ │
+│ │ ⚠ Vượt giới hạn an toàn 1000 µg   │ │
+│ │   (vượt 20%) · chỉ tính axit folic│ │
+```
+
 - Khi vượt: thêm một dòng "Hỏi bác sĩ hoặc dược sĩ nếu cần." (dùng lại chuỗi có sẵn của thẻ lịch vượt giới hạn). Không có câu khuyên bỏ sản phẩm.
 
 ### Ghi món: thẻ báo trước
@@ -143,7 +158,10 @@ flowchart LR
 | Màn Chất trùng, tiêu đề | Chất có trong nhiều sản phẩm |
 | Màn Chất trùng, ghi chú | Theo lịch đang chạy. Chưa tính thức ăn. |
 | Dòng sản phẩm trong thẻ | {tên sản phẩm}   {lượng} {đơn vị}/ngày |
+| Dòng phụ của sản phẩm, folate và vitamin A (duyệt cùng PR sửa D06) | {lượng} µg axit folic · {lượng} µg retinol |
+| Dòng phụ của sản phẩm, chất khác (duyệt cùng PR sửa D06) | {lượng} {đơn vị} tính vào giới hạn |
 | Dòng tổng | Tổng theo lịch  {lượng} {đơn vị}/ngày{ (ngày nhiều nhất)} |
+| Dòng tổng, folate và vitamin A (duyệt cùng PR sửa D06) | Tổng theo lịch  {lượng} µg axit folic/ngày · {lượng} µg retinol/ngày |
 | Giới hạn, chưa vượt | Giới hạn an toàn {ul} {đơn vị}{ · phạm vi} |
 | Giới hạn, vượt | Vượt giới hạn an toàn {ul} {đơn vị} (vượt {p}%){ · phạm vi} |
 | Phạm vi | chỉ tính bổ sung · chỉ tính retinol · chỉ tính axit folic · chỉ tính bổ sung và thực phẩm tăng cường |

@@ -8203,6 +8203,24 @@ abstract class AppLocalizations {
   /// **'{amount} {unit}/ngày'**
   String overlapPerDay(String amount, String unit);
 
+  /// Màn Chất trùng: dòng phụ của sản phẩm khi phần tính vào giới hạn khác lượng của nó (vitamin E tổng hợp, canxi hay sắt chưa rõ dạng); value gồm đơn vị.
+  ///
+  /// In vi, this message translates to:
+  /// **'{value} tính vào giới hạn'**
+  String overlapCounted(String value);
+
+  /// Màn Chất trùng: đơn vị của tổng folate và phần tính vào giới hạn, vd. "µg axit folic".
+  ///
+  /// In vi, this message translates to:
+  /// **'{unit} axit folic'**
+  String overlapUnitFolicAcid(String unit);
+
+  /// Màn Chất trùng: đơn vị của tổng vitamin A và phần tính vào giới hạn, vd. "µg retinol".
+  ///
+  /// In vi, this message translates to:
+  /// **'{unit} retinol'**
+  String overlapUnitRetinol(String unit);
+
   /// Màn Chất trùng: dòng tổng; value là "45 mg/ngày" hoặc kèm "(ngày nhiều nhất)".
   ///
   /// In vi, this message translates to:

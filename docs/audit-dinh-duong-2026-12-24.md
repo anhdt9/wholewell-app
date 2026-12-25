@@ -89,6 +89,8 @@ Kiểm `supplement_label_parser.dart:180–201,700–768`, `edit_ingredient_scre
 
 ### D06 · P1 · Chất trùng dùng sai đơn vị cho giới hạn và có thể mất dòng axit folic
 
+> **Đã sửa 25/12/2026**, xem mục 336 trong [status.md](status.md). Tổng và giới hạn hiện theo axit folic, retinol; phần tính vào giới hạn của từng sản phẩm cộng lại đúng bằng tổng, cho cả vitamin E tổng hợp, canxi và sắt chưa rõ dạng. Phần bên dưới mô tả bản trước khi sửa.
+
 Hai sản phẩm, mỗi sản phẩm 600 µg axit folic. `byNutrient` trả hai lượng **1.020 µg DFE**, tổng tính giới hạn **1.200 µg axit folic** và giới hạn **1.000 µg axit folic**. `supplement_overlap_screen.dart:65–111` lấy cùng đơn vị của folate cho tất cả, khiến hai số cuối mang nhãn µg DFE. `forProduct` còn trả rỗng khi hai dòng gốc là `folicAcid`, nhưng trả folate khi ghi cùng lượng bằng `folate` dạng axit folic.
 
 `app/lib/domain/use_cases/supplement_overlap_use_case.dart:94–130,161–198,212–236` tính từng sản phẩm theo tổng dinh dưỡng và cộng theo phạm vi giới hạn. Với 1.800 µg RAE retinol và 1.800 µg RAE beta-caroten, tổng theo lịch hiện 1.800. Cần ghi rõ đại lượng mỗi dòng, nhóm theo chất sau chuyển đổi, lấy đơn vị của khóa giới hạn và trình bày sao cho các phần cộng lại đúng tổng được ghi tên.

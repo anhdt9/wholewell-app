@@ -4873,6 +4873,21 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String overlapCounted(String value) {
+    return '$value tính vào giới hạn';
+  }
+
+  @override
+  String overlapUnitFolicAcid(String unit) {
+    return '$unit axit folic';
+  }
+
+  @override
+  String overlapUnitRetinol(String unit) {
+    return '$unit retinol';
+  }
+
+  @override
   String overlapTotal(String value) {
     return 'Tổng theo lịch $value';
   }

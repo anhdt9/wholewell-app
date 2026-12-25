@@ -64,8 +64,16 @@ class _OverlapCard extends StatelessWidget {
     final o = overlap;
     final id = o.nutrientId;
     final name = vm.pack.nutrients[id]?.nameVi ?? id;
-    final unit = units.unitOf(vm.pack, id);
-    String perDay(double v) => l10n.overlapPerDay(units.text(id, v), unit);
+    // Tổng và giới hạn tính theo chất mang giới hạn, đơn vị có thể khác: folate µg DFE, giới hạn µg axit folic.
+    final limitId = o.limitId;
+    final named = limitId != id;
+    final limitUnit = _limitUnit(l10n, o, units.unitOf(vm.pack, limitId));
+    final total = l10n.overlapPerDay(units.text(limitId, o.total), limitUnit);
+    String counted(double v) {
+      final amount = l10n.todayUlAmount(units.text(limitId, v), limitUnit);
+      return named ? amount : l10n.overlapCounted(amount);
+    }
+
     final ul = o.ul;
     final scope = overlapScopeText(l10n, o.scope);
     final danger = context.dsColors.danger.text;
@@ -77,7 +85,8 @@ class _OverlapCard extends StatelessWidget {
           ListSubRow(
             key: ValueKey('overlap-$id-${p.productId}'),
             title: p.name,
-            value: perDay(p.perDay),
+            subtitle: o.countedDiffers ? counted(p.counted) : null,
+            value: l10n.overlapPerDay(units.text(id, p.perDay), units.unitOf(vm.pack, id)),
             indent: GroupCard.textRowTextInset,
             onTap: () => context.pushOnce<void>(AppRoutes.product(p.productId)),
           ),
@@ -87,7 +96,7 @@ class _OverlapCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                l10n.overlapTotal(o.varies ? l10n.overlapMaxDay(perDay(o.total)) : perDay(o.total)),
+                l10n.overlapTotal(o.varies ? l10n.overlapMaxDay(total) : total),
                 style: tabularNumberStyle(t.labelMedium),
               ),
               if (ul != null)
@@ -103,11 +112,11 @@ class _OverlapCard extends StatelessWidget {
                           ),
                         ),
                         TextSpan(
-                          text: l10n.overlapLimitOver(units.withUnit(vm.pack, id, ul), f.percentOver.round()),
+                          text: l10n.overlapLimitOver(units.withUnit(vm.pack, limitId, ul), f.percentOver.round()),
                           style: TextStyle(color: danger),
                         ),
                       ] else
-                        TextSpan(text: l10n.overlapLimit(units.withUnit(vm.pack, id, ul))),
+                        TextSpan(text: l10n.overlapLimit(units.withUnit(vm.pack, limitId, ul))),
                       if (scope != null) TextSpan(text: ' · $scope'),
                     ],
                   ),
@@ -121,6 +130,13 @@ class _OverlapCard extends StatelessWidget {
     );
   }
 }
+
+/// Đơn vị của tổng và giới hạn: thêm tên chất khi giới hạn tính theo chất khác tên thẻ ("µg axit folic", "µg retinol").
+String _limitUnit(AppLocalizations l10n, NutrientOverlap o, String unit) => switch (o.scope) {
+  OverlapUlScope.folicAcid when o.limitId != o.nutrientId => l10n.overlapUnitFolicAcid(unit),
+  OverlapUlScope.retinol when o.limitId != o.nutrientId => l10n.overlapUnitRetinol(unit),
+  _ => unit,
+};
 
 /// Chữ ngắn của phạm vi giới hạn hẹp; null khi tính mọi nguồn.
 String? overlapScopeText(AppLocalizations l10n, OverlapUlScope scope) => switch (scope) {
