@@ -1,6 +1,6 @@
 # Trạng thái dự án
 
-Cập nhật 24/12/2026. Agent cập nhật tệp này khi xong một việc.
+Cập nhật 25/12/2026. Agent cập nhật tệp này khi xong một việc.
 
 Người mới nhận dự án: đọc [handoff.md](handoff.md) trước.
 
@@ -10,7 +10,7 @@ Bảng duy nhất cho biết lỗi nào còn mở từ các báo cáo rà soát 
 
 | Báo cáo | Mục | Trạng thái |
 |---|---|---|
-| [Kiểm toán dinh dưỡng 24/12/2026](audit-dinh-duong-2026-12-24.md) | D01–D19, Q1–Q4 | D01 (vitamin A hỗn hợp, mục 326) và D02 (mã vạch tính sai dạng, mục 328) đã sửa; còn phần sản phẩm đã lưu trước đó, không tự đổi. D19 đã sửa phần lấy nhầm số hàng dưới (mục 327); còn niacin mất dấu thập phân (6,3 thành 63 mg) và đo trên nhãn chụp thật. D03 mới giảm một phần (mục 328). D07, D08, D09 đã sửa (mục 331), D12 đã sửa (mục 332), D10 đã sửa (mục 333). D04–D06, D11, D13–D18, Q1–Q4 chưa sửa. [Phụ lục tái hiện](audit-dinh-duong-2026-12-24-tai-hien.md) có các ca Dart và truy vấn thư viện. |
+| [Kiểm toán dinh dưỡng 24/12/2026](audit-dinh-duong-2026-12-24.md) | D01–D19, Q1–Q4 | D01 (vitamin A hỗn hợp, mục 326) và D02 (mã vạch tính sai dạng, mục 328) đã sửa; còn phần sản phẩm đã lưu trước đó, không tự đổi. D19 đã sửa phần lấy nhầm số hàng dưới (mục 327); còn niacin mất dấu thập phân (6,3 thành 63 mg) và đo trên nhãn chụp thật. D03 mới giảm một phần (mục 328). D07, D08, D09 đã sửa (mục 331), D12 đã sửa (mục 332), D10 đã sửa (mục 333). D04 đã sửa phần khoáng ghi bằng tên hợp chất (mục 335), còn beta-caroten ghi theo khối lượng và tocopherol hỗn hợp. D05, D06, D11, D13–D18, Q1–Q4 chưa sửa. [Phụ lục tái hiện](audit-dinh-duong-2026-12-24-tai-hien.md) có các ca Dart và truy vấn thư viện. |
 | [Kiểm toán S24 Ultra 22/12/2026](audit-s24-2026-12-22.md) | 1–10 | Mục 1, 3, 5, 6, 7, 8 đã sửa (mục 313). Mục 2, 9, 10 đã làm theo đặc tả, thiết kế đã duyệt (mục 314, 315), đã kiểm đặt, gỡ widget trên máy ảo và S24 (mục 316). Mục 4 (đọc nhãn giống ảnh chụp chưa đạt ngưỡng): giới hạn đã biết, còn đo trên nhãn thật. |
 | [Rà soát luồng và UX 21/12/2026](audit-luong-ux-2026-12-21.md) | 1–7; ba đề xuất UX cuối báo cáo | Mục 1–3 đã sửa (mục 297), mục 4–7 đã sửa (mục 298). Ba đề xuất UX (ghi lại bữa phụ, dòng chưa nhận ra khi xác nhận nhãn, "Ghi bù"): thiết kế đã duyệt (mục 299), đã làm (mục 301). |
 | [Kiểm toán 02/12/2026](audit-2026-12-02.md) | C2: ngắt giữa lúc đang mã hóa tại chỗ khi khôi phục | Giới hạn đã biết: bỏ bản tạm (mục 87, sửa sau tái kiểm 03/12) |
@@ -1696,3 +1696,11 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 334. **Sửa món nhà nấu đã ghi không còn báo nhầm "Món không còn trong thư viện hiện tại"** (25/12/2026, nhánh `sua-loi/sua-mon-nha-nau-bao-nham`; gặp khi sửa D10, chủ dự án duyệt 25/12/2026, chỉ bỏ câu báo sai).
     - Lỗi có từ khi có món nhà nấu: màn Sửa món tra mã `home:` trong thư viện món nên luôn không thấy. Số tính theo số phần vẫn đúng. Nay chỉ tra mã của món thư viện (`FoodEntry.fromLibrary`, dùng chung cho sửa món và ghi lại món).
     - Test: `portion_and_edit_test`, `home_recipe_partial_amounts_test` (thư viện thật), `intake_test`.
+335. **Nhãn khoáng ghi bằng tên hợp chất không còn bị tính cả hợp chất là lượng của chất** (25/12/2026, nhánh `sua-loi/nhan-hop-chat`; kiểm toán dinh dưỡng D04, chủ dự án duyệt cách làm 25/12/2026, không đổi engine).
+    - Lỗi: "Ferrous sulfate 325 mg (65 mg elemental iron)" ra 325 mg sắt, "Kẽm gluconat 70 mg (tương đương 10 mg kẽm)" ra 70 mg kẽm, đều coi là chắc chắn nên có thể báo vượt giới hạn nhầm.
+    - Nay nhãn có ghi lượng của chính chất thì app lấy số đó. Nhãn chỉ ghi tên hợp chất thì giữ số trên nhãn, dòng phải kiểm, app không tự quy đổi; số % in cạnh lượng khớp thì không hỏi. Quy tắc ở [đặc tả](specs/label-scan-inventory.md), mục B1.8.
+    - Thêm hai câu: một câu ở dòng cần kiểm, một câu ở bảng Sửa dòng ([thiết kế](design/label-reading-accuracy.md), "Nội dung chữ").
+    - Thư viện DSLD (484.360 dòng app lấy ra): không dòng nào đổi lượng, đơn vị hay cách tính; 1.818 dòng ở 1.361 sản phẩm nay phải kiểm (canxi 499, magie 489, kali 242, kẽm 228).
+    - 629 nhãn mẫu, đọc hai lần như app: số dòng đúng giữ nguyên (2.616 trên 3.267), sai lọt từ 9 còn 8, thêm 9 dòng đúng phải kiểm. Chỉ một dòng đổi số: sắt 205 thành 65 mg, đúng với nhãn 63729.
+    - Còn lại: beta-caroten ghi theo khối lượng, tocopherol hỗn hợp tính là vitamin E. Sản phẩm đã lưu không tự đổi.
+    - Test: `compound_name_label_test`, `compound_name_review_test` (mới); `label_scan_inventory_test` đổi một nhãn mẫu sang cách ghi "(as zinc gluconate)".

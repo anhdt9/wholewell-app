@@ -67,6 +67,7 @@ Trước đó app hiện đúng dạng DSLD ghi nhưng phép tính luôn dùng "
   - vitamin A: số phần trăm khác 100%, nguồn retinol chỉ có trong ghi chú, và chữ nối ("and Beta Carotene" thành "Vitamin A and Beta-Carotene");
   - vitamin E: nhãn ghi "DL-Alpha" mà tên dạng ghi "D-Alpha" thì theo nhãn.
 - **Dòng trùng:** một dòng rõ dạng và một dòng chưa rõ dạng của cùng chất cũng phải kiểm, vì thường là tổng và phần nằm trong tổng ([audit-logic-2026-12](audit-logic-2026-12.md), mục 3).
+- **Tên dòng là tên hợp chất khoáng** ("Magnesium Oxide 500 mg", thêm 25/12/2026, D04): số có thể là của cả hợp chất nên dòng phải kiểm, tên hợp chất hiện ở chỗ dạng trên nhãn. Quy tắc chung với ảnh nhãn ở [label-scan-inventory](label-scan-inventory.md), mục B1.8. Có 1.818 dòng như vậy ở 1.361 sản phẩm.
 - **Sản phẩm đã lưu không tự đổi.** Sửa dạng ở thành phần của sản phẩm.
 - **Giới hạn đã biết:** ở 814 sản phẩm, dòng beta-caroten trong DSLD không có số phần trăm lẫn ghi chú. Nếu nhãn thật ghi "một phần" thì app không biết. "Thành phần khác" của các sản phẩm này không nhắc nguồn retinol nào.
 
