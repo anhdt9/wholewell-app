@@ -173,6 +173,32 @@ void main() {
       }
     });
 
+    test('beta-caroten ghi IU và ghi mg có thể là một lượng: phải kiểm; cạnh dòng chỉ có retinol thì không', () {
+      // 217249: 25.000 IU và chính lượng đó, 15 mg.
+      final same = _confirm(
+        DsldIngredientMapper.mapProduct(
+          _product([
+            _fact('Vitamin A', '25000', 'IU', form: 'cis-Beta-Carotene, trans-Beta-Carotene'),
+            _fact('cis- and trans-Beta-Carotene', '15', 'mg'),
+          ]),
+          testPack,
+        ).ingredients,
+      );
+      expect([for (final l in same.lines) l.form], [NutrientForm.betaCarotene, NutrientForm.betaCaroteneMass]);
+      expect([for (final l in same.lines) same.hasDuplicate(l)], [true, true]);
+      // 331346
+      final other = _confirm(
+        DsldIngredientMapper.mapProduct(
+          _product([
+            _fact('Vitamin A', '900', 'mcg RAE', form: 'Retinyl Acetate'),
+            _fact('Beta-Carotene', '4200', 'mcg'),
+          ]),
+          testPack,
+        ).ingredients,
+      );
+      expect([for (final l in other.lines) other.hasDuplicate(l)], [false, false]);
+    });
+
     test('hai dòng đã rõ hai dạng khác nhau từ thư viện thì xác nhận được ngay', () {
       // 33841: vitamin A 500 IU retinyl palmitate và 12.000 IU beta-caroten.
       final vm = _confirm(

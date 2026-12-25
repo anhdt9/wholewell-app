@@ -81,11 +81,11 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
     _freeName = TextEditingController(text: widget.initial.freeName ?? '');
     _amountCtrl = TextEditingController(text: _exact(widget.initial.labelAmount));
     _labelForm = TextEditingController(text: widget.initial.labelForm ?? '');
+    _form = widget.initial.form;
+    _isCompound = widget.initial.isCompound;
     final unit = widget.initial.labelUnit;
     // Đơn vị không hợp với chất thì để trống cho người dùng chọn, không tự đổi sang đơn vị khác.
     _unit = unit != null && _allowedUnits.contains(unit) ? unit : null;
-    _form = widget.initial.form;
-    _isCompound = widget.initial.isCompound;
     _initialValues = _values;
   }
 
@@ -103,7 +103,7 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
     return v == v.roundToDouble() ? v.toStringAsFixed(0) : '$v'.replaceAll('.', ',');
   }
 
-  List<LabelUnit> get _allowedUnits => widget.viewModel.allowedUnitsFor(_nutrientId, isFree: _isFree);
+  List<LabelUnit> get _allowedUnits => widget.viewModel.allowedUnitsFor(_nutrientId, isFree: _isFree, form: _form);
 
   static String _unitDisplay(LabelUnit u) => switch (u) {
     LabelUnit.mg => 'mg',
@@ -132,6 +132,19 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
       _nutrientError = null;
       final unit = _unit;
       if (unit != null && !_allowedUnits.contains(unit)) _unit = null;
+    });
+  }
+
+  /// Khối lượng beta-caroten ghi mg, µg; vitamin A ghi µg RAE, IU: đổi cách tính mà đơn vị không còn hợp thì để trống,
+  /// hợp với đơn vị trên nhãn thì về đơn vị đó.
+  void _pickVitAForm(String form) {
+    setState(() {
+      _form = form;
+      final allowed = _allowedUnits;
+      if (allowed.contains(_unit)) return;
+      final label = widget.initial.labelUnit;
+      _unit = allowed.contains(label) ? label : null;
+      if (_unit != null) _unitError = null;
     });
   }
 
@@ -325,15 +338,17 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
                 top: AppSpacing.md,
                 child: DsDropdown<String>(
                   label: l10n.vitAFormLabel,
-                  value: _form == NutrientForm.retinol || _form == NutrientForm.betaCarotene
-                      ? _form
-                      : NutrientForm.unknown,
+                  value: switch (_form) {
+                    NutrientForm.retinol || NutrientForm.betaCarotene || NutrientForm.betaCaroteneMass => _form,
+                    _ => NutrientForm.unknown,
+                  },
                   entries: [
                     (value: NutrientForm.retinol, label: l10n.vitARetinol),
                     (value: NutrientForm.betaCarotene, label: l10n.vitABetaCarotene),
+                    (value: NutrientForm.betaCaroteneMass, label: l10n.vitABetaCaroteneMass),
                     (value: NutrientForm.unknown, label: l10n.ingredientUnknownForm),
                   ],
-                  onSelected: (v) => setState(() => _form = v),
+                  onSelected: _pickVitAForm,
                 ),
               ),
           ],

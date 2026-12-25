@@ -82,6 +82,7 @@ class DsldIngredientMapper {
       lines.add(mapped);
     }
     _foldFolicAcidIntoFolate(lines);
+    _betaCaroteneOfTotal(lines);
     // Mọi nhóm giá trị hằng ngày, không chỉ nhóm người lớn: có nhãn ghi axit folic ở nhóm khác (DSLD 214418).
     _methylFolateFromLabelForm(
       lines,
@@ -124,6 +125,24 @@ class DsldIngredientMapper {
       if (ug == null || ug * 1.7 > dfe * 1.05) continue;
       lines.remove(l);
       if ((folate.folicAcidUg ?? 0) < ug) folate.folicAcidUg = ug;
+    }
+  }
+
+  /// Như bộ đọc nhãn: dòng beta-caroten ghi µg nằm trong tổng vitamin A của dòng khác thì con số là µg vitamin A
+  /// ([SupplementLabelParser.betaCaroteneWithinTotal]).
+  static void _betaCaroteneOfTotal(List<EditableIngredient> lines) {
+    final vitaminA = [
+      for (final l in lines)
+        if (l.nutrientId == 'vitA') (line: l, form: l.form, amount: l.labelAmount, unit: l.labelUnit),
+    ];
+    for (final l in vitaminA) {
+      final ug = l.amount;
+      if (l.form != NutrientForm.betaCaroteneMass || l.unit != LabelUnit.ug || ug == null) continue;
+      final others = [
+        for (final o in vitaminA)
+          if (!identical(o.line, l.line)) (form: o.form, amount: o.amount, unit: o.unit),
+      ];
+      if (SupplementLabelParser.betaCaroteneWithinTotal(ug, others)) l.line.form = NutrientForm.betaCarotene;
     }
   }
 
@@ -372,6 +391,9 @@ class DsldIngredientMapper {
     // Tên dòng là tên hợp chất ("Magnesium Oxide 500 mg") thì như nhãn đọc từ ảnh: dòng cần kiểm, và tên đó hiện ở chỗ
     // dạng trên nhãn; trường dạng của DSLD khi ấy thường trống hay chỉ là tên chất ("Zinc") (kiểm toán 24/12/2026, D04).
     final compoundNameOnly = p != null && p.compoundNameOnly;
+    // Hàng "Beta-Carotene": tên dòng cũng là dạng của vitamin A.
+    final nameIsForm =
+        compoundNameOnly || p?.form == NutrientForm.betaCarotene || p?.form == NutrientForm.betaCaroteneMass;
     return EditableIngredient(
       nutrientId: nutrientId,
       freeName: nutrientId == null ? ing : null,
@@ -382,7 +404,7 @@ class DsldIngredientMapper {
       origin: IngredientOrigin.barcode,
       confirmed: false,
       compoundNameOnly: compoundNameOnly,
-      labelForm: (compoundNameOnly ? p.labelForm : null) ?? _labelForm(f.form),
+      labelForm: (nameIsForm ? p?.labelForm : null) ?? _labelForm(f.form),
     );
   }
 

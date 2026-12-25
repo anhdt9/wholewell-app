@@ -29,6 +29,10 @@ abstract final class NutrientForm {
   static const retinol = 'retinol';
   static const betaCarotene = 'beta_carotene';
 
+  /// Lượng là khối lượng beta-caroten ("Beta-Carotene 6 mg" trên nhãn bổ sung), không phải lượng vitamin A quy đổi
+  /// (µg RAE, IU) như [betaCarotene]: 2 µg beta-caroten bổ sung bằng 1 µg RAE (FDA).
+  static const betaCaroteneMass = 'beta_carotene_mass';
+
   // Folate
   static const folicAcid = 'folic_acid';
   static const naturalFolate = 'natural_folate';

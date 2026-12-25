@@ -70,6 +70,7 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
       final r = LabelPercentCheck.pickReading(
         pack,
         nutrientId: l.nutrientId,
+        form: l.form,
         amount: l.labelAmount,
         unit: l.labelUnit,
         percents: l.labelPercents,
@@ -86,6 +87,7 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
       if (LabelPercentCheck.readingsCompete(
         pack,
         nutrientId: l.nutrientId,
+        form: l.form,
         amount: l.labelAmount,
         unit: l.labelUnit,
         percents: l.labelPercents,
@@ -173,6 +175,7 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
     final r = LabelPercentCheck.check(
       pack,
       nutrientId: l.nutrientId,
+      form: l.form,
       amount: l.labelAmount,
       unit: l.labelUnit,
       percents: l.labelPercents,
@@ -184,6 +187,7 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
   bool percentAgrees(EditableIngredient l) => LabelPercentCheck.agrees(
     pack,
     nutrientId: l.nutrientId,
+    form: l.form,
     amount: l.labelAmount,
     unit: l.labelUnit,
     percents: l.labelPercents,
@@ -214,6 +218,23 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
   /// Lượng axit folic (µg) nhãn ghi kèm dòng folate µg DFE, để hiện cạnh dòng; null khi không có.
   double? folicAcidOf(EditableIngredient l) =>
       SupplementIngredientHelper.folicAcidFor(l.nutrientId, l.labelUnit, l.folicAcidUg);
+
+  /// Lượng vitamin A (µg RAE) app tính cho dòng beta-caroten ghi theo khối lượng, để hiện cạnh dòng; null với dòng khác.
+  double? countedVitaminA(EditableIngredient l) {
+    final (amount, unit) = (l.labelAmount, l.labelUnit);
+    if (l.form != NutrientForm.betaCaroteneMass || amount == null || unit == null) return null;
+    if (!unitCompatible(nutrientId: l.nutrientId, form: l.form, amount: amount, unit: unit, isCompound: false)) {
+      return null;
+    }
+    return SupplementIngredientHelper.convertLine(
+      pack,
+      nutrientId: l.nutrientId,
+      form: l.form,
+      amount: amount,
+      unit: unit,
+      isCompound: false,
+    ).amounts['vitA'];
+  }
 
   /// Số khá lớn so với mức thường gặp (gợi ý kiểm lại mg/µg).
   bool largeAmountWarning(EditableIngredient l) => SupplementIngredientHelper.checkSanity(
@@ -246,13 +267,14 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
     isCompound: isCompound,
   );
 
-  /// Đơn vị chọn được cho chất [nutrientId] (chất khác: mg, µg, IU, g).
-  List<LabelUnit> allowedUnitsFor(String? nutrientId, {required bool isFree}) {
+  /// Đơn vị chọn được cho chất [nutrientId], dạng [form] (chất khác: mg, µg, IU, g).
+  List<LabelUnit> allowedUnitsFor(String? nutrientId, {required bool isFree, String form = NutrientForm.unknown}) {
     if (isFree || nutrientId == null) return const [LabelUnit.mg, LabelUnit.ug, LabelUnit.iu, LabelUnit.g];
     return switch (nutrientId) {
       addedSugarId => const [LabelUnit.g],
       'folate' => const [LabelUnit.ugDfe, LabelUnit.ug],
       'folicAcid' => const [LabelUnit.ug, LabelUnit.mg],
+      'vitA' when form == NutrientForm.betaCaroteneMass => const [LabelUnit.mg, LabelUnit.ug, LabelUnit.g],
       'vitA' => const [LabelUnit.ugRae, LabelUnit.ug, LabelUnit.iu],
       'niacin' => const [LabelUnit.mgNe, LabelUnit.mg],
       'vitD' => const [LabelUnit.ug, LabelUnit.iu, LabelUnit.mg],

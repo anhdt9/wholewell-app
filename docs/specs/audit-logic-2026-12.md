@@ -41,6 +41,7 @@ Không có nguồn mới. 50 MiB và 512 MiB là giới hạn kỹ thuật của
 - `ConfirmIngredientsViewModel.reviewReason` thêm lý do `duplicateNutrient`.
   - Lý do này áp dụng khi danh sách hiện tại có từ hai dòng trở lên cùng `nutrientId` và cùng `form` (khác lượng hay cùng lượng đều tính), và dòng chưa được người dùng xác nhận riêng.
   - Thêm 24/12/2026 (kiểm toán dinh dưỡng D02): một dòng rõ dạng và một dòng chưa rõ dạng của cùng chất cũng tính là trùng. Vd. "Folate 667 mcg DFE" và "L-Methylfolate 400 mcg" là một lượng ghi hai lần. Hai dòng đã rõ hai dạng khác nhau vẫn hợp lệ.
+  - Thêm 25/12/2026 (kiểm toán dinh dưỡng D04): beta-caroten ghi theo vitamin A (IU, µg RAE) và beta-caroten ghi theo khối lượng (mg, µg) cũng tính là trùng. Vd. "25.000 IU" và "15 mg" ở DSLD 217249 là một lượng ghi hai lần.
   - Dòng đã qua bảng Sửa và bấm "Xác nhận dòng này" thì có cờ `duplicateReviewed`, không còn lý do này.
   - Lý do được tính lại mỗi lần danh sách đổi. Xóa một dòng thì dòng còn lại hết lý do.
 - Áp dụng cho mọi nguồn dòng chất (DSLD, đọc nhãn, nhập tay), vì nhập trùng cũng gây cộng nhầm.

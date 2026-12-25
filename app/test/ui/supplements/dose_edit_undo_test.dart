@@ -373,6 +373,25 @@ void main() {
       expect(line.amounts['folate'], closeTo(340, 1e-9));
     });
 
+    test('beta-caroten 6 mg (3.000 µg vitamin A): đổi lượng giữ cách tính; đổi sang IU hay dạng có sẵn', () async {
+      Future<(DriftJournalRepository, SupplementDoseViewModel, DoseEntry)> open() =>
+          deleted('vitA', amount: 6, unit: LabelUnit.mg, form: NutrientForm.betaCaroteneMass);
+      final t = await open();
+      final l = t.$2.lines.single;
+      expect((l.amountText, l.unit, l.iu, l.vitAPreformed), ('6', LabelUnit.mg, false, false));
+      expect(t.$2.countedAmount(l), 3000);
+      final half = await retype(t, '3');
+      expect((half.labelAmount, half.labelUnit, half.form), (3, 'mg', NutrientForm.betaCaroteneMass));
+      expect(half.amounts, {'vitA': 1500});
+
+      // IU không phải khối lượng: 5.000 IU beta-caroten bổ sung là 1.500 µg vitamin A.
+      final iu = await retype(await open(), '5000', (l) => l.iu = true);
+      expect((iu.labelUnit, iu.form, iu.amounts['vitA']), ('iu', NutrientForm.betaCarotene, 1500));
+
+      final retinol = await retype(await open(), '1', (l) => l.vitAPreformed = true);
+      expect((retinol.form, retinol.amounts['retinol']), (NutrientForm.retinol, 1000));
+    });
+
     test('vitamin D 2.000 IU: đổi lượng giữ IU; chuyển sang µg thì tính theo µg', () async {
       final t = await deleted('vitD', amount: 2000, unit: LabelUnit.iu);
       expect(t.$2.lines.single.iu, isTrue);

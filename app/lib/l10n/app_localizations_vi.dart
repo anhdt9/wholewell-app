@@ -1955,6 +1955,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String ingredientCountedAs(String detail, String amount, String unit) {
+    return '$detail · tính là $amount $unit';
+  }
+
+  @override
   String ingredientCautious(String detail) {
     return '$detail · tính thận trọng';
   }
@@ -2049,6 +2054,21 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get vitABetaCarotene => 'Beta-caroten (không tính giới hạn)';
+
+  @override
+  String get vitABetaCaroteneMass => 'Khối lượng beta-caroten (2 µg = 1 µg vitamin A)';
+
+  @override
+  String get formNameRetinol => 'Retinol';
+
+  @override
+  String get formNameBetaCarotene => 'Beta-caroten';
+
+  @override
+  String get formNameFolicAcid => 'Axit folic';
+
+  @override
+  String get formNameNaturalFolate => 'Folate tự nhiên, methylfolate';
 
   @override
   String get confirmLineAction => 'Xác nhận';

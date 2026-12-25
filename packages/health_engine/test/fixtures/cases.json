@@ -836,6 +836,14 @@
   "vitA_retinol_IU_to_ug_RAE": 0.3,
   "vitA_supplemental_betacarotene_IU_to_ug_RAE": 0.3,
   "vitA_food_betacarotene_IU_to_ug_RAE": 0.05,
+  "vitA_supplemental_betacarotene_ug_to_ug_RAE": 0.5,
+  "vitA_supplemental_betacarotene_mass": {
+   "source": "fda_21cfr_101_9",
+   "paragraph": "(c)(8)(iv), chú thích 3",
+   "url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-A/section-101.9",
+   "accessedDate": "2026-12-25",
+   "quote": "1 microgram RAE = 1 microgram retinol, 2 micrograms supplemental β-carotene"
+  },
   "vitE_natural_IU_to_mg": 0.67,
   "vitE_synthetic_IU_to_mg": 0.45,
   "vitE_ul_natural_IU_to_mg": 0.67,
@@ -983,6 +991,61 @@
     "form": "beta_carotene",
     "amount": 5000,
     "unit": "iu"
+   }
+  },
+  {
+   "name": "row5c_vitA_bc_mass_mg",
+   "extended": false,
+   "input": {
+    "nutrientId": "vitA",
+    "source": "supplement",
+    "form": "beta_carotene_mass",
+    "amount": 6,
+    "unit": "mg"
+   }
+  },
+  {
+   "name": "row5c_vitA_bc_mass_ug",
+   "extended": false,
+   "input": {
+    "nutrientId": "vitA",
+    "source": "supplement",
+    "form": "beta_carotene_mass",
+    "amount": 4200,
+    "unit": "ug"
+   }
+  },
+  {
+   "name": "row5c_vitA_bc_mass_g",
+   "extended": false,
+   "input": {
+    "nutrientId": "vitA",
+    "source": "supplement",
+    "form": "beta_carotene_mass",
+    "amount": 0.015,
+    "unit": "g"
+   }
+  },
+  {
+   "name": "row5c_vitA_bc_mass_food",
+   "extended": false,
+   "input": {
+    "nutrientId": "vitA",
+    "source": "food",
+    "form": "beta_carotene_mass",
+    "amount": 6,
+    "unit": "mg"
+   }
+  },
+  {
+   "name": "row5c_vitA_bc_mass_fort",
+   "extended": false,
+   "input": {
+    "nutrientId": "vitA",
+    "source": "fortified",
+    "form": "beta_carotene_mass",
+    "amount": 6,
+    "unit": "mg"
    }
   },
   {
@@ -12914,6 +12977,42 @@
     "uncertain": false,
     "amountsNotComputed": null
    },
+   "row5c_vitA_bc_mass_mg": {
+    "amounts": {
+     "vitA": 3000.0
+    },
+    "ulAmounts": null,
+    "uncertain": false,
+    "amountsNotComputed": null
+   },
+   "row5c_vitA_bc_mass_ug": {
+    "amounts": {
+     "vitA": 2100.0
+    },
+    "ulAmounts": null,
+    "uncertain": false,
+    "amountsNotComputed": null
+   },
+   "row5c_vitA_bc_mass_g": {
+    "amounts": {
+     "vitA": 7500.0
+    },
+    "ulAmounts": null,
+    "uncertain": false,
+    "amountsNotComputed": null
+   },
+   "row5c_vitA_bc_mass_food": {
+    "amounts": {},
+    "ulAmounts": null,
+    "uncertain": false,
+    "amountsNotComputed": "missingFoodBetaCaroteneFactor"
+   },
+   "row5c_vitA_bc_mass_fort": {
+    "amounts": {},
+    "ulAmounts": null,
+    "uncertain": false,
+    "amountsNotComputed": "missingFoodBetaCaroteneFactor"
+   },
    "row6_vitA_rae_unknown": {
     "amounts": {
      "vitA": 750,
@@ -13205,6 +13304,14 @@
     "exceedsSingleServingUl": false
    },
    "magnesium_exceed_ul": {
+    "suspectedUnitMistake": false,
+    "exceedsSingleServingUl": true
+   },
+   "vitA_bc_mass_mg": {
+    "suspectedUnitMistake": false,
+    "exceedsSingleServingUl": false
+   },
+   "vitA_retinol_exceed_ul": {
     "suspectedUnitMistake": false,
     "exceedsSingleServingUl": true
    },
@@ -13530,6 +13637,28 @@
     "form": "unknown",
     "amount": 400,
     "unit": "mg"
+   }
+  },
+  {
+   "name": "vitA_bc_mass_mg",
+   "profile": "man30",
+   "input": {
+    "nutrientId": "vitA",
+    "source": "supplement",
+    "form": "beta_carotene_mass",
+    "amount": 25,
+    "unit": "mg"
+   }
+  },
+  {
+   "name": "vitA_retinol_exceed_ul",
+   "profile": "man30",
+   "input": {
+    "nutrientId": "vitA",
+    "source": "supplement",
+    "form": "retinol",
+    "amount": 12500,
+    "unit": "ugRae"
    }
   },
   {

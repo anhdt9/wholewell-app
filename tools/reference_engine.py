@@ -595,6 +595,13 @@ def convert_intake_line(inp, pack=PACK):
             if food_f is None:
                 return {"amounts": {}, "ulAmounts": None, "uncertain": False, "amountsNotComputed": "missingFoodBetaCaroteneFactor"}
             return {"amounts": {"vitA": amt * food_f}, "ulAmounts": None, "uncertain": False, "amountsNotComputed": None}
+        # Khối lượng beta-caroten (không phải µg RAE): chỉ có hệ số cho thực phẩm bổ sung.
+        if form == "beta_carotene_mass":
+            ug = _to_target_unit(amt, unit, "ug")
+            if src != "supplement":
+                return {"amounts": {}, "ulAmounts": None, "uncertain": False, "amountsNotComputed": "missingFoodBetaCaroteneFactor"}
+            return {"amounts": {"vitA": ug * uc["vitA_supplemental_betacarotene_ug_to_ug_RAE"]},
+                    "ulAmounts": None, "uncertain": False, "amountsNotComputed": None}
         # unknown form
         if unit != "iu":
             rae = _to_target_unit(amt, unit, "ug_RAE")
@@ -696,6 +703,10 @@ def self_check():
     assert target(man, "protein") == 52.0
     assert target(man, "iron") == 8
     assert abs(workout_kcal({"weight": 60}, "12050", 30) - 279) < 1e-9
+    # FDA: 1 µg RAE = 2 µg beta-caroten bổ sung, nên 6 mg là 3.000 µg RAE; không có retinol nên không tính giới hạn.
+    beta = convert_intake_line({"nutrientId": "vitA", "source": "supplement", "form": "beta_carotene_mass",
+                                "amount": 6, "unit": "mg"})
+    assert beta["amounts"] == {"vitA": 3000.0} and beta["ulAmounts"] is None and not beta["uncertain"], beta
     # Hoạt động tự thêm: 400 kcal/giờ × 90 phút = 600, cân nặng nào cũng vậy.
     for kg in (50, 90):
         assert workout_kcal({"weight": kg}, "custom:1", 90, custom={"kcalPerHour": 400.0, "intensity": "moderate"}) == 600
@@ -912,6 +923,11 @@ LINE_CASES = [
     ("row5a_vitA_bc_supp_iu", False, {"nutrientId": "vitA", "source": "supplement", "form": "beta_carotene", "amount": 5000, "unit": "iu"}),
     ("row5b_vitA_bc_food_iu_food", False, {"nutrientId": "vitA", "source": "food", "form": "beta_carotene", "amount": 5000, "unit": "iu"}),
     ("row5b_vitA_bc_food_iu_fort", False, {"nutrientId": "vitA", "source": "fortified", "form": "beta_carotene", "amount": 5000, "unit": "iu"}),
+    ("row5c_vitA_bc_mass_mg", False, {"nutrientId": "vitA", "source": "supplement", "form": "beta_carotene_mass", "amount": 6, "unit": "mg"}),
+    ("row5c_vitA_bc_mass_ug", False, {"nutrientId": "vitA", "source": "supplement", "form": "beta_carotene_mass", "amount": 4200, "unit": "ug"}),
+    ("row5c_vitA_bc_mass_g", False, {"nutrientId": "vitA", "source": "supplement", "form": "beta_carotene_mass", "amount": 0.015, "unit": "g"}),
+    ("row5c_vitA_bc_mass_food", False, {"nutrientId": "vitA", "source": "food", "form": "beta_carotene_mass", "amount": 6, "unit": "mg"}),
+    ("row5c_vitA_bc_mass_fort", False, {"nutrientId": "vitA", "source": "fortified", "form": "beta_carotene_mass", "amount": 6, "unit": "mg"}),
     ("row6_vitA_rae_unknown", False, {"nutrientId": "vitA", "source": "supplement", "form": "unknown", "amount": 750, "unit": "ugRae"}),
     ("row7_vitA_supp_iu_unknown", False, {"nutrientId": "vitA", "source": "supplement", "form": "unknown", "amount": 3000, "unit": "iu"}),
     ("row8_vitA_food_iu_unknown_food", False, {"nutrientId": "vitA", "source": "food", "form": "unknown", "amount": 3000, "unit": "iu"}),
@@ -1349,6 +1365,9 @@ SANITY_CASES = [
     ("vitD_mistake_mg", "man30", {"nutrientId": "vitD", "source": "supplement", "form": "unknown", "amount": 25, "unit": "mg"}),
     ("vitB12_mistake_mg_no_ul", "man30", {"nutrientId": "vitB12", "source": "supplement", "form": "unknown", "amount": 10, "unit": "mg"}),
     ("magnesium_exceed_ul", "man30", {"nutrientId": "magnesium", "source": "supplement", "form": "unknown", "amount": 400, "unit": "mg"}),
+    # Beta-caroten theo khối lượng: mg là đơn vị thường gặp, không có giới hạn an toàn; retinol cùng lượng đó thì vượt.
+    ("vitA_bc_mass_mg", "man30", {"nutrientId": "vitA", "source": "supplement", "form": "beta_carotene_mass", "amount": 25, "unit": "mg"}),
+    ("vitA_retinol_exceed_ul", "man30", {"nutrientId": "vitA", "source": "supplement", "form": "retinol", "amount": 12500, "unit": "ugRae"}),
     ("free_nutrient", "man30", {"nutrientId": None, "freeName": "Coenzyme Q10", "source": "supplement", "form": "unknown", "amount": 100, "unit": "mg"}),
 ]
 

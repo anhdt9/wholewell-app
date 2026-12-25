@@ -69,9 +69,16 @@ class EditableIngredient {
   String? labelRowText;
 
   /// Hai dòng cùng chất, dạng [a] và [b], có thể là một lượng ghi hai lần: cùng dạng, hay có dòng chưa rõ dạng (dòng
-  /// tổng "Folate 667 mcg DFE" kèm dòng "L-Methylfolate 400 mcg"). Hai dạng đã rõ mà khác nhau (vd. vitamin A có sẵn và
-  /// beta-caroten) là hai dòng hợp lệ.
-  static bool formsMayMatch(String a, String b) => a == b || a == NutrientForm.unknown || b == NutrientForm.unknown;
+  /// tổng "Folate 667 mcg DFE" kèm dòng "L-Methylfolate 400 mcg"), hay beta-caroten ghi theo vitamin A và ghi theo khối
+  /// lượng (DSLD 217249: 25.000 IU và 15 mg). Hai dạng đã rõ mà khác nhau (vd. vitamin A có sẵn và beta-caroten) là hai
+  /// dòng hợp lệ.
+  static bool formsMayMatch(String a, String b) =>
+      a == b ||
+      a == NutrientForm.unknown ||
+      b == NutrientForm.unknown ||
+      (_betaCarotene.contains(a) && _betaCarotene.contains(b));
+
+  static const _betaCarotene = {NutrientForm.betaCarotene, NutrientForm.betaCaroteneMass};
 
   EditableIngredient({
     this.nutrientId,

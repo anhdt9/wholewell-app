@@ -24,6 +24,18 @@ extension SharedLabels on AppLocalizations {
   String ingredientNutrientName(ReferencePack pack, String nutrientId) =>
       isAddedSugar(nutrientId) ? addedSugarName : (pack.nutrients[nutrientId]?.nameVi ?? nutrientId);
 
+  /// Tên dạng vitamin A, E, folate do app xếp, cho dòng mà nhãn không ghi chữ nêu dạng; null khi [form] không có tên
+  /// (màn không hiện mã nội bộ). Hợp chất khoáng có tên trong gói dữ liệu (`compoundMeta`).
+  String? vitaminFormName(String form) => switch (form) {
+    NutrientForm.retinol => formNameRetinol,
+    NutrientForm.betaCarotene || NutrientForm.betaCaroteneMass => formNameBetaCarotene,
+    NutrientForm.folicAcid => formNameFolicAcid,
+    NutrientForm.naturalFolate => formNameNaturalFolate,
+    NutrientForm.natural2r => vitENatural,
+    NutrientForm.synthetic2r => vitESynthetic,
+    _ => null,
+  };
+
   String activityLevel(ActivityLevel l) => switch (l) {
     ActivityLevel.inactive => activityInactive,
     ActivityLevel.lowActive => activityLowActive,

@@ -239,6 +239,7 @@ GotLine gotOf(ParsedIngredientLine p, ReferencePack pack) {
   final pick = LabelPercentCheck.pickReading(
     pack,
     nutrientId: p.nutrientId,
+    form: p.form,
     amount: p.amount,
     unit: p.unit,
     percents: p.labelPercents,
@@ -249,6 +250,7 @@ GotLine gotOf(ParsedIngredientLine p, ReferencePack pack) {
   final agrees = LabelPercentCheck.agrees(
     pack,
     nutrientId: p.nutrientId,
+    form: p.form,
     amount: p.amount,
     unit: p.unit,
     percents: p.labelPercents,
@@ -257,6 +259,7 @@ GotLine gotOf(ParsedIngredientLine p, ReferencePack pack) {
   final competing = LabelPercentCheck.readingsCompete(
     pack,
     nutrientId: p.nutrientId,
+    form: p.form,
     amount: p.amount,
     unit: p.unit,
     percents: p.labelPercents,
@@ -265,6 +268,7 @@ GotLine gotOf(ParsedIngredientLine p, ReferencePack pack) {
   final mismatch = LabelPercentCheck.check(
     pack,
     nutrientId: p.nutrientId,
+    form: p.form,
     amount: p.amount,
     unit: p.unit,
     percents: p.labelPercents,

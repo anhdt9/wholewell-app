@@ -274,6 +274,8 @@ class SupplementLabelParser {
   /// "crom") và clorua (thường chỉ đi kèm: "hydrochloride", "sodium chloride") chỉ nhận khi là tên đứng đầu dòng; "bo"
   /// còn phải đứng trước số hay dấu, nên thảo dược "Huang Bo", "Bo He" không thành bo.
   static final _regexPatterns = <(String, RegExp)>[
+    // "Beta-caroten", "Betacarotene", "β-Carotene", "B-Carotene"; "beta carotenoids" là hỗn hợp.
+    ('vitA', RegExp(r'(?:beta|[βß]|(?<![a-zà-ỹ0-9])b(?=[\s\-–]))[\s\-–]{0,3}caroten(?!oid)')),
     ('boron', RegExp(r'boron(?![a-zA-ZÀ-ỹ])')),
     ('boron', RegExp(r'^[^a-zA-ZÀ-ỹ0-9]*bo(?=\s*(?:$|[^a-zA-ZÀ-ỹ\s]))')),
     ('chromium', RegExp(r'^[^a-zA-ZÀ-ỹ0-9]*cr[oô]m(?![a-zA-ZÀ-ỹ])')),
@@ -451,7 +453,7 @@ class SupplementLabelParser {
   /// Dạng vitamin A theo chữ trên nhãn: có beta-caroten mà không thấy retinol, chỉ retinol, hay hỗn hợp (chưa rõ tỷ lệ:
   /// dạng chưa rõ, engine tính cả vào giới hạn). Beta-caroten ở đây mới là khả năng, còn phải qua [_onlyBetaCarotene].
   static String _vitAForm(String lower) {
-    final beta = lower.contains('beta');
+    final beta = lower.contains('beta') || _betaCaroteneAt(lower) != null;
     final retinol = lower.contains('retinyl') || lower.contains('retinol') || lower.contains('preformed');
     if (beta && retinol) return NutrientForm.unknown;
     if (beta) return NutrientForm.betaCarotene;
@@ -504,6 +506,43 @@ class SupplementLabelParser {
     return _vitAForm('$context $segmentLower ${raw.toLowerCase()}');
   }
 
+  static const _betaCaroteneText = 'beta-carotene';
+  static final _nameJoinRe = RegExp(r'^[ \-–—.]{1,3}$');
+
+  /// Chỗ đầu tiên từ [from] trong [lower] ghi tên beta-caroten: "beta-carotene", "beta caroten", "betacaroten",
+  /// "β-carotene", "b-carotene", kể cả OCR sai một, hai chữ ("bela-carotone"). "Beta carotenoids" (hỗn hợp),
+  /// "zeta-carotene", "beta-zeacarotene" là chất khác.
+  static ({int start, int end})? _betaCaroteneAt(String lower, [int from = 0]) {
+    final words = _wordRe.allMatches(lower, from).toList();
+    for (final (i, m) in words.indexed) {
+      final w = m[0]!;
+      if (w.startsWith('zeta')) continue;
+      final greek = w.startsWith(RegExp('[βß]'));
+      if (_fuzzyEquals(w, 'betacarotene', 2) || (greek && _fuzzyEquals(w.substring(1), 'carotene', 2))) {
+        return (start: m.start, end: m.end);
+      }
+      final next = i + 1 < words.length ? words[i + 1] : null;
+      if (next != null &&
+          (w == 'b' || (greek && w.length == 1) || _fuzzyEquals(w, 'beta', 1)) &&
+          _fuzzyEquals(next[0]!, 'carotene', 2) &&
+          _nameJoinRe.hasMatch(lower.substring(m.end, next.start))) {
+        return (start: m.start, end: next.end);
+      }
+    }
+    return null;
+  }
+
+  /// [lower] với mọi tên beta-caroten ([_betaCaroteneAt]) viết thành "beta-carotene".
+  static String _standardBeta(String lower) {
+    final out = StringBuffer();
+    var from = 0;
+    for (var at = _betaCaroteneAt(lower); at != null; at = _betaCaroteneAt(lower, from)) {
+      out.write('${lower.substring(from, at.start)}$_betaCaroteneText');
+      from = at.end;
+    }
+    return '$out${lower.substring(from)}';
+  }
+
   static final _betaWordRe = RegExp('beta[^a-z0-9]{0,4}([a-zà-ỹ]{4,})');
 
   /// Chữ "beta-carotene" trong [lower], kể cả OCR sai một hai chữ. Betatene là tên thương mại của hỗn hợp caroten tự
@@ -518,6 +557,7 @@ class SupplementLabelParser {
   static const _caroteneCompanions = {
     'alpha', 'gamma', 'lutein', 'zeaxanthin', 'cryptoxanthin', 'lycopene', 'astaxanthin', 'carocare', 'alphabeads', //
     'mixed', 'other', 'natural', 'organic', 'pure', 'only', 'activity', 'provitamin', 'from', 'with', 'trans', //
+    'source', 'sources',
     'plant', 'algae', 'algal', 'dunaliella', 'salina', 'blakeslea', 'trispora', 'spirulina', 'carrot', 'palm', //
     'annatto',
     'marigold',
@@ -554,7 +594,10 @@ class SupplementLabelParser {
 
   /// Tên "vitamin a" (OCR có thể đọc hỏng chữ "vitamin": "vanin a", "min a", "vitamina").
   static final _vitANameRe = RegExp(r'(?:\b[a-z]{2,9}[\s\-]+|vit[a-z]{0,6})a\b');
-  static final _proVitaminARe = RegExp(r'pro[\s\-]*vitamin\s*a\b');
+  static final _proVitaminARe = RegExp(
+    r'(?:pro[\s\-]*|tiền\s+(?:(?:chất|tố)\s+)?(?:của\s+)?|precursor\s+(?:of|to)\s+)vitamin\s*a\b|'
+    r'\bvitamin\s*a\s+precursor\b',
+  );
 
   /// Mở đầu phần nêu dạng ngay sau lượng: "(as beta-carotene)", "(5000 IU)", "as beta-carotene".
   static final _formAfterAmountRe = RegExp(r'[^a-zà-ỹ(\n]*(?:\(|(?=(?:as|from)\s))');
@@ -582,11 +625,7 @@ class SupplementLabelParser {
   /// [head]: chữ tới trước lượng; [after]: chữ sau lượng, gồm phần còn lại của hàng và vài hàng dưới, mỗi hàng một dòng.
   /// Phần của chất khác trên hàng ghép (hai cột) không xét.
   static bool _onlyBetaCarotene(String head, String after) {
-    String norm(String s) => s
-        .toLowerCase()
-        .replaceAll(RegExp(r'[\[{]'), '(')
-        .replaceAll(RegExp(r'[\]}]'), ')')
-        .replaceAll(_proVitaminARe, ' ');
+    String norm(String s) => _standardBeta(_roundBrackets(s.toLowerCase())).replaceAll(_proVitaminARe, ' ');
     // Phần đọc ra tên chất khác thì không nói về vitamin A.
     bool ofVitaminA(String s) => (_matchNutrientId(s) ?? 'vitA') == 'vitA';
 
@@ -664,6 +703,80 @@ class SupplementLabelParser {
     }
     return found;
   }
+
+  /// Chữ được đứng cạnh tên beta-caroten mà con số vẫn là khối lượng của chính nó: "Natural Beta-Carotene", "cis- and
+  /// trans-Beta-Carotene". Chữ khác có thể nói con số là của nguyên liệu hay hỗn hợp ("Beta-Carotene Powder").
+  static const _plainNameWords = {
+    'natural', 'pure', 'synthetic', 'total', 'all', 'trans', 'cis', 'and', //
+    'tự', 'thiên', 'nhiên', 'tổng', 'hợp',
+  };
+  static final _nameWordRe = RegExp('[a-zà-ỹ]{3,}');
+
+  /// Tên in trên nhãn của hàng mang tên beta-caroten, từ chữ trước lượng [head]: "Beta-Carotene (from D. salina)",
+  /// "Provitamin A (beta-carotene)". Null khi hàng mang tên khác ("Vitamin A (as beta-carotene)"), hay con số có thể là
+  /// của nguyên liệu, hỗn hợp ([_plainNameWords], "Beta-Carotene 10% 20 mg").
+  static String? _betaCaroteneName(String head) {
+    final own = _roundBrackets(_ownHead(head));
+    final t = own.substring(_unopenedCloseAt(own) + 1);
+    final outside = _outsideParens(t);
+    final source = _wordRe.allMatches(outside).where((m) => _isSourceWord(foldVietnameseChars(m[0]!))).firstOrNull;
+    final name = outside.substring(0, source?.start);
+    final text = _standardBeta(name.toLowerCase());
+    final others = text.replaceAll(_betaCaroteneText, ' ').replaceAll(_proVitaminARe, ' ');
+    if (_nameWordRe.allMatches(others).any((w) => !_plainNameWords.contains(w[0]))) return null;
+    final at = text.indexOf(_betaCaroteneText);
+    if (at >= 0) return text.contains('%', at) ? null : _cleanForm(name);
+    if (!_proVitaminARe.hasMatch(text)) return null;
+    return _cleanForm(_outerGroups(t).where((g) => _betaCaroteneAt(g.toLowerCase()) != null).firstOrNull);
+  }
+
+  static final _simpleGroupRe = RegExp(r'\([^()]*\)');
+  static final _vitAWordRe = RegExp(r'(?<![a-z])vit(?:amin)?\.?\s*a(?![a-z])');
+  static final _restateWordRe = RegExp(
+    '(?<![a-z])(?:of|to|as|la|voi|khoang|about|approx[a-z]*|activity|value|hoat tinh)(?![a-z])',
+  );
+
+  /// Ngoặc của hàng mang tên beta-caroten chỉ nêu lại lượng theo vitamin A: "(5000 IU Vitamin A)", "(tương đương 5000 IU
+  /// vitamin A)", "(1500 mcg RAE)", "(as Vitamin A)".
+  static bool _restatesVitaminA(String group) {
+    var t = foldVietnameseChars(group);
+    for (final re in [_amountUnitRe, _vitAWordRe, _givesRe, _restateWordRe]) {
+      t = t.replaceAll(re, ' ');
+    }
+    return !_anyLetterRe.hasMatch(t);
+  }
+
+  static String _withoutRestatements(String s) =>
+      _roundBrackets(s).replaceAllMapped(_simpleGroupRe, (m) => _restatesVitaminA(m[0]!) ? ' ' : m[0]!);
+
+  static final _shortWordAfterRe = RegExp(r'^[\s(]*([a-z]{2,3})(?![a-zà-ỹ])');
+
+  /// Số µg của hàng mang tên beta-caroten là lượng vitamin A, không phải khối lượng beta-caroten: cạnh nó có số %
+  /// ([hasPercent]; chỉ vitamin A có giá trị hằng ngày), có "RE" hay "RAE" đọc sai, hay ngoặc ghi "(as Vitamin A)".
+  static bool _microgramsAsVitaminA(String head, String after, {required bool hasPercent}) {
+    if (hasPercent) return true;
+    final next = _shortWordAfterRe.firstMatch(after.toLowerCase())?[1];
+    if (next != null && _fuzzyEquals(next, 'rae', 1)) return true;
+    return _simpleGroupRe
+        .allMatches(_roundBrackets('$head $after'))
+        .map((m) => foldVietnameseChars(m[0]!))
+        .any((g) => _vitAWordRe.hasMatch(g) && !_amountUnitRe.hasMatch(g) && _restatesVitaminA(g));
+  }
+
+  /// Dòng beta-caroten ghi [ug] µg là một phần của tổng vitamin A ở dòng khác trên nhãn ([others]: các dòng vitamin A còn
+  /// lại), vd. DSLD 273145 "Vitamin A 1500 mcg" gồm "Beta-Carotene 900 mcg" và "Vitamin A Palmitate 600 mcg". Con số khi
+  /// đó là µg vitamin A như dòng tổng, không phải khối lượng beta-caroten. Dòng chỉ có retinol không chứa nó. Dòng ghi IU
+  /// không so được; trên nhãn DSLD, µg cạnh dòng IU là khối lượng (37238: 25.000 IU và 15.000 µg).
+  static bool betaCaroteneWithinTotal(double ug, Iterable<({String form, double? amount, LabelUnit? unit})> others) =>
+      others.any((o) {
+        if (o.form == NutrientForm.retinol || o.form == NutrientForm.betaCaroteneMass) return false;
+        final factor = switch (o.unit) {
+          LabelUnit.ug || LabelUnit.ugRae => 1,
+          LabelUnit.mg => 1000,
+          _ => 0,
+        };
+        return (o.amount ?? 0) * factor >= ug * (1 - 1e-9);
+      });
 
   /// Dạng vitamin E theo chữ trên nhãn. [unclear]: nhìn trên ảnh không rõ là "d" hay "dl" (`DlAlphaCheck`).
   static String _vitEForm(String lower, {required bool unclear}) {
@@ -921,6 +1034,7 @@ class SupplementLabelParser {
     }
     if (_misreadVitamin(lower) case final nid?) return nid;
     if (_misreadFiber(lower)) return 'fiber';
+    if (_betaCaroteneAt(lower) != null) return 'vitA';
     // Fuzzy matching cho các lỗi OCR mất/sai 1–2 ký tự.
     for (final (kw, nid) in _fuzzyKeywords) {
       if (notE && nid == 'vitE') continue;
@@ -1065,9 +1179,10 @@ class SupplementLabelParser {
 
   static final _anyAmountRe = RegExp(r'\d\s*(?:mg|mcg|[µμu]g|g)(?![a-z])');
 
+  static String _roundBrackets(String s) => s.replaceAll(RegExp(r'[\[{]'), '(').replaceAll(RegExp(r'[\]}]'), ')');
+
   /// Bỏ dấu, viết thường, đổi mọi loại ngoặc thành ngoặc tròn; độ dài giữ nguyên nên vị trí không đổi.
-  static String _foldBrackets(String s) =>
-      foldVietnameseChars(s).replaceAll(RegExp(r'[\[{]'), '(').replaceAll(RegExp(r'[\]}]'), ')');
+  static String _foldBrackets(String s) => _roundBrackets(foldVietnameseChars(s));
 
   /// Vị trí tên hợp chất của khoáng [nid] trong [part] (đã qua [_foldBrackets]); -1 khi không có.
   static int _saltAt(String nid, String part) {
@@ -1106,6 +1221,23 @@ class SupplementLabelParser {
       if (_depthAt(head, m.start) <= 0) from = _percentAfterRe.matchAsPrefix(head, m.end)?.end ?? m.end;
     }
     return head.substring(from);
+  }
+
+  /// Chỗ hết chữ dẫn trước tên (chữ đã bỏ dấu): "Thành phần:", "Mỗi viên chứa", "Each softgel contains".
+  static final _leadInEndRe = RegExp(
+    r'(?::(?!\d)|(?<![a-z])(?:contains?|provides?|co chua|chua|cung cap)(?![a-z]))\s*:?\s*',
+  );
+
+  /// [head] bỏ chữ dẫn đứng trước tên: "Thành phần (1 viên): Beta caroten", "Mỗi viên chứa Beta caroten". Chữ dẫn có
+  /// tên một chất ("Vitamin A: beta-carotene") thì giữ, vì đó mới là tên của dòng.
+  static String _withoutLeadIn(String head) {
+    final folded = foldVietnameseChars(head);
+    final end = _leadInEndRe
+        .allMatches(folded)
+        .where((m) => _depthAt(head, m.start) <= 0 && _anyLetterRe.hasMatch(folded.substring(m.end)))
+        .lastOrNull
+        ?.end;
+    return end == null || _matchName(head.substring(0, end).toLowerCase()) != null ? head : head.substring(end);
   }
 
   /// Ngoặc mà hàng [row] đóng lại mở từ một trong ba hàng ngay trên bằng "as", "from"…, vd. "Potassium (from EDTA
@@ -1870,6 +2002,7 @@ class SupplementLabelParser {
 
       var form = NutrientForm.unknown;
       var compoundKind = CompoundKind.elemental;
+      String? betaName;
       final head = combinedLine.substring(0, combinedLine.length - line.length + m.start);
 
       // Khoáng ghi bằng tên hợp chất (kiểm toán 24/12/2026, D04): nhãn ghi kèm lượng của chính chất thì lấy số đó. Số ghi
@@ -1903,7 +2036,22 @@ class SupplementLabelParser {
           for (var k = i + 1; k < lines.length && indexed[k].$2 <= rawIndex + 3; k++) {
             after.write('${indexed[k].$2 == indexed[k - 1].$2 ? ' ' : '\n'}${lines[k]}');
           }
-          if (!_onlyBetaCarotene('$sameNutrientContext $head', '$after')) form = NutrientForm.unknown;
+          // "Vitamin A" ở hàng trên thì "Beta Carotene 900 mcg" là dạng của nó, không phải tên riêng.
+          final own = _withoutLeadIn(head);
+          final name = sameNutrientContext.isEmpty ? _betaCaroteneName(own) : null;
+          if (!(name == null
+              ? _onlyBetaCarotene('$sameNutrientContext $head', '$after')
+              : _onlyBetaCarotene(_withoutRestatements(own), _withoutRestatements('$after')))) {
+            form = NutrientForm.unknown;
+          } else if (name != null) {
+            betaName = name;
+            final mass =
+                unit == LabelUnit.g ||
+                unit == LabelUnit.mg ||
+                (unit == LabelUnit.ug &&
+                    !_microgramsAsVitaminA(head, line.substring(m.end), hasPercent: labelPercents.isNotEmpty));
+            if (mass) form = NutrientForm.betaCaroteneMass;
+          }
         }
       } else if (matchedNid == 'folicAcid') {
         form = NutrientForm.folicAcid;
@@ -1913,9 +2061,10 @@ class SupplementLabelParser {
 
       // Tên hợp chất đứng trước chữ "tương đương": "Kẽm gluconat tương đương 10 mg kẽm".
       final gives = element == null ? null : _givesRe.firstMatch(foldVietnameseChars(head));
-      final nameHead = gives == null ? head : head.substring(0, gives.start);
+      final nameHead = _withoutLeadIn(gives == null ? head : head.substring(0, gives.start));
       // Phần tên: chữ mượn từ hàng trên (nếu có) và chữ trước lượng.
       final labelForm =
+          betaName ??
           _labelFormOf(nameHead) ??
           _labelFormAfter(line.substring(m.end)) ??
           (namesSalt ? _compoundNameOf(nameHead) : null);
@@ -2007,6 +2156,21 @@ class SupplementLabelParser {
       } else if (kept[k].form == NutrientForm.unknown && l.form != NutrientForm.unknown) {
         kept[k] = l;
       }
+    }
+
+    // Beta-caroten ghi µg là phần của tổng vitamin A ở dòng khác.
+    final vitaminA = [
+      for (final l in kept)
+        if (l.nutrientId == 'vitA') l,
+    ];
+    for (var k = 0; k < kept.length; k++) {
+      final l = kept[k];
+      if (l.form != NutrientForm.betaCaroteneMass || l.unit != LabelUnit.ug) continue;
+      final others = [
+        for (final o in vitaminA)
+          if (!identical(o, l)) (form: o.form, amount: o.amount, unit: o.unit),
+      ];
+      if (betaCaroteneWithinTotal(l.amount!, others)) kept[k] = l.copyWith(form: NutrientForm.betaCarotene);
     }
 
     return ParsedLabelPackage(
@@ -2314,10 +2478,12 @@ class SupplementLabelParser {
     return !_amountUnitRe.hasMatch(t);
   }
 
+  /// Ngoặc, dấu câu, dấu đầu dòng, số thứ tự ("• ", "1. ") ở hai đầu chữ dạng.
+  static final _formEdgesRe = RegExp(r'^(?:[\s(\[,;:.*†‡•·▪–—-]|\d{1,2}[.)]\s)+|[\s)\],;:.*†‡-]+$');
+
   static String? _cleanForm(String? raw) {
     if (raw == null) return null;
-    var t = _formCore(raw);
-    t = t.replaceAll(RegExp(r'^[\s(\[,;:.*†‡-]+|[\s)\],;:.*†‡-]+$'), '').trim();
+    final t = _formCore(raw).replaceAll(_formEdgesRe, '').trim();
     if (t.length < 3 || !RegExp('[a-zA-ZÀ-ỹ]{3}').hasMatch(t)) return null;
     return t.length > labelFormMaxLength ? t.substring(0, labelFormMaxLength) : t;
   }

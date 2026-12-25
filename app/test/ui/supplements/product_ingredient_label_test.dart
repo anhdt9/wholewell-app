@@ -23,12 +23,13 @@ ProductIngredient _line(
   required String unit,
   required double labelAmount,
   required String labelUnit,
+  String form = 'unknown',
 }) => ProductIngredient(
   id: ++_id,
   productId: 4,
   nutrientId: nutrientId,
   freeName: null,
-  form: 'unknown',
+  form: form,
   amountPerServing: amount,
   unit: unit,
   labelAmount: labelAmount,
@@ -114,6 +115,32 @@ void main() {
     expect(find.text('9,9 mg'), findsOneWidget);
     expect(find.text('nhãn 20 mg · dạng chưa rõ, tính như dạng tổng hợp'), findsOneWidget);
     expect(find.textContaining('nhãn'), findsNWidgets(2));
+  });
+
+  // Dòng không có chữ nêu dạng (nhãn không ghi, hay người dùng tự chọn dạng): trước đây hiện mã nội bộ "beta_carotene".
+  testWidgets('dạng do app xếp hiện bằng tên thường, không hiện mã nội bộ', (tester) async {
+    await _open(tester, [
+      _line('vitA', amount: 7500, unit: 'ug_RAE', labelAmount: 25000, labelUnit: 'iu', form: 'beta_carotene'),
+      _line('vitA', amount: 3000, unit: 'ug_RAE', labelAmount: 6, labelUnit: 'mg', form: 'beta_carotene_mass'),
+      _line('vitA', amount: 900, unit: 'ug_RAE', labelAmount: 900, labelUnit: 'ugRae', form: 'retinol'),
+      _line('vitE', amount: 268, unit: 'mg', labelAmount: 400, labelUnit: 'iu', form: 'natural_2r'),
+      _line('vitE', amount: 15, unit: 'mg', labelAmount: 15, labelUnit: 'mg', form: 'synthetic_2r'),
+      _line('folate', amount: 680, unit: 'ug_DFE', labelAmount: 400, labelUnit: 'ug', form: 'folic_acid'),
+      _line('folate', amount: 500, unit: 'ug_DFE', labelAmount: 500, labelUnit: 'ugDfe', form: 'natural_folate'),
+      // Tên chất đã nói rõ dạng: không lặp lại.
+      _line('folicAcid', amount: 300, unit: 'ug', labelAmount: 300, labelUnit: 'ug', form: 'folic_acid'),
+      // Mã không có tên: không hiện gì.
+      _line('magnesium', amount: 100, unit: 'mg', labelAmount: 100, labelUnit: 'mg', form: 'magnesium_citrate'),
+    ]);
+    expect(find.text('Beta-caroten · nhãn 25000 IU'), findsOneWidget);
+    expect(find.text('Beta-caroten · nhãn 6 mg'), findsOneWidget);
+    expect(find.text('Retinol'), findsOneWidget);
+    expect(find.text('Tự nhiên (d-alpha) · nhãn 400 IU'), findsOneWidget);
+    expect(find.text('Tổng hợp (dl-alpha)'), findsOneWidget);
+    expect(find.text('Axit folic · nhãn 400 µg'), findsOneWidget);
+    expect(find.text('Folate tự nhiên, methylfolate'), findsOneWidget);
+    expect(find.text('Axit folic'), findsNothing);
+    expect(find.textContaining('_'), findsNothing);
   });
 
   testWidgets('chất không có mức tham chiếu gom xuống cuối dưới một tiêu đề, mỗi dòng không còn dòng phụ', (

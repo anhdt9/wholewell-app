@@ -3469,6 +3469,12 @@ abstract class AppLocalizations {
   /// **'{detail} · {form}'**
   String ingredientAmountWithLabelForm(String detail, String form);
 
+  /// Xác nhận thành phần: lượng app tính khi khác số trên nhãn, vd. "6 mg · Beta-Carotene · tính là 3000 µg RAE".
+  ///
+  /// In vi, this message translates to:
+  /// **'{detail} · tính là {amount} {unit}'**
+  String ingredientCountedAs(String detail, String amount, String unit);
+
   /// Xác nhận thành phần: app chưa xác định được cách tính theo dạng trên nhãn, tính giới hạn thận trọng.
   ///
   /// In vi, this message translates to:
@@ -3648,6 +3654,36 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Beta-caroten (không tính giới hạn)'**
   String get vitABetaCarotene;
+
+  /// Sửa dòng: nhãn ghi khối lượng beta-caroten (mg, µg), không phải µg RAE hay IU của vitamin A.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khối lượng beta-caroten (2 µg = 1 µg vitamin A)'**
+  String get vitABetaCaroteneMass;
+
+  /// Tên dạng do app xếp, khi nhãn không ghi chữ nêu dạng (Chi tiết sản phẩm, Chi tiết chất): vitamin A dạng retinol.
+  ///
+  /// In vi, this message translates to:
+  /// **'Retinol'**
+  String get formNameRetinol;
+
+  /// Tên dạng do app xếp, khi nhãn không ghi chữ nêu dạng: vitamin A dạng beta-caroten.
+  ///
+  /// In vi, this message translates to:
+  /// **'Beta-caroten'**
+  String get formNameBetaCarotene;
+
+  /// Tên dạng do app xếp, khi nhãn không ghi chữ nêu dạng: folate dạng axit folic.
+  ///
+  /// In vi, this message translates to:
+  /// **'Axit folic'**
+  String get formNameFolicAcid;
+
+  /// Tên dạng do app xếp, khi nhãn không ghi chữ nêu dạng: folate tự nhiên, kể cả methylfolate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Folate tự nhiên, methylfolate'**
+  String get formNameNaturalFolate;
 
   /// Sửa dòng thành phần: nút xác nhận trên thanh.
   ///

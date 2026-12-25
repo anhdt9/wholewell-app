@@ -142,9 +142,10 @@ void main() {
     final c = vm.contributions;
     expect([for (final x in c) x.amount], [300.0, 100.0, 30.0]);
     final citrate = c[0] as DoseContribution;
+    // Mã dạng không có tên trong gói dữ liệu: giữ mã riêng, không đưa ra làm tên.
     expect(
-      (citrate.name, citrate.servings, citrate.formName != null, citrate.countsTowardUl),
-      ('Magie Citrat', 2.0, true, true),
+      (citrate.name, citrate.servings, citrate.formName, citrate.formCode, citrate.countsTowardUl),
+      ('Magie Citrat', 2.0, null, 'magnesium_citrate', true),
     );
     expect((c[1] as DoseContribution).formUncertain, isTrue);
     expect((c[2] as FoodContribution).countsTowardUl, isFalse);
@@ -204,6 +205,91 @@ void main() {
     );
     // Dạng trên nhãn chỉ để xem: dòng chưa rõ dạng vẫn tính giới hạn theo cách thận trọng.
     expect((c[1] as DoseContribution).formUncertain, isTrue);
+  });
+
+  // Lần uống không có chữ nêu dạng trên nhãn: trước đây hiện mã nội bộ "dạng beta_carotene".
+  testWidgets('màn: dạng do app xếp hiện bằng tên thường, không hiện mã nội bộ', (tester) async {
+    DoseEntry dose(int id, String name, String form, double amount) => DoseEntry(
+      id: id,
+      at: DateTime(2026, 11, 30, 8 + id),
+      day: '2026-11-30',
+      productId: id,
+      name: name,
+      kind: DoseKind.oneOff,
+      servings: 1,
+      packVersion: testPack.version,
+      lines: [
+        IntakeLine(
+          nutrientId: 'vitA',
+          source: IntakeSource.supplement,
+          form: form,
+          labelAmount: amount,
+          labelUnit: 'iu',
+          amounts: {'vitA': amount * 0.3, if (form == 'retinol') 'retinol': amount * 0.3},
+        ),
+      ],
+      deductions: const [],
+    );
+
+    final doses = [
+      dose(1, 'Viên A', 'beta_carotene', 5000),
+      dose(2, 'Viên B', 'retinol', 1000),
+      dose(3, 'Viên C', 'ma_la', 100),
+    ];
+    // Cùng sản phẩm uống hai lần: nhóm cũng hiện tên thường.
+    final again = DoseEntry(
+      id: 9,
+      at: DateTime(2026, 11, 30, 20),
+      day: '2026-11-30',
+      productId: 1,
+      name: 'Viên A',
+      kind: DoseKind.oneOff,
+      servings: 1,
+      packVersion: testPack.version,
+      lines: doses.first.lines,
+      deductions: const [],
+    );
+    for (final (list, texts) in [
+      (
+        doses,
+        [
+          'bổ sung · dạng Beta-caroten · nhãn 5000 IU · không tính giới hạn',
+          'bổ sung · dạng Retinol · nhãn 1000 IU · tính giới hạn',
+          'bổ sung · nhãn 100 IU · không tính giới hạn',
+        ],
+      ),
+      ([doses.first, again], ['2 lần uống · bổ sung · dạng Beta-caroten · nhãn 5000 IU · không tính giới hạn']),
+    ]) {
+      final items = intakeItemsFor(const [], list);
+      final journal = FakeJournalDayRepository()
+        ..setDay(
+          _day,
+          DayJournalData(
+            foods: const [],
+            doses: list,
+            workouts: const [],
+            last7: [items],
+            window7Days: [
+              for (var i = 6; i >= 0; i--)
+                (day: _day.subtract(Duration(days: i)), items: i == 0 ? items : const <IntakeItem>[]),
+            ],
+            workouts7: const [],
+          ),
+        );
+      usePhoneViewport(tester, size: const Size(400, 2400));
+      await pumpScreen(
+        tester,
+        NutrientDetailScreen(
+          key: ValueKey(list.length),
+          viewModel: _vm(journal, FakeSettingsRepository(const SettingsData(profile: _profile)), id: 'vitA'),
+        ),
+      );
+      for (final t in texts) {
+        expect(find.text(t), findsOneWidget, reason: t);
+      }
+      expect(find.textContaining('beta_carotene'), findsNothing);
+      expect(find.textContaining('ma_la'), findsNothing);
+    }
   });
 
   test('chưa có hồ sơ hoặc chất lạ thì không có báo cáo; đổi nhật ký thì tính lại', () {

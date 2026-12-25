@@ -2814,6 +2814,21 @@
       }
     }
   },
+  "ingredientCountedAs": "{detail} · tính là {amount} {unit}",
+  "@ingredientCountedAs": {
+    "description": "Xác nhận thành phần: lượng app tính khi khác số trên nhãn, vd. \"6 mg · Beta-Carotene · tính là 3000 µg RAE\".",
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "ingredientCautious": "{detail} · tính thận trọng",
   "@ingredientCautious": {
     "description": "Xác nhận thành phần: app chưa xác định được cách tính theo dạng trên nhãn, tính giới hạn thận trọng.",
@@ -2951,6 +2966,26 @@
   "vitABetaCarotene": "Beta-caroten (không tính giới hạn)",
   "@vitABetaCarotene": {
     "description": "Sửa dòng: vitamin A dạng beta-caroten."
+  },
+  "vitABetaCaroteneMass": "Khối lượng beta-caroten (2 µg = 1 µg vitamin A)",
+  "@vitABetaCaroteneMass": {
+    "description": "Sửa dòng: nhãn ghi khối lượng beta-caroten (mg, µg), không phải µg RAE hay IU của vitamin A."
+  },
+  "formNameRetinol": "Retinol",
+  "@formNameRetinol": {
+    "description": "Tên dạng do app xếp, khi nhãn không ghi chữ nêu dạng (Chi tiết sản phẩm, Chi tiết chất): vitamin A dạng retinol."
+  },
+  "formNameBetaCarotene": "Beta-caroten",
+  "@formNameBetaCarotene": {
+    "description": "Tên dạng do app xếp, khi nhãn không ghi chữ nêu dạng: vitamin A dạng beta-caroten."
+  },
+  "formNameFolicAcid": "Axit folic",
+  "@formNameFolicAcid": {
+    "description": "Tên dạng do app xếp, khi nhãn không ghi chữ nêu dạng: folate dạng axit folic."
+  },
+  "formNameNaturalFolate": "Folate tự nhiên, methylfolate",
+  "@formNameNaturalFolate": {
+    "description": "Tên dạng do app xếp, khi nhãn không ghi chữ nêu dạng: folate tự nhiên, kể cả methylfolate."
   },
   "confirmLineAction": "Xác nhận",
   "@confirmLineAction": {

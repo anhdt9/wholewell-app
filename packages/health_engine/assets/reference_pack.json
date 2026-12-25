@@ -2583,6 +2583,14 @@
   "vitA_retinol_IU_to_ug_RAE": 0.3,
   "vitA_supplemental_betacarotene_IU_to_ug_RAE": 0.3,
   "vitA_food_betacarotene_IU_to_ug_RAE": 0.05,
+  "vitA_supplemental_betacarotene_ug_to_ug_RAE": 0.5,
+  "vitA_supplemental_betacarotene_mass": {
+   "source": "fda_21cfr_101_9",
+   "paragraph": "(c)(8)(iv), chú thích 3",
+   "url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-A/section-101.9",
+   "accessedDate": "2026-12-25",
+   "quote": "1 microgram RAE = 1 microgram retinol, 2 micrograms supplemental β-carotene"
+  },
   "vitE_natural_IU_to_mg": 0.67,
   "vitE_synthetic_IU_to_mg": 0.45,
   "vitE_ul_natural_IU_to_mg": 0.67,

@@ -50,7 +50,7 @@ DoseEntry _dose(
         IntakeLine(
           nutrientId: 'zinc',
           source: IntakeSource.supplement,
-          form: 'zinc_gluconate',
+          labelForm: 'zinc gluconate',
           labelAmount: 15 * servings,
           labelUnit: 'mg',
           amounts: {'zinc': 15 * servings},

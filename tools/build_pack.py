@@ -511,6 +511,18 @@ UNIT_CONVERSIONS = {
     "vitA_retinol_IU_to_ug_RAE": 0.3,
     "vitA_supplemental_betacarotene_IU_to_ug_RAE": 0.3,
     "vitA_food_betacarotene_IU_to_ug_RAE": 0.05,
+    # Beta-caroten bổ sung ghi theo khối lượng ("Beta-Carotene 6 mg"): 2 µg beta-caroten bằng 1 µg RAE. Chỉ cho thực
+    # phẩm bổ sung (FDA dùng hệ số khác cho beta-caroten trong thức ăn; app không có món nào ghi theo khối lượng này).
+    "vitA_supplemental_betacarotene_ug_to_ug_RAE": 1 / 2,
+    # Đối chiếu nguyên văn 25/12/2026 qua API chính thức của eCFR (bản 22/12/2026), vì trang eCFR cho người đọc chặn
+    # trình duyệt tự động: https://www.ecfr.gov/api/versioner/v1/full/2026-12-22/title-21.xml?part=101&section=101.9
+    "vitA_supplemental_betacarotene_mass": {
+        "source": "fda_21cfr_101_9",
+        "paragraph": "(c)(8)(iv), chú thích 3",
+        "url": "https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-A/section-101.9",
+        "accessedDate": "2026-12-25",
+        "quote": "1 microgram RAE = 1 microgram retinol, 2 micrograms supplemental β-carotene",
+    },
     "vitE_natural_IU_to_mg": 0.67,
     "vitE_synthetic_IU_to_mg": 0.45,
     "vitE_ul_natural_IU_to_mg": 0.67,

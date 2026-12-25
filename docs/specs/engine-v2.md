@@ -28,6 +28,8 @@ Sửa lỗi quy đổi giới hạn vitamin E tổng hợp (đang tính thiếu 
   - NASEM – *Dietary Reference Intakes for Vitamin C, Vitamin E, Selenium, and Carotenoids* (2000, DOI `10.17226/9810`, Chương 6 tr. 187, 191–193, 244–245, 255–259; Chương 9 tr. 396–397): UL người lớn = 1.000 mg/ngày mọi dạng alpha-tocopherol bổ sung (cả 8 đồng phân, tuổi 14–18 là 800 mg/ngày). Bảng 6-1: `1 mg dl-alpha-tocopherol = 1,10 IU` (`0,91 mg/IU`), `1 mg d-alpha-tocopherol = 1,49 IU` (`0,67 mg/IU`); hệ số RDA `0,45` (tổng hợp) và `0,67` (tự nhiên). Bảng 9-1: quy đổi UL `1.000 mg/ngày` = `1.100 IU/ngày` cho dạng tổng hợp và cả 2 este (*dl*-acetat, *dl*-succinat) hoặc `1.500 IU/ngày` cho dạng tự nhiên và cả 2 este (*d*-acetat, *d*-succinat). Link: <https://www.nationalacademies.org/read/9810/chapter/8>, <https://www.nationalacademies.org/read/9810/chapter/11>
   - NIH ODS – *Vitamin E Fact Sheet for Health Professionals* (cập nhật `October 19, 2026`, tra Chrome 25/11/2026): UL 1.000 mg/ngày (`1.500 IU/ngày` tự nhiên hoặc `1.100 IU/ngày` tổng hợp); RDA `1 IU tự nhiên = 0,67 mg`, `1 IU tổng hợp = 0,45 mg`; `1 mg` alpha-tocopherol = `1 mg RRR` = `2 mg all-rac`. Link: <https://ods.od.nih.gov/factsheets/VitaminE-HealthProfessional/>
   - FDA – *Guidance for Industry: Converting Units of Measure for Folate, Niacin, and Vitamins A, D, and E* (August 2019, `FDA-2016-D-4484`, 21 CFR 101.9 / 101.36, tra Chrome 25/11/2026): Bảng 2–6: folate `1 µg = 1,7 µg DFE`; niacin `1 mg = 1 mg NE`; vitamin D `1 IU = 0,025 µg`; vitamin A `1 IU = 0,30 µg RAE` (retinol và beta-caroten bổ sung; beta-caroten thực phẩm `0,05` đối chiếu ở việc 3); vitamin E `1 IU` tự nhiên (gồm este) `= 0,67 mg`, tổng hợp (gồm este) `= 0,45 mg`, `1 mg` nhãn FDA = `1 mg RRR` = `2 mg all-rac`. Link: <https://www.fda.gov/media/129863/download>
+- **Beta-caroten ghi theo khối lượng** (thêm 25/12/2026):
+  - FDA – 21 CFR 101.9(c)(8)(iv), chú thích 3: `1 µg RAE` = 2 µg beta-caroten bổ sung. Tra 25/12/2026 qua API chính thức của eCFR (bản 22/12/2026), vì trang eCFR cho người đọc chặn trình duyệt tự động. Link: <https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-A/section-101.9>
 - **Vanadi ở mốc tuổi:**
   - NASEM – *Dietary Reference Intakes for Sodium and Potassium* (2019, Phụ lục J, tr. 576–578, tra Chrome 25/11/2026): Vanadi UL `14–18 tuổi` là `ND` (chú thích `d`, `f`: thiếu dữ liệu và lo ngại khả năng xử lý liều dư), `19+` không mang thai/cho con bú là `1,8 mg/ngày`, mang thai và cho con bú là `ND`. Link: <https://www.nationalacademies.org/read/25353/chapter/28>
 - **Vận động và tập tăng cơ:**
@@ -65,6 +67,7 @@ Nâng `schema` của gói lên `2` và tăng `PACK_VERSION`.
 - **`unitConversions`:** giữ 6 hệ số FDA hiện có (gắn `source: "fda_unit_conversions"`), bổ sung nhóm hệ số UL vitamin E (gắn `ulSource: "nih_ods_vit_e"`, đối chiếu `nasem_vit_e_2000`):
   - `vitE_ul_natural_IU_to_mg`: `0.67` (bằng `vitE_natural_IU_to_mg`).
   - `vitE_ul_synthetic_IU_to_mg`: `1000 / 1100` (`≈ 0.9090909`).
+  - `vitA_supplemental_betacarotene_ug_to_ug_RAE`: `1 / 2` (thêm 25/12/2026, kiểm toán dinh dưỡng D04), cho beta-caroten bổ sung ghi theo khối lượng. Nguồn, câu gốc và ngày tra nằm ở khóa `vitA_supplemental_betacarotene_mass`.
   - Các trường tùy chọn trong schema cho việc 3 và 5 (để `null` / `{}` trong gói hiện tại, nhưng `ReferencePack` đọc được khi có):
     - `vitA_food_betacarotene_IU_to_ug_RAE`: `double?`.
     - `vitaminEEsters`: `Map<String, VitaminEEsterDef>`, mỗi mục gồm `{"tocopherolRatio": double, "origin": "natural" | "synthetic"}` (tỷ lệ tocopherol và nguồn `d-` tự nhiên hay `dl-` tổng hợp).
@@ -84,7 +87,7 @@ Nâng `schema` của gói lên `2` và tăng `PACK_VERSION`.
 Dùng thống nhất giữa `reference_pack.json`, `health_engine`, `tools/reference_engine.py`, và `intake_lines.form` (`abstract final class NutrientForm` trong Dart):
 
 - Chung: `'unknown'` (khi đầu vào là `null` hoặc không rõ).
-- Vitamin A: `'retinol'`, `'beta_carotene'`.
+- Vitamin A: `'retinol'`, `'beta_carotene'` (số trên nhãn là lượng vitamin A: µg RAE, IU), `'beta_carotene_mass'` (số trên nhãn là khối lượng beta-caroten: g, mg, µg; thêm 25/12/2026).
 - Folate: `'folic_acid'`, `'natural_folate'` (folate tự nhiên/thức ăn).
 - Vitamin E:
   - `'natural_2r'`: dạng tự nhiên *d*-alpha-tocopherol / *RRR* (cả `IU`, `mg` 2R FDA, lẫn `mg` khối lượng *d*-alpha-tocopherol vì khối lượng toàn phần bằng khối lượng 2R).
@@ -231,6 +234,7 @@ Với các chất đổi đơn vị mét trước khi nhân tỷ lệ hoặc gá
 | 3b | Folate `m` µg (hay mg) theo khối lượng, dạng khác `folic_acid` và `natural_folate` (thêm 11/12/2026, rà soát dinh dưỡng thể thao mục 1) | `folate: m`, `folicAcid: m` (giới hạn tính thận trọng nhất) | `null` | `true` |
 | 4 | Vitamin A `form: retinol` (`x` µg RAE hoặc `IU × 0,3`) | `vitA: rae`, `retinol: rae` | `null` | `false` |
 | 5 | Vitamin A `form: beta_carotene`: (a) `ugRae` (mọi nguồn) hoặc `iu` của `supplement` (`× 0,3`); (b) `iu` của `food`/`fortified` | (a) `vitA: rae`; (b) có `vitA_food_betacarotene_IU_to_ug_RAE` → `vitA: iu × hệ_số`; chưa có → `{}` + `missingFoodBetaCaroteneFactor` | `null` | `false` |
+| 5c | Vitamin A `form: beta_carotene_mass`, `x` g, mg hay µg (thêm 25/12/2026, kiểm toán dinh dưỡng D04). µg RAE và IU không phải khối lượng: báo đơn vị không hợp | `supplement`: `vitA: x µg × vitA_supplemental_betacarotene_ug_to_ug_RAE`; `food`/`fortified`: `{}` + `missingFoodBetaCaroteneFactor` | `null` | `false` |
 | 6 | Vitamin A `x` µg RAE, `form: unknown` | `vitA: x`, `retinol: x` | `null` | `true` |
 | 7 | Vitamin A `iu` IU, `form: unknown`, `source: supplement` | `vitA: iu × 0,3`, `retinol: iu × 0,3` | `null` | `true` |
 | 8 | Vitamin A `iu` IU, `form: unknown`, `source: food` hoặc `fortified` (món theo nhãn) | Có `vitA_food_betacarotene_IU_to_ug_RAE` → `vitA: iu × hệ_số`; chưa có → `{}` + `missingFoodBetaCaroteneFactor` | `retinol: iu × 0,3` | `true` |
