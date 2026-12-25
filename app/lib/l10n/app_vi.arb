@@ -2952,6 +2952,22 @@
   "@vitABetaCarotene": {
     "description": "Sửa dòng: vitamin A dạng beta-caroten."
   },
+  "formNameRetinol": "Retinol",
+  "@formNameRetinol": {
+    "description": "Tên dạng do app xếp, khi nhãn không ghi chữ nêu dạng (Chi tiết sản phẩm, Chi tiết chất): vitamin A dạng retinol."
+  },
+  "formNameBetaCarotene": "Beta-caroten",
+  "@formNameBetaCarotene": {
+    "description": "Tên dạng do app xếp, khi nhãn không ghi chữ nêu dạng: vitamin A dạng beta-caroten."
+  },
+  "formNameFolicAcid": "Axit folic",
+  "@formNameFolicAcid": {
+    "description": "Tên dạng do app xếp, khi nhãn không ghi chữ nêu dạng: folate dạng axit folic."
+  },
+  "formNameNaturalFolate": "Folate tự nhiên, methylfolate",
+  "@formNameNaturalFolate": {
+    "description": "Tên dạng do app xếp, khi nhãn không ghi chữ nêu dạng: folate tự nhiên, kể cả methylfolate."
+  },
   "confirmLineAction": "Xác nhận",
   "@confirmLineAction": {
     "description": "Sửa dòng thành phần: nút xác nhận trên thanh."

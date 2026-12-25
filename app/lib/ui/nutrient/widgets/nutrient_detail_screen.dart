@@ -690,6 +690,10 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
     ?l10n.doseAmount(d.servings, productId: d.productId, product: widget.viewModel.product(d.productId)),
   ].join(' · ');
 
+  /// Tên dạng để hiện của một dòng bổ sung: chữ trên nhãn, tên hợp chất, hoặc tên dạng do app xếp.
+  static String? _formNameOf(AppLocalizations l10n, DoseContribution d) =>
+      d.formName ?? (d.formCode == null ? null : l10n.vitaminFormName(d.formCode!));
+
   Widget _contributionTile(
     AppLocalizations l10n,
     NutrientContribution c,
@@ -705,8 +709,10 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
         _doseTitle(l10n, c.name ?? l10n.nutrientDoseDefaultName, c),
         [
           l10n.nutrientSourceSupplement,
-          if (c.formName != null) l10n.nutrientForm(c.formName!),
-          if (c.formName == null && c.formUncertain) l10n.nutrientForm(l10n.nutrientFormUnknown),
+          if (_formNameOf(l10n, c) case final name?)
+            l10n.nutrientForm(name)
+          else if (c.formUncertain)
+            l10n.nutrientForm(l10n.nutrientFormUnknown),
           if (c.labelAmount != null && c.labelUnit != null)
             l10n.nutrientLabelAmount(fmt(c.labelAmount!), unitLabel(c.labelUnit!)),
         ].join(' · '),
@@ -923,7 +929,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
     final String detail;
     if (g.isDose) {
       final doses = g.lines.cast<DoseContribution>();
-      final forms = {for (final d in doses) (d.formName, d.formUncertain)};
+      final forms = {for (final d in doses) (_formNameOf(l10n, d), d.formUncertain)};
       final labels = {for (final d in doses) (d.labelAmount, d.labelUnit)};
       final (formName, formUncertain) = forms.first;
       final (labelAmount, labelUnit) = labels.first;

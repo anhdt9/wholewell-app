@@ -53,6 +53,7 @@ class DoseContribution extends NutrientContribution {
     required this.name,
     required this.servings,
     required this.formName,
+    required this.formCode,
     required this.formUncertain,
     required this.labelAmount,
     required this.labelUnit,
@@ -70,8 +71,12 @@ class DoseContribution extends NutrientContribution {
   final String? name;
   final double servings;
 
-  /// Tên dạng hợp chất (vd. magie citrat); null khi chưa rõ dạng hoặc không ghi dạng.
+  /// Chữ nêu dạng in trên nhãn, hoặc tên hợp chất trong gói dữ liệu (vd. canxi carbonat); null khi không có.
   final String? formName;
+
+  /// Mã dạng do app xếp khi không có [formName] (vd. `beta_carotene`): màn đổi sang tên bằng `vitaminFormName`, không
+  /// hiện mã; null khi chưa rõ dạng hoặc không ghi dạng.
+  final String? formCode;
 
   /// Dạng chưa rõ (giới hạn tính theo cách thận trọng nhất).
   final bool formUncertain;
@@ -626,6 +631,8 @@ class NutrientDetailViewModel extends ChangeNotifier {
         if (amt <= 0) continue;
         final form = l.form;
         final known = form != null && form != NutrientForm.unknown;
+        // Dạng trên nhãn của lần uống (chữ in trên nhãn) thế chỗ tên dạng của app (thiết kế label-reading-accuracy).
+        final formName = l.labelForm ?? _pack.compoundMeta[d.id]?[form]?.nameVi;
         list.add(
           DoseContribution(
             doseId: dose.id,
@@ -633,8 +640,8 @@ class NutrientDetailViewModel extends ChangeNotifier {
             at: dose.at,
             name: dose.name,
             servings: dose.servings,
-            // Dạng trên nhãn của lần uống (chữ in trên nhãn) thế chỗ tên dạng của app (thiết kế label-reading-accuracy).
-            formName: l.labelForm ?? (known ? (_pack.compoundMeta[d.id]?[form]?.nameVi ?? form) : null),
+            formName: formName,
+            formCode: formName == null && known ? form : null,
             formUncertain: !known && l.uncertain,
             labelAmount: l.labelUnit == null ? null : l.labelAmount,
             labelUnit: l.labelAmount == null ? null : l.labelUnit,

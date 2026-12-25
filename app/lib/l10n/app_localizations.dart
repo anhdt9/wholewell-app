@@ -3649,6 +3649,30 @@ abstract class AppLocalizations {
   /// **'Beta-caroten (không tính giới hạn)'**
   String get vitABetaCarotene;
 
+  /// Tên dạng do app xếp, khi nhãn không ghi chữ nêu dạng (Chi tiết sản phẩm, Chi tiết chất): vitamin A dạng retinol.
+  ///
+  /// In vi, this message translates to:
+  /// **'Retinol'**
+  String get formNameRetinol;
+
+  /// Tên dạng do app xếp, khi nhãn không ghi chữ nêu dạng: vitamin A dạng beta-caroten.
+  ///
+  /// In vi, this message translates to:
+  /// **'Beta-caroten'**
+  String get formNameBetaCarotene;
+
+  /// Tên dạng do app xếp, khi nhãn không ghi chữ nêu dạng: folate dạng axit folic.
+  ///
+  /// In vi, this message translates to:
+  /// **'Axit folic'**
+  String get formNameFolicAcid;
+
+  /// Tên dạng do app xếp, khi nhãn không ghi chữ nêu dạng: folate tự nhiên, kể cả methylfolate.
+  ///
+  /// In vi, this message translates to:
+  /// **'Folate tự nhiên, methylfolate'**
+  String get formNameNaturalFolate;
+
   /// Sửa dòng thành phần: nút xác nhận trên thanh.
   ///
   /// In vi, this message translates to:

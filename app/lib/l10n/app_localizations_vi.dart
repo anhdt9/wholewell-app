@@ -2051,6 +2051,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get vitABetaCarotene => 'Beta-caroten (không tính giới hạn)';
 
   @override
+  String get formNameRetinol => 'Retinol';
+
+  @override
+  String get formNameBetaCarotene => 'Beta-caroten';
+
+  @override
+  String get formNameFolicAcid => 'Axit folic';
+
+  @override
+  String get formNameNaturalFolate => 'Folate tự nhiên, methylfolate';
+
+  @override
   String get confirmLineAction => 'Xác nhận';
 
   @override

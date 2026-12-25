@@ -177,8 +177,9 @@ class ProductDetailScreen extends StatelessWidget {
     if (ing.labelForm != null) {
       parts.add(ing.labelForm!);
     } else if (ing.form != NutrientForm.unknown) {
-      final meta = pack.compoundMeta[ing.nutrientId!]?[ing.form];
-      parts.add(meta?.nameVi ?? ing.form);
+      final name = pack.compoundMeta[ing.nutrientId!]?[ing.form]?.nameVi ?? l10n.vitaminFormName(ing.form);
+      // "Axit folic (dạng tổng hợp)": tên chất đã là tên dạng.
+      if (name != null && ing.nutrientId != 'folicAcid') parts.add(name);
     } else if (ing.isCompound) {
       parts.add(l10n.ingredientUnknownForm);
     }
