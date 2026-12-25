@@ -68,18 +68,47 @@ class DsldIngredientMapper {
     final lines = <EditableIngredient>[];
 
     final (facts, differing) = _factsForAdults(detail.facts);
+    final mapped = [
+      for (final f in facts)
+        if (_mapFact(f, pack) case (final line, :final partOfOther)?) (fact: f, line: line, partOfOther: partOfOther),
+    ];
+    // Chất mà bảng nhãn ghi lượng ở hàng riêng, bằng tên của chính chất đó. Hàng con nằm trong hỗn hợp thì DSLD không ghi
+    // nhóm giá trị hằng ngày, và có thể chưa đủ: "Vitamin K2 Blend 180 mcg" gồm "Menaquinone-4 90 mcg" và "MenaQ7 90 mcg".
+    final stated = {
+      for (final m in mapped)
+        if (_nutrientCategories.contains(_category(m.fact)) &&
+            m.fact.dvGroup.trim().isNotEmpty &&
+            !m.line.compoundNameOnly &&
+            (m.line.labelAmount ?? 0) > 0 &&
+            m.line.labelUnit != null)
+          ?_countedAs(m.line.nutrientId),
+    };
     var seenFiber = false;
-    for (final f in facts) {
-      final mapped = _mapFact(f, pack);
-      if (mapped == null) continue;
+    for (final (:fact, :line, :partOfOther) in mapped) {
+      // Hàng của chính chất ghi lượng có trong cả khẩu phần (21 CFR 101.36(b)(2)(ii)(B)), kể cả phần nằm trong hỗn hợp
+      // (101.36(c)(1)), nên hàng khác mang tên chất đó không cộng thêm: tổng của hỗn hợp ("Velositol Amylopectin
+      // Chromium Complex 2 g" bên cạnh "Chromium 1000 mcg") bỏ như các tiêu đề hỗn hợp khác, hợp chất ("Calcium HMB
+      // 1.5 g" bên cạnh "Calcium 330 mg", "Phosphatidylcholine 25 mg" bên cạnh "Choline 41 mg") là chất khác.
+      if (stated.contains(_countedAs(line.nutrientId))) {
+        if (_category(fact) == 'blend') continue;
+        if (partOfOther) {
+          if (line.labelAmount == null || line.labelUnit == null) continue;
+          line
+            ..nutrientId = null
+            ..freeName = fact.ingredient.trim()
+            ..form = NutrientForm.unknown
+            ..compoundNameOnly = false
+            ..labelForm = _labelForm(fact.form);
+        }
+      }
       // Dòng tổng ("Dietary Fiber") và dòng con ("Soluble Fiber"): chỉ giữ dòng chất xơ đầu tiên như bộ đọc nhãn
       // (dòng tổng đứng trước theo 21 CFR 101.9), để không cộng hai lần (rà soát chất lượng 08/12/2026, mục 5).
-      if (mapped.nutrientId == 'fiber') {
+      if (line.nutrientId == 'fiber') {
         if (seenFiber) continue;
         seenFiber = true;
       }
-      if (differing.contains(_ingredientKey(f))) mapped.groupsDiffer = true;
-      lines.add(mapped);
+      if (differing.contains(_ingredientKey(fact))) line.groupsDiffer = true;
+      lines.add(line);
     }
     _foldFolicAcidIntoFolate(lines);
     _betaCaroteneOfTotal(lines);
@@ -352,10 +381,20 @@ class DsldIngredientMapper {
     return CountUnit.tablet;
   }
 
-  static EditableIngredient? _mapFact(DsldFact f, ReferencePack pack) {
+  static String _category(DsldFact f) => f.category.trim().toLowerCase();
+
+  /// Axit folic và folate là một chất khi xét nhãn đã ghi riêng lượng của chất đó chưa.
+  static String? _countedAs(String? nutrientId) => nutrientId == 'folicAcid' ? 'folate' : nutrientId;
+
+  /// Nhóm mà NIH DSLD xếp hàng của chính vi chất. Hàng nhóm khác là chất khác, hợp chất hay hỗn hợp có tên vi chất.
+  static const _nutrientCategories = {'vitamin', 'mineral', 'fiber', 'sugar'};
+
+  /// Dòng xác nhận của hàng [f]; `partOfOther`: DSLD không xếp hàng vào vitamin, khoáng, chất xơ mà tên có chữ của chất
+  /// ("Phosphatidylcholine", "Calcium HMB", "EFA Fiber Blend"), nên lượng có thể là của cả hợp chất hay hỗn hợp.
+  static (EditableIngredient, {bool partOfOther})? _mapFact(DsldFact f, ReferencePack pack) {
     final ing = f.ingredient.trim();
     if (ing.isEmpty) return null;
-    final cat = f.category.trim().toLowerCase();
+    final cat = _category(f);
     // Bỏ qua dòng tiêu đề nhóm / calo / đường tổng nếu không phải vi chất cần theo dõi,
     // nhưng giữ vitamin, mineral, hoặc các chất có số lượng rõ ràng.
     // `%` là phần trăm giá trị hằng ngày, không phải lượng: bỏ cả lượng và đơn vị.
@@ -365,19 +404,29 @@ class DsldIngredientMapper {
     // Đơn vị lạ để trống cho người dùng chọn theo nhãn, không lấy đơn vị chuẩn của chất.
     var unit = isPercent ? null : LabelUnitText.parse(f.unit);
 
-    // Tận dụng SupplementLabelParser để ánh xạ tên chất + dạng.
-    final fakeLine = '$ing ${f.amount} ${f.unit}'.trim();
-    final parsed = SupplementLabelParser.parseLines([fakeLine]);
-    var p = parsed.isNotEmpty ? parsed.first : null;
+    // Tận dụng SupplementLabelParser để ánh xạ tên chất + dạng. DSLD ghi `;` thay dấu phẩy trong tên ("Chondroitin
+    // Sulfate; Sodium", "Vitamin E; Natural"): bộ đọc nhãn tách hàng ở đó, nên bỏ đi. Ở tên hỗn hợp thì `;` ngăn các
+    // chất, không phải một tên.
+    final name = cat == 'blend' ? ing : ing.replaceAll(';', ' ');
+    var fakeLine = '$name ${f.amount} ${f.unit}'.trim();
+    var p = SupplementLabelParser.parseLines([fakeLine]).firstOrNull;
     // DSLD ghi nhầm đơn vị DFE cho chất khác (vd. 228111 "Vitamin D 50 mcg DFE", 36 sản phẩm): chữ "DFE" làm bộ đọc
     // nhãn xếp dòng thành folate, vitamin D mất khỏi giới hạn. Tên dòng là chất khác thì theo tên, đơn vị để trống cho
     // người dùng chọn theo nhãn (thử trên S24 23/12/2026).
     if (p?.nutrientId == 'folate' && unit == LabelUnit.ugDfe) {
-      final byName = SupplementLabelParser.parseLines(['$ing ${f.amount}']).firstOrNull;
+      final withoutUnit = '$name ${f.amount}';
+      final byName = SupplementLabelParser.parseLines([withoutUnit]).firstOrNull;
       if (byName != null && byName.nutrientId != null && byName.nutrientId != 'folate') {
+        fakeLine = withoutUnit;
         p = byName;
         unit = null;
       }
+    }
+    // Hàng mà DSLD không xếp vào vitamin, khoáng thì tên phải đúng chữ: "Calcium" gõ sai vẫn nhận ở nhóm khoáng, còn cây
+    // thuốc có tên gần giống thì là chất khác.
+    final ofNutrientCategory = _nutrientCategories.contains(cat);
+    if (p?.nutrientId case final id? when !ofNutrientCategory && !SupplementLabelParser.namesExactly(fakeLine, id)) {
+      p = null;
     }
     final nutrientId =
         (p != null && p.nutrientId != null && (pack.nutrients.containsKey(p.nutrientId) || isAddedSugar(p.nutrientId)))
@@ -391,10 +440,18 @@ class DsldIngredientMapper {
     // Tên dòng là tên hợp chất ("Magnesium Oxide 500 mg") thì như nhãn đọc từ ảnh: dòng cần kiểm, và tên đó hiện ở chỗ
     // dạng trên nhãn; trường dạng của DSLD khi ấy thường trống hay chỉ là tên chất ("Zinc") (kiểm toán 24/12/2026, D04).
     final compoundNameOnly = p != null && p.compoundNameOnly;
+    // Hàng nhóm khác có tên chất cũng cần kiểm và hiện tên trên nhãn. Hợp chất có tỷ lệ trong gói thì đã tính theo tỷ lệ.
+    final partOfOther =
+        nutrientId != null &&
+        !ofNutrientCategory &&
+        p!.compoundKind == CompoundKind.elemental &&
+        (compoundNameOnly ||
+            (cat == 'blend' && nutrientId == 'fiber') ||
+            !SupplementLabelParser.isOnlyNutrientName(ing, nutrientId));
     // Hàng "Beta-Carotene": tên dòng cũng là dạng của vitamin A.
     final nameIsForm =
         compoundNameOnly || p?.form == NutrientForm.betaCarotene || p?.form == NutrientForm.betaCaroteneMass;
-    return EditableIngredient(
+    final line = EditableIngredient(
       nutrientId: nutrientId,
       freeName: nutrientId == null ? ing : null,
       form: p == null ? NutrientForm.unknown : _formOf(f, p),
@@ -403,9 +460,12 @@ class DsldIngredientMapper {
       isCompound: p != null && p.compoundKind != CompoundKind.elemental,
       origin: IngredientOrigin.barcode,
       confirmed: false,
-      compoundNameOnly: compoundNameOnly,
-      labelForm: (nameIsForm ? p?.labelForm : null) ?? _labelForm(f.form),
+      compoundNameOnly: compoundNameOnly || partOfOther,
+      labelForm: partOfOther && !compoundNameOnly
+          ? _labelForm(ing)
+          : (nameIsForm ? p?.labelForm : null) ?? _labelForm(f.form),
     );
+    return (line, partOfOther: partOfOther);
   }
 
   /// Chất mà app dùng dạng: vitamin A, E, folate (phần vào giới hạn an toàn, hệ số đổi IU và DFE), canxi (lời nhắc uống

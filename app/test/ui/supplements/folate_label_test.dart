@@ -85,29 +85,35 @@ void main() {
       }
     });
 
-    test(
-      'dòng DSLD methylfolate ghi µg DFE (Metafolin, Quatrefolic…): dạng folate tự nhiên, không vào giới hạn',
-      () async {
-        final ids = [
-          for (final r in raw.select('''
+    test('dòng DSLD methylfolate ghi µg DFE (Metafolin, Quatrefolic…): dạng folate tự nhiên, không vào giới hạn', () async {
+      final ids = [
+        for (final r in raw.select('''
           SELECT DISTINCT dsld_id FROM facts
           WHERE lower(unit) = 'mcg dfe' AND CAST(amount AS REAL) > 0
             AND (lower(ingredient) LIKE '%metafolin%' OR lower(ingredient) LIKE '%quatrefolic%'
               OR lower(ingredient) LIKE '%methylfolate%')
             AND lower(ingredient) NOT LIKE '%folic acid%'
           LIMIT 100'''))
-            r['dsld_id'] as int,
+          r['dsld_id'] as int,
+      ];
+      expect(ids, isNotEmpty);
+      for (final id in ids) {
+        final m = DsldIngredientMapper.mapProduct((await lib.getDetail(id))!, testPack);
+        final dfe = [
+          for (final i in m.ingredients)
+            if (i.labelUnit == LabelUnit.ugDfe) i,
         ];
-        expect(ids, isNotEmpty);
-        for (final id in ids) {
-          final m = DsldIngredientMapper.mapProduct((await lib.getDetail(id))!, testPack);
-          final methyl = m.ingredients.where(
-            (i) => i.nutrientId == 'folate' && i.labelUnit == LabelUnit.ugDfe && i.form == NutrientForm.naturalFolate,
-          );
-          expect(methyl, isNotEmpty, reason: 'DSLD $id');
+        final methyl = dfe.where((i) => i.nutrientId == 'folate' && i.form == NutrientForm.naturalFolate);
+        // Nhãn đã ghi tổng ở hàng "Folate" thì hàng methylfolate là một phần của tổng đó, không cộng thêm (230789: tổng
+        // 2.000, "Quatrefolic" 1.000 µg DFE; đặc tả dsld-library, mục 5).
+        final notAdded = dfe.where((i) => i.nutrientId == null);
+        for (final i in notAdded) {
+          final inTotal = dfe.any((f) => f.nutrientId == 'folate' && f.labelAmount! >= i.labelAmount!);
+          expect(inTotal, isTrue, reason: 'DSLD $id');
         }
-      },
-    );
+        expect([...methyl, ...notAdded], isNotEmpty, reason: 'DSLD $id');
+      }
+    });
   });
   group('folate DSLD: dạng methylfolate ở trường dạng, tên dòng chỉ ghi "Folate" (thử trên S24 23/12/2026)', () {
     ConvertedIntakeLine convert(EditableIngredient l) => UnitConverter(testPack).convertIntakeLine(

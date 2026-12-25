@@ -201,7 +201,7 @@ class SupplementLabelParser {
     ('folate', ['folate', 'methylfolate', 'dfe']),
     ('biotin', ['biotin', 'vitamin b7', 'vitamin b-7']),
     ('pantothenic', ['pantothenic', 'pantothenate', 'vitamin b5', 'vitamin b-5']),
-    ('choline', ['choline', 'bitartrate']),
+    ('choline', ['choline']),
     ('calcium', ['calcium', 'canxi', 'calci']),
     ('iron', ['iron', 'ferrous', 'ferric', 'sắt']),
     ('magnesium', ['magnesium', 'magie', 'magnesi']),
@@ -369,8 +369,18 @@ class SupplementLabelParser {
   }
 
   /// Tên chất khác (không phải vi chất) mà khớp mờ trùng tên vi chất: "theanine", "tyramine" cách "thiamine" hai chữ;
-  /// tỏi "Allium" cách "calcium" hai chữ.
-  static const _fuzzyDeny = {'theanine', 'tyramine', 'allium'};
+  /// tỏi "Allium" cách "calcium" hai chữ. Đủ các tên như vậy trong thư viện nhãn NIH DSLD.
+  static const _fuzzyDeny = {
+    'theanine', 'tyramine', 'tryamine', 'diamine', 'thinkamine', 'teamine', // thiamine
+    'allium', 'galium', 'gallium', 'faecium', 'cadmium', 'caesium', 'talcum', 'calcreum', // calcium
+    'sceletium', 'helenium', // selenium
+    'paradoxine', // pyridoxine
+    'biotic', 'biovin', 'bioxin', // biotin
+    'creatinol', 'resvinol', // retinol
+    'sorbic', // ascorbic
+    'phosphoric', // phosphorus
+    'fibrous', // ferrous
+  };
 
   static bool _fuzzyContains(String text, String keyword, {int? maxDist}) {
     final limit = maxDist ?? (keyword.length >= 7 ? 2 : 1);
@@ -872,6 +882,14 @@ class SupplementLabelParser {
   static final _nonNutrientNameRe = RegExp(
     r'fructoborate|stearate|caprylic|creatine|inositol|glucosamine|aspartic|methylbutyrate|chondroitin',
   );
+
+  /// Nicotinamide riboside và nicotinamide mononucleotide (NMN) có chữ của niacin nhưng không được bán hay ghi nhãn là
+  /// nguồn niacin; giới hạn của niacin là cho hai dạng bổ sung nicotinic acid và nicotinamide, nên NAD cũng không tính
+  /// (NIH ODS, tờ Niacin cho chuyên gia, xem 25/12/2026). "Niacin (as nicotinamide riboside)" vẫn là niacin vì nhãn ghi
+  /// vậy.
+  static final _nadCompoundRe = RegExp(
+    r'(?:nicotin|niacin)[a-z]*[\s\-–]*(?:ribosid|mono[\s\-–]*nucleotid|adenine?)[a-z]*',
+  );
   static final _parenTextRe = RegExp(r'\([^()]*\)?');
 
   static final _otherTocopherolRe = RegExp('mixed|gamma|delta|beta|tocotri|total|blend|complex|hỗn hợp|[βγδ]');
@@ -880,10 +898,15 @@ class SupplementLabelParser {
   static bool _tocopherolWord(String w) =>
       w.contains('tocopher') || _fuzzyEquals(w, 'tocopherol', 2) || _fuzzyEquals(w, 'tocopherols', 2);
 
-  /// "alpha", kể cả OCR sai một chữ, hay "α-tocopherol" mà OCR đọc thành "a-tocopherol".
-  static bool _namesAlpha(String text) =>
-      _alphaSignRe.hasMatch(text) ||
-      _wordRe.allMatches(text).any((m) => m[0]!.contains('alpha') || _fuzzyEquals(m[0]!, 'alpha', 1));
+  static final _nonAlphaRe = RegExp(r'\bnon[\s\-–]*alpha');
+
+  /// "alpha", kể cả OCR sai một chữ, hay "α-tocopherol" mà OCR đọc thành "a-tocopherol". "Non-alpha" thì không.
+  static bool _namesAlpha(String text) {
+    final t = text.replaceAll(_nonAlphaRe, ' ');
+    return _alphaSignRe.hasMatch(t) ||
+        _wordRe.allMatches(t).any((m) => m[0]!.contains('alpha') || _fuzzyEquals(m[0]!, 'alpha', 1));
+  }
+
   static final _alphaSignRe = RegExp(r'α|(?<![a-z])a[\s\-–]*tocoph');
 
   /// Hàng [lower] mang tên tocopherol khác alpha hay hỗn hợp tocopherol: "Gamma-Tocopherol 270 mg", "Mixed Tocopherols
@@ -912,32 +935,57 @@ class SupplementLabelParser {
   /// [text] nói tocopherol khác alpha, hỗn hợp hay tổng, kể cả OCR sai một chữ.
   static bool _namesOther(String text) =>
       _otherTocopherolRe.hasMatch(text) ||
+      _nonAlphaRe.hasMatch(text) ||
       _wordRe.allMatches(text).any((m) => const ['mixed', 'gamma', 'delta'].any((k) => _fuzzyEquals(m[0]!, k, 1)));
 
   /// Chất mà [raw] nêu tên. [ownRow]: [raw] là tên của chính hàng, không phải phần nguồn của chất khác, nên hàng mang tên
-  /// tocopherol khác alpha không phải vitamin E ([_isOtherTocopherol]).
-  static String? _matchNutrientId(String raw, {bool ownRow = false}) {
+  /// tocopherol khác alpha không phải vitamin E ([_isOtherTocopherol]). [exact]: không nhận tên khớp gần.
+  static String? _matchNutrientId(String raw, {bool ownRow = false, bool exact = false}) {
     if (_nonNutrientNameRe.hasMatch(raw.replaceAll(_parenTextRe, ' ').split(RegExp(r'\d')).first)) return null;
-    final lower = _foldLatin(raw).replaceAllMapped(_joinedVitaminRe, (m) => 'vitamin ${m[1]}');
+    final lower = _foldLatin(raw)
+        .replaceAllMapped(_joinedVitaminRe, (m) => 'vitamin ${m[1]}')
+        .replaceAll(_nadCompoundRe, 'nad');
     if (lower.contains('dfe') || _methylFolateRe.hasMatch(lower)) return 'folate';
-    final nid = _nutrientOf(lower);
-    return ownRow && nid == 'vitE' && _isOtherTocopherol(lower) ? _nutrientOf(lower, notE: true) : nid;
+    final nid = _nutrientOf(lower, exact: exact);
+    return ownRow && nid == 'vitE' && _isOtherTocopherol(lower) ? _nutrientOf(lower, notE: true, exact: exact) : nid;
   }
 
-  static String? _nutrientOf(String lower, {bool notE = false}) {
+  /// [text] có đúng chữ tên của chất [nutrientId]. Tên khớp gần chỉ để đỡ lỗi OCR: với chữ gõ sẵn (thư viện nhãn DSLD) thì
+  /// tên cây, tên chất khác cũng có thể gần giống tên vi chất.
+  static bool namesExactly(String text, String nutrientId) =>
+      _matchNutrientId(text.toLowerCase(), exact: true) == nutrientId;
+
+  /// [name] chỉ gồm tên của chất [nutrientId], có thể kèm chữ "complex": "Calcium {Complex}", "Vitamin A/Beta Carotene
+  /// complex", "G.T.F. Chromium".
+  static bool isOnlyNutrientName(String name, String nutrientId) {
+    var rest = _foldLatin(name.toLowerCase()).replaceAll('complex', ' ');
+    final keys = [
+      for (final (id, ks) in _nutrientPatterns)
+        if (id == nutrientId) ...ks,
+    ]..sort((a, b) => b.length.compareTo(a.length));
+    for (final k in keys) {
+      rest = rest.replaceAll(k, ' ');
+    }
+    for (final (id, re) in _regexPatterns) {
+      if (id == nutrientId) rest = rest.replaceAll(re, ' ');
+    }
+    return !RegExp('[a-zà-ỹ]{3}').hasMatch(rest);
+  }
+
+  static String? _nutrientOf(String lower, {bool notE = false, bool exact = false}) {
     // "Chất (as nguồn)": chất đứng trước ngoặc là chất của dòng (21 CFR 101.36(d)), vd. "Manganese (as manganese
     // ascorbate)" là mangan, không phải vitamin C của chữ "ascorbate".
     final paren = lower.indexOf('(');
     // Đoạn mở đầu bằng ngoặc của hàng trên rồi tới tên chất ("(14% as beta-carotene) Vitamin B6 3 mg"): tên ngoài ngoặc.
     if (paren == 0) {
-      final outside = _matchName(_outsideParens(lower), notE: notE);
+      final outside = _matchName(_outsideParens(lower), notE: notE, exact: exact);
       if (outside != null) return outside;
     }
     if (paren > 0) {
-      final head = _matchName(lower.substring(0, paren), notE: notE);
+      final head = _matchName(lower.substring(0, paren), notE: notE, exact: exact);
       if (head != null) return head;
     }
-    return _matchName(lower, notE: notE);
+    return _matchName(lower, notE: notE, exact: exact);
   }
 
   static final _letterRe = RegExp('[a-zA-ZÀ-ỹ]');
@@ -948,11 +996,14 @@ class SupplementLabelParser {
     r'(?<![^\s(\[|])((?:[vyw]|ita)\S{3,7}?)\s*([abcdek])(?:\s*-?\s*(\d{1,2}))?(?![a-zà-ỹ\d])',
   );
 
+  /// "Vincamine" (từ cây dừa cạn), "Vitashine" (tên thương mại của vitamin D3) không phải "vitamin E" đọc sai.
+  static const _notVitaminWords = {'vincamin', 'vitashin'};
+
   static String? _misreadVitamin(String lower) {
     for (final m in _misreadVitaminRe.allMatches(lower)) {
       final word = m[1]!;
       // "Vitamins", "Vitamina", "Vitamine" là chữ thật, không phải đọc sai.
-      if (word.startsWith('vitamin') || !_fuzzyEquals(word, 'vitamin', 2)) continue;
+      if (word.startsWith('vitamin') || _notVitaminWords.contains(word) || !_fuzzyEquals(word, 'vitamin', 2)) continue;
       final nid = _matchName('vitamin ${m[2]}${m[3] ?? ''}');
       if (nid != null) return nid;
     }
@@ -979,23 +1030,54 @@ class SupplementLabelParser {
     if (_vitaminKeyRe.hasMatch(key)) {
       var i = lower.indexOf(key);
       while (i >= 0) {
-        if (!_wordAfterRe.hasMatch(lower.substring(i + key.length))) return i;
+        if (!_wordAfterRe.hasMatch(lower.substring(i + key.length)) &&
+            !_vitaminThenWordRe.hasMatch(lower.substring(i + key.length - 1))) {
+          return i;
+        }
         i = lower.indexOf(key, i + 1);
       }
       return -1;
     }
     if (key.length > 5) return lower.indexOf(key);
+    final otherWord = _otherWordAfter[key];
     var i = lower.indexOf(key);
     while (i >= 0) {
-      if (i == 0 || !_letterRe.hasMatch(lower[i - 1])) return i;
+      if ((i == 0 || !_letterRe.hasMatch(lower[i - 1])) &&
+          !(otherWord?.hasMatch(lower.substring(i + key.length)) ?? false)) {
+        return i;
+      }
       i = lower.indexOf(key, i + 1);
     }
     return -1;
   }
 
+  /// Chữ ngay sau khóa ngắn cho biết đó là chất khác: tảo vôi hóa "calcified", "calcined"; "calcifediol", "calcitriol";
+  /// xương rồng "Selenicereus"; gia vị Ấn Độ "Kali Mirch", "Kali Jeeri".
+  static final _otherWordAfter = {
+    'calci': RegExp(r'^(?:f[ei]|ne|tr|to|di)'),
+    'selen': RegExp('^icer'),
+    'kali': RegExp(r'^[\s\-]*(?:mir|j[ei]|mus)'),
+  };
+
+  /// "Bitartrate" là dạng của choline khi không có tên nào khác đứng trước: "(as choline" ở hàng trên rồi "bitartrate)",
+  /// hay "choline" OCR đọc sai ("Cholin Bitartrate"). "DMAE Bitartrate", "Potassium Bitartrate" là chất khác.
+  static bool _cholineBitartrate(String lower) {
+    final at = lower.indexOf('bitartrat');
+    return at >= 0 &&
+        _lettersRe
+            .allMatches(lower.substring(0, at))
+            .every((m) => _fuzzyEquals(m[0]!, 'choline', 2) || _isSourceWord(m[0]!));
+  }
+
+  static final _lettersRe = RegExp('[a-zà-ỹ]{3,}');
+
   /// Khóa dạng "vitamin x", "vit x" (một chữ cái, có thể kèm số).
   static final _vitaminKeyRe = RegExp(r'^vit(?:amin)? [a-k](?:-?\d{1,2})?$');
   static final _wordAfterRe = RegExp('^[a-zà-ỹ]{3}');
+
+  /// Chữ cái của khóa "vitamin a", "vitamin c" thật ra mở đầu một từ khác: "Vitamin and Mineral Blend", "Vitamin
+  /// Co-Factor Complex".
+  static final _vitaminThenWordRe = RegExp(r'^(?:and\b|co[\s\-]*(?:factor|enzym))');
   static final _blendRe = RegExp(r'\bblend\b');
 
   /// Chữ đứng trước tên chất (ngoài ngoặc) có từ hai từ: hàng có thể ghép chữ của cột hay hàng khác ("Do not purchase
@@ -1024,7 +1106,7 @@ class SupplementLabelParser {
     return words >= 2;
   }
 
-  static String? _matchName(String lower, {bool notE = false}) {
+  static String? _matchName(String lower, {bool notE = false, bool exact = false}) {
     for (final (nid, keys) in _nutrientPatterns) {
       if (notE && nid == 'vitE') continue;
       if (keys.any((k) => _hasKey(lower, k))) return nid;
@@ -1032,6 +1114,8 @@ class SupplementLabelParser {
     for (final (nid, re) in _regexPatterns) {
       if (re.hasMatch(lower)) return nid;
     }
+    if (_cholineBitartrate(lower)) return 'choline';
+    if (exact) return null;
     if (_misreadVitamin(lower) case final nid?) return nid;
     if (_misreadFiber(lower)) return 'fiber';
     if (_betaCaroteneAt(lower) != null) return 'vitA';
