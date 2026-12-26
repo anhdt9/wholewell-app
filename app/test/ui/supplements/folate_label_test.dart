@@ -105,10 +105,15 @@ void main() {
         ];
         final methyl = dfe.where((i) => i.nutrientId == 'folate' && i.form == NutrientForm.naturalFolate);
         // Nhãn đã ghi tổng ở hàng "Folate" thì hàng methylfolate là một phần của tổng đó, không cộng thêm (230789: tổng
-        // 2.000, "Quatrefolic" 1.000 µg DFE; đặc tả dsld-library, mục 5).
+        // 2.000, "Quatrefolic" 1.000 µg DFE; đặc tả dsld-library, mục 5). DSLD có khi ghi tổng thiếu chữ DFE (307154).
         final notAdded = dfe.where((i) => i.nutrientId == null);
         for (final i in notAdded) {
-          final inTotal = dfe.any((f) => f.nutrientId == 'folate' && f.labelAmount! >= i.labelAmount!);
+          final inTotal = m.ingredients.any(
+            (f) =>
+                f.nutrientId == 'folate' &&
+                (f.labelUnit == LabelUnit.ugDfe || f.labelUnit == LabelUnit.ug) &&
+                f.labelAmount! >= i.labelAmount!,
+          );
           expect(inTotal, isTrue, reason: 'DSLD $id');
         }
         expect([...methyl, ...notAdded], isNotEmpty, reason: 'DSLD $id');
