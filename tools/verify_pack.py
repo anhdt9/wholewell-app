@@ -343,6 +343,22 @@ for sr in s_rules:
     for nid in sr.get("nutrients", []):
         if nid not in N:
             err(f"scheduleRule {sr.get('id')}: chất lạ {nid}")
+# Ngưỡng và một đoạn nguyên văn của NIH ODS cho từng quy tắc (đối chiếu 26/12/2026).
+RULE_GOLDEN = {
+    "ca_single_dose_500": (500, "highest with doses of 500 mg or less"),
+    "ca_carbonate_with_meal": (None, "absorption of calcium supplements is greater when they are taken with food"),
+    "ca_iron_co_timing": (None, "Calcium might interfere with the absorption of iron, although this effect has not been"),
+    "iron_zinc_co_timing": (25, "25 mg elemental iron or more at the same time as zinc supplements"),
+    "vitd_with_meal": (None, "fat in the gut enhances vitamin D absorption, but some vitamin D is absorbed even without"),
+}
+if {sr.get("id") for sr in s_rules} != set(RULE_GOLDEN):
+    err("scheduleRules: danh sách quy tắc khác bảng đối chiếu")
+for sr in s_rules:
+    threshold, quote = RULE_GOLDEN.get(sr.get("id"), (sr.get("threshold"), ""))
+    if sr.get("threshold") != threshold:
+        err(f"scheduleRule {sr.get('id')}: ngưỡng {sr.get('threshold')}, nguồn ghi {threshold}")
+    if quote not in sr.get("quote", ""):
+        err(f"scheduleRule {sr.get('id')}: câu gốc không phải nguyên văn của nguồn")
 
 # ---- dạng chất trong viên bổ sung (đặc tả dang-chat-hap-thu)
 BANNED_WORDS = ("nên chọn", "nên tránh", "chuẩn", "tốt nhất", "ưu tiên", "bắt buộc", "bác sĩ", "video", "Phúc")

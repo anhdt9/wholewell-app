@@ -2917,8 +2917,8 @@
    "tipVi": "Canxi hấp thu tốt nhất khi mỗi lần không quá 500 mg.",
    "source": "nih_ods_calcium",
    "url": "https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/",
-   "accessedDate": "2026-11-23",
-   "quote": "Percentage of calcium absorbed depends on dose; absorption is highest in doses <= 500 mg."
+   "accessedDate": "2026-12-26",
+   "quote": "Absorption from supplements is highest with doses of 500 mg or less"
   },
   {
    "id": "ca_carbonate_with_meal",
@@ -2938,8 +2938,8 @@
    "tipVi": "Canxi carbonat hấp thu tốt hơn khi uống cùng bữa ăn.",
    "source": "nih_ods_calcium",
    "url": "https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/",
-   "accessedDate": "2026-11-23",
-   "quote": "Calcium carbonate is absorbed most efficiently when taken with food; calcium citrate is well absorbed with or without food."
+   "accessedDate": "2026-12-26",
+   "quote": "In general, however, absorption of calcium supplements is greater when they are taken with food, regardless of whether the user’s gastric acid is low"
   },
   {
    "id": "ca_iron_co_timing",
@@ -2958,8 +2958,8 @@
    "tipVi": "Canxi có thể làm giảm hấp thu sắt (chưa chắc chắn); có thể xếp hai loại vào giờ khác nhau.",
    "source": "nih_ods_iron",
    "url": "https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/",
-   "accessedDate": "2026-11-23",
-   "quote": "Some experts recommend taking calcium and iron supplements at different times, although clinical significance is uncertain."
+   "accessedDate": "2026-12-26",
+   "quote": "Calcium might interfere with the absorption of iron, although this effect has not been definitively established … experts suggest that people take individual calcium and iron supplements at different times of the day"
   },
   {
    "id": "iron_zinc_co_timing",
@@ -2978,8 +2978,8 @@
    "tipVi": "Sắt từ 25 mg trở lên uống cùng lúc với kẽm làm giảm hấp thu kẽm.",
    "source": "nih_ods_zinc",
    "url": "https://ods.od.nih.gov/factsheets/Zinc-HealthProfessional/",
-   "accessedDate": "2026-11-23",
-   "quote": "Large intakes of supplemental iron (>= 25 mg) taken simultaneously with zinc can reduce zinc absorption."
+   "accessedDate": "2026-12-26",
+   "quote": "Taking supplements containing 25 mg elemental iron or more at the same time as zinc supplements can reduce zinc absorption and plasma zinc concentrations"
   },
   {
    "id": "vitd_with_meal",
@@ -2997,8 +2997,8 @@
    "tipVi": "Chất béo trong bữa giúp hấp thu vitamin D; không có vẫn hấp thu một phần.",
    "source": "nih_ods_vit_d",
    "url": "https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/",
-   "accessedDate": "2026-11-23",
-   "quote": "Vitamin D is fat soluble; taking it with a meal containing some fat improves absorption, though some is absorbed without dietary fat."
+   "accessedDate": "2026-12-26",
+   "quote": "The concurrent presence of fat in the gut enhances vitamin D absorption, but some vitamin D is absorbed even without dietary fat."
   }
  ],
  "highlightForms": [
