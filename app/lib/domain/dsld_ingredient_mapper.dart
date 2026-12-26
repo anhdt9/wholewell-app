@@ -8,6 +8,8 @@ import 'package:journal_db/models.dart';
 import 'models/editable_ingredient.dart';
 import 'label_unit_text.dart';
 import 'added_sugar.dart';
+import 'dsld_label_table.dart';
+import 'supplement_ingredient_helper.dart';
 import 'supplement_label_parser.dart';
 
 class DsldMappedProduct {
@@ -39,7 +41,7 @@ class DsldMappedProduct {
 /// Hàng của DSLD nêu vi chất bằng cách nào, xếp từ rõ tới kém. Hàng kém rõ hơn bên cạnh hàng của chính chất thường là phần
 /// hay nguồn của cùng lượng đó (xem [DsldIngredientMapper.mapProduct]).
 enum _NamedBy {
-  /// Tên của chất: "Vitamin C", "Niacinamide", "Magnesium Oxide".
+  /// Tên của chất, hay tên một dạng mà số vẫn là lượng của chất: "Vitamin C", "Niacinamide", "Beta-Carotene".
   nutrient,
 
   /// Tên thương mại, trường dạng ghi tên của chất: "PureWay-C" dạng "Vitamin C".
@@ -48,8 +50,8 @@ enum _NamedBy {
   /// Tên một dạng: "Nicotinic Acid", "Folinic Acid".
   formName,
 
-  /// Tên của cả hợp chất: tên thương mại mà trường dạng chỉ ghi hợp chất ("Magtein" dạng "Magnesium L-Threonate"), muối
-  /// của một dạng ("Calcium Folinate").
+  /// Tên của cả hợp chất: "Ferrous Sulfate", "Choline Bitartrate", tên thương mại mà trường dạng chỉ ghi hợp chất
+  /// ("Magtein" dạng "Magnesium L-Threonate"), muối của một dạng ("Calcium Folinate").
   compound,
 
   /// Hợp chất hay hỗn hợp có chữ của chất mà DSLD không xếp vào vitamin, khoáng: "Calcium HMB".
@@ -86,44 +88,38 @@ class DsldIngredientMapper {
     final name = detail.productName.trim();
     final displayName = brand.isNotEmpty && !name.toLowerCase().contains(brand.toLowerCase()) ? '$brand $name' : name;
 
-    final servingInfo = _parseServing(detail.servingSize, detail.supplementForm);
+    final table = DsldLabelTable.of(detail);
+    final servingInfo = _parseServing(table.serving, detail.supplementForm);
     final lines = <EditableIngredient>[];
 
-    final (facts, differing) = _factsForAdults(detail.facts);
-    final mapped = <_MappedRow>[
-      for (final (i, f) in facts.indexed)
-        // Thư viện gán dạng của hàng đầu cho các hàng trùng tên liền sau (316402: "Albion" 200 µg selen ghi dạng "Zinc"),
-        // nên chỉ tin trường dạng của hàng đầu.
-        ?_mapFact(f, pack, ownForm: i == 0 || _nameKey(facts[i - 1]) != _nameKey(f)),
-    ];
+    final mapped = {for (final row in table.rows) row: ?_mapFact(row.fact, pack)};
+    _mergeNested(mapped, pack);
     // Các hàng ghi lượng của chính chất.
     final amounts = <String, List<_MappedRow>>{};
-    for (final m in mapped) {
+    for (final m in mapped.values) {
       if (_countedAs(m.line.nutrientId) case final id?
-          when _nutrientCategories.contains(_category(m.fact)) &&
-              !m.line.compoundNameOnly &&
-              (m.line.labelAmount ?? 0) > 0 &&
-              m.line.labelUnit != null) {
+          when _nutrientCategories.contains(_category(m.fact)) && !m.line.compoundNameOnly && _hasAmount(m.line)) {
         (amounts[id] ??= []).add(m);
       }
     }
     var seenFiber = false;
-    for (final row in mapped) {
+    for (final MapEntry(key: labelRow, value: row) in mapped.entries) {
       final (:fact, :line, namedBy: _) = row;
       // Hàng của chính chất ghi lượng có trong cả khẩu phần (21 CFR 101.36(b)(2)(ii)(B)), kể cả phần nằm trong hỗn hợp
-      // (101.36(c)(1)), nên hàng khác mang tên chất đó không cộng thêm: tổng của hỗn hợp ("Velositol Amylopectin
-      // Chromium Complex 2 g" bên cạnh "Chromium 1000 mcg") bỏ như các tiêu đề hỗn hợp khác, hợp chất ("Calcium HMB
-      // 1.5 g" bên cạnh "Calcium 330 mg", "Phosphatidylcholine 25 mg" bên cạnh "Choline 41 mg") là chất khác.
+      // (101.36(c)(1)), nên hàng khác mang tên chất đó không cộng thêm: hàng không ghi lượng và tổng của hỗn hợp
+      // ("Velositol Amylopectin Chromium Complex 2 g" bên cạnh "Chromium 1000 mcg") thì bỏ như các tiêu đề hỗn hợp khác,
+      // hợp chất ("Calcium HMB 1.5 g" bên cạnh "Calcium 330 mg", "Phosphatidylcholine 25 mg" bên cạnh "Choline 41 mg")
+      // là chất khác.
       if (amounts[_countedAs(line.nutrientId)] case final own?) {
-        if (_category(fact) == 'blend' && own.any(_isStated)) continue;
-        if (_withinAmountOf(own, row)) {
-          if (line.labelAmount == null || line.labelUnit == null) continue;
-          line
-            ..nutrientId = null
-            ..freeName = fact.ingredient.trim()
-            ..form = NutrientForm.unknown
-            ..compoundNameOnly = false
-            ..labelForm = _labelForm(fact.form);
+        if ((_category(fact) == 'blend' || line.labelAmount == null) && own.any(_isStated)) continue;
+        if (_totalWith(own, row) case final total?) {
+          if (!_hasAmount(line)) continue;
+          // Hàng vitamin, khoáng là một dạng hay nguồn của chất: tên đưa vào chỗ dạng. Hàng nhóm khác là chất khác.
+          if (_nutrientCategories.contains(_category(fact))) {
+            _addForms(total, [row], pack);
+            continue;
+          }
+          _toOtherSubstance(row);
         }
       }
       // Dòng tổng ("Dietary Fiber") và dòng con ("Soluble Fiber"): chỉ giữ dòng chất xơ đầu tiên như bộ đọc nhãn
@@ -132,7 +128,7 @@ class DsldIngredientMapper {
         if (seenFiber) continue;
         seenFiber = true;
       }
-      if (differing.contains(_ingredientKey(fact))) line.groupsDiffer = true;
+      if (labelRow.amountsDiffer) line.groupsDiffer = true;
       lines.add(line);
     }
     _foldFolicAcidIntoFolate(lines);
@@ -157,21 +153,217 @@ class DsldIngredientMapper {
   /// trị hằng ngày, và có thể chưa đủ: "Vitamin K2 Blend 180 mcg" gồm "Menaquinone-4 90 mcg" và "MenaQ7 90 mcg".
   static bool _isStated(_MappedRow row) => row.fact.dvGroup.trim().isNotEmpty;
 
-  /// Lượng của hàng [row] đã nằm trong các hàng [amounts] của chính chất đó, nên không cộng thêm:
-  /// - tên thương mại: khi hàng kia ghi nó là nguồn (322780: "Vitamin C 1000 mg" dạng "PureWay-C", rồi "PureWay-C 1111
-  ///   mg"). Không thì là lượng riêng (320976: "MecobalActive 1000 mcg" và "Vitamin B12 1000 mcg" dạng khác);
-  /// - tên một dạng: khi là hàng con ("Niacin 100 mg" rồi "Nicotinic Acid 15 mg"), không có nhóm giá trị hằng ngày riêng;
-  /// - tên hợp chất: khi có hàng ghi rõ hơn, kể cả hàng con (332706: "Magtein 2000 mg" rồi "Magnesium 144 mg"), vì số là
-  ///   khối lượng của cả hợp chất.
-  static bool _withinAmountOf(List<_MappedRow> amounts, _MappedRow row) {
-    final clearer = amounts.where((a) => a.namedBy.index < row.namedBy.index);
-    return switch (row.namedBy) {
-      _NamedBy.nutrient => false,
-      _NamedBy.brand => clearer.any((a) => _isStated(a) && a.fact.form.toLowerCase().contains(_nameKey(row.fact))),
-      _NamedBy.formName => !_isStated(row) && clearer.any(_isStated),
-      _NamedBy.compound => clearer.isNotEmpty,
-      _NamedBy.other => clearer.any(_isStated),
-    };
+  /// Hàng trong [amounts] mà lượng đã gồm hàng [row] cùng chất, nên không cộng thêm; null khi [row] là lượng riêng:
+  /// - tên hợp chất: số là khối lượng của cả hợp chất ("Iron 65 mg" rồi "Ferrous Sulfate 325 mg");
+  /// - tên dạng, tên thương mại mà hàng của chất ghi là nguồn của nó: "Vitamin C 1000 mg" dạng "PureWay-C", rồi
+  ///   "PureWay-C 1111 mg" (322780). Không ghi thì là lượng riêng: "MecobalActive 1000 mcg" và "Vitamin B12 1000 mcg"
+  ///   dạng khác (320976);
+  /// - hàng con của một hỗn hợp, không có nhóm giá trị hằng ngày: "Vitamin D 25 mcg", rồi "Vitamin D3 1000 IU" trong hỗn
+  ///   hợp (301064);
+  /// - tên một dạng không có nhóm giá trị hằng ngày riêng: "Niacin 100 mg" rồi "Nicotinic Acid 15 mg";
+  /// - chất khác mang tên của chất: "Calcium 330 mg" rồi "Calcium HMB 1.5 g".
+  static _MappedRow? _totalWith(List<_MappedRow> amounts, _MappedRow row) {
+    final name = _nameKey(row.fact);
+    for (final total in amounts) {
+      if (identical(total.line, row.line)) continue;
+      final clearer = total.namedBy.index < row.namedBy.index;
+      if (clearer && row.namedBy == _NamedBy.compound) return total;
+      if (!_isStated(total)) continue;
+      if (_hasOwnName(total.fact)) {
+        if (!_hasOwnName(row.fact) && total.fact.form.toLowerCase().contains(name)) return total;
+        if (!_isStated(row) && row.fact.level > 0) return total;
+      }
+      if (clearer && (row.namedBy == _NamedBy.other || (row.namedBy == _NamedBy.formName && !_isStated(row)))) {
+        return total;
+      }
+    }
+    return null;
+  }
+
+  static bool _hasAmount(EditableIngredient line) => (line.labelAmount ?? 0) > 0 && line.labelUnit != null;
+
+  /// Hàng [row] có tên vi chất mà không phải lượng của chất đó: ghi như chất khác của nhãn.
+  static void _toOtherSubstance(_MappedRow row) => row.line
+    ..nutrientId = null
+    ..freeName = row.fact.ingredient.trim()
+    ..form = NutrientForm.unknown
+    ..compoundNameOnly = false
+    ..labelForm = _labelForm(row.fact.form);
+
+  /// Hàng con cùng chất là một phần của hàng tổng phía trên, nên cộng cả hai thì chất đó bị tính hai lần (đặc tả
+  /// dsld-library, mục 6): mỗi tổng chỉ giữ một bên, tên và dạng của bên kia đưa vào chỗ dạng. Chất xơ theo luật riêng
+  /// ([mapProduct]).
+  static void _mergeNested(Map<DsldLabelRow, _MappedRow> mapped, ReferencePack pack) {
+    // Từ dưới lên: hàng con của hàng con xét trước.
+    for (final row in mapped.keys.toList().reversed) {
+      final total = mapped[row]!;
+      final id = _countedAs(total.line.nutrientId);
+      if (id == null || id == 'fiber') continue;
+      final nested = [
+        for (final MapEntry(key: r, value: m) in mapped.entries)
+          if (r.isUnder(row) && _countedAs(m.line.nutrientId) == id) r,
+      ];
+      if (nested.isEmpty) continue;
+      final parts = [for (final r in nested) mapped[r]!];
+      final stated = [
+        for (final p in parts)
+          if (_hasAmount(p.line)) p,
+      ];
+      if (_partsAreAmount(total, stated, pack)) {
+        if (stated.length == 1) _addForms(stated.single, [total], pack);
+        _dropFrom(mapped, row);
+        continue;
+      }
+      _addForms(total, parts, pack);
+      if (total.line.nutrientId == 'folate' && total.line.labelUnit == LabelUnit.ugDfe) {
+        total.line.folicAcidUg = _folicAcidIn(stated, total.line.labelAmount!);
+      }
+      for (final r in nested) {
+        _dropFrom(mapped, r);
+      }
+    }
+  }
+
+  /// Hàng [row] không phải lượng của chính chất: hàng vitamin, khoáng, hỗn hợp thì bỏ, hàng nhóm khác là chất khác.
+  static void _dropFrom(Map<DsldLabelRow, _MappedRow> mapped, DsldLabelRow row) {
+    final m = mapped[row]!;
+    final category = _category(m.fact);
+    if (_nutrientCategories.contains(category) || category == 'blend' || !_hasAmount(m.line)) {
+      mapped.remove(row);
+    } else {
+      _toOtherSubstance(m);
+    }
+  }
+
+  /// Lượng của chất nằm ở các hàng con [parts] (đều ghi lượng), không phải ở hàng tổng [total].
+  static bool _partsAreAmount(_MappedRow total, List<_MappedRow> parts, ReferencePack pack) {
+    if (parts.isEmpty) return false;
+    if (!_hasAmount(total.line)) return true;
+    if (_splitVitaminA(total.line, parts, pack)) return true;
+    // Các đơn vị này chỉ dùng cho lượng của chính chất, không dùng cho khối lượng hợp chất.
+    if (_activityUnits.contains(total.line.labelUnit)) return false;
+    final addUp = _addUp(total.line, parts, pack);
+    // "Folate 680 mcg" (thiếu chữ DFE) gồm "Folic Acid 400 mcg": hàng con nói rõ là axit folic.
+    if (total.line.nutrientId == 'folate' && parts.every((p) => p.line.nutrientId == 'folicAcid')) return addUp;
+    // "Magnesium 2000 mg" dạng "Magnesium Orotate" gồm "Magnesium 126 mg": tổng là khối lượng hợp chất.
+    if (parts.length == 1 &&
+        _isPlain(parts.single.fact) &&
+        !_isPlain(total.fact) &&
+        (total.line.isCompound || !_cover(total.line, parts, pack))) {
+      return true;
+    }
+    // "Vitamin K2 Blend 180 mcg" gồm "Menaquinone-4 90 mcg" và "MenaQ7 90 mcg".
+    if (addUp) return false;
+    // Nhãn ghi % giá trị hằng ngày cạnh lượng của chất: ở hàng con (299037: "Magnesium 1000 mg" gồm "Magtein 72 mg 17%").
+    if (!_isStated(total) && parts.any(_isStated)) return true;
+    // Hàng con ghi tên của chính chất, hàng tổng ghi tên hợp chất.
+    return parts.any((p) => p.namedBy.index < total.namedBy.index);
+  }
+
+  static const _activityUnits = {LabelUnit.iu, LabelUnit.ugDfe, LabelUnit.ugRae, LabelUnit.mgNe};
+
+  /// Hàng chỉ ghi tên của chính chất, không ghi dạng.
+  static bool _isPlain(DsldFact f) => f.form.trim().isEmpty && _hasOwnName(f);
+
+  /// Tên hàng là tên của chính chất, không phải tên một dạng, hợp chất hay tên thương mại.
+  static bool _hasOwnName(DsldFact f) => _ownNameRe.hasMatch(f.ingredient.trim().replaceFirst(_elementalRe, ''));
+
+  static final _elementalRe = RegExp(r'^(?:elemental|trivalent) ', caseSensitive: false);
+
+  /// Các hàng con [parts] cộng lại bằng đúng hàng tổng, sai không quá 5% vì nhãn làm tròn.
+  static bool _addUp(EditableIngredient total, List<_MappedRow> parts, ReferencePack pack) =>
+      _shares(total, parts, pack).any((s) => (s - 1).abs() <= 0.05);
+
+  /// Các hàng con [parts] cộng lại ít nhất bằng hàng tổng.
+  static bool _cover(EditableIngredient total, List<_MappedRow> parts, ReferencePack pack) =>
+      _shares(total, parts, pack).any((s) => s >= 0.95);
+
+  /// Các hàng con [parts] bằng mấy phần hàng tổng: theo con số trên nhãn, và theo đơn vị chuẩn của chất (tổng 133 mg
+  /// vitamin E mà hàng con ghi 200 IU).
+  static List<double> _shares(EditableIngredient total, List<_MappedRow> parts, ReferencePack pack) => [
+    for (final amount in [_labelMass, (EditableIngredient l) => _standardAmount(l, pack)])
+      if (amount(total) case final whole when whole > 0)
+        [for (final p in parts) amount(p.line)].fold(0.0, (sum, a) => sum + a) / whole,
+  ];
+
+  /// Lượng ghi theo khối lượng, đổi ra µg; 0 khi ghi theo IU.
+  static double _labelMass(EditableIngredient l) =>
+      l.labelAmount! *
+      switch (l.labelUnit!) {
+        LabelUnit.g => 1000000,
+        LabelUnit.mg || LabelUnit.mgNe => 1000,
+        LabelUnit.ug || LabelUnit.ugRae || LabelUnit.ugDfe => 1,
+        LabelUnit.iu => 0,
+      };
+
+  static double _standardAmount(EditableIngredient l, ReferencePack pack) {
+    try {
+      final converted = SupplementIngredientHelper.convertLine(
+        pack,
+        nutrientId: l.nutrientId,
+        form: l.form,
+        amount: l.labelAmount!,
+        unit: l.labelUnit!,
+        isCompound: l.isCompound,
+      );
+      return converted.amounts[_countedAs(l.nutrientId)] ?? 0;
+    } on ArgumentError {
+      return 0;
+    }
+  }
+
+  /// "Vitamin A 5000 IU" gồm "Beta-Carotene 2500 IU" và "Vitamin A Palmitate 2500 IU": giữ hai hàng con, vì chỉ retinol
+  /// tính vào giới hạn an toàn.
+  static bool _splitVitaminA(EditableIngredient total, List<_MappedRow> parts, ReferencePack pack) {
+    if (total.nutrientId != 'vitA' || total.form != NutrientForm.unknown || parts.length < 2) return false;
+    const carotene = {NutrientForm.betaCarotene, NutrientForm.betaCaroteneMass};
+    if (!parts.any((p) => carotene.contains(p.line.form))) return false;
+    if (!_addUp(total, parts, pack)) return false;
+    for (final p in parts) {
+      // µg cộng đúng bằng tổng thì là µg vitamin A, không phải khối lượng beta-caroten.
+      if (p.line.form == NutrientForm.betaCaroteneMass) p.line.form = NutrientForm.betaCarotene;
+      if (p.line.form == NutrientForm.unknown && _retinolEsterRe.hasMatch(p.fact.ingredient)) {
+        p.line.form = NutrientForm.retinol;
+      }
+    }
+    return true;
+  }
+
+  static final _retinolEsterRe = RegExp('palmitate|acetate', caseSensitive: false);
+
+  /// Lượng axit folic (µg) của các hàng con dưới hàng folate [dfe] µg DFE; null khi không có. Số ghi theo mg mà không
+  /// nằm vừa trong tổng ("Folate 400 mcg DFE" gồm "Folic Acid 240 mg") là gõ nhầm đơn vị.
+  static double? _folicAcidIn(List<_MappedRow> parts, double dfe) {
+    var ug = 0.0;
+    for (final p in parts) {
+      if (p.line.nutrientId != 'folicAcid') continue;
+      final amount = _labelMass(p.line);
+      if (p.line.labelUnit == LabelUnit.ug || amount * 1.7 <= dfe * 1.05) ug += amount;
+    }
+    return ug > 0 ? ug : null;
+  }
+
+  /// Thêm tên và dạng của các hàng [others], cùng lượng với hàng [kept], vào chỗ dạng: "Folate" dạng
+  /// "(6S)-5-Methyltetrahydrofolate". Chúng chỉ là một phần của lượng đó thì cách tính vẫn theo dạng cũ.
+  static void _addForms(_MappedRow kept, List<_MappedRow> others, ReferencePack pack) {
+    final line = kept.line;
+    final texts = [?line.labelForm];
+    for (final o in others) {
+      if (_category(o.fact) == 'blend') continue;
+      for (final text in [o.fact.ingredient.trim(), ...o.fact.form.split(', ')]) {
+        if (text.isEmpty || (_ownNameRe.hasMatch(text) && !_ownNameWithFormRe.hasMatch(text))) continue;
+        if (!texts.any((t) => t.toLowerCase().contains(text.toLowerCase()))) texts.add(text);
+      }
+    }
+    final label = texts.join(', ');
+    line.labelForm = _labelForm(label);
+    if (line.form != NutrientForm.unknown) return;
+    line.form = _formOf(kept.fact, line, label: label);
+    final stated = [
+      for (final o in others)
+        if (_hasAmount(o.line)) o,
+    ];
+    if (stated.isNotEmpty && _hasAmount(line) && !_cover(line, stated, pack)) line.form = NutrientForm.unknown;
   }
 
   /// DSLD ghi tổng folate theo µg DFE rồi một dòng con axit folic (µg) là phần của tổng đó, vd. nhãn 77038 "Folate
@@ -244,55 +436,6 @@ class DsldIngredientMapper {
   static final _folicAcidRe = RegExp(r'\bfolic\s+acid\b');
 
   static String _nameKey(DsldFact f) => f.ingredient.trim().toLowerCase();
-
-  static String _ingredientKey(DsldFact f) => '${_nameKey(f)}|${f.unit.trim().toLowerCase()}';
-
-  /// Nhãn ghi lượng cho nhiều nhóm giá trị hằng ngày (`dvGroup`): mỗi chất lặp lại một dòng cho mỗi nhóm. Có đúng một
-  /// nhóm người lớn (không mang thai, cho con bú, trẻ dưới 4 tuổi) thì chỉ lấy nhóm đó và các dòng không ghi nhóm.
-  /// Không có thì gộp các dòng trùng chất, lượng, đơn vị; chất khác lượng giữa các nhóm giữ dòng đầu và trả khóa của nó
-  /// để đánh dấu cần kiểm.
-  static (List<DsldFact>, Set<String>) _factsForAdults(List<DsldFact> facts) {
-    final groups = {
-      for (final f in facts)
-        if (f.dvGroup.trim().isNotEmpty) f.dvGroup.trim(),
-    };
-    if (groups.length < 2) return (facts, const {});
-    final adult = [
-      for (final g in groups)
-        if (_isAdultGroup(g.toLowerCase())) g,
-    ];
-    if (adult.length == 1) {
-      return (
-        [
-          for (final f in facts)
-            if (f.dvGroup.trim().isEmpty || f.dvGroup.trim() == adult.single) f,
-        ],
-        const {},
-      );
-    }
-    final kept = <DsldFact>[];
-    final amountsByKey = <String, Set<String>>{};
-    final seen = <String>{};
-    for (final f in facts) {
-      final key = _ingredientKey(f);
-      (amountsByKey[key] ??= {}).add(f.amount.trim());
-      if (seen.add(key)) kept.add(f);
-    }
-    return (
-      kept,
-      {
-        for (final e in amountsByKey.entries)
-          if (e.value.length > 1) e.key,
-      },
-    );
-  }
-
-  static bool _isAdultGroup(String g) =>
-      g.contains('adult') &&
-      !g.contains('pregnan') &&
-      !g.contains('lactat') &&
-      !g.contains('less than 4') &&
-      !g.contains('infant');
 
   static double? _toNumber(String raw) {
     final v = double.tryParse(raw.replaceAll(',', '.'));
@@ -437,8 +580,8 @@ class DsldIngredientMapper {
   /// Nhóm mà NIH DSLD xếp hàng của chính vi chất. Hàng nhóm khác là chất khác, hợp chất hay hỗn hợp có tên vi chất.
   static const _nutrientCategories = {'vitamin', 'mineral', 'fiber', 'sugar'};
 
-  /// Dòng xác nhận của hàng [f]. [ownForm]: trường dạng đúng là của hàng này.
-  static _MappedRow? _mapFact(DsldFact f, ReferencePack pack, {required bool ownForm}) {
+  /// Dòng xác nhận của hàng [f]. [brands]: xét cả tên thương mại ([_mapBrand]).
+  static _MappedRow? _mapFact(DsldFact f, ReferencePack pack, {bool brands = true}) {
     final ing = f.ingredient.trim();
     if (ing.isEmpty) return null;
     final cat = _category(f);
@@ -464,7 +607,7 @@ class DsldIngredientMapper {
     if (p?.nutrientId == 'folate' && unit == LabelUnit.ugDfe) {
       final withoutUnit = '$name ${f.amount}';
       final byName = SupplementLabelParser.parseLines([withoutUnit]).firstOrNull;
-      if (byName != null && byName.nutrientId != null && byName.nutrientId != 'folate') {
+      if (byName != null && byName.nutrientId != null && _countedAs(byName.nutrientId) != 'folate') {
         fakeLine = withoutUnit;
         p = byName;
         unit = null;
@@ -484,7 +627,7 @@ class DsldIngredientMapper {
     if (nutrientId == null && (cat == 'blend' || amount == null || unit == null)) {
       return null;
     }
-    if (nutrientId == null && ownForm && unit != LabelUnit.g) {
+    if (nutrientId == null && brands && unit != LabelUnit.g) {
       if (_mapBrand(f, pack) case final row?) return row;
     }
 
@@ -500,16 +643,14 @@ class DsldIngredientMapper {
         (compoundNameOnly ||
             (cat == 'blend' && nutrientId == 'fiber') ||
             !SupplementLabelParser.isOnlyNutrientName(ing, nutrientId));
-    // Hàng con không ghi lượng ("Niacin 20 mg" rồi "Nicotinic Acid"): không phải chất thiếu lượng.
     final formName = nutrientId != null && SupplementLabelParser.isFormName(name, nutrientId);
-    if (formName && (amount == null || unit == null)) return null;
     // Hàng "Beta-Carotene": tên dòng cũng là dạng của vitamin A.
     final nameIsForm =
         compoundNameOnly || p?.form == NutrientForm.betaCarotene || p?.form == NutrientForm.betaCaroteneMass;
     final line = EditableIngredient(
       nutrientId: nutrientId,
       freeName: nutrientId == null ? ing : null,
-      form: p == null ? NutrientForm.unknown : _formOf(f, p),
+      form: p?.form ?? NutrientForm.unknown,
       labelAmount: amount,
       labelUnit: unit,
       isCompound: p != null && p.compoundKind != CompoundKind.elemental,
@@ -521,14 +662,17 @@ class DsldIngredientMapper {
           : (nameIsForm ? p?.labelForm : null) ??
                 (formName || _vitaminHRe.hasMatch(ing) ? _nameAndForm(ing, f.form) : _labelForm(f.form)),
     );
+    line.form = _formOf(f, line, label: f.form.trim());
     // "Calcium Folinate" ở nhóm khoáng: muối canxi của một dạng folate.
     final saltOfForm = formName && ofNutrientCategory && pack.nutrients[nutrientId]?.group != cat;
+    // "Choline Bitartrate", "VitaCholine": muối của choline.
+    final salt = nutrientId == 'choline' && !_hasOwnName(f);
     return (
       fact: f,
       line: line,
       namedBy: partOfOther
           ? _NamedBy.other
-          : saltOfForm
+          : saltOfForm || salt || compoundNameOnly || line.isCompound
           ? _NamedBy.compound
           : formName
           ? _NamedBy.formName
@@ -542,12 +686,12 @@ class DsldIngredientMapper {
   static final _ownNameRe = RegExp(
     r'^(?:vitamin (?:[a-e]|k|b-?\d{1,2}|d-?[23]|k-?[12])|thiamine?|riboflavin|niacin|folate|folic acid|biotin|'
     'pantothenic acid|choline|calcium|iron|magnesium|zinc|selenium|copper|iodine|phosphorus|potassium|manganese|'
-    r'molybdenum|chromium|sodium|chloride|fluoride|boron|nickel|vanadium)$',
+    r'molybdenum|chromium|sodium|chloride|fluoride|iodide|boron|nickel|vanadium)$',
     caseSensitive: false,
   );
 
   /// Tên của chính chất mà cũng nói dạng, nên giữ ở chữ dạng hiện cho người dùng.
-  static final _ownNameWithFormRe = RegExp(r'^vitamin (?:d-?[23]|k-?[12])$', caseSensitive: false);
+  static final _ownNameWithFormRe = RegExp(r'^(?:vitamin (?:d-?[23]|k-?[12])|folic acid)$', caseSensitive: false);
 
   /// Hàng vitamin hay khoáng mà bộ đọc không biết tên (tên thương mại, tên lạ), nhưng trường dạng của DSLD ghi rõ là chất
   /// gì. Nhãn in "Vitamin C (as PureWay-C) 250 mg" thì DSLD ghi hàng "PureWay-C 250 mg" dạng "Vitamin C": đọc như hàng
@@ -580,7 +724,7 @@ class DsldIngredientMapper {
         form: parts.where((p) => p != readAs).join(', '),
       ),
       pack,
-      ownForm: false,
+      brands: false,
     );
     if (row == null || _countedAs(row.line.nutrientId) != _countedAs(nutrientId)) return null;
     row.line.labelForm = _nameAndForm(
@@ -614,22 +758,21 @@ class DsldIngredientMapper {
     'iron': RegExp(r'\biron\b', caseSensitive: false),
   };
 
-  /// Dạng để tính của dòng [f] mà tên và lượng đã đọc ra [p]. DSLD ghi dạng ở trường riêng, nên đọc lại cả dòng như nhãn
-  /// in, vd. "Vitamin A (as Beta-Carotene) 7500 mcg RAE", bằng chính bộ đọc nhãn: cùng một nhãn thì mã vạch và ảnh cho
-  /// cùng dạng (kiểm toán 24/12/2026, D02). Chỉ lấy dạng, và chỉ khi dòng vẫn đọc ra đúng chất, lượng, đơn vị như [p];
-  /// không thì dạng chưa rõ, tính giới hạn thận trọng.
-  static String _formOf(DsldFact f, ParsedIngredientLine p) {
+  /// Dạng để tính của dòng [line], đọc từ hàng [f], mà nhãn ghi dạng [label]. DSLD ghi dạng ở trường riêng, nên đọc lại
+  /// cả dòng như nhãn in, vd. "Vitamin A (as Beta-Carotene) 7500 mcg RAE", bằng chính bộ đọc nhãn: cùng một nhãn thì mã
+  /// vạch và ảnh cho cùng dạng (kiểm toán 24/12/2026, D02). Chỉ lấy dạng, và chỉ khi dòng vẫn đọc ra đúng chất, lượng,
+  /// đơn vị; không thì dạng chưa rõ, tính giới hạn thận trọng.
+  static String _formOf(DsldFact f, EditableIngredient line, {required String label}) {
     final name = f.ingredient.trim();
-    final label = f.form.trim();
-    if (p.form != NutrientForm.unknown || label.isEmpty) return p.form;
-    if (!(_formMatters[p.nutrientId]?.hasMatch(name) ?? false)) return p.form;
+    if (line.form != NutrientForm.unknown || label.isEmpty) return line.form;
+    if (!(_formMatters[line.nutrientId]?.hasMatch(name) ?? false)) return line.form;
     final form = SupplementLabelParser.parseLines(['$name (as $label) ${f.amount} ${f.unit}'])
         .where(
           (l) =>
-              _countedAs(l.nutrientId) == _countedAs(p.nutrientId) &&
-              l.amount == p.amount &&
-              l.unit == p.unit &&
-              l.compoundKind == p.compoundKind,
+              _countedAs(l.nutrientId) == _countedAs(line.nutrientId) &&
+              l.amount == line.labelAmount &&
+              l.unit == line.labelUnit &&
+              (l.compoundKind != CompoundKind.elemental) == line.isCompound,
         )
         .firstOrNull
         ?.form;

@@ -43,8 +43,9 @@ Future<List<IntakeLine>> _fromLabel(String line) => _savedDoseLines([
 double _sum(List<IntakeLine> lines, String nutrientId, {bool ul = false}) =>
     lines.fold(0.0, (s, l) => s + ((ul ? l.ulAmounts : l.amounts)?[nutrientId] ?? 0));
 
-DsldFact _fact(String ing, String amount, String unit, String group, {String cat = 'vitamin'}) =>
-    DsldFact(ingredient: ing, category: cat, amount: amount, unit: unit, dvGroup: group);
+/// [sameRow]: lượng khác của hàng liền trước (nhóm giá trị hằng ngày khác).
+DsldFact _fact(String ing, String amount, String unit, String group, {String cat = 'vitamin', bool sameRow = false}) =>
+    DsldFact(ingredient: ing, category: cat, amount: amount, unit: unit, dvGroup: group, sameRow: sameRow);
 
 DsldProductDetail _dsld({String serving = '1 Tablet(s)', String form = 'Tablet', List<DsldFact> facts = const []}) =>
     DsldProductDetail(
@@ -288,9 +289,9 @@ void main() {
         _dsld(
           facts: [
             _fact('Vitamin C', '90', 'mg', _adult),
-            _fact('Vitamin C', '90', 'mg', _child),
+            _fact('Vitamin C', '90', 'mg', _child, sameRow: true),
             _fact('Zinc', '5', 'mg', _adult, cat: 'mineral'),
-            _fact('Zinc', '3', 'mg', _child, cat: 'mineral'),
+            _fact('Zinc', '3', 'mg', _child, cat: 'mineral', sameRow: true),
           ],
         ),
         testPack,
@@ -305,9 +306,9 @@ void main() {
         _dsld(
           facts: [
             _fact('Vitamin C', '50', 'mg', _child),
-            _fact('Vitamin C', '50', 'mg', 'Pregnant or lactating women'),
+            _fact('Vitamin C', '50', 'mg', 'Pregnant or lactating women', sameRow: true),
             _fact('Iron', '10', 'mg', _child, cat: 'mineral'),
-            _fact('Iron', '27', 'mg', 'Pregnant or lactating women', cat: 'mineral'),
+            _fact('Iron', '27', 'mg', 'Pregnant or lactating women', cat: 'mineral', sameRow: true),
           ],
         ),
         testPack,

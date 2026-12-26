@@ -12,21 +12,23 @@ import '../../helpers/pump_app.dart';
 
 const _other = 'non-nutrient/non-botanical';
 
-/// [nested]: hàng con, DSLD không ghi nhóm giá trị hằng ngày.
+/// [stated]: DSLD ghi nhóm giá trị hằng ngày cho hàng này. [nested]: hàng con của hàng trên, không có nhóm đó.
 DsldFact _fact(
   String ingredient,
   String category,
   String amount,
   String unit, {
   String form = '',
+  bool stated = true,
   bool nested = false,
 }) => DsldFact(
   ingredient: ingredient,
   category: category,
   amount: amount,
   unit: unit,
-  dvGroup: nested ? '' : 'Adults and children 4 or more years of age',
+  dvGroup: stated && !nested ? 'Adults and children 4 or more years of age' : '',
   form: form,
+  level: nested ? 1 : 0,
 );
 
 List<EditableIngredient> _mapped(List<DsldFact> facts) => DsldIngredientMapper.mapProduct(
@@ -268,7 +270,7 @@ void main() {
       // 54542.
       expect(
         _rows([_fact('Niacin', 'vitamin', '100', 'mg'), _fact('Nicotinic Acid', 'vitamin', '15', 'mg', nested: true)]),
-        [('niacin', 100), ('Nicotinic Acid', 15)],
+        [('niacin', 100)],
       );
       // 45504: trước đây "Calcium Folinate" thành canxi.
       expect(
@@ -276,7 +278,7 @@ void main() {
           _fact('Folate', 'vitamin', '500', 'mcg'),
           _fact('Calcium Folinate', 'mineral', '250', 'mcg', nested: true),
         ]),
-        [('folate', 500), ('Calcium Folinate', 250)],
+        [('folate', 500)],
       );
       // 273623: DSLD xếp hàng con vào nhóm khác.
       expect(
@@ -289,10 +291,10 @@ void main() {
       // 205404.
       expect(
         _rows([
-          _fact('Phytonadione', 'vitamin', '300', 'mcg', nested: true),
           _fact('Vitamin K', 'vitamin', '310', 'mcg'),
+          _fact('Phytonadione', 'vitamin', '300', 'mcg', nested: true),
         ]),
-        [('Phytonadione', 300), ('vitK', 310)],
+        [('vitK', 310)],
       );
       // 26330: hàng con ghi nguồn.
       expect(
@@ -316,21 +318,21 @@ void main() {
       // 256591.
       expect(
         _rows([
-          _fact('Nicotinamide', 'vitamin', '50', 'mg', nested: true),
-          _fact('Nicotinic Acid', 'vitamin', '10', 'mg', nested: true),
+          _fact('Nicotinamide', 'vitamin', '50', 'mg', stated: false),
+          _fact('Nicotinic Acid', 'vitamin', '10', 'mg', stated: false),
         ]),
         [('niacin', 50), ('niacin', 10)],
       );
       // 332663: "Calcium Folinate" là muối của axit folinic ở hàng trên.
       expect(
         _rows([
-          _fact('Folinic Acid', 'vitamin', '0.6', 'mg', nested: true),
+          _fact('Folinic Acid', 'vitamin', '0.6', 'mg', stated: false),
           _fact('Calcium Folinate', 'mineral', '0.648', 'mg', nested: true),
         ]),
-        [('folate', 0.6), ('Calcium Folinate', 0.648)],
+        [('folate', 0.6)],
       );
       // 332473.
-      expect(_rows([_fact('Calcium Folinate', 'mineral', '75', 'mcg', nested: true)]), [('folate', 75)]);
+      expect(_rows([_fact('Calcium Folinate', 'mineral', '75', 'mcg', stated: false)]), [('folate', 75)]);
     });
 
     test('không ghi lượng thì bỏ, không thành dòng thiếu lượng', () {
@@ -386,7 +388,10 @@ void main() {
 
     test('axit folic tính vào giới hạn an toàn', () {
       final line = _mapped([_fact('Folatine', 'vitamin', '100', 'mcg', form: 'Folic Acid')]).single; // 263564
-      expect((line.nutrientId, line.form, line.labelForm), ('folicAcid', NutrientForm.folicAcid, 'Folatine'));
+      expect(
+        (line.nutrientId, line.form, line.labelForm),
+        ('folicAcid', NutrientForm.folicAcid, 'Folatine, Folic Acid'),
+      );
     });
 
     test('trường dạng là hợp chất khoáng thì số có thể là của cả hợp chất: cần kiểm', () {
@@ -431,7 +436,7 @@ void main() {
           _fact('Vitamin C', 'vitamin', '1000', 'mg', form: 'Pureway-C'),
           _fact('PureWay-C', 'vitamin', '1111', 'mg', form: 'Lipid Metabolites, Vitamin C'),
         ]),
-        [('vitC', 1000), ('PureWay-C', 1111)],
+        [('vitC', 1000)],
       );
       // 328910: kẽm và khối lượng kẽm carnosin.
       expect(
@@ -440,7 +445,7 @@ void main() {
           _fact('L-Leucine', 'amino acid', '30', 'mg'),
           _fact('PepZin GI', 'mineral', '10', 'mg', form: 'Zinc Carnosine'),
         ]),
-        [('zinc', 2), ('L-Leucine', 30), ('PepZin GI', 10)],
+        [('zinc', 2), ('L-Leucine', 30)],
       );
       // 332706: 2.000 mg hợp chất cho 144 mg magie, ghi ở hàng con.
       expect(
@@ -448,7 +453,7 @@ void main() {
           _fact('Magtein', 'mineral', '2000', 'mg', form: 'Magnesium L-Threonate'),
           _fact('Magnesium', 'mineral', '144', 'mg', nested: true),
         ]),
-        [('Magtein', 2000), ('magnesium', 144)],
+        [('magnesium', 144)],
       );
     });
 
@@ -463,16 +468,16 @@ void main() {
       );
     });
 
-    test('tên lặp lại: thư viện gán dạng của hàng đầu cho các hàng liền sau, nên chỉ tin hàng đầu', () {
-      // 316402: hàng 200 µg là selen, thư viện ghi "Zinc".
+    test('lặp lại ở nhiều hàng thì mỗi hàng theo dạng của chính nó', () {
+      // 316402.
       expect(
         _rows([
           _fact('Albion', 'mineral', '15', 'mg', form: 'Zinc'),
-          _fact('Albion', 'mineral', '200', 'mcg', form: 'Zinc'),
+          _fact('Albion', 'mineral', '200', 'mcg', form: 'Selenium'),
           _fact('Copper', 'mineral', '1', 'mg', form: 'Copper Bisglycinate'),
           _fact('Albion', 'mineral', '2', 'mg', form: 'Manganese'),
         ]),
-        [('zinc', 15), ('Albion', 200), ('copper', 1), ('manganese', 2)],
+        [('zinc', 15), ('selenium', 200), ('copper', 1), ('manganese', 2)],
       );
     });
   });
