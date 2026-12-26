@@ -14409,7 +14409,75 @@
      ],
      "uncertain": false
     }
-   ]
+   ],
+   "iron_two_hours_apart_around_zinc": [],
+   "iron_split_within_the_hour": [
+    {
+     "ruleId": "iron_zinc_co_timing",
+     "severity": "notice",
+     "timeOfDay": 510,
+     "productIds": [
+      60,
+      61,
+      62
+     ],
+     "uncertain": false
+    }
+   ],
+   "iron_25_before_and_5_after_zinc": [
+    {
+     "ruleId": "iron_zinc_co_timing",
+     "severity": "notice",
+     "timeOfDay": 540,
+     "productIds": [
+      60,
+      61
+     ],
+     "uncertain": false
+    }
+   ],
+   "iron_25_on_both_sides_of_zinc": [
+    {
+     "ruleId": "iron_zinc_co_timing",
+     "severity": "notice",
+     "timeOfDay": 540,
+     "productIds": [
+      60,
+      61,
+      62
+     ],
+     "uncertain": false
+    }
+   ],
+   "iron_split_across_midnight": [
+    {
+     "ruleId": "iron_zinc_co_timing",
+     "severity": "notice",
+     "timeOfDay": 1430,
+     "productIds": [
+      60,
+      61,
+      62
+     ],
+     "uncertain": false
+    }
+   ],
+   "iron_80_minutes_apart_across_midnight": [],
+   "iron_exactly_25_with_float_residue": [
+    {
+     "ruleId": "iron_zinc_co_timing",
+     "severity": "notice",
+     "timeOfDay": 480,
+     "productIds": [
+      60,
+      61,
+      62,
+      63
+     ],
+     "uncertain": false
+    }
+   ],
+   "ca_exactly_500_with_float_residue": []
   },
   "windowMatch": {
    "midnight_prev_day_match": {
@@ -15062,6 +15130,386 @@
        "nutrientId": "zinc",
        "form": "unknown",
        "amount": 15.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "iron_two_hours_apart_around_zinc",
+   "mealTimes": {
+    "breakfast": 420,
+    "lunch": 720,
+    "dinner": 1140
+   },
+   "doses": [
+    {
+     "scheduleId": 30,
+     "productId": 60,
+     "timeOfDay": 480,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "unknown",
+       "amount": 13.0
+      }
+     ]
+    },
+    {
+     "scheduleId": 31,
+     "productId": 61,
+     "timeOfDay": 540,
+     "nutrients": [
+      {
+       "nutrientId": "zinc",
+       "form": "unknown",
+       "amount": 8.0
+      }
+     ]
+    },
+    {
+     "scheduleId": 32,
+     "productId": 62,
+     "timeOfDay": 600,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "unknown",
+       "amount": 12.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "iron_split_within_the_hour",
+   "mealTimes": {
+    "breakfast": 420,
+    "lunch": 720,
+    "dinner": 1140
+   },
+   "doses": [
+    {
+     "scheduleId": 30,
+     "productId": 60,
+     "timeOfDay": 480,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "unknown",
+       "amount": 13.0
+      }
+     ]
+    },
+    {
+     "scheduleId": 31,
+     "productId": 61,
+     "timeOfDay": 510,
+     "nutrients": [
+      {
+       "nutrientId": "zinc",
+       "form": "unknown",
+       "amount": 8.0
+      }
+     ]
+    },
+    {
+     "scheduleId": 32,
+     "productId": 62,
+     "timeOfDay": 540,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "unknown",
+       "amount": 12.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "iron_25_before_and_5_after_zinc",
+   "mealTimes": {
+    "breakfast": 420,
+    "lunch": 720,
+    "dinner": 1140
+   },
+   "doses": [
+    {
+     "scheduleId": 30,
+     "productId": 60,
+     "timeOfDay": 480,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "unknown",
+       "amount": 25.0
+      }
+     ]
+    },
+    {
+     "scheduleId": 31,
+     "productId": 61,
+     "timeOfDay": 540,
+     "nutrients": [
+      {
+       "nutrientId": "zinc",
+       "form": "unknown",
+       "amount": 8.0
+      }
+     ]
+    },
+    {
+     "scheduleId": 32,
+     "productId": 62,
+     "timeOfDay": 600,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "unknown",
+       "amount": 5.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "iron_25_on_both_sides_of_zinc",
+   "mealTimes": {
+    "breakfast": 420,
+    "lunch": 720,
+    "dinner": 1140
+   },
+   "doses": [
+    {
+     "scheduleId": 30,
+     "productId": 60,
+     "timeOfDay": 480,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "unknown",
+       "amount": 25.0
+      }
+     ]
+    },
+    {
+     "scheduleId": 31,
+     "productId": 61,
+     "timeOfDay": 540,
+     "nutrients": [
+      {
+       "nutrientId": "zinc",
+       "form": "unknown",
+       "amount": 8.0
+      }
+     ]
+    },
+    {
+     "scheduleId": 32,
+     "productId": 62,
+     "timeOfDay": 600,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "unknown",
+       "amount": 25.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "iron_split_across_midnight",
+   "mealTimes": {
+    "breakfast": 420,
+    "lunch": 720,
+    "dinner": 1140
+   },
+   "doses": [
+    {
+     "scheduleId": 30,
+     "productId": 60,
+     "timeOfDay": 1415,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "unknown",
+       "amount": 13.0
+      }
+     ]
+    },
+    {
+     "scheduleId": 31,
+     "productId": 61,
+     "timeOfDay": 1430,
+     "nutrients": [
+      {
+       "nutrientId": "zinc",
+       "form": "unknown",
+       "amount": 8.0
+      }
+     ]
+    },
+    {
+     "scheduleId": 32,
+     "productId": 62,
+     "timeOfDay": 5,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "unknown",
+       "amount": 12.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "iron_80_minutes_apart_across_midnight",
+   "mealTimes": {
+    "breakfast": 420,
+    "lunch": 720,
+    "dinner": 1140
+   },
+   "doses": [
+    {
+     "scheduleId": 30,
+     "productId": 60,
+     "timeOfDay": 1400,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "unknown",
+       "amount": 13.0
+      }
+     ]
+    },
+    {
+     "scheduleId": 31,
+     "productId": 61,
+     "timeOfDay": 0,
+     "nutrients": [
+      {
+       "nutrientId": "zinc",
+       "form": "unknown",
+       "amount": 8.0
+      }
+     ]
+    },
+    {
+     "scheduleId": 32,
+     "productId": 62,
+     "timeOfDay": 40,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "unknown",
+       "amount": 12.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "iron_exactly_25_with_float_residue",
+   "mealTimes": {
+    "breakfast": 420,
+    "lunch": 720,
+    "dinner": 1140
+   },
+   "doses": [
+    {
+     "scheduleId": 30,
+     "productId": 60,
+     "timeOfDay": 480,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "unknown",
+       "amount": 5.1
+      }
+     ]
+    },
+    {
+     "scheduleId": 31,
+     "productId": 61,
+     "timeOfDay": 480,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "unknown",
+       "amount": 14.7
+      }
+     ]
+    },
+    {
+     "scheduleId": 32,
+     "productId": 62,
+     "timeOfDay": 480,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "unknown",
+       "amount": 5.2
+      }
+     ]
+    },
+    {
+     "scheduleId": 33,
+     "productId": 63,
+     "timeOfDay": 480,
+     "nutrients": [
+      {
+       "nutrientId": "zinc",
+       "form": "unknown",
+       "amount": 8.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ca_exactly_500_with_float_residue",
+   "mealTimes": {
+    "breakfast": 420,
+    "lunch": 720,
+    "dinner": 1140
+   },
+   "doses": [
+    {
+     "scheduleId": 40,
+     "productId": 70,
+     "timeOfDay": 480,
+     "nutrients": [
+      {
+       "nutrientId": "calcium",
+       "form": "calcium_citrate",
+       "amount": 270.1
+      }
+     ]
+    },
+    {
+     "scheduleId": 41,
+     "productId": 71,
+     "timeOfDay": 480,
+     "nutrients": [
+      {
+       "nutrientId": "calcium",
+       "form": "calcium_citrate",
+       "amount": 114.6
+      }
+     ]
+    },
+    {
+     "scheduleId": 42,
+     "productId": 72,
+     "timeOfDay": 480,
+     "nutrients": [
+      {
+       "nutrientId": "calcium",
+       "form": "calcium_citrate",
+       "amount": 115.3
       }
      ]
     }

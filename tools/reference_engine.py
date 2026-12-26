@@ -1059,7 +1059,7 @@ def evaluate_schedule_rules(meal_times, scheduled_doses, pack=PACK):
                     entry["productIds"].add(d["productId"])
             for t in sorted(by_time):
                 entry = by_time[t]
-                if entry["amount"] > threshold:
+                if exceeds_limit(entry["amount"], threshold):
                     out.append({
                         "ruleId": r["id"],
                         "severity": r["severity"],
@@ -1136,19 +1136,23 @@ def evaluate_schedule_rules(meal_times, scheduled_doses, pack=PACK):
             ]
             seen = set()
             for da in list_aff:
-                trig_sum = 0.0
-                pids = {da["productId"]}
+                # Các lần có chất gây ảnh hưởng quanh lần này: lệch bao nhiêu phút, lượng, sản phẩm.
+                near = []
                 for dt in list_trig:
-                    if _clock_diff_minutes(da["timeOfDay"], dt["timeOfDay"]) <= window:
-                        trig_amt = sum(
-                            it["amount"] for it in dt["nutrients"] if it["nutrientId"] == n_trigger
-                        )
-                        if trig_amt > 0:
-                            trig_sum += trig_amt
-                            pids.add(dt["productId"])
+                    offset = (dt["timeOfDay"] - da["timeOfDay"] + 720) % 1440 - 720
+                    amount = sum(it["amount"] for it in dt["nutrients"] if it["nutrientId"] == n_trigger)
+                    if abs(offset) <= window and amount > 0:
+                        near.append((offset, amount, dt["productId"]))
+                # Chỉ cộng các lần nằm gọn trong một khung `window` phút có lần này: sắt lúc 8 giờ và 10 giờ không cộng với
+                # nhau dù cùng cách kẽm lúc 9 giờ 60 phút (kiểm toán dinh dưỡng D17).
+                pids = {da["productId"]}
+                for start in {0, *(offset for offset, _, _ in near if offset < 0)}:
+                    frame = [n for n in near if start <= n[0] <= start + window]
+                    if not exceeds_limit(threshold, sum(amount for _, amount, _ in frame)):
+                        pids.update(pid for _, _, pid in frame)
                 # Cả hai chất chỉ nằm trong một sản phẩm thì không tách giờ được: bỏ qua, như canxi và sắt.
                 key = (da["timeOfDay"], tuple(sorted(pids)))
-                if trig_sum >= threshold and len(pids) > 1 and key not in seen:
+                if len(pids) > 1 and key not in seen:
                     seen.add(key)
                     out.append({
                         "ruleId": r["id"],
@@ -1330,6 +1334,45 @@ SCHEDULE_RULE_CASES = [
                 ("zinc", "unknown", 10.0),
                 ("zinc", "unknown", 15.0),
             ])
+        ],
+    ),
+    # Sắt quanh một lần kẽm (kiểm toán dinh dưỡng D17): chỉ cộng các lần nằm gọn trong một khung 60 phút có lần kẽm.
+    *(
+        (name, {"breakfast": 420, "lunch": 720, "dinner": 1140}, [
+            {
+                "scheduleId": 30 + i, "productId": 60 + i, "timeOfDay": t,
+                "nutrients": [{"nutrientId": nid, "form": "unknown", "amount": amount}],
+            }
+            for i, (nid, t, amount) in enumerate(doses)
+        ])
+        for name, doses in [
+            # 08:00 và 10:00 cùng cách kẽm lúc 09:00 60 phút nhưng cách nhau 120 phút: không cộng thành 25 mg.
+            ("iron_two_hours_apart_around_zinc", [("iron", 480, 13.0), ("zinc", 540, 8.0), ("iron", 600, 12.0)]),
+            # Cả ba lần trong đúng 60 phút: 25 mg, nhắc.
+            ("iron_split_within_the_hour", [("iron", 480, 13.0), ("zinc", 510, 8.0), ("iron", 540, 12.0)]),
+            # Lần sắt 5 mg bên kia không cùng khung với lần 25 mg: chỉ nêu lần 25 mg.
+            ("iron_25_before_and_5_after_zinc", [("iron", 480, 25.0), ("zinc", 540, 8.0), ("iron", 600, 5.0)]),
+            # Hai bên đều đủ 25 mg: một lưu ý nêu cả hai.
+            ("iron_25_on_both_sides_of_zinc", [("iron", 480, 25.0), ("zinc", 540, 8.0), ("iron", 600, 25.0)]),
+            # Qua nửa đêm: 23:35 và 00:05 cách nhau 30 phút, kẽm 23:50 ở giữa.
+            ("iron_split_across_midnight", [("iron", 1415, 13.0), ("zinc", 1430, 8.0), ("iron", 5, 12.0)]),
+            # 23:20 và 00:40 cách nhau 80 phút.
+            ("iron_80_minutes_apart_across_midnight", [("iron", 1400, 13.0), ("zinc", 0, 8.0), ("iron", 40, 12.0)]),
+            # Tổng thật đúng 25 mg, cộng số thực ra 24,999999999999996: vẫn là "từ 25 mg".
+            ("iron_exactly_25_with_float_residue",
+             [("iron", 480, 5.1), ("iron", 480, 14.7), ("iron", 480, 5.2), ("zinc", 480, 8.0)]),
+        ]
+    ),
+    (
+        # Tổng thật đúng 500 mg, cộng số thực ra 500,00000000000006: chưa quá 500 mg mỗi lần.
+        "ca_exactly_500_with_float_residue",
+        {"breakfast": 420, "lunch": 720, "dinner": 1140},
+        [
+            {
+                "scheduleId": 40 + i, "productId": 70 + i, "timeOfDay": 480,
+                "nutrients": [{"nutrientId": "calcium", "form": "calcium_citrate", "amount": amount}],
+            }
+            for i, amount in enumerate((270.1, 114.6, 115.3))
         ],
     ),
 ]

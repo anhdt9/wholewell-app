@@ -179,6 +179,42 @@ void main() {
       },
     );
 
+    // Kiểm toán dinh dưỡng 24/12/2026 (D17).
+    test('sắt quanh một lần kẽm: hai lần sắt cách nhau hai giờ không bị cộng thành "cùng lúc"', () {
+      return withClock(Clock.fixed(_now), () async {
+        final journal = memoryJournalRepository();
+        Future<int> product(String name, String nutrientId, double mg) async {
+          final id = await journal.addProduct(name, CountUnit.tablet, 1);
+          await journal.saveProductIngredients(id, [
+            IngredientDraft(nutrientId: nutrientId, form: 'unknown', labelAmount: mg, labelUnit: 'mg'),
+          ]);
+          return id;
+        }
+
+        final morning = await product('Sắt 13 mg', 'iron', 13);
+        final zinc = await product('Kẽm 8 mg', 'zinc', 8);
+        final later = await product('Sắt 12 mg', 'iron', 12);
+        final ingredients = await journal.allProductIngredients();
+        List<String> notices(int morningAt, int zincAt, int laterAt) => [
+          for (final n in uc(testPack).notices(
+            schedules: [
+              for (final (i, (productId, time)) in [(morning, morningAt), (zinc, zincAt), (later, laterAt)].indexed)
+                Schedule(i + 1, productId, time, 1, dayKey(_now), null),
+            ],
+            ingredients: ingredients,
+            dayTimes: const DayTimesSettings(),
+          ))
+            '${n.ruleId} ${n.timeOfDay} ${n.productIds}',
+        ];
+
+        expect(notices(8 * 60, 9 * 60, 10 * 60), isEmpty);
+        // Cả ba lần trong một giờ thì vẫn nhắc.
+        expect(notices(8 * 60, 8 * 60 + 30, 9 * 60), [
+          'iron_zinc_co_timing 510 ${[morning, zinc, later]}',
+        ]);
+      });
+    });
+
     test('forProductIds: chỉ cờ của chất mà các sản phẩm đó góp vào, đúng phạm vi giới hạn', () {
       return withClock(Clock.fixed(_now), () async {
         final journal = memoryJournalRepository();

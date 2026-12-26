@@ -182,7 +182,7 @@ flowchart LR
 ```
 
 - `SafetyNote` lưu ý lịch trên **Hôm nay** có nút `Đã hiểu` để thu gọn thành 1 dòng (lưu chữ ký lịch đã hiểu vào `ui_state`; khi lịch thay đổi và sinh chữ ký mới thì tự mở rộng lại).
-- Bấm `Xem nguồn ›` trên `TipCard` mở màn/hộp thoại **Nguồn số liệu** tại đúng mục quy tắc lịch: hiện tên tổ chức (`NIH Office of Dietary Supplements`), ngày tra (`23/11/2026`), câu trích tóm tắt và link trang fact sheet.
+- Bấm `Xem nguồn ›` trên `TipCard` mở màn/hộp thoại **Nguồn số liệu** tại đúng mục quy tắc lịch: hiện tên tổ chức (`NIH Office of Dietary Supplements`), ngày tra (vd. `26/12/2026`), câu trích nguyên văn ngắn và link trang fact sheet.
 - Trong **Tôi → Hiển thị**: bổ sung công tắc `Bạn có biết` (mặc định bật, gắn với `settings.show_tip_card`).
 
 ## Trạng thái

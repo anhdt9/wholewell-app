@@ -1,6 +1,7 @@
 /// Đánh giá 5 quy tắc lịch từ gói dữ liệu và khớp lần uống vào khung ±2 giờ.
 library;
 
+import 'dri.dart';
 import 'reference_pack.dart';
 
 class MealTimes {
@@ -111,7 +112,7 @@ List<ScheduleNotice> evaluateScheduleRules(ReferencePack pack, MealTimes mealTim
         final times = byTime.keys.toList()..sort();
         for (final t in times) {
           final entry = byTime[t]!;
-          if (entry.amount > threshold) {
+          if (exceedsLimit(entry.amount, threshold)) {
             final pids = entry.productIds.toList()..sort();
             out.add(
               ScheduleNotice(
@@ -199,23 +200,32 @@ List<ScheduleNotice> evaluateScheduleRules(ReferencePack pack, MealTimes mealTim
         ];
         final seen = <String>{};
         for (final da in listAff) {
-          var trigSum = 0.0;
-          final pids = <int>{da.productId};
+          // Các lần có chất gây ảnh hưởng quanh lần này: lệch bao nhiêu phút, lượng, sản phẩm.
+          final near = <({int offset, double amount, int productId})>[];
           for (final dt in listTrig) {
-            if (_clockDiffMinutes(da.timeOfDay, dt.timeOfDay) <= window) {
-              var amt = 0.0;
-              for (final it in dt.nutrients) {
-                if (it.nutrientId == nTrigger) amt += it.amount;
-              }
-              if (amt > 0) {
-                trigSum += amt;
-                pids.add(dt.productId);
-              }
+            final offset = (dt.timeOfDay - da.timeOfDay + 720) % 1440 - 720;
+            if (offset.abs() > window) continue;
+            var amount = 0.0;
+            for (final it in dt.nutrients) {
+              if (it.nutrientId == nTrigger) amount += it.amount;
             }
+            near.add((offset: offset, amount: amount, productId: dt.productId));
+          }
+          // Chỉ cộng các lần nằm gọn trong một khung `window` phút có lần này: sắt lúc 8 giờ và 10 giờ không cộng với
+          // nhau dù cùng cách kẽm lúc 9 giờ 60 phút (kiểm toán dinh dưỡng D17).
+          final pids = <int>{da.productId};
+          for (final start in {
+            0,
+            for (final n in near)
+              if (n.offset < 0) n.offset,
+          }) {
+            final frame = near.where((n) => n.offset >= start && n.offset <= start + window);
+            final total = frame.fold(0.0, (sum, n) => sum + n.amount);
+            if (!exceedsLimit(threshold, total)) pids.addAll(frame.map((n) => n.productId));
           }
           final sortedPids = pids.toList()..sort();
           // Cả hai chất chỉ nằm trong một sản phẩm thì không tách giờ được: bỏ qua, như canxi và sắt.
-          if (trigSum >= threshold && pids.length > 1 && seen.add('${da.timeOfDay}|${sortedPids.join(',')}')) {
+          if (pids.length > 1 && seen.add('${da.timeOfDay}|${sortedPids.join(',')}')) {
             out.add(
               ScheduleNotice(
                 ruleId: r.id,

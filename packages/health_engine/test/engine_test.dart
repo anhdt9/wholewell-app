@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:health_engine/health_engine.dart';
 import 'package:test/test.dart';
@@ -887,6 +888,54 @@ void main() {
         }
       });
     }
+
+    // Kiểm toán dinh dưỡng 24/12/2026 (D17): trước đây cộng mọi lần sắt trong 60 phút trước và sau lần kẽm, tức khung hai giờ.
+    test('sắt và kẽm: chỉ nhắc khi một khung 60 phút có lần kẽm chứa từ 25 mg sắt (so với dò từng phút)', () {
+      final rnd = math.Random(17);
+      var noticed = 0;
+      var tooFarApart = 0;
+      for (var i = 0; i < 3000; i++) {
+        final zincAt = rnd.nextInt(1440);
+        final count = 1 + rnd.nextInt(4);
+        // Lệch so với kẽm tối đa 90 phút (cả qua nửa đêm), lượng tới phần mười mg.
+        final irons = [for (var k = 0; k < count; k++) (offset: rnd.nextInt(181) - 90, tenths: 20 + rnd.nextInt(200))];
+        final notices = evaluateScheduleRules(pack, const MealTimes(), [
+          ScheduledDoseInput(
+            scheduleId: 1,
+            productId: 1,
+            timeOfDay: zincAt,
+            nutrients: const [ScheduledNutrient(nutrientId: 'zinc', amount: 8)],
+          ),
+          for (final (k, d) in irons.indexed)
+            ScheduledDoseInput(
+              scheduleId: 2 + k,
+              productId: 2 + k,
+              timeOfDay: (zincAt + d.offset) % 1440,
+              nutrients: [ScheduledNutrient(nutrientId: 'iron', amount: d.tenths / 10)],
+            ),
+        ]);
+        final want = <int>{};
+        for (var start = -60; start <= 0; start++) {
+          final frame = [
+            for (final (k, d) in irons.indexed)
+              if (d.offset >= start && d.offset <= start + 60) k,
+          ];
+          if (frame.fold(0, (sum, k) => sum + irons[k].tenths) >= 250) want.addAll([for (final k in frame) 2 + k]);
+        }
+        expect(
+          [for (final n in notices) (n.ruleId, n.timeOfDay, n.productIds.join(','))],
+          [
+            if (want.isNotEmpty) ('iron_zinc_co_timing', zincAt, [1, ...want.toList()..sort()].join(',')),
+          ],
+          reason: 'kẽm $zincAt, sắt $irons',
+        );
+        if (want.isNotEmpty) noticed++;
+        final near = irons.where((d) => d.offset.abs() <= 60).fold(0, (sum, d) => sum + d.tenths);
+        if (want.isEmpty && near >= 250) tooFarApart++;
+      }
+      expect(noticed, greaterThan(500));
+      expect(tooFarApart, greaterThan(50), reason: 'phép thử phải gặp ca các lần sắt cách nhau quá 60 phút');
+    });
 
     for (final c in (cases['windowMatchCases'] as List).cast<Map<String, dynamic>>()) {
       final cname = c['name'] as String;

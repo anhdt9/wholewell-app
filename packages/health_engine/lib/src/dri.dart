@@ -73,8 +73,8 @@ double? ulFor(ReferencePack pack, DriSubject p, String nutrientId) {
 /// 35,00000000000001), nhỏ hơn rất nhiều lần chữ số cuối của mọi nhãn nên không bỏ lượng vượt thật nào.
 const _limitTolerance = 1e-9;
 
-/// [amount] có vượt [limit] không, dùng cho mọi chỗ so với giới hạn (giới hạn an toàn, đường bổ sung mỗi bữa). Bằng đúng
-/// giới hạn thì chưa vượt; không làm tròn lượng trước khi so.
+/// [amount] có vượt [limit] không, dùng cho mọi chỗ so với giới hạn (giới hạn an toàn, đường bổ sung mỗi bữa, mốc của quy
+/// tắc lịch). Bằng đúng giới hạn thì chưa vượt; không làm tròn lượng trước khi so.
 bool exceedsLimit(double amount, double limit) => amount - limit > limit * _limitTolerance;
 
 /// Kiểm tra nguồn nạp có nằm trong phạm vi UL của chất hay không.
