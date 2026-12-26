@@ -179,6 +179,8 @@ Ba dòng niacin bổ sung `0,1 + 32,2 + 2,7` mg bằng đúng 35 mg. Dart tính 
 
 ### D17 · P2 · Lịch có thể gộp các lần uống cách nhau hai giờ thành “cùng lúc”
 
+> **Đã sửa 26/12/2026**, xem mục 345 trong [status.md](status.md). Sắt chỉ cộng khi các lần sắt và lần kẽm nằm gọn trong một khung 60 phút. Câu gốc của cả năm quy tắc lịch đã đối chiếu lại và thay bằng nguyên văn NIH ODS. Phần bên dưới mô tả bản trước khi sửa. Còn lại: lịch theo thứ hoặc có ngày kết thúc, hai lần sát hai bên nửa đêm (vd. 23:55 và 00:05 cùng thứ hai) vẫn tính là cách nhau 10 phút; khoảng 60 phút vẫn là quy ước đã duyệt của app.
+
 Với sắt 13 mg lúc 8 giờ, kẽm 8 mg lúc 9 giờ, sắt 12 mg lúc 10 giờ, engine cộng sắt thành 25 mg và đưa ra câu khẳng định làm giảm hấp thu kẽm. Hai lần sắt cách nhau 120 phút. Cặp 00:05 và 23:55 cùng ngày cũng bị coi là cách nhau 10 phút do tính theo mặt đồng hồ.
 
 [NIH ODS về kẽm](https://ods.od.nih.gov/factsheets/Zinc-HealthProfessional/) mô tả khả năng ảnh hưởng khi dùng đồng thời. Khoảng 60 phút và cộng dồn qua hai phía là quy ước của app. `schedule.dart:74–77,188–230`, `tools/build_pack.py:670–685`. Tách lưu ý giờ gần nhau khỏi khẳng định dùng đồng thời, kiểm ngày liền kề thật với lịch một lần hoặc các thứ khác nhau. Đối chiếu riêng các câu về [sắt và canxi](https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/), [canxi mỗi lần](https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/) và [vitamin D cùng thức ăn](https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/). Không coi 60 phút là khoảng cách y khoa bắt buộc.

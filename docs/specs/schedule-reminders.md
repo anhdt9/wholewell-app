@@ -26,14 +26,14 @@ Cho phép người dùng đặt lịch uống cố định theo giờ cho các s
 - **Giao diện tiếng Việt thường ngày:** Không hiện viết tắt chuẩn (RDA, UL, EER, AMDR).
 
 ## Nguồn
-Tất cả 5 quy tắc lịch lấy từ fact sheet Health Professional của **NIH Office of Dietary Supplements (ODS)** (đã đối chiếu qua Chrome ngày 23/11/2026, `docs/plan.md` mục 4; bổ sung đủ vào `SOURCES` của `tools/build_pack.py` để `verify_pack.py` kiểm tham chiếu):
+Tất cả 5 quy tắc lịch lấy từ fact sheet Health Professional của **NIH Office of Dietary Supplements (ODS)** (đã đối chiếu qua Chrome ngày 23/11/2026, đối chiếu lại 26/12/2026 và thay câu trích trong gói bằng nguyên văn; `docs/plan.md` mục 4; bổ sung đủ vào `SOURCES` của `tools/build_pack.py` để `verify_pack.py` kiểm tham chiếu):
 1. **Canxi mỗi lần >500 mg:** hấp thu cao nhất khi mỗi lần ≤500 mg — [NIH ODS Calcium](https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/)
 2. **Canxi cùng bữa ăn (canxi carbonat):** hấp thu tốt hơn cùng thức ăn; canxi carbonat cần bữa ăn với người ít axit dạ dày; citrat uống lúc đói được — [NIH ODS Calcium](https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/)
 3. **Canxi & sắt cùng giờ:** chuyên gia khuyên uống khác giờ; tác động chưa xác lập chắc chắn — [NIH ODS Iron](https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/)
 4. **Sắt ≥25 mg & kẽm cùng giờ:** sắt bổ sung ≥25 mg uống cùng lúc với kẽm bổ sung làm giảm hấp thu kẽm — [NIH ODS Zinc](https://ods.od.nih.gov/factsheets/Zinc-HealthProfessional/)
 5. **Vitamin D cùng bữa ăn:** chất béo trong bữa giúp hấp thu vitamin D; không có vẫn hấp thu một phần — [NIH ODS Vitamin D](https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/)
 
-*(Quy tắc của app: **"cùng bữa"** = ±1 giờ quanh giờ một bữa chính trong bảng `settings`; **"cùng giờ"** cho quy tắc 3 & 4 = hai lịch có `|t1 - t2| ≤ 60 phút`; **khung khớp lần uống** = ±2 giờ quanh giờ lịch.)*
+*(Quy tắc của app: **"cùng bữa"** = ±1 giờ quanh giờ một bữa chính trong bảng `settings`; **"cùng giờ"** cho quy tắc 3 & 4 = hai lịch có `|t1 - t2| ≤ 60 phút`, quy tắc 4 cộng sắt của nhiều lần thì mọi lần, kể cả lần kẽm, phải nằm gọn trong một khung 60 phút (làm rõ 26/12/2026); **khung khớp lần uống** = ±2 giờ quanh giờ lịch.)*
 
 ## Thiết kế kỹ thuật
 
@@ -45,7 +45,8 @@ Tất cả 5 quy tắc lịch lấy từ fact sheet Health Professional của **
   - `single_dose_max` (quy tắc 1: tổng `calcium` bổ sung trong một khung giờ / một lần > 500 mg → lưu ý).
   - `take_with_meal` (quy tắc 2: `calcium` dạng `calcium_carbonate` → gợi ý xếp vào ±60 phút quanh `breakfast`/`lunch`/`dinner`; quy tắc 5: `vitD` → gợi ý nhẹ xếp vào bữa).
   - `co_timing_caution` (quy tắc 3: `calcium` + `iron` bổ sung chênh lệch ≤ 60 phút, `uncertain: true` → lưu ý `"chưa chắc chắn"`). Hai chất trong cùng một sản phẩm (vd. viên tổng hợp) thì không nhắc, vì không tách giờ được (thêm 11/12/2026).
-  - `co_timing_threshold` (quy tắc 4: `iron` bổ sung ≥ 25 mg + `zinc` bổ sung chênh lệch ≤ 60 phút → lưu ý).
+  - `co_timing_threshold` (quy tắc 4: `iron` bổ sung ≥ 25 mg + `zinc` bổ sung chênh lệch ≤ 60 phút → lưu ý). Lượng sắt là tổng các lần nằm trong cùng một khung 60 phút có lần kẽm: sắt lúc 8 giờ và 10 giờ không cộng với nhau dù cùng cách kẽm lúc 9 giờ 60 phút. Lưu ý chỉ nêu các sản phẩm sắt của khung đạt 25 mg (sửa 26/12/2026, kiểm toán dinh dưỡng D17).
+  - Hai quy tắc có ngưỡng (canxi 500 mg, sắt 25 mg) bỏ phần dư của phép cộng số thực khi so, bằng `exceedsLimit` của [engine v2](engine-v2.md): đúng 500 mg canxi thì chưa quá, đúng 25 mg sắt thì là "từ 25 mg" (26/12/2026).
 - Cập nhật `verify_pack.py` để kiểm mọi phần tử trong `scheduleRules` có đủ `source` hợp lệ trong `SOURCES`, `url`, `quote`, `accessedDate`, `messageVi`, `tipVi`.
 
 ### 2. Engine (`packages/health_engine` & `tools/reference_engine.py`)
@@ -94,6 +95,7 @@ Tất cả 5 quy tắc lịch lấy từ fact sheet Health Professional của **
 ## Tiêu chí đạt
 - [ ] `tools/build_pack.py` + `verify_pack.py` + `reference_engine.py` có đủ 5 `scheduleRules` (kèm `messageVi`, `tipVi`, nguồn trong `SOURCES`) và fixtures đối chiếu.
 - [ ] `packages/health_engine` đọc `scheduleRules` (dữ liệu thuần), cài `evaluateScheduleRules` + `matchDoseToScheduleWindow` (kèm ca 23:00 → 00:30, nhiều khung chồng nhau, chỉ xét `unmarked`), và `dart analyze && dart test` pass.
+- [x] Sắt quanh một lần kẽm (26/12/2026): sắt 13 mg lúc 8 giờ, kẽm lúc 9 giờ, sắt 12 mg lúc 10 giờ thì không lưu ý; cả ba lần trong 60 phút thì có. Sắt 25 mg lúc 8 giờ, kẽm lúc 9 giờ, sắt 5 mg lúc 10 giờ: chỉ nêu viên 25 mg. Khớp với cách dò từng phút trên lịch ngẫu nhiên.
 - [ ] `packages/journal_db` đưa đủ API lịch lên `JournalRepository`, cài `InMemoryJournalRepository` (dùng lịch thật trong `listProducts`), `endSchedule`, đọc/ghi `settings` & `consents.kind = 'notifications'`, toàn bộ test qua SQLite3MultipleCiphers pass.
 - [ ] `app/` có `NotificationScheduler` + `AndroidNotificationScheduler` (`MethodChannel` + Kotlin `AlarmManager`/`NotificationCompat` kèm unit test JVM & `setTimeoutAfter` + fallback API 34+) + `FakeNotificationScheduler` (có `takePendingNotificationAction` cho cold start), luồng Đặt lịch + `Giờ trong ngày` + cảnh báo UL theo lịch + lưu ý 5 quy tắc + `Lần uống hôm nay` + `"Bạn có biết"` + xử lý `NeedsExpiredChoice`, và toàn bộ `flutter analyze && flutter test` pass.
 
