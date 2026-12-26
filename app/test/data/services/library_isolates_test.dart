@@ -65,21 +65,22 @@ String _dsldDb(Directory dir) {
       CREATE TABLE products (
         dsld_id INTEGER PRIMARY KEY, barcode TEXT NOT NULL, product_name TEXT NOT NULL, brand_name TEXT NOT NULL,
         serving_size TEXT NOT NULL, supplement_form TEXT NOT NULL,
-        suggested_use TEXT NOT NULL, other_ingredients TEXT NOT NULL DEFAULT ''
+        suggested_use TEXT NOT NULL, other_ingredients TEXT NOT NULL DEFAULT '', amount_serving_id INTEGER
       );
       CREATE TABLE categories (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);
       CREATE TABLE dv_groups (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);
+      CREATE TABLE servings (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
       CREATE TABLE facts (
         id INTEGER PRIMARY KEY, dsld_id INTEGER NOT NULL, ingredient TEXT NOT NULL,
         category_id INTEGER NOT NULL, amount TEXT NOT NULL, unit TEXT NOT NULL,
-        dv_group_id INTEGER NOT NULL, form TEXT NOT NULL DEFAULT ''
+        dv_group_id INTEGER NOT NULL, form TEXT NOT NULL DEFAULT '', level INTEGER DEFAULT 0, serving_id INTEGER
       );
       CREATE VIRTUAL TABLE products_fts USING fts5(
         product_name, brand_name, content='products', content_rowid='dsld_id'
       );
       INSERT INTO meta VALUES ('dsld-1', 'test', '2026-11-29', 1, 1);
       INSERT INTO products VALUES (268234, '023249012344', 'Vitamin D3 + K2', 'Sports Research', '1 Softgel',
-        'Softgel', 'Take 1 daily', 'Coconut oil');
+        'Softgel', 'Take 1 daily', 'Coconut oil', NULL);
       INSERT INTO categories VALUES (1, 'vitamin');
       INSERT INTO dv_groups VALUES (1, 'Adults');
       INSERT INTO facts (dsld_id, ingredient, category_id, amount, unit, dv_group_id)

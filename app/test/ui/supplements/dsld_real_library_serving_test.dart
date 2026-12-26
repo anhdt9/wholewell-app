@@ -7,9 +7,11 @@ import 'dart:io';
 
 import 'package:dsld_library/dsld_library.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:wholewell/domain/dsld_ingredient_mapper.dart';
+import 'package:wholewell/domain/models/editable_ingredient.dart';
 
 import '../../helpers/pump_app.dart';
 
@@ -100,7 +102,9 @@ void main() {
       ];
       expect(hits, isNotEmpty, reason: pattern);
       for (final id in hits) {
-        final (text, u, ups) = await serving(id);
+        final (printed, u, ups) = await serving(id);
+        final amountServing = (await lib.getDetail(id))!.amountServing;
+        final text = amountServing.isEmpty ? printed : amountServing;
         final lead = double.parse(RegExp(r'^[\d.]+').firstMatch(text)!.group(0)!);
         expect((u, ups), (unit, lead), reason: 'DSLD $id "$text"');
       }
@@ -112,5 +116,120 @@ void main() {
     final vitC = m.ingredients.where((i) => i.nutrientId == 'vitC').toList();
     expect(vitC, hasLength(1));
     expect((vitC.single.labelAmount, vitC.single.labelUnit?.name), (90.0, 'mg'));
+  });
+
+  // Đặc tả dsld-library, mục 6 (kiểm toán 24/12/2026, D03). Mỗi số đã đối chiếu với nhãn gốc của NIH DSLD.
+  group('mỗi chất của nhãn tính một lần', () {
+    Future<List<EditableIngredient>> lines(int id, String nutrientId) async => [
+      for (final l in (await mapped(id)).ingredients)
+        if (l.nutrientId == nutrientId) l,
+    ];
+
+    test('khẩu phần là của các lượng trong bảng, không phải khẩu phần nhãn in đầu tiên', () async {
+      for (final (id, printed, unit, units) in const [
+        (253002, '1 Tablet(s)', CountUnit.tablet, 3.0),
+        (288344, '2 Capsule(s)', CountUnit.capsule, 4.0),
+        (332706, '2 Capsule(s)', CountUnit.capsule, 4.0),
+      ]) {
+        expect(await serving(id), (printed, unit, units), reason: 'DSLD $id');
+      }
+    });
+
+    test('nhãn nhiều cột: một cột, là cột của người lớn, không cộng các cột', () async {
+      for (final (id, units, nutrientId, amount) in const [
+        (322511, 4.0, 'magnesium', 336.0), // cột kia: 1 viên cho trẻ 4-12 tuổi
+        (326761, 4.0, 'magnesium', 400.0),
+        (293904, 2.0, 'vitB6', 3.0),
+        (19141, 1.0, 'vitC', 60.0), // cột kia: nửa viên cho trẻ 2-3 tuổi
+        (204161, 1.0, 'vitC', 60.0),
+        (272203, 2.0, 'vitC', 20.0),
+        (7445, 1.0, 'folicAcid', 400.0),
+        (273588, 4.0, 'magnesium', 126.0),
+        // Một muỗng; cột kia là hai muỗng, hay pha với sữa.
+        (63986, 13.0, 'vitA', 835.0),
+        (47584, 28.33, 'calcium', 87.0),
+        (268422, 285.0, 'calcium', 200.0),
+        (328370, 12.5, 'sodium', 50.0),
+      ]) {
+        expect((await mapped(id)).suggestedUnitsPerServing, units, reason: 'DSLD $id');
+        final line = (await lines(id, nutrientId)).single;
+        expect((line.labelAmount, line.groupsDiffer), (amount, false), reason: 'DSLD $id $nutrientId');
+      }
+    });
+
+    test('bộ hai loại viên uống cùng nhau: đủ chất của cả hai, người dùng nhập số viên', () async {
+      final kit = await mapped(19028); // viên vitamin và viên DHA
+      expect([for (final l in kit.ingredients) l.nutrientId ?? l.freeName], containsAll(['vitC', 'iron']));
+      expect(kit.ingredients.where((l) => '${l.freeName}'.contains('Docosahexaenoic')), isNotEmpty);
+      expect(kit.servingNeedsInput, isTrue);
+    });
+
+    test('hàng con, khối lượng của hợp chất, hàng gõ hai lần không cộng thêm', () async {
+      for (final (id, nutrientId, amount, unit) in const [
+        (41511, 'vitB6', 6.6, LabelUnit.mg),
+        (301064, 'vitD', 25.0, LabelUnit.ug),
+        (301064, 'vitE', 67.0, LabelUnit.mg),
+        (22206, 'calcium', 400.0, LabelUnit.mg),
+        (22206, 'magnesium', 200.0, LabelUnit.mg),
+        (20255, 'magnesium', 50.0, LabelUnit.mg),
+        (299037, 'magnesium', 72.0, LabelUnit.mg),
+        (332706, 'magnesium', 144.0, LabelUnit.mg),
+        (295238, 'magnesium', 63.0, LabelUnit.mg),
+        (309321, 'calcium', 95.0, LabelUnit.mg),
+        (309359, 'calcium', 62.0, LabelUnit.mg),
+        (264228, 'potassium', 45.0, LabelUnit.mg),
+        (326391, 'choline', 200.0, LabelUnit.mg),
+        (82195, 'vitC', 216.0, LabelUnit.mg),
+        (280187, 'thiamin', 30.0, LabelUnit.mg),
+        (232781, 'chromium', 200.0, LabelUnit.ug),
+      ]) {
+        final line = (await lines(id, nutrientId)).single;
+        expect(
+          (line.labelAmount, line.labelUnit, line.isCompound),
+          (amount, unit, false),
+          reason: 'DSLD $id $nutrientId',
+        );
+      }
+    });
+
+    test('phần tính vào giới hạn an toàn: axit folic, retinol', () async {
+      for (final (id, nutrientId, amount, unit, folicAcidUg) in const [
+        (265727, 'folicAcid', 400.0, LabelUnit.ug, null),
+        (242426, 'folate', 666.0, LabelUnit.ugDfe, 400.0),
+        (81932, 'folate', 1667.0, LabelUnit.ugDfe, 1000.0),
+        (276451, 'folate', 400.0, LabelUnit.ugDfe, null), // hàng axit folic gõ nhầm "120 mg"
+      ]) {
+        final line = [...await lines(id, 'folate'), ...await lines(id, 'folicAcid')].single;
+        expect(
+          (line.nutrientId, line.labelAmount, line.labelUnit, line.folicAcidUg),
+          (nutrientId, amount, unit, folicAcidUg),
+          reason: 'DSLD $id',
+        );
+      }
+      expect(
+        [for (final l in await lines(274189, 'vitA')) (l.labelAmount, l.labelUnit, l.form)],
+        [(4000.0, LabelUnit.iu, NutrientForm.betaCarotene), (1500.0, LabelUnit.iu, NutrientForm.retinol)],
+      );
+    });
+
+    test('nhãn ghi hai lượng riêng của một chất thì vẫn là hai dòng', () async {
+      for (final (id, nutrientId, amounts) in const [
+        (174904, 'iodine', [7.5, 5.0]),
+        (264178, 'iron', [40.0, 10.0]),
+        (320976, 'vitB12', [1000.0, 1000.0]),
+        (246725, 'niacin', [20.0, 380.0]),
+        (256591, 'niacin', [50.0, 10.0]),
+        (182976, 'vitD', [120.0, 120.0]),
+        (321354, 'vitK', [7.5, 7.5]),
+        (80666, 'vitK', [1820.0, 200.0, 180.0]),
+      ]) {
+        expect([for (final l in await lines(id, nutrientId)) l.labelAmount], amounts, reason: 'DSLD $id');
+      }
+    });
+
+    test('hàng trùng tên liền nhau có dạng của chính nó', () async {
+      expect([for (final l in await lines(182976, 'vitD')) l.labelForm], ['Ergocalciferol', 'Cholecalciferol']);
+      expect((await lines(316402, 'selenium')).single.labelForm, 'Albion');
+    });
   });
 }

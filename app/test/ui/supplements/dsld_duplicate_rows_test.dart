@@ -141,21 +141,23 @@ void main() {
     });
 
     test('một dòng rõ dạng, một dòng chưa rõ: vẫn có thể là cùng lượng, phải kiểm (kiểm toán 24/12/2026, D02)', () {
-      // Cấu trúc nhãn thật: dòng chất và dòng phần nằm trong nó hay chất khác tên gần giống.
+      // Nhãn thật ghi hai hàng ngang nhau cho một chất.
       for (final facts in [
-        // 298450: tổng folate theo µg DFE và chính lượng đó theo µg.
+        // 273343: axit folic và methylfolate.
         [
-          _fact('Folate', '667', 'mcg DFE', form: 'Calcium L-5-Methyltetrahydrofolate'),
-          _fact('L-Methylfolate', '400', 'mcg'),
+          _fact('Folate', '340', 'mcg DFE', cat: 'vitamin', form: 'Folic Acid'),
+          _fact('L-5-Methylfolate', '340', 'mcg DFE', cat: 'vitamin', form: 'Calcium L-5-Methyltetrahydrofolate'),
         ],
-        // 272971: tổng vitamin A, phần beta-caroten, phần palmitate.
+        // 251650: vitamin A palmitate và beta-caroten.
         [
-          _fact('Vitamin A', '7500', 'mcg'),
-          _fact('Beta-Carotene', '4500', 'mcg'),
-          _fact('Vitamin A Palmitate', '3000', 'mcg'),
+          _fact('Vitamin A', '3000', 'IU', cat: 'vitamin', form: 'Vitamin A Palmitate'),
+          _fact('Vitamin A', '1000', 'IU', cat: 'vitamin', form: 'Beta-Carotene'),
         ],
-        // 332194: sắt và khối lượng của hợp chất chứa nó.
-        [_fact('Iron', '65', 'mg', form: 'Ferrous Sulfate'), _fact('Ferrous Sulfate', '325', 'mg')],
+        // 333441: alpha-tocopherol và các tocopherol khác.
+        [
+          _fact('Vitamin E', '5.5', 'mg', cat: 'vitamin', form: 'D-Alpha-Tocopherol'),
+          _fact('Vitamin E Isomers', '7', 'mg', cat: 'vitamin', form: 'Beta-Tocopherol, Gamma-Tocopherol'),
+        ],
       ]) {
         final vm = _confirm(DsldIngredientMapper.mapProduct(_product(facts), testPack).ingredients);
         vm.setAllConfirmed(true);

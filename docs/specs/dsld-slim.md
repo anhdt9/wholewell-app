@@ -71,6 +71,7 @@ Phần lớn nhất theo cột (dữ liệu thô, chưa tính chỉ mục):
 - `python tools/build_dsld.py --forms-only` chuyển thư viện đang đóng gói sang lược đồ gọn (máy dev không còn CSV gốc; đường dựng từ CSV cũng ra lược đồ này) rồi điền lại cột dạng từ JSON: 94.612 sản phẩm, 819.817 dòng, 233.860 dòng có dạng, như trước.
 - So toàn bộ với bản cũ: mọi cột app đọc của mọi sản phẩm và mọi dòng (ghép lại chữ của loại, nhóm giá trị hằng ngày) giống hệt, cùng mã dòng và thứ tự; tìm theo tên cho cùng kết quả. Vì dữ liệu đầu vào của `DsldIngredientMapper` không đổi, kết quả ánh xạ không đổi.
 - Kích thước: tệp trên máy 118.337.536 → 85.417.984 byte (112,9 → 81,5 MiB, −28%); tệp nén trong APK 25.322.176 → 22.662.446 byte (24,1 → 21,6 MiB).
+- Từ 26/12/2026 thư viện ghi thêm cấp của hàng, khẩu phần của từng lượng ([dsld-library](dsld-library.md), mục 1, 6; bản `2026.01.16-6`): tệp trên máy 88.014.848 byte (83,9 MiB), tệp nén 23.334.278 byte (22,3 MiB).
 
 ## Tiêu chí đạt
 

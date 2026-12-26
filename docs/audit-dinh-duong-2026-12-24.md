@@ -63,9 +63,7 @@ Các ví dụ hàm lượng cao dùng để kiểm biên, không phải liều d
 
 ### D03 · P1 · Một nhãn có thể bị tính cả dòng tổng lẫn thành phần con
 
-> **Mới giảm một phần 24/12/2026**, xem mục 328 trong [status.md](status.md). Ba dòng của DSLD 272971 nay đều phải kiểm riêng, "Xác nhận tất cả" bỏ qua. Người dùng xác nhận cả ba thì app vẫn cộng cả ba.
->
-> Từ 25/12/2026 (mục 339), hợp chất mà DSLD xếp ngoài nhóm vitamin, khoáng không còn cộng vào lượng nhãn đã ghi, vd. "Calcium HMB" cạnh "Calcium".
+> **Đã sửa 26/12/2026** cho quét mã vạch, xem mục 341 trong [status.md](status.md). Thư viện DSLD ghi thêm hàng nào là hàng con, lượng nào của khẩu phần nào, nên app dựng lại được bảng của nhãn. DSLD 272971 nay còn hai dòng: beta-caroten 4.500 µg và vitamin A palmitate 3.000 µg; tổng 7.500, phần so giới hạn 3.000. Hai lượng riêng của một chất vẫn là hai dòng phải kiểm. Phần bên dưới mô tả bản trước khi sửa. Sản phẩm đã lưu trước đó không tự đổi.
 
 DSLD 272971 có Vitamin A 7.500 µg, Beta-Carotene 4.500 µg, Vitamin A Palmitate 3.000 µg. Bộ ánh xạ trả ba dòng vitamin A. Nếu giữ cả ba thì tổng là **15.000**, phần so giới hạn là **10.500**. Hai số thành phần cộng đúng bằng tổng là tín hiệu phải kiểm, chưa chứng minh đơn vị của mọi dòng giống nhau. Giao diện có kiểm trùng cùng chất và cùng dạng, nên có thể yêu cầu duyệt riêng, nhưng xác nhận cả ba dòng vẫn cộng cả ba.
 
