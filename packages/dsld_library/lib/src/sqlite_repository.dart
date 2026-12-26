@@ -54,6 +54,10 @@ class SqliteDsldLibraryRepository implements DsldLibraryRepository {
   /// (bản cũ, bản dựng trong test) thì trả null.
   final String _netColumns;
 
+  static const _detailColumns =
+      'dsld_id, barcode, product_name, brand_name, serving_size, supplement_form, suggested_use, other_ingredients, '
+      '(SELECT name FROM servings WHERE id = amount_serving_id) AS amount_serving';
+
   static Map<int, String> _names(Database db, String table) => {
     for (final r in db.select('SELECT id, name FROM $table')) r['id'] as int: r['name'] as String,
   };
@@ -99,8 +103,7 @@ class SqliteDsldLibraryRepository implements DsldLibraryRepository {
     if (variants.isEmpty) return const [];
     final placeholders = List.filled(variants.length, '?').join(',');
     final rows = _db.select('''
-      SELECT dsld_id, barcode, product_name, brand_name, serving_size,
-             supplement_form, suggested_use, other_ingredients, $_netColumns
+      SELECT $_detailColumns, $_netColumns
       FROM products
       WHERE barcode IN ($placeholders)
       ORDER BY dsld_id DESC
@@ -162,8 +165,7 @@ class SqliteDsldLibraryRepository implements DsldLibraryRepository {
   Future<DsldProductDetail?> getDetail(int dsldId) async {
     final rows = _db.select(
       '''
-      SELECT dsld_id, barcode, product_name, brand_name, serving_size,
-             supplement_form, suggested_use, other_ingredients, $_netColumns
+      SELECT $_detailColumns, $_netColumns
       FROM products
       WHERE dsld_id = ?
       LIMIT 1
@@ -178,13 +180,32 @@ class SqliteDsldLibraryRepository implements DsldLibraryRepository {
     final dsldId = r['dsld_id'] as int;
     final factRows = _db.select(
       '''
-      SELECT ingredient, category_id, amount, unit, dv_group_id, form
+      SELECT ingredient, category_id, amount, unit, dv_group_id, form, level,
+             (SELECT name FROM servings WHERE id = serving_id) AS serving
       FROM facts
       WHERE dsld_id = ?
       ORDER BY id ASC
       ''',
       [dsldId],
     );
+    final facts = <DsldFact>[];
+    for (final f in factRows) {
+      // Cấp để trống: lượng khác của cùng hàng với dòng đứng trước.
+      final level = f['level'] as int?;
+      facts.add(
+        DsldFact(
+          ingredient: f['ingredient'] as String,
+          category: _categories[f['category_id'] as int] ?? '',
+          amount: f['amount'] as String,
+          unit: f['unit'] as String,
+          dvGroup: _dvGroups[f['dv_group_id'] as int] ?? '',
+          form: f['form'] as String,
+          level: level ?? facts.lastOrNull?.level ?? 0,
+          sameRow: level == null,
+          serving: f['serving'] as String? ?? '',
+        ),
+      );
+    }
     return DsldProductDetail(
       dsldId: dsldId,
       barcode: r['barcode'] as String,
@@ -196,17 +217,8 @@ class SqliteDsldLibraryRepository implements DsldLibraryRepository {
       otherIngredients: r['other_ingredients'] as String,
       netQuantity: (r['net_qty'] as num?)?.toDouble(),
       netUnit: r['net_unit'] as String?,
-      facts: [
-        for (final f in factRows)
-          DsldFact(
-            ingredient: f['ingredient'] as String,
-            category: _categories[f['category_id'] as int] ?? '',
-            amount: f['amount'] as String,
-            unit: f['unit'] as String,
-            dvGroup: _dvGroups[f['dv_group_id'] as int] ?? '',
-            form: f['form'] as String,
-          ),
-      ],
+      amountServing: r['amount_serving'] as String? ?? '',
+      facts: facts,
     );
   }
 

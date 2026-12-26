@@ -57,6 +57,15 @@ class DsldFact {
   /// Dạng ghi trên nhãn của dòng (vd. "Cholecalciferol"), nhiều dạng nối bằng dấu phẩy; rỗng khi nhãn không ghi.
   final String form;
 
+  /// Cấp của hàng trên nhãn: 0 là hàng chính; từ 1 là hàng con, một phần của hàng gần nhất phía trên có cấp nhỏ hơn.
+  final int level;
+
+  /// Lượng khác (cột khẩu phần khác, nhóm giá trị hằng ngày khác) của cùng hàng trên nhãn với dòng đứng trước.
+  final bool sameRow;
+
+  /// Khẩu phần của lượng này khi bảng ghi nhiều cột khẩu phần (vd. "2 Tablet(s)"); rỗng khi bảng chỉ có một.
+  final String serving;
+
   const DsldFact({
     required this.ingredient,
     required this.category,
@@ -64,6 +73,9 @@ class DsldFact {
     required this.unit,
     required this.dvGroup,
     this.form = '',
+    this.level = 0,
+    this.sameRow = false,
+    this.serving = '',
   });
 }
 
@@ -82,6 +94,11 @@ class DsldProductDetail {
   final double? netQuantity;
   final String? netUnit;
 
+  /// Khẩu phần mà các lượng của bảng tính theo, khi khác [servingSize]: nhãn ghi uống 1-3 viên thì [servingSize] là "1
+  /// Tablet(s)" mà bảng ghi lượng của "3 Tablet(s)". Rỗng khi không khác, hay khi bảng có nhiều cột khẩu phần
+  /// ([DsldFact.serving]).
+  final String amountServing;
+
   const DsldProductDetail({
     required this.dsldId,
     required this.barcode,
@@ -94,5 +111,6 @@ class DsldProductDetail {
     required this.facts,
     this.netQuantity,
     this.netUnit,
+    this.amountServing = '',
   });
 }

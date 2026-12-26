@@ -27,19 +27,22 @@ Future<String> _createSampleDb(String dir) async {
       serving_size TEXT NOT NULL,
       supplement_form TEXT NOT NULL,
       suggested_use TEXT NOT NULL,
-      other_ingredients TEXT NOT NULL DEFAULT ''
+      other_ingredients TEXT NOT NULL DEFAULT '',
+      amount_serving_id INTEGER
     );
   ''');
   db.execute('''
     INSERT INTO products VALUES
-      (268234, '023249012344', 'Vitamin D3 + K2', 'Sports Research', '1 Liquid Veggie Softgel', 'Softgel', 'Take 1 softgel daily', 'Coconut oil, tapioca starch'),
-      (100001, '0074312706400', 'B-2 100 mg', 'Nature''s Bounty', '1 Tablet', 'Tablet', 'Take 1 tablet daily', 'Vegetable cellulose');
+      (268234, '023249012344', 'Vitamin D3 + K2', 'Sports Research', '1 Liquid Veggie Softgel', 'Softgel', 'Take 1 softgel daily', 'Coconut oil, tapioca starch', NULL),
+      (100001, '0074312706400', 'B-2 100 mg', 'Nature''s Bounty', '1 Tablet', 'Tablet', 'Take 1 tablet daily', 'Vegetable cellulose', 1);
   ''');
   // Lược đồ gọn (đặc tả dsld-slim): loại và nhóm giá trị hằng ngày lưu mã số.
   db.execute('CREATE TABLE categories (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);');
   db.execute('CREATE TABLE dv_groups (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);');
+  db.execute('CREATE TABLE servings (id INTEGER PRIMARY KEY, name TEXT NOT NULL);');
   db.execute("INSERT INTO categories VALUES (1, 'vitamin'), (2, 'mineral');");
   db.execute("INSERT INTO dv_groups VALUES (1, 'Adults'), (2, '');");
+  db.execute("INSERT INTO servings VALUES (1, '3 Tablet(s)'), (2, '1 Softgel(s)'), (3, '2 Softgel(s)');");
   db.execute('''
     CREATE TABLE facts (
       id INTEGER PRIMARY KEY,
@@ -49,14 +52,18 @@ Future<String> _createSampleDb(String dir) async {
       amount TEXT NOT NULL,
       unit TEXT NOT NULL,
       dv_group_id INTEGER NOT NULL REFERENCES dv_groups(id),
-      form TEXT NOT NULL DEFAULT ''
+      form TEXT NOT NULL DEFAULT '',
+      level INTEGER DEFAULT 0,
+      serving_id INTEGER
     );
   ''');
   db.execute('''
-    INSERT INTO facts (dsld_id, ingredient, category_id, amount, unit, dv_group_id, form) VALUES
-      (268234, 'Vitamin D', 1, '125', 'mcg', 1, 'Cholecalciferol'),
-      (268234, 'Zinc', 2, '10', 'mg', 2, ''),
-      (100001, 'Riboflavin', 1, '100', 'mg', 1, '');
+    INSERT INTO facts (dsld_id, ingredient, category_id, amount, unit, dv_group_id, form, level, serving_id) VALUES
+      (268234, 'Vitamin D', 1, '125', 'mcg', 1, 'Cholecalciferol', 0, 2),
+      (268234, 'Vitamin D', 1, '250', 'mcg', 1, 'Cholecalciferol', NULL, 3),
+      (268234, 'Zinc', 2, '10', 'mg', 2, '', 1, 2),
+      (268234, 'Zinc', 2, '20', 'mg', 2, '', NULL, 3),
+      (100001, 'Riboflavin', 1, '100', 'mg', 1, '', 0, NULL);
   ''');
   db.execute('CREATE INDEX idx_products_barcode ON products(barcode);');
   db.execute('CREATE INDEX idx_facts_dsld_id ON facts(dsld_id);');
@@ -94,9 +101,23 @@ void main() {
     expect(by12.first.otherIngredients, 'Coconut oil, tapioca starch');
     // Loại và nhóm giá trị hằng ngày đọc ra đúng chữ từ bảng mã, theo thứ tự dòng trên nhãn.
     expect(
-      [for (final f in by12.first.facts) (f.ingredient, f.category, f.dvGroup, f.form)],
+      [
+        for (final f in by12.first.facts)
+          if (!f.sameRow) (f.ingredient, f.category, f.dvGroup, f.form),
+      ],
       [('Vitamin D', 'vitamin', 'Adults', 'Cholecalciferol'), ('Zinc', 'mineral', '', '')],
     );
+    // Cấp của hàng, khẩu phần của từng cột; lượng khác của cùng hàng mang cấp của hàng đó.
+    expect(
+      [for (final f in by12.first.facts) (f.amount, f.level, f.sameRow, f.serving)],
+      [
+        ('125', 0, false, '1 Softgel(s)'),
+        ('250', 0, true, '2 Softgel(s)'),
+        ('10', 1, false, '1 Softgel(s)'),
+        ('20', 1, true, '2 Softgel(s)'),
+      ],
+    );
+    expect(by12.first.amountServing, isEmpty);
 
     final by13 = await repo.findByBarcode('0023249012344');
     expect(by13, hasLength(1));
@@ -116,6 +137,9 @@ void main() {
     expect(detail, isNotNull);
     expect(detail!.facts.single.amount, '100');
     expect(detail.facts.single.form, isEmpty);
+    // Nhãn ghi uống 1-3 viên: lượng của bảng tính theo 3 viên.
+    expect((detail.servingSize, detail.amountServing), ('1 Tablet', '3 Tablet(s)'));
+    expect((detail.facts.single.level, detail.facts.single.sameRow, detail.facts.single.serving), (0, false, ''));
   });
 
   test('FakeDsldLibraryRepository supports barcode variants and search', () async {
