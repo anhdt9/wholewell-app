@@ -69,6 +69,14 @@ double? ulFor(ReferencePack pack, DriSubject p, String nutrientId) {
   return u1;
 }
 
+/// Sai số tương đối khi so một lượng với giới hạn: chỉ bỏ phần dư của phép cộng số thực (0,1 + 32,2 + 2,7 mg niacin ra
+/// 35,00000000000001), nhỏ hơn rất nhiều lần chữ số cuối của mọi nhãn nên không bỏ lượng vượt thật nào.
+const _limitTolerance = 1e-9;
+
+/// [amount] có vượt [limit] không, dùng cho mọi chỗ so với giới hạn (giới hạn an toàn, đường bổ sung mỗi bữa). Bằng đúng
+/// giới hạn thì chưa vượt; không làm tròn lượng trước khi so.
+bool exceedsLimit(double amount, double limit) => amount - limit > limit * _limitTolerance;
+
 /// Kiểm tra nguồn nạp có nằm trong phạm vi UL của chất hay không.
 bool isSourceInUlScope(UlScope scope, IntakeSource source) => switch (scope) {
   UlScope.total => true,
@@ -147,7 +155,7 @@ List<UlFlag> _checkUl(ReferencePack pack, DriSubject p, List<List<IntakeItem>> d
       total += amountForUl(def, d);
     }
     final amount = total / days.length;
-    if (amount > ul) {
+    if (exceedsLimit(amount, ul)) {
       flags.add(UlFlag(def.id, kind, amount, ul, def.ulScope, kind == UlFlagKind.sevenDayAverage ? days.length : null));
     }
   }

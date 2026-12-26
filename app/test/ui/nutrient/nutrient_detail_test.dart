@@ -113,6 +113,39 @@ DayJournalData _calciumFromFood() {
   );
 }
 
+/// Mỗi lượng là một lần uống niacin trong ngày.
+DayJournalData _niacinDoses(List<double> amounts) {
+  final doses = [
+    for (final (i, a) in amounts.indexed)
+      DoseEntry(
+        id: 10 + i,
+        at: DateTime(2026, 11, 30, 8 + i),
+        day: '2026-11-30',
+        productId: null,
+        name: 'Viên ${i + 1}',
+        kind: DoseKind.oneOff,
+        servings: 1,
+        packVersion: testPack.version,
+        lines: [
+          IntakeLine(nutrientId: 'niacin', source: IntakeSource.supplement, amounts: {'niacin': a}),
+        ],
+        deductions: const [],
+      ),
+  ];
+  final items = intakeItemsFor(const [], doses);
+  return DayJournalData(
+    foods: const [],
+    doses: doses,
+    workouts: const [],
+    last7: [items],
+    window7Days: [
+      for (var i = 6; i >= 0; i--)
+        (day: _day.subtract(Duration(days: i)), items: i == 0 ? items : const <IntakeItem>[]),
+    ],
+    workouts7: const [],
+  );
+}
+
 NutrientDetailViewModel _vm(
   FakeJournalDayRepository journal,
   FakeSettingsRepository settings, {
@@ -368,6 +401,33 @@ void main() {
     // Giới hạn canxi tính mọi nguồn: không có phần vẽ riêng.
     expect(find.text('Phần tính vào giới hạn'), findsNothing);
   });
+
+  // Kiểm toán dinh dưỡng 24/12/2026 (D16): cộng số thực ra 35,00000000000001, trước đây báo "vượt 0 mg, 0%".
+  for (final (amounts, over) in [
+    ([0.1, 32.2, 2.7], false),
+    ([0.1, 32.2, 2.8], true),
+  ]) {
+    testWidgets('màn: ba lần niacin ${amounts.join(' + ')} mg ${over ? 'báo vượt' : 'bằng đúng giới hạn, không báo'}', (
+      tester,
+    ) async {
+      final journal = FakeJournalDayRepository()..setDay(_day, _niacinDoses(amounts));
+      usePhoneViewport(tester, size: const Size(400, 2000));
+      await pumpScreen(
+        tester,
+        NutrientDetailScreen(
+          viewModel: _vm(journal, FakeSettingsRepository(const SettingsData(profile: _profile)), id: 'niacin'),
+        ),
+      );
+      final tag = over ? findsOneWidget : findsNothing;
+      expect(find.text('${over ? '35,1' : '35'} / 35 mg NE'), findsOneWidget);
+      expect(find.text('Vượt giới hạn an toàn'), tag);
+      expect(find.textContaining('Xem lại liều bổ sung'), tag);
+
+      await tester.tap(find.text('7 ngày'));
+      await tester.pumpAndSettle();
+      expect(find.text('Vượt giới hạn an toàn'), tag);
+    });
+  }
 
   // Mở từ một ngày cũ thì gọi đúng ngày, không ghi "hôm nay" (đặc tả ui-dong-bo).
   for (final (now, segment, contributions, week) in [

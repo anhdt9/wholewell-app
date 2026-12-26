@@ -2595,6 +2595,14 @@
   "vitE_synthetic_IU_to_mg": 0.45,
   "vitE_ul_natural_IU_to_mg": 0.67,
   "vitE_ul_synthetic_IU_to_mg": 0.9090909090909091,
+  "vitE_label_mg_to_allrac_mg": 2,
+  "vitE_label_mg": {
+   "source": "fda_unit_conversions",
+   "paragraph": "tr. 4, chú thích 6; tr. 25, Bảng 5; 21 CFR 101.9(c)(8)(iv), chú thích 4",
+   "url": "https://www.fda.gov/media/129863/download",
+   "accessedDate": "2026-12-26",
+   "quote": "1 mg α-tocopherol (label claim) = 1 mg α-tocopherol = 1 mg RRR-α-tocopherol = 2 mg all-rac-α-tocopherol"
+  },
   "folicAcid_ug_to_ug_DFE": 1.7,
   "vitaminEEsters": {},
   "compounds": {
@@ -2611,7 +2619,7 @@
   "source": "fda_unit_conversions",
   "ulSource": "nih_ods_vit_e",
   "ulCrossRefSource": "nasem_vit_e_2000",
-  "note": "Hệ số RDA/IU theo FDA 2019 Bảng 3 (FDA-2016-D-4484, tr. 19; 21 CFR 101.9/101.36); hệ số UL vitamin E theo NASEM 2000 Bảng 9-1 và NIH ODS (tra 25/11/2026); tỷ lệ nguyên tố hợp chất theo NIH ODS (tra 25/11/2026)"
+  "note": "Hệ số RDA/IU theo FDA 2019 Bảng 3 (FDA-2016-D-4484, tr. 19; 21 CFR 101.9/101.36); vitamin E ghi theo mg đổi thẳng 1 mg trên nhãn = 2 mg dạng tổng hợp (FDA 2019 Bảng 5); hệ số UL/IU vitamin E theo NASEM 2000 Bảng 9-1 và NIH ODS (tra 25/11/2026); tỷ lệ nguyên tố hợp chất theo NIH ODS (tra 25/11/2026)"
  },
  "compoundMeta": {
   "calcium": {

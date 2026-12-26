@@ -480,6 +480,116 @@
     "entryId": "un2"
    }
   ],
+  "sugar_limit": [
+   {
+    "label": "Món sáng 0",
+    "source": "food",
+    "n": {
+     "energyKcal": 100,
+     "addedSugar": 0.4
+    },
+    "addedSugarKnown": true,
+    "meal": "breakfast",
+    "at": "2026-11-24T07:00:00",
+    "entryId": "sl0"
+   },
+   {
+    "label": "Món sáng 1",
+    "source": "food",
+    "n": {
+     "energyKcal": 100,
+     "addedSugar": 8.3
+    },
+    "addedSugarKnown": true,
+    "meal": "breakfast",
+    "at": "2026-11-24T07:10:00",
+    "entryId": "sl1"
+   },
+   {
+    "label": "Món sáng 2",
+    "source": "food",
+    "n": {
+     "energyKcal": 100,
+     "addedSugar": 1.3
+    },
+    "addedSugarKnown": true,
+    "meal": "breakfast",
+    "at": "2026-11-24T07:20:00",
+    "entryId": "sl2"
+   },
+   {
+    "label": "Món trưa 0",
+    "source": "food",
+    "n": {
+     "energyKcal": 100,
+     "addedSugar": 0.4
+    },
+    "addedSugarKnown": true,
+    "meal": "lunch",
+    "at": "2026-11-24T12:00:00",
+    "entryId": "sm0"
+   },
+   {
+    "label": "Món trưa 1",
+    "source": "food",
+    "n": {
+     "energyKcal": 100,
+     "addedSugar": 8.3
+    },
+    "addedSugarKnown": true,
+    "meal": "lunch",
+    "at": "2026-11-24T12:10:00",
+    "entryId": "sm1"
+   },
+   {
+    "label": "Món trưa 2",
+    "source": "food",
+    "n": {
+     "energyKcal": 100,
+     "addedSugar": 1.31
+    },
+    "addedSugarKnown": true,
+    "meal": "lunch",
+    "at": "2026-11-24T12:20:00",
+    "entryId": "sm2"
+   },
+   {
+    "label": "Món phụ 0",
+    "source": "food",
+    "n": {
+     "energyKcal": 100,
+     "addedSugar": 0.4
+    },
+    "addedSugarKnown": true,
+    "meal": "snack",
+    "at": "2026-11-24T15:00:00",
+    "entryId": "sn0"
+   },
+   {
+    "label": "Món phụ 1",
+    "source": "food",
+    "n": {
+     "energyKcal": 100,
+     "addedSugar": 8.3
+    },
+    "addedSugarKnown": true,
+    "meal": "snack",
+    "at": "2026-11-24T15:10:00",
+    "entryId": "sn1"
+   },
+   {
+    "label": "Món phụ 2",
+    "source": "food",
+    "n": {
+     "energyKcal": 100,
+     "addedSugar": 1.3
+    },
+    "addedSugarKnown": true,
+    "meal": "snack",
+    "at": "2026-11-24T15:20:00",
+    "entryId": "sn2"
+   }
+  ],
   "dose_sugar": [
    {
     "label": "Bánh ngọt",
@@ -848,6 +958,14 @@
   "vitE_synthetic_IU_to_mg": 0.45,
   "vitE_ul_natural_IU_to_mg": 0.67,
   "vitE_ul_synthetic_IU_to_mg": 0.9090909090909091,
+  "vitE_label_mg_to_allrac_mg": 2,
+  "vitE_label_mg": {
+   "source": "fda_unit_conversions",
+   "paragraph": "tr. 4, chú thích 6; tr. 25, Bảng 5; 21 CFR 101.9(c)(8)(iv), chú thích 4",
+   "url": "https://www.fda.gov/media/129863/download",
+   "accessedDate": "2026-12-26",
+   "quote": "1 mg α-tocopherol (label claim) = 1 mg α-tocopherol = 1 mg RRR-α-tocopherol = 2 mg all-rac-α-tocopherol"
+  },
   "folicAcid_ug_to_ug_DFE": 1.7,
   "vitaminEEsters": {
    "d_alpha_tocopheryl_acetate": {
@@ -879,7 +997,7 @@
   "source": "fda_unit_conversions",
   "ulSource": "nih_ods_vit_e",
   "ulCrossRefSource": "nasem_vit_e_2000",
-  "note": "Hệ số RDA/IU theo FDA 2019 Bảng 3 (FDA-2016-D-4484, tr. 19; 21 CFR 101.9/101.36); hệ số UL vitamin E theo NASEM 2000 Bảng 9-1 và NIH ODS (tra 25/11/2026); tỷ lệ nguyên tố hợp chất theo NIH ODS (tra 25/11/2026)"
+  "note": "Hệ số RDA/IU theo FDA 2019 Bảng 3 (FDA-2016-D-4484, tr. 19; 21 CFR 101.9/101.36); vitamin E ghi theo mg đổi thẳng 1 mg trên nhãn = 2 mg dạng tổng hợp (FDA 2019 Bảng 5); hệ số UL/IU vitamin E theo NASEM 2000 Bảng 9-1 và NIH ODS (tra 25/11/2026); tỷ lệ nguyên tố hợp chất theo NIH ODS (tra 25/11/2026)"
  },
  "lineCases": [
   {
@@ -1170,6 +1288,17 @@
    }
   },
   {
+   "name": "row11_vitE_mg_2r_syn_limit",
+   "extended": false,
+   "input": {
+    "nutrientId": "vitE",
+    "source": "supplement",
+    "form": "synthetic_2r",
+    "amount": 500,
+    "unit": "mg"
+   }
+  },
+  {
    "name": "row12_vitE_mg_syn_mass",
    "extended": false,
    "input": {
@@ -1177,6 +1306,17 @@
     "source": "supplement",
     "form": "synthetic_mass",
     "amount": 30,
+    "unit": "mg"
+   }
+  },
+  {
+   "name": "row12_vitE_mg_syn_mass_limit",
+   "extended": false,
+   "input": {
+    "nutrientId": "vitE",
+    "source": "supplement",
+    "form": "synthetic_mass",
+    "amount": 1000,
     "unit": "mg"
    }
   },
@@ -1221,6 +1361,17 @@
     "source": "supplement",
     "form": "unknown",
     "amount": 15,
+    "unit": "mg"
+   }
+  },
+  {
+   "name": "row14_vitE_mg_unknown_limit",
+   "extended": false,
+   "input": {
+    "nutrientId": "vitE",
+    "source": "supplement",
+    "form": "unknown",
+    "amount": 500,
     "unit": "mg"
    }
   },
@@ -1637,6 +1788,440 @@
      },
      "ulAmounts": null
     }
+   ]
+  }
+ ],
+ "limitCases": [
+  {
+   "name": "niacin_dung_35_thu_tu_1",
+   "kind": "daily",
+   "days": [
+    [
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 0.1
+      },
+      "addedSugarKnown": true
+     },
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 32.2
+      },
+      "addedSugarKnown": true
+     },
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 2.7
+      },
+      "addedSugarKnown": true
+     }
+    ]
+   ]
+  },
+  {
+   "name": "niacin_dung_35_thu_tu_2",
+   "kind": "daily",
+   "days": [
+    [
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 0.1
+      },
+      "addedSugarKnown": true
+     },
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 2.7
+      },
+      "addedSugarKnown": true
+     },
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 32.2
+      },
+      "addedSugarKnown": true
+     }
+    ]
+   ]
+  },
+  {
+   "name": "niacin_dung_35_thu_tu_3",
+   "kind": "daily",
+   "days": [
+    [
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 32.2
+      },
+      "addedSugarKnown": true
+     },
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 0.1
+      },
+      "addedSugarKnown": true
+     },
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 2.7
+      },
+      "addedSugarKnown": true
+     }
+    ]
+   ]
+  },
+  {
+   "name": "niacin_dung_35_thu_tu_4",
+   "kind": "daily",
+   "days": [
+    [
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 32.2
+      },
+      "addedSugarKnown": true
+     },
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 2.7
+      },
+      "addedSugarKnown": true
+     },
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 0.1
+      },
+      "addedSugarKnown": true
+     }
+    ]
+   ]
+  },
+  {
+   "name": "niacin_dung_35_thu_tu_5",
+   "kind": "daily",
+   "days": [
+    [
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 2.7
+      },
+      "addedSugarKnown": true
+     },
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 0.1
+      },
+      "addedSugarKnown": true
+     },
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 32.2
+      },
+      "addedSugarKnown": true
+     }
+    ]
+   ]
+  },
+  {
+   "name": "niacin_dung_35_thu_tu_6",
+   "kind": "daily",
+   "days": [
+    [
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 2.7
+      },
+      "addedSugarKnown": true
+     },
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 32.2
+      },
+      "addedSugarKnown": true
+     },
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 0.1
+      },
+      "addedSugarKnown": true
+     }
+    ]
+   ]
+  },
+  {
+   "name": "niacin_vuot_0_0001",
+   "kind": "daily",
+   "days": [
+    [
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 0.1
+      },
+      "addedSugarKnown": true
+     },
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 32.2
+      },
+      "addedSugarKnown": true
+     },
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 2.7001
+      },
+      "addedSugarKnown": true
+     }
+    ]
+   ]
+  },
+  {
+   "name": "niacin_lich_dung_35",
+   "kind": "schedule",
+   "days": [
+    [
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 0.1
+      },
+      "addedSugarKnown": true
+     },
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 32.2
+      },
+      "addedSugarKnown": true
+     },
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 2.7
+      },
+      "addedSugarKnown": true
+     }
+    ]
+   ]
+  },
+  {
+   "name": "niacin_lich_vuot_0_0001",
+   "kind": "schedule",
+   "days": [
+    [
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 0.1
+      },
+      "addedSugarKnown": true
+     },
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 32.2
+      },
+      "addedSugarKnown": true
+     },
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 2.7001
+      },
+      "addedSugarKnown": true
+     }
+    ]
+   ]
+  },
+  {
+   "name": "folic_hai_dong_dfe_dung_1000",
+   "kind": "daily",
+   "days": [
+    [
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "folicAcid": 58.82352941176471
+      },
+      "addedSugarKnown": true
+     },
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "folicAcid": 941.1764705882354
+      },
+      "addedSugarKnown": true
+     }
+    ]
+   ]
+  },
+  {
+   "name": "vanadi_5_phan_bang_nhau",
+   "kind": "daily",
+   "days": [
+    [
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "vanadium": 0.36000000000000004
+      },
+      "addedSugarKnown": true
+     },
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "vanadium": 0.36000000000000004
+      },
+      "addedSugarKnown": true
+     },
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "vanadium": 0.36000000000000004
+      },
+      "addedSugarKnown": true
+     },
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "vanadium": 0.36000000000000004
+      },
+      "addedSugarKnown": true
+     },
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "vanadium": 0.36000000000000004
+      },
+      "addedSugarKnown": true
+     }
+    ]
+   ]
+  },
+  {
+   "name": "trung_binh_3_ngay_dung_35",
+   "kind": "sevenDayAverage",
+   "days": [
+    [
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 34.6
+      },
+      "addedSugarKnown": true
+     }
+    ],
+    [
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 35.2
+      },
+      "addedSugarKnown": true
+     }
+    ],
+    [
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 35.2
+      },
+      "addedSugarKnown": true
+     }
+    ]
+   ]
+  },
+  {
+   "name": "trung_binh_3_ngay_vuot",
+   "kind": "sevenDayAverage",
+   "days": [
+    [
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 34.6
+      },
+      "addedSugarKnown": true
+     }
+    ],
+    [
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 35.2
+      },
+      "addedSugarKnown": true
+     }
+    ],
+    [
+     {
+      "label": "x",
+      "source": "supplement",
+      "n": {
+       "niacin": 35.3
+      },
+      "addedSugarKnown": true
+     }
+    ]
    ]
   }
  ],
@@ -2135,6 +2720,7 @@
    ],
    "man30|vitE_boundary": [],
    "man30|snack_chain": [],
+   "man30|sugar_limit": [],
    "man30|dose_sugar": [],
    "man30|label_partial": [],
    "man30|label_unnamed": [],
@@ -2248,6 +2834,7 @@
    ],
    "man45_active|vitE_boundary": [],
    "man45_active|snack_chain": [],
+   "man45_active|sugar_limit": [],
    "man45_active|dose_sugar": [],
    "man45_active|label_partial": [],
    "man45_active|label_unnamed": [],
@@ -2373,6 +2960,7 @@
     }
    ],
    "man50|snack_chain": [],
+   "man50|sugar_limit": [],
    "man50|dose_sugar": [],
    "man50|label_partial": [],
    "man50|label_unnamed": [],
@@ -2498,6 +3086,7 @@
     }
    ],
    "man70|snack_chain": [],
+   "man70|sugar_limit": [],
    "man70|dose_sugar": [],
    "man70|label_partial": [],
    "man70|label_unnamed": [],
@@ -2623,6 +3212,7 @@
     }
    ],
    "man72_very|snack_chain": [],
+   "man72_very|sugar_limit": [],
    "man72_very|dose_sugar": [],
    "man72_very|label_partial": [],
    "man72_very|label_unnamed": [],
@@ -2759,6 +3349,7 @@
     }
    ],
    "boy18|snack_chain": [],
+   "boy18|sugar_limit": [],
    "boy18|dose_sugar": [],
    "boy18|label_partial": [],
    "boy18|label_unnamed": [],
@@ -2872,6 +3463,7 @@
    ],
    "woman25_low|vitE_boundary": [],
    "woman25_low|snack_chain": [],
+   "woman25_low|sugar_limit": [],
    "woman25_low|dose_sugar": [],
    "woman25_low|label_partial": [],
    "woman25_low|label_unnamed": [],
@@ -2997,6 +3589,7 @@
     }
    ],
    "woman55|snack_chain": [],
+   "woman55|sugar_limit": [],
    "woman55|dose_sugar": [],
    "woman55|label_partial": [],
    "woman55|label_unnamed": [],
@@ -3133,6 +3726,7 @@
     }
    ],
    "woman18|snack_chain": [],
+   "woman18|sugar_limit": [],
    "woman18|dose_sugar": [],
    "woman18|label_partial": [],
    "woman18|label_unnamed": [],
@@ -3235,6 +3829,7 @@
    ],
    "preg_t1|vitE_boundary": [],
    "preg_t1|snack_chain": [],
+   "preg_t1|sugar_limit": [],
    "preg_t1|dose_sugar": [],
    "preg_t1|label_partial": [],
    "preg_t1|label_unnamed": [],
@@ -3337,6 +3932,7 @@
    ],
    "preg_t2|vitE_boundary": [],
    "preg_t2|snack_chain": [],
+   "preg_t2|sugar_limit": [],
    "preg_t2|dose_sugar": [],
    "preg_t2|label_partial": [],
    "preg_t2|label_unnamed": [],
@@ -3439,6 +4035,7 @@
    ],
    "preg_t3_obese|vitE_boundary": [],
    "preg_t3_obese|snack_chain": [],
+   "preg_t3_obese|sugar_limit": [],
    "preg_t3_obese|dose_sugar": [],
    "preg_t3_obese|label_partial": [],
    "preg_t3_obese|label_unnamed": [],
@@ -3541,6 +4138,7 @@
    ],
    "preg_nobmi|vitE_boundary": [],
    "preg_nobmi|snack_chain": [],
+   "preg_nobmi|sugar_limit": [],
    "preg_nobmi|dose_sugar": [],
    "preg_nobmi|label_partial": [],
    "preg_nobmi|label_unnamed": [],
@@ -3643,6 +4241,7 @@
    ],
    "lact_4m|vitE_boundary": [],
    "lact_4m|snack_chain": [],
+   "lact_4m|sugar_limit": [],
    "lact_4m|dose_sugar": [],
    "lact_4m|label_partial": [],
    "lact_4m|label_unnamed": [],
@@ -3745,6 +4344,7 @@
    ],
    "lact_9m|vitE_boundary": [],
    "lact_9m|snack_chain": [],
+   "lact_9m|sugar_limit": [],
    "lact_9m|dose_sugar": [],
    "lact_9m|label_partial": [],
    "lact_9m|label_unnamed": []
@@ -3874,6 +4474,23 @@
      "grams": 8.0,
      "pct": 100.0,
      "status": "above"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
+   "man30|sugar_limit": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
     },
     "fat": {
      "grams": 0.0,
@@ -4073,6 +4690,23 @@
      "status": "below"
     }
    },
+   "man45_active|sugar_limit": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
    "man45_active|dose_sugar": {
     "protein": {
      "grams": 0.0,
@@ -4248,6 +4882,23 @@
      "grams": 8.0,
      "pct": 100.0,
      "status": "above"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
+   "man50|sugar_limit": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
     },
     "fat": {
      "grams": 0.0,
@@ -4447,6 +5098,23 @@
      "status": "below"
     }
    },
+   "man70|sugar_limit": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
    "man70|dose_sugar": {
     "protein": {
      "grams": 0.0,
@@ -4622,6 +5290,23 @@
      "grams": 8.0,
      "pct": 100.0,
      "status": "above"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
+   "man72_very|sugar_limit": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
     },
     "fat": {
      "grams": 0.0,
@@ -4821,6 +5506,23 @@
      "status": "below"
     }
    },
+   "boy18|sugar_limit": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
    "boy18|dose_sugar": {
     "protein": {
      "grams": 0.0,
@@ -4996,6 +5698,23 @@
      "grams": 8.0,
      "pct": 100.0,
      "status": "above"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
+   "woman25_low|sugar_limit": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
     },
     "fat": {
      "grams": 0.0,
@@ -5195,6 +5914,23 @@
      "status": "below"
     }
    },
+   "woman55|sugar_limit": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
    "woman55|dose_sugar": {
     "protein": {
      "grams": 0.0,
@@ -5370,6 +6106,23 @@
      "grams": 8.0,
      "pct": 100.0,
      "status": "above"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
+   "woman18|sugar_limit": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
     },
     "fat": {
      "grams": 0.0,
@@ -5569,6 +6322,23 @@
      "status": "below"
     }
    },
+   "preg_t1|sugar_limit": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
    "preg_t1|dose_sugar": {
     "protein": {
      "grams": 0.0,
@@ -5744,6 +6514,23 @@
      "grams": 8.0,
      "pct": 100.0,
      "status": "above"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
+   "preg_t2|sugar_limit": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
     },
     "fat": {
      "grams": 0.0,
@@ -5943,6 +6730,23 @@
      "status": "below"
     }
    },
+   "preg_t3_obese|sugar_limit": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
    "preg_t3_obese|dose_sugar": {
     "protein": {
      "grams": 0.0,
@@ -6118,6 +6922,23 @@
      "grams": 8.0,
      "pct": 100.0,
      "status": "above"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
+   "preg_nobmi|sugar_limit": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
     },
     "fat": {
      "grams": 0.0,
@@ -6317,6 +7138,23 @@
      "status": "below"
     }
    },
+   "lact_4m|sugar_limit": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
    "lact_4m|dose_sugar": {
     "protein": {
      "grams": 0.0,
@@ -6504,6 +7342,23 @@
      "status": "below"
     }
    },
+   "lact_9m|sugar_limit": {
+    "protein": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "fat": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    },
+    "carbohydrate": {
+     "grams": 0.0,
+     "pct": 0.0,
+     "status": "below"
+    }
+   },
    "lact_9m|dose_sugar": {
     "protein": {
      "grams": 0.0,
@@ -6628,6 +7483,24 @@
     "unknownSugarFoods": [
      "Bánh mì nhãn cũ"
     ]
+   },
+   "sugar_limit": {
+    "addedSugarG": 30.01,
+    "pct": 13.337777777777779,
+    "mealsOverLimit": [
+     {
+      "meal": "lunch",
+      "grams": 10.010000000000002,
+      "startAt": null,
+      "endAt": null,
+      "labels": [
+       "Món trưa 0",
+       "Món trưa 1",
+       "Món trưa 2"
+      ]
+     }
+    ],
+    "unknownSugarFoods": []
    },
    "dose_sugar": {
     "addedSugarG": 22.0,
@@ -13110,17 +13983,37 @@
      "vitE": 15
     },
     "ulAmounts": {
-     "vitE": 30.303030303030305
+     "vitE": 30
+    },
+    "uncertain": false,
+    "amountsNotComputed": null
+   },
+   "row11_vitE_mg_2r_syn_limit": {
+    "amounts": {
+     "vitE": 500
+    },
+    "ulAmounts": {
+     "vitE": 1000
     },
     "uncertain": false,
     "amountsNotComputed": null
    },
    "row12_vitE_mg_syn_mass": {
     "amounts": {
-     "vitE": 14.85
+     "vitE": 15.0
     },
     "ulAmounts": {
      "vitE": 30
+    },
+    "uncertain": false,
+    "amountsNotComputed": null
+   },
+   "row12_vitE_mg_syn_mass_limit": {
+    "amounts": {
+     "vitE": 500.0
+    },
+    "ulAmounts": {
+     "vitE": 1000
     },
     "uncertain": false,
     "amountsNotComputed": null
@@ -13143,7 +14036,7 @@
    },
    "row13_vitE_mg_ester_dl_ext": {
     "amounts": {
-     "vitE": 12.048113207547171
+     "vitE": 12.169811320754718
     },
     "ulAmounts": {
      "vitE": 24.339622641509436
@@ -13153,10 +14046,20 @@
    },
    "row14_vitE_mg_unknown": {
     "amounts": {
-     "vitE": 7.425
+     "vitE": 7.5
     },
     "ulAmounts": {
-     "vitE": 30.303030303030305
+     "vitE": 30
+    },
+    "uncertain": true,
+    "amountsNotComputed": null
+   },
+   "row14_vitE_mg_unknown_limit": {
+    "amounts": {
+     "vitE": 250.0
+    },
+    "ulAmounts": {
+     "vitE": 1000
     },
     "uncertain": true,
     "amountsNotComputed": null
@@ -13312,6 +14215,30 @@
     "exceedsSingleServingUl": false
    },
    "vitA_retinol_exceed_ul": {
+    "suspectedUnitMistake": false,
+    "exceedsSingleServingUl": true
+   },
+   "vitE_syn_mg_at_ul": {
+    "suspectedUnitMistake": false,
+    "exceedsSingleServingUl": false
+   },
+   "vitE_syn_mg_over_ul": {
+    "suspectedUnitMistake": false,
+    "exceedsSingleServingUl": true
+   },
+   "vitE_unknown_mg_at_ul": {
+    "suspectedUnitMistake": false,
+    "exceedsSingleServingUl": false
+   },
+   "vitE_unknown_mg_over_ul": {
+    "suspectedUnitMistake": false,
+    "exceedsSingleServingUl": true
+   },
+   "vitE_syn_iu_at_ul": {
+    "suspectedUnitMistake": false,
+    "exceedsSingleServingUl": false
+   },
+   "vitE_syn_iu_over_ul": {
     "suspectedUnitMistake": false,
     "exceedsSingleServingUl": true
    },
@@ -13592,6 +14519,57 @@
     "workoutCount": 4,
     "moderateEquivalentMinPerDay": 32
    }
+  },
+  "limitFlags": {
+   "niacin_dung_35_thu_tu_1": [],
+   "niacin_dung_35_thu_tu_2": [],
+   "niacin_dung_35_thu_tu_3": [],
+   "niacin_dung_35_thu_tu_4": [],
+   "niacin_dung_35_thu_tu_5": [],
+   "niacin_dung_35_thu_tu_6": [],
+   "niacin_vuot_0_0001": [
+    {
+     "id": "niacin",
+     "kind": "daily",
+     "amount": 35.0001,
+     "ul": 35,
+     "excess": 0.00010000000000331966,
+     "percentOver": 0.00028571428572377044,
+     "percentOfUl": 100.00028571428572,
+     "scope": "synthetic",
+     "dayCount": null
+    }
+   ],
+   "niacin_lich_dung_35": [],
+   "niacin_lich_vuot_0_0001": [
+    {
+     "id": "niacin",
+     "kind": "schedule",
+     "amount": 35.0001,
+     "ul": 35,
+     "excess": 0.00010000000000331966,
+     "percentOver": 0.00028571428572377044,
+     "percentOfUl": 100.00028571428572,
+     "scope": "synthetic",
+     "dayCount": null
+    }
+   ],
+   "folic_hai_dong_dfe_dung_1000": [],
+   "vanadi_5_phan_bang_nhau": [],
+   "trung_binh_3_ngay_dung_35": [],
+   "trung_binh_3_ngay_vuot": [
+    {
+     "id": "niacin",
+     "kind": "sevenDayAverage",
+     "amount": 35.03333333333333,
+     "ul": 35,
+     "excess": 0.03333333333333144,
+     "percentOver": 0.09523809523808983,
+     "percentOfUl": 100.09523809523809,
+     "scope": "synthetic",
+     "dayCount": 3
+    }
+   ]
   }
  },
  "sanityCases": [
@@ -13659,6 +14637,72 @@
     "form": "retinol",
     "amount": 12500,
     "unit": "ugRae"
+   }
+  },
+  {
+   "name": "vitE_syn_mg_at_ul",
+   "profile": "man30",
+   "input": {
+    "nutrientId": "vitE",
+    "source": "supplement",
+    "form": "synthetic_2r",
+    "amount": 500,
+    "unit": "mg"
+   }
+  },
+  {
+   "name": "vitE_syn_mg_over_ul",
+   "profile": "man30",
+   "input": {
+    "nutrientId": "vitE",
+    "source": "supplement",
+    "form": "synthetic_2r",
+    "amount": 500.1,
+    "unit": "mg"
+   }
+  },
+  {
+   "name": "vitE_unknown_mg_at_ul",
+   "profile": "man30",
+   "input": {
+    "nutrientId": "vitE",
+    "source": "supplement",
+    "form": "unknown",
+    "amount": 500,
+    "unit": "mg"
+   }
+  },
+  {
+   "name": "vitE_unknown_mg_over_ul",
+   "profile": "man30",
+   "input": {
+    "nutrientId": "vitE",
+    "source": "supplement",
+    "form": "unknown",
+    "amount": 500.1,
+    "unit": "mg"
+   }
+  },
+  {
+   "name": "vitE_syn_iu_at_ul",
+   "profile": "man30",
+   "input": {
+    "nutrientId": "vitE",
+    "source": "supplement",
+    "form": "synthetic_2r",
+    "amount": 1100,
+    "unit": "iu"
+   }
+  },
+  {
+   "name": "vitE_syn_iu_over_ul",
+   "profile": "man30",
+   "input": {
+    "nutrientId": "vitE",
+    "source": "supplement",
+    "form": "synthetic_2r",
+    "amount": 1101,
+    "unit": "iu"
    }
   },
   {

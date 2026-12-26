@@ -247,8 +247,6 @@ class UnitConverter {
   ConvertedIntakeLine _convertVitaminE(double amt, LabelUnit unit, String form) {
     final esters = _pack.vitaminEEsters;
     final isEster = NutrientForm.isVitaminEEster(form) || esters.containsKey(form);
-    final eRdaSyn = _c['vitE_synthetic_IU_to_mg']!;
-    final eUlSyn = _c['vitE_ul_synthetic_IU_to_mg']!;
 
     if (unit == LabelUnit.iu) {
       bool? isNatural;
@@ -277,6 +275,9 @@ class UnitConverter {
       );
     }
 
+    // 1 mg vitamin E trên nhãn = 2 mg dạng tổng hợp (FDA, Bảng 5). Không đi vòng qua hai hệ số IU vì chúng đã làm tròn: 500 mg
+    // sẽ thành 1.010 mg, báo vượt dù đúng bằng giới hạn (kiểm toán dinh dưỡng D05).
+    final allRac = _c['vitE_label_mg_to_allrac_mg']!;
     final mg = _toTargetUnit(amt, unit, 'mg');
     if (isEster) {
       final esterDef = esters[form];
@@ -291,22 +292,18 @@ class UnitConverter {
       if (esterDef.isNatural) {
         return ConvertedIntakeLine(amounts: {'vitE': tocopherolMg});
       }
-      return ConvertedIntakeLine(amounts: {'vitE': tocopherolMg / eUlSyn * eRdaSyn}, ulAmounts: {'vitE': tocopherolMg});
+      return ConvertedIntakeLine(amounts: {'vitE': tocopherolMg / allRac}, ulAmounts: {'vitE': tocopherolMg});
     }
     if (form == NutrientForm.natural2r) {
       return ConvertedIntakeLine(amounts: {'vitE': mg});
     }
     if (form == NutrientForm.synthetic2r) {
-      return ConvertedIntakeLine(amounts: {'vitE': mg}, ulAmounts: {'vitE': mg / eRdaSyn * eUlSyn});
+      return ConvertedIntakeLine(amounts: {'vitE': mg}, ulAmounts: {'vitE': mg * allRac});
     }
     if (form == NutrientForm.syntheticMass) {
-      return ConvertedIntakeLine(amounts: {'vitE': mg / eUlSyn * eRdaSyn}, ulAmounts: {'vitE': mg});
+      return ConvertedIntakeLine(amounts: {'vitE': mg / allRac}, ulAmounts: {'vitE': mg});
     }
-    return ConvertedIntakeLine(
-      amounts: {'vitE': mg / eUlSyn * eRdaSyn},
-      ulAmounts: {'vitE': mg / eRdaSyn * eUlSyn},
-      uncertain: true,
-    );
+    return ConvertedIntakeLine(amounts: {'vitE': mg / allRac}, ulAmounts: {'vitE': mg * allRac}, uncertain: true);
   }
 
   /// Kiểm tra hợp lý cho một dòng thành phần bổ sung (nghi nhầm `mg` ↔ `µg` hoặc vượt UL ngay 1 khẩu phần).
@@ -324,13 +321,13 @@ class UnitConverter {
     final ulLimit = ulFor(_pack, profile, def.id);
     final ulKey = def.ulKey ?? def.id;
     final ulVal = line.ulAmounts?[ulKey] ?? line.amounts[ulKey];
-    final exceedsUl = ulLimit != null && ulVal != null && ulVal > ulLimit;
+    final exceedsUl = ulLimit != null && ulVal != null && exceedsLimit(ulVal, ulLimit);
 
     var suspectedUnit = false;
     if (def.unit == 'ug' && (input.unit == LabelUnit.mg || input.unit == LabelUnit.g)) {
       final valForCompare = ulVal ?? line.amounts[def.id] ?? 0.0;
       if (ulLimit != null) {
-        suspectedUnit = valForCompare > ulLimit * 10;
+        suspectedUnit = exceedsLimit(valForCompare, ulLimit * 10);
       } else {
         final t = targetFor(_pack, profile, def.id)?.value;
         if (t != null && t > 0) {
