@@ -314,6 +314,42 @@ void main() {
       expect(tiny.single.excess, greaterThan(0));
     });
 
+    // Kiểm toán dinh dưỡng 24/12/2026 (D16): 0,1 + 32,2 + 2,7 mg niacin cộng số thực ra 35,00000000000001.
+    for (final c in (cases['limitCases'] as List).cast<Map<String, dynamic>>()) {
+      final name = c['name'] as String;
+      test('sát giới hạn: $name', () {
+        final man30 = profileOf(profiles['man30']!);
+        final ds = [for (final d in (c['days'] as List).cast<List<dynamic>>()) dayOf(d)];
+        final got = switch (UlFlagKind.values.byName(c['kind'] as String)) {
+          UlFlagKind.daily => checkUlDay(pack, man30, ds.single),
+          UlFlagKind.schedule => checkUlSchedule(pack, man30, ds.single),
+          UlFlagKind.sevenDayAverage => checkUlAverage(pack, man30, ds),
+        };
+        expectFlagsMatch(got, (expect_['limitFlags'] as Map<String, dynamic>)[name] as List);
+      });
+    }
+
+    test('NutrientStatus.exceedsUl trùng với cờ trong ngày và cờ trung bình', () {
+      for (final MapEntry(key: pname, value: p) in profiles.entries) {
+        for (final MapEntry(key: dname, value: d) in days.entries) {
+          final r = dailyReport(pack, profileOf(p), dayOf(d));
+          expect(
+            {
+              for (final s in r.nutrients)
+                if (s.exceedsUl) s.ulNutrientId,
+            },
+            {for (final f in r.ulFlags) f.nutrientId},
+            reason: '$pname, $dname',
+          );
+        }
+      }
+      for (final c in (cases['limitCases'] as List).cast<Map<String, dynamic>>()) {
+        final ds = [for (final d in (c['days'] as List).cast<List<dynamic>>()) dayOf(d)];
+        final r = averageReport(pack, profileOf(profiles['man30']!), ds);
+        expect(r.nutrients.any((s) => s.exceedsUl), r.ulFlags.isNotEmpty, reason: c['name'] as String);
+      }
+    });
+
     test('magie từ thực phẩm không tính vào UL', () {
       final p = profileOf(profiles['man30']!);
       final flags = checkUlDay(pack, p, const [

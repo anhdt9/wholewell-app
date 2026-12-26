@@ -8,6 +8,7 @@
 Chạy: python3 tools/reference_engine.py
 """
 from datetime import datetime
+import itertools
 import json
 import pathlib
 import sys
@@ -137,6 +138,16 @@ def amount_for_ul(d, items):
     return s
 
 
+# Sai số tương đối khi so với giới hạn: chỉ bỏ phần dư của phép cộng số thực (0,1 + 32,2 + 2,7 mg ra 35,00000000000001),
+# nhỏ hơn rất nhiều lần chữ số cuối của mọi nhãn nên không bỏ lượng vượt thật nào.
+LIMIT_TOLERANCE = 1e-9
+
+
+def exceeds_limit(amount, limit):
+    """Lượng có vượt giới hạn không. Bằng đúng giới hạn thì chưa vượt; không làm tròn lượng trước khi so."""
+    return amount - limit > limit * LIMIT_TOLERANCE
+
+
 def _in_ul_scope(scope, src):
     return {"total": True, "supplement": src == "supplement",
             "synthetic": src in ("supplement", "fortified")}[scope]
@@ -190,7 +201,7 @@ def ul_flags(p, days, kind="daily", pack=PACK):
         if ul is None:
             continue
         a = sum(amount_for_ul(d, day) for day in days) / len(days)
-        if a > ul:
+        if exceeds_limit(a, ul):
             excess = a - ul
             out.append({
                 "id": d["id"],
@@ -361,7 +372,7 @@ def sugar(day, pack=PACK):
     for meal in ("breakfast", "lunch", "dinner"):
         ms = [g for g in entries if g["meal"] == meal]
         total = sum(g["sugar"] for g in ms)
-        if total > limit:
+        if exceeds_limit(total, limit):
             alerts.append({"meal": meal, "grams": total, "startAt": None, "endAt": None,
                            "labels": [g["label"] for g in ms]})
     snacks = [g for g in entries if g["meal"] == "snack"]
@@ -381,7 +392,7 @@ def sugar(day, pack=PACK):
     for g in untimed:
         clusters.append({"start": None, "end": None, "grams": g["sugar"], "labels": [g["label"]]})
     for c in clusters:
-        if c["grams"] > limit:
+        if exceeds_limit(c["grams"], limit):
             alerts.append({"meal": "snack", "grams": c["grams"], "startAt": c["start"], "endAt": c["end"],
                            "labels": c["labels"]})
     unknown = [g["label"] for g in entries if not g["known"]]
@@ -623,6 +634,8 @@ def convert_intake_line(inp, pack=PACK):
         e_rda_syn = uc["vitE_synthetic_IU_to_mg"]
         e_ul_nat = uc["vitE_ul_natural_IU_to_mg"]
         e_ul_syn = uc["vitE_ul_synthetic_IU_to_mg"]
+        # 1 mg vitamin E trên nhãn = 2 mg dạng tổng hợp (FDA, Bảng 5); chỉ cho dòng ghi theo khối lượng, IU dùng hệ số IU.
+        allrac = uc["vitE_label_mg_to_allrac_mg"]
 
         if unit == "iu":
             origin = None
@@ -651,19 +664,19 @@ def convert_intake_line(inp, pack=PACK):
             tmg = mg * edef["tocopherolRatio"]
             if edef["origin"] == "natural":
                 return {"amounts": {"vitE": tmg}, "ulAmounts": None, "uncertain": False, "amountsNotComputed": None}
-            return {"amounts": {"vitE": tmg / e_ul_syn * e_rda_syn}, "ulAmounts": {"vitE": tmg},
+            return {"amounts": {"vitE": tmg / allrac}, "ulAmounts": {"vitE": tmg},
                     "uncertain": False, "amountsNotComputed": None}
         if form == "natural_2r":
             return {"amounts": {"vitE": mg}, "ulAmounts": None, "uncertain": False, "amountsNotComputed": None}
         if form == "synthetic_2r":
-            return {"amounts": {"vitE": mg}, "ulAmounts": {"vitE": mg / e_rda_syn * e_ul_syn},
+            return {"amounts": {"vitE": mg}, "ulAmounts": {"vitE": mg * allrac},
                     "uncertain": False, "amountsNotComputed": None}
         if form == "synthetic_mass":
-            return {"amounts": {"vitE": mg / e_ul_syn * e_rda_syn}, "ulAmounts": {"vitE": mg},
+            return {"amounts": {"vitE": mg / allrac}, "ulAmounts": {"vitE": mg},
                     "uncertain": False, "amountsNotComputed": None}
         # unknown mg
-        return {"amounts": {"vitE": mg / e_ul_syn * e_rda_syn},
-                "ulAmounts": {"vitE": mg / e_rda_syn * e_ul_syn},
+        return {"amounts": {"vitE": mg / allrac},
+                "ulAmounts": {"vitE": mg * allrac},
                 "uncertain": True, "amountsNotComputed": None}
 
     # ---- Vitamin D
@@ -723,6 +736,11 @@ def self_check():
     ve_safe = convert_intake_line({"nutrientId": "vitE", "source": "supplement", "form": "synthetic_2r", "amount": 1100, "unit": "iu"})
     assert abs(ve_safe["amounts"]["vitE"] - 495.0) < 1e-9
     assert abs(ve_safe["ulAmounts"]["vitE"] - 1000.0) < 1e-9
+    # FDA, Bảng 5: 1 mg trên nhãn = 2 mg dạng tổng hợp, nên 500 mg trên nhãn là đúng 1.000 mg (chưa vượt giới hạn).
+    ve_mg = convert_intake_line({"nutrientId": "vitE", "source": "supplement", "form": "synthetic_2r", "amount": 500, "unit": "mg"})
+    assert ve_mg["amounts"] == {"vitE": 500.0} and ve_mg["ulAmounts"] == {"vitE": 1000.0}, ve_mg
+    # Bằng đúng giới hạn thì chưa vượt, kể cả khi phép cộng số thực để lại phần dư; vượt thật rất nhỏ thì vẫn là vượt.
+    assert not exceeds_limit(35.0, 35) and not exceeds_limit(35.00000000000001, 35) and exceeds_limit(35.0001, 35)
     print("tự kiểm: OK")
 
 
@@ -825,6 +843,16 @@ DAYS = {
            added_sugar_known=False, entry_id="unk1", label="Bánh mì nhãn cũ"),
         it("food", {"energyKcal": 100, "addedSugar": 7}, "snack", None, entry_id="un1", label="Snack không giờ 1"),
         it("food", {"energyKcal": 100, "addedSugar": 7}, "snack", None, entry_id="un2", label="Snack không giờ 2"),
+    ],
+    # Đường bổ sung sát 10 g/bữa (kiểm toán dinh dưỡng D16): 0,4 + 8,3 + 1,3 g là đúng 10 g nhưng cộng số thực ra
+    # 10,000000000000002; bữa sáng và chuỗi bữa phụ như vậy chưa vượt, bữa trưa 10,01 g thì vượt.
+    "sugar_limit": [
+        *(it("food", {"energyKcal": 100, "addedSugar": g}, "breakfast", f"2026-11-24T07:{i}0:00", entry_id=f"sl{i}",
+             label=f"Món sáng {i}") for i, g in enumerate((0.4, 8.3, 1.3))),
+        *(it("food", {"energyKcal": 100, "addedSugar": g}, "lunch", f"2026-11-24T12:{i}0:00", entry_id=f"sm{i}",
+             label=f"Món trưa {i}") for i, g in enumerate((0.4, 8.3, 1.31))),
+        *(it("food", {"energyKcal": 100, "addedSugar": g}, "snack", f"2026-11-24T15:{i}0:00", entry_id=f"sn{i}",
+             label=f"Món phụ {i}") for i, g in enumerate((0.4, 8.3, 1.3))),
     ],
     # Đường bổ sung từ lần uống (kẹo dẻo bổ sung; chủ dự án duyệt 17/12/2026): cách món bữa sáng 20 phút thì vào bữa sáng
     # (6 + 5 > 10 g); 15:00 không gần bữa chính nên là bữa phụ, nối chuỗi với món bữa phụ 15:20 (6 + 5); lần uống không
@@ -939,11 +967,14 @@ LINE_CASES = [
     ("row10_vitE_iu_unknown", False, {"nutrientId": "vitE", "source": "supplement", "form": "unknown", "amount": 400, "unit": "iu"}),
     ("row11_vitE_mg_2r_nat", False, {"nutrientId": "vitE", "source": "supplement", "form": "natural_2r", "amount": 15, "unit": "mg"}),
     ("row11_vitE_mg_2r_syn", False, {"nutrientId": "vitE", "source": "supplement", "form": "synthetic_2r", "amount": 15, "unit": "mg"}),
+    ("row11_vitE_mg_2r_syn_limit", False, {"nutrientId": "vitE", "source": "supplement", "form": "synthetic_2r", "amount": 500, "unit": "mg"}),
     ("row12_vitE_mg_syn_mass", False, {"nutrientId": "vitE", "source": "supplement", "form": "synthetic_mass", "amount": 30, "unit": "mg"}),
+    ("row12_vitE_mg_syn_mass_limit", False, {"nutrientId": "vitE", "source": "supplement", "form": "synthetic_mass", "amount": 1000, "unit": "mg"}),
     ("row13_vitE_mg_ester_missing", False, {"nutrientId": "vitE", "source": "supplement", "form": "dl_alpha_tocopheryl_acetate", "amount": 30, "unit": "mg"}),
     ("row13_vitE_mg_ester_d_ext", True, {"nutrientId": "vitE", "source": "supplement", "form": "d_alpha_tocopheryl_acetate", "amount": 30, "unit": "mg"}),
     ("row13_vitE_mg_ester_dl_ext", True, {"nutrientId": "vitE", "source": "supplement", "form": "dl_alpha_tocopheryl_succinate", "amount": 30, "unit": "mg"}),
     ("row14_vitE_mg_unknown", False, {"nutrientId": "vitE", "source": "supplement", "form": "unknown", "amount": 15, "unit": "mg"}),
+    ("row14_vitE_mg_unknown_limit", False, {"nutrientId": "vitE", "source": "supplement", "form": "unknown", "amount": 500, "unit": "mg"}),
     ("row15_compound_missing", False, {"nutrientId": "magnesium", "source": "supplement", "form": "magnesium_oxide", "amount": 400, "unit": "mg", "compoundKind": "compound"}),
     ("row15_compound_calcium_pack", False, {"nutrientId": "calcium", "source": "supplement", "form": "calcium_carbonate", "amount": 1.25, "unit": "g", "compoundKind": "compound"}),
     ("row15_compound_calcium_citrate_pack", False, {"nutrientId": "calcium", "source": "supplement", "form": "calcium_citrate", "amount": 1000, "unit": "mg", "compoundKind": "compound"}),
@@ -975,13 +1006,13 @@ def check_ingredient_sanity(p, inp, pack=PACK):
     ul_val = (conv.get("ulAmounts") or {}).get(ul_key)
     if ul_val is None:
         ul_val = conv.get("amounts", {}).get(ul_key)
-    exceeds = ul_lim is not None and ul_val is not None and ul_val > ul_lim
+    exceeds = ul_lim is not None and ul_val is not None and exceeds_limit(ul_val, ul_lim)
 
     suspected = False
     if d["unit"] == "ug" and inp["unit"] in ("mg", "g"):
         val_cmp = ul_val if ul_val is not None else conv.get("amounts", {}).get(d["id"], 0.0)
         if ul_lim is not None:
-            suspected = val_cmp > ul_lim * 10
+            suspected = exceeds_limit(val_cmp, ul_lim * 10)
         else:
             t = target(p, d["id"], pack)
             if t is not None and t > 0:
@@ -1360,6 +1391,24 @@ TOUCH_CASES = [
     ("unknown_nutrient", "khong_co", [_ln("supplement", {"calcium": 1.0})]),
 ]
 
+def _doses(nid, *amounts):
+    return [it("supplement", {nid: a}) for a in amounts]
+
+
+# Sát giới hạn (kiểm toán dinh dưỡng D16), tính cho man30: tổng thật bằng đúng giới hạn thì không có cờ dù phép cộng số
+# thực để lại phần dư, ở mọi thứ tự cộng, cách chia khẩu phần, cách lấy trung bình; vượt thật thì luôn có cờ.
+LIMIT_CASES = [
+    *((f"niacin_dung_35_thu_tu_{i}", "daily", [_doses("niacin", *order)])
+      for i, order in enumerate(itertools.permutations((0.1, 32.2, 2.7)), 1)),
+    ("niacin_vuot_0_0001", "daily", [_doses("niacin", 0.1, 32.2, 2.7001)]),
+    ("niacin_lich_dung_35", "schedule", [_doses("niacin", 0.1, 32.2, 2.7)]),
+    ("niacin_lich_vuot_0_0001", "schedule", [_doses("niacin", 0.1, 32.2, 2.7001)]),
+    ("folic_hai_dong_dfe_dung_1000", "daily", [_doses("folicAcid", 100 / 1.7, 1600 / 1.7)]),
+    ("vanadi_5_phan_bang_nhau", "daily", [_doses("vanadium", *[1.8 * 0.2] * 5)]),
+    ("trung_binh_3_ngay_dung_35", "sevenDayAverage", [_doses("niacin", a) for a in (34.6, 35.2, 35.2)]),
+    ("trung_binh_3_ngay_vuot", "sevenDayAverage", [_doses("niacin", a) for a in (34.6, 35.2, 35.3)]),
+]
+
 SANITY_CASES = [
     ("vitD_normal_ug", "man30", {"nutrientId": "vitD", "source": "supplement", "form": "unknown", "amount": 25, "unit": "ug"}),
     ("vitD_mistake_mg", "man30", {"nutrientId": "vitD", "source": "supplement", "form": "unknown", "amount": 25, "unit": "mg"}),
@@ -1368,6 +1417,13 @@ SANITY_CASES = [
     # Beta-caroten theo khối lượng: mg là đơn vị thường gặp, không có giới hạn an toàn; retinol cùng lượng đó thì vượt.
     ("vitA_bc_mass_mg", "man30", {"nutrientId": "vitA", "source": "supplement", "form": "beta_carotene_mass", "amount": 25, "unit": "mg"}),
     ("vitA_retinol_exceed_ul", "man30", {"nutrientId": "vitA", "source": "supplement", "form": "retinol", "amount": 12500, "unit": "ugRae"}),
+    # Vitamin E tổng hợp: 500 mg trên nhãn = 1.000 mg, 1.100 IU = 1.000 mg, đều đúng bằng giới hạn; hơn một chút là vượt.
+    ("vitE_syn_mg_at_ul", "man30", {"nutrientId": "vitE", "source": "supplement", "form": "synthetic_2r", "amount": 500, "unit": "mg"}),
+    ("vitE_syn_mg_over_ul", "man30", {"nutrientId": "vitE", "source": "supplement", "form": "synthetic_2r", "amount": 500.1, "unit": "mg"}),
+    ("vitE_unknown_mg_at_ul", "man30", {"nutrientId": "vitE", "source": "supplement", "form": "unknown", "amount": 500, "unit": "mg"}),
+    ("vitE_unknown_mg_over_ul", "man30", {"nutrientId": "vitE", "source": "supplement", "form": "unknown", "amount": 500.1, "unit": "mg"}),
+    ("vitE_syn_iu_at_ul", "man30", {"nutrientId": "vitE", "source": "supplement", "form": "synthetic_2r", "amount": 1100, "unit": "iu"}),
+    ("vitE_syn_iu_over_ul", "man30", {"nutrientId": "vitE", "source": "supplement", "form": "synthetic_2r", "amount": 1101, "unit": "iu"}),
     ("free_nutrient", "man30", {"nutrientId": None, "freeName": "Coenzyme Q10", "source": "supplement", "form": "unknown", "amount": 100, "unit": "mg"}),
 ]
 
@@ -1401,12 +1457,13 @@ def main():
         "lineCases": [{"name": n, "extended": ext, "input": inp} for n, ext, inp in LINE_CASES],
         "itemCases": [{"name": n, "source": src, "lines": ls} for n, src, ls in ITEM_CASES],
         "touchCases": [{"name": n, "nutrientId": nid, "lines": ls} for n, nid, ls in TOUCH_CASES],
+        "limitCases": [{"name": n, "kind": k, "days": ds} for n, k, ds in LIMIT_CASES],
         "expect": {
             "eer": {}, "group": {}, "targets": {}, "uls": {}, "ulDay": {}, "macros": {},
             "sugar": {}, "ulAvg": {}, "activity": {}, "workoutKcal": {},
             "dailyReport": {}, "averageReport": {}, "convertLine": {}, "sanityCheck": {},
             "scheduleRules": {}, "windowMatch": {}, "itemFromLines": {}, "linesTouchUl": {},
-            "activitySuggestion": {},
+            "activitySuggestion": {}, "limitFlags": {},
         },
         "sanityCases": [{"name": n, "profile": p, "input": inp} for n, p, inp in SANITY_CASES],
         "scheduleRuleCases": [{"name": n, "mealTimes": m, "doses": d} for n, m, d in SCHEDULE_RULE_CASES],
@@ -1487,6 +1544,8 @@ def main():
         ex["itemFromLines"][iname] = item_from_lines(iname, src, ls)
     for tname, nid, ls in TOUCH_CASES:
         ex["linesTouchUl"][tname] = lines_touch_ul(nid, ls)
+    for lname, kind, ds in LIMIT_CASES:
+        ex["limitFlags"][lname] = ul_flags(PROFILES["man30"], ds, kind)
     for wname, dt, pid, cands in WINDOW_MATCH_CASES:
         ex["windowMatch"][wname] = match_dose_to_schedule_window(dt, pid, cands)
 

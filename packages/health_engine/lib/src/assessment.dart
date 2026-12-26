@@ -49,6 +49,9 @@ class NutrientStatus {
     required this.ulNutrientId,
   });
 
+  /// Vượt giới hạn an toàn (cùng phép so với cờ của `checkUlDay`).
+  bool get exceedsUl => ul != null && exceedsLimit(ulAmount, ul!);
+
   double get amount => totalAmount;
   double? get percentOfTarget => target == null || target!.value == 0 ? null : totalAmount / target!.value * 100;
 }
@@ -355,7 +358,7 @@ SugarCheck sugarCheck(ReferencePack pack, List<IntakeItem> day) {
         if (g.meal == m) g,
     ];
     final sum = ms.fold(0.0, (s, g) => s + g.sugar);
-    if (sum > limit) {
+    if (exceedsLimit(sum, limit)) {
       alerts.add(MealSugarAlert(meal: m, grams: sum, labels: [for (final g in ms) g.label]));
     }
   }
@@ -389,7 +392,7 @@ SugarCheck sugarCheck(ReferencePack pack, List<IntakeItem> day) {
     clusters.add(_SnackCluster(null, null, g.sugar, [g.label]));
   }
   for (final c in clusters) {
-    if (c.grams > limit) {
+    if (exceedsLimit(c.grams, limit)) {
       alerts.add(
         MealSugarAlert(meal: MealSlot.snack, grams: c.grams, startAt: c.startAt, endAt: c.endAt, labels: c.labels),
       );

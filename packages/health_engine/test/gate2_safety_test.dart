@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:health_engine/health_engine.dart';
 import 'package:test/test.dart';
@@ -107,6 +108,34 @@ void main() {
       );
       expect(nat.amounts['vitE'], closeTo(670, 1e-9));
       expect(nat.ulAmounts, isNull);
+    });
+
+    // Kiểm toán dinh dưỡng 24/12/2026 (D05): trước đây đi vòng qua hai hệ số IU đã làm tròn nên 500 mg ra 1.010 mg, báo vượt.
+    test('Vitamin E theo mg: 1 mg trên nhãn = 2 mg dạng tổng hợp (FDA, Bảng 5); IU giữ hệ số riêng', () {
+      ConvertedIntakeLine of(String form, double amount, [LabelUnit unit = LabelUnit.mg]) => conv.convertIntakeLine(
+        IntakeLineInput(nutrientId: 'vitE', source: IntakeSource.supplement, form: form, amount: amount, unit: unit),
+      );
+      for (final (form, amount, unit, vitE, ul, uncertain) in [
+        // "Vitamin E (as dl-alpha tocopheryl acetate) 500 mg": đúng bằng giới hạn 1.000 mg.
+        (NutrientForm.synthetic2r, 500.0, LabelUnit.mg, 500.0, 1000.0, false),
+        (NutrientForm.synthetic2r, 15.0, LabelUnit.mg, 15.0, 30.0, false),
+        (NutrientForm.synthetic2r, 0.015, LabelUnit.g, 15.0, 30.0, false),
+        // Khối lượng dl-alpha-tocopherol: giới hạn tính cả khối lượng, lượng vitamin E là một nửa.
+        (NutrientForm.syntheticMass, 1000.0, LabelUnit.mg, 500.0, 1000.0, false),
+        // Chưa rõ dạng: lượng lấy cách hiểu thấp nhất, giới hạn lấy cách hiểu cao nhất.
+        (NutrientForm.unknown, 500.0, LabelUnit.mg, 250.0, 1000.0, true),
+      ]) {
+        final r = of(form, amount, unit);
+        expect(r.amounts, {'vitE': closeTo(vitE, 1e-9)}, reason: '$form $amount ${unit.name}');
+        expect(r.ulAmounts, {'vitE': closeTo(ul, 1e-9)}, reason: '$form $amount ${unit.name}');
+        expect(r.uncertain, uncertain, reason: form);
+      }
+      final natural = of(NutrientForm.natural2r, 500);
+      expect((natural.amounts['vitE'], natural.ulAmounts), (500, null));
+      // IU đổi bằng hệ số IU của FDA và NIH ODS: 1.100 IU tổng hợp vẫn là đúng 1.000 mg.
+      final iu = of(NutrientForm.synthetic2r, 1100, LabelUnit.iu);
+      expect(iu.amounts['vitE'], closeTo(495, 1e-9));
+      expect(iu.ulAmounts?['vitE'], closeTo(1000, 1e-9));
     });
 
     test('Folate: DFE bổ sung nhân hệ số UL, natural_folate không tính UL, nhãn kép giữ secondaryFolicAcidUg', () {
@@ -222,6 +251,60 @@ void main() {
       ];
       final flagged = {for (final f in dailyReport(pack, p, overUl).ulFlags) f.nutrientId};
       expect(flagged, containsAll(['magnesium', 'vitE', 'niacin', 'folicAcid', 'retinol']));
+    });
+
+    // Kiểm toán dinh dưỡng 24/12/2026 (D16). Chia giới hạn thành vài lần uống theo phần nghìn đơn vị (mịn hơn số trên nhãn):
+    // tổng thật luôn bằng đúng giới hạn, nhưng cộng số thực có lúc ra lớn hơn một chút.
+    test('Bằng đúng giới hạn thì chưa vượt, hơn một phần nghìn đơn vị thì vượt: mọi chất, mọi cách chia lần uống', () {
+      const p = Profile(ageYears: 30, sex: Sex.male, heightCm: 172, weightKg: 68);
+      final rnd = math.Random(16);
+      List<IntakeItem> doses(String id, List<int> thousandths) => [
+        for (final t in thousandths)
+          IntakeItem(label: 'Viên', source: IntakeSource.supplement, nutrients: {id: t / 1000}),
+      ];
+      var checked = 0;
+      var residue = 0;
+      for (final def in pack.nutrients.values) {
+        final ul = def.ulKey == null ? ulFor(pack, p, def.id) : null;
+        if (ul == null) continue;
+        checked++;
+        for (var i = 0; i < 200; i++) {
+          final parts = <int>[];
+          var left = (ul * 1000).round();
+          for (var k = 1 + rnd.nextInt(6); k > 0 && left > 1; k--) {
+            parts.add(1 + rnd.nextInt(left - 1));
+            left -= parts.last;
+          }
+          parts
+            ..add(left)
+            ..shuffle(rnd);
+          final day = doses(def.id, parts);
+          if (amountForUl(def, day) > ul) residue++;
+          expect(checkUlDay(pack, p, day), isEmpty, reason: '${def.id} $parts');
+          expect(checkUlSchedule(pack, p, day), isEmpty, reason: '${def.id} $parts');
+          final over = checkUlDay(pack, p, doses(def.id, [...parts, 1]));
+          expect(over.map((f) => f.nutrientId), [def.id], reason: '${def.id} $parts + 1');
+        }
+      }
+      expect(checked, greaterThanOrEqualTo(20));
+      expect(residue, greaterThan(100), reason: 'phép thử phải gặp phần dư của phép cộng số thực');
+    });
+
+    test('exceedsLimit: bỏ phần dư của phép cộng, không bỏ lượng vượt thật', () {
+      for (final (amount, limit, over) in [
+        (34.9999, 35.0, false),
+        (35.0, 35.0, false),
+        (0.1 + 32.2 + 2.7, 35.0, false),
+        (35.0001, 35.0, true),
+        (2300.0000001, 2300.0, false),
+        (2300.001, 2300.0, true),
+        (1.8000000000000003, 1.8, false),
+        (1.80001, 1.8, true),
+        (0.0, 10.0, false),
+      ]) {
+        expect(exceedsLimit(amount, limit), over, reason: '$amount / $limit');
+      }
+      expect(0.1 + 32.2 + 2.7, greaterThan(35), reason: 'số thực của Dart có phần dư ở phép cộng này');
     });
 
     test('Gần mốc 19 tuổi: lấy UL thấp hơn của nhóm 14-18 (2800 µg retinol thay vì 3000 µg)', () {
