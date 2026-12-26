@@ -2,8 +2,9 @@
 /// nhỏ (đặc tả label-reading-accuracy, mục 1). ML Kit thu nhỏ ảnh lớn trước khi đọc và đọc kém chữ nhỏ, nên lần hai
 /// thường đọc ra những hàng lần đầu bỏ sót.
 ///
-/// Lần đầu làm gốc. Chất chỉ lần hai đọc ra thì thêm các hàng của lần hai làm ra dòng đó. Chất cả hai lần cùng đọc ra
-/// mà lượng khác nhau thì hàng có lượng của lần đầu thành hàng không chắc (dòng cần kiểm, trừ khi khớp số %).
+/// Lần đầu làm gốc. Chất chỉ lần hai đọc ra, hay chỉ lần hai đọc được lượng, thì thêm các hàng của lần hai làm ra dòng
+/// đó. Chất cả hai lần cùng đọc ra mà lượng khác nhau thì hàng có lượng của lần đầu thành hàng không chắc (dòng cần
+/// kiểm, trừ khi khớp số %).
 library;
 
 import 'package:health_engine/health_engine.dart';
@@ -52,9 +53,9 @@ abstract final class LabelSecondRead {
     for (final p in a) {
       final k = _key(p);
       if (k == null) continue;
-      firstKeys.add(k);
       final others = byKey[k];
       final amount = p.amount;
+      if (amount != null || !(others?.any((q) => q.amount != null) ?? false)) firstKeys.add(k);
       if (others == null || amount == null || p.rawRows.isEmpty) continue;
       if (!others.any((q) => _same(q, p.unit, amount))) uncertain.add(p.rawRows.last);
     }
