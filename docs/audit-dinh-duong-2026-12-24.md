@@ -83,6 +83,8 @@ Kiểm `supplement_label_parser.dart:180–201,700–768`, `edit_ingredient_scre
 
 ### D05 · P1 · Vitamin E tổng hợp theo mg có thể báo vượt ngay tại ngưỡng
 
+> **Đã sửa 26/12/2026**, xem mục 344 trong [status.md](status.md). Dòng ghi mg đổi thẳng 1 mg trên nhãn = 2 mg dạng tổng hợp; 500 mg ra đúng 1.000 mg, chưa vượt. Phần bên dưới mô tả bản trước khi sửa. Chưa sửa: câu `todayUlScopeSynthetic` nói chỉ tính dạng tổng hợp, vì cần chủ dự án duyệt câu mới. Lần uống đã ghi giữ số cũ.
+
 [Hướng dẫn FDA, chú thích 6](https://www.fda.gov/media/129863/download) và [NIH ODS](https://ods.od.nih.gov/factsheets/VitaminE-HealthProfessional/) cho quan hệ trực tiếp giữa 1 mg alpha-tocopherol công bố và 2 mg all-rac. Với dòng `Vitamin E (as dl-alpha tocopheryl acetate) 500 mg` trên bảng công bố, app đi vòng qua IU, tính `500 / 0,45 × (1000 / 1100)` thành **1.010,10 mg**, báo vượt. Quan hệ trực tiếp ra **1.000 mg**, bằng ngưỡng người lớn. Cả 216 dòng vitamin E tăng cường trong thư viện món dùng hệ số 2.
 
 `packages/health_engine/lib/src/units.dart:232–294`, `tools/build_food_library.py:231–243`, `tools/build_pack.py:509–519`. Dùng quan hệ đúng với đơn vị gốc và cơ sở công bố, kiểm riêng mg trên nhãn, khối lượng este, IU và dạng không rõ. Câu `todayUlScopeSynthetic` ở `app/lib/l10n/app_vi.arb:4591` còn nói “chỉ tính dạng tổng hợp” trong khi engine tính cả alpha-tocopherol tự nhiên bổ sung. Kiểm cả chữ ở thẻ vượt.
@@ -170,6 +172,8 @@ Trong cùng 100 g, nhập 8 g bột đường, 2 g đường tổng, 12 g đư�
 `app/lib/ui/food/widgets/label_food_screen.dart:313–319,446–498`, `app/lib/domain/label_food_builder.dart:230–260,267–313,468–519`. Cần yêu cầu kiểm lại các trường xung đột, có xét làm tròn hợp lý. Giữ tổng DFE công bố và lượng axit folic riêng khi có thể. Tránh làm mất lượng so giới hạn.
 
 ### D16 · P2 · Đúng ngưỡng vẫn có thể báo vượt do sai số số thực
+
+> **Đã sửa 26/12/2026**, xem mục 344 trong [status.md](status.md). Mọi chỗ so với giới hạn dùng chung một phép so, bỏ phần dư của phép cộng số thực và vẫn giữ lượng vượt thật rất nhỏ. Phần bên dưới mô tả bản trước khi sửa. Các ngày cũ cũng hiện đúng, vì cờ tính lại từ lần uống đã ghi.
 
 Ba dòng niacin bổ sung `0,1 + 32,2 + 2,7` mg bằng đúng 35 mg. Dart tính 35,00000000000001. `dri.dart:94–102,137–154` sinh cờ vượt khoảng 7,1 × 10⁻¹⁵ mg. `ul_flag_views.dart:36–41` làm tròn thành vượt 0 mg, 0%. Cần so nhất quán trên độ chính xác đầu vào giữa Dart và Python. Không làm tròn đến số hiển thị trước khi kiểm. Giữ ca thực sự vượt rất nhỏ, thử nhiều thứ tự cộng, đổi khẩu phần, tính trung bình và đường bổ sung.
 

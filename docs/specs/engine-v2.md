@@ -27,7 +27,7 @@ Sửa lỗi quy đổi giới hạn vitamin E tổng hợp (đang tính thiếu 
 - **UL và quy đổi vitamin E:**
   - NASEM – *Dietary Reference Intakes for Vitamin C, Vitamin E, Selenium, and Carotenoids* (2000, DOI `10.17226/9810`, Chương 6 tr. 187, 191–193, 244–245, 255–259; Chương 9 tr. 396–397): UL người lớn = 1.000 mg/ngày mọi dạng alpha-tocopherol bổ sung (cả 8 đồng phân, tuổi 14–18 là 800 mg/ngày). Bảng 6-1: `1 mg dl-alpha-tocopherol = 1,10 IU` (`0,91 mg/IU`), `1 mg d-alpha-tocopherol = 1,49 IU` (`0,67 mg/IU`); hệ số RDA `0,45` (tổng hợp) và `0,67` (tự nhiên). Bảng 9-1: quy đổi UL `1.000 mg/ngày` = `1.100 IU/ngày` cho dạng tổng hợp và cả 2 este (*dl*-acetat, *dl*-succinat) hoặc `1.500 IU/ngày` cho dạng tự nhiên và cả 2 este (*d*-acetat, *d*-succinat). Link: <https://www.nationalacademies.org/read/9810/chapter/8>, <https://www.nationalacademies.org/read/9810/chapter/11>
   - NIH ODS – *Vitamin E Fact Sheet for Health Professionals* (cập nhật `October 19, 2026`, tra Chrome 25/11/2026): UL 1.000 mg/ngày (`1.500 IU/ngày` tự nhiên hoặc `1.100 IU/ngày` tổng hợp); RDA `1 IU tự nhiên = 0,67 mg`, `1 IU tổng hợp = 0,45 mg`; `1 mg` alpha-tocopherol = `1 mg RRR` = `2 mg all-rac`. Link: <https://ods.od.nih.gov/factsheets/VitaminE-HealthProfessional/>
-  - FDA – *Guidance for Industry: Converting Units of Measure for Folate, Niacin, and Vitamins A, D, and E* (August 2019, `FDA-2016-D-4484`, 21 CFR 101.9 / 101.36, tra Chrome 25/11/2026): Bảng 2–6: folate `1 µg = 1,7 µg DFE`; niacin `1 mg = 1 mg NE`; vitamin D `1 IU = 0,025 µg`; vitamin A `1 IU = 0,30 µg RAE` (retinol và beta-caroten bổ sung; beta-caroten thực phẩm `0,05` đối chiếu ở việc 3); vitamin E `1 IU` tự nhiên (gồm este) `= 0,67 mg`, tổng hợp (gồm este) `= 0,45 mg`, `1 mg` nhãn FDA = `1 mg RRR` = `2 mg all-rac`. Link: <https://www.fda.gov/media/129863/download>
+  - FDA – *Guidance for Industry: Converting Units of Measure for Folate, Niacin, and Vitamins A, D, and E* (August 2019, `FDA-2016-D-4484`, 21 CFR 101.9 / 101.36, tra Chrome 25/11/2026): Bảng 2–6: folate `1 µg = 1,7 µg DFE`; niacin `1 mg = 1 mg NE`; vitamin D `1 IU = 0,025 µg`; vitamin A `1 IU = 0,30 µg RAE` (retinol và beta-caroten bổ sung; beta-caroten thực phẩm `0,05` đối chiếu ở việc 3); vitamin E `1 IU` tự nhiên (gồm este) `= 0,67 mg`, tổng hợp (gồm este) `= 0,45 mg`, `1 mg` nhãn FDA = `1 mg RRR` = `2 mg all-rac` (tr. 4, chú thích 6; tr. 25, Bảng 5: mg dạng tổng hợp chia 2 ra mg trên nhãn; tra lại bằng Claude in Chrome 26/12/2026, cùng câu ở 21 CFR 101.9(c)(8)(iv), chú thích 4). Link: <https://www.fda.gov/media/129863/download>
 - **Beta-caroten ghi theo khối lượng** (thêm 25/12/2026):
   - FDA – 21 CFR 101.9(c)(8)(iv), chú thích 3: `1 µg RAE` = 2 µg beta-caroten bổ sung. Tra 25/12/2026 qua API chính thức của eCFR (bản 22/12/2026), vì trang eCFR cho người đọc chặn trình duyệt tự động. Link: <https://www.ecfr.gov/current/title-21/chapter-I/subchapter-B/part-101/subpart-A/section-101.9>
 - **Vanadi ở mốc tuổi:**
@@ -67,6 +67,7 @@ Nâng `schema` của gói lên `2` và tăng `PACK_VERSION`.
 - **`unitConversions`:** giữ 6 hệ số FDA hiện có (gắn `source: "fda_unit_conversions"`), bổ sung nhóm hệ số UL vitamin E (gắn `ulSource: "nih_ods_vit_e"`, đối chiếu `nasem_vit_e_2000`):
   - `vitE_ul_natural_IU_to_mg`: `0.67` (bằng `vitE_natural_IU_to_mg`).
   - `vitE_ul_synthetic_IU_to_mg`: `1000 / 1100` (`≈ 0.9090909`).
+  - `vitE_label_mg_to_allrac_mg`: `2` (thêm 26/12/2026, kiểm toán dinh dưỡng D05), cho vitamin E ghi theo mg: 1 mg trên nhãn = 2 mg dạng tổng hợp. Dòng ghi IU không dùng hệ số này. Nguồn, câu gốc và ngày tra nằm ở khóa `vitE_label_mg`.
   - `vitA_supplemental_betacarotene_ug_to_ug_RAE`: `1 / 2` (thêm 25/12/2026, kiểm toán dinh dưỡng D04), cho beta-caroten bổ sung ghi theo khối lượng. Nguồn, câu gốc và ngày tra nằm ở khóa `vitA_supplemental_betacarotene_mass`.
   - Các trường tùy chọn trong schema cho việc 3 và 5 (để `null` / `{}` trong gói hiện tại, nhưng `ReferencePack` đọc được khi có):
     - `vitA_food_betacarotene_IU_to_ug_RAE`: `double?`.
@@ -196,7 +197,8 @@ Dùng thống nhất giữa `reference_pack.json`, `health_engine`, `tools/refer
    - `checkUlAverage(pack, p, loggedDays)`: **tự lọc bên trong engine** `final nonEmpty = [for (final d in loggedDays) if (d.isNotEmpty) d]`. Nếu `nonEmpty.isEmpty` trả `[]`; ngược lại chia tổng cho `nonEmpty.length` và gán `dayCount = nonEmpty.length`.
    - `checkUlSchedule(pack, p, scheduledDailyItems)`: kiểm tra một ngày điển hình theo lịch (`UlFlagKind.schedule`).
    - `dailyReport`: gom **tất cả** cờ từ `checkUlDay(pack, p, today)` và `checkUlAverage(pack, p, last7Days)`, không dùng `putIfAbsent` theo `nutrientId` (một chất có thể có cả cờ `daily` và `sevenDayAverage`); trả `loggedDaysCount = nonEmpty.length`. Sắp xếp theo `percentOver` giảm dần (cùng tỷ lệ thì `daily` trước `sevenDayAverage`).
-   - Khi `amount > ul`: `excess = amount - ul`, `percentOver = excess / ul * 100`. Không làm tròn `amount` trước khi trừ `ul` để tránh trường hợp `350,004 > 350` bị làm tròn thành `excess = 0`.
+   - `exceedsLimit(amount, limit)` (thêm 26/12/2026, kiểm toán dinh dưỡng D16): phép so chung cho mọi chỗ so với giới hạn (cờ vượt giới hạn, `NutrientStatus.exceedsUl`, `checkIngredientSanity`, đường bổ sung mỗi bữa, nhắc nhầm đơn vị khi nhập theo nhãn). Vượt khi `amount - limit > limit × 1e-9`. Phần nhỏ hơn mức này chỉ do máy cộng số thực để lại (`0,1 + 32,2 + 2,7` ra `35,00000000000001`), nên bằng đúng giới hạn thì không có cờ, dù cộng theo thứ tự nào.
+   - Khi vượt: `excess = amount - ul`, `percentOver = excess / ul * 100`. Không làm tròn `amount` trước khi trừ `ul` để tránh trường hợp `350,004 > 350` bị làm tròn thành `excess = 0`.
 
 4. **Hai tổng cho mọi chất (`NutrientStatus`):**
    - Tính tập `final ulTargetKeys = {for (final n in pack.nutrients.values) if (n.ulKey != null) n.ulKey!};`.
@@ -209,11 +211,11 @@ Dùng thống nhất giữa `reference_pack.json`, `health_engine`, `tools/refer
 
 5. **Đường bổ sung (`sugarCheck`):**
    - Gom theo `entryId` trước (nếu khác `null`) để một món có nhiều nguồn (`food` + `fortified`) nằm chung một đơn vị món.
-   - Ba bữa chính (`breakfast`, `lunch`, `dinner`): cộng tổng `addedSugar` của từng bữa; nếu `> addedSugarMaxGramsPerMeal` (`10 g`) thêm vào `mealsOverLimit`.
+   - Ba bữa chính (`breakfast`, `lunch`, `dinner`): cộng tổng `addedSugar` của từng bữa; nếu vượt `addedSugarMaxGramsPerMeal` (`10 g`, so bằng `exceedsLimit`) thêm vào `mealsOverLimit`.
    - Bữa phụ (`snack`):
      - Các nhóm có `at != null`: sắp xếp ổn định theo `at` tăng dần; bắt đầu cụm mới khi chưa có cụm hoặc `nhóm.at - prev.at >= 30 phút` (tức `< 1800 giây` thì nối chuỗi vào cùng cụm).
      - Các nhóm có `at == null`: **mỗi nhóm là một bữa phụ riêng** (không gộp các món không rõ giờ vào cùng một bữa).
-     - Cụm nào có tổng `addedSugar > 10 g` thêm vào `mealsOverLimit` với `startAt`, `endAt`, `labels`.
+     - Cụm nào có tổng `addedSugar` vượt 10 g thêm vào `mealsOverLimit` với `startAt`, `endAt`, `labels`.
    - `unknownSugarFoods`: danh sách `label` duy nhất theo từng nhóm (`entryId` nếu khác `null`, ngược lại từng mục) có `addedSugarKnown == false`.
 
 6. **Vận động (`activitySummary`, `dailyReport`):**
@@ -240,10 +242,10 @@ Với các chất đổi đơn vị mét trước khi nhân tỷ lệ hoặc gá
 | 8 | Vitamin A `iu` IU, `form: unknown`, `source: food` hoặc `fortified` (món theo nhãn) | Có `vitA_food_betacarotene_IU_to_ug_RAE` → `vitA: iu × hệ_số`; chưa có → `{}` + `missingFoodBetaCaroteneFactor` | `retinol: iu × 0,3` | `true` |
 | 9 | Vitamin E `iu` IU, biết nguồn (`natural_2r` / este `d-`, hoặc `synthetic_2r` / este `dl-`; nhận diện este qua tập cố định của `NutrientForm` và `pack.vitaminEEsters`) | `vitE: iu × e_rda(nguồn)` | Khác `amounts` (`synthetic`) → `vitE: iu × e_ul(synthetic)`; `natural` → `null` | `false` |
 | 10 | Vitamin E `iu` IU, `form: unknown` | `vitE: iu × e_rda(synthetic)` | `vitE: iu × e_ul(synthetic)` | `true` |
-| 11 | Vitamin E `mg`, `form: natural_2r` hoặc `synthetic_2r` (nhãn FDA mới) | `vitE: mg` | `synthetic_2r` → `vitE: mg ÷ e_rda(syn) × e_ul(syn)`; `natural_2r` → `null` | `false` |
-| 12 | Vitamin E `mg`, `form: synthetic_mass` (`dl-alpha-tocopherol`) | `vitE: mg ÷ e_ul(syn) × e_rda(syn)` | `vitE: mg` | `false` |
+| 11 | Vitamin E `mg`, `form: natural_2r` hoặc `synthetic_2r` (nhãn FDA mới) | `vitE: mg` | `synthetic_2r` → `vitE: mg × 2` (`vitE_label_mg_to_allrac_mg`; trước 26/12/2026 là `mg ÷ e_rda(syn) × e_ul(syn)`, ra 2,02 lần nên 500 mg đã bị báo vượt); `natural_2r` → `null` | `false` |
+| 12 | Vitamin E `mg`, `form: synthetic_mass` (`dl-alpha-tocopherol`) | `vitE: mg ÷ 2` | `vitE: mg` | `false` |
 | 13 | Vitamin E `mg`, `form` là este (khớp tập 4 mã cố định trong `NutrientForm` hoặc `pack.vitaminEEsters`) | Tra `pack.vitaminEEsters[form]`: có → đổi `tocopherolMg = mg × tocopherolRatio` rồi theo hàng 11 (`natural`) hoặc 12 (`synthetic`); `null` (trước việc 5) → `{}` + `missingEsterRatio` | Có trong `pack.vitaminEEsters` → theo hàng 11/12; `null` → `vitE: mg` | `false` |
-| 14 | Vitamin E `mg`, `form: unknown` (vd. "Vitamin E 15 mg") | `vitE: min` của 3 cách hiểu (2R tự nhiên, 2R tổng hợp, khối lượng tổng hợp; không xét este) = `mg ÷ e_ul(syn) × e_rda(syn)` | `vitE: max` của 3 cách hiểu = `mg ÷ e_rda(syn) × e_ul(syn)` | `true` |
+| 14 | Vitamin E `mg`, `form: unknown` (vd. "Vitamin E 15 mg") | `vitE: min` của 3 cách hiểu (2R tự nhiên, 2R tổng hợp, khối lượng tổng hợp; không xét este) = `mg ÷ 2` | `vitE: max` của 3 cách hiểu = `mg × 2` | `true` |
 | 15 | Hợp chất, biết tên (`compoundKind == compound`, biết `form`) | Có `pack.compounds[id][form]` → `(lượng đổi sang đơn vị chuẩn của chất) × tỷ_lệ`; chưa có → `{}` + `missingCompoundRatio` | `null` | `false` |
 | 16 | Không rõ hợp chất hay nguyên tố (`compoundKind == unknown`) | Có `pack.compounds[id]` khác rỗng → `(lượng đổi sang đơn vị chuẩn của chất) × min(tỷ_lệ)`; chưa có → `{}` + `missingCompoundRatio`. Chất không có mức khuyến nghị (bo, vanadi, niken; từ 05/12/2026) và chưa có tỷ lệ → `chất: lượng đổi sang đơn vị chuẩn` | `chất: lượng đổi sang đơn vị chuẩn` (coi là nguyên tố); `null` ở trường hợp chất không có mức khuyến nghị (lượng giới hạn đã nằm ở cột trước) | `true` |
 | 17 | Chất khác trong gói (`compoundKind == elemental`, kể cả khi có tên dạng như canxi carbonat ghi hàm lượng nguyên tố; đổi `g`/`mg`/`µg`, vitD `IU`, niacin `mg` = `mg NE`) | `chất: lượng đã đổi sang đơn vị chuẩn` | `null` | `false` |
@@ -256,13 +258,15 @@ Với các chất đổi đơn vị mét trước khi nhân tỷ lệ hoặc gá
 - `loggedDays` rỗng hoặc toàn `[]` → `checkUlAverage` trả `[]`, `loggedDaysCount = 0`, `averageReport` trả các tổng `0` không chia cho `0`.
 - Bữa phụ có hai món cách đúng `30 phút 00 giây` (`15:00` và `15:30`) → **2 bữa phụ riêng**, không nối chuỗi; `29 phút 59 giây` → cùng một bữa.
 - `amount > ul` rất nhỏ (vd. `350,004 > 350`) → vẫn báo cờ, `excess > 0` không bị làm tròn về `0`.
+- Tổng thật bằng đúng giới hạn nhưng phép cộng số thực ra lớn hơn một chút (vd. `35,00000000000001`) → không báo cờ.
 
 ## Tiêu chí đạt
 
 Mọi phép tính có ca kiểm thử tương ứng trong `tools/reference_engine.py` → `cases.json` và `packages/health_engine/test/`, kèm kiểm cấu trúc + ô đối chiếu trong `tools/verify_pack.py`:
 
 - [x] `verify_pack.py` qua đủ ô `GOLDEN` cũ + hệ số `vitE_ul_synthetic_IU_to_mg`, `vitE_ul_natural_IU_to_mg`, các nhóm cấu trúc, `pag`, hoạt động `muscleStrengthening`.
-- [x] **Vitamin E tổng hợp:** 1.100 IU tổng hợp cho `ulAmount = 1.000 mg` (chưa vượt UL 1.000 mg), `amounts ≈ 495 mg`; 1.200 IU tổng hợp vượt UL (`ulAmount ≈ 1.090,9 mg`, `excess ≈ 90,9 mg`, `percentOver ≈ 9,1%`).
+- [x] **Vitamin E tổng hợp:** 1.100 IU tổng hợp cho `ulAmount = 1.000 mg` (chưa vượt UL 1.000 mg), `amounts ≈ 495 mg`; 1.200 IU tổng hợp vượt UL (`ulAmount ≈ 1.090,9 mg`, `excess ≈ 90,9 mg`, `percentOver ≈ 9,1%`). Nhãn ghi mg (26/12/2026): 500 mg dạng tổng hợp hay chưa rõ dạng cho `ulAmount = 1.000 mg` (chưa vượt), 500,1 mg thì vượt.
+- [x] **Sát giới hạn** (26/12/2026): 0,1 + 32,2 + 2,7 mg niacin theo mọi thứ tự, trong ngày, theo lịch hay trung bình ba ngày, đều không có cờ; thêm 0,0001 mg thì có cờ. Đường bổ sung 0,4 + 8,3 + 1,3 g trong một bữa chưa vượt 10 g. Với mọi chất có giới hạn, chia giới hạn thành nhiều lần uống không có cờ, thêm một phần nghìn đơn vị thì có cờ.
 - [x] **Nhóm tham chiếu dữ liệu:** `driGroupDefFor`, `targetFor`, `macroShares`, `eerKcal`, `minProfileAge` không còn mốc tuổi viết cứng; chạy được với gói giả định có thêm nhóm tuổi mới mà không sửa code engine.
 - [x] **12 tháng trước mốc đổi nhóm tuổi:** 18 tuổi → UL canxi 2.500 mg (thay vì 3.000), RDA canxi giữ 1.300 mg; 50 tuổi → UL canxi 2.000 mg (thay vì 2.500); 70 tuổi → UL phốt pho 3.000 mg (thay vì 4.000); 31/51/71 tuổi lấy đúng nhóm mới.
 - [x] **Đủ loại cờ & hai tổng:** một chất vượt cả hôm nay và trung bình 7 ngày → `DailyReport.ulFlags` trả cả hai cờ kèm `excess`, `percentOver`, `dayCount`; `checkUlAverage` và `averageReport` nhận 7 phần tử gồm 5 ngày `[]` vẫn chia đúng cho 2 và trả `loggedDaysCount = 2`; `NutrientStatus` có `totalAmount`, phân rã nguồn, và `ulAmount` cho cả magie, niacin, vitamin E, vitamin A/retinol, folate/axit folic, bo/niken/vanadi kể cả khi chưa vượt; `PeriodReport` tính % macro trên tổng gram các ngày có ghi.
