@@ -128,7 +128,7 @@ Dựa vào khuôn chung của bảng Supplement Facts: tiêu đề, khẩu phầ
   - Bỏ lần hai khi vùng gần bằng cả ảnh mà không cần phóng.
   - Gộp hai lần đọc:
     - Lần đầu làm gốc.
-    - Chất chỉ lần hai đọc ra thì thêm các hàng của lần hai làm ra dòng đó.
+    - Chất chỉ lần hai đọc ra thì thêm các hàng của lần hai làm ra dòng đó. Chất mà lần đầu chỉ đọc ra tên, lần hai đọc ra cả lượng, cũng vậy (thêm 26/12/2026).
     - Chất cả hai lần cùng đọc ra mà lượng khác nhau thì dòng cần kiểm, trừ khi lượng khớp số % trên nhãn.
   - Dải ảnh hàng của các hàng lấy từ lần hai cắt từ ảnh vùng bảng. Ảnh này chỉ giữ trong bộ nhớ như ảnh nhãn; tệp tạm xóa ngay sau khi đọc.
 
