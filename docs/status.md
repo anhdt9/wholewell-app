@@ -1,6 +1,6 @@
 # Trạng thái dự án
 
-Cập nhật 25/12/2026. Agent cập nhật tệp này khi xong một việc.
+Cập nhật 26/12/2026. Agent cập nhật tệp này khi xong một việc.
 
 Người mới nhận dự án: đọc [handoff.md](handoff.md) trước.
 
@@ -1733,3 +1733,12 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - 629 nhãn mẫu, đọc hai lần như app: 4 dòng đổi, đều đúng hơn.
     - Còn lại: hàng con thuộc nhóm vitamin, khoáng dưới hàng tổng vẫn cộng vào tổng (D03); "Vitamin B9", "Nicotinic Acid" và tên thương mại như "Vitashine", "MenaQ7" chưa được tính vào vi chất; "Choline Bitartrate" vẫn tính cả muối là cholin. Sản phẩm đã lưu không tự đổi.
     - Test: `other_substance_rows_test` (mới); `folate_label_test` sửa theo quy tắc "nhãn đã ghi tổng".
+340. **Vitamin, khoáng ghi bằng tên khác hay tên thương mại không còn bị bỏ sót** (26/12/2026, nhánh `sua-loi/ma-vach-sot-chat`; gặp khi rà thư viện DSLD cho mục 339, chủ dự án yêu cầu sửa 26/12/2026, không đổi engine, không thêm số liệu, không có câu chữ mới).
+    - Lỗi: hàng không ghi tên quen thuộc của chất thì thành thành phần khác, nên không so với mức khuyến nghị và giới hạn an toàn. Vd. khi quét mã vạch: "Vitamin B9 5 mg" dạng axit folic (giới hạn 1 mg), "OptiZinc 75 mg" là kẽm (giới hạn 40 mg), "Vitashine 125 mcg" là vitamin D (giới hạn 100 µg).
+    - Nay nhận tên khác ("Vitamin B9", "Nicotinic Acid", "Coenzyme B12"), tên viết tắt ("Vit. C", "D3 1000 IU"), cách viết trên nhãn Việt ("Magiê", "Can xi", "I-ốt"), cả khi quét mã vạch và khi chụp nhãn. Tên thương mại chỉ nhận khi quét mã vạch, và chỉ khi chính dữ liệu NIH của hàng đó ghi là chất gì. Quy tắc ở [đặc tả đọc nhãn](specs/label-scan-inventory.md), mục B1.8, và [đặc tả thư viện DSLD](specs/dsld-library.md), mục 5.
+    - Đọc ảnh hai lần: chất mà lần đầu chỉ đọc ra tên, lần hai đọc ra cả lượng, nay lấy hàng của lần hai ([đặc tả độ chính xác](specs/label-reading-accuracy.md), mục 1). Trước đó dòng này để trống lượng.
+    - Thư viện DSLD: 386 dòng ở 345 sản phẩm nay nhận ra vi chất, đều đúng nhóm chất của NIH; 327 trong 347 dòng có in số % thì khớp số %. "Calcium Folinate" cạnh hàng folate không còn bị tính là canxi hay cộng thêm folate (25 sản phẩm).
+    - Sản phẩm vượt giới hạn chỉ với một khẩu phần (nam 30 tuổi): 6.082 thành 6.088. Có 9 sản phẩm mới báo, đều vượt thật theo số % in trên nhãn: magie 5, kẽm, vitamin D, axit folic, niacin mỗi chất 1. Có 1 sản phẩm hết báo nhầm (303759).
+    - 629 nhãn mẫu, đọc hai lần như app (3.261 dòng): đúng 2.610 thành 2.695; cần kiểm 314 còn 234; nhãn đúng hết 407 thành 425. Sai mà không báo: 8 thành 9, nhưng dòng mới là đáp án DSLD sai (nhãn 54049 in phospho 68 mg, DSLD ghi 50 mg). Trên 1.360 nhãn ngoài thị trường chưa dùng để sửa, 3 dòng đổi, đều đúng.
+    - Còn lại: 73 sản phẩm DSLD vẫn có tên chưa nhận; thư viện ghi sai dạng ở 369 hàng trùng tên đứng liền nhau (316 sản phẩm), phải sửa `tools/build_dsld.py` và dựng lại; nhãn có hai cột khẩu phần vẫn ra hai dòng cho mỗi chất. Sản phẩm đã lưu không tự đổi.
+    - Test: `missed_names_test` (mới), `label_second_read_test`, `folate_label_test`.

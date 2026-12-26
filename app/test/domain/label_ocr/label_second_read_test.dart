@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:health_engine/health_engine.dart';
 import 'package:wholewell/domain/label_ocr/label_second_read.dart';
 import 'package:wholewell/domain/supplement_label_parser.dart';
 
@@ -25,6 +26,29 @@ void main() {
       expect(m.uncertainLines, {0});
       final parsed = SupplementLabelParser.parsePackage(m.lines, uncertainRows: m.uncertainLines).ingredients;
       expect(parsed.single.rowUncertain, isTrue);
+    });
+
+    test('lần đầu chỉ đọc ra tên chất, lần hai đọc ra cả lượng: lấy hàng của lần hai', () {
+      // Nhãn mẫu 15757, 321541.
+      final m = LabelSecondRead.merge(
+        ['Vitamin E 11 10 38%', 'Viamin B12 (as cyanoobalamin) O0', 'Zinc 11 mg 100%'],
+        const {},
+        ['Vitamin E 11 IU 38%', 'Vitamin B12 (as cyanocobalamin) 24 mcg 1000%', 'Zinc 11 mg 100%'],
+        const {},
+      );
+      final parsed = SupplementLabelParser.parsePackage(m.lines, uncertainRows: m.uncertainLines).ingredients;
+      expect(
+        {for (final p in parsed) (p.nutrientId, p.amount, p.unit)},
+        {('vitE', 11.0, LabelUnit.iu), ('vitB12', 24.0, LabelUnit.ug), ('zinc', 11.0, LabelUnit.mg)},
+      );
+      expect(parsed, hasLength(3));
+      expect(m.sources, [(0, 0), (0, 1), (0, 2), (1, 0), (1, 1)]);
+    });
+
+    test('cả hai lần không đọc ra lượng: giữ nguyên lần đầu', () {
+      final m = LabelSecondRead.merge(['Biotin 2109'], const {}, ['Biotin 63 2109'], const {});
+      expect(m.lines, ['Biotin 2109']);
+      expect(m.uncertainLines, isEmpty);
     });
 
     test('hai lần cùng lượng: giữ nguyên lần đầu; axit folic và folate tính là một chất', () {

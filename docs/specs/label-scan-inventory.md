@@ -358,6 +358,27 @@ Mỗi dòng thành ít nhất một test (`app/test/label_ai_safety_test.dart` m
 - **Danh sách tên loại trừ** lấy từ mọi tên hàng trong thư viện NIH DSLD mà cách nhận gần đúng bắt nhầm. Tên chưa gặp vẫn có thể bị nhận nhầm khi đọc ảnh. Khi quét mã vạch thì app còn xét nhóm mà DSLD xếp cho hàng ([dsld-library](dsld-library.md), mục 5).
 - **Sản phẩm đã lưu không tự đổi.** Thêm lại sản phẩm hoặc sửa dòng thì có số mới.
 
+**Tên khác, tên dạng, tên viết tắt của vi chất** (thêm 26/12/2026, chủ dự án yêu cầu sửa 26/12/2026). Trước đó hàng không ghi tên quen thuộc thì thành thành phần khác, nên không so với mức khuyến nghị và giới hạn an toàn. Vd. quét mã vạch DSLD 31933, hàng `Vitamin B9 5 mg` dạng axit folic không báo vượt giới hạn 1.000 µg. Quy tắc dùng cả khi đọc ảnh nhãn và khi lấy từ thư viện DSLD.
+
+| Nhãn ghi | Ví dụ | App làm |
+|---|---|---|
+| Tên khác của chất | `Vitamin B9`, `Folacin` (folate), `Vitamin PP` (niacin) | Vi chất đó. `Vitamin B9 (as Folic Acid)` là axit folic; dạng khác thì tính như `Folate` cùng dạng |
+| Tên một dạng đứng làm tên hàng | `Nicotinic Acid` (niacin), `Folinic Acid`, `Calcium Folinate` (folate), `Coenzyme B12`, `Methyl B12`, `Dibencozide` (vitamin B12), `Phytonadione` (vitamin K) | Vi chất đó. Tên trên nhãn hiện ở chỗ dạng |
+| Tên dạng, cùng nhãn đã có hàng của chính chất | `Niacin 100 mg`, dưới là `Nicotinic Acid 15 mg` | Không có số % riêng thì là phần của lượng kia: thành phần khác, không cộng thêm. Có số % riêng thì là lượng riêng |
+| Tên viết tắt | `Vit. C 60 mg`, `Vit B6 2 mg`, `B12 200 mcg`, `D3 1000 IU` | Vi chất đó. Chỉ có số hiệu thì phải có lượng ngay sau |
+| Cách viết trên nhãn Việt | `Magiê`, `Can xi`, `I-ốt`, `Phospho`, `Cholin`, `Molybden`, `Fluor`, `Calci pantothenat` | Vi chất đó |
+| Tên dễ nhầm | `B-100 Complex`, `C 500 mg`, `Vitamin B8`, `Phospho-creatine` | Không phải vi chất. NIH DSLD xếp "Vitamin B8" vào inositol |
+
+- **Nguồn (nhãn A), tra 26/12/2026 bằng Claude in Chrome:**
+  - NIH ODS, tờ cho chuyên gia: [Folate](https://ods.od.nih.gov/factsheets/Folate-HealthProfessional/) ("formerly known as folacin and sometimes vitamin B9"), [Niacin](https://ods.od.nih.gov/factsheets/Niacin-HealthProfessional/) ("the generic name for nicotinic acid"), [Vitamin K](https://ods.od.nih.gov/factsheets/VitaminK-HealthProfessional/) ("supplementation with either phytonadione or MK-4"), [Vitamin B12](https://ods.od.nih.gov/factsheets/VitaminB12-HealthProfessional/) (methylcobalamin và 5-deoxyadenosylcobalamin là hai dạng hoạt động).
+  - Viện Ung thư Quốc gia Mỹ (thuộc NIH), từ điển thuốc: [niacinamide](https://www.cancer.gov/publications/dictionaries/cancer-drug/def/niacinamide) có tên khác "Vitamin PP", [leucovorin calcium](https://www.cancer.gov/publications/dictionaries/cancer-drug/def/leucovorin-calcium) có tên khác "folinic acid", "calcium folinate".
+  - Nhóm chất mà NIH DSLD xếp cho từng tên trong thư viện nhãn, vd. dibencozide và coenzyme B12 vào vitamin B12, vitamin H vào biotin.
+- **Axit folinic không phải axit folic.** App coi là folate chưa rõ dạng, nên giới hạn vẫn tính thận trọng.
+- **"Vitamin H" là biotin** chỉ khi lấy từ DSLD. Trên ảnh, chữ này thường là "Vitamin K" đọc sai (nhãn mẫu 299826), nên vẫn là thành phần khác.
+- **Lượng đọc mất chữ số:** `Vit. E Zmg 50% Vit. B, 2mg 120%` thì 2 mg không phải của vitamin E.
+- **Chưa nhận khi đọc ảnh:** tên thương mại đứng một mình (`ChromeMate 200 mcg`), vì ảnh không có dữ liệu để đối chiếu; `Man-gan`, `Sê-len`, `Mô-lip-đen`.
+- **Sản phẩm đã lưu không tự đổi.** Thêm lại sản phẩm hoặc sửa dòng thì có số mới.
+
 ### B1.9. Ngoài phạm vi
 
 - Nhập tay nhãn thực phẩm ([label_food_screen.dart:41](../../app/lib/ui/label_food_screen.dart#L41)): giữ đơn vị chọn sẵn theo chất. Bảng Nutrition Facts ghi mỗi chất một đơn vị cố định, và người dùng thấy đơn vị trên ô nhập; đây không phải đoán từ dữ liệu.
