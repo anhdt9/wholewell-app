@@ -335,6 +335,15 @@ class SupplementLabelParser {
     ],
   };
 
+  /// Hợp chất khác, không có tỷ lệ trong gói, mà tên chỉ cách tên ở trên một, hai chữ: "glycinate" và "gluconate",
+  /// "nitrate" và "citrate", "Sumalate" (tên thương mại của sắt asparto glycinat, theo NIH DSLD) và "fumarate".
+  static const _lookalikeCompounds = ['glycinate', 'nitrate', 'sumalate'];
+
+  /// [token] là tên hợp chất [keyword] mà ảnh đọc sai vài chữ, không phải một hợp chất khác có tên gần giống.
+  static bool _isMisreadCompound(String token, String keyword, int limit) =>
+      _fuzzyEquals(token, keyword, limit) &&
+      !_lookalikeCompounds.any((other) => _editDistance(token, other) < _editDistance(token, keyword));
+
   /// Chữ được phép đứng trước tên hợp chất khi dòng ghi tên hợp chất trần (vd. "Calcium carbonate 1250 mg").
   static const _bareCompoundLeadWords = <String, List<String>>{
     'calcium': ['calcium', 'canxi', 'calci'],
@@ -1260,7 +1269,7 @@ class SupplementLabelParser {
     for (final m in _wordRe.allMatches(lower)) {
       final token = m.group(0)!;
       for (final (fid, exact, fuzzy, dist) in compounds) {
-        if (exact.any(token.contains) || _fuzzyEquals(token, fuzzy, dist)) {
+        if (exact.any(token.contains) || _isMisreadCompound(token, fuzzy, dist)) {
           formId = fid;
           compoundStart = m.start;
           break;
