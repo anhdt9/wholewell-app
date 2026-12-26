@@ -85,7 +85,7 @@ void main() {
             _line('vitA', amount: 860, unit: 'ug_RAE', labelAmount: 860, labelUnit: 'ugRae'),
             _line('vitC', amount: 100, unit: 'mg', labelAmount: 100, labelUnit: 'mg'),
             _line('vitD', amount: 10, unit: 'ug', labelAmount: 400, labelUnit: 'iu'),
-            _line('vitE', amount: 9.9, unit: 'mg', labelAmount: 20, labelUnit: 'mg'),
+            _line('vitE', amount: 10, unit: 'mg', labelAmount: 20, labelUnit: 'mg'),
           ],
           boxes: const [],
         ),
@@ -112,7 +112,7 @@ void main() {
     expect(find.text('10 µg'), findsOneWidget);
     expect(find.text('nhãn 400 IU'), findsOneWidget);
     // Vitamin E nhãn không ghi tự nhiên hay tổng hợp: số so chuẩn tính như dạng tổng hợp.
-    expect(find.text('9,9 mg'), findsOneWidget);
+    expect(find.text('10 mg'), findsOneWidget);
     expect(find.text('nhãn 20 mg · dạng chưa rõ, tính như dạng tổng hợp'), findsOneWidget);
     expect(find.textContaining('nhãn'), findsNWidgets(2));
   });

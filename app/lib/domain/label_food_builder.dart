@@ -503,7 +503,7 @@ class LabelFoodBuilder {
       var flagged = false;
       if (def.ulKey == null) {
         if (ulVal != null) {
-          if (val > ulVal) flagged = true;
+          if (exceedsLimit(val, ulVal)) flagged = true;
         } else if (targetVal != null && val > 10 * targetVal) {
           flagged = true;
         }

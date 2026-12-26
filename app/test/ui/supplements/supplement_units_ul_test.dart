@@ -78,6 +78,30 @@ void main() {
     });
   });
 
+  // Kiểm toán dinh dưỡng 24/12/2026 (D05): 1 mg trên nhãn = 2 mg dạng tổng hợp. Trước đây 500 mg tính thành 1.010 mg.
+  for (final (form, amount, over) in [
+    (NutrientForm.synthetic2r, 500.0, false),
+    (NutrientForm.synthetic2r, 501.0, true),
+    (NutrientForm.unknown, 500.0, false),
+    (NutrientForm.unknown, 501.0, true),
+  ]) {
+    test('Vitamin E $amount mg dạng $form: ${over ? 'vượt' : 'bằng đúng giới hạn, không báo vượt'}', () async {
+      final lines = await _savedDoseLines([
+        EditableIngredient(
+          nutrientId: 'vitE',
+          labelAmount: amount,
+          labelUnit: LabelUnit.mg,
+          form: form,
+          confirmed: true,
+        ),
+      ]);
+      expect(lines.single.ulAmounts!['vitE'], closeTo(amount * 2, 1e-9));
+      final day = [itemFromLines(label: 'Viên E', source: IntakeSource.supplement, lines: lines)];
+      const adult = Profile(ageYears: 30, sex: Sex.male, heightCm: 170, weightKg: 65);
+      expect([for (final f in checkUlDay(testPack, adult, day)) f.nutrientId], over ? ['vitE'] : isEmpty);
+    });
+  }
+
   group('A8 câu vẫn vượt giới hạn theo đơn vị đã chọn', () {
     Future<void> show(WidgetTester tester, {required bool iu}) async {
       final state = testApp();

@@ -5,6 +5,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/data/repositories/viewed_day_repository.dart';
+import 'package:wholewell/domain/label_food_builder.dart';
 import 'package:wholewell/ui/food/view_models/label_food_view_model.dart';
 import 'package:wholewell/ui/food/widgets/label_food_screen.dart';
 
@@ -49,6 +50,23 @@ void main() {
       displayUnit: 'ug',
     );
     expect(LabelFoodViewModel.flaggedRows([w1]), {'retinol', 'vitA'});
+  });
+
+  test('nhắc nhầm đơn vị: bằng đúng giới hạn thì chưa nhắc, hơn mới nhắc (kiểm toán dinh dưỡng D16)', () {
+    const adult = Profile(ageYears: 30, sex: Sex.male, heightCm: 170, weightKg: 65);
+    List<String> flagged(List<double> niacin) => [
+      for (final w in LabelFoodBuilder.checkPlausibility(
+        [
+          for (final a in niacin)
+            IntakeLine(nutrientId: 'niacin', source: IntakeSource.fortified, amounts: {'niacin': a}),
+        ],
+        pack: testPack,
+        profile: adult,
+      ))
+        w.nutrientId,
+    ];
+    expect(flagged([0.1, 32.2, 2.7]), isEmpty);
+    expect(flagged([0.1, 32.2, 2.8]), ['niacin']);
   });
 
   test('ngày cũ: tiêu đề có ngày, giờ ghi là giờ của bữa; lưu chuyển nháp và "lưu để dùng lại"', () async {

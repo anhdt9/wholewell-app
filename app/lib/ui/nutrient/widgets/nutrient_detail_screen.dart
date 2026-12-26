@@ -158,7 +158,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
     String ulAmt(double v) => nu.text(ulDef.id, v);
     final target = activeStatus.target;
     final foodAndFortified = activeStatus.foodAmount + activeStatus.fortifiedAmount;
-    final ulExceeded = activeStatus.ul != null && activeStatus.ulAmount > activeStatus.ul!;
+    final ulExceeded = activeStatus.exceedsUl;
     final groups = vm.contributionGroups;
     // Ngày đang xem khác hôm nay: gọi đúng ngày, không ghi "hôm nay".
     final dayText = fmtShortDay(l10n, vm.day, now: vm.openedAt);
