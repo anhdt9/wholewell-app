@@ -208,7 +208,7 @@ Hôm nay" ngay dưới "Năng lượng"; "Đơn vị vitamin D" xuống dưới 
 |---|---|---|---|---|
 | Khung cảnh báo | Không còn mục chưa đọc: không có khung, như hiện nay | — | — | Là chính khung này |
 | "Đã ghi hôm nay" | Ngày chưa ghi gì: không có mục, như hiện nay | — | Xóa lỗi: như hiện nay | — |
-| Thẻ Năng lượng | Chưa có món: "Chưa ghi bữa ăn nào hôm nay." như hiện nay; không có dòng ✓ | — | — | Nhóm ngoài khoảng: bảng đầy đủ, ↑/↓ màu hổ phách như hiện nay |
+| Thẻ Năng lượng | Chưa có món, kể cả khi đã ghi viên bổ sung: "Chưa ghi bữa ăn nào hôm nay."; không có dòng ✓. Đã uống chất xơ thì có thêm dòng chất xơ ở dưới (sửa 26/12/2026) | — | — | Nhóm ngoài khoảng: bảng đầy đủ, ↑/↓ màu hổ phách như hiện nay |
 | Tôi → Hiển thị | Bốn công tắc bật | — | Ghi lỗi: snack "Chưa lưu được. Thử lại", công tắc giữ nguyên | — |
 | Hôm nay khi tắt thẻ | Tắt cả hai thẻ và ngày chưa ghi gì: chỉ còn phần trên, mục vi chất (chỉ có mục tiêu) và phần cuối | — | — | Khung cảnh báo và dòng thận trọng không bị ảnh hưởng |
 

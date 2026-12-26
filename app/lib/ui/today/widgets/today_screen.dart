@@ -271,7 +271,7 @@ class _TodayScreenState extends State<TodayScreen> {
     PerfProbe.markTodayReadyAfterNextFrame();
     final l10n = AppLocalizations.of(context);
     final pack = vm.pack;
-    final hasFood = vm.hasIntake;
+    final hasFood = vm.hasFood;
     final cl = CautionLabels(l10n, caution: vm.caution);
     final bumpedAge = vm.ageBumpedNotice;
     final isToday = vm.viewingToday;
