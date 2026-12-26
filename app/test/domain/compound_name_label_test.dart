@@ -278,4 +278,59 @@ void main() {
       expect(_one(['Thiamine mononitrate 5 mg']).compoundNameOnly, isFalse);
     });
   });
+
+  group('hợp chất khác có tên gần giống hợp chất có tỷ lệ trong gói', () {
+    test('sắt glycinat không phải sắt gluconat: giữ số trên nhãn, dòng cần kiểm', () {
+      for (final row in [
+        'Iron Glycinate 25 mg',
+        'Ferrous Glycinate 25 mg',
+        'Ferric Glycinate 25 mg',
+        'Ferrous Bis-Glycinate 25 mg',
+        'Iron Bisglycinate 25 mg',
+        'Sắt glycinate 25 mg',
+        // "Glycinate" mà ảnh nhãn mẫu đọc sai.
+        'Iron Glvcinate 25 mg',
+        'Iron Glycnate 25 mg',
+        'Iron Glcinate 25 mg',
+      ]) {
+        final p = _one([row]);
+        expect((p.nutrientId, p.amount, p.form), ('iron', 25, NutrientForm.unknown), reason: row);
+        expect((p.compoundKind, p.compoundNameOnly), (CompoundKind.elemental, true), reason: row);
+      }
+    });
+
+    test('ghi là nguồn của chất: lượng giữ nguyên, không mang tên dạng khác', () {
+      for (final (row, id, amount, labelForm) in [
+        ('Iron (as Iron Glycinate) 18 mg', 'iron', 18, 'Iron Glycinate'),
+        ('Iron (as Ferrous Bis-Glycinate Chelate) 18 mg', 'iron', 18, 'Ferrous Bis-Glycinate Chelate'),
+        ('Iron (as Sumalate) 18 mg', 'iron', 18, 'Sumalate'),
+        ('Iron Glycinate 125 mg (providing 25 mg elemental iron)', 'iron', 25, 'Iron Glycinate'),
+        ('Calcium (as Calcium Nitrate) 200 mg', 'calcium', 200, 'Calcium Nitrate'),
+      ]) {
+        final p = _one([row]);
+        expect((p.nutrientId, p.amount, p.labelForm), (id, amount, labelForm), reason: row);
+        expect(
+          (p.form, p.compoundKind, p.compoundNameOnly),
+          (NutrientForm.unknown, CompoundKind.elemental, false),
+          reason: row,
+        );
+      }
+    });
+
+    test('tên có tỷ lệ mà ảnh đọc sai vài chữ thì vẫn nhận', () {
+      for (final (row, form) in [
+        ('Ferrous Giuconate 240 mg', 'ferrous_gluconate'),
+        ('Ferrous Guconate 240 mg', 'ferrous_gluconate'),
+        ('Ferrous Guconato 240 mg', 'ferrous_gluconate'),
+        ('Ferrous Gluconale 240 mg', 'ferrous_gluconate'),
+        ('Ferrous Tumarate 100 mg', 'ferrous_fumarate'),
+        ('Ferrous Fumerate 100 mg', 'ferrous_fumarate'),
+        ('Calcium itrate 950 mg', 'calcium_citrate'),
+        ('Calcium Citate 950 mg', 'calcium_citrate'),
+      ]) {
+        final p = _one([row]);
+        expect((p.form, p.compoundKind, p.compoundNameOnly), (form, CompoundKind.compound, false), reason: row);
+      }
+    });
+  });
 }

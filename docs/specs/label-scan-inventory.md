@@ -302,6 +302,7 @@ Mỗi dòng thành ít nhất một test (`app/test/label_ai_safety_test.dart` m
 - **Không hỏi lại** khi số % in cạnh lượng khớp với chính lượng đó: số ấy là của chất.
 - **Người dùng xác nhận** qua bảng Sửa dòng thì app tính cả số là lượng của chất.
 - **Giữ cách tính cũ:** canxi, sắt có tỷ lệ hợp chất trong gói và nhãn không ghi lượng của chất thì theo bảng ở trên; bo, vanadi là chưa rõ dạng (duyệt 05/12/2026).
+- **Tên gần giống** (thêm 26/12/2026): app vẫn nhận tên có tỷ lệ mà ảnh đọc sai một, hai chữ (`Ferrous Giuconate`), trừ khi chữ đó gần tên một hợp chất khác hơn. `Iron Glycinate 25 mg` là 25 mg và cần kiểm, không phải sắt gluconat (trước đó tính 3 mg). Tương tự, `Calcium Nitrate` không phải canxi citrat; `Sumalate`, tên thương mại của sắt asparto glycinat theo NIH DSLD, không phải sắt fumarat.
 - **Sản phẩm đã lưu không tự đổi.**
 
 **Vitamin E chỉ tính alpha-tocopherol** (thêm 25/12/2026, [kiểm toán dinh dưỡng](../audit-dinh-duong-2026-12-24.md) D04; duyệt cùng PR). Mức khuyến nghị và giới hạn của vitamin E đặt cho alpha-tocopherol ([NASEM 2000](https://doi.org/10.17226/9810), đã đối chiếu ở [engine-v2](engine-v2.md)). Trước đó hàng `Gamma-Tocopherol 270 mg` hay `Mixed Tocopherols 60 mg` cũng cộng vào vitamin E, và vì chưa rõ dạng nên phần so với giới hạn còn bị nhân hơn hai lần: DSLD 295674 có 268 mg vitamin E mà app tính 1.024 mg, vượt 1.000 mg. Quy tắc dùng cả khi đọc ảnh nhãn và khi lấy từ thư viện DSLD.

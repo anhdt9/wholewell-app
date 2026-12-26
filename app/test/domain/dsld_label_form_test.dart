@@ -191,6 +191,18 @@ void main() {
       }
     });
 
+    test('sắt glycinat, Sumalate không mang tên dạng khác; có thêm fumarat thì vẫn là fumarat', () async {
+      for (final (id, amount, labelForm, form) in [
+        (216351, 10, 'Iron Glycinate', NutrientForm.unknown),
+        (216819, 30, 'Ferrous Bis-Glycinate', NutrientForm.unknown),
+        (279278, 18, 'Sumalate', NutrientForm.unknown),
+        (305242, 9, 'Iron Aspartate, Iron Fumarate, Iron Glycinate', 'ferrous_fumarate'),
+      ]) {
+        final i = await row(id, 'iron');
+        expect((i.labelAmount, i.labelForm, i.form, i.isCompound), (amount, labelForm, form, false), reason: '$id');
+      }
+    });
+
     test('tên dòng không phải tên chất: chưa rõ dạng như cũ', () {
       for (final (name, unit, form) in [
         ('Mixed Tocopherols', 'mg', 'D-Alpha-Tocopherol, D-Beta-Tocopherol, D-Delta-Tocopherol, D-Gamma-Tocopherol'),
