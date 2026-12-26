@@ -1751,5 +1751,11 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Sản phẩm có một vi chất ở từ hai dòng: 3.774 còn 740, đa số là hai lượng riêng thật (vitamin K1 và K2, beta-caroten và retinol). Tổng cao hơn 1,4 lần số tính từ % in trên nhãn: 6.253 còn 2.422 (số % này không dùng trong quy tắc nên là kiểm độc lập).
     - Sản phẩm vượt giới hạn chỉ với một khẩu phần (nam 30 tuổi): 6.088 còn 5.540. Có 685 sản phẩm hết báo vượt ở ít nhất một chất (magie 200, folate 157, niacin 101, vitamin A 99, kẽm 81…), không sản phẩm nào báo thêm.
     - Đọc ảnh nhãn không đổi (629 nhãn mẫu cho kết quả giống hệt).
-    - Còn lại, có từ trước, chưa sửa: sắt "glycinate" bị nhận thành "gluconate" vì tên gần giống. Quét mã vạch chỉ sai tên dạng (121 sản phẩm); chụp ảnh nhãn ghi "Iron Glycinate 25 mg" thì lượng còn 3 mg. Sản phẩm đã lưu không tự đổi.
+    - Còn lại, có từ trước: sắt "glycinate" bị nhận thành "gluconate" vì tên gần giống (đã sửa ở mục 342). Sản phẩm đã lưu không tự đổi.
     - Test: `dsld_label_table_test` (mới), `dsld_real_library_serving_test` (thêm phần mỗi chất tính một lần trên thư viện thật); sửa theo quy tắc mới: `missed_names_test`, `dsld_duplicate_rows_test`, `folate_label_test`, `supplement_label_amounts_test`, `library_isolates_test`, `dsld_library_test`.
+342. **Sắt "glycinate" không còn bị nhận nhầm thành "gluconate"** (26/12/2026, nhánh `sua-loi/sat-glycinate`; chủ dự án duyệt sửa 26/12/2026; không đổi engine, không thêm số liệu, không có câu chữ mới).
+    - Lỗi: ảnh hay đọc sai chữ, nên bộ đọc nhận cả tên hợp chất lệch một, hai chữ. "Glycinate" lệch "gluconate" đúng hai chữ, nên ảnh nhãn ghi "Iron Glycinate 25 mg" bị nhân tỷ lệ 12% của sắt gluconat, chỉ còn 3 mg.
+    - Nay chữ gần "glycinate" hơn thì không nhận là gluconat nữa: giữ 25 mg và dòng cần kiểm, như mọi hợp chất không có tỷ lệ trong gói. Cùng cách với hai tên nữa: "Calcium Nitrate" trước bị nhận thành canxi citrat; "Sumalate", tên thương mại của sắt asparto glycinat, trước bị nhận thành sắt fumarat. "Gluconate", "fumarate", "citrate" mà ảnh đọc sai vài chữ thì vẫn nhận. Quy tắc ở [đặc tả đọc nhãn](specs/label-scan-inventory.md), mục B1.8.
+    - Quét mã vạch: 126 sản phẩm DSLD đổi mã dạng của sắt lưu bên trong. Lượng, cảnh báo và chữ trên màn giữ nguyên, vì màn vẫn hiện tên in trên nhãn. 629 nhãn mẫu: lượng, chữ và số dòng cần kiểm giữ nguyên, một nhãn (DSLD 246430) cũng chỉ đổi mã dạng đó.
+    - Sản phẩm đã lưu không tự đổi.
+    - Test: `compound_name_label_test`, `dsld_label_form_test`.
