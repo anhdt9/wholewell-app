@@ -13,6 +13,8 @@ class EnergyAndMacroCard extends StatelessWidget {
   final DailyReport report;
   final CautionLabels labels;
   final bool hideCalories;
+
+  /// Ngày có món. Không có thì phần "Năng lượng đến từ" chỉ là câu "Chưa ghi bữa ăn nào", kể cả khi đã uống bổ sung.
   final bool hasFood;
   final bool isToday;
 
@@ -43,6 +45,16 @@ class EnergyAndMacroCard extends StatelessWidget {
     this.workoutsMissingKcal = 0,
     this.hasWorkoutWithKcal = false,
   });
+
+  /// Chất xơ là một phần của carb: dòng thứ tư của bảng, theo gam so với mức ước tính (chủ dự án chọn 07/12/2026).
+  FiberLine? get _fiberLine => switch (fiber) {
+    NutrientStatus(:final totalAmount, target: final t?) => FiberLine(
+      grams: totalAmount,
+      target: t.value,
+      onTap: onOpenFiber,
+    ),
+    _ => null,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -138,8 +150,14 @@ class EnergyAndMacroCard extends StatelessWidget {
         Text(l10n.todayMacroHeader, style: t.titleSmall),
         const SizedBox(height: AppSpacing.sm),
       ],
-      if (!hasFood)
-        Text(isToday ? l10n.todayNoFood : l10n.todayNoFoodDay, style: context.secondaryText)
+      if (!hasFood) ...[
+        Text(isToday ? l10n.todayNoFood : l10n.todayNoFoodDay, style: context.secondaryText),
+        // Đã uống bột, viên chất xơ: Hôm nay chỉ có dòng này cho thấy lượng chất xơ, nên giữ lại.
+        if (_fiberLine case final f? when f.grams > 0) ...[
+          const SizedBox(height: AppSpacing.xs),
+          MacroTable(shares: const [], swatch: (_) => (cs.primary, BarPattern.solid), fiber: f, showHeader: false),
+        ],
+      ]
       // Có món chưa rõ đủ số: không đánh giá tỷ lệ, chỉ nói lý do (đặc tả audit-ux-2026-12-04, mục 3).
       else if (r.macroRatioNotComputed != null)
         Text(l10n.todayMacroNotRated(r.foodsMissingMacros), style: context.secondaryText)
@@ -148,15 +166,7 @@ class EnergyAndMacroCard extends StatelessWidget {
           macros: r.macros,
           expanded: macroTableExpanded,
           onToggle: onToggleMacroTable,
-          // Chất xơ là một phần của carb: dòng thứ tư của bảng, theo gam so với mức ước tính (chủ dự án chọn 07/12/2026).
-          fiber: switch (fiber) {
-            NutrientStatus(:final totalAmount, target: final t?) => FiberLine(
-              grams: totalAmount,
-              target: t.value,
-              onTap: onOpenFiber,
-            ),
-            _ => null,
-          },
+          fiber: _fiberLine,
         ),
     ],
   );

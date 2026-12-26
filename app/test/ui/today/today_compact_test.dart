@@ -134,6 +134,64 @@ void main() {
       }
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets(
+      'chưa ghi bữa nào, kể cả khi đã ghi viên bổ sung: chỉ có câu "Chưa ghi bữa ăn nào", không so 0% với mức '
+      'khuyến nghị; ghi món thì bảng hiện',
+      (tester) async {
+        usePhoneViewport(tester, size: const Size(412, 4000));
+        final state = await _state();
+        await pumpApp(tester, state, testTodayScreen(state));
+        void expectNoFood(String text, String reason) {
+          expect(find.text(text), findsOneWidget, reason: reason);
+          expect(find.byType(MacroShareBar), findsNothing, reason: reason);
+          expect(find.byType(MacroTable), findsNothing, reason: reason);
+        }
+
+        expectNoFood('Chưa ghi bữa ăn nào hôm nay.', 'ngày chưa ghi gì');
+
+        await state.recordDose('Kẽm', [_supp('zinc', 15)]);
+        await tester.pumpAndSettle();
+        expect(find.text('15/11 mg · 136%'), findsOneWidget, reason: 'lần uống đã vào ngày');
+        expectNoFood('Chưa ghi bữa ăn nào hôm nay.', 'chỉ có viên kẽm');
+
+        await _balanced(state);
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Chưa ghi bữa ăn nào'), findsNothing);
+        expect(find.byType(MacroShareBar), findsOneWidget);
+        expect(find.text('Đạm 20%'), findsOneWidget);
+
+        await state.setDay(clock.now().subtract(const Duration(days: 1)));
+        await state.recordDose('Kẽm', [_supp('zinc', 15)]);
+        await tester.pumpAndSettle();
+        expect(find.text('15/11 mg · 136%'), findsOneWidget);
+        expectNoFood('Chưa ghi bữa ăn nào.', 'ngày trước chỉ có viên kẽm');
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('chỉ mới uống bột chất xơ: dòng chất xơ vẫn hiện dưới câu chưa ghi bữa nào, chữ thường và chữ 200%', (
+      tester,
+    ) async {
+      for (final (width, scale) in [(412.0, 1.0), (360.0, 2.0)]) {
+        usePhoneViewport(tester, size: Size(width, 8000));
+        final state = await _state();
+        await state.recordDose('Bột chất xơ', [_supp('fiber', 5)]);
+        await pumpApp(tester, state, testTodayScreen(state), textScale: scale);
+
+        final reason = 'chữ ${scale}x';
+        expect(find.text('Chưa ghi bữa ăn nào hôm nay.'), findsOneWidget, reason: reason);
+        expect(find.byType(MacroShareBar), findsNothing, reason: reason);
+        expect(find.text('Đạm'), findsNothing, reason: reason);
+        expect(find.text('Khuyến nghị'), findsNothing, reason: 'không có cột khoảng của đạm, béo, carb');
+        final row = find.bySemanticsLabel(RegExp('^Chất xơ 5 g, mức ước tính từ 38 g, Thấp hơn'));
+        expect(row, findsOneWidget, reason: reason);
+        expect(tester.getSize(row).height, greaterThanOrEqualTo(AppSize.row), reason: reason);
+        expect(tester.takeException(), isNull, reason: reason);
+        await expectA11yGuidelines(tester);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
   });
 
   group('phần 1: khung cảnh báo', () {

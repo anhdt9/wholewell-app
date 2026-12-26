@@ -517,8 +517,8 @@ class TodayViewModel extends ChangeNotifier {
   // ---------------------------------------------------------------------------------------------------------------
   // Mục trong ngày
 
-  /// Có món hoặc lần uống bổ sung trong ngày.
-  bool get hasIntake => _data.foods.isNotEmpty || _data.doses.isNotEmpty;
+  /// Có món trong ngày. Không tính lần uống bổ sung: thành phần bổ sung không có đạm, béo, carb.
+  bool get hasFood => _data.foods.isNotEmpty;
   List<WaterRecord> get _waters => _water?.value ?? const [];
   bool get hasWater => _waters.isNotEmpty;
   double get waterTotalMl => _waters.fold<double>(0, (s, w) => s + w.ml);

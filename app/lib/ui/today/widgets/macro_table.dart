@@ -136,33 +136,37 @@ class MacroTable extends StatelessWidget {
               ),
             ),
           if (fiber != null)
-            InkWell(
-              onTap: fiber.onTap,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: AppSize.row),
-                child: Semantics(
-                  label: fiberSemantics(fiber),
-                  child: ExcludeSemantics(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(child: fiberName(shrink: true)),
-                              const SizedBox(width: AppSpacing.sm),
-                              fiberValue(fiber),
-                            ],
-                          ),
-                          Wrap(
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              Text('${l10n.todayFiberTargetLong(fmt(fiber.target))} · ', style: grey),
-                              fiberStatusLabel(fiber),
-                            ],
-                          ),
-                        ],
+            // Nút riêng (container): không gộp vào nhãn của cả thẻ Năng lượng.
+            Semantics(
+              container: true,
+              child: InkWell(
+                onTap: fiber.onTap,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: AppSize.row),
+                  child: Semantics(
+                    label: fiberSemantics(fiber),
+                    child: ExcludeSemantics(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(child: fiberName(shrink: true)),
+                                const SizedBox(width: AppSpacing.sm),
+                                fiberValue(fiber),
+                              ],
+                            ),
+                            Wrap(
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text('${l10n.todayFiberTargetLong(fmt(fiber.target))} · ', style: grey),
+                                fiberStatusLabel(fiber),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
