@@ -1,6 +1,6 @@
 # Trạng thái dự án
 
-Cập nhật 26/12/2026. Agent cập nhật tệp này khi xong một việc.
+Cập nhật 27/12/2026. Agent cập nhật tệp này khi xong một việc.
 
 Người mới nhận dự án: đọc [handoff.md](handoff.md) trước.
 
@@ -1779,3 +1779,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Màn Nguồn số liệu ghi "Trích" nhưng năm câu của quy tắc lịch là câu viết lại. Nay là nguyên văn của NIH ODS, đối chiếu bằng Claude in Chrome 26/12/2026. Ngưỡng 500 mg và 25 mg vẫn đúng với nguồn; `verify_pack.py` có ô kiểm ngưỡng và câu gốc.
     - Còn lại: lịch theo thứ hoặc có ngày kết thúc, hai lần sát hai bên nửa đêm (vd. 23:55 và 00:05 cùng thứ hai) vẫn tính là cách nhau 10 phút.
     - Test: `engine_test`, `use_cases_test`.
+346. **Đặc tả nháp: tỷ lệ đạm, béo, carb của ngày có rượu, bia** (27/12/2026, nhánh `dac-ta/ruou-bia-nang-luong`; phần còn lại của D11 trong kiểm toán dinh dưỡng; **chờ chủ dự án duyệt**, chưa có code). [Đặc tả](specs/ruou-bia-nang-luong.md).
+    - Lỗi: app bỏ quên năng lượng của cồn. Ngày 1.800 kcal thức ăn và 3 lon bia ghi carb 58%, đúng là 51%.
+    - Đề xuất: lấy gam cồn từ USDA (108 món), tính 7 kcal mỗi gam theo NASEM, thêm phần "Cồn" vào thanh. Ngày chỉ có món không có đạm, béo, carb thì không so với mức khuyến nghị.
+    - Đặc tả này thay quyết định 17/12/2026 giữ cách tính cũ, vì lý do khi đó ("App không ghi rượu") là sai.
