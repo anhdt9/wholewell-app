@@ -122,18 +122,18 @@ Ngày có món nhưng đạm, béo, carb đều bằng 0 thì thay thanh và b�
 
 ## Tiêu chí đạt
 
-- [ ] 1.800 kcal (18/27/55%) và 990 g Bia: đạm 15%, béo 22%, carb 51%, cồn 12%.
-- [ ] 1.800 kcal (15/37/48%) và 300 g Rượu vang đỏ: béo 32% "Trong khoảng", carb 44% "Thấp hơn", cồn 11%.
-- [ ] Bốn tỷ lệ chưa làm tròn cộng lại đúng 100%.
-- [ ] Ngày không có cồn: mọi ca fixtures hiện có cho cùng số như trước.
-- [ ] Bản dựng thư viện có đúng 108 món có dòng cồn. Các dòng khác giống hệt bản trước.
-- [ ] Bản dựng dừng nếu có món có cồn mà bốn phần cộng lại lệch quá 10% so với calo USDA công bố.
-- [ ] Bia không cồn: không hiện dòng Cồn, vẫn tính vào tổng.
-- [ ] Ngày chỉ có nước lọc hoặc rượu mạnh: hiện câu "Món đã ghi không có đạm, béo, carb.", không có "Thấp hơn".
-- [ ] Món nhà nấu có 100 g Rượu vang đỏ: cồn vào tổng của ngày.
-- [ ] Dòng Cồn không có mức khuyến nghị, không có mũi tên, không vào cảnh báo.
-- [ ] Trình đọc màn hình đọc đủ bốn phần. Chữ lớn ở màn 360 dp không tràn.
-- [ ] Python và Dart cho cùng kết quả trên các ca mới.
+- [x] 1.800 kcal (18/27/55%) và 990 g Bia: đạm 15%, béo 22%, carb 51%, cồn 12%.
+- [x] 1.800 kcal (15/37/48%) và 300 g Rượu vang đỏ: béo 32% "Trong khoảng", carb 44% "Thấp hơn", cồn 11%.
+- [x] Bốn tỷ lệ chưa làm tròn cộng lại đúng 100%.
+- [x] Ngày không có cồn: mọi ca fixtures hiện có cho cùng số như trước, trừ hai ngày mẫu không có đạm, béo, carb (`sugar_limit`, `dose_sugar`) nay không đánh giá thay vì ghi 0%.
+- [x] Bản dựng thư viện có đúng 108 món có dòng cồn. Các dòng khác giống hệt bản trước.
+- [x] Bản dựng dừng nếu có món có cồn mà bốn phần cộng lại lệch quá 10% so với calo USDA công bố.
+- [x] Bia không cồn: không hiện dòng Cồn, vẫn tính vào tổng.
+- [x] Ngày chỉ có nước lọc hoặc rượu mạnh: hiện câu "Món đã ghi không có đạm, béo, carb.", không có "Thấp hơn".
+- [x] Món nhà nấu có 100 g Rượu vang đỏ: cồn vào tổng của ngày.
+- [x] Dòng Cồn không có mức khuyến nghị, không có mũi tên, không vào cảnh báo.
+- [x] Trình đọc màn hình đọc đủ bốn phần. Chữ lớn ở màn 360 dp không tràn.
+- [x] Python và Dart cho cùng kết quả trên các ca mới.
 
 ## Ngoài phạm vi
 

@@ -108,7 +108,7 @@ Không thêm số hay quy tắc mới:
 ### 4. Tỷ lệ đạm, béo, carb: một thanh chồng
 
 - **Thanh:** thay ba thanh khoảng (`TargetRangeBar`) ở Hôm nay bằng một thanh chồng "Năng lượng đến từ".
-  - Ba đoạn đạm, béo, carb dài theo % năng lượng của mỗi nhóm, cộng lại 100%.
+  - Ba đoạn đạm, béo, carb dài theo % năng lượng của mỗi nhóm, cộng lại 100%. Ngày có rượu, bia có thêm đoạn Cồn, bốn đoạn cộng lại 100% (27/12/2026, [ruou-bia-nang-luong](ruou-bia-nang-luong.md)).
   - Số lấy từ `DailyReport`, không tính lại.
   - Thanh vẽ theo số chưa làm tròn.
 - **Dòng dưới thanh:** mỗi nhóm một dòng "{Nhóm} {x}% · khoảng {a}–{b}% · {trong khoảng | thấp hơn khoảng | cao hơn khoảng}".

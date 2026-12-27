@@ -60,7 +60,7 @@ Công cụ Python `tools/build_food_library.py` đọc dữ liệu tải về c�
   - `recipe_ingredients` (thêm 12/12/2026, đặc tả [home-recipe-from-template](home-recipe-from-template.md)): `food_id` (`recipe:<slug>`), `position`, `ingredient_id` (`usda:<fdc_id>`), `grams`; nguyên liệu của món mẫu theo thứ tự trong `vn_recipes.json`, để chép sang Món nhà nấu. Thư viện thiếu bảng này thì app báo lỗi toàn vẹn.
   - **Bộ khóa chuẩn trong `food_nutrients_per_100g`:**
     - Các khóa trong `pack.nutrients` (bao gồm cả `retinol`, `folicAcid`, `carbohydrate`, `protein`, `fiber`, `linoleic`, `ala`, các vitamin & khoáng chất);
-    - 3 khóa tính toán ngoài `pack.nutrients` của engine (`assessment.dart`): `energyKcal` (`kcal`), `fat` (`g`), `addedSugar` (`g`);
+    - 4 khóa tính toán ngoài `pack.nutrients` của engine (`assessment.dart`): `energyKcal` (`kcal`), `fat` (`g`), `addedSugar` (`g`), `alcohol` (`g`, từ USDA `1018`, thêm 27/12/2026 theo [ruou-bia-nang-luong](ruou-bia-nang-luong.md): 108 món, chỉ ghi khi lớn hơn 0; build dừng nếu đạm, béo, carb, cồn cộng lại lệch quá 10% so với calo USDA công bố);
     - 1 khóa chỉ dùng để hiển thị thông tin dinh dưỡng món ăn (không đưa vào tính toán hay giới hạn của engine): `totalSugar` (`g`, từ USDA `2000` / `1063`).
   - **Món USDA không có số năng lượng** (thêm 25/12/2026, sửa D10 của [kiểm toán dinh dưỡng](../audit-dinh-duong-2026-12-24.md)): 50 món Foundation Foods.
     - Vẫn nằm trong `foods` để món nhà nấu và lần ghi đã lưu đọc được theo mã, nhưng không vào chỉ mục tìm. Bản SR Legacy cùng tên có đủ số không bị loại vì trùng.

@@ -1,6 +1,6 @@
 # Thiết kế UX: tỷ lệ đạm, béo, carb của ngày có rượu, bia
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án, 27/12/2026)  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/ruou-bia-nang-luong.md](../specs/ruou-bia-nang-luong.md)
 
 Chỉ đổi phần "Năng lượng đến từ" của thẻ Năng lượng ở Hôm nay. Không có màn mới, nút mới hay bước mới.
@@ -112,7 +112,7 @@ Thẻ tính trên máy nên không có trạng thái đang tải hay lỗi riên
 
 Nhãn đọc của dòng ✓ giữ như hiện nay: "Đạm 15%, béo 22%, carb 51%, cả ba trong khoảng khuyến nghị". Các chữ khác giữ nguyên.
 
-Màn Nguồn số liệu có thêm một dòng cho hệ số mới: "NASEM – 1 g cồn cho 7 kcal", kèm câu gốc, ngày tra và nút mở trang, cùng kiểu các dòng khác.
+Màn Nguồn số liệu có thêm một dòng cho hệ số mới: "NASEM – Dietary Reference Intakes for Energy (2023), năng lượng của 1 gam đạm, béo, carb, cồn", kèm câu gốc, ngày tra và nút mở trang, cùng kiểu các dòng khác.
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
 
