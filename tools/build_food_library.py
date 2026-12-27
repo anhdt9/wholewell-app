@@ -28,7 +28,7 @@ RECIPES_PATH = DATA / "vn_recipes.json"
 OUT_DB = ROOT / "app/assets/food_library.db"
 OUT_MANIFEST = ROOT / "app/assets/food_library_manifest.json"
 
-LIBRARY_VERSION = "2026.12.27-2"
+LIBRARY_VERSION = "2026.12.27-3"
 BUILT_AT = "2026-12-27"
 USDA_RELEASE = "FDC Foundation 2026-10 / SR Legacy 2018-04 / FNDDS 2021-2023"
 FPED_RELEASE = "FPED 2021-2023"
@@ -101,6 +101,69 @@ def may_have_added_folic_acid(desc: str, category: str) -> bool:
     if UNENRICHED_RE.search(desc):
         return False
     return category not in NO_FOLIC_ACID_CATEGORIES or BREADED_RE.search(desc) is not None
+
+
+# Niacin tăng cường (USDA không tách khỏi niacin tự nhiên). FDA cho thêm niacin vào mọi loại thực phẩm (21 CFR 184.1530)
+# nên không có danh sách loại món theo luật như axit folic; suy từ số liệu USDA (tra ngày 27/12/2026):
+#   - Bột, bánh mì, mì, gạo, ngô tăng cường phải có cả niacin lẫn axit folic (21 CFR 137.165, 136.115, 139.115, 137.350,
+#     137.260, 137.305), nên USDA ghi axit folic thêm vào bằng 0 nghĩa là món không dùng bột hay gạo tăng cường.
+#   - Món có axit folic, vitamin B12 hay vitamin E thêm vào là món tăng cường: có thể có cả niacin.
+#   - Các nhóm và tên dưới đây hay được thêm niacin mà không kèm ba chất trên (vd. thanh ngũ cốc, đạm chay giả thịt): giữ.
+#     Nhóm có lẫn món thường (đậu phụ, nước cốt dừa, nước mía) thì nhận theo tên.
+#   - Thịt, cá, rau quả tươi: FDA coi việc tăng cường là không phù hợp (21 CFR 104.20(a)).
+ADDED_NUTRIENT_IDS = (1186, 1246, 1242)  # Folic acid; Vitamin B-12, added; Vitamin E, added
+NIACIN_FORTIFIED_CATEGORIES = {
+    # FNDDS
+    "Cereal bars",
+    "Diet sport and energy drinks",
+    "Enhanced water",
+    "Grits and other cooked cereals",
+    "Nutrition bars",
+    "Nutritional beverages",
+    "Other diet drinks",
+    "Pretzels/snack mix",
+    "Protein and nutritional powders",
+    "Ready-to-eat cereal, higher sugar (>21.2g/100g)",
+    "Ready-to-eat cereal, lower sugar (=<21.2g/100g)",
+    "Sport and energy drinks",
+    # SR Legacy
+    "Beverages",
+    "Breakfast Cereals",
+}
+NO_NIACIN_CATEGORIES = NO_FOLIC_ACID_CATEGORIES | {
+    "Beef Products",
+    "Lamb, Veal, and Game Products",
+    "Pork Products",
+    "Poultry Products",
+}
+# Rượu bia, cà phê, trà pha nằm chung nhóm "Beverages" của SR Legacy với đồ uống tăng cường.
+PLAIN_DRINK_RE = re.compile(r"^(alcoholic beverage|malt beverage|beverages, (coffee, (brewed|instant)|tea|water)\b)", re.I)
+# "unfortified", "vitamin D fortified", "fortified with vitamin C" không nói gì về niacin.
+OTHER_FORTIFIED_RE = re.compile(r"\b(not fortified|(vitamin d|calcium) fortified|fortified with (vitamin|calcium))\b", re.I)
+NO_ADDED_RE = re.compile(r"\b(unenriched|unfortified)\b", re.I)
+FORTIFIED_RE = re.compile(r"\b(enriched|fortified|added nutrients)\b", re.I)
+NIACIN_FORTIFIED_NAME_RE = re.compile(
+    r"\b(beverage powder|flavou?red drink|(bacon|sausage|breakfast link)\b.*\bmeatless"
+    r"|meat substitute|meat extender|textured vegetable protein)\b",
+    re.I,
+)
+
+
+def may_have_added_niacin(desc: str, category: str, food_nutrients: list[dict]) -> bool:
+    """Món có thể được thêm niacin: chỉ các món này mới bị ghi là chưa tách niacin tăng cường."""
+    if NO_ADDED_RE.search(desc):
+        return False
+    added = {(fn.get("nutrient") or {}).get("id"): fn.get("amount") for fn in food_nutrients}
+    if any((added.get(i) or 0) > 0 for i in ADDED_NUTRIENT_IDS):
+        return True
+    if FORTIFIED_RE.search(OTHER_FORTIFIED_RE.sub("", desc)) or NIACIN_FORTIFIED_NAME_RE.search(desc):
+        return True
+    if category in NIACIN_FORTIFIED_CATEGORIES:
+        return PLAIN_DRINK_RE.search(desc) is None
+    if added.get(1186) is not None:
+        return False
+    # USDA không cho số axit folic thêm vào: theo nhóm, thận trọng như folate.
+    return category not in NO_NIACIN_CATEGORIES or BREADED_RE.search(desc) is not None
 
 
 PROCESSED_WORDS_RE = re.compile(
@@ -594,6 +657,7 @@ def build_db(include_all_sr: bool = True) -> tuple[int, int, int]:
                 added_sugar_known = 0
 
         nuts, niacin_unsep, folate_unsep = extract_nutrients(obj, added_sugar_g)
+        niacin_unsep = niacin_unsep and may_have_added_niacin(desc, cat, obj["foodNutrients"])
         folate_unsep = folate_unsep and may_have_added_folic_acid(desc, cat)
         if not nuts:
             return

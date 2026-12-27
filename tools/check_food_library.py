@@ -8,6 +8,7 @@ Chạy trong CI, không cần tải dữ liệu USDA:
   - Món có retinol thì có vitamin A tổng, không nhỏ hơn retinol.
   - Món tìm được luôn có số năng lượng; món thiếu có tên tiếng Việt thì có bản đủ số cùng tên để tìm.
   - Chỉ món có thể được thêm axit folic (21 CFR 172.345) mới ghi là chưa tách axit folic.
+  - Chỉ món có thể được thêm niacin mới ghi là chưa tách niacin; mọi món có axit folic thêm vào đều mang dấu.
   - Tên khẩu phần USDA dạng "{số} {tên tiếng Việt} ({gam} g)", không còn NLEA, RACC.
 """
 import json
@@ -121,6 +122,36 @@ def main() -> int:
     unseparated = con.execute("SELECT count(*) FROM foods WHERE folate_unseparated = 1").fetchone()[0]
     if unseparated != 52:
         err(f"{unseparated} món chưa tách axit folic, mong 52: món mới thì xem có thuộc loại được thêm axit folic không")
+
+    # Món ghi "Niacin tăng cường chưa tách riêng" (thử trên S24 27/12/2026): món có bột, gạo tăng cường hoặc thuộc loại hay
+    # được thêm niacin (may_have_added_niacin trong build_food_library.py). Thịt, cá, rau quả, đậu phộng thì không.
+    for fid, name, want in (
+        ("usda:2758993", "Bánh mì gối trắng", True),
+        ("usda:789890", "Bột mì đa dụng, enriched", True),
+        ("usda:2708445", "Ngũ cốc ăn sáng", True),
+        ("usda:2708101", "Thanh ngũ cốc granola", True),
+        ("recipe:banh-mi-op-la", "Bánh mì ốp la", True),
+        ("usda:321360", "Cà chua bi (sống)", False),
+        ("usda:748967", "Trứng gà (sống)", False),
+        ("usda:2262072", "Bơ đậu phộng", False),
+        ("usda:790214", "Flour, rice, white, unenriched", False),
+        ("recipe:pho-bo", "Phở bò", False),
+    ):
+        got = con.execute("SELECT niacin_fortified_unseparated FROM foods WHERE id = ?", (fid,)).fetchone()
+        if got != (int(want),):
+            err(f"{fid} ({name}): niacin_fortified_unseparated là {got}, phải là {int(want)}")
+    missing = con.execute(
+        """
+        SELECT f.id FROM foods f WHERE f.niacin_fortified_unseparated = 0
+          AND EXISTS (SELECT 1 FROM food_nutrients_per_100g n WHERE n.food_id = f.id AND n.nutrient_id = 'folicAcid')
+          AND EXISTS (SELECT 1 FROM food_nutrients_per_100g n WHERE n.food_id = f.id AND n.nutrient_id = 'niacin')
+        """
+    ).fetchall()
+    if missing:
+        err(f"{len(missing)} món có axit folic thêm vào nhưng không ghi là chưa tách niacin, vd. {missing[:3]}")
+    niacin_unseparated = con.execute("SELECT count(*) FROM foods WHERE niacin_fortified_unseparated = 1").fetchone()[0]
+    if niacin_unseparated != 2674:
+        err(f"{niacin_unseparated} món chưa tách niacin, mong 2674: món mới thì xem có thể được thêm niacin không")
 
     # Cồn (đặc tả ruou-bia-nang-luong): năng lượng của đạm, béo, carb, cồn khớp calo của món, lệch không quá 10%.
     factors = pack["energyPerGram"]
