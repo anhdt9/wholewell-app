@@ -84,30 +84,65 @@ void main() {
       expect(asVitaminA.amounts, {'vitA': 900.0});
     });
 
-    test('Vitamin E: phân biệt tổng hợp (0.45 RDA / 0.90 UL mỗi IU) vs tự nhiên (0.67 mỗi IU)', () {
-      final syn = conv.convertIntakeLine(
-        const IntakeLineInput(
-          nutrientId: 'vitE',
-          source: IntakeSource.supplement,
-          form: NutrientForm.synthetic2r,
-          amount: 1000,
-          unit: LabelUnit.iu,
-        ),
-      );
-      expect(syn.amounts['vitE'], closeTo(450, 1e-9));
-      expect(syn.ulAmounts?['vitE'], closeTo(1000000 / 1100, 1e-9));
+    test(
+      'Vitamin E: phân biệt tổng hợp (0.45 RDA / 1.000 trên 1.100 UL mỗi IU) vs tự nhiên (0.67 / 1.000 trên 1.500)',
+      () {
+        final syn = conv.convertIntakeLine(
+          const IntakeLineInput(
+            nutrientId: 'vitE',
+            source: IntakeSource.supplement,
+            form: NutrientForm.synthetic2r,
+            amount: 1000,
+            unit: LabelUnit.iu,
+          ),
+        );
+        expect(syn.amounts['vitE'], closeTo(450, 1e-9));
+        expect(syn.ulAmounts?['vitE'], closeTo(1000000 / 1100, 1e-9));
 
-      final nat = conv.convertIntakeLine(
-        const IntakeLineInput(
-          nutrientId: 'vitE',
-          source: IntakeSource.supplement,
-          form: NutrientForm.natural2r,
-          amount: 1000,
-          unit: LabelUnit.iu,
-        ),
+        final nat = conv.convertIntakeLine(
+          const IntakeLineInput(
+            nutrientId: 'vitE',
+            source: IntakeSource.supplement,
+            form: NutrientForm.natural2r,
+            amount: 1000,
+            unit: LabelUnit.iu,
+          ),
+        );
+        expect(nat.amounts['vitE'], closeTo(670, 1e-9));
+        expect(nat.ulAmounts?['vitE'], closeTo(1000000 / 1500, 1e-9));
+      },
+    );
+
+    // Kiểm toán dinh dưỡng 24/12/2026 (D05): trước đây 1.500 IU thành 1.005 mg nên báo vượt.
+    test('Vitamin E tự nhiên 1.500 IU đúng bằng giới hạn, chưa vượt; 1.501 IU thì vượt; tổng hợp 1.100 và 1.101', () {
+      const p = Profile(ageYears: 30, sex: Sex.male, heightCm: 170, weightKg: 65);
+      bool over(String form, double iu) {
+        final line = conv.convertIntakeLine(
+          IntakeLineInput(
+            nutrientId: 'vitE',
+            source: IntakeSource.supplement,
+            form: form,
+            amount: iu,
+            unit: LabelUnit.iu,
+          ),
+        );
+        return dailyReport(pack, p, [
+          IntakeItem(label: 'E', source: IntakeSource.supplement, nutrients: line.amounts, ulNutrients: line.ulAmounts),
+        ]).ulFlags.any((f) => f.nutrientId == 'vitE');
+      }
+
+      expect(
+        [
+          for (final iu in [1500.0, 1501.0]) over(NutrientForm.natural2r, iu),
+        ],
+        [false, true],
       );
-      expect(nat.amounts['vitE'], closeTo(670, 1e-9));
-      expect(nat.ulAmounts, isNull);
+      expect(
+        [
+          for (final iu in [1100.0, 1101.0]) over(NutrientForm.synthetic2r, iu),
+        ],
+        [false, true],
+      );
     });
 
     // Kiểm toán dinh dưỡng 24/12/2026 (D05): trước đây đi vòng qua hai hệ số IU đã làm tròn nên 500 mg ra 1.010 mg, báo vượt.

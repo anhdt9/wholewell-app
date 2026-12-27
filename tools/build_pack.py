@@ -16,7 +16,7 @@ if hasattr(sys.stdout, "reconfigure"):
 
 # Tăng mỗi khi đổi nội dung gói hoặc cách tính của engine, kèm một dòng mới trong pack_history.json: báo cáo xuất ra ghi
 # phiên bản này, hai báo cáo cùng phiên bản phải tính như nhau. verify_pack.py dừng nếu nội dung đổi mà phiên bản không đổi.
-PACK_VERSION = "2026.12.27-1"
+PACK_VERSION = "2026.12.27-2"
 RETRIEVED = "2026-11-25"
 
 # ---------------------------------------------------------------- nguồn
@@ -535,7 +535,9 @@ UNIT_CONVERSIONS = {
     },
     "vitE_natural_IU_to_mg": 0.67,
     "vitE_synthetic_IU_to_mg": 0.45,
-    "vitE_ul_natural_IU_to_mg": 0.67,
+    # Hai hệ số cho giới hạn lấy đúng cặp số trong nih_ods_vit_e ("1,000 mg/day (1,500 IU/day of the natural form or
+    # 1,100 IU/day of the synthetic form)"), không dùng 0,67 đã làm tròn: 1.500 IU ra 1.005 mg nên báo vượt sai.
+    "vitE_ul_natural_IU_to_mg": 1000 / 1500,
     "vitE_ul_synthetic_IU_to_mg": 1000 / 1100,
     # Vitamin E ghi theo mg: FDA quy đổi thẳng giữa mg trên nhãn và mg dạng tổng hợp (all-rac). Không đi vòng qua hai hệ
     # số IU ở trên: chúng đã làm tròn, ghép lại ra 2,0202 nên 500 mg trên nhãn thành 1.010 mg.
@@ -767,16 +769,13 @@ HIGHLIGHT_FORMS = [
     {
         "id": "riboflavin_5_phosphate", "nutrient": "riboflavin", "nameVi": "Riboflavin 5'-phosphat (FMN)",
         "patterns": ["riboflavin 5", "riboflavin5", "flavin mononucleotide"],
-        "active": True,
-        "source": "nih_ods_riboflavin", "url": "https://ods.od.nih.gov/factsheets/Riboflavin-HealthProfessional/", "accessedDate": "2026-12-23",
-        "quote": "two major coenzymes, flavin mononucleotide (FMN; also known as riboflavin-5’-phosphate) and flavin adenine dinucleotide (FAD)",
+        # NIH ODS chỉ gọi FMN và FAD là "two major coenzymes", không gọi là dạng hoạt động (tra 27/12/2026).
+        "active": False,
     },
     {
         "id": "fad", "nutrient": "riboflavin", "nameVi": "Flavin adenin dinucleotit (FAD)",
         "patterns": ["flavin adenine dinucleotide", "fad"], "wholeWord": ["fad"],
-        "active": True,
-        "source": "nih_ods_riboflavin", "url": "https://ods.od.nih.gov/factsheets/Riboflavin-HealthProfessional/", "accessedDate": "2026-12-23",
-        "quote": "two major coenzymes, flavin mononucleotide (FMN; also known as riboflavin-5’-phosphate) and flavin adenine dinucleotide (FAD)",
+        "active": False,
     },
     {
         "id": "nicotinamide", "nutrient": "niacin", "nameVi": "Nicotinamid",

@@ -115,6 +115,7 @@ ActivitySummary activitySummary(ReferencePack pack, Iterable<WorkoutEntry> worko
       // Hoạt động tự thêm: mức gắng sức người dùng chọn (đặc tả custom-activity).
       intensity = c.intensity;
       strengthening = c.muscleStrengthening;
+      aerobic = c.aerobic;
     } else if (pack.activities[w.activityCode] case final a?) {
       intensity = a.met >= pack.vigorousMinMet
           ? WorkoutIntensity.vigorous
