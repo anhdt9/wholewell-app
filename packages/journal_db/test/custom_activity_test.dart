@@ -98,12 +98,55 @@ void main() {
         expect((await repo.customActivities()).single.name, 'Pickleball');
       });
 
+      test('chỉ tập tăng cơ: lưu, sửa và đọc ra ở hoạt động và buổi tập; không tăng cơ thì luôn là vận động liên '
+          'tục', () async {
+        CustomActivityInput input({bool strength = true, bool aerobic = false}) => CustomActivityInput(
+          name: 'Tạ ở nhà',
+          intensity: WorkoutIntensity.moderate,
+          muscleStrengthening: strength,
+          aerobic: aerobic,
+        );
+        final id = await repo.addCustomActivity(input());
+        final at = testNow();
+        await repo.addWorkout(at, WorkoutEntry(activityCode: customActivityCode(id), minutes: 30));
+        Future<(bool, bool)> read() async => (
+          (await repo.customActivities()).single.params.aerobic,
+          (await repo.workoutsOn(dayKey(at))).single.workout.custom!.aerobic,
+        );
+        expect(await read(), (false, false));
+        await repo.updateCustomActivity(id, input(aerobic: true));
+        expect(await read(), (true, true));
+        await repo.updateCustomActivity(id, input(strength: false));
+        expect(await read(), (true, true));
+      });
+
       test('sửa, ẩn hoạt động không còn: StateError', () async {
         await expectLater(repo.updateCustomActivity(999, _pickleball), throwsStateError);
         await expectLater(repo.setCustomActivityArchived(999, true), throwsStateError);
       });
     });
   }
+
+  test('nâng lược đồ v17 lên v18: hoạt động có tập tăng cơ tạo từ trước vẫn tính phút vận động', () async {
+    final o = testOpener(tempDir(), FakeSecureKeyStore());
+    final repo = await createdRepo(o);
+    final id = await repo.addCustomActivity(
+      const CustomActivityInput(name: 'Leo núi', intensity: WorkoutIntensity.vigorous, muscleStrengthening: true),
+    );
+    await repo.addWorkout(testNow(), WorkoutEntry(activityCode: customActivityCode(id), minutes: 40));
+    for (final sql in [...dropCustomActivitiesAerobic, 'UPDATE meta SET schema_version = 17']) {
+      await repo.db.customStatement(sql);
+    }
+    await repo.close();
+
+    final migrated = await reopened(o);
+    final v = await migrated.db.customSelect('SELECT schema_version FROM meta').getSingle();
+    expect(v.data['schema_version'], currentSchemaVersion);
+    final a = (await migrated.customActivities()).single;
+    expect((a.name, a.muscleStrengthening, a.aerobic), ('Leo núi', true, true));
+    final workout = (await migrated.workoutsOn(dayKey(testNow()))).single.workout;
+    expect((workout.minutes, workout.custom!.aerobic), (40.0, true));
+  });
 
   test('bản CSDL: sao lưu rồi khôi phục giữ hoạt động tự thêm; xuất dữ liệu có bảng mới', () async {
     final repo = await createdRepo(testOpener(tempDir(), FakeSecureKeyStore()));

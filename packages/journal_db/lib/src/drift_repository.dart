@@ -2886,7 +2886,7 @@ class DriftJournalRepository implements JournalRepository {
       // Kèm số của hoạt động tự thêm (kể cả đã ẩn): sửa số calo thì buổi tập cũ tính theo số mới.
       for (final r in await _select(
         'SELECT w.*, c.id AS c_id, c.name AS c_name, c.kcal_per_hour AS c_kcal, c.intensity AS c_intensity, '
-        'c.muscle_strengthening AS c_strength FROM workout_entries w '
+        'c.muscle_strengthening AS c_strength, c.aerobic AS c_aerobic FROM workout_entries w '
         "LEFT JOIN custom_activities c ON w.activity_code = '$customActivityCodePrefix' || c.id "
         'WHERE w.day >= ? AND w.day <= ? ORDER BY w.day, w.start_at, w.id',
         [fromDay, toDay],
@@ -2905,6 +2905,7 @@ class DriftJournalRepository implements JournalRepository {
                     kcalPerHour: r['c_kcal'] == null ? null : _d(r['c_kcal']),
                     intensity: WorkoutIntensity.values.byName(r['c_intensity']! as String),
                     muscleStrengthening: r['c_strength'] == 1,
+                    aerobic: r['c_aerobic'] == 1,
                   ),
             weightKg: r['weight_kg'] == null ? null : _d(r['weight_kg']),
           ),
@@ -2920,6 +2921,7 @@ class DriftJournalRepository implements JournalRepository {
     kcalPerHour: r['kcal_per_hour'] == null ? null : _d(r['kcal_per_hour']),
     intensity: WorkoutIntensity.values.byName(r['intensity']! as String),
     muscleStrengthening: r['muscle_strengthening'] == 1,
+    aerobic: r['aerobic'] == 1,
     archived: r['archived'] == 1,
   );
 
@@ -2935,15 +2937,25 @@ class DriftJournalRepository implements JournalRepository {
     ],
   );
 
+  /// Giá trị các cột người dùng nhập, theo thứ tự name, kcal_per_hour, intensity, muscle_strengthening, aerobic. Không
+  /// tập tăng cơ thì luôn có vận động liên tục: không có hoạt động nào không tính vào đâu cả.
+  List<Object?> _customActivityValues(CustomActivityInput input) => [
+    input.name.trim(),
+    input.kcalPerHour,
+    input.intensity.name,
+    input.muscleStrengthening ? 1 : 0,
+    input.aerobic || !input.muscleStrengthening ? 1 : 0,
+  ];
+
   @override
   Future<int> addCustomActivity(CustomActivityInput input) async {
     checkCustomActivityInput(input);
     return _guard(
       writes: JournalWrites.customActivity,
       () => _insert(
-        'INSERT INTO custom_activities (name, kcal_per_hour, intensity, muscle_strengthening, created_at) '
-        'VALUES (?, ?, ?, ?, ?)',
-        [input.name.trim(), input.kcalPerHour, input.intensity.name, input.muscleStrengthening ? 1 : 0, _nowMs],
+        'INSERT INTO custom_activities (name, kcal_per_hour, intensity, muscle_strengthening, aerobic, created_at) '
+        'VALUES (?, ?, ?, ?, ?, ?)',
+        [..._customActivityValues(input), _nowMs],
       ),
     );
   }
@@ -2953,8 +2965,9 @@ class DriftJournalRepository implements JournalRepository {
     checkCustomActivityInput(input);
     return _guard(writes: JournalWrites.customActivity, () async {
       final n = await _update(
-        'UPDATE custom_activities SET name = ?, kcal_per_hour = ?, intensity = ?, muscle_strengthening = ? WHERE id = ?',
-        [input.name.trim(), input.kcalPerHour, input.intensity.name, input.muscleStrengthening ? 1 : 0, id],
+        'UPDATE custom_activities SET name = ?, kcal_per_hour = ?, intensity = ?, muscle_strengthening = ?, aerobic = ? '
+        'WHERE id = ?',
+        [..._customActivityValues(input), id],
       );
       if (n == 0) throw StateError('Không còn hoạt động $id');
     });
