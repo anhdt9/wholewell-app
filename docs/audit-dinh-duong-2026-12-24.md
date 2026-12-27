@@ -173,19 +173,21 @@ Trong cùng 100 g, nhập 8 g bột đường, 2 g đường tổng, 12 g đư�
 
 ### D16 · P2 · Đúng ngưỡng vẫn có thể báo vượt do sai số số thực
 
-> **Đã sửa 26/12/2026**, xem mục 344 trong [status.md](status.md). Mọi chỗ so với giới hạn dùng chung một phép so, bỏ phần dư của phép cộng số thực và vẫn giữ lượng vượt thật rất nhỏ. Phần bên dưới mô tả bản trước khi sửa. Các ngày cũ cũng hiện đúng, vì cờ tính lại từ lần uống đã ghi.
+> **Đã sửa 26/12/2026**, xem mục 344 trong [status.md](status.md). Mọi chỗ so với giới hạn dùng chung một phép so, bỏ phần dư của phép cộng số thực và vẫn giữ lượng vượt thật rất nhỏ. Phần bên dưới mô tả bản trước khi sửa. Các ngày cũ cũng hiện đúng, vì cờ tính lại từ lần uống đã ghi. Phép so với mức khuyến nghị có cùng phần dư (đúng bằng mức vẫn bị ghi "dưới mức"), đã sửa 27/12/2026, mục 347.
 
 Ba dòng niacin bổ sung `0,1 + 32,2 + 2,7` mg bằng đúng 35 mg. Dart tính 35,00000000000001. `dri.dart:94–102,137–154` sinh cờ vượt khoảng 7,1 × 10⁻¹⁵ mg. `ul_flag_views.dart:36–41` làm tròn thành vượt 0 mg, 0%. Cần so nhất quán trên độ chính xác đầu vào giữa Dart và Python. Không làm tròn đến số hiển thị trước khi kiểm. Giữ ca thực sự vượt rất nhỏ, thử nhiều thứ tự cộng, đổi khẩu phần, tính trung bình và đường bổ sung.
 
 ### D17 · P2 · Lịch có thể gộp các lần uống cách nhau hai giờ thành “cùng lúc”
 
-> **Đã sửa 26/12/2026**, xem mục 345 trong [status.md](status.md). Sắt chỉ cộng khi các lần sắt và lần kẽm nằm gọn trong một khung 60 phút. Câu gốc của cả năm quy tắc lịch đã đối chiếu lại và thay bằng nguyên văn NIH ODS. Phần bên dưới mô tả bản trước khi sửa. Còn lại: lịch theo thứ hoặc có ngày kết thúc, hai lần sát hai bên nửa đêm (vd. 23:55 và 00:05 cùng thứ hai) vẫn tính là cách nhau 10 phút; khoảng 60 phút vẫn là quy ước đã duyệt của app.
+> **Đã sửa 26/12/2026**, xem mục 345 trong [status.md](status.md). Sắt chỉ cộng khi các lần sắt và lần kẽm nằm gọn trong một khung 60 phút. Câu gốc của cả năm quy tắc lịch đã đối chiếu lại và thay bằng nguyên văn NIH ODS. Phần bên dưới mô tả bản trước khi sửa. Phần hai bên nửa đêm (vd. 23:55 và 00:05 cùng thứ hai) đã sửa 27/12/2026, xem mục 347. Còn lại: hai lịch không chạy chung ngày nào (23:55 chỉ thứ hai, 00:05 chỉ thứ ba) chưa được nhắc; khoảng 60 phút vẫn là quy ước đã duyệt của app.
 
 Với sắt 13 mg lúc 8 giờ, kẽm 8 mg lúc 9 giờ, sắt 12 mg lúc 10 giờ, engine cộng sắt thành 25 mg và đưa ra câu khẳng định làm giảm hấp thu kẽm. Hai lần sắt cách nhau 120 phút. Cặp 00:05 và 23:55 cùng ngày cũng bị coi là cách nhau 10 phút do tính theo mặt đồng hồ.
 
 [NIH ODS về kẽm](https://ods.od.nih.gov/factsheets/Zinc-HealthProfessional/) mô tả khả năng ảnh hưởng khi dùng đồng thời. Khoảng 60 phút và cộng dồn qua hai phía là quy ước của app. `schedule.dart:74–77,188–230`, `tools/build_pack.py:670–685`. Tách lưu ý giờ gần nhau khỏi khẳng định dùng đồng thời, kiểm ngày liền kề thật với lịch một lần hoặc các thứ khác nhau. Đối chiếu riêng các câu về [sắt và canxi](https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/), [canxi mỗi lần](https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/) và [vitamin D cùng thức ăn](https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/). Không coi 60 phút là khoảng cách y khoa bắt buộc.
 
 ### D18 · P2 · Bộ kiểm lịch bỏ dòng chỉ có lượng để so giới hạn
+
+> **Đã sửa 27/12/2026**, xem mục 347 trong [status.md](status.md). Kiểm lịch, xem trước khi lưu, phần chưa uống của hôm nay và bảng chất trùng đều giữ dòng này. Phần bên dưới mô tả bản trước khi sửa.
 
 **Đã tái hiện từ mô hình, chưa chứng minh đường tạo qua giao diện hiện tại.** Truyền một sản phẩm chỉ có magie 400 mg, dạng chưa rõ, `isCompound=true`. Engine trả `amounts={}`, `ulAmounts={magnesium:400}`. Kiểm lịch trả 0 cờ, kiểm ngày trả 1. `schedule_safety_use_case.dart:134–145` bỏ mục khi bảng lượng thường rỗng. `supplement_overlap_use_case.dart:201–209` có cùng điều kiện. Màn sửa hiện giới hạn chất có tùy chọn hợp chất, không có lựa chọn này cho magie.
 
@@ -238,6 +240,8 @@ Trung bình 7 ngày, lịch sử 30 ngày và CSV dùng hồ sơ hiện tại v�
 Bài tạ có sẵn được loại khỏi phút aerobic. Bài tự nhập có đánh dấu tăng cơ vẫn mặc định `aerobic=true`. Cùng 30 phút tập tạ mức mạnh, hai đường có thể lệch 60 phút tương đương vừa trong tuần. Cần xác định khi nào một bài thực sự có cả hai phần trước khi tính mục tiêu tuần và gợi ý mức vận động.
 
 ### Q4 · Không nhận diện được phiên bản quy tắc từ báo cáo
+
+> **Đã sửa 27/12/2026**, xem mục 347 trong [status.md](status.md). Gói lên `2026.12.27-1`; `tools/pack_history.json` ghi lịch sử và `verify_pack.py` dừng nếu nội dung đổi mà phiên bản không đổi. Lần ghi cũ giữ phiên bản và số đã lưu, không tính lại.
 
 `tools/build_pack.py:17–18` vẫn ghi `2026.11.25-2`, ngày 25/11, dù có thay đổi natri, hoạt động và dạng chất đến 23/12. `report_builder.dart:177–185` xuất phiên bản này. Hai báo cáo có thể cùng mã nhưng áp dụng quy tắc khác nhau. Cần tăng phiên bản khi đổi nội dung ảnh hưởng phép tính, kèm lịch sử thay đổi. Trước khi tính lại dữ liệu cũ, tách dòng có thể tái lập từ nhãn gốc khỏi dòng thiếu thông tin. Không âm thầm thay lịch sử.
 
