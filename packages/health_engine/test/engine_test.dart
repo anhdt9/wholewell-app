@@ -935,6 +935,8 @@ void main() {
               scheduleId: (d['scheduleId'] as num).toInt(),
               productId: (d['productId'] as num).toInt(),
               timeOfDay: (d['timeOfDay'] as num).toInt(),
+              runsPreviousDay: d['runsPreviousDay'] as bool? ?? true,
+              runsNextDay: d['runsNextDay'] as bool? ?? true,
               nutrients: [
                 for (final n in (d['nutrients'] as List).cast<Map<String, dynamic>>())
                   ScheduledNutrient(

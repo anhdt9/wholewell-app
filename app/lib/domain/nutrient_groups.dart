@@ -125,14 +125,14 @@ class NutrientEntry {
   double? get _target => status.target?.value;
 
   /// Đủ mức khuyến nghị, không vượt giới hạn.
-  bool get adequate => !overLimit && _target != null && status.totalAmount >= _target!;
+  bool get adequate => !overLimit && _target != null && reachesTarget(status.totalAmount, _target!);
 
   /// Dưới mức khuyến nghị (đã có số), không vượt giới hạn.
   bool get under => !overLimit && _isUnder;
 
   bool get _isUnder =>
       _target != null &&
-      status.totalAmount < _target! &&
+      !reachesTarget(status.totalAmount, _target!) &&
       !noFoodData &&
       !noUnderTargetNutrients.contains(status.nutrientId);
 

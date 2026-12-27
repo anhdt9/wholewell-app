@@ -63,7 +63,8 @@ analysis_options.yaml     lint chung cho mọi package
 docs/                     plan.md, refactor-plan.md, architecture.md, adr/, status.md, handoff.md, specs/ (đặc tả), design/ (thiết kế UX + nguyên tắc)
 tools/                    Python: nguồn số liệu và kiểm tra
   build_pack.py           NGUỒN SỐ LIỆU DUY NHẤT → sinh reference_pack.json (engine + app)
-  verify_pack.py          kiểm cấu trúc + ô đối chiếu bảng NASEM gốc
+  verify_pack.py          kiểm cấu trúc + ô đối chiếu bảng NASEM gốc + phiên bản gói
+  pack_history.json       lịch sử phiên bản gói: đổi nội dung gói hay cách tính của engine thì tăng PACK_VERSION, thêm một dòng
   reference_engine.py     engine viết lại bằng Python → packages/health_engine/test/fixtures/cases.json
 packages/health_engine/   engine thuần Dart (không I/O, không Flutter, không mạng) + test
 packages/journal_db/      CSDL mã hóa thuần Dart (drift + SQLite3MultipleCiphers); models.dart chỉ chứa model

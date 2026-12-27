@@ -18667,6 +18667,59 @@
      "uncertain": false
     }
    ],
+   "midnight_same_weekday_only": [],
+   "midnight_early_dose_runs_tomorrow": [
+    {
+     "ruleId": "ca_iron_co_timing",
+     "severity": "notice",
+     "timeOfDay": 1435,
+     "productIds": [
+      80,
+      81
+     ],
+     "uncertain": true
+    }
+   ],
+   "midnight_late_dose_ran_yesterday": [
+    {
+     "ruleId": "ca_iron_co_timing",
+     "severity": "notice",
+     "timeOfDay": 1435,
+     "productIds": [
+      80,
+      81
+     ],
+     "uncertain": true
+    }
+   ],
+   "midnight_late_starts_early_ends": [],
+   "midnight_iron_zinc_same_weekday_only": [],
+   "midnight_zinc_runs_tomorrow": [
+    {
+     "ruleId": "iron_zinc_co_timing",
+     "severity": "notice",
+     "timeOfDay": 5,
+     "productIds": [
+      80,
+      81
+     ],
+     "uncertain": false
+    }
+   ],
+   "midnight_zinc_daily_iron_mixed": [
+    {
+     "ruleId": "iron_zinc_co_timing",
+     "severity": "notice",
+     "timeOfDay": 5,
+     "productIds": [
+      80,
+      81,
+      82
+     ],
+     "uncertain": false
+    }
+   ],
+   "midnight_iron_split_not_same_night": [],
    "ca_exactly_500_with_float_residue": []
   },
   "windowMatch": {
@@ -19656,6 +19709,338 @@
        "amount": 8.0
       }
      ]
+    }
+   ]
+  },
+  {
+   "name": "midnight_same_weekday_only",
+   "mealTimes": {
+    "breakfast": 420,
+    "lunch": 720,
+    "dinner": 1140
+   },
+   "doses": [
+    {
+     "scheduleId": 50,
+     "productId": 80,
+     "timeOfDay": 1435,
+     "nutrients": [
+      {
+       "nutrientId": "calcium",
+       "form": "unknown",
+       "amount": 300.0
+      }
+     ],
+     "runsPreviousDay": false,
+     "runsNextDay": false
+    },
+    {
+     "scheduleId": 51,
+     "productId": 81,
+     "timeOfDay": 5,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "unknown",
+       "amount": 10.0
+      }
+     ],
+     "runsPreviousDay": false,
+     "runsNextDay": false
+    }
+   ]
+  },
+  {
+   "name": "midnight_early_dose_runs_tomorrow",
+   "mealTimes": {
+    "breakfast": 420,
+    "lunch": 720,
+    "dinner": 1140
+   },
+   "doses": [
+    {
+     "scheduleId": 50,
+     "productId": 80,
+     "timeOfDay": 1435,
+     "nutrients": [
+      {
+       "nutrientId": "calcium",
+       "form": "unknown",
+       "amount": 300.0
+      }
+     ],
+     "runsPreviousDay": false,
+     "runsNextDay": false
+    },
+    {
+     "scheduleId": 51,
+     "productId": 81,
+     "timeOfDay": 5,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "unknown",
+       "amount": 10.0
+      }
+     ],
+     "runsPreviousDay": false,
+     "runsNextDay": true
+    }
+   ]
+  },
+  {
+   "name": "midnight_late_dose_ran_yesterday",
+   "mealTimes": {
+    "breakfast": 420,
+    "lunch": 720,
+    "dinner": 1140
+   },
+   "doses": [
+    {
+     "scheduleId": 50,
+     "productId": 80,
+     "timeOfDay": 1435,
+     "nutrients": [
+      {
+       "nutrientId": "calcium",
+       "form": "unknown",
+       "amount": 300.0
+      }
+     ],
+     "runsPreviousDay": true,
+     "runsNextDay": false
+    },
+    {
+     "scheduleId": 51,
+     "productId": 81,
+     "timeOfDay": 5,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "unknown",
+       "amount": 10.0
+      }
+     ],
+     "runsPreviousDay": false,
+     "runsNextDay": false
+    }
+   ]
+  },
+  {
+   "name": "midnight_late_starts_early_ends",
+   "mealTimes": {
+    "breakfast": 420,
+    "lunch": 720,
+    "dinner": 1140
+   },
+   "doses": [
+    {
+     "scheduleId": 50,
+     "productId": 80,
+     "timeOfDay": 1435,
+     "nutrients": [
+      {
+       "nutrientId": "calcium",
+       "form": "unknown",
+       "amount": 300.0
+      }
+     ],
+     "runsPreviousDay": false,
+     "runsNextDay": true
+    },
+    {
+     "scheduleId": 51,
+     "productId": 81,
+     "timeOfDay": 5,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "unknown",
+       "amount": 10.0
+      }
+     ],
+     "runsPreviousDay": true,
+     "runsNextDay": false
+    }
+   ]
+  },
+  {
+   "name": "midnight_iron_zinc_same_weekday_only",
+   "mealTimes": {
+    "breakfast": 420,
+    "lunch": 720,
+    "dinner": 1140
+   },
+   "doses": [
+    {
+     "scheduleId": 50,
+     "productId": 80,
+     "timeOfDay": 1435,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "unknown",
+       "amount": 25.0
+      }
+     ],
+     "runsPreviousDay": false,
+     "runsNextDay": false
+    },
+    {
+     "scheduleId": 51,
+     "productId": 81,
+     "timeOfDay": 5,
+     "nutrients": [
+      {
+       "nutrientId": "zinc",
+       "form": "unknown",
+       "amount": 8.0
+      }
+     ],
+     "runsPreviousDay": false,
+     "runsNextDay": false
+    }
+   ]
+  },
+  {
+   "name": "midnight_zinc_runs_tomorrow",
+   "mealTimes": {
+    "breakfast": 420,
+    "lunch": 720,
+    "dinner": 1140
+   },
+   "doses": [
+    {
+     "scheduleId": 50,
+     "productId": 80,
+     "timeOfDay": 1435,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "unknown",
+       "amount": 25.0
+      }
+     ],
+     "runsPreviousDay": false,
+     "runsNextDay": false
+    },
+    {
+     "scheduleId": 51,
+     "productId": 81,
+     "timeOfDay": 5,
+     "nutrients": [
+      {
+       "nutrientId": "zinc",
+       "form": "unknown",
+       "amount": 8.0
+      }
+     ],
+     "runsPreviousDay": false,
+     "runsNextDay": true
+    }
+   ]
+  },
+  {
+   "name": "midnight_zinc_daily_iron_mixed",
+   "mealTimes": {
+    "breakfast": 420,
+    "lunch": 720,
+    "dinner": 1140
+   },
+   "doses": [
+    {
+     "scheduleId": 50,
+     "productId": 80,
+     "timeOfDay": 1435,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "unknown",
+       "amount": 25.0
+      }
+     ],
+     "runsPreviousDay": true,
+     "runsNextDay": true
+    },
+    {
+     "scheduleId": 51,
+     "productId": 81,
+     "timeOfDay": 5,
+     "nutrients": [
+      {
+       "nutrientId": "zinc",
+       "form": "unknown",
+       "amount": 8.0
+      }
+     ],
+     "runsPreviousDay": true,
+     "runsNextDay": true
+    },
+    {
+     "scheduleId": 52,
+     "productId": 82,
+     "timeOfDay": 30,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "unknown",
+       "amount": 25.0
+      }
+     ],
+     "runsPreviousDay": false,
+     "runsNextDay": false
+    }
+   ]
+  },
+  {
+   "name": "midnight_iron_split_not_same_night",
+   "mealTimes": {
+    "breakfast": 420,
+    "lunch": 720,
+    "dinner": 1140
+   },
+   "doses": [
+    {
+     "scheduleId": 50,
+     "productId": 80,
+     "timeOfDay": 1435,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "unknown",
+       "amount": 13.0
+      }
+     ],
+     "runsPreviousDay": false,
+     "runsNextDay": false
+    },
+    {
+     "scheduleId": 51,
+     "productId": 81,
+     "timeOfDay": 5,
+     "nutrients": [
+      {
+       "nutrientId": "zinc",
+       "form": "unknown",
+       "amount": 8.0
+      }
+     ],
+     "runsPreviousDay": true,
+     "runsNextDay": true
+    },
+    {
+     "scheduleId": 52,
+     "productId": 82,
+     "timeOfDay": 10,
+     "nutrients": [
+      {
+       "nutrientId": "iron",
+       "form": "unknown",
+       "amount": 12.0
+      }
+     ],
+     "runsPreviousDay": false,
+     "runsNextDay": false
     }
    ]
   },

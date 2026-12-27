@@ -102,7 +102,7 @@ class SupplementOverlapUseCase {
       for (final d in days)
         for (final items in d.values)
           for (final it in items)
-            for (final e in it.nutrients.entries)
+            for (final e in [...it.nutrients.entries, ...?it.ulNutrients?.entries])
               if (e.value > 0 && pack.nutrients.containsKey(e.key) && !_isUlKeyOnly(e.key)) e.key,
     };
     final out = <NutrientOverlap>[];
@@ -115,7 +115,7 @@ class SupplementOverlapUseCase {
       // Ngày được chọn: tổng lớn nhất trong các ngày chất có trong từ 2 sản phẩm.
       int? pick;
       for (var i = 0; i < days.length; i++) {
-        final count = days[i].values.where((items) => _sum(items, id) > 0).length;
+        final count = days[i].values.where((items) => _sum(items, id) > 0 || _counted(id, items) > 0).length;
         if (count < 2) continue;
         if (pick == null || totals[i] > totals[pick]) pick = i;
       }
@@ -222,7 +222,7 @@ class SupplementOverlapUseCase {
         if (l.nutrientId != null) l,
     ];
     final item = itemFromLines(label: names[s.productId]!, source: IntakeSource.supplement, lines: lines);
-    return item.nutrients.isEmpty ? null : item;
+    return item.hasAmounts ? item : null;
   }
 
   /// Lượng chất [id] của [items] để so với giới hạn (đơn vị của chất mang giới hạn); chất không có giới hạn thì là cả

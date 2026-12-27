@@ -77,6 +77,9 @@ const _limitTolerance = 1e-9;
 /// tắc lịch). Bằng đúng giới hạn thì chưa vượt; không làm tròn lượng trước khi so.
 bool exceedsLimit(double amount, double limit) => amount - limit > limit * _limitTolerance;
 
+/// [amount] đã đủ mức khuyến nghị [target]: tổng thật đúng bằng mức mà phép cộng số thực ra 7,999999999999999 thì vẫn đủ.
+bool reachesTarget(double amount, double target) => !exceedsLimit(target, amount);
+
 /// Kiểm tra nguồn nạp có nằm trong phạm vi UL của chất hay không.
 bool isSourceInUlScope(UlScope scope, IntakeSource source) => switch (scope) {
   UlScope.total => true,

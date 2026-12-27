@@ -141,13 +141,16 @@ class ScheduleSafetyUseCase {
         source: IntakeSource.supplement,
         lines: lines,
       );
-      if (item.nutrients.isNotEmpty) items.add((s.productId, item));
+      // Dòng hợp chất chưa rõ dạng chỉ có lượng để so giới hạn, không có lượng thường (kiểm toán dinh dưỡng D18).
+      if (item.hasAmounts) items.add((s.productId, item));
     }
     return items;
   }
 
-  /// Đánh giá các quy tắc lịch từ gói dữ liệu (thuần dữ liệu).
+  /// Đánh giá các quy tắc lịch từ gói dữ liệu (thuần dữ liệu) với [schedules], các lịch chạy vào ngày [day]
+  /// (`YYYY-MM-DD`).
   List<ScheduleNotice> notices({
+    required String day,
     required List<Schedule> schedules,
     required Map<int, List<ProductIngredient>> ingredients,
     required DayTimesSettings dayTimes,
@@ -158,6 +161,7 @@ class ScheduleSafetyUseCase {
       lunch: dayTimes.hasLunch ? dayTimes.lunch : null,
       dinner: dayTimes.hasDinner ? dayTimes.dinner : null,
     );
+    final (before, after) = (previousDay(day), nextDay(day));
     final inputs = <ScheduledDoseInput>[];
     for (final s in schedules) {
       // Lịch không giờ cố định không có giờ để so với các quy tắc về khoảng cách giờ uống.
@@ -172,7 +176,16 @@ class ScheduleSafetyUseCase {
           nuts.add(ScheduledNutrient(nutrientId: l.nutrientId!, form: l.form ?? 'unknown', amount: val));
         }
       }
-      inputs.add(ScheduledDoseInput(scheduleId: s.id, productId: s.productId, timeOfDay: s.timeOfDay, nutrients: nuts));
+      inputs.add(
+        ScheduledDoseInput(
+          scheduleId: s.id,
+          productId: s.productId,
+          timeOfDay: s.timeOfDay,
+          nutrients: nuts,
+          runsPreviousDay: s.runsOn(before),
+          runsNextDay: s.runsOn(after),
+        ),
+      );
     }
     return evaluateScheduleRules(pack, mealTimes, inputs);
   }

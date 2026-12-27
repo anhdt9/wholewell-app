@@ -422,7 +422,7 @@ class SupplementsViewModel extends ChangeNotifier {
     _noticeIngredients = ingredients;
     _noticeDayTimes = dayTimes;
     return _noticeProducts = Set<int>.unmodifiable({
-      for (final n in _safety.notices(schedules: list, ingredients: ingredients, dayTimes: dayTimes))
+      for (final n in _safety.notices(day: _day, schedules: list, ingredients: ingredients, dayTimes: dayTimes))
         if (n.severity == 'notice') ...n.productIds,
     });
   }

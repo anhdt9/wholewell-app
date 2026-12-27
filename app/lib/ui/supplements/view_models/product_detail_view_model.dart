@@ -275,6 +275,7 @@ class ProductDetailViewModel extends ChangeNotifier {
   /// Lưu ý theo lịch hôm nay liên quan sản phẩm (không gồm gợi ý), mỗi quy tắc một mục.
   List<GroupedScheduleNotice> get notices => ScheduleSafetyUseCase.group([
     for (final n in _safety.notices(
+      day: _day,
       schedules: _today.value.schedules,
       ingredients: _catalog.value.ingredients,
       dayTimes: _settings.value.dayTimes,

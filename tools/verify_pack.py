@@ -5,8 +5,10 @@ Các ô "GOLDEN" dưới đây được nhập lại độc lập từ nguồn g
 để bắt lỗi gõ nhầm trong build_pack.py.
 Chạy: python3 tools/verify_pack.py  (thoát mã 1 nếu có lỗi)
 """
+import hashlib
 import json
 import pathlib
+import re
 import sys
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -529,6 +531,39 @@ def evidence_errors(pack):
     return out
 
 
+HISTORY = json.loads((pathlib.Path(__file__).resolve().parent / "pack_history.json").read_text(encoding="utf-8"))
+
+
+def content_hash(pack):
+    """Mã SHA-256 của nội dung gói, không tính chính số phiên bản."""
+    body = {k: v for k, v in pack.items() if k != "version"}
+    return hashlib.sha256(json.dumps(body, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def version_errors(pack, history):
+    """Phiên bản của gói là dòng cuối lịch sử, đúng nội dung đã ghi; phiên bản chỉ tăng (kiểm toán dinh dưỡng Q4)."""
+    out = []
+
+    def order(version):
+        day, _, n = version.partition("-")
+        return day, int(n)
+
+    versions = [h["version"] for h in history]
+    if any(not re.fullmatch(r"\d{4}\.\d{2}\.\d{2}-\d+", v) for v in versions):
+        return ["pack_history.json: phiên bản phải có dạng YYYY.MM.DD-n"]
+    if any(order(a) >= order(b) for a, b in zip(versions, versions[1:])):
+        out.append("pack_history.json: phiên bản phải tăng dần, không trùng")
+    if any(not h.get("changeVi") for h in history):
+        out.append("pack_history.json: mỗi phiên bản cần changeVi")
+    last = history[-1]
+    if pack["version"] != last["version"]:
+        out.append(f"phiên bản gói {pack['version']} khác dòng cuối pack_history.json ({last['version']})")
+    elif last.get("sha256") != content_hash(pack):
+        out.append(f"nội dung gói đã đổi mà phiên bản vẫn là {pack['version']}: tăng PACK_VERSION và thêm dòng mới vào "
+                   f"pack_history.json với sha256 {content_hash(pack)}")
+    return out
+
+
 def self_test():
     """Ca âm: thiếu ngày tra, thiếu câu gốc của nguồn, câu gốc quá dài, quy tắc lịch thiếu câu gốc, bỏ khóa nguồn."""
     import copy
@@ -585,6 +620,15 @@ def self_test():
     q = copy.deepcopy(p)
     q["formNotes"][0]["textVi"] = "Dạng này tốt nhất"
     form_cases.append(("chữ cấm", q, "chữ cấm"))
+    q = copy.deepcopy(p)
+    q["nutrients"][0]["target"][next(iter(q["nutrients"][0]["target"]))] += 1
+    assert any("nội dung gói đã đổi" in e for e in version_errors(q, HISTORY)), "đổi số mà không tăng phiên bản"
+    q["version"] = "2099.01.01-1"
+    assert any("khác dòng cuối" in e for e in version_errors(q, HISTORY)), "tăng phiên bản mà không ghi lịch sử"
+    repeated = [*HISTORY, HISTORY[-1]]
+    assert any("tăng dần" in e for e in version_errors(p, repeated)), "phiên bản trùng"
+    assert not version_errors(p, HISTORY), version_errors(p, HISTORY)
+    print("self-test OK: phiên bản gói theo nội dung")
     for name, pack, want in form_cases:
         got = form_errors(pack)
         assert any(want in e for e in got), (name, got)
@@ -599,6 +643,7 @@ if "--self-test" in sys.argv:
     self_test()
 
 errors.extend(evidence_errors(p))
+errors.extend(version_errors(p, HISTORY))
 
 if errors:
     print("LỖI:")
