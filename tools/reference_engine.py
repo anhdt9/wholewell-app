@@ -292,22 +292,35 @@ def macro_ratio_days(days):
     return clean
 
 
+MACROS = ("protein", "fat", "carbohydrate")
+
+
+def macro_ratio(days, pack=PACK):
+    """(tỷ lệ % của từng chất, tỷ lệ % của cồn, lý do không đánh giá). Mẫu số là tổng năng lượng: đạm, béo, carb và cồn
+    (đặc tả ruou-bia-nang-luong). Cả ba chất đều làm tròn ra 0% thì không đánh giá."""
+    clean = macro_ratio_days(days)
+    if clean is None:
+        return None, None, "incompleteMacroData"
+    kcal = {m: sum(it["n"].get(m, 0.0) for day in clean for it in day) * pack["energyPerGram"][m]
+            for m in (*MACROS, "alcohol")}
+    total = sum(kcal.values())
+    pct = {m: 0.0 if total == 0 else kcal[m] / total * 100.0 for m in kcal}
+    if any(len(day) > 0 for day in clean) and all(pct[m] < 0.5 for m in MACROS):
+        return None, None, "noMacroEnergy"
+    alcohol = pct.pop("alcohol")
+    return pct, alcohol, None
+
+
 def macros(p, days, average=False, pack=PACK):
     g = group_def(p, pack)
     amdr = pack["amdr"][g["amdrKey"]]
     if average:
         days = [d for d in days if len(d) > 0]
     n_days = len(days)
-    keys = ("protein", "fat", "carbohydrate")
-    totals = {m: sum(it["n"].get(m, 0.0) for day in days for it in day) for m in keys}
-    clean = macro_ratio_days(days)
-    ratio = None
-    if clean is not None:
-        kcal = {m: sum(it["n"].get(m, 0.0) for day in clean for it in day) * pack["energyPerGram"][m] for m in keys}
-        tot_kcal = sum(kcal.values())
-        ratio = {m: 0.0 if tot_kcal == 0 else kcal[m] / tot_kcal * 100.0 for m in keys}
+    totals = {m: sum(it["n"].get(m, 0.0) for day in days for it in day) for m in MACROS}
+    ratio, _, _ = macro_ratio(days, pack)
     res = {}
-    for m in keys:
+    for m in MACROS:
         lo, hi = amdr[m]
         grams = totals[m] / n_days if (average and n_days > 0) else (0.0 if average else totals[m])
         pct = None if ratio is None else ratio[m]
@@ -494,7 +507,8 @@ def daily_report(p, today, workouts=(), last7=(), workouts7=(), pack=PACK):
             if w.get("custom") is None or w["custom"].get("kcalPerHour") is not None
         ),
         "macros": macros(p, [today], False, pack),
-        "macroRatioNotComputed": "incompleteMacroData" if macro_ratio_days([today]) is None else None,
+        "macroRatioNotComputed": macro_ratio([today], pack)[2],
+        "alcoholPercentEnergy": macro_ratio([today], pack)[1],
         "foodsMissingMacros": count_entries_missing(today, "macrosKnown"),
         "foodsMissingEnergy": count_entries_missing(today, "energyKnown"),
         "sugar": sugar(today, pack),
@@ -521,7 +535,8 @@ def average_report(p, logged_days, workouts7=(), pack=PACK):
         "eerKcal": k,
         "eerNotComputed": why,
         "macros": macros(p, non_empty, True, pack),
-        "macroRatioNotComputed": "incompleteMacroData" if macro_ratio_days(non_empty) is None else None,
+        "macroRatioNotComputed": macro_ratio(non_empty, pack)[2],
+        "alcoholPercentEnergy": macro_ratio(non_empty, pack)[1],
         "averageAddedSugarG": tot_sugar / n if n > 0 else 0.0,
         "addedSugarPercentEnergy": 0.0 if tot_e <= 0 else tot_sugar * 4 / tot_e * 100.0,
         "nutrients": nutrient_statuses(p, non_empty, True, pack),
@@ -867,6 +882,28 @@ DAYS = {
            label="Sữa chua"),
         it("supplement", {"vitC": 500, "addedSugar": 0}, None, "2026-11-24T21:00:00", entry_id="dose:3",
            label="Vitamin C"),
+    ],
+    # Rượu, bia (đặc tả ruou-bia-nang-luong): cồn vào tổng năng lượng. Bia, vang đỏ, rượu mạnh lấy số mỗi 100 g của USDA
+    # 2710616, 2710688, 171919. Ngày vang đỏ: bỏ quên cồn thì béo và carb đều đổi kết luận.
+    "beer": [
+        it("food", {"energyKcal": 1800, "protein": 81, "fat": 54, "carbohydrate": 247.5}, "lunch",
+           "2026-11-24T12:00:00", entry_id="b1", label="Cơm"),
+        it("food", {"energyKcal": 425.7, "protein": 4.554, "carbohydrate": 35.145, "alcohol": 38.61}, "dinner",
+           "2026-11-24T19:00:00", entry_id="b2", label="Bia"),
+    ],
+    "wine": [
+        it("food", {"energyKcal": 1800, "protein": 67.5, "fat": 74, "carbohydrate": 216}, "lunch",
+           "2026-11-24T12:00:00", entry_id="w1", label="Cơm"),
+        it("food", {"energyKcal": 255, "protein": 0.21, "carbohydrate": 7.83, "alcohol": 31.8}, "dinner",
+           "2026-11-24T19:00:00", entry_id="w2", label="Rượu vang đỏ"),
+    ],
+    # Không có gì để so với khoảng khuyến nghị: rượu mạnh chỉ có vết carb (làm tròn ra 0%), nước lọc không có gì.
+    "spirits": [
+        it("food", {"energyKcal": 125, "carbohydrate": 0.05, "alcohol": 18}, "dinner", "2026-11-24T19:00:00",
+           entry_id="r1", label="Rượu mạnh"),
+    ],
+    "water": [
+        it("food", {"energyKcal": 0}, "snack", "2026-11-24T10:00:00", entry_id="n1", label="Nước lọc"),
     ],
     # Món nhập theo nhãn thiếu số (rà soát UX 04/12/2026, mục 3). "p2" có hai nguồn nhưng chỉ là một món.
     "label_partial": [
@@ -1575,6 +1612,11 @@ def main():
         PROFILES["man30"], [DAYS["balanced"], DAYS["label_partial"], DAYS["sweet_fatty"]])
     ex["averageReport"]["man30|partial_only"] = average_report(
         PROFILES["man30"], [DAYS["label_partial"], DAYS["label_unnamed"]])
+    for dname in ("beer", "wine", "spirits", "water"):
+        ex["dailyReport"][f"man30|{dname}"] = daily_report(PROFILES["man30"], DAYS[dname], last7=[DAYS[dname]])
+    ex["averageReport"]["man30|beer_mix"] = average_report(
+        PROFILES["man30"], [DAYS["beer"], DAYS["balanced"], DAYS["water"]])
+    ex["averageReport"]["man30|no_macros"] = average_report(PROFILES["man30"], [DAYS["spirits"], DAYS["water"]])
     for sname, ws, logged in SUGGESTION_CASES:
         ex["activitySuggestion"][sname] = activity_suggestion(ws, logged)
     for cname, ext, inp in LINE_CASES:

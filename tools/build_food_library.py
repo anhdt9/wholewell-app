@@ -28,8 +28,8 @@ RECIPES_PATH = DATA / "vn_recipes.json"
 OUT_DB = ROOT / "app/assets/food_library.db"
 OUT_MANIFEST = ROOT / "app/assets/food_library_manifest.json"
 
-LIBRARY_VERSION = "2026.12.25-2"
-BUILT_AT = "2026-12-25"
+LIBRARY_VERSION = "2026.12.27-1"
+BUILT_AT = "2026-12-27"
 USDA_RELEASE = "FDC Foundation 2026-10 / SR Legacy 2018-04 / FNDDS 2021-2023"
 FPED_RELEASE = "FPED 2021-2023"
 
@@ -137,6 +137,7 @@ ZERO_ENERGY_FROM = {746775: 173468}  # Salt, table, iodized <- Salt, table
 # Ánh xạ USDA nutrient.id -> (nutrient_id_trong_pack, unit, scale)
 DIRECT_NUTRIENT_MAP = {
     1003: ("protein", "g", 1.0),
+    1018: ("alcohol", "g", 1.0),  # Alcohol, ethyl: vào tổng năng lượng khi tính tỷ lệ đạm, béo, carb
     1079: ("fiber", "g", 1.0),
     1087: ("calcium", "mg", 1.0),
     1089: ("iron", "mg", 1.0),
@@ -263,6 +264,19 @@ def extract_nutrients(food_obj: dict, added_sugar_g: float | None) -> tuple[list
         rows.append(("vitE", "food", None, val_e_tot, None, "mg"))
 
     return rows, niacin_unsep, folate_unsep
+
+
+def alcohol_energy_gap(rows: list[tuple], energy_per_gram: dict) -> str | None:
+    """Món có cồn: năng lượng của đạm, béo, carb, cồn phải khớp calo USDA công bố (lệch không quá 10%), để chắc hệ số và
+    đơn vị của cồn đúng (đặc tả ruou-bia-nang-luong). None khi khớp hoặc món không có cồn."""
+    amount = {r[0]: r[3] for r in rows}
+    if "alcohol" not in amount:
+        return None
+    total = sum(amount.get(k, 0.0) * energy_per_gram[k] for k in ("protein", "fat", "carbohydrate", "alcohol"))
+    published = amount.get("energyKcal")
+    if published is not None and abs(total - published) <= 0.1 * published:
+        return None
+    return f"cộng ra {total:.1f} kcal, USDA ghi {published}"
 
 
 # Tên đơn vị khẩu phần USDA (tiếng Anh) đổi sang tiếng Việt: chỉ những từ chắc nghĩa (thiết kế audit-ux-2026-12-09, U4).
@@ -522,6 +536,7 @@ def build_db(include_all_sr: bool = True) -> tuple[int, int, int]:
     vi_seen: set[int] = set()
     vi_mismatch: list[str] = []
     missing_macros: list[str] = []
+    alcohol_gaps: list[str] = []
     zero_energy = {int(o["fdcId"]): o for o in sr_legacy if int(o["fdcId"]) in ZERO_ENERGY_FROM.values()}
 
     def process_item(kind: str, obj: dict, force_keep: bool = False):
@@ -555,6 +570,8 @@ def build_db(include_all_sr: bool = True) -> tuple[int, int, int]:
         nuts, niacin_unsep, folate_unsep = extract_nutrients(obj, added_sugar_g)
         if not nuts:
             return
+        if gap := alcohol_energy_gap(nuts, pack["energyPerGram"]):
+            alcohol_gaps.append(f"{fdc_id} {desc!r}: {gap}")
         if fdc_id in ZERO_ENERGY_FROM:
             nuts = zero_energy_rows(zero_energy[ZERO_ENERGY_FROM[fdc_id]]) + nuts
         if gaps := macro_gaps(obj):
@@ -616,6 +633,9 @@ def build_db(include_all_sr: bool = True) -> tuple[int, int, int]:
             "App coi món có năng lượng là đủ đạm, béo, bột đường (không có dòng = 0 g), nhưng USDA thiếu số:\n  "
             + "\n  ".join(missing_macros)
         )
+
+    if alcohol_gaps:
+        raise SystemExit("Đạm, béo, carb và cồn cộng lại lệch quá 10% so với calo USDA công bố:\n  " + "\n  ".join(alcohol_gaps))
 
     # Công thức món Việt
     for rec in recipes:

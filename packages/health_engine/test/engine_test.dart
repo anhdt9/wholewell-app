@@ -695,6 +695,75 @@ void main() {
     });
   });
 
+  group('rượu, bia: cồn vào tổng năng lượng (đặc tả ruou-bia-nang-luong)', () {
+    final man30 = profileOf(profiles['man30']!);
+    DailyReport report(String day) => dailyReport(pack, man30, dayOf(days[day]!));
+    Map<String, int> rounded(DailyReport r) => {
+      for (final s in r.macros) s.macro: s.percentEnergy!.round(),
+      'alcohol': r.alcoholPercentEnergy!.round(),
+    };
+
+    for (final name in ['beer', 'wine', 'spirits', 'water']) {
+      test('báo cáo ngày khớp bản Python: $name', () {
+        final r = report(name);
+        final w = (expect_['dailyReport'] as Map<String, dynamic>)['man30|$name'] as Map<String, dynamic>;
+        expect(r.macroRatioNotComputed?.name, w['macroRatioNotComputed']);
+        expectPct(r.alcoholPercentEnergy, w['alcoholPercentEnergy'], 1e-9, name);
+        expectMacrosMatch(r.macros, w['macros'] as Map<String, dynamic>);
+      });
+    }
+    for (final (name, dayNames) in [
+      ('beer_mix', ['beer', 'balanced', 'water']),
+      ('no_macros', ['spirits', 'water']),
+    ]) {
+      test('trung bình 7 ngày khớp bản Python: $name', () {
+        final r = averageReport(pack, man30, [for (final d in dayNames) dayOf(days[d]!)]);
+        final w = (expect_['averageReport'] as Map<String, dynamic>)['man30|$name'] as Map<String, dynamic>;
+        expect(r.macroRatioNotComputed?.name, w['macroRatioNotComputed']);
+        expectPct(r.alcoholPercentEnergy, w['alcoholPercentEnergy'], 1e-9, name);
+        expectMacrosMatch(r.macros, w['macros'] as Map<String, dynamic>);
+      });
+    }
+
+    test('1.800 kcal thức ăn và 990 g bia', () {
+      expect(rounded(report('beer')), {'protein': 15, 'fat': 22, 'carbohydrate': 51, 'alcohol': 12});
+    });
+
+    test('1.800 kcal thức ăn và 300 g vang đỏ: béo trong khoảng, carb thấp hơn khoảng', () {
+      final r = report('wine');
+      expect(rounded(r), {'protein': 13, 'fat': 32, 'carbohydrate': 44, 'alcohol': 11});
+      expect(
+        {for (final s in r.macros) s.macro: s.status},
+        {'protein': RangeStatus.within, 'fat': RangeStatus.within, 'carbohydrate': RangeStatus.below},
+      );
+    });
+
+    test('bốn phần cộng lại 100%; ngày không có cồn thì phần cồn là 0', () {
+      for (final name in ['beer', 'wine', 'balanced', 'sweet_fatty']) {
+        final r = report(name);
+        final sum = r.macros.fold(r.alcoholPercentEnergy!, (a, s) => a + s.percentEnergy!);
+        expect(sum, closeTo(100, 1e-9), reason: name);
+      }
+      expect(report('balanced').alcoholPercentEnergy, 0);
+    });
+
+    test('ngày chỉ có rượu mạnh hoặc nước lọc: không so với khoảng khuyến nghị', () {
+      for (final name in ['spirits', 'water']) {
+        final r = report(name);
+        expect(r.macroRatioNotComputed, NotComputedReason.noMacroEnergy, reason: name);
+        expect(r.alcoholPercentEnergy, isNull, reason: name);
+        expect(r.macros.every((s) => s.percentEnergy == null && s.status == null), isTrue, reason: name);
+      }
+    });
+
+    test('cồn không phải chất có mức khuyến nghị hay giới hạn', () {
+      expect(pack.nutrients.containsKey('alcohol'), isFalse);
+      final r = report('beer');
+      expect(r.nutrients.any((n) => n.nutrientId == 'alcohol'), isFalse);
+      expect(r.ulFlags.any((f) => f.nutrientId == 'alcohol'), isFalse);
+    });
+  });
+
   group('món nhập theo nhãn thiếu số (rà soát UX 04/12/2026, mục 3)', () {
     final man30 = profileOf(profiles['man30']!);
 

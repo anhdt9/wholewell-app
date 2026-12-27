@@ -219,6 +219,9 @@ enum NotComputedReason {
   missingCompoundRatio,
   missingNutrientInPack,
   incompleteMacroData,
+
+  /// Có món nhưng đạm, béo, bột đường đều làm tròn ra 0% năng lượng (vd. nước lọc, rượu mạnh): không có gì để so.
+  noMacroEnergy,
 }
 
 class NotComputed implements Exception {
