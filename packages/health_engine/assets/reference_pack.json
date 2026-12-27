@@ -1,6 +1,6 @@
 {
  "schema": 2,
- "version": "2026.12.27-1",
+ "version": "2026.12.27-2",
  "retrieved": "2026-11-25",
  "minProfileAge": 18,
  "groups": [
@@ -2603,7 +2603,7 @@
   },
   "vitE_natural_IU_to_mg": 0.67,
   "vitE_synthetic_IU_to_mg": 0.45,
-  "vitE_ul_natural_IU_to_mg": 0.67,
+  "vitE_ul_natural_IU_to_mg": 0.6666666666666666,
   "vitE_ul_synthetic_IU_to_mg": 0.9090909090909091,
   "vitE_label_mg_to_allrac_mg": 2,
   "vitE_label_mg": {
@@ -3054,11 +3054,7 @@
     "riboflavin5",
     "flavin mononucleotide"
    ],
-   "active": true,
-   "source": "nih_ods_riboflavin",
-   "url": "https://ods.od.nih.gov/factsheets/Riboflavin-HealthProfessional/",
-   "accessedDate": "2026-12-23",
-   "quote": "two major coenzymes, flavin mononucleotide (FMN; also known as riboflavin-5’-phosphate) and flavin adenine dinucleotide (FAD)",
+   "active": false,
    "selectedBy": "chủ dự án 23/12/2026"
   },
   {
@@ -3072,11 +3068,7 @@
    "wholeWord": [
     "fad"
    ],
-   "active": true,
-   "source": "nih_ods_riboflavin",
-   "url": "https://ods.od.nih.gov/factsheets/Riboflavin-HealthProfessional/",
-   "accessedDate": "2026-12-23",
-   "quote": "two major coenzymes, flavin mononucleotide (FMN; also known as riboflavin-5’-phosphate) and flavin adenine dinucleotide (FAD)",
+   "active": false,
    "selectedBy": "chủ dự án 23/12/2026"
   },
   {

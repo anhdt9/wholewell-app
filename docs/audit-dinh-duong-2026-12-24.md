@@ -83,7 +83,7 @@ Kiểm `supplement_label_parser.dart:180–201,700–768`, `edit_ingredient_scre
 
 ### D05 · P1 · Vitamin E tổng hợp theo mg có thể báo vượt ngay tại ngưỡng
 
-> **Đã sửa 26/12/2026**, xem mục 344 trong [status.md](status.md). Dòng ghi mg đổi thẳng 1 mg trên nhãn = 2 mg dạng tổng hợp; 500 mg ra đúng 1.000 mg, chưa vượt. Phần bên dưới mô tả bản trước khi sửa. Chưa sửa: câu `todayUlScopeSynthetic` nói chỉ tính dạng tổng hợp, vì cần chủ dự án duyệt câu mới. Lần uống đã ghi giữ số cũ.
+> **Đã sửa 26/12/2026**, xem mục 344 trong [status.md](status.md). Dòng ghi mg đổi thẳng 1 mg trên nhãn = 2 mg dạng tổng hợp; 500 mg ra đúng 1.000 mg, chưa vượt. Phần bên dưới mô tả bản trước khi sửa. Câu `todayUlScopeSynthetic` và ngưỡng 1.500 IU của vitamin E tự nhiên đã sửa 27/12/2026, mục 348. Lần uống đã ghi giữ số cũ.
 
 [Hướng dẫn FDA, chú thích 6](https://www.fda.gov/media/129863/download) và [NIH ODS](https://ods.od.nih.gov/factsheets/VitaminE-HealthProfessional/) cho quan hệ trực tiếp giữa 1 mg alpha-tocopherol công bố và 2 mg all-rac. Với dòng `Vitamin E (as dl-alpha tocopheryl acetate) 500 mg` trên bảng công bố, app đi vòng qua IU, tính `500 / 0,45 × (1000 / 1100)` thành **1.010,10 mg**, báo vượt. Quan hệ trực tiếp ra **1.000 mg**, bằng ngưỡng người lớn. Cả 216 dòng vitamin E tăng cường trong thư viện món dùng hệ số 2.
 
@@ -151,11 +151,15 @@ Khi tổng năng lượng bằng 0, hàm còn trả ba tỷ lệ 0 và trạng t
 
 ### D13 · P2 · Cùng chất có thể được tính khác nhau tùy đường ghi món
 
+> **Đã xử lý 27/12/2026**, xem mục 348 trong [status.md](status.md). Bảng Cảnh báo không còn khẳng định trong ngày có món chưa tách axit folic và ghi số món; Chi tiết niacin và màn nhập theo nhãn nói rõ phần nào tính vào giới hạn. Số liệu USDA vẫn không tách được.
+
 - **Niacin và vitamin E.** Thư viện gán toàn bộ 6.995 dòng niacin dương, kể cả công thức, vào nguồn thực phẩm. Không dòng nào tính giới hạn niacin. Ngược lại, `label_food_builder.dart:160–174` mặc định cả niacin và vitamin E nhập theo nhãn là tăng cường. Người dùng không có trường tách lượng vốn có và lượng được thêm. Mẫu 36 mg niacin nhập tay vào giới hạn đủ 36 mg. Không thể suy ra 36 mg niacin tổng đều được bổ sung chỉ từ tên dòng.
 - **Folate.** 162 món USDA chỉ còn folate tổng không tách nguồn, cộng 7 công thức bị ảnh hưởng. Bánh mì gối trắng 2758993 ghi 157 µg tổng/100 g. App đưa vào 157 µg DFE và không có axit folic để xét giới hạn. Chưa thể kết luận món này có bao nhiêu axit folic.
 - **Phạm vi nguy cơ.** Nhãn nhắc ở `food_portion_screen.dart:165–166` là hợp lý. Khi gom ngày lại mất tình trạng chưa tách nguồn, trong khi `todayAlertsUlEmpty` khẳng định không có chất nào vượt. Cần phân biệt “Chưa thấy vượt trong phần đã tính” với “Còn món chưa tách được phần tăng cường”. Không tự đếm mọi niacin thực phẩm vào ngưỡng. [NASEM về phạm vi giới hạn](https://www.ncbi.nlm.nih.gov/sites/books/NBK545442/table/appJ_tab8/?report=objectonly).
 
 ### D14 · P2 · Một số chất được hiển thị chính xác hơn khả năng dữ liệu
+
+> **Đã xử lý 27/12/2026**, xem mục 348 trong [status.md](status.md). Chi tiết niacin, ALA, omega-6 nói số liệu món ăn thiếu phần nào; iốt, biotin, molypden không còn bị xếp "dưới mức". Florua không lấy (chủ dự án chọn).
 
 | Trường nguồn | Cách xử lý và phạm vi |
 |---|---|
@@ -166,6 +170,8 @@ Khi tổng năng lượng bằng 0, hàm còn trả ba tỷ lệ 0 và trạng t
 Các số đếm dựa trên tệp gốc trước khi loại dòng 0. Ưu tiên nêu rõ phần có dữ liệu và giới hạn của phép so. Nếu bổ sung hệ số, thực hiện theo quy trình kiểm nguồn của dự án.
 
 ### D15 · P2 · Thiếu kiểm tra quan hệ giữa các số cùng khẩu phần
+
+> **Đã sửa 27/12/2026**, xem mục 348 trong [status.md](status.md). Phần bên dưới mô tả bản trước khi sửa.
 
 Trong cùng 100 g, nhập 8 g bột đường, 2 g đường tổng, 12 g đường bổ sung. Hàm dựng món vẫn đưa 12 g vào nhật ký. Nhập 400 µg DFE kèm 400 µg axit folic thì hàm tự đẩy tổng thành **680 µg DFE** do lấy phần tự nhiên tối thiểu bằng 0. Không có cảnh báo mâu thuẫn cho hai ca này. Trong ví dụ gộp ở phụ lục, cảnh báo duy nhất là niacin.
 
@@ -223,17 +229,23 @@ Kiểm khả năng đi vào từ dữ liệu cũ và bản khôi phục. Khi mô
 
 ### Q1 · Ngưỡng chuyển tuổi và cách đọc trung bình
 
+> **Đã chọn và sửa 27/12/2026**, xem mục 348 trong [status.md](status.md). Vanadi để trống ở tuổi 18; canxi, phốt pho giữ; số trung bình ghi thêm số ngày có món ăn.
+
 [Đặc tả engine dòng 188](specs/engine-v2.md#L188) chủ động lấy ngưỡng duy nhất hiện có nếu nhóm liền kề còn trống. **Đây là quy tắc đã duyệt.** `dri.dart:56–69` và `tools/reference_engine.py:709` làm đúng đặc tả. Riêng vanadi, [NASEM, chú thích d](https://www.ncbi.nlm.nih.gov/sites/books/NBK545442/table/appJ_tab9/?report=objectonly) chưa đặt mức cho người 14–18 tuổi. App dùng 1,8 mg ở đúng tuổi 18. Cần quyết định giữ trống hay ghi rõ đây là quy ước của app, tránh gán cho nhóm 14–18 của NASEM. Ba trường hợp khác có đủ hai ngưỡng nhưng app dùng mức thấp hơn sớm một năm là canxi tuổi 18 và 50, phốt pho tuổi 70.
 
 Trung bình 7 ngày, lịch sử 30 ngày và CSV dùng hồ sơ hiện tại và các ngày có món hoặc bổ sung. Một ngày ghi 2.100 kcal, 70 g đạm và sáu ngày chỉ ghi kẽm cho kết quả engine trung bình **300 kcal, 10 g đạm/ngày**. Đây là trung bình của lượng ghi nhận, không thể suy ra khẩu phần thường lệ. Đặc biệt khi đánh giá chất chỉ có mức ước tính, tránh suy ra thiếu chất từ số dưới mốc. Cân nhắc hiện số ngày có ghi món và số ngày chỉ ghi viên cạnh số trung bình. Xem `assessment.dart:444–470`, `nutrient_history_use_case.dart:64–100` và [NASEM về đánh giá khẩu phần cá nhân](https://www.nationalacademies.org/read/9956/chapter/3).
 
 ### Q2 · Dạng chất, chuyển đổi và giới hạn nội dung
 
+> **Đã chọn và sửa 27/12/2026**, xem mục 348 trong [status.md](status.md). Hai câu về 5-MTHF và axit folic là ngoại lệ trong AGENTS.md; FMN, FAD bỏ chữ "dạng hoạt động"; 5-MTHF ghi theo µg có câu vì sao tính như axit folic.
+
 - [Đặc tả dạng chất](specs/dang-chat-hap-thu.md#L133) yêu cầu hiển thị cả câu về 5-MTHF và câu về 400 µg axit folic, người có thể mang thai và MTHFR. [CDC có nêu khuyến nghị này](https://www.cdc.gov/folic-acid/data-research/mthfr/index.html). Tuy nhiên `tools/build_pack.py:895–899` và `nutrient_detail_view_model.dart:441–455` đưa nội dung vào Chi tiết chất, trong khi AGENTS.md hạn chế lời khuyên liều và nội dung theo gen. Cần thống nhất phạm vi. Nếu bỏ, nên xem lại **cả cặp câu** để tránh tạo ấn tượng 5-MTHF thay thế được axit folic cho mọi mục đích.
 - [NIH ODS về folate](https://ods.od.nih.gov/factsheets/Folate-HealthProfessional/) chưa xác lập hệ số chuyển đổi chính thức giữa khối lượng 5-MTHF trong viên và DFE. Cùng dạng nhưng công bố khác đơn vị đang tạo hai cách hiểu. `L-5-MTHF 1200 mcg` vào cả 1.200 µg DFE và 1.200 µg axit folic có đánh dấu chưa chắc, còn dạng được nhận ra với đơn vị DFE không vào axit folic. Đặc tả đã chọn cách thận trọng. Đề nghị phân biệt **chưa đổi được đơn vị** với **chưa biết dạng** và nêu giả định ngay ở cảnh báo.
 - Gói có 12 mục làm nổi bật, 14 câu so sánh dạng, 1 câu chuyển đổi. Ngoại lệ chọn tên dạng theo chủ dự án đã được giữ. Với FMN và FAD, trích dẫn đang lưu gọi hai dạng là coenzym, còn cờ `active` là đúng. Theo quy định cần đúng cách gọi của nguồn, nên đối chiếu lại cụm “dạng hoạt động” trước khi giữ nhãn này. [NIH ODS về B2](https://ods.od.nih.gov/factsheets/Riboflavin-HealthProfessional/). Không suy diễn dạng được tô nổi là tốt hơn hoặc cần bổ sung.
 
 ### Q3 · Phạm vi tuổi của MET và bài tập tự thêm
+
+> **Đã chọn và sửa 27/12/2026**, xem mục 348 trong [status.md](status.md). Người 18 tuổi và từ 60 tuổi thấy số calo là của người 19–59 tuổi; hoạt động tự thêm chỉ tập tăng cơ không cộng phút.
 
 [Compendium người lớn 2024](https://pacompendium.com/adult-compendium/) nêu tuổi 19–59. `energy.dart:68–75,105–146` áp dụng cùng MET ở tuổi 18 và từ 60. Cần ghi rõ phạm vi ước tính hoặc giới hạn phần tính này ngoài nhóm nguồn. Không tự thêm bộ chuẩn khác. Mức vận động gợi ý vẫn cần người dùng xác nhận, calo tập không cộng trở lại vào mục tiêu giữ cân.
 

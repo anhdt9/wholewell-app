@@ -103,8 +103,9 @@ List<NutrientGroupDef> productNutrientGroups(
 }
 
 /// Chất không bao giờ tính là "dưới mức": natri dưới mức ước tính hầu như luôn do món chưa ghi đủ (gia vị nêm, nước chấm),
-/// không phải ăn thiếu (chủ dự án chọn 08/12/2026).
-const noUnderTargetNutrients = {'sodium'};
+/// không phải ăn thiếu (chủ dự án chọn 08/12/2026). Iốt, biotin, molypden: dưới 5% số món của thư viện có số liệu, nên
+/// tổng có một phần cũng không cho biết là thiếu (chủ dự án chọn 27/12/2026). Đủ mức thì vẫn tính là đủ.
+const noUnderTargetNutrients = {'sodium', 'iodine', 'biotin', 'molybdenum'};
 
 /// Bộ lọc danh sách vi chất (như trước khi có nhóm).
 enum NutrientListFilter { all, withSupplement, underTarget, overLimit }

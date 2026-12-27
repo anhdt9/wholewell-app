@@ -1855,6 +1855,60 @@ abstract class AppLocalizations {
   /// **'Số liệu cao bất thường, kiểm tra lại mg và µg.'**
   String get labelWarningBody;
 
+  /// Nhập theo nhãn: tiêu đề hộp nhắc khi các số trên nhãn mâu thuẫn (đặc tả kiem-toan-dinh-duong-quyet-dinh, mục 5).
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm tra lại nhãn'**
+  String get labelCheckLabel;
+
+  /// Nhập theo nhãn: một dòng của hộp nhắc số mâu thuẫn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường bổ sung {added} g lớn hơn đường tổng {total} g.'**
+  String labelConflictAddedOverTotal(String added, String total);
+
+  /// Nhập theo nhãn: một dòng của hộp nhắc số mâu thuẫn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường tổng {sugar} g lớn hơn carb {carb} g.'**
+  String labelConflictTotalOverCarb(String sugar, String carb);
+
+  /// Nhập theo nhãn: một dòng của hộp nhắc số mâu thuẫn, khi trống đường tổng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đường bổ sung {sugar} g lớn hơn carb {carb} g.'**
+  String labelConflictAddedOverCarb(String sugar, String carb);
+
+  /// Nhập theo nhãn: một dòng của hộp nhắc số mâu thuẫn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Axit folic {folic} µg nhiều hơn tổng folate {folate} µg DFE.'**
+  String labelConflictFolicOverFolate(String folic, String folate);
+
+  /// Nhập theo nhãn: lỗi dưới ô đường bổ sung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớn hơn đường tổng. Kiểm tra lại nhãn.'**
+  String get labelOverTotalSugar;
+
+  /// Nhập theo nhãn: lỗi dưới ô đường tổng hay đường bổ sung.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lớn hơn carb. Kiểm tra lại nhãn.'**
+  String get labelOverCarb;
+
+  /// Nhập theo nhãn: lỗi dưới ô phần axit folic.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhiều hơn tổng folate. Kiểm tra lại nhãn.'**
+  String get labelOverFolate;
+
+  /// Nhập theo nhãn: dưới lượng niacin, vitamin E (đặc tả kiem-toan-dinh-duong-quyet-dinh, mục 3).
+  ///
+  /// In vi, this message translates to:
+  /// **'Tính cả lượng này vào giới hạn an toàn, vì nhãn không tách phần thêm vào.'**
+  String get labelFortifiedAllCounted;
+
   /// Nhập theo nhãn: nút.
   ///
   /// In vi, this message translates to:
@@ -3583,6 +3637,12 @@ abstract class AppLocalizations {
   /// **'Đơn vị'**
   String get unitFieldLabel;
 
+  /// Sửa dòng folate: dạng trên nhãn là 5-MTHF và đơn vị µg hay mg (đặc tả kiem-toan-dinh-duong-quyet-dinh, mục 7).
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhãn không ghi µg DFE, nên tính như axit folic.'**
+  String get folateMethylByMassNote;
+
   /// Sửa dòng: ô dạng hợp chất.
   ///
   /// In vi, this message translates to:
@@ -3967,6 +4027,12 @@ abstract class AppLocalizations {
   /// **'{name}: gắng sức gấp {met} lần lúc ngồi yên'**
   String workoutSummaryMet(String name, String met);
 
+  /// Thêm, sửa buổi tập: người 18 tuổi và từ 60 tuổi, khi đang hiện calo app tự tính (đặc tả kiem-toan-dinh-duong-quyet-dinh, mục 8).
+  ///
+  /// In vi, this message translates to:
+  /// **'Calo ước tính theo số liệu của người 19–59 tuổi.'**
+  String get workoutAdultAgeNote;
+
   /// Sửa buổi tập: calo của hoạt động đang chọn (không hiện MET; rà soát UX 09/12/2026, U6).
   ///
   /// In vi, this message translates to:
@@ -4158,6 +4224,24 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Ngày có buổi tập này được đếm vào số ngày tập tăng cơ'**
   String get customActivityStrengthHint;
+
+  /// Biểu mẫu hoạt động: công tắc dưới Tập tăng cơ (đặc tả kiem-toan-dinh-duong-quyet-dinh, mục 8).
+  ///
+  /// In vi, this message translates to:
+  /// **'Có cả vận động liên tục'**
+  String get customActivityAerobic;
+
+  /// Biểu mẫu hoạt động: dòng phụ của công tắc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Như đi nhanh, đạp xe. Tắt thì không cộng vào phút vận động'**
+  String get customActivityAerobicHint;
+
+  /// Biểu mẫu hoạt động: dòng phụ của mức Vừa, Mạnh khi chỉ tập tăng cơ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chỉ tính ngày tập tăng cơ'**
+  String get customActivityStrengthOnlyHint;
 
   /// Biểu mẫu sửa hoạt động: nút xóa.
   ///
@@ -4783,6 +4867,36 @@ abstract class AppLocalizations {
   /// **'xem từng lần'**
   String get nutrientGroupExpandHint;
 
+  /// Chi tiết chất, 7 và 30 ngày: số ngày có món khi ít hơn số ngày có ghi (đặc tả kiem-toan-dinh-duong-quyet-dinh, mục 6).
+  ///
+  /// In vi, this message translates to:
+  /// **'Có món ăn: {days} ngày.'**
+  String nutrientFoodDays(int days);
+
+  /// Chi tiết niacin: món thư viện chỉ có lượng niacin (đặc tả kiem-toan-dinh-duong-quyet-dinh, mục 4).
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa gồm phần cơ thể tự tạo từ chất đạm, nên lượng thật có thể cao hơn.'**
+  String get nutrientNiacinFoodNote;
+
+  /// Chi tiết omega-3 ALA, omega-6 (đặc tả kiem-toan-dinh-duong-quyet-dinh, mục 4).
+  ///
+  /// In vi, this message translates to:
+  /// **'Một số món chỉ có số gộp của nhóm axit béo này, nên lượng thật có thể thấp hơn.'**
+  String get nutrientFattyAcidFoodNote;
+
+  /// Chi tiết niacin, dưới phạm vi giới hạn (đặc tả kiem-toan-dinh-duong-quyet-dinh, mục 3).
+  ///
+  /// In vi, this message translates to:
+  /// **'Món trong thư viện không tách phần niacin thêm vào, nên không được tính vào giới hạn.'**
+  String get nutrientNiacinUlFoodNote;
+
+  /// Chi tiết folate, dưới phạm vi giới hạn, khi trong ngày có viên ghi 5-MTHF theo µg (đặc tả kiem-toan-dinh-duong-quyet-dinh, mục 7).
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhãn không ghi µg DFE, nên 5-MTHF được tính như axit folic.'**
+  String get nutrientMethylfolateUlNote;
+
   /// Chi tiết chất của chất mà thư viện món hầu như không có số liệu (later-batch-1, mục 4). name viết thường.
   ///
   /// In vi, this message translates to:
@@ -4992,6 +5106,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Vi chất'**
   String get todayNutrientsHeader;
+
+  /// Hôm nay, mục vi chất ở chế độ 7 ngày, khi số ngày có món ít hơn số ngày có ghi (đặc tả kiem-toan-dinh-duong-quyet-dinh, mục 6).
+  ///
+  /// In vi, this message translates to:
+  /// **'Trung bình {count} ngày có ghi, {from}–{to}. Có món ăn: {foodDays} ngày.'**
+  String todayNutrients7DaysInfoFood(int count, String from, String to, int foodDays);
 
   /// Hôm nay, mục vi chất ở chế độ 7 ngày: số ngày có ghi và khoảng 7 ngày kết thúc ở ngày đang xem (d/m) (đặc tả nutrients-7-day-view).
   ///
@@ -5365,10 +5485,22 @@ abstract class AppLocalizations {
   /// **'chỉ tính từ thuốc, thực phẩm bổ sung'**
   String get todayUlScopeSupplement;
 
-  /// Hôm nay: phạm vi giới hạn dạng tổng hợp.
+  /// Bảng chuông: phần chất vượt trống trong ngày có món chưa tách axit folic, hoặc không đọc được thư viện món (đặc tả kiem-toan-dinh-duong-quyet-dinh, mục 3).
   ///
   /// In vi, this message translates to:
-  /// **'chỉ tính dạng tổng hợp (bổ sung, thực phẩm tăng cường)'**
+  /// **'Chưa thấy chất nào vượt giới hạn an toàn.'**
+  String get todayAlertsUlEmptyPartial;
+
+  /// Bảng chuông: số món mà thư viện không tách phần axit folic thêm vào (đặc tả kiem-toan-dinh-duong-quyet-dinh, mục 3).
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa tính được axit folic thêm vào {count} món.'**
+  String todayAlertsFolicAcidUnseparated(int count);
+
+  /// Hôm nay: phạm vi giới hạn của niacin, vitamin E, axit folic (kể cả vitamin E tự nhiên trong viên).
+  ///
+  /// In vi, this message translates to:
+  /// **'chỉ tính bổ sung và thực phẩm tăng cường'**
   String get todayUlScopeSynthetic;
 
   /// Hôm nay: dưới thẻ vượt giới hạn.

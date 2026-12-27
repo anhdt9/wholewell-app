@@ -998,6 +998,41 @@ class AppLocalizationsVi extends AppLocalizations {
   String get labelWarningBody => 'Số liệu cao bất thường, kiểm tra lại mg và µg.';
 
   @override
+  String get labelCheckLabel => 'Kiểm tra lại nhãn';
+
+  @override
+  String labelConflictAddedOverTotal(String added, String total) {
+    return 'Đường bổ sung $added g lớn hơn đường tổng $total g.';
+  }
+
+  @override
+  String labelConflictTotalOverCarb(String sugar, String carb) {
+    return 'Đường tổng $sugar g lớn hơn carb $carb g.';
+  }
+
+  @override
+  String labelConflictAddedOverCarb(String sugar, String carb) {
+    return 'Đường bổ sung $sugar g lớn hơn carb $carb g.';
+  }
+
+  @override
+  String labelConflictFolicOverFolate(String folic, String folate) {
+    return 'Axit folic $folic µg nhiều hơn tổng folate $folate µg DFE.';
+  }
+
+  @override
+  String get labelOverTotalSugar => 'Lớn hơn đường tổng. Kiểm tra lại nhãn.';
+
+  @override
+  String get labelOverCarb => 'Lớn hơn carb. Kiểm tra lại nhãn.';
+
+  @override
+  String get labelOverFolate => 'Nhiều hơn tổng folate. Kiểm tra lại nhãn.';
+
+  @override
+  String get labelFortifiedAllCounted => 'Tính cả lượng này vào giới hạn an toàn, vì nhãn không tách phần thêm vào.';
+
+  @override
   String get labelRecheck => 'Kiểm tra lại';
 
   @override
@@ -2020,6 +2055,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get unitFieldLabel => 'Đơn vị';
 
   @override
+  String get folateMethylByMassNote => 'Nhãn không ghi µg DFE, nên tính như axit folic.';
+
+  @override
   String get formOnLabel => 'Số trên nhãn tính theo';
 
   @override
@@ -2228,6 +2266,9 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get workoutAdultAgeNote => 'Calo ước tính theo số liệu của người 19–59 tuổi.';
+
+  @override
   String workoutEnergy(int kcal) {
     return 'Khoảng $kcal kcal';
   }
@@ -2337,6 +2378,15 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get customActivityStrengthHint => 'Ngày có buổi tập này được đếm vào số ngày tập tăng cơ';
+
+  @override
+  String get customActivityAerobic => 'Có cả vận động liên tục';
+
+  @override
+  String get customActivityAerobicHint => 'Như đi nhanh, đạp xe. Tắt thì không cộng vào phút vận động';
+
+  @override
+  String get customActivityStrengthOnlyHint => 'Chỉ tính ngày tập tăng cơ';
 
   @override
   String get customActivityDelete => 'Xóa hoạt động';
@@ -2707,6 +2757,25 @@ class AppLocalizationsVi extends AppLocalizations {
   String get nutrientGroupExpandHint => 'xem từng lần';
 
   @override
+  String nutrientFoodDays(int days) {
+    return 'Có món ăn: $days ngày.';
+  }
+
+  @override
+  String get nutrientNiacinFoodNote => 'Chưa gồm phần cơ thể tự tạo từ chất đạm, nên lượng thật có thể cao hơn.';
+
+  @override
+  String get nutrientFattyAcidFoodNote =>
+      'Một số món chỉ có số gộp của nhóm axit béo này, nên lượng thật có thể thấp hơn.';
+
+  @override
+  String get nutrientNiacinUlFoodNote =>
+      'Món trong thư viện không tách phần niacin thêm vào, nên không được tính vào giới hạn.';
+
+  @override
+  String get nutrientMethylfolateUlNote => 'Nhãn không ghi µg DFE, nên 5-MTHF được tính như axit folic.';
+
+  @override
   String nutrientNoFoodDataNote(String name) {
     return 'Thư viện món ăn hầu như chưa có số liệu $name, nên lượng từ món ăn có thể chưa được tính.';
   }
@@ -2846,6 +2915,11 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get todayNutrientsHeader => 'Vi chất';
+
+  @override
+  String todayNutrients7DaysInfoFood(int count, String from, String to, int foodDays) {
+    return 'Trung bình $count ngày có ghi, $from–$to. Có món ăn: $foodDays ngày.';
+  }
 
   @override
   String todayNutrients7DaysInfo(int count, String from, String to) {
@@ -3090,7 +3164,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get todayUlScopeSupplement => 'chỉ tính từ thuốc, thực phẩm bổ sung';
 
   @override
-  String get todayUlScopeSynthetic => 'chỉ tính dạng tổng hợp (bổ sung, thực phẩm tăng cường)';
+  String get todayAlertsUlEmptyPartial => 'Chưa thấy chất nào vượt giới hạn an toàn.';
+
+  @override
+  String todayAlertsFolicAcidUnseparated(int count) {
+    return 'Chưa tính được axit folic thêm vào $count món.';
+  }
+
+  @override
+  String get todayUlScopeSynthetic => 'chỉ tính bổ sung và thực phẩm tăng cường';
 
   @override
   String get todayUlFooter => 'Xem lại liều bổ sung; hỏi bác sĩ hoặc dược sĩ nếu đang dùng theo đơn.';

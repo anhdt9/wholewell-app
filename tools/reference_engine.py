@@ -72,6 +72,8 @@ def ul_for(p, nid, pack=PACK):
         return None
     g1 = group_def(p, pack)
     u1 = d["ul"].get(g1["id"])
+    if u1 is None:  # nguồn chưa đặt giới hạn cho nhóm hiện tại: không mượn giới hạn của nhóm kế tiếp
+        return None
     if g1["maxAge"] is not None and p["age"] == g1["maxAge"]:
         try:
             g2 = group_def({**p, "age": p["age"] + 1}, pack)
@@ -79,8 +81,7 @@ def ul_for(p, nid, pack=PACK):
             g2 = None
         if g2 is not None and g2["id"] != g1["id"]:
             u2 = d["ul"].get(g2["id"])
-            vals = [v for v in (u1, u2) if v is not None]
-            return min(vals) if vals else None
+            return u1 if u2 is None else min(u1, u2)
     return u1
 
 
@@ -430,7 +431,7 @@ def _workout_intensity(w, pack):
     """(mức, tăng cơ, tính phút aerobic) của buổi tập; None khi mã lạ. Hoạt động tự thêm lấy mức người dùng chọn."""
     c = w.get("custom")
     if c is not None:
-        return c["intensity"], bool(c.get("muscleStrengthening", False)), True
+        return c["intensity"], bool(c.get("muscleStrengthening", False)), bool(c.get("aerobic", True))
     a = _act_map(pack).get(w["code"])
     if a is None:
         return None
@@ -741,11 +742,11 @@ def self_check():
     # Cân nặng lúc ghi (đặc tả workout-weight) thay cân nặng của hồ sơ.
     assert abs(workout_kcal({"weight": 90}, "12050", 30, weight=60) - 279) < 1e-9
     s = activity_summary(WORKOUT_SETS["custom"])
-    assert (s["moderateMinutes"], s["vigorousMinutes"], s["strengthDays"]) == (90, 30 + 40, 1), s
+    assert (s["moderateMinutes"], s["vigorousMinutes"], s["strengthDays"]) == (90, 30 + 40, 2), s
     assert group_def({"age": 18, "sex": "female"})["id"] == "f14_18"
     # kiểm mốc tuổi & vitE UL
     assert ul_for({"age": 18, "sex": "male"}, "calcium") == 2500
-    assert ul_for({"age": 18, "sex": "male"}, "vanadium") == 1.8
+    assert ul_for({"age": 18, "sex": "male"}, "vanadium") is None
     assert ul_for({"age": 50, "sex": "female"}, "calcium") == 2000
     assert ul_for({"age": 70, "sex": "male"}, "phosphorus") == 3000
     ve_safe = convert_intake_line({"nutrientId": "vitE", "source": "supplement", "form": "synthetic_2r", "amount": 1100, "unit": "iu"})
@@ -947,6 +948,9 @@ WORKOUT_SETS = {
          "custom": {"kcalPerHour": None, "intensity": "vigorous", "muscleStrengthening": True}},
         {"code": "custom:3", "minutes": 60, "day": "2026-11-20",
          "custom": {"kcalPerHour": 200.0, "intensity": "light", "muscleStrengthening": False}},
+        # Chỉ tăng cơ: tính ngày tập tăng cơ, không tính 45 phút.
+        {"code": "custom:4", "minutes": 45, "day": "2026-11-21",
+         "custom": {"kcalPerHour": 300.0, "intensity": "moderate", "muscleStrengthening": True, "aerobic": False}},
         {"code": "12050", "minutes": 40, "day": "2026-11-20"},
     ],
     # Cân nặng lúc ghi (đặc tả workout-weight): buổi có cân nặng tính theo số đó, buổi không có theo hồ sơ.

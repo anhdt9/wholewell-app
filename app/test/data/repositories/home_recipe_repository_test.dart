@@ -12,14 +12,14 @@ import 'package:wholewell/domain/home_recipe_food.dart' show homeServingLabel;
 
 import '../../helpers/pump_app.dart';
 
-FoodDetail _food(String id, String name, double protein) => FoodDetail(
+FoodDetail _food(String id, String name, double protein, {bool folateUnseparated = false}) => FoodDetail(
   id: id,
   kind: FoodKind.usdaSr,
   nameVi: name,
   isEstimate: false,
   addedSugarKnown: true,
   niacinFortifiedUnseparated: false,
-  folateUnseparated: false,
+  folateUnseparated: folateUnseparated,
   defaultPortionId: 'g',
   portions: const [FoodPortion(id: 'g', labelVi: 'g', grams: 1)],
   nutrientsPer100g: [FoodNutrientPer100g(nutrientId: 'protein', source: IntakeSource.food, amount: protein, unit: 'g')],
@@ -51,6 +51,31 @@ double _protein(FoodEntry e) =>
     e.lines.where((l) => l.nutrientId == 'protein').fold(0, (s, l) => s + (l.amounts['protein'] ?? 0));
 
 void main() {
+  test('đếm món chưa tách phần axit folic thêm vào: món thư viện, món nhà nấu có nguyên liệu như vậy; món theo nhãn '
+      'không tính; không mở được thư viện thì báo lỗi (kiểm toán dinh dưỡng D13)', () async {
+    final j = memoryJournalRepository();
+    final repo = _repo(j, [_rice, _pork, _food('usda:bread', 'Bánh mì', 9, folateUnseparated: true)]);
+    HomeRecipeInput recipe(String name, List<String> refs) => HomeRecipeInput(
+      name: name,
+      servings: 1,
+      items: [for (final r in refs) HomeRecipeItem(foodRef: r, nameSnapshot: r, grams: 50)],
+    );
+    final plain = _ok(await repo.saveHomeRecipe(recipe('Cơm thịt', ['usda:rice', 'usda:pork'])));
+    final toast = _ok(await repo.saveHomeRecipe(recipe('Bánh mì kẹp', ['usda:bread', 'usda:pork', 'usda:bread'])));
+
+    Future<int> count(Set<String> refs) async => _ok(await repo.countFolicAcidUnseparated(refs));
+    expect(await count({}), 0);
+    expect(await count({'usda:rice', 'home:$plain'}), 0);
+    expect(await count({'usda:bread'}), 1);
+    expect(await count({'usda:rice', 'usda:bread', 'home:$plain', 'home:$toast'}), 2);
+    expect(await count({'custom:1'}), 0);
+    expect(await count({'usda:khong-con', 'home:999'}), 0, reason: 'món không còn trong thư viện');
+
+    final broken = JournalFoodRepository(db: MemoryJournalDbService(j), library: FoodLibraryService(), pack: testPack);
+    expect(await broken.countFolicAcidUnseparated({'usda:bread'}), isA<Err<int>>());
+    expect(_ok(await broken.countFolicAcidUnseparated({'custom:1'})), 0, reason: 'không cần thư viện');
+  });
+
   test('lưu, tìm theo tên không dấu, đọc thành món ước tính', () async {
     final j = memoryJournalRepository();
     final repo = _repo(j, [_rice, _pork]);

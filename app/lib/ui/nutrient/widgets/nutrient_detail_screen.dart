@@ -220,6 +220,10 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                                   : l10n.nutrientTotal(_amt(activeStatus.totalAmount), u),
                               style: tabularNumberStyle(t.titleMedium),
                             ),
+                            if (_sevenDayMode && vm.foodDaysCount < vm.loggedDaysCount) ...[
+                              const SizedBox(height: AppSpacing.xs),
+                              Text(l10n.nutrientFoodDays(vm.foodDaysCount), style: context.noteText),
+                            ],
                             if (!_sevenDayMode && vm.hasCompoundNameAmount) ...[
                               const SizedBox(height: AppSpacing.xs),
                               Text(l10n.nutrientCompoundNameNote, style: context.noteText),
@@ -293,6 +297,10 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                               const SizedBox(height: AppSpacing.xs),
                               Text(_ulScopeDescription(l10n, def), style: t.bodySmall),
                               const SizedBox(height: AppSpacing.xs),
+                              if (!_sevenDayMode && vm.methylfolateCountedAsFolicAcid) ...[
+                                Text(l10n.nutrientMethylfolateUlNote, style: t.bodySmall),
+                                const SizedBox(height: AppSpacing.xs),
+                              ],
                               Text(l10n.nutrientNoMedicines, style: context.noteText),
                             ] else
                               Text(l10n.nutrientNoUl, style: context.noteText),
@@ -301,20 +309,9 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
                       ),
                     ),
                   // Thư viện món hầu như không có số liệu chất này (đặc tả later-batch-1, mục 4): ghi chú trung tính.
-                  if (vm.lacksFoodData)
-                    Gutter(
-                      top: AppSpacing.md,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(AppIcons.info, size: 16, color: cs.onSurfaceVariant),
-                          const SizedBox(width: AppSpacing.sm),
-                          Expanded(
-                            child: Text(l10n.nutrientNoFoodDataNote(def.nameVi.toLowerCase()), style: context.noteText),
-                          ),
-                        ],
-                      ),
-                    ),
+                  if (vm.lacksFoodData) _infoNote(l10n.nutrientNoFoodDataNote(def.nameVi.toLowerCase())),
+                  if (_rangeHasFood)
+                    if (_foodDataNote(l10n, def.id) case final note?) _infoNote(note),
                   if (def.id == 'iron')
                     Gutter(
                       top: AppSpacing.md,
@@ -385,6 +382,36 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
       ),
     );
   }
+
+  /// Khoảng đang xem (ngày, 7 ngày, 30 ngày) có món ăn.
+  bool get _rangeHasFood {
+    final vm = widget.viewModel;
+    return switch (_mode) {
+      NutrientDetailMode.day => vm.dayHasFood,
+      NutrientDetailMode.sevenDays => vm.foodDaysCount > 0,
+      NutrientDetailMode.thirtyDays => (vm.history?.foodDays ?? 0) > 0,
+    };
+  }
+
+  /// Số liệu món ăn của chất chưa đầy đủ theo cách nào (đặc tả kiem-toan-dinh-duong-quyet-dinh, mục 4); null khi không có
+  /// gì phải nói.
+  static String? _foodDataNote(AppLocalizations l10n, String nutrientId) => switch (nutrientId) {
+    'niacin' => l10n.nutrientNiacinFoodNote,
+    'ala' || 'linoleic' => l10n.nutrientFattyAcidFoodNote,
+    _ => null,
+  };
+
+  Widget _infoNote(String text) => Gutter(
+    top: AppSpacing.md,
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(AppIcons.info, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(child: Text(text, style: context.noteText)),
+      ],
+    ),
+  );
 
   /// Chế độ 30 ngày: thẻ trung bình và số ngày vượt, biểu đồ theo ngày, danh sách ngày vượt, đóng góp của ngày đang
   /// chọn (thiết kế nutrient-history-30d).
@@ -539,6 +566,10 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
               if (avg != null) ...[
                 const SizedBox(height: AppSpacing.xs),
                 Text(l10n.nutrientPerDay(_amt(avg.totalAmount), u), style: tabularNumberStyle(t.titleMedium)),
+                if (h.foodDays < logged) ...[
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(l10n.nutrientFoodDays(h.foodDays), style: context.noteText),
+                ],
                 if (target != null) ...[
                   const SizedBox(height: AppSpacing.xs),
                   Text(_targetLine(l10n, avg, target, u, caution: caution), style: tabularNumberStyle(t.bodyMedium)),
@@ -1038,6 +1069,7 @@ class _NutrientDetailScreenState extends State<NutrientDetailScreen> {
   static String _ulScopeDescription(AppLocalizations l10n, NutrientDef def) => switch (def.id) {
     'vitA' => l10n.nutrientUlScopeVitA,
     'folate' => l10n.nutrientUlScopeFolate,
+    'niacin' => '${l10n.nutrientUlScopeSynthetic} ${l10n.nutrientNiacinUlFoodNote}',
     _ => switch (def.ulScope) {
       UlScope.total => l10n.nutrientUlScopeTotal,
       UlScope.supplement => l10n.nutrientUlScopeSupplement,

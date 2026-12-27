@@ -158,6 +158,58 @@ void main() {
       expect(find.textContaining('kcal'), findsNothing);
     });
 
+    testWidgets('calo theo MET của người 19–59 tuổi: người 18 và 60 tuổi có câu nhắc; 19, 59 tuổi, ẩn calo hay chưa có '
+        'số phút thì không', (tester) async {
+      const note = 'Calo ước tính theo số liệu của người 19–59\u00a0tuổi.';
+      final a = _acts.first;
+      for (final (age, hide, shown) in [
+        (18, false, true),
+        (19, false, false),
+        (59, false, false),
+        (60, false, true),
+        (60, true, false),
+      ]) {
+        final vm = _workoutVm(
+          FakeJournalDayRepository(),
+          settings: SettingsData(
+            profile: Profile(ageYears: age, sex: Sex.female, heightCm: 160, weightKg: 55),
+            hideCalories: hide,
+          ),
+        );
+        await pumpScreen(tester, WorkoutLogScreen(key: ValueKey((age, hide)), viewModel: vm));
+        expect(find.text(note), findsNothing, reason: 'chưa chọn hoạt động');
+        await tester.tap(_radio(a));
+        await tester.pumpAndSettle();
+        expect(find.text(note), shown ? findsOneWidget : findsNothing, reason: '$age tuổi, ẩn calo: $hide');
+        if (!shown) continue;
+        await tester.enterText(find.widgetWithText(TextField, 'Thời lượng'), '');
+        await tester.pumpAndSettle();
+        expect(find.text(note), findsNothing, reason: 'không còn số calo');
+      }
+    });
+
+    testWidgets('sửa buổi tập của người 60 tuổi cũng có câu về tuổi; hoạt động tự thêm thì không', (tester) async {
+      const note = 'Calo ước tính theo số liệu của người 19–59\u00a0tuổi.';
+      const settings = SettingsData(profile: Profile(ageYears: 60, sex: Sex.female, heightCm: 160, weightKg: 55));
+      final editing = WorkoutRecord(1, _now, '2026-11-29', WorkoutEntry(activityCode: _acts.first.code, minutes: 30));
+      final vm = _workoutVm(FakeJournalDayRepository(), settings: settings, editing: editing);
+      await pumpScreen(tester, WorkoutLogScreen(viewModel: vm));
+      expect(find.text(note), findsOneWidget);
+
+      final custom = WorkoutLogViewModel(
+        journalDay: FakeJournalDayRepository(),
+        activities: FakeActivityRepository([
+          const CustomActivity(id: 1, name: 'Võ', kcalPerHour: 400, intensity: WorkoutIntensity.vigorous),
+        ]),
+        viewedDay: InMemoryViewedDayRepository(initialDay: _now),
+        settings: FakeSettingsRepository(settings),
+        pack: testPack,
+      );
+      addTearDown(custom.dispose);
+      expect(custom.outsideMetAges(custom.activity('custom:1')!), isFalse, reason: 'calo do người dùng nhập');
+      expect(custom.outsideMetAges(custom.activity(_acts.first.code)!), isTrue);
+    });
+
     testWidgets('chọn hoạt động cho lịch tập: danh sách và kết quả tìm không có calo', (tester) async {
       await pumpScreen(tester, WorkoutLogScreen(viewModel: _workoutVm(FakeJournalDayRepository(), pickOnly: true)));
       expect(find.text('Chọn hoạt động'), findsOneWidget);

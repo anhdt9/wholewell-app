@@ -303,7 +303,8 @@ void main() {
     expect(all.over, 1);
     expect(all.members.singleWhere((m) => m.nutrientId == 'vitA').overLimit, isTrue);
     expect(all.adequate, 1, reason: 'thiamin đủ; vitamin A vượt không tính là đủ');
-    expect(all.under, all.total - 2);
+    // Trừ thiamin (đủ), vitamin A (vượt) và biotin: thư viện món hầu như không có số nên không nói là thiếu.
+    expect(all.under, all.total - 3);
 
     final over = _build(const [], doses, filter: NutrientListFilter.overLimit);
     expect([for (final g in over.groups) g.def.id], ['multivitamin']);
@@ -331,6 +332,40 @@ void main() {
     expect(_ids(under.others), contains('iron'));
     expect(_ids(under.others), isNot(contains('fluoride')), reason: 'chưa có số liệu từ món ăn');
     expect(_ids(under.others), isNot(contains('sodium')), reason: 'natri dưới mức ước tính không tính là thiếu');
+  });
+
+  test('iốt, biotin, molypden: có số liệu một phần thì không vào "dưới mức" (kiểm toán dinh dưỡng D14); đủ mức vẫn là '
+      'đủ, vượt vẫn là vượt', () {
+    const ids = ['iodine', 'biotin', 'molybdenum'];
+    Iterable<String> shown(NutrientGroupsView v) => [
+      for (final g in v.groups)
+        if (g is MultiNutrientGroupView) ..._ids(g.shown) else g.def.nutrientIds.first,
+      ..._ids(v.others),
+    ];
+    final partial = [
+      _food(1, 'Trứng', {'iodine': 25, 'biotin': 10, 'molybdenum': 5, 'iron': 1}),
+    ];
+    final all = shown(_build(partial, const []));
+    expect(all, containsAll(ids), reason: 'vẫn hiện ở danh sách đầy đủ');
+    final under = shown(_build(partial, const [], filter: NutrientListFilter.underTarget));
+    expect(under, contains('iron'));
+    for (final id in ids) {
+      expect(under, isNot(contains(id)));
+    }
+
+    final multi = _multi(
+      _build(const [], [
+        _dose(1, [_supp('biotin', 30)]),
+      ]),
+      'multivitamin',
+    );
+    expect(multi.adequate, 1, reason: 'biotin 30 µg đủ mức');
+    final over = shown(
+      _build(const [], [
+        _dose(1, [_supp('iodine', 1200)]),
+      ], filter: NutrientListFilter.overLimit),
+    );
+    expect(over, ['iodine']);
   });
 
   test('Omega-3: ALA là một chất của nhóm; EPA + DHA cộng từ dòng tên tự do (đổi g ra mg), không có mức', () {

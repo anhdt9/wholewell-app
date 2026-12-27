@@ -11,7 +11,7 @@ import 'package:sqlite3/sqlite3.dart' show Database;
 import 'models.dart' show defaultScheduleSetName;
 
 /// Phiên bản lược đồ bản app này biết.
-const currentSchemaVersion = 17;
+const currentSchemaVersion = 18;
 
 /// Các bước di chuyển lược đồ mặc định (từ phiên bản n lên n + 1).
 final Map<int, void Function(Database db)> defaultDbMigrations = {
@@ -87,7 +87,13 @@ final Map<int, void Function(Database db)> defaultDbMigrations = {
       db.execute(sql);
     }
   },
+  17: (db) => db.execute(customActivitiesAerobicColumn),
 };
+
+/// Hoạt động tự thêm có vận động liên tục hay chỉ tập tăng cơ (v18; đặc tả kiem-toan-dinh-duong-quyet-dinh, mục 8).
+/// 0: phút không tính vào phút vận động, như bài tạ của thư viện. Hoạt động có từ trước là 1, giữ cách tính cũ.
+const customActivitiesAerobicColumn =
+    'ALTER TABLE custom_activities ADD COLUMN aerobic INTEGER NOT NULL DEFAULT 1 CHECK (aerobic IN (0, 1))';
 
 /// Kho dùng chung trong nhà (v17; đặc tả kho-dung-chung): người nhà và phạm vi của lịch, lần uống.
 ///
@@ -390,6 +396,7 @@ CREATE TABLE settings (
   ...workoutWeightSchema,
   ...foodSearchAsciiSchema,
   ...householdSchema,
+  customActivitiesAerobicColumn,
 ];
 
 /// Các câu tạo lược đồ v1, chạy trong một giao dịch.

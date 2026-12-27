@@ -8,6 +8,7 @@ import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/domain/fold_text.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/repositories/viewed_day_repository.dart';
+import 'package:wholewell/ui/common/common_widgets.dart';
 import 'package:wholewell/ui/log/view_models/workout_log_view_model.dart';
 import 'package:wholewell/ui/log/widgets/custom_activity_form_screen.dart';
 import 'package:wholewell/ui/log/widgets/workout_log_screen.dart';
@@ -54,6 +55,7 @@ Future<void> _addActivity(
   String kcal = '',
   String? level,
   bool strength = false,
+  bool aerobic = false,
 }) async {
   await _tap(tester, find.text('Hoạt động chưa có trong danh sách'));
   expect(find.byType(CustomActivityFormScreen), findsOneWidget);
@@ -61,6 +63,7 @@ Future<void> _addActivity(
   if (kcal.isNotEmpty) await tester.enterText(_kcalField, kcal);
   if (level != null) await _tap(tester, find.text(level));
   if (strength) await _tap(tester, find.text('Tập tăng cơ'));
+  if (aerobic) await _tap(tester, find.text('Có cả vận động liên tục'));
   await tester.tap(find.text('Lưu'));
   await tester.pumpAndSettle();
 }
@@ -148,7 +151,7 @@ void main() {
   ) async {
     final state = await _ready();
     await _openWorkout(tester, state);
-    await _addActivity(tester, name: 'Leo núi trong nhà', level: 'Mạnh', strength: true);
+    await _addActivity(tester, name: 'Leo núi trong nhà', level: 'Mạnh', strength: true, aerobic: true);
     expect(find.text('Leo núi trong nhà: chưa có số calo'), findsOneWidget);
     expect(find.text('Chưa có số calo'), findsOneWidget);
     await _setMinutes(tester, '40');
@@ -166,6 +169,65 @@ void main() {
     final a = report.activity7Days;
     expect((a.moderateMinutes, a.vigorousMinutes, a.moderateEquivalentMinutes), (0.0, 40.0, 80.0));
     expect(a.strengthDays, 1);
+  });
+
+  testWidgets('Chỉ tập tăng cơ (mặc định khi bật Tập tăng cơ): không cộng phút, vẫn đếm ngày và calo; công tắc thứ hai '
+      'ẩn khi tắt Tập tăng cơ', (tester) async {
+    final state = await _ready();
+    await _openWorkout(tester, state);
+    await _tap(tester, find.text('Hoạt động chưa có trong danh sách'));
+    expect(find.text('Có cả vận động liên tục'), findsNothing);
+    expect(find.text('Chỉ tính ngày tập tăng cơ'), findsNothing);
+    await tester.enterText(_nameField, 'Kéo dây kháng lực');
+    await tester.enterText(_kcalField, '300');
+    await _tap(tester, find.text('Mạnh'));
+    await _tap(tester, find.text('Tập tăng cơ'));
+    expect(find.text('Có cả vận động liên tục'), findsOneWidget);
+    expect(find.text('Chỉ tính ngày tập tăng cơ'), findsNWidgets(2), reason: 'dòng phụ của Vừa và Mạnh');
+    await expectA11yGuidelines(tester);
+    // Bật công tắc thì dòng phụ trở lại câu về phút; tắt lại thì như trước.
+    await _tap(tester, find.text('Có cả vận động liên tục'));
+    expect(find.text('Chỉ tính ngày tập tăng cơ'), findsNothing);
+    await _tap(tester, find.text('Có cả vận động liên tục'));
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+    await _setMinutes(tester, '40');
+    await tester.tap(find.text('Lưu'));
+    await tester.pumpAndSettle();
+
+    final saved = (await state.journal.customActivities()).single;
+    expect((saved.muscleStrengthening, saved.aerobic), (true, false));
+    final report = (await state.report())!;
+    expect(report.energyOutWorkoutKcal, 200);
+    final a = report.activity7Days;
+    expect((a.moderateMinutes, a.vigorousMinutes, a.moderateEquivalentMinutes), (0.0, 0.0, 0.0));
+    expect(a.strengthDays, 1);
+  });
+
+  testWidgets('hoạt động tăng cơ đã tạo từ trước: mở ra với công tắc bật, lưu lại thì phút vẫn được tính', (
+    tester,
+  ) async {
+    final state = await _ready();
+    await state.activityRepository.add(
+      const CustomActivityInput(name: 'Võ', intensity: WorkoutIntensity.vigorous, muscleStrengthening: true),
+    );
+    await _openWorkout(tester, state);
+    expect(find.text('Võ'), findsOneWidget);
+    final vm = WorkoutLogViewModel(
+      journalDay: state.journalDayRepository,
+      activities: state.activityRepository,
+      viewedDay: state.viewedDay,
+      settings: state.settingsRepository,
+      pack: state.pack,
+    );
+    addTearDown(vm.dispose);
+    await pumpScreen(
+      tester,
+      CustomActivityFormScreen(viewModel: vm, editing: (await state.journal.customActivities()).single),
+    );
+    final aerobic = find.ancestor(of: find.text('Có cả vận động liên tục'), matching: find.byType(SwitchRow));
+    expect(tester.widget<SwitchRow>(aerobic).value, isTrue);
+    expect(find.text('Chỉ tính ngày tập tăng cơ'), findsNothing);
   });
 
   testWidgets('Calo gõ "1.200" là 1.200 kcal/giờ, không phải 1,2', (tester) async {

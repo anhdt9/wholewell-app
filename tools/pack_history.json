@@ -7,5 +7,10 @@
   "version": "2026.12.27-1",
   "sha256": "0c98848027ad3668605e305abf19084ec039f5bfca36b7b48fb7fbf26fe489e8",
   "changeVi": "Số liệu và quy tắc như bản cuối của 2026.11.25-2. Từ đây mỗi lần đổi nội dung là một phiên bản mới."
+ },
+ {
+  "version": "2026.12.27-2",
+  "sha256": "38179a15541538bf7daff3c983767333a1514e9dd395903f9da01a3f91711dc0",
+  "changeVi": "Vitamin E tự nhiên ghi IU: so với giới hạn theo cặp 1.000 mg cho 1.500 IU, thay cho 0,67 đã làm tròn. FMN và FAD không còn ghi là dạng hoạt động. Vanadi ở tuổi 18 không có giới hạn. Hoạt động tự thêm chỉ tập tăng cơ không tính phút vận động."
  }
 ]

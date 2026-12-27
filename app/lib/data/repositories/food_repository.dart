@@ -50,6 +50,11 @@ abstract interface class FoodRepository implements Listenable {
 
   Future<Result<FoodEntry?>> foodById(int id);
 
+  /// Trong các món [foodRefs], số món mà thư viện không tách phần axit folic thêm vào (đặc tả
+  /// kiem-toan-dinh-duong-quyet-dinh, mục 3): món thư viện, món mẫu, món nhà nấu có nguyên liệu như vậy. Món nhập theo
+  /// nhãn không tính. Lỗi khi không đọc được thư viện mà có món cần tra.
+  Future<Result<int>> countFolicAcidUnseparated(Set<String> foodRefs);
+
   /// Ghi lại một món gần đây vào bữa [meal] lúc [at].
   Future<Result<FoodLogFeedback>> logRecentFood(FoodEntry sample, {required Meal meal, required DateTime at});
 
@@ -180,6 +185,31 @@ class JournalFoodRepository implements FoodRepository {
 
   @override
   Future<Result<FoodEntry?>> foodById(int id) => _read(null, (j) => j.foodById(id));
+
+  @override
+  Future<Result<int>> countFolicAcidUnseparated(Set<String> foodRefs) => _guard(() async {
+    final refs = foodRefs.where(isLibraryBasedFoodRef).toList();
+    if (refs.isEmpty) return 0;
+    final fl = await _library.ready();
+    if (fl == null) throw const FoodLibraryIntegrityException('Thư viện món không mở được');
+    Future<bool> unseparated(String ref) async => (await fl.getById(ref))?.folateUnseparated ?? false;
+    var count = 0;
+    for (final ref in refs) {
+      final recipeId = homeRecipeIdOf(ref);
+      if (recipeId == null) {
+        if (await unseparated(ref)) count++;
+        continue;
+      }
+      final recipe = await _db.journal?.homeRecipeById(recipeId);
+      for (final it in recipe?.items ?? const <HomeRecipeItem>[]) {
+        if (await unseparated(it.foodRef)) {
+          count++;
+          break;
+        }
+      }
+    }
+    return count;
+  });
 
   @override
   Future<Result<void>> deleteFood(int id) => writeJournal(_db, (j) => j.deleteFood(id));

@@ -818,11 +818,15 @@ class CustomActivityInput {
   final WorkoutIntensity intensity;
   final bool muscleStrengthening;
 
+  /// Có vận động liên tục; false (chỉ khi [muscleStrengthening]) thì phút không tính vào phút vận động.
+  final bool aerobic;
+
   const CustomActivityInput({
     required this.name,
     this.kcalPerHour,
     required this.intensity,
     this.muscleStrengthening = false,
+    this.aerobic = true,
   });
 }
 
@@ -844,6 +848,9 @@ class CustomActivity {
   final double? kcalPerHour;
   final WorkoutIntensity intensity;
   final bool muscleStrengthening;
+
+  /// Có vận động liên tục; false khi chỉ tập tăng cơ.
+  final bool aerobic;
   final bool archived;
 
   const CustomActivity({
@@ -852,6 +859,7 @@ class CustomActivity {
     this.kcalPerHour,
     required this.intensity,
     this.muscleStrengthening = false,
+    this.aerobic = true,
     this.archived = false,
   });
 
@@ -859,8 +867,12 @@ class CustomActivity {
   String get code => customActivityCode(id);
 
   /// Số đưa cho engine.
-  CustomActivityParams get params =>
-      CustomActivityParams(kcalPerHour: kcalPerHour, intensity: intensity, muscleStrengthening: muscleStrengthening);
+  CustomActivityParams get params => CustomActivityParams(
+    kcalPerHour: kcalPerHour,
+    intensity: intensity,
+    muscleStrengthening: muscleStrengthening,
+    aerobic: aerobic,
+  );
 }
 
 class WorkoutRecord {

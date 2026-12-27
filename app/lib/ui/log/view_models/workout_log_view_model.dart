@@ -271,6 +271,17 @@ class WorkoutLogViewModel extends ChangeNotifier {
   double? kcal(ActivityChoice activity, double minutes) =>
       workoutKcalOrNull(pack, _settings.value.profile, activity.entry(minutes, weightKg: editing?.workout.weightKg));
 
+  /// Calo của [activity] lấy từ MET của Compendium mà người dùng ngoài tuổi 19–59 của số liệu đó: 18 tuổi hay từ 60 tuổi
+  /// (đặc tả kiem-toan-dinh-duong-quyet-dinh, mục 8).
+  bool outsideMetAges(ActivityChoice activity) {
+    final age = _settings.value.profile?.ageYears;
+    return activity.library != null && age != null && (age < _metMinAge || age > _metMaxAge);
+  }
+
+  /// "2024 Adult Compendium for ages 19-59" (pacompendium.com/adult-compendium, tra 27/12/2026).
+  static const _metMinAge = 19;
+  static const _metMaxAge = 59;
+
   /// Tên [name] trùng tên hoạt động của thư viện hay hoạt động tự thêm khác (trừ [exceptId]).
   bool nameTaken(String name, {int? exceptId}) =>
       activityNameTaken(name, pack: pack, custom: _liveCustom, exceptId: exceptId);

@@ -22,6 +22,10 @@ const homeRecipeMaxGrams = 10000.0;
 const homeRecipeMinServings = 0.5;
 const homeRecipeMaxServings = 50.0;
 
+/// Món lấy số từ thư viện món: món thư viện, món mẫu, món nhà nấu (không phải món nhập theo nhãn).
+bool isLibraryBasedFoodRef(String foodRef) =>
+    foodRef.startsWith('usda:') || foodRef.startsWith('recipe:') || foodRef.startsWith('home:');
+
 /// Món là ước tính: công thức mẫu của thư viện (`recipe:`) hay món nhà nấu (`home:`).
 bool isEstimateFoodRef(String? foodRef) =>
     foodRef != null && (foodRef.startsWith('recipe:') || foodRef.startsWith('home:'));

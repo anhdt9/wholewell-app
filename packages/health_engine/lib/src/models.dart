@@ -186,7 +186,16 @@ class CustomActivityParams {
   final WorkoutIntensity intensity;
   final bool muscleStrengthening;
 
-  const CustomActivityParams({this.kcalPerHour, required this.intensity, this.muscleStrengthening = false});
+  /// Có vận động liên tục (như đi nhanh, đạp xe): phút tính vào phút vừa, mạnh. False khi chỉ tập tăng cơ, như bài tạ
+  /// của thư viện.
+  final bool aerobic;
+
+  const CustomActivityParams({
+    this.kcalPerHour,
+    required this.intensity,
+    this.muscleStrengthening = false,
+    this.aerobic = true,
+  });
 }
 
 /// Một buổi tập người dùng tự nhập.

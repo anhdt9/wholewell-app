@@ -953,6 +953,17 @@
     }
    },
    {
+    "code": "custom:4",
+    "minutes": 45,
+    "day": "2026-11-21",
+    "custom": {
+     "kcalPerHour": 300.0,
+     "intensity": "moderate",
+     "muscleStrengthening": true,
+     "aerobic": false
+    }
+   },
+   {
     "code": "12050",
     "minutes": 40,
     "day": "2026-11-20"
@@ -1044,7 +1055,7 @@
   },
   "vitE_natural_IU_to_mg": 0.67,
   "vitE_synthetic_IU_to_mg": 0.45,
-  "vitE_ul_natural_IU_to_mg": 0.67,
+  "vitE_ul_natural_IU_to_mg": 0.6666666666666666,
   "vitE_ul_synthetic_IU_to_mg": 0.9090909090909091,
   "vitE_label_mg_to_allrac_mg": 2,
   "vitE_label_mg": {
@@ -2612,7 +2623,7 @@
     "vitA": 2800,
     "retinol": 2800,
     "vitE": 800,
-    "vanadium": 1.8,
+    "vanadium": null,
     "sodium": 2300
    },
    "woman25_low": {
@@ -2639,7 +2650,7 @@
     "vitA": 2800,
     "retinol": 2800,
     "vitE": 800,
-    "vanadium": 1.8,
+    "vanadium": null,
     "sodium": 2300
    },
    "preg_t1": {
@@ -3417,17 +3428,6 @@
      "percentOfUl": 114.28571428571428,
      "scope": "supplement",
      "dayCount": null
-    },
-    {
-     "id": "vanadium",
-     "kind": "daily",
-     "amount": 1.9,
-     "ul": 1.8,
-     "excess": 0.09999999999999987,
-     "percentOver": 5.555555555555548,
-     "percentOfUl": 105.55555555555556,
-     "scope": "total",
-     "dayCount": null
     }
    ],
    "boy18|fortified_folic": [
@@ -3805,17 +3805,6 @@
      "percentOver": 14.285714285714285,
      "percentOfUl": 114.28571428571428,
      "scope": "supplement",
-     "dayCount": null
-    },
-    {
-     "id": "vanadium",
-     "kind": "daily",
-     "amount": 1.9,
-     "ul": 1.8,
-     "excess": 0.09999999999999987,
-     "percentOver": 5.555555555555548,
-     "percentOfUl": 105.55555555555556,
-     "scope": "total",
      "dayCount": null
     }
    ],
@@ -8784,7 +8773,7 @@
     "moderateMinutes": 90.0,
     "vigorousMinutes": 70.0,
     "moderateEquivalentMinutes": 230.0,
-    "strengthDays": 1,
+    "strengthDays": 2,
     "suggestedLevel": "lowActive"
    },
    "recorded_weight": {
@@ -9991,7 +9980,7 @@
     "energyInKcal": 1950,
     "eerKcal": 2450,
     "eerNotComputed": null,
-    "energyOutWorkoutKcal": 1203.0,
+    "energyOutWorkoutKcal": 1428.0,
     "macros": {
      "protein": {
       "grams": 90,
@@ -10483,7 +10472,7 @@
      "moderateMinutes": 90.0,
      "vigorousMinutes": 70.0,
      "moderateEquivalentMinutes": 230.0,
-     "strengthDays": 1,
+     "strengthDays": 2,
      "suggestedLevel": "lowActive"
     }
    },
@@ -10491,7 +10480,7 @@
     "energyInKcal": 1950,
     "eerKcal": 2899,
     "eerNotComputed": null,
-    "energyOutWorkoutKcal": 1283.6000000000001,
+    "energyOutWorkoutKcal": 1508.6000000000001,
     "macros": {
      "protein": {
       "grams": 90,
@@ -10983,7 +10972,7 @@
      "moderateMinutes": 90.0,
      "vigorousMinutes": 70.0,
      "moderateEquivalentMinutes": 230.0,
-     "strengthDays": 1,
+     "strengthDays": 2,
      "suggestedLevel": "lowActive"
     }
    },
@@ -18118,7 +18107,9 @@
     "amounts": {
      "vitE": 268.0
     },
-    "ulAmounts": null,
+    "ulAmounts": {
+     "vitE": 266.66666666666663
+    },
     "uncertain": false,
     "amountsNotComputed": null
    },
@@ -18136,7 +18127,9 @@
     "amounts": {
      "vitE": 268.0
     },
-    "ulAmounts": null,
+    "ulAmounts": {
+     "vitE": 266.66666666666663
+    },
     "uncertain": false,
     "amountsNotComputed": null
    },
@@ -18827,7 +18820,7 @@
    "ma_la": null,
    "tu_them": {
     "level": "lowActive",
-    "workoutCount": 4,
+    "workoutCount": 5,
     "moderateEquivalentMinPerDay": 32
    }
   },
@@ -20449,6 +20442,17 @@
       "kcalPerHour": 200.0,
       "intensity": "light",
       "muscleStrengthening": false
+     }
+    },
+    {
+     "code": "custom:4",
+     "minutes": 45,
+     "day": "2026-11-21",
+     "custom": {
+      "kcalPerHour": 300.0,
+      "intensity": "moderate",
+      "muscleStrengthening": true,
+      "aerobic": false
      }
     },
     {

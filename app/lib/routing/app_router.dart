@@ -463,6 +463,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                   foodDataCoverage: context.read<FoodDataCoverage>(),
                   waterSchedule: context.read<WaterScheduleRepository>(),
                   workoutPlans: context.read<WorkoutPlanRepository>(),
+                  food: context.read<FoodRepository>(),
                 ),
               ),
             ],

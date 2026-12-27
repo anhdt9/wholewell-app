@@ -98,6 +98,8 @@ Ngày cũ:
 | Tiêu đề bảng | Cảnh báo hôm nay |
 | Phần 1 | Vượt giới hạn an toàn ({n}) |
 | Phần 1 trống | Không có chất nào vượt giới hạn an toàn. |
+| Phần 1 trống, có món chưa tách axit folic (27/12/2026, [kiem-toan-dinh-duong-quyet-dinh](kiem-toan-dinh-duong-quyet-dinh.md)) | Chưa thấy chất nào vượt giới hạn an toàn. |
+| Dưới phần 1, có món chưa tách axit folic | Chưa tính được axit folic thêm vào {n} món. |
 | Phần 2 | Lưu ý lịch hôm nay ({n}) |
 | Dòng chất, dòng lưu ý, lời khuyên | Dùng lại chuỗi đang có ở thẻ vượt giới hạn và thẻ Lưu ý lịch |
 

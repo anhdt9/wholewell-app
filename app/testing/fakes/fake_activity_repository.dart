@@ -41,6 +41,7 @@ class FakeActivityRepository implements ActivityRepository {
     kcalPerHour: input.kcalPerHour,
     intensity: input.intensity,
     muscleStrengthening: input.muscleStrengthening,
+    aerobic: input.aerobic,
     archived: archived,
   );
 
@@ -77,6 +78,7 @@ class FakeActivityRepository implements ActivityRepository {
     kcalPerHour: a.kcalPerHour,
     intensity: a.intensity,
     muscleStrengthening: a.muscleStrengthening,
+    aerobic: a.aerobic,
     archived: archived,
   );
 

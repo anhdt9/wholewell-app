@@ -74,6 +74,12 @@ class FakeFoodRepository extends ChangeNotifier implements FoodRepository {
   @override
   Future<Result<FoodEntry?>> foodById(int id) async => const Result.ok(null);
 
+  /// Kết quả của [countFolicAcidUnseparated].
+  Result<int> folicAcidUnseparated = const Result.ok(0);
+
+  @override
+  Future<Result<int>> countFolicAcidUnseparated(Set<String> foodRefs) async => folicAcidUnseparated;
+
   @override
   Future<Result<FoodLogFeedback>> logRecentFood(FoodEntry sample, {required Meal meal, required DateTime at}) async {
     calls.add('log:${sample.id}:${meal.name}');

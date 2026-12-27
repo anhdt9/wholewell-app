@@ -13,6 +13,7 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../domain/models/editable_ingredient.dart';
 import '../../../domain/added_sugar.dart';
+import '../../../domain/form_highlight.dart' show formNamesOf, namesMethylfolate;
 import '../../../domain/label_ocr/label_row_region.dart';
 import '../../../domain/label_percent_check.dart';
 import '../../../domain/supplement_ingredient_helper.dart';
@@ -266,6 +267,14 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
     unit: unit,
     isCompound: isCompound,
   );
+
+  /// Folate ghi 5-MTHF theo khối lượng (µg, mg, không phải µg DFE) và chưa chọn dạng: giới hạn tính như axit folic, nên
+  /// màn sửa nói vì sao (đặc tả kiem-toan-dinh-duong-quyet-dinh, mục 7).
+  bool methylfolateByMass({required String labelForm, required String form, required LabelUnit? unit}) =>
+      form != NutrientForm.naturalFolate &&
+      form != NutrientForm.folicAcid &&
+      (unit == LabelUnit.ug || unit == LabelUnit.mg) &&
+      namesMethylfolate(formNamesOf(pack, 'folate', labelForm));
 
   /// Đơn vị chọn được cho chất [nutrientId], dạng [form] (chất khác: mg, µg, IU, g).
   List<LabelUnit> allowedUnitsFor(String? nutrientId, {required bool isFree, String form = NutrientForm.unknown}) {

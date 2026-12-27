@@ -98,7 +98,7 @@ if uc.get("vitA_supplemental_betacarotene_ug_to_ug_RAE") != 0.5:
     err(f"vitA_supplemental_betacarotene_ug_to_ug_RAE sai: {uc.get('vitA_supplemental_betacarotene_ug_to_ug_RAE')}")
 if "2 micrograms supplemental β-carotene" not in (uc.get("vitA_supplemental_betacarotene_mass") or {}).get("quote", ""):
     err("vitA_supplemental_betacarotene_mass thiếu câu gốc của FDA")
-if uc.get("vitE_ul_natural_IU_to_mg") != 0.67:
+if abs(uc.get("vitE_ul_natural_IU_to_mg", 0) - 1000 / 1500) > 1e-12:
     err(f"vitE_ul_natural_IU_to_mg sai: {uc.get('vitE_ul_natural_IU_to_mg')}")
 if abs(uc.get("vitE_ul_synthetic_IU_to_mg", 0) - 1000 / 1100) > 1e-12:
     err(f"vitE_ul_synthetic_IU_to_mg sai: {uc.get('vitE_ul_synthetic_IU_to_mg')}")

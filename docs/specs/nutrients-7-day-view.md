@@ -62,6 +62,7 @@ Chi tiết chất đã có chế độ "7 ngày", nhưng chỉ xem được từ
   - **"Chưa có số liệu từ món ăn":** giữ quy tắc hiện tại, xét trên cả 7 ngày.
   - **Có ngày vượt giới hạn nhưng trung bình không vượt:** ở chế độ 7 ngày, dòng chất đó không bị đánh dấu vượt. Cảnh báo của ngày đó vẫn nằm trong khung "Cảnh báo hôm nay" khi xem ngày đó.
   - **Đường bổ sung:** không nằm trong danh sách này (giới hạn tính theo bữa), không đổi.
+  - **Ngày chỉ ghi viên** (27/12/2026, [kiem-toan-dinh-duong-quyet-dinh](kiem-toan-dinh-duong-quyet-dinh.md), mục 6): cách chia không đổi; số ngày có món ít hơn số ngày có ghi thì dòng phụ thêm "Có món ăn: {n} ngày.", cả ở Chi tiết chất chế độ 7 và 30 ngày.
 
 ## Tiêu chí đạt
 

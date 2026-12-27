@@ -229,7 +229,7 @@ Không có trạng thái tải hay lỗi mới: dữ liệu như hiện nay.
 |---|---|
 | Dòng giới hạn, phần đầu | Giới hạn {ul} {đơn vị}/ngày ·  |
 | Dòng giới hạn, phần vượt (đỏ) | vượt {mức} {đơn vị} ({%}%) |
-| Phạm vi, nối vào dòng giới hạn (A, C) | · chỉ tính từ thuốc, thực phẩm bổ sung / · chỉ tính dạng tổng hợp (bổ sung, thực phẩm tăng cường) |
+| Phạm vi, nối vào dòng giới hạn (A, C) | · chỉ tính từ thuốc, thực phẩm bổ sung / · chỉ tính bổ sung và thực phẩm tăng cường (đổi 27/12/2026, vì vitamin E tự nhiên trong viên cũng tính) |
 | Phạm vi, dòng riêng (B, D) | Chỉ tính từ thuốc, thực phẩm bổ sung / Chỉ tính dạng tổng hợp (bổ sung, thực phẩm tăng cường) |
 | Trợ năng một chất (A, B, C) | {tên}, {lượng}, giới hạn {ul} {đơn vị} mỗi ngày, vượt {mức} {đơn vị}, {%}%[, {phạm vi}]. Xem chi tiết |
 | Trợ năng một chất ở C | như trên, cuối là "Xem cảnh báo lịch" |

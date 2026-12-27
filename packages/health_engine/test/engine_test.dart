@@ -71,6 +71,7 @@ List<WorkoutEntry> workoutsOf(List<dynamic> j) => [
           kcalPerHour: (c['kcalPerHour'] as num?)?.toDouble(),
           intensity: WorkoutIntensity.values.byName(c['intensity'] as String),
           muscleStrengthening: c['muscleStrengthening'] as bool? ?? false,
+          aerobic: c['aerobic'] as bool? ?? true,
         ),
         _ => null,
       },
@@ -239,7 +240,8 @@ void main() {
       const p18 = Profile(ageYears: 18, sex: Sex.male, heightCm: 170, weightKg: 60);
       expect(targetFor(pack, p18, 'calcium')!.value, 1300);
       expect(ulFor(pack, p18, 'calcium'), 2500);
-      expect(ulFor(pack, p18, 'vanadium'), 1.8);
+      // Nguồn chưa đặt giới hạn cho nhóm 14–18: để trống, không mượn 1,8 mg của nhóm từ 19 tuổi.
+      expect(ulFor(pack, p18, 'vanadium'), isNull);
 
       const p50 = Profile(ageYears: 50, sex: Sex.female, heightCm: 160, weightKg: 55);
       expect(ulFor(pack, p50, 'calcium'), 2000);

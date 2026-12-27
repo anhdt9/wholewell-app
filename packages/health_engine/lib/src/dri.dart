@@ -52,18 +52,18 @@ Target? targetFor(ReferencePack pack, Profile p, String nutrientId) {
 }
 
 /// UL cho [nutrientId], đã xét quy tắc 12 tháng trước mốc đổi nhóm tuổi
-/// (lấy mức thấp hơn giữa nhóm hiện tại và nhóm kế tiếp); null nếu chưa xác định.
+/// (lấy mức thấp hơn giữa nhóm hiện tại và nhóm kế tiếp); null nếu nguồn chưa đặt giới hạn cho nhóm hiện tại, dù nhóm
+/// kế tiếp có (vanadi ở tuổi 18).
 double? ulFor(ReferencePack pack, DriSubject p, String nutrientId) {
   final def = pack.nutrients[nutrientId];
   if (def == null) return null;
   final g1 = driGroupDefFor(pack, p);
   final u1 = def.ul[g1.id];
-  if (g1.maxAge != null && p.ageYears == g1.maxAge) {
+  if (u1 != null && g1.maxAge != null && p.ageYears == g1.maxAge) {
     final g2 = _findGroup(pack, p.withAge(p.ageYears + 1));
     if (g2 != null && g2.id != g1.id) {
       final u2 = def.ul[g2.id];
-      if (u1 != null && u2 != null) return math.min(u1, u2);
-      return u1 ?? u2;
+      return u2 == null ? u1 : math.min(u1, u2);
     }
   }
   return u1;

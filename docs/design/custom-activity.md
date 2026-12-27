@@ -84,6 +84,9 @@ flowchart LR
 │ [Tập tăng cơ                        ( )] │
 │  Ngày có buổi tập này được đếm vào số    │
 │  ngày tập tăng cơ                        │
+│ [Có cả vận động liên tục            ( )] │ ← chỉ khi bật Tập tăng cơ (27/12/2026)
+│  Như đi nhanh, đạp xe. Tắt thì không     │
+│  cộng vào phút vận động                  │
 │ [🗑 Xóa hoạt động]          ← chỉ khi sửa │
 ```
 
@@ -117,6 +120,7 @@ flowchart LR
 | Mức gắng sức | "Nhẹ: Không tính vào phút vận động"; "Vừa: Tính vào phút vận động vừa"; "Mạnh: Mỗi phút tính bằng 2 phút vận động vừa" |
 | Ô calo | "Calo của 1 giờ", hậu tố "kcal"; gợi ý "Không bắt buộc. Số bạn tự nhập, app không kiểm; để trống thì buổi tập không có số calo."; lỗi "Nhập số lớn hơn 0, tối đa 2.000" |
 | Công tắc | "Tập tăng cơ"; dòng phụ "Ngày có buổi tập này được đếm vào số ngày tập tăng cơ" |
+| Công tắc thứ hai (27/12/2026, [kiem-toan-dinh-duong-quyet-dinh](kiem-toan-dinh-duong-quyet-dinh.md)) | "Có cả vận động liên tục"; dòng phụ "Như đi nhanh, đạp xe. Tắt thì không cộng vào phút vận động". Đang tắt thì dòng phụ của Vừa và Mạnh là "Chỉ tính ngày tập tăng cơ" |
 | Nút xóa | "Xóa hoạt động"; báo "Đã xóa {tên}" kèm "Hoàn tác" |
 
 ## Thành phần

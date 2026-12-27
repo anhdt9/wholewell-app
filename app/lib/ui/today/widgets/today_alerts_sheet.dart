@@ -190,6 +190,11 @@ class _AlertsContent extends StatelessWidget {
     final notices = vm.groupedScheduleNotices;
     // Câu khuyên chung về liều bổ sung chỉ khi có ít nhất một chất có phần từ bổ sung (mục A).
     final anySupplement = flags.any((f) => !ulFromFoodOnly(vm.ulSourceSplit(f)));
+    // Có món chưa tách phần axit folic thêm vào, hay chưa đọc được thư viện: không khẳng định "không có chất nào".
+    final unseparated = vm.folicAcidUnseparatedFoods;
+    final folicAcidNote = unseparated == null || unseparated == 0
+        ? null
+        : l10n.todayAlertsFolicAcidUnseparated(unseparated);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -197,7 +202,7 @@ class _AlertsContent extends StatelessWidget {
       children: [
         // 1. Vượt giới hạn an toàn.
         SectionHeader.aboveCard(l10n.todayAlertsUlSection(flags.length), top: AppSpacing.sm),
-        if (flags.isEmpty) SectionNote(l10n.todayAlertsUlEmpty),
+        if (flags.isEmpty) SectionNote(unseparated == 0 ? l10n.todayAlertsUlEmpty : l10n.todayAlertsUlEmptyPartial),
         for (final (i, f) in flags.indexed)
           Gutter(
             top: i == 0 ? 0 : AppSpacing.sm,
@@ -208,6 +213,10 @@ class _AlertsContent extends StatelessWidget {
               onTap: () => onOpenNutrient(f.nutrientId),
             ),
           ),
+        if (folicAcidNote != null) ...[
+          if (flags.isNotEmpty) const SizedBox(height: AppSpacing.sm),
+          SectionNote(folicAcidNote),
+        ],
         if (anySupplement) ...[const SizedBox(height: AppSpacing.sm), SectionNote(l10n.todayUlFooter)],
         // Đường bổ sung quá giới hạn mỗi bữa (chủ dự án chọn 08/12/2026): xem lại khi đã ẩn thẻ ở Hôm nay.
         if (vm.report case final r? when vm.sugarOverLimit) ...[
