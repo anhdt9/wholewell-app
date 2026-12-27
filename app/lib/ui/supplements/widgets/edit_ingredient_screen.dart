@@ -333,6 +333,13 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
                   onSelected: (v) => setState(() => _form = v),
                 ),
               ),
+            if (!_isFree &&
+                _nutrientId == 'folate' &&
+                widget.viewModel.methylfolateByMass(labelForm: _labelForm.text, form: _form, unit: _unit))
+              Gutter(
+                top: AppSpacing.xs,
+                child: Text(l10n.folateMethylByMassNote, style: context.noteText),
+              ),
             if (!_isFree && _nutrientId == 'vitA')
               Gutter(
                 top: AppSpacing.md,

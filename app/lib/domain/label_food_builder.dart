@@ -93,6 +93,35 @@ class UnitPlausibilityWarning {
   });
 }
 
+/// Hai số trên nhãn không thể cùng đúng (đặc tả kiem-toan-dinh-duong-quyet-dinh, mục 5).
+enum LabelConflictKind {
+  /// Đường bổ sung lớn hơn đường tổng.
+  addedOverTotalSugar,
+
+  /// Đường tổng lớn hơn carb.
+  totalSugarOverCarb,
+
+  /// Đường bổ sung lớn hơn carb, khi trống đường tổng.
+  addedSugarOverCarb,
+
+  /// Axit folic nhiều hơn tổng folate.
+  folicAcidOverFolate,
+}
+
+/// Một chỗ mâu thuẫn: [part] (phần) lớn hơn [whole] (tổng), đúng số người dùng nhập. Đường và carb theo g; axit folic
+/// theo µg, tổng folate theo µg DFE.
+class LabelConflict {
+  const LabelConflict(this.kind, {required this.part, required this.whole});
+
+  final LabelConflictKind kind;
+  final double part;
+  final double whole;
+}
+
+/// Dạng của dòng tổng folate lưu ở món đã lưu khi axit folic trên nhãn nhiều hơn tổng: dòng này là cả tổng, còn lượng axit
+/// folic (dòng `folicAcid` kèm theo) chỉ để so giới hạn, không cộng thêm vào tổng.
+const _totalFolateForm = 'label_total_folate';
+
 /// Dữ liệu thô trên màn Nhập theo nhãn cho một khẩu phần đã dùng.
 class LabelFoodDraft {
   final String name;
@@ -275,7 +304,32 @@ class LabelFoodBuilder {
           m.secondaryFolicAcidUg != null) {
         final totalDfe = m.labelAmount;
         final folicUg = m.secondaryFolicAcidUg!;
-        final naturalDfe = math.max(0.0, totalDfe - folicUg * dfeFactor);
+        if (folicUg * dfeFactor > totalDfe) {
+          // Axit folic đổi ra nhiều hơn tổng (nhãn làm tròn, hoặc người dùng vẫn lưu số mâu thuẫn): giữ đúng tổng folate đã
+          // nhập, không nâng; axit folic vẫn tính đủ vào giới hạn.
+          intakeLines.add(_totalFolateLine(totalDfe, folicUg, scale));
+          customLines
+            ..add(
+              CustomFoodLine(
+                nutrientId: 'folate',
+                form: _totalFolateForm,
+                labelAmount: totalDfe,
+                labelUnit: 'ug_DFE',
+                source: IntakeSource.fortified,
+              ),
+            )
+            ..add(
+              CustomFoodLine(
+                nutrientId: 'folicAcid',
+                form: NutrientForm.folicAcid,
+                labelAmount: folicUg,
+                labelUnit: 'ug',
+                source: IntakeSource.fortified,
+              ),
+            );
+          continue;
+        }
+        final naturalDfe = totalDfe - folicUg * dfeFactor;
 
         if (folicUg > 0) {
           intakeLines.add(
@@ -388,6 +442,39 @@ class LabelFoodBuilder {
     );
   }
 
+  /// Một dòng folate có cả tổng và phần axit folic, khi hai số không tách được thành phần tự nhiên và phần thêm vào.
+  static IntakeLine _totalFolateLine(double totalDfe, double folicUg, double scale) => IntakeLine(
+    nutrientId: 'folate',
+    source: IntakeSource.fortified,
+    form: NutrientForm.folicAcid,
+    labelAmount: totalDfe,
+    labelUnit: 'ug_DFE',
+    amounts: {'folate': totalDfe * scale, 'folicAcid': folicUg * scale},
+  );
+
+  /// Các chỗ mâu thuẫn trong số người dùng nhập theo nhãn, theo thứ tự ô trên màn. Nhãn làm tròn từng dòng nên lệch tới 1
+  /// đơn vị in trên nhãn (1 g, 1 µg axit folic) thì không nhắc. Ô trống không bị so.
+  static List<LabelConflict> conflicts(LabelFoodDraft d, {required ReferencePack pack}) {
+    final carb = d.carbG;
+    final total = d.totalSugarG;
+    final added = d.addedSugarG;
+    bool over(double? part, double? whole) => part != null && whole != null && part - whole > 1 + 1e-9;
+    // Hệ số 1,7 µg DFE cho 1 µg axit folic đã làm tròn một chữ số; nhãn đúng quy định vẫn in "400 µg DFE (240 µg axit
+    // folic)", tức 1,67. Lấy cận dưới của số đã làm tròn (1,65) để không nhắc nhầm nhãn như vậy.
+    final dfeFactor = pack.folicAcidToDfe - 0.05;
+    return [
+      if (over(total, carb)) LabelConflict(LabelConflictKind.totalSugarOverCarb, part: total!, whole: carb!),
+      if (over(added, total))
+        LabelConflict(LabelConflictKind.addedOverTotalSugar, part: added!, whole: total!)
+      else if (total == null && over(added, carb))
+        LabelConflict(LabelConflictKind.addedSugarOverCarb, part: added!, whole: carb!),
+      for (final m in d.micros)
+        if (m.folateMode == LabelFolateMode.folateWithFolicAcid)
+          if (m.secondaryFolicAcidUg case final folic? when over(folic, m.labelAmount / dfeFactor))
+            LabelConflict(LabelConflictKind.folicAcidOverFolate, part: folic, whole: m.labelAmount),
+    ];
+  }
+
   /// Dựng [FoodEntryInput] từ [CustomFood] đã lưu khi người dùng chọn ăn với [usedQty].
   static FoodEntryInput entryFromCustomFood(
     CustomFood custom, {
@@ -399,9 +486,20 @@ class LabelFoodBuilder {
     final converter = UnitConverter(pack);
     final scale = usedQty / custom.labelBasisQty;
     final intakeLines = <IntakeLine>[];
+    // Tổng folate chờ dòng axit folic đi kèm (dòng ngay sau nó).
+    double? totalFolate;
 
     for (final cl in custom.lines) {
       if (cl.nutrientId == 'totalSugar') continue;
+      if (cl.form == _totalFolateForm) {
+        totalFolate = cl.labelAmount;
+        continue;
+      }
+      if (totalFolate != null) {
+        intakeLines.add(_totalFolateLine(totalFolate, cl.labelAmount, scale));
+        totalFolate = null;
+        continue;
+      }
       if (const {
         'energyKcal',
         'protein',

@@ -114,6 +114,12 @@ List<FormName> formNamesOf(ReferencePack pack, String nutrientId, String? labelF
   ];
 }
 
+/// Mã mục 5-MTHF trong `highlightForms` của gói (kèm mọi tên khác của nó: methylfolate, levomefolate…).
+const methylfolateFormId = 'methylfolate';
+
+/// Trong [names] có 5-MTHF.
+bool namesMethylfolate(Iterable<FormName> names) => names.any((n) => n.highlight?.id == methylfolateFormId);
+
 final _bareNutrientName = RegExp(
   r'^(?:vitamin (?:a|c|d|e|k|b ?(?:1|2|3|5|6|7|8|9|12))'
   r'|magnesium|calcium|zinc|iron|selenium|iodine|copper|manganese|chromium|potassium|molybdenum|phosphorus)$',

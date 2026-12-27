@@ -487,6 +487,25 @@ class NutrientDetailViewModel extends ChangeNotifier {
     return _period?.loggedDaysCount ?? 0;
   }
 
+  /// Số ngày có món ăn trong 7 ngày.
+  int get foodDaysCount => foodDaysOf(_dayData.value.window7Days.map((d) => d.items));
+
+  /// Ngày đang xem có món ăn.
+  bool get dayHasFood => _dayData.value.foods.isNotEmpty;
+
+  /// Folate: trong ngày có viên ghi 5-MTHF theo µg hay mg (không phải µg DFE) mà app tính vào giới hạn của axit folic
+  /// (đặc tả kiem-toan-dinh-duong-quyet-dinh, mục 7).
+  bool get methylfolateCountedAsFolicAcid =>
+      nutrientId == 'folate' &&
+      contributions.any(
+        (c) =>
+            c is DoseContribution &&
+            c.countsTowardUl &&
+            c.formUncertain &&
+            (c.labelUnit == 'ug' || c.labelUnit == 'mg') &&
+            namesMethylfolate(c.formNames),
+      );
+
   /// Chất có giới hạn an toàn tính theo phạm vi riêng (không phải mọi nguồn).
   bool get hasScopedUl {
     final d = def;

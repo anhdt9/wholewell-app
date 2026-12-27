@@ -349,7 +349,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
       if (summary != null && !vm.pickOnly)
         Gutter(
           bottom: AppSpacing.sm,
-          child: Text(summary, style: tabularNumberStyle(theme.textTheme.bodyMedium)),
+          child: _withAgeNote(l10n, selected!, Text(summary, style: tabularNumberStyle(theme.textTheme.bodyMedium))),
         ),
       if (_pickError) _pickErrorLine(l10n),
     ];
@@ -622,12 +622,25 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
         if (energy != null)
           Gutter(
             top: AppSpacing.md,
-            child: Text(energy, style: tabularNumberStyle(theme.textTheme.titleMedium)),
+            child: _withAgeNote(l10n, selected!, Text(energy, style: tabularNumberStyle(theme.textTheme.titleMedium))),
           ),
         DestructiveCard(label: l10n.removeFromDiary, onPressed: _delete),
       ],
     );
   }
+
+  /// Dòng calo [line] của [a], kèm câu về tuổi của số liệu khi app đang hiện calo tự tính cho người 18 tuổi hay từ 60
+  /// tuổi (đặc tả kiem-toan-dinh-duong-quyet-dinh, mục 8).
+  Widget _withAgeNote(AppLocalizations l10n, ActivityChoice a, Widget line) =>
+      _kcal(a) == null || !_vm.outsideMetAges(a)
+      ? line
+      : Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            line,
+            Text(l10n.workoutAdultAgeNote, style: context.noteText),
+          ],
+        );
 
   /// Calo của buổi tập đang sửa: như dòng tóm tắt của màn Thêm, không kèm tên.
   String? _energyLine(AppLocalizations l10n, ActivityChoice a) {

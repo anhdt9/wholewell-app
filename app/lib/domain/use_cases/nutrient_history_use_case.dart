@@ -8,6 +8,11 @@ import 'package:health_engine/health_engine.dart';
 /// Số ngày của chế độ lịch sử.
 const nutrientHistoryDays = 30;
 
+/// Số ngày có món ăn (mục không phải viên bổ sung) trong [days], mỗi phần tử là các mục của một ngày. Trung bình chia cho
+/// mọi ngày có ghi, nên ngày chỉ ghi viên kéo phần từ món ăn xuống (đặc tả kiem-toan-dinh-duong-quyet-dinh, mục 6).
+int foodDaysOf(Iterable<List<IntakeItem>> days) =>
+    days.where((items) => items.any((i) => i.source != IntakeSource.supplement)).length;
+
 /// Một ngày trong lịch sử của chất.
 class NutrientHistoryDay {
   const NutrientHistoryDay({
@@ -39,13 +44,16 @@ class NutrientHistoryDay {
 }
 
 class NutrientHistory {
-  const NutrientHistory({required this.days, required this.average});
+  const NutrientHistory({required this.days, required this.average, required this.foodDays});
 
   /// Đủ [nutrientHistoryDays] ngày, cũ trước, ngày cuối là ngày đang xem.
   final List<NutrientHistoryDay> days;
 
   /// Trung bình các ngày có ghi; null khi không có ngày nào có ghi hoặc gói không có chất.
   final NutrientStatus? average;
+
+  /// Số ngày có món ăn, không quá [loggedDays].
+  final int foodDays;
 
   int get loggedDays => days.where((d) => d.logged).length;
 
@@ -97,6 +105,10 @@ class NutrientHistoryUseCase {
     final average = logged.isEmpty || def == null
         ? null
         : averageReport(pack, profile, logged).nutrients.where((n) => n.nutrientId == nutrientId).firstOrNull;
-    return NutrientHistory(days: List.unmodifiable(days), average: average);
+    return NutrientHistory(
+      days: List.unmodifiable(days),
+      average: average,
+      foodDays: foodDaysOf(window.map((w) => w.items)),
+    );
   }
 }

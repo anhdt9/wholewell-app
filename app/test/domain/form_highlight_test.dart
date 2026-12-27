@@ -127,6 +127,17 @@ void main() {
       expect(highlightOf(pack, 'niacin', 'Niacinamide')!.active, isFalse);
       expect(highlightOf(pack, 'thiamin', 'Benfotiamine')!.active, isFalse);
       expect(highlightOf(pack, 'biotin', 'D-Biotin')!.active, isFalse);
+      // NIH ODS chỉ gọi FMN và FAD là "coenzyme" (tra 27/12/2026): vẫn làm nổi bật, không gọi là dạng hoạt động.
+      expect(highlightOf(pack, 'riboflavin', "Riboflavin 5'-Phosphate")!.active, isFalse);
+      expect(highlightOf(pack, 'riboflavin', 'Flavin Adenine Dinucleotide')!.active, isFalse);
+    });
+
+    test('5-MTHF: nhận mọi tên khác của nó, không nhận axit folic (câu giải thích cách tính giới hạn)', () {
+      for (final label in ['L-5-MTHF', 'Methylfolate', 'L-Methylfolate Calcium', 'Levomefolic Acid']) {
+        expect(namesMethylfolate(formNamesOf(pack, 'folate', label)), isTrue, reason: label);
+      }
+      expect(namesMethylfolate(formNamesOf(pack, 'folate', 'Folic Acid')), isFalse);
+      expect(namesMethylfolate(formNamesOf(pack, 'folate', null)), isFalse);
     });
 
     test('dạng chuyển đổi: cyanocobalamin, hydroxocobalamin (không làm nổi bật)', () {

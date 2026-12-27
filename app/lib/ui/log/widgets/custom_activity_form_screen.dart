@@ -1,5 +1,6 @@
 /// Thêm hoặc sửa một hoạt động tự thêm (đặc tả và thiết kế custom-activity): tên, mức gắng sức, calo của 1 giờ (không
-/// bắt buộc), tập tăng cơ; khi sửa có "Xóa hoạt động". Mở từ màn Thêm buổi tập, đóng lại trả mã hoạt động đã lưu.
+/// bắt buộc), tập tăng cơ (kèm "Có cả vận động liên tục", đặc tả kiem-toan-dinh-duong-quyet-dinh, mục 8); khi sửa có
+/// "Xóa hoạt động". Mở từ màn Thêm buổi tập, đóng lại trả mã hoạt động đã lưu.
 library;
 
 import '../../../domain/number_input.dart';
@@ -41,12 +42,20 @@ class _CustomActivityFormScreenState extends State<CustomActivityFormScreen> {
   late WorkoutIntensity _intensity = _editing?.intensity ?? WorkoutIntensity.moderate;
   late bool _strength = _editing?.muscleStrengthening ?? false;
 
+  /// Có cả vận động liên tục: chỉ hỏi khi [_strength]. Bật "Tập tăng cơ" lần đầu thì mặc định tắt; hoạt động đã có tập
+  /// tăng cơ thì theo cách đã lưu.
+  late bool _aerobic = _strength && (_editing?.aerobic ?? false);
+
+  /// Phút không tính vào phút vận động: dòng phụ của Vừa, Mạnh nói theo.
+  bool get _strengthOnly => _strength && !_aerobic;
+
   /// Lỗi chỉ hiện sau khi bấm Lưu; sửa ô thì hết.
   String? _nameError;
   bool _kcalError = false;
 
-  late final (String, String, WorkoutIntensity, bool) _initial;
-  (String, String, WorkoutIntensity, bool) get _current => (_name.text, _kcal.text, _intensity, _strength);
+  late final (String, String, WorkoutIntensity, bool, bool) _initial;
+  (String, String, WorkoutIntensity, bool, bool) get _current =>
+      (_name.text, _kcal.text, _intensity, _strength, !_strengthOnly);
 
   final _changes = ListenableMemo();
 
@@ -97,6 +106,7 @@ class _CustomActivityFormScreenState extends State<CustomActivityFormScreen> {
       kcalPerHour: kcal,
       intensity: _intensity,
       muscleStrengthening: _strength,
+      aerobic: !_strengthOnly,
     );
     await _vm.saveActivity.execute((_editing?.id, input));
     if (!mounted) return;
@@ -165,12 +175,12 @@ class _CustomActivityFormScreenState extends State<CustomActivityFormScreen> {
                     RadioRow(
                       value: WorkoutIntensity.moderate,
                       title: l10n.customActivityModerate,
-                      subtitle: l10n.customActivityModerateHint,
+                      subtitle: _strengthOnly ? l10n.customActivityStrengthOnlyHint : l10n.customActivityModerateHint,
                     ),
                     RadioRow(
                       value: WorkoutIntensity.vigorous,
                       title: l10n.customActivityVigorous,
-                      subtitle: l10n.customActivityVigorousHint,
+                      subtitle: _strengthOnly ? l10n.customActivityStrengthOnlyHint : l10n.customActivityVigorousHint,
                     ),
                   ],
                 ),
@@ -195,15 +205,30 @@ class _CustomActivityFormScreenState extends State<CustomActivityFormScreen> {
               ),
             Gutter(
               top: AppSpacing.md,
-              child: GroupCard(
-                children: [
-                  SwitchRow(
-                    title: l10n.customActivityStrength,
-                    subtitle: l10n.customActivityStrengthHint,
-                    value: _strength,
-                    onChanged: (v) => setState(() => _strength = v),
-                  ),
-                ],
+              child: AnimatedSize(
+                duration: (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 200),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topCenter,
+                child: GroupCard(
+                  dividerInset: GroupCard.textRowTextInset,
+                  children: [
+                    SwitchRow(
+                      title: l10n.customActivityStrength,
+                      subtitle: l10n.customActivityStrengthHint,
+                      value: _strength,
+                      onChanged: (v) => setState(() => _strength = v),
+                    ),
+                    if (_strength)
+                      SwitchRow(
+                        title: l10n.customActivityAerobic,
+                        subtitle: l10n.customActivityAerobicHint,
+                        value: _aerobic,
+                        onChanged: (v) => setState(() => _aerobic = v),
+                      ),
+                  ],
+                ),
               ),
             ),
             if (_editing != null) DestructiveCard(label: l10n.customActivityDelete, onPressed: _delete),

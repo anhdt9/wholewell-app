@@ -15,6 +15,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
 import '../../../data/repositories/backup_repository.dart';
+import '../../../data/repositories/food_repository.dart';
 import '../../../domain/activity_weeks.dart';
 import '../../../domain/backup_status.dart';
 import '../../../domain/models/food_data_coverage.dart';
@@ -30,11 +31,13 @@ import '../../../data/repositories/water_schedule_repository.dart';
 import '../../../data/repositories/workout_plan_repository.dart';
 import '../../../data/services/notification_service.dart';
 import '../../../domain/added_sugar.dart' show addedSugarId;
+import '../../../domain/home_recipe_food.dart' show isLibraryBasedFoodRef;
 import '../../../domain/nutrient_groups.dart';
 import '../../../domain/schedule_phase.dart';
 import '../../../domain/use_cases/daily_report_use_case.dart';
 import '../../../domain/ul_seen.dart';
 import '../../../domain/use_cases/late_reminder_use_case.dart';
+import '../../../domain/use_cases/nutrient_history_use_case.dart' show foodDaysOf;
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
 import '../../../domain/water_quick_add.dart';
 import '../../../domain/water_schedule.dart';
@@ -80,7 +83,9 @@ class TodayViewModel extends ChangeNotifier {
     FoodDataCoverage foodDataCoverage = FoodDataCoverage.none,
     WaterScheduleRepository? waterSchedule,
     WorkoutPlanRepository? workoutPlans,
+    FoodRepository? food,
   }) : _viewedDay = viewedDay,
+       _food = food,
        _waterScheduleRepo = waterSchedule,
        _planRepo = workoutPlans,
        _coverage = foodDataCoverage,
@@ -216,6 +221,36 @@ class TodayViewModel extends ChangeNotifier {
     _watchPlans();
     _reportFresh = false;
     _waterStatus = _waterStatusNow();
+    unawaited(_countFolicAcidUnseparated());
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // Món chưa tách phần axit folic thêm vào (đặc tả kiem-toan-dinh-duong-quyet-dinh, mục 3)
+
+  final FoodRepository? _food;
+  Set<String> _folateRefs = const {};
+  int? _folicAcidUnseparated = 0;
+
+  /// Số món trong ngày mà thư viện không tách phần axit folic thêm vào, nên chưa tính được vào giới hạn; mỗi món đếm một
+  /// lần. null khi chưa đọc được thư viện món mà trong ngày có món của thư viện.
+  int? get folicAcidUnseparatedFoods => _folicAcidUnseparated;
+
+  /// Đếm lại khi các món trong ngày đổi. Lần đếm cũ về sau khi món đã đổi thì bỏ.
+  Future<void> _countFolicAcidUnseparated() async {
+    final refs = {
+      for (final f in _data.foods)
+        if (f.foodRef case final ref? when isLibraryBasedFoodRef(ref)) ref,
+    };
+    if (setEquals(refs, _folateRefs)) return;
+    _folateRefs = refs;
+    _folicAcidUnseparated = refs.isEmpty ? 0 : null;
+    if (refs.isEmpty) return;
+    final result = await _food?.countFolicAcidUnseparated(refs);
+    if (_disposed || !identical(refs, _folateRefs)) return;
+    if (result case Ok(:final value)) {
+      _folicAcidUnseparated = value;
+      notifyListeners();
+    }
   }
 
   void _onDayChanged() {
@@ -323,6 +358,7 @@ class TodayViewModel extends ChangeNotifier {
   void _changed() {
     _reportFresh = false;
     unawaited(_loadJournalDays());
+    unawaited(_countFolicAcidUnseparated());
     notifyListeners();
   }
 
@@ -820,6 +856,9 @@ class TodayViewModel extends ChangeNotifier {
     }
     return _period;
   }
+
+  /// Số ngày có món ăn trong các ngày có ghi của [period] (đặc tả kiem-toan-dinh-duong-quyet-dinh, mục 6).
+  int get periodFoodDays => foodDaysOf(_data.window7Days.map((d) => d.items));
 
   /// Chất vượt giới hạn người dùng đã đọc hôm nay (mở Chi tiết chất, hoặc bảng phản hồi sau khi ghi; đặc tả
   /// alerts-improve-1, mục D). Rỗng khi không xem hôm nay.

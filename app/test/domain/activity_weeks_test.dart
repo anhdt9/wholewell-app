@@ -98,5 +98,11 @@ void main() {
       strengthening: true,
       aerobic: true,
     ));
+    const strengthOnly = WorkoutEntry(
+      activityCode: 'custom:2',
+      minutes: 10,
+      custom: CustomActivityParams(intensity: WorkoutIntensity.vigorous, muscleStrengthening: true, aerobic: false),
+    );
+    expect(workoutIntensityOf(testPack, strengthOnly)!.aerobic, isFalse, reason: 'ghi "không tính vào phút"');
   });
 }

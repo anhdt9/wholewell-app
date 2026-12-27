@@ -124,6 +124,24 @@ void main() {
     expect(find.textContaining('ngày có ghi'), findsNothing);
   });
 
+  testWidgets(
+    '7 ngày: ngày chỉ ghi viên thì ghi thêm số ngày có món ăn; cách chia trung bình không đổi (kiểm toán dinh '
+    'dưỡng Q1)',
+    (tester) async {
+      usePhoneViewport(tester, size: const Size(412, 3000));
+      final state = await _state();
+      await _food(state, 2, {'magnesium': 300});
+      await state.recordDose('Magie Citrat', const [
+        IntakeLine(nutrientId: 'magnesium', source: IntakeSource.supplement, amounts: {'magnesium': 100}),
+      ]);
+      await pumpApp(tester, state, testTodayScreen(state));
+      await _tapVisible(tester, _inSection(find.text('7 ngày')));
+      final d = state.day;
+      expect(find.text('Trung bình 2 ngày có ghi, ${_dm(d, 6)}–${_dm(d)}. Có món ăn: 1\u00a0ngày.'), findsOneWidget);
+      expect(_semantics('Magie, 200/420 mg'), findsOneWidget);
+    },
+  );
+
   testWidgets('bộ lọc ở chế độ 7 ngày xét theo trung bình; khung cảnh báo không đổi theo chế độ', (tester) async {
     usePhoneViewport(tester, size: const Size(412, 3000));
     final state = await _state();

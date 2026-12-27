@@ -60,7 +60,7 @@ List<ActivityWeekView> activityWeeks(ReferencePack pack, Iterable<WorkoutRecord>
   ReferencePack pack,
   WorkoutEntry w,
 ) {
-  if (w.custom case final c?) return (intensity: c.intensity, strengthening: c.muscleStrengthening, aerobic: true);
+  if (w.custom case final c?) return (intensity: c.intensity, strengthening: c.muscleStrengthening, aerobic: c.aerobic);
   final a = pack.activities[w.activityCode];
   if (a == null) return null;
   final intensity = a.met >= pack.vigorousMinMet

@@ -16,7 +16,7 @@ import '../../../domain/label_food_builder.dart';
 import '../../../domain/meal_times.dart';
 
 export '../../../domain/label_food_builder.dart'
-    show LabelFolateMode, LabelFoodDraft, LabelMicroEntry, UnitPlausibilityWarning;
+    show LabelConflict, LabelConflictKind, LabelFolateMode, LabelFoodDraft, LabelMicroEntry, UnitPlausibilityWarning;
 export '../../../data/repositories/food_repository.dart' show FoodLogFeedback, TextSummary;
 
 class LabelFoodViewModel extends ChangeNotifier {
@@ -108,6 +108,12 @@ class LabelFoodViewModel extends ChangeNotifier {
   /// Số liệu cao bất thường so với giới hạn (kiểm lại mg và µg) trước khi lưu.
   List<UnitPlausibilityWarning> unitWarnings(LabelFoodDraft draft) =>
       LabelFoodBuilder.build(draft, pack: pack, profile: _settings.value.profile).warnings;
+
+  /// Các số trên nhãn mâu thuẫn nhau (đường và carb, axit folic và tổng folate) trước khi lưu.
+  List<LabelConflict> conflicts(LabelFoodDraft draft) => LabelFoodBuilder.conflicts(draft, pack: pack);
+
+  /// Niacin, vitamin E: giới hạn chỉ tính phần thêm vào mà nhãn không tách, nên app tính cả lượng.
+  static bool countsWholeAsFortified(String nutrientId) => nutrientId == 'niacin' || nutrientId == 'vitE';
 
   /// Dòng trên form cần tô đỏ cho [warnings] (retinol thuộc dòng vitamin A, axit folic thuộc dòng folate).
   static Set<String> flaggedRows(List<UnitPlausibilityWarning> warnings) => {

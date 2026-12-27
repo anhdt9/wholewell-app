@@ -71,8 +71,18 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
   Set<String> _flaggedNutrients = const {};
   bool _tried = false;
 
+  /// Các chỗ mâu thuẫn của lần bấm Lưu gần nhất còn chưa sửa: câu đỏ dưới ô.
+  Set<LabelConflictKind> _conflicts = const {};
+
+  /// Sửa một ô của cặp số mâu thuẫn: bỏ câu đỏ của cặp đó.
+  void _clearConflicts(Set<LabelConflictKind> kinds) {
+    if (_conflicts.intersection(kinds).isEmpty) return;
+    setState(() => _conflicts = _conflicts.difference(kinds));
+  }
+
   /// Người dùng sửa số, đổi đơn vị hay dạng của dòng [nutrientId]: bỏ dấu "kiểm lại mg hay µg" của dòng đó.
   void _clearFlag(String nutrientId) {
+    if (nutrientId == 'folate') _clearConflicts(const {LabelConflictKind.folicAcidOverFolate});
     if (_flaggedNutrients.isEmpty) return;
     setState(
       () => _flaggedNutrients = {
@@ -195,11 +205,19 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
       ],
     );
 
+    final conflicts = vm.conflicts(draft);
     final warnings = vm.unitWarnings(draft);
-    if (warnings.isNotEmpty) {
-      setState(() => _flaggedNutrients = LabelFoodViewModel.flaggedRows(warnings));
-      final proceed = await _confirmUnitWarnings(warnings);
-      if (!proceed || !mounted) return;
+    if (conflicts.isNotEmpty || warnings.isNotEmpty) {
+      setState(() {
+        _conflicts = {for (final c in conflicts) c.kind};
+        _flaggedNutrients = LabelFoodViewModel.flaggedRows(warnings);
+      });
+      final proceed = await _confirmLabelProblems(conflicts, warnings);
+      if (!mounted) return;
+      if (!proceed) {
+        revealFirstError(context);
+        return;
+      }
     }
 
     await vm.save.execute((draft: draft, saveForReuse: vm.saveForReuse));
@@ -216,27 +234,44 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
     Navigator.of(context).pop(fb);
   }
 
-  Future<bool> _confirmUnitWarnings(List<UnitPlausibilityWarning> warnings) {
+  /// Một hộp nhắc cho mọi chỗ cần kiểm: các số mâu thuẫn trước, rồi phần nghi nhầm mg và µg.
+  Future<bool> _confirmLabelProblems(List<LabelConflict> conflicts, List<UnitPlausibilityWarning> warnings) {
     final l10n = AppLocalizations.of(context);
     return showConfirmDialog(
       context,
-      title: l10n.labelCheckUnits,
+      title: conflicts.isEmpty ? l10n.labelCheckUnits : l10n.labelCheckLabel,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          for (final c in conflicts)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+              child: Text(_conflictLine(l10n, c)),
+            ),
+          if (conflicts.isNotEmpty && warnings.isNotEmpty) const SizedBox(height: AppSpacing.sm),
           for (final w in warnings)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.xs),
               child: Text(l10n.labelWarningLine(w.nutrientNameVi, fmt(w.displayAmount), unitLabel(w.displayUnit))),
             ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(l10n.labelWarningBody),
+          if (warnings.isNotEmpty) ...[const SizedBox(height: AppSpacing.sm), Text(l10n.labelWarningBody)],
         ],
       ),
       cancelLabel: l10n.labelRecheck,
       confirmLabel: l10n.labelSaveAnyway,
     );
+  }
+
+  static String _conflictLine(AppLocalizations l10n, LabelConflict c) {
+    final part = fmt(c.part);
+    final whole = fmt(c.whole);
+    return switch (c.kind) {
+      LabelConflictKind.addedOverTotalSugar => l10n.labelConflictAddedOverTotal(part, whole),
+      LabelConflictKind.totalSugarOverCarb => l10n.labelConflictTotalOverCarb(part, whole),
+      LabelConflictKind.addedSugarOverCarb => l10n.labelConflictAddedOverCarb(part, whole),
+      LabelConflictKind.folicAcidOverFolate => l10n.labelConflictFolicOverFolate(part, whole),
+    };
   }
 
   @override
@@ -313,10 +348,36 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
               _numField(_energy, l10n.labelEnergy, unit: 'kcal'),
               _numField(_protein, l10n.labelProtein, unit: 'g'),
               _numField(_fat, l10n.labelFat, unit: 'g'),
-              _numField(_carb, l10n.labelCarb, unit: 'g'),
+              _numField(
+                _carb,
+                l10n.labelCarb,
+                unit: 'g',
+                pairs: const {LabelConflictKind.totalSugarOverCarb, LabelConflictKind.addedSugarOverCarb},
+              ),
               _numField(_fiber, l10n.labelFiber, unit: 'g'),
-              _numField(_totalSugar, l10n.labelTotalSugar, unit: 'g'),
-              _numField(_addedSugar, l10n.labelAddedSugar, unit: 'g', helper: l10n.labelAddedSugarHelp),
+              _numField(
+                _totalSugar,
+                l10n.labelTotalSugar,
+                unit: 'g',
+                pairs: const {
+                  LabelConflictKind.addedOverTotalSugar,
+                  LabelConflictKind.totalSugarOverCarb,
+                  LabelConflictKind.addedSugarOverCarb,
+                },
+                error: _conflicts.contains(LabelConflictKind.totalSugarOverCarb) ? l10n.labelOverCarb : null,
+              ),
+              _numField(
+                _addedSugar,
+                l10n.labelAddedSugar,
+                unit: 'g',
+                helper: l10n.labelAddedSugarHelp,
+                pairs: const {LabelConflictKind.addedOverTotalSugar, LabelConflictKind.addedSugarOverCarb},
+                error: _conflicts.contains(LabelConflictKind.addedOverTotalSugar)
+                    ? l10n.labelOverTotalSugar
+                    : _conflicts.contains(LabelConflictKind.addedSugarOverCarb)
+                    ? l10n.labelOverCarb
+                    : null,
+              ),
               _numField(_sodium, l10n.labelSodium, unit: 'mg'),
               SectionHeader.aboveCard(l10n.labelOtherMicros),
               for (final row in _micros)
@@ -373,8 +434,15 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
 
   /// Đơn vị ở đuôi ô (luôn thấy, kể cả chữ 200%), nhãn ngắn; lời dẫn xuống dòng đủ (kiểm giao diện 03/12/2026: nhãn
   /// một dòng mất "(g)", lời dẫn dừng ở "(nhập …"). Nhãn luôn nổi để đơn vị thấy cả khi ô trống (rà soát UX
-  /// 04/12/2026, mục 21).
-  Widget _numField(TextEditingController ctrl, String label, {required String unit, String? helper}) => Gutter(
+  /// 04/12/2026, mục 21). [pairs]: các cặp số có ô này, sửa ô thì bỏ câu đỏ của cặp; [error]: câu đỏ đang hiện.
+  Widget _numField(
+    TextEditingController ctrl,
+    String label, {
+    required String unit,
+    String? helper,
+    Set<LabelConflictKind> pairs = const {},
+    String? error,
+  }) => Gutter(
     top: AppSpacing.md,
     child: TextFormField(
       controller: ctrl,
@@ -385,7 +453,10 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
         floatingLabelBehavior: FloatingLabelBehavior.always,
         helperText: helper,
         helperMaxLines: 10,
+        errorText: error,
+        errorMaxLines: 3,
       ),
+      onChanged: pairs.isEmpty ? null : (_) => _clearConflicts(pairs),
       validator: _validateNonNeg,
     ),
   );
@@ -420,6 +491,7 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
   }
 
   void _removeMicro(_MicroFormRow row) {
+    _clearFlag(row.nutrientId);
     setState(() => _micros.remove(row));
     // Hủy sau khung dựng này: các ô còn đang dùng bộ điều khiển tới khi gỡ.
     WidgetsBinding.instance.addPostFrameCallback((_) => row.dispose());
@@ -452,7 +524,10 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
                 (value: LabelFolateMode.folateWithFolicAcid, label: l10n.labelFolateWithFolic),
                 (value: LabelFolateMode.folateGeneral, label: l10n.labelFolate),
               ],
-              onSelected: (m) => setState(() => row.setFolateMode(m)),
+              onSelected: (m) => setState(() {
+                _clearFlag(row.nutrientId);
+                row.setFolateMode(m);
+              }),
             ),
             const SizedBox(height: AppSpacing.md),
           ],
@@ -475,6 +550,11 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
             ),
             _unitSelector(l10n, row),
           ),
+          if (LabelFoodViewModel.countsWholeAsFortified(row.nutrientId))
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
+              child: Text(l10n.labelFortifiedAllCounted, style: context.noteText),
+            ),
           if (hasFolicPart) ...[
             const SizedBox(height: AppSpacing.md),
             TextFormField(
@@ -482,7 +562,12 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
                 labelText: l10n.labelFolicPart,
-                errorText: folicPartFlagged ? l10n.labelCheckMgUg : null,
+                errorText: _conflicts.contains(LabelConflictKind.folicAcidOverFolate)
+                    ? l10n.labelOverFolate
+                    : folicPartFlagged
+                    ? l10n.labelCheckMgUg
+                    : null,
+                errorMaxLines: 3,
               ),
               onChanged: (_) => _clearFlag(row.nutrientId),
               validator: _validateNonNeg,

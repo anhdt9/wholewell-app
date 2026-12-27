@@ -181,9 +181,15 @@ class _SevenDaysInfo extends StatelessWidget {
     final toText = l10n.homeDayOtherShort(day.day, day.month);
     final count = viewModel.period?.loggedDaysCount ?? 0;
     if (count == 0) return const SizedBox.shrink();
+    final foodDays = viewModel.periodFoodDays;
     return Gutter(
       bottom: AppSpacing.sm,
-      child: Text(l10n.todayNutrients7DaysInfo(count, fromText, toText), style: context.noteText),
+      child: Text(
+        foodDays < count
+            ? l10n.todayNutrients7DaysInfoFood(count, fromText, toText, foodDays)
+            : l10n.todayNutrients7DaysInfo(count, fromText, toText),
+        style: context.noteText,
+      ),
     );
   }
 }
