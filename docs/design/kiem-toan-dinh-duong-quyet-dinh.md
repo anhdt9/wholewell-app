@@ -1,6 +1,6 @@
 # Thiết kế UX: tám mục còn lại của kiểm toán dinh dưỡng
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án, 27/12/2026)
 Đặc tả: [docs/specs/kiem-toan-dinh-duong-quyet-dinh.md](../specs/kiem-toan-dinh-duong-quyet-dinh.md)
 
 Không có màn mới. Phần lớn là thêm hoặc đổi một câu ở chỗ đang có. Chỉ hai chỗ đổi thao tác: hộp nhắc khi lưu nhãn mâu thuẫn, và một công tắc mới của hoạt động tự thêm.

@@ -95,16 +95,22 @@ App nhận nhãn có 8 g carb, 2 g đường tổng, 12 g đường bổ sung m�
 - **CSDL:** mục 8 cần một cột mới cho hoạt động tự thêm, có di chuyển lược đồ và bản sao lưu cũ đọc được.
 - **Giao diện:** các mục còn lại là câu chữ và điều kiện hiện; màn cụ thể ở bản thiết kế UX.
 
+## Khác đề xuất khi làm (27/12/2026)
+
+- **Mục 5, axit folic và tổng folate:** phép so lấy 1,65 µg DFE cho 1 µg axit folic, thay vì 1,7. FDA làm tròn hệ số còn một chữ số, và nhãn đúng quy định in "400 µg DFE (240 µg axit folic)", tức 1,67. Lấy 1,7 thì nhãn như vậy bị nhắc nhầm. Nhãn 400 µg DFE kèm 400 µg axit folic vẫn được nhắc.
+- **Mục 5, tổng folate không tự nâng** kể cả khi chỉ lệch do làm tròn: nhãn trên lưu 400 µg DFE, trước đây thành 408.
+- **Mục 3, bảng Cảnh báo:** chuông vẫn chỉ hiện khi có chất vượt, lưu ý lịch hoặc bữa quá giới hạn đường bổ sung. Ngày chỉ có món chưa tách axit folic thì không có chuông, nên cũng không có câu nào khẳng định.
+
 ## Tiêu chí đạt
 
-- [ ] 1.500 IU vitamin E tự nhiên không báo vượt; 1.501 IU thì báo.
-- [ ] Không còn câu nào nói giới hạn vitamin E chỉ tính dạng tổng hợp.
-- [ ] Ngày có món chưa tách axit folic: bảng Cảnh báo có dòng đếm món, không khẳng định "không có chất nào vượt".
-- [ ] Iốt, biotin, molypden có số liệu một phần thì không vào bộ lọc "dưới mức"; đủ mức thì vẫn tính là đủ.
-- [ ] Ba trường hợp nhãn mâu thuẫn đều được nhắc; lệch do làm tròn thì không; lưu tiếp thì tổng folate đúng số đã nhập và axit folic vẫn vào giới hạn.
-- [ ] Vanadi ở tuổi 18 không có giới hạn; các chất khác không đổi.
-- [ ] FMN, FAD vẫn nổi bật nhưng không ghi "dạng hoạt động", kể cả trong nhãn trợ năng.
-- [ ] Hoạt động tự thêm chỉ tăng cơ không cộng phút vận động; hoạt động cũ giữ kết quả.
+- [x] 1.500 IU vitamin E tự nhiên không báo vượt; 1.501 IU thì báo.
+- [x] Không còn câu nào nói giới hạn vitamin E chỉ tính dạng tổng hợp.
+- [x] Ngày có món chưa tách axit folic: bảng Cảnh báo có dòng đếm món, không khẳng định "không có chất nào vượt".
+- [x] Iốt, biotin, molypden có số liệu một phần thì không vào bộ lọc "dưới mức"; đủ mức thì vẫn tính là đủ.
+- [x] Ba trường hợp nhãn mâu thuẫn đều được nhắc; lệch do làm tròn thì không; lưu tiếp thì tổng folate đúng số đã nhập và axit folic vẫn vào giới hạn.
+- [x] Vanadi ở tuổi 18 không có giới hạn; các chất khác không đổi.
+- [x] FMN, FAD vẫn nổi bật nhưng không ghi "dạng hoạt động", kể cả trong nhãn trợ năng.
+- [x] Hoạt động tự thêm chỉ tăng cơ không cộng phút vận động; hoạt động cũ giữ kết quả.
 
 ## Ngoài phạm vi
 

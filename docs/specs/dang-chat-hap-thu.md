@@ -39,8 +39,8 @@ Danh sách đúng theo video số 141 và 144 của kênh bác sĩ Trần Văn P
 |---|---|---|---|---|
 | B1 | Thiamin pyrophosphat | `thiamine pyrophosphate`, `thiamin pyrophosphate`, `thiamine diphosphate`, `thiamin diphosphate`, `cocarboxylase` | Dạng hoạt động chính trong cơ thể (Thiamin, 09/02/2023) | Có |
 | B1 | Benfotiamin | `benfotiamin` | Dạng tổng hợp, cơ thể chuyển thành thiamin (Thiamin) | Không |
-| B2 | Riboflavin 5'-phosphat (FMN) | `riboflavin 5`, `riboflavin5`, `flavin mononucleotide` | Một trong hai dạng coenzyme (Riboflavin, 11/05/2022) | Có |
-| B2 | Flavin adenin dinucleotit (FAD) | `flavin adenine dinucleotide`, `fad` (cả từ) | Một trong hai dạng coenzyme (Riboflavin) | Có |
+| B2 | Riboflavin 5'-phosphat (FMN) | `riboflavin 5`, `riboflavin5`, `flavin mononucleotide` | Một trong hai dạng coenzyme (Riboflavin, 11/05/2022) | Không (từ 27/12/2026; NIH ODS chỉ gọi là coenzyme, app chỉ hiện tên) |
+| B2 | Flavin adenin dinucleotit (FAD) | `flavin adenine dinucleotide`, `fad` (cả từ) | Một trong hai dạng coenzyme (Riboflavin) | Không (từ 27/12/2026; NIH ODS chỉ gọi là coenzyme, app chỉ hiện tên) |
 | B3 | Nicotinamid | `nicotinamide`, `niacinamide`; trừ `nicotinamide riboside`, `nicotinamide mononucleotide`, `nicotinamide adenine` | Không gây đỏ bừng da (Niacin, 18/11/2022) | Không (dạng hoạt động là NAD, NADP) |
 | B5 | Đồng phân D (D-pantothenat, D-panthenol) | `dpantothen`, `dcalcium pantothen`, `calcium dpantothen`, `dpanthenol`, `dexpanthenol`; không khớp `dl…` | — (NIH ODS không nói về đồng phân) | Không |
 | B6 | Pyridoxal 5'-phosphat (P5P, PLP) | `pyridoxal 5`, `pyridoxal5`, `pyridoxal phosphate`, `p5p`, `plp` (cả từ) | Dạng coenzyme hoạt động (Vitamin B6, 16/06/2023) | Có |
@@ -130,5 +130,5 @@ Không đưa vào: kẽm, B1, B2, vitamin A, chất không có trang NIH ODS. C�
 - Liệt kê dạng hoạt động như các video về vitamin B nêu, để người dùng biết lọ của mình có dạng hoạt động; chỉ liệt kê, không lấy lời khuyên.
 - Chỗ hiện: Hôm nay, nhóm "Vitamin tổng hợp": dòng phụ thụt vào dưới tên chất, ghi tên dạng của sản phẩm đã uống kèm lượng nếu nhà sản xuất ghi, tên nào thuộc danh sách thì làm nổi bật chữ đó (vd. B12 "Methylcobalamin"); không có dạng thì để như hiện tại. Chi tiết chất cũng thế. (Ý "chỉ dạng NIH ODS xác nhận" ban đầu đã thay bằng quyết định dưới.)
 - Làm nổi bật **đúng mọi dạng video nêu** (bảng "Dạng được làm nổi bật"), kể cả dạng NIH ODS không gọi là dạng hoạt động, không kèm lời khuyên; PMP không nằm trong danh sách vì video không nêu. Ghi ngoại lệ vào AGENTS.md.
-- Folate: hiện cả hai câu trong cùng một mục ở Chi tiết chất (5-MTHF hấp thu bằng hoặc hơn axit folic; CDC vẫn khuyên người có thể mang thai dùng 400 µg axit folic mỗi ngày, kể cả khi có đột biến MTHFR), vì chỉ hiện câu đầu dễ khiến người dùng bỏ axit folic.
+- Folate: hiện cả hai câu trong cùng một mục ở Chi tiết chất (5-MTHF hấp thu bằng hoặc hơn axit folic; CDC vẫn khuyên người có thể mang thai dùng 400 µg axit folic mỗi ngày, kể cả khi có đột biến MTHFR), vì chỉ hiện câu đầu dễ khiến người dùng bỏ axit folic. Từ 27/12/2026 ghi thành ngoại lệ trong AGENTS.md ([kiem-toan-dinh-duong-quyet-dinh](kiem-toan-dinh-duong-quyet-dinh.md), mục 7).
 - Tên mục tham khảo ở Chi tiết chất: "Dạng trong viên bổ sung".

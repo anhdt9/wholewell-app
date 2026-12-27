@@ -65,7 +65,7 @@ Nâng `schema` của gói lên `2` và tăng `PACK_VERSION`.
   - `proteinPerKg`: số thực hoặc `null` (`0.8` cho nhóm `19+` không mang thai, không cho con bú; `null` cho `14_18`, `pregnant`, `lactating` dùng giá trị g/ngày trong bảng `target`).
   - `eerType`: `'none'` | `'adult'` | `'pregnant'` | `'lactating'` (tất cả nhóm `14_18` đặt `'none'`; nhóm `19+` đặt đúng loại EER).
 - **`unitConversions`:** giữ 6 hệ số FDA hiện có (gắn `source: "fda_unit_conversions"`), bổ sung nhóm hệ số UL vitamin E (gắn `ulSource: "nih_ods_vit_e"`, đối chiếu `nasem_vit_e_2000`):
-  - `vitE_ul_natural_IU_to_mg`: `0.67` (bằng `vitE_natural_IU_to_mg`).
+  - `vitE_ul_natural_IU_to_mg`: `1000 / 1500` (từ 27/12/2026, [kiem-toan-dinh-duong-quyet-dinh](kiem-toan-dinh-duong-quyet-dinh.md), mục 2: NIH ODS ghi 1.500 IU dạng tự nhiên là 1.000 mg; trước đó là `0.67`, ra 1.005 mg nên báo vượt đúng ngưỡng).
   - `vitE_ul_synthetic_IU_to_mg`: `1000 / 1100` (`≈ 0.9090909`).
   - `vitE_label_mg_to_allrac_mg`: `2` (thêm 26/12/2026, kiểm toán dinh dưỡng D05), cho vitamin E ghi theo mg: 1 mg trên nhãn = 2 mg dạng tổng hợp. Dòng ghi IU không dùng hệ số này. Nguồn, câu gốc và ngày tra nằm ở khóa `vitE_label_mg`.
   - `vitA_supplemental_betacarotene_ug_to_ug_RAE`: `1 / 2` (thêm 25/12/2026, kiểm toán dinh dưỡng D04), cho beta-caroten bổ sung ghi theo khối lượng. Nguồn, câu gốc và ngày tra nằm ở khóa `vitA_supplemental_betacarotene_mass`.
@@ -189,7 +189,7 @@ Dùng thống nhất giữa `reference_pack.json`, `health_engine`, `tools/refer
 
 2. **Giới hạn an toàn ở 12 tháng trước mốc đổi nhóm tuổi (`ulFor` và `_checkUl`):**
    - Tìm `g1 = driGroupDefFor(pack, p)`. Nếu `g1.maxAge != null && p.ageYears == g1.maxAge`, tìm `g2 = driGroupDefFor(pack, p.copyWith(ageYears: p.ageYears + 1))`.
-   - Giới hạn áp dụng cho `nutrientId` là giá trị nhỏ hơn giữa `def.ul[g1.id]` và `def.ul[g2.id]`; nếu chỉ một trong hai nhóm có UL và nhóm kia `null` (như vanadi ở tuổi 18: `14_18` là `null`, `19_30` là `1,8 mg`) thì lấy giá trị UL có đó.
+   - Giới hạn áp dụng cho `nutrientId` là giá trị nhỏ hơn giữa `def.ul[g1.id]` và `def.ul[g2.id]`; nhóm hiện tại `g1` không có UL thì không có giới hạn (từ 27/12/2026, [kiem-toan-dinh-duong-quyet-dinh](kiem-toan-dinh-duong-quyet-dinh.md), mục 6; trước đó vanadi ở tuổi 18 lấy `1,8 mg` của `19_30`); chỉ `g2` không có UL thì lấy của `g1`.
    - Mức khuyến nghị `targetFor` vẫn lấy theo `g1` (nhóm hiện tại).
 
 3. **Lượng tính vào giới hạn và cờ (`amountForUl`, `checkUlDay`, `checkUlAverage`, `checkUlSchedule`, `dailyReport`):**
@@ -240,7 +240,7 @@ Với các chất đổi đơn vị mét trước khi nhân tỷ lệ hoặc gá
 | 6 | Vitamin A `x` µg RAE, `form: unknown` | `vitA: x`, `retinol: x` | `null` | `true` |
 | 7 | Vitamin A `iu` IU, `form: unknown`, `source: supplement` | `vitA: iu × 0,3`, `retinol: iu × 0,3` | `null` | `true` |
 | 8 | Vitamin A `iu` IU, `form: unknown`, `source: food` hoặc `fortified` (món theo nhãn) | Có `vitA_food_betacarotene_IU_to_ug_RAE` → `vitA: iu × hệ_số`; chưa có → `{}` + `missingFoodBetaCaroteneFactor` | `retinol: iu × 0,3` | `true` |
-| 9 | Vitamin E `iu` IU, biết nguồn (`natural_2r` / este `d-`, hoặc `synthetic_2r` / este `dl-`; nhận diện este qua tập cố định của `NutrientForm` và `pack.vitaminEEsters`) | `vitE: iu × e_rda(nguồn)` | Khác `amounts` (`synthetic`) → `vitE: iu × e_ul(synthetic)`; `natural` → `null` | `false` |
+| 9 | Vitamin E `iu` IU, biết nguồn (`natural_2r` / este `d-`, hoặc `synthetic_2r` / este `dl-`; nhận diện este qua tập cố định của `NutrientForm` và `pack.vitaminEEsters`) | `vitE: iu × e_rda(nguồn)` | `vitE: iu × e_ul(nguồn)`: `synthetic` 1.000 mg cho 1.100 IU, `natural` 1.000 mg cho 1.500 IU (từ 27/12/2026) | `false` |
 | 10 | Vitamin E `iu` IU, `form: unknown` | `vitE: iu × e_rda(synthetic)` | `vitE: iu × e_ul(synthetic)` | `true` |
 | 11 | Vitamin E `mg`, `form: natural_2r` hoặc `synthetic_2r` (nhãn FDA mới) | `vitE: mg` | `synthetic_2r` → `vitE: mg × 2` (`vitE_label_mg_to_allrac_mg`; trước 26/12/2026 là `mg ÷ e_rda(syn) × e_ul(syn)`, ra 2,02 lần nên 500 mg đã bị báo vượt); `natural_2r` → `null` | `false` |
 | 12 | Vitamin E `mg`, `form: synthetic_mass` (`dl-alpha-tocopherol`) | `vitE: mg ÷ 2` | `vitE: mg` | `false` |
@@ -287,5 +287,5 @@ Mọi phép tính có ca kiểm thử tương ứng trong `tools/reference_engin
 
 1. **`vitE_ul_synthetic_IU_to_mg` dùng `1000 / 1100` (`≈ 0,90909`):** để đúng mốc `1.100 IU` trong NASEM Bảng 9-1 và NIH ODS cho ra `1.000,0 mg` (chưa vượt UL), còn từ `1.101 IU` trở lên mới vượt.
 2. **Hoạt động `muscleStrengthening = true`:** gồm 7 mã `02054`, `02050`, `02022`, `02020`, `02024` (plank, gập bụng theo ví dụ trực tiếp trong PAG bản 2 tr. 61), `02035`, `02040` (circuit training vừa/mạnh). Các mã `02160` (Power yoga), `02105` (Pilates), `02150` (Yoga Hatha), `02101` (Giãn cơ nhẹ) và nhóm aerobic giữ `false`.
-3. **Vanadi ở tuổi 18 (12 tháng trước mốc 19 tuổi):** khi một nhóm `null` (`14_18`) và nhóm kế tiếp có UL (`19_30` = `1,8 mg/ngày`) thì lấy mức có đó (`1,8 mg/ngày`) theo nguyên tắc thận trọng.
+3. **Vanadi ở tuổi 18 (12 tháng trước mốc 19 tuổi):** khi một nhóm `null` (`14_18`) và nhóm kế tiếp có UL (`19_30` = `1,8 mg/ngày`) thì lấy mức có đó (`1,8 mg/ngày`) theo nguyên tắc thận trọng. **Thay 27/12/2026** (chủ dự án duyệt, [kiem-toan-dinh-duong-quyet-dinh](kiem-toan-dinh-duong-quyet-dinh.md), mục 6): để trống ở tuổi 18, vì NASEM nói số này không dùng để đặt mức cho thanh thiếu niên. Canxi (18, 50 tuổi) và phốt pho (70 tuổi) giữ cách lấy mức thấp hơn sớm một năm.
 4. **`minProfileAge = 18`:** tách riêng trong gói với `minAge = 14` của nhóm `14_18`.

@@ -40,13 +40,14 @@ Không có con số mới. Ngưỡng vừa, mạnh và cách đếm phút tươn
     - `kcal_per_hour` (REAL, lớn hơn 0, tối đa 2.000, có thể để trống);
     - `intensity` (`light` | `moderate` | `vigorous`);
     - `muscle_strengthening` (0/1);
+    - `aerobic` (0/1, mặc định 1; lược đồ v18, thêm 27/12/2026): 0 là chỉ tập tăng cơ, phút không tính vào phút vận động;
     - `archived` (0/1).
   - Buổi tập dùng hoạt động tự thêm lưu `activity_code = 'custom:<id>'`, không đổi bảng `workout_entries`.
   - Bản sao lưu cũ khôi phục được như trước (bảng mới để trống).
 - **Engine (`health_engine`, kèm `tools/reference_engine.py` và ca test):**
   - `WorkoutEntry` có thêm phần tùy chọn `custom` (`kcalPerHour`, `intensity`, `muscleStrengthening`).
   - `workoutKcal`: nếu có `custom` thì tính `kcalPerHour × số giờ`, không nhân cân nặng. Nếu `kcalPerHour` để trống thì trả `NotComputed`.
-  - `activitySummary`: lấy mức vừa, mạnh từ `intensity`, và cờ tăng cơ từ `muscleStrengthening`.
+  - `activitySummary`: lấy mức vừa, mạnh từ `intensity`, và cờ tăng cơ từ `muscleStrengthening`; `aerobic` tắt thì không cộng phút (như bài tạ có sẵn).
   - Engine vẫn không đọc CSDL: app đọc hoạt động tự thêm rồi gắn vào `WorkoutEntry` trước khi gọi engine.
 - **App:**
   - `journal_db` có thêm các hàm `customActivities()`, `addCustomActivity()`, `updateCustomActivity()`, `archiveCustomActivity()`.
@@ -58,6 +59,7 @@ Không có con số mới. Ngưỡng vừa, mạnh và cách đếm phút tươn
   - Đang bật "Ẩn số calo": biểu mẫu không có ô calo, danh sách không hiện số calo (thiết kế UX, duyệt 11/12/2026).
 - **Biểu mẫu thêm, sửa:**
   - Các ô: tên, mức gắng sức (Nhẹ, Vừa, Mạnh, kèm một dòng giải thích mỗi mức), số kcal của 1 giờ (không bắt buộc), "Tập tăng cơ" (bật/tắt).
+  - Bật "Tập tăng cơ" thì có thêm "Có cả vận động liên tục" (từ 27/12/2026, [kiem-toan-dinh-duong-quyet-dinh](kiem-toan-dinh-duong-quyet-dinh.md), mục 8), mặc định tắt. Hoạt động tạo trước đó mở ra với công tắc này bật, nên kết quả cũ không đổi.
   - Lưu xong thì quay lại màn Thêm buổi tập, hoạt động mới được chọn sẵn.
 - **Sửa, xóa:**
   - Mở từ dòng của hoạt động tự thêm (cách mở chốt ở thiết kế UX).
@@ -72,7 +74,7 @@ Không có con số mới. Ngưỡng vừa, mạnh và cách đếm phút tươn
 
 - [x] Thêm "Pickleball", Vừa, 400 kcal/giờ: ghi 90 phút thì hiện 600 kcal, cộng 90 phút vừa vào tổng tuần.
 - [x] Mạnh: phút tính gấp đôi trong phút tương đương vừa. Nhẹ: không tính vào phút vận động.
-- [x] Bật "Tập tăng cơ": ngày có buổi tập đó được đếm vào số ngày tập tăng cơ.
+- [x] Bật "Tập tăng cơ": ngày có buổi tập đó được đếm vào số ngày tập tăng cơ; phút chỉ cộng khi bật thêm "Có cả vận động liên tục".
 - [x] Calo không đổi theo cân nặng: đổi cân nặng trong hồ sơ, số calo vẫn là 600.
 - [x] Để trống kcal: buổi tập ghi được, không có số calo, phút vẫn tính.
 - [x] Tên trùng với hoạt động của thư viện hay hoạt động tự thêm khác (không phân biệt hoa thường và dấu): báo lỗi, không lưu.
