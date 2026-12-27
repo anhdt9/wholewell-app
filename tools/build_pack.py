@@ -14,7 +14,9 @@ import sys
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
-PACK_VERSION = "2026.11.25-2"
+# Tăng mỗi khi đổi nội dung gói hoặc cách tính của engine, kèm một dòng mới trong pack_history.json: báo cáo xuất ra ghi
+# phiên bản này, hai báo cáo cùng phiên bản phải tính như nhau. verify_pack.py dừng nếu nội dung đổi mà phiên bản không đổi.
+PACK_VERSION = "2026.12.27-1"
 RETRIEVED = "2026-11-25"
 
 # ---------------------------------------------------------------- nguồn

@@ -278,7 +278,8 @@ void main() {
     );
     addTearDown(lib.close);
 
-    expect(lib.meta.packVersion, pack.version);
+    // Thư viện món ghi phiên bản gói lúc dựng; gói tăng phiên bản sau đó thì không phải dựng lại nếu số món không đổi.
+    expect(lib.meta.packVersion.compareTo(pack.version), lessThanOrEqualTo(0));
     final hits = await lib.search('pho bo');
     expect(hits.any((h) => h.id == 'recipe:pho-bo'), isTrue);
     final detail = (await lib.getById('recipe:pho-bo'))!;

@@ -1,0 +1,11 @@
+[
+ {
+  "version": "2026.11.25-2",
+  "changeVi": "Dùng chung cho mọi bản từ 25/11 đến 27/12/2026, dù số liệu và quy tắc đã đổi nhiều lần (giới hạn natri, hoạt động, dạng chất, hệ số vitamin A và E, câu gốc của quy tắc lịch, năng lượng của cồn). Báo cáo ghi phiên bản này không cho biết đã dùng bộ quy tắc nào."
+ },
+ {
+  "version": "2026.12.27-1",
+  "sha256": "0c98848027ad3668605e305abf19084ec039f5bfca36b7b48fb7fbf26fe489e8",
+  "changeVi": "Số liệu và quy tắc như bản cuối của 2026.11.25-2. Từ đây mỗi lần đổi nội dung là một phiên bản mới."
+ }
+]
