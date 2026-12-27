@@ -1,7 +1,7 @@
 # Đặc tả: tỷ lệ đạm, béo, carb của ngày có rượu, bia
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
-Thiết kế UX: viết sau khi đặc tả này được duyệt (`docs/design/ruou-bia-nang-luong.md`)
+Trạng thái: Đã duyệt (chủ dự án, 27/12/2026, theo đề xuất ở cả bốn câu hỏi)  <!-- Nháp | Đã duyệt -->
+Thiết kế UX: [docs/design/ruou-bia-nang-luong.md](../design/ruou-bia-nang-luong.md)
 Thứ tự MVP: phần còn lại của D11 (P1) trong [kiểm toán dinh dưỡng](../audit-dinh-duong-2026-12-24.md)
 
 ## Mục tiêu
@@ -77,29 +77,30 @@ Hai cách khác đã xét và không chọn:
 ### 3. Engine
 
 - `_computeMacros` cộng thêm phần cồn vào mẫu số. `DailyReport` có thêm `alcoholPercentEnergy`; danh sách `macros` vẫn chỉ có ba chất có khoảng khuyến nghị.
-- Ngày có món mà đạm, béo, carb đều bằng 0: không đánh giá, trả lý do mới. Trung bình nhiều ngày dùng cùng quy tắc.
+- Ngày có món mà đạm, béo, carb đều bằng 0, hoặc đều dưới 0,5% (làm tròn ra 0%): không đánh giá, trả lý do mới. Trung bình nhiều ngày dùng cùng quy tắc.
 - Sửa cả `tools/reference_engine.py` và sinh lại fixtures.
 
 ### 4. Thẻ Năng lượng
 
-Ngày có cồn, sau khi làm tròn từ 1% trở lên:
+Ngày có cồn, sau khi làm tròn từ 1% trở lên (hình và chữ chính thức ở [thiết kế](../design/ruou-bia-nang-luong.md)):
 
 ```
 │ Năng lượng đến từ                │
-│ [■■■■▨▨▨▨▨▨⁘⁘⁘⁘⁘⁘⁘⁘⁘⁘⁘⁘⁘⁘░░░░]    │  ← đoạn cuối màu trung tính
+│ [■■■■▨▨▨▨▨▨⁘⁘⁘⁘⁘⁘⁘⁘⁘⁘⁘⁘⁘⁘▥▥▥▥]    │  ← đoạn cuối màu trung tính
 │ ■ Đạm 15%  ▨ Béo 22%             │
-│ ⁘ Carb 51%  ░ Cồn 12%            │
-│ ✓ Trong khoảng khuyến nghị     ⌄ │  ← vẫn chỉ xét ba chất
+│ ⁘ Carb 51%  ▥ Cồn 12%            │
+│ ✓ Đạm, béo, carb trong khoảng  ⌄ │  ← vẫn chỉ xét ba chất
+│   khuyến nghị                    │
 ```
 
 Bảng đầy đủ có thêm một dòng dưới Carb:
 
 ```
 │                  Khuyến nghị     │
-│ ■ Đạm      13%   10–35%  ✓ Trong khoảng
-│ ▨ Béo      32%   20–35%  ✓ Trong khoảng
-│ ⁘ Carb     44%   45–65%  ↓ Thấp hơn
-│ ░ Cồn      11%                   │  ← không có mức, không có đánh giá
+│ ■ Đạm      13%   10–35%      ✓   │
+│ ▨ Béo      32%   20–35%      ✓   │
+│ ⁘ Carb     44%   45–65%      ↓   │
+│ ▥ Cồn      11%                   │  ← không có mức, không có đánh giá
 ```
 
 - Tên dòng là **"Cồn"**, không phải "Rượu, bia". Phần này chỉ là năng lượng của cồn: 3 lon bia có 426 kcal nhưng cồn chiếm 270 kcal, còn lại là carb và đạm của bia.
@@ -142,7 +143,7 @@ Ngày có món nhưng đạm, béo, carb đều bằng 0 thì thay thanh và b�
 - Cột cồn trong tệp báo cáo CSV. Tệp chỉ có gam đạm, béo, carb, không có tỷ lệ, nên không bị lỗi này.
 - Thêm tên tiếng Việt cho các món rượu, bia còn tên tiếng Anh.
 
-## Câu hỏi còn mở
+## Câu hỏi đã chốt (27/12/2026, đều theo đề xuất)
 
 1. **Cách tính:** thêm phần cồn vào tổng năng lượng. *Đề xuất: có.*
 2. **Tên dòng:** "Cồn" hay "Rượu, bia". *Đề xuất: "Cồn".*
