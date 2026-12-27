@@ -151,7 +151,12 @@ void main() {
       returnsNormally,
     );
     expect(
-      () => safety.notices(schedules: schedules, ingredients: ingredients, dayTimes: const DayTimesSettings()),
+      () => safety.notices(
+        day: '2026-12-11',
+        schedules: schedules,
+        ingredients: ingredients,
+        dayTimes: const DayTimesSettings(),
+      ),
       returnsNormally,
     );
   });

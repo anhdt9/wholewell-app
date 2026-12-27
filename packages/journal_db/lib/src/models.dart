@@ -86,6 +86,12 @@ String nextDay(String day) {
   return dayKey(DateTime(p[0], p[1], p[2] + 1));
 }
 
+/// Ngày liền trước của một [dayKey].
+String previousDay(String day) {
+  final p = day.split('-').map(int.parse).toList();
+  return dayKey(DateTime(p[0], p[1], p[2] - 1));
+}
+
 class FoodEntryInput {
   final DateTime at;
   final Meal meal;

@@ -154,6 +154,7 @@ class TimetableViewModel extends ChangeNotifier {
   /// Lưu ý theo lịch hôm nay (không gồm gợi ý), mỗi quy tắc một mục.
   List<GroupedScheduleNotice> get notices => ScheduleSafetyUseCase.group([
     for (final n in _safety.notices(
+      day: today,
       schedules: _day.value.schedules,
       ingredients: _catalog.value.ingredients,
       dayTimes: _settings.value.dayTimes,

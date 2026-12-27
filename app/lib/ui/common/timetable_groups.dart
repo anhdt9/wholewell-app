@@ -83,7 +83,7 @@ class TimetableRows {
     return [
       if (row.state == ScheduleRowState.notStarted) Text(startsFromText(l10n, s.validFrom), style: muted),
       if (s.validTo != null && _endIsAhead(row.state))
-        Text(l10n.scheduleUntil(fmtDayMonth(_previousDay(s.validTo!), clock.now())), style: muted),
+        Text(l10n.scheduleUntil(fmtDayMonth(previousDay(s.validTo!), clock.now())), style: muted),
       if (remind && s.anytime && s.remind) Text(l10n.timetableRemindAt(formatMinutesHhMm(s.timeOfDay)), style: muted),
       if (row.state == ScheduleRowState.untilToday) Text(l10n.productScheduleUntilToday, style: muted),
       if (row.state == ScheduleRowState.fromTomorrow) Text(l10n.productScheduleFromTomorrow, style: muted),
@@ -95,11 +95,6 @@ class TimetableRows {
       state == ScheduleRowState.current ||
       state == ScheduleRowState.fromTomorrow ||
       state == ScheduleRowState.notStarted;
-
-  static String _previousDay(String day) {
-    final p = day.split('-').map(int.parse).toList();
-    return dayKey(DateTime(p[0], p[1], p[2] - 1));
-  }
 
   /// Dòng một lịch không giờ cố định: sản phẩm, các thứ, ghi chú; chạm mở Sửa lịch của lịch đó, vì màn Sửa giờ chỉ dành
   /// cho lịch có giờ.

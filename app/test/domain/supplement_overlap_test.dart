@@ -225,6 +225,31 @@ void main() {
       expect(o.total, 550);
     });
 
+    // Kiểm toán dinh dưỡng 24/12/2026 (D18).
+    test('sản phẩm chỉ có magie ghi theo hợp chất chưa rõ dạng vẫn tính là trùng, tổng khớp cờ của lịch', () {
+      for (final others in [
+        [_ing(1, 'magnesium', 100, 'mg')],
+        [_ing(1, 'magnesium', 100, 'mg', isCompound: true)],
+      ]) {
+        final o = useCase
+            .byNutrient(
+              profile: _profile,
+              schedules: [_schedule(1, 1), _schedule(2, 2)],
+              products: [_summary(1, 'A'), _summary(2, 'B')],
+              ingredients: {
+                1: others,
+                2: [_ing(2, 'magnesium', 400, 'mg', isCompound: true)],
+              },
+              today: _today,
+            )
+            .single;
+        expect(o.nutrientId, 'magnesium');
+        expect({for (final p in o.products) p.name: p.counted}, {'A': 100, 'B': 400});
+        expect(o.total, 500);
+        expect(o.flag?.amount, 500);
+      }
+    });
+
     test('phần tính vào giới hạn bằng đúng lượng thì không cần ghi thêm', () {
       final cases = <String, (ProductIngredient, ProductIngredient)>{
         'kẽm': (_ing(1, 'zinc', 25, 'mg'), _ing(2, 'zinc', 15, 'mg')),

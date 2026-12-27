@@ -74,7 +74,10 @@ void main() {
     test('không hồ sơ hoặc không lịch: không cờ, không câu nhắc; câu "Bạn có biết" chỉ khi xem hôm nay', () {
       final s = uc(testPack);
       expect(s.ulFlags(profile: null, schedules: const [], products: const [], ingredients: const {}), isEmpty);
-      expect(s.notices(schedules: const [], ingredients: const {}, dayTimes: const DayTimesSettings()), isEmpty);
+      expect(
+        s.notices(day: dayKey(_now), schedules: const [], ingredients: const {}, dayTimes: const DayTimesSettings()),
+        isEmpty,
+      );
       expect(
         s.tipRule(
           day: _now,
@@ -180,6 +183,125 @@ void main() {
     );
 
     // Kiểm toán dinh dưỡng 24/12/2026 (D17).
+    test('canxi 23:55 và sắt 00:05: chỉ nhắc khi hai lần thật sự ở hai ngày liền nhau', () async {
+      final journal = memoryJournalRepository();
+      Future<int> product(String name, String nutrientId, double mg) async {
+        final id = await journal.addProduct(name, CountUnit.tablet, 1);
+        await journal.saveProductIngredients(id, [
+          IngredientDraft(nutrientId: nutrientId, form: 'unknown', labelAmount: mg, labelUnit: 'mg'),
+        ]);
+        return id;
+      }
+
+      final calcium = await product('Canxi', 'calcium', 300);
+      final iron = await product('Sắt', 'iron', 10);
+      final ingredients = await journal.allProductIngredients();
+      const monday = '2026-12-14';
+      const start = '2026-12-01';
+      bool warns({
+        int calciumDays = allWeekdays,
+        int ironDays = allWeekdays,
+        String calciumFrom = start,
+        String? ironTo,
+      }) => uc(testPack)
+          .notices(
+            day: monday,
+            schedules: [
+              Schedule(1, calcium, 23 * 60 + 55, 1, calciumFrom, null, weekdays: calciumDays),
+              Schedule(2, iron, 5, 1, start, ironTo, weekdays: ironDays),
+            ],
+            ingredients: ingredients,
+            dayTimes: const DayTimesSettings(),
+          )
+          .any((n) => n.ruleId == 'ca_iron_co_timing');
+
+      const mon = 1;
+      const monTue = 3;
+      const sunMon = 1 << 6 | 1;
+      expect(warns(), isTrue, reason: 'mỗi ngày');
+      expect(
+        warns(calciumDays: mon, ironDays: mon),
+        isFalse,
+        reason: 'cùng thứ hai: cách nhau gần 24 giờ',
+      );
+      expect(
+        warns(calciumDays: mon, ironDays: monTue),
+        isTrue,
+        reason: 'canxi tối thứ hai, sắt 0 giờ 5 thứ ba',
+      );
+      expect(
+        warns(calciumDays: sunMon, ironDays: mon),
+        isTrue,
+        reason: 'canxi tối chủ nhật, sắt 0 giờ 5 thứ hai',
+      );
+      expect(
+        warns(calciumFrom: monday, ironTo: '2026-12-15'),
+        isFalse,
+        reason: 'canxi từ hôm nay, sắt hết hôm nay',
+      );
+      expect(warns(calciumFrom: monday), isTrue, reason: 'canxi từ hôm nay, sắt còn chạy ngày mai');
+    });
+
+    // Kiểm toán dinh dưỡng 24/12/2026 (D18): dữ liệu cũ hoặc bản khôi phục.
+    test('sản phẩm chỉ có magie ghi theo hợp chất chưa rõ dạng: lịch báo vượt như ngày', () {
+      const product = Product(1, 'Magie', CountUnit.tablet, 1);
+      const ingredients = {
+        1: [
+          ProductIngredient(
+            id: 1,
+            productId: 1,
+            nutrientId: 'magnesium',
+            freeName: null,
+            form: NutrientForm.unknown,
+            amountPerServing: 400,
+            unit: 'mg',
+            labelAmount: 400,
+            labelUnit: 'mg',
+            isCompound: true,
+            origin: IngredientOrigin.manual,
+            confirmed: true,
+          ),
+        ],
+      };
+      const products = [
+        ProductSummary(
+          product: product,
+          validRemaining: 30,
+          expiredRemaining: 0,
+          nearestExpiryMonth: null,
+          estimatedDaysLeft: null,
+          isLowStock: false,
+        ),
+      ];
+      final schedules = [Schedule(1, 1, 8 * 60, 1, dayKey(_now), null)];
+      List<(String, double)> flags({Set<int>? forProductIds}) => [
+        for (final f in uc(testPack).ulFlags(
+          profile: _profile,
+          schedules: schedules,
+          products: products,
+          ingredients: ingredients,
+          forProductIds: forProductIds,
+        ))
+          (f.nutrientId, f.amount),
+      ];
+      expect(flags(), [('magnesium', 400.0)]);
+      expect(flags(forProductIds: {1}), [('magnesium', 400.0)], reason: 'màn Đặt lịch, trước khi lưu');
+      expect(
+        [
+          for (final f in uc(testPack).todayUlFlags(
+            profile: _profile,
+            pending: schedules,
+            taken: const [],
+            products: products,
+            ingredients: ingredients,
+          ))
+            f.nutrientId,
+        ],
+        ['magnesium'],
+      );
+    });
+
+    // Kiểm toán dinh dưỡng 24/12/2026 (D17).
     test('sắt quanh một lần kẽm: hai lần sắt cách nhau hai giờ không bị cộng thành "cùng lúc"', () {
       return withClock(Clock.fixed(_now), () async {
         final journal = memoryJournalRepository();
@@ -197,6 +319,7 @@ void main() {
         final ingredients = await journal.allProductIngredients();
         List<String> notices(int morningAt, int zincAt, int laterAt) => [
           for (final n in uc(testPack).notices(
+            day: dayKey(_now),
             schedules: [
               for (final (i, (productId, time)) in [(morning, morningAt), (zinc, zincAt), (later, laterAt)].indexed)
                 Schedule(i + 1, productId, time, 1, dayKey(_now), null),

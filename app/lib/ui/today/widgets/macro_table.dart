@@ -15,7 +15,7 @@ class FiberLine {
   final double target;
   final VoidCallback onTap;
 
-  bool get met => grams >= target;
+  bool get met => reachesTarget(grams, target);
 }
 
 class MacroTable extends StatelessWidget {

@@ -908,7 +908,7 @@ class TodayViewModel extends ChangeNotifier {
       _noticesSchedules = schedules;
       _noticesIngredients = ingredients;
       _noticesDayTimes = dayTimes;
-      _notices = _safety.notices(schedules: schedules, ingredients: ingredients, dayTimes: dayTimes);
+      _notices = _safety.notices(day: dayKey(day), schedules: schedules, ingredients: ingredients, dayTimes: dayTimes);
     }
     return _notices!;
   }

@@ -169,6 +169,9 @@ class IntakeItem {
 
   double amount(String key) => nutrients[key] ?? 0;
 
+  /// Có lượng nào để tính: lượng thường, hoặc chỉ lượng so với giới hạn (hợp chất chưa rõ dạng).
+  bool get hasAmounts => nutrients.isNotEmpty || (ulNutrients?.isNotEmpty ?? false);
+
   double amountForUlKey(String key) => ulNutrients?[key] ?? nutrients[key] ?? 0;
 }
 

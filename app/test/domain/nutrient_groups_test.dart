@@ -159,6 +159,21 @@ List<String> _limitOnly(NutrientGroupsView v) => [
 ];
 
 void main() {
+  // Kiểm toán dinh dưỡng 24/12/2026 (D16, mục phụ): mức vitamin B6 ở hồ sơ này là 1,3 mg.
+  test('đúng bằng mức khuyến nghị là đủ, kể cả khi phép cộng số thực ra hụt một chút', () {
+    const parts = [0.6, 0.3, 0.4];
+    final sum = parts.fold(0.0, (a, b) => a + b);
+    expect(sum, lessThan(1.3), reason: 'số thực của Dart có phần dư ở phép cộng này');
+    NutrientEntry b6(double extra) => _build(
+      [
+        for (final (i, a) in [...parts, extra].indexed) _food(i + 1, 'Món $i', {'vitB6': a}),
+      ],
+      const [],
+    ).groups.whereType<MultiNutrientGroupView>().expand((g) => g.members).firstWhere((e) => e.nutrientId == 'vitB6');
+    expect((b6(0).adequate, b6(0).under), (true, false));
+    expect((b6(-0.001).adequate, b6(-0.001).under), (false, true));
+  });
+
   test('bảy nhóm mặc định đúng thứ tự; Vitamin tổng hợp nhóm B trước, không có C, D', () {
     final defs = nutrientGroups();
     expect([for (final g in defs) g.id], ['magnesium', 'calcium', 'vitD', 'multivitamin', 'vitC', 'zinc', 'omega3']);

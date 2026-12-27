@@ -44,7 +44,7 @@ class EditScheduleViewModel extends ChangeNotifier {
       _weekdays = ex.weekdays;
       _anytime = ex.anytime;
       _remind = ex.anytime && ex.remind;
-      _endDay = ex.validTo == null ? null : _previousDay(ex.validTo!);
+      _endDay = ex.validTo == null ? null : previousDay(ex.validTo!);
     }
     _start = today;
     save = Command1(_save);
@@ -250,11 +250,6 @@ class EditScheduleViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  static String _previousDay(String day) {
-    final p = day.split('-').map(int.parse).toList();
-    return dayKey(DateTime(p[0], p[1], p[2] - 1));
-  }
-
   /// Người dùng đã tự chọn giờ (giờ mặc định theo giờ trong ngày thì không tính).
   bool get timeChosen => _timeChosen;
   DayTimesSettings get dayTimes => _settings.value.dayTimes;
@@ -367,8 +362,9 @@ class EditScheduleViewModel extends ChangeNotifier {
   /// Lưu ý rồi gợi ý theo quy tắc lịch liên quan sản phẩm này (mọi ngày của [previews]), mỗi quy tắc một mục.
   List<({GroupedScheduleNotice notice, bool suggestion})> notices(double servings) {
     final relevant = [
-      for (final schedules in previews(servings).values)
+      for (final MapEntry(key: day, value: schedules) in previews(servings).entries)
         for (final n in _safety.notices(
+          day: day,
           schedules: schedules,
           ingredients: _catalog.value.ingredients,
           dayTimes: dayTimes,

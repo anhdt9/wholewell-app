@@ -307,6 +307,19 @@ void main() {
       expect(0.1 + 32.2 + 2.7, greaterThan(35), reason: 'số thực của Dart có phần dư ở phép cộng này');
     });
 
+    test('reachesTarget: đủ khi đúng bằng mức, kể cả phần dư của phép cộng; thiếu thật thì chưa đủ', () {
+      for (final (amount, target, reached) in [
+        (8.0, 8.0, true),
+        (0.6 + 0.3 + 0.4, 1.3, true),
+        (1.2999, 1.3, false),
+        (1.3001, 1.3, true),
+        (0.0, 1.3, false),
+      ]) {
+        expect(reachesTarget(amount, target), reached, reason: '$amount / $target');
+      }
+      expect(0.6 + 0.3 + 0.4, lessThan(1.3), reason: 'số thực của Dart có phần dư ở phép cộng này');
+    });
+
     test('Gần mốc 19 tuổi: lấy UL thấp hơn của nhóm 14-18 (2800 µg retinol thay vì 3000 µg)', () {
       const near19 = Profile(ageYears: 18, sex: Sex.female, heightCm: 160, weightKg: 52);
       final day = [

@@ -318,9 +318,9 @@ class TimeSlotViewModel extends ChangeNotifier {
       previewEdits(_upcoming.value, edits(), markedToday: _markedToday, today: today);
 
   /// Lịch của từng ngày cần xét nếu lưu; chưa đổi gì thì gồm cả hôm nay.
-  Iterable<List<Schedule>> _previews() => [
-    if (edits().isEmpty) activeOn(_upcoming.value, today),
-    ..._previewDays().values,
+  Iterable<(String, List<Schedule>)> _previews() => [
+    if (edits().isEmpty) (today, activeOn(_upcoming.value, today)),
+    for (final MapEntry(key: day, value: schedules) in _previewDays().entries) (day, schedules),
   ];
 
   /// Chất sẽ vượt giới hạn an toàn nếu lưu, trong các chất mà sản phẩm đang tích góp vào.
@@ -343,8 +343,9 @@ class TimeSlotViewModel extends ChangeNotifier {
     final products = _tickedProducts;
     if (products.isEmpty || member != null) return const [];
     final relevant = [
-      for (final schedules in _previews())
+      for (final (day, schedules) in _previews())
         for (final n in _safety.notices(
+          day: day,
           schedules: schedules,
           ingredients: _catalog.value.ingredients,
           dayTimes: dayTimes,

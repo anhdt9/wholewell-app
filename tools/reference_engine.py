@@ -1062,6 +1062,25 @@ def _clock_diff_minutes(a: int, b: int) -> int:
     return min(d, 1440 - d)
 
 
+def _runs_on(d, day_offset):
+    """Lịch của lần uống chạy vào ngày đang xét (0), ngày liền trước (-1), liền sau (1)."""
+    if day_offset == 0:
+        return True
+    if day_offset == -1:
+        return d.get("runsPreviousDay", True)
+    return day_offset == 1 and d.get("runsNextDay", True)
+
+
+def _doses_within(a, b, window):
+    """Có hai lần thật (ngày trước, ngày đang xét, ngày sau) cách nhau không quá `window` phút, ít nhất một lần ở ngày đang
+    xét."""
+    return any(
+        abs((day_a * 1440 + a["timeOfDay"]) - (day_b * 1440 + b["timeOfDay"])) <= window
+        for day_a in (-1, 0, 1) for day_b in (-1, 0, 1)
+        if (day_a == 0 or day_b == 0) and _runs_on(a, day_a) and _runs_on(b, day_b)
+    )
+
+
 def evaluate_schedule_rules(meal_times, scheduled_doses, pack=PACK):
     """Đánh giá toàn bộ scheduleRules trong pack thuần bằng dữ liệu."""
     rules = pack.get("scheduleRules", [])
@@ -1141,7 +1160,7 @@ def evaluate_schedule_rules(meal_times, scheduled_doses, pack=PACK):
                     # Cùng một sản phẩm thì không tách giờ được (rà soát dinh dưỡng thể thao 11/12/2026, mục 5).
                     if da["productId"] == db["productId"]:
                         continue
-                    if _clock_diff_minutes(da["timeOfDay"], db["timeOfDay"]) <= window:
+                    if _doses_within(da, db, window):
                         # Mỗi cặp sản phẩm ở cùng cặp giờ một lưu ý (rà soát logic các luồng 17/12/2026, mục 9).
                         pids = sorted({da["productId"], db["productId"]})
                         t_key = (
@@ -1173,23 +1192,39 @@ def evaluate_schedule_rules(meal_times, scheduled_doses, pack=PACK):
             ]
             seen = set()
             for da in list_aff:
-                # Các lần có chất gây ảnh hưởng quanh lần này: lệch bao nhiêu phút, lượng, sản phẩm.
-                near = []
-                for dt in list_trig:
-                    offset = (dt["timeOfDay"] - da["timeOfDay"] + 720) % 1440 - 720
-                    amount = sum(it["amount"] for it in dt["nutrients"] if it["nutrientId"] == n_trigger)
-                    if abs(offset) <= window and amount > 0:
-                        near.append((offset, amount, dt["productId"]))
-                # Chỉ cộng các lần nằm gọn trong một khung `window` phút có lần này: sắt lúc 8 giờ và 10 giờ không cộng với
-                # nhau dù cùng cách kẽm lúc 9 giờ 60 phút (kiểm toán dinh dưỡng D17).
-                pids = {da["productId"]}
-                for start in {0, *(offset for offset, _, _ in near if offset < 0)}:
-                    frame = [n for n in near if start <= n[0] <= start + window]
-                    if not exceeds_limit(threshold, sum(amount for _, amount, _ in frame)):
-                        pids.update(pid for _, _, pid in frame)
-                # Cả hai chất chỉ nằm trong một sản phẩm thì không tách giờ được: bỏ qua, như canxi và sắt.
-                key = (da["timeOfDay"], tuple(sorted(pids)))
-                if len(pids) > 1 and key not in seen:
+                # Lần này của ngày đang xét, rồi của ngày liền trước, liền sau (gần một lần của ngày đang xét qua nửa đêm).
+                found = []
+                for day in (0, -1, 1):
+                    if not _runs_on(da, day):
+                        continue
+                    at = day * 1440 + da["timeOfDay"]
+                    # Các lần có chất gây ảnh hưởng quanh lần này: lệch bao nhiêu phút, lượng, sản phẩm, có ở ngày đang xét.
+                    near = [
+                        (dose_day * 1440 + dt["timeOfDay"] - at,
+                         sum(it["amount"] for it in dt["nutrients"] if it["nutrientId"] == n_trigger),
+                         dt["productId"], dose_day == 0)
+                        for dt in list_trig for dose_day in (-1, 0, 1)
+                        if _runs_on(dt, dose_day) and abs(dose_day * 1440 + dt["timeOfDay"] - at) <= window
+                    ]
+                    # Chỉ cộng các lần nằm gọn trong một khung `window` phút có lần này: sắt lúc 8 giờ và 10 giờ không cộng
+                    # với nhau dù cùng cách kẽm lúc 9 giờ 60 phút (kiểm toán dinh dưỡng D17).
+                    pids = {da["productId"]}
+                    touches_day = day == 0
+                    for start in {0, *(n[0] for n in near if n[0] < 0)}:
+                        frame = [n for n in near if start <= n[0] <= start + window]
+                        if not exceeds_limit(threshold, sum(n[1] for n in frame)):
+                            pids.update(n[2] for n in frame)
+                            touches_day = touches_day or any(n[3] for n in frame)
+                    # Cả hai chất chỉ nằm trong một sản phẩm thì không tách giờ được: bỏ qua, như canxi và sắt.
+                    if touches_day and len(pids) > 1 and pids not in found:
+                        found.append(pids)
+                for pids in found:
+                    # Nhóm nằm gọn trong nhóm khác của cùng lần này thì không nêu riêng.
+                    if any(pids < other for other in found):
+                        continue
+                    key = (da["timeOfDay"], tuple(sorted(pids)))
+                    if key in seen:
+                        continue
                     seen.add(key)
                     out.append({
                         "ruleId": r["id"],
@@ -1398,6 +1433,41 @@ SCHEDULE_RULE_CASES = [
             # Tổng thật đúng 25 mg, cộng số thực ra 24,999999999999996: vẫn là "từ 25 mg".
             ("iron_exactly_25_with_float_residue",
              [("iron", 480, 5.1), ("iron", 480, 14.7), ("iron", 480, 5.2), ("zinc", 480, 8.0)]),
+        ]
+    ),
+    # Hai bên nửa đêm (kiểm toán dinh dưỡng D17): chỉ gần nhau khi hai lần ở hai ngày liền nhau. `runs` là (chạy ngày liền
+    # trước, chạy ngày liền sau) của từng lần.
+    *(
+        (name, {"breakfast": 420, "lunch": 720, "dinner": 1140}, [
+            {
+                "scheduleId": 50 + i, "productId": 80 + i, "timeOfDay": t,
+                "nutrients": [{"nutrientId": nid, "form": "unknown", "amount": amount}],
+                "runsPreviousDay": prev, "runsNextDay": nxt,
+            }
+            for i, (nid, t, amount, (prev, nxt)) in enumerate(doses)
+        ])
+        for name, doses in [
+            # Canxi 23:55 và sắt 00:05 cùng chỉ thứ hai: cách nhau gần 24 giờ.
+            ("midnight_same_weekday_only",
+             [("calcium", 1435, 300.0, (False, False)), ("iron", 5, 10.0, (False, False))]),
+            # Sắt chạy cả ngày mai, hoặc canxi chạy cả hôm qua: gần nhau thật.
+            ("midnight_early_dose_runs_tomorrow",
+             [("calcium", 1435, 300.0, (False, False)), ("iron", 5, 10.0, (False, True))]),
+            ("midnight_late_dose_ran_yesterday",
+             [("calcium", 1435, 300.0, (True, False)), ("iron", 5, 10.0, (False, False))]),
+            # Canxi chạy từ hôm nay, sắt hết sau hôm nay: không có đêm nào có cả hai.
+            ("midnight_late_starts_early_ends",
+             [("calcium", 1435, 300.0, (False, True)), ("iron", 5, 10.0, (True, False))]),
+            ("midnight_iron_zinc_same_weekday_only",
+             [("iron", 1435, 25.0, (False, False)), ("zinc", 5, 8.0, (False, False))]),
+            ("midnight_zinc_runs_tomorrow",
+             [("iron", 1435, 25.0, (False, False)), ("zinc", 5, 8.0, (False, True))]),
+            # Kẽm 00:05 mỗi ngày; sắt 23:55 mỗi ngày, sắt 00:30 chỉ hôm nay: một lưu ý nêu cả ba.
+            ("midnight_zinc_daily_iron_mixed",
+             [("iron", 1435, 25.0, (True, True)), ("zinc", 5, 8.0, (True, True)), ("iron", 30, 25.0, (False, False))]),
+            # Sắt 13 mg tối nay và 12 mg 00:10 chỉ hôm nay: không cộng quanh kẽm 00:05 của ngày mai.
+            ("midnight_iron_split_not_same_night",
+             [("iron", 1435, 13.0, (False, False)), ("zinc", 5, 8.0, (True, True)), ("iron", 10, 12.0, (False, False))]),
         ]
     ),
     (
