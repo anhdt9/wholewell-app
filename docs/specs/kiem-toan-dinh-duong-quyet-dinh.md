@@ -1,7 +1,7 @@
 # Đặc tả: Các mục kiểm toán dinh dưỡng cần chủ dự án chọn
 
-Trạng thái: Nháp
-Thiết kế UX: viết sau khi đặc tả được duyệt
+Trạng thái: Đã duyệt (chủ dự án, 27/12/2026: cả tám mục theo đề xuất)
+Thiết kế UX: [docs/design/kiem-toan-dinh-duong-quyet-dinh.md](../design/kiem-toan-dinh-duong-quyet-dinh.md)
 Nguồn gốc: [kiểm toán dinh dưỡng 24/12/2026](../audit-dinh-duong-2026-12-24.md), các mục D05 (phần còn lại), D13, D14, D15, Q1, Q2, Q3
 
 ## Mục tiêu
@@ -76,15 +76,17 @@ App nhận nhãn có 8 g carb, 2 g đường tổng, 12 g đường bổ sung m�
 ## Ràng buộc
 
 - Không thêm chuẩn mới, không thêm hệ số đổi mới. Mục 2 dùng lại câu gốc NIH ODS đã có trong gói.
-- Trước khi làm, đối chiếu lại các trang nguồn bằng Claude in Chrome và ghi câu gốc, ngày tra.
 - Đổi gói dữ liệu hay engine thì tăng phiên bản gói.
 
 ## Nguồn
 
 - Vitamin E: [NIH ODS](https://ods.od.nih.gov/factsheets/VitaminE-HealthProfessional/), "Doses of up to 1,000 mg/day (1,500 IU/day of the natural form or 1,100 IU/day of the synthetic form)".
-- Folate, niacin, vitamin B2: [folate](https://ods.od.nih.gov/factsheets/Folate-HealthProfessional/), [niacin](https://ods.od.nih.gov/factsheets/Niacin-HealthProfessional/), [riboflavin](https://ods.od.nih.gov/factsheets/Riboflavin-HealthProfessional/) của NIH ODS.
-- Vanadi: [NASEM, phụ lục J](https://www.nationalacademies.org/read/25353/chapter/28).
-- MET: [2024 Adult Compendium](https://pacompendium.com/adult-compendium/).
+- Niacin: [NIH ODS](https://ods.od.nih.gov/factsheets/Niacin-HealthProfessional/), "The FNB defines 1 NE as 1 mg niacin or 60 mg of the amino acid tryptophan".
+- 5-MTHF: [NIH ODS](https://ods.od.nih.gov/factsheets/Folate-HealthProfessional/), "conversion factors between mcg and mcg DFE for 5-MTHF have not been formally established".
+- Vitamin B2: [NIH ODS](https://ods.od.nih.gov/factsheets/Riboflavin-HealthProfessional/) chỉ gọi FMN và FAD là "two major coenzymes"; cả trang không gọi dạng nào của vitamin B2 là dạng hoạt động.
+- Vanadi: [NASEM, phụ lục J](https://www.nationalacademies.org/read/25353/chapter/28), "this data could be used to set a UL for adults but not children and adolescents".
+- MET: [2024 Adult Compendium](https://pacompendium.com/adult-compendium/), "2024 Adult Compendium for ages 19-59".
+- Năm trang trên đối chiếu bằng Claude in Chrome ngày 27/12/2026.
 - Số liệu món: USDA FoodData Central, đếm trên thư viện món `2026.12.27-1`.
 
 ## Thiết kế kỹ thuật
@@ -110,6 +112,6 @@ App nhận nhãn có 8 g carb, 2 g đường tổng, 12 g đường bổ sung m�
 - Tính lại các lần ghi cũ.
 - Đọc nhãn trên ảnh chụp thật (phần còn lại của D19): chờ ảnh của chủ dự án.
 
-## Câu hỏi còn mở
+## Đã chốt (chủ dự án, 27/12/2026)
 
-- Duyệt cả tám mục theo đề xuất, hay đổi mục nào?
+- Làm cả tám mục theo đề xuất.
