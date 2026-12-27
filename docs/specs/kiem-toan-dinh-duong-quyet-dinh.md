@@ -99,12 +99,15 @@ App nhận nhãn có 8 g carb, 2 g đường tổng, 12 g đường bổ sung m�
 
 - **Mục 5, axit folic và tổng folate:** phép so lấy 1,65 µg DFE cho 1 µg axit folic, thay vì 1,7. FDA làm tròn hệ số còn một chữ số, và nhãn đúng quy định in "400 µg DFE (240 µg axit folic)", tức 1,67. Lấy 1,7 thì nhãn như vậy bị nhắc nhầm. Nhãn 400 µg DFE kèm 400 µg axit folic vẫn được nhắc.
 - **Mục 5, tổng folate không tự nâng** kể cả khi chỉ lệch do làm tròn: nhãn trên lưu 400 µg DFE, trước đây thành 408.
+- **Mục 3, chỉ đếm món có thể được thêm axit folic** (chủ dự án duyệt 27/12/2026, sau khi thử trên S24): USDA chỉ cho folate tổng ở 169 món, trong đó có cà chua sống, phô mai, trứng, hạt, nên ăn cà chua cũng bị nhắc. FDA chỉ cho thêm axit folic vào bột, bánh mì, mì, gạo, bột ngô tăng cường, ngũ cốc ăn sáng, tấm ngô, bột ngô masa, sữa công thức và thực phẩm đặc biệt ([21 CFR 172.345](https://www.ecfr.gov/current/title-21/section-172.345): "Folic acid may be added to foods subject to a standard of identity […] when the standard of identity specifically provides for the addition of folic acid"; các tiêu chuẩn 137.165, 137.260, 137.350, 136.115, 139.115; tra 27/12/2026 qua API công khai của eCFR). Nay còn 52 món: bột, bánh, mì, gạo, ngũ cốc và món tẩm bột; bột ghi "unenriched" không tính. Số liệu các món không đổi.
+- **Mục 5, "Kiểm tra lại":** đóng hộp nhắc thì bàn phím không mở lại, để không che câu đỏ dưới ô.
 - **Mục 3, bảng Cảnh báo:** chuông vẫn chỉ hiện khi có chất vượt, lưu ý lịch hoặc bữa quá giới hạn đường bổ sung. Ngày chỉ có món chưa tách axit folic thì không có chuông, nên cũng không có câu nào khẳng định.
 
 ## Tiêu chí đạt
 
 - [x] 1.500 IU vitamin E tự nhiên không báo vượt; 1.501 IU thì báo.
 - [x] Không còn câu nào nói giới hạn vitamin E chỉ tính dạng tổng hợp.
+- [x] Rau quả tươi, sữa, trứng, hạt không bị đếm là món chưa tách axit folic; bánh mì, bột tăng cường thì có.
 - [x] Ngày có món chưa tách axit folic: bảng Cảnh báo có dòng đếm món, không khẳng định "không có chất nào vượt".
 - [x] Iốt, biotin, molypden có số liệu một phần thì không vào bộ lọc "dưới mức"; đủ mức thì vẫn tính là đủ.
 - [x] Ba trường hợp nhãn mâu thuẫn đều được nhắc; lệch do làm tròn thì không; lưu tiếp thì tổng folate đúng số đã nhập và axit folic vẫn vào giới hạn.

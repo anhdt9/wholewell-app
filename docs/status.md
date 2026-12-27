@@ -1805,3 +1805,9 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Khác đề xuất: phép so axit folic với tổng folate dùng 1,65 thay vì 1,7, để nhãn đúng quy định "400 µg DFE (240 µg axit folic)" không bị nhắc nhầm.
     - Còn lại: lần uống và món đã ghi giữ số cũ; bia, rượu nhập theo nhãn chưa có ô cồn; D19 chờ ảnh nhãn thật.
     - Test: `label_conflicts_test`, `label_conflicts_screen_test`, `nutrient_food_notes_test`, `folic_acid_unseparated_test`, `methylfolate_note_test` (mới); `engine_test`, `gate2_safety_test`, `custom_activity_test`, `nutrient_groups_test`, `workout_screen_test`, `home_recipe_repository_test`.
+349. **Hai chỗ sửa sau khi thử tám mục kiểm toán trên S24** (27/12/2026, nhánh `sua/ban-phim-che-loi-va-nhac-axit-folic`; chủ dự án duyệt theo đề xuất).
+    - Nhập theo nhãn: bấm "Kiểm tra lại" thì bàn phím không mở lại nữa, câu đỏ dưới ô không bị che.
+    - Câu "Chưa tính được axit folic thêm vào n món" chỉ đếm món có thể được thêm axit folic theo FDA (21 CFR 172.345): bột, bánh, mì, gạo, ngũ cốc, món tẩm bột. Từ 169 món còn 52; cà chua sống, phô mai, trứng, hạt không còn bị nhắc, cả ở màn chọn khẩu phần.
+    - Thư viện món `2026.12.27-2`: chỉ đổi dấu này, mọi số liệu giống hệt bản trước. `check_food_library.py` (chạy trong CI) kiểm số món và chín món mẫu.
+    - Thử trên S24: bảy trong tám mục đúng như duyệt. Câu "19–59 tuổi" của số calo buổi tập chưa xem được trên máy (đang ẩn calo, hồ sơ 34 tuổi), chỉ qua test tự động.
+    - Test: `label_conflicts_screen_test` (thêm ca bàn phím).
