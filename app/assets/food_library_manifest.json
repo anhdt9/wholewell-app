@@ -1,6 +1,6 @@
 {
-  "libraryVersion": "2026.12.27-1",
-  "sha256": "77d4c679765e2c640db49db4df23d7d179660c607f2bc58b0a51a0409168887d",
+  "libraryVersion": "2026.12.27-2",
+  "sha256": "5a32e75a634fe26f276a6ceba0bee4fee126959d35d23cf705b0bac6e28030d8",
   "usdaRelease": "FDC Foundation 2026-10 / SR Legacy 2018-04 / FNDDS 2021-2023",
   "fpedRelease": "FPED 2021-2023",
   "builtAt": "2026-12-27",
@@ -8,7 +8,7 @@
   "portionCount": 17799,
   "nutrientRowCount": 204264,
   "rawBytes": 17539072,
-  "compressedApproxBytes": 3810271,
+  "compressedApproxBytes": 3810210,
   "nutrientsWithoutFoodData": [
     "biotin",
     "chromium",

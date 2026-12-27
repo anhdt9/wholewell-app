@@ -47,6 +47,7 @@ Mục 2 (vitamin E 1.500 IU) và phần vanadi của mục 6 chỉ đổi cách 
 - Ngày không có món như vậy giữ câu hiện nay: "Không có chất nào vượt giới hạn an toàn."
 - Đang có chất vượt thì dòng đếm món đứng dưới các thẻ, trước câu "Xem lại liều bổ sung…".
 - Dòng này là chữ phụ, không có biểu tượng cảnh báo, không làm hiện chấm ở chuông.
+- Chỉ đếm món có thể được thêm axit folic: bột, bánh, mì, gạo, ngũ cốc, món tẩm bột. Rau quả tươi, sữa, trứng, hạt không đếm (27/12/2026).
 - Đếm cả món nhà nấu có nguyên liệu chưa tách. Cùng một món ghi hai lần thì đếm một.
 
 ### 2. Danh sách vi chất ở Hôm nay

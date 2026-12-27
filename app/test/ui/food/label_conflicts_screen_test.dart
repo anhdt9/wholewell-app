@@ -12,8 +12,8 @@ import '../../../testing/fakes/fake_food_repository.dart';
 import '../../../testing/fakes/fake_settings_repository.dart';
 import '../../helpers/pump_app.dart';
 
-Future<FakeFoodRepository> _open(WidgetTester tester) async {
-  usePhoneViewport(tester, size: const Size(400, 3200));
+Future<FakeFoodRepository> _open(WidgetTester tester, {double height = 3200}) async {
+  usePhoneViewport(tester, size: Size(400, height));
   final food = FakeFoodRepository();
   final vm = LabelFoodViewModel(
     food: food,
@@ -82,6 +82,22 @@ void main() {
       expect(food.calls.single, startsWith('recordLabel:Bánh'));
     },
   );
+
+  testWidgets('"Kiểm tra lại": bàn phím không mở lại, câu đỏ nằm trong màn (thử trên S24 27/12/2026)', (tester) async {
+    await _open(tester, height: 800);
+    await _enter(tester, 'Đường tổng', '2');
+    await _enter(tester, 'Đường bổ sung', '12');
+    await _enter(tester, 'Carb', '20');
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tester.tap(_save);
+    await tester.pumpAndSettle();
+    await tester.tap(_inDialog('Kiểm tra lại'));
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isFalse);
+    final error = tester.getRect(find.text('Lớn hơn đường tổng. Kiểm tra lại nhãn.'));
+    expect(error.top, greaterThan(0));
+    expect(error.bottom, lessThan(800));
+  });
 
   testWidgets('đường hơn carb: câu đỏ ở ô đường tổng; trống đường tổng thì ở ô đường bổ sung; "Vẫn lưu" thì lưu', (
     tester,

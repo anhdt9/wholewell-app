@@ -28,7 +28,7 @@ RECIPES_PATH = DATA / "vn_recipes.json"
 OUT_DB = ROOT / "app/assets/food_library.db"
 OUT_MANIFEST = ROOT / "app/assets/food_library_manifest.json"
 
-LIBRARY_VERSION = "2026.12.27-1"
+LIBRARY_VERSION = "2026.12.27-2"
 BUILT_AT = "2026-12-27"
 USDA_RELEASE = "FDC Foundation 2026-10 / SR Legacy 2018-04 / FNDDS 2021-2023"
 FPED_RELEASE = "FPED 2021-2023"
@@ -76,6 +76,32 @@ RAW_SAFE_CATEGORIES = {
     "Fats and Oils",
     "Dairy and Egg Products",
 }
+
+# Nhóm USDA không thuộc loại thực phẩm được thêm axit folic. 21 CFR 172.345 chỉ cho thêm vào thực phẩm có tiêu chuẩn
+# riêng cho phép (bột, bánh mì, mì, gạo, bột ngô tăng cường: 21 CFR 137.165, 136.115, 139.115, 137.350, 137.260), ngũ
+# cốc ăn sáng, tấm ngô, bột ngô masa, sữa công thức và thực phẩm đặc biệt (tra ngày 27/12/2026). Nhóm không có ở đây thì
+# giữ cách thận trọng: folate tổng coi là chưa tách.
+NO_FOLIC_ACID_CATEGORIES = {
+    "Dairy and Egg Products",
+    "Finfish and Shellfish Products",
+    "Fruits and Fruit Juices",
+    "Legumes and Legume Products",
+    "Nut and Seed Products",
+    "Sausages and Luncheon Meats",
+    "Spices and Herbs",
+    "Vegetables and Vegetable Products",
+}
+# Món tẩm bột có thể dùng bột tăng cường, dù nằm trong nhóm rau hay cá.
+BREADED_RE = re.compile(r"\b(breaded|battered)\b", re.I)
+UNENRICHED_RE = re.compile(r"\bunenriched\b", re.I)
+
+
+def may_have_added_folic_acid(desc: str, category: str) -> bool:
+    """Món có thể được thêm axit folic: chỉ các món này mới bị ghi là chưa tách axit folic khi USDA chỉ cho folate tổng."""
+    if UNENRICHED_RE.search(desc):
+        return False
+    return category not in NO_FOLIC_ACID_CATEGORIES or BREADED_RE.search(desc) is not None
+
 
 PROCESSED_WORDS_RE = re.compile(
     r"\b(sweetened|sugar|syrup|honey|glazed|candy|chocolate|flavored|vanilla|"
@@ -568,6 +594,7 @@ def build_db(include_all_sr: bool = True) -> tuple[int, int, int]:
                 added_sugar_known = 0
 
         nuts, niacin_unsep, folate_unsep = extract_nutrients(obj, added_sugar_g)
+        folate_unsep = folate_unsep and may_have_added_folic_acid(desc, cat)
         if not nuts:
             return
         if gap := alcohol_energy_gap(nuts, pack["energyPerGram"]):

@@ -212,6 +212,8 @@ class _LabelFoodScreenState extends State<LabelFoodScreen> {
         _conflicts = {for (final c in conflicts) c.kind};
         _flaggedNutrients = LabelFoodViewModel.flaggedRows(warnings);
       });
+      // Bỏ tiêu điểm trước khi hỏi: nếu không, đóng hộp nhắc thì bàn phím mở lại và che câu đỏ dưới ô.
+      FocusManager.instance.primaryFocus?.unfocus();
       final proceed = await _confirmLabelProblems(conflicts, warnings);
       if (!mounted) return;
       if (!proceed) {
