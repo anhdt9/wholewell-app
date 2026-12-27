@@ -7,6 +7,7 @@ Chạy trong CI, không cần tải dữ liệu USDA:
     tính cho phần đã biết, không có phần nào thì không có dòng đường bổ sung.
   - Món có retinol thì có vitamin A tổng, không nhỏ hơn retinol.
   - Món tìm được luôn có số năng lượng; món thiếu có tên tiếng Việt thì có bản đủ số cùng tên để tìm.
+  - Chỉ món có thể được thêm axit folic (21 CFR 172.345) mới ghi là chưa tách axit folic.
   - Tên khẩu phần USDA dạng "{số} {tên tiếng Việt} ({gam} g)", không còn NLEA, RACC.
 """
 import json
@@ -98,6 +99,28 @@ def main() -> int:
     ):
         if vit_a is None or vit_a < retinol - 1:
             err(f"{fid}: retinol {retinol} µg/100 g nhưng vitamin A tổng {vit_a}")
+
+    # Món ghi "chưa tách axit folic" (kiểm toán dinh dưỡng, mục 3; thử trên S24 27/12/2026): bột, bánh, mì, gạo, ngũ cốc.
+    # Rau quả tươi, sữa, hạt, đậu và bột ghi "unenriched" không được thêm axit folic nên không mang dấu.
+    def folate_unseparated(fid: str) -> bool:
+        return con.execute("SELECT folate_unseparated FROM foods WHERE id = ?", (fid,)).fetchone() == (1,)
+
+    for fid, name, want in (
+        ("usda:2758993", "Bánh mì gối trắng", True),
+        ("usda:789890", "Bột mì đa dụng, enriched", True),
+        ("usda:2758998", "Mì Ý khô, enriched", True),
+        ("usda:324317", "Onion rings, breaded", True),
+        ("usda:321360", "Cà chua bi (sống)", False),
+        ("usda:328637", "Phô mai cheddar", False),
+        ("usda:748967", "Trứng gà (sống)", False),
+        ("usda:2262072", "Bơ đậu phộng", False),
+        ("usda:790214", "Flour, rice, white, unenriched", False),
+    ):
+        if folate_unseparated(fid) != want:
+            err(f"{fid} ({name}): folate_unseparated phải là {int(want)}")
+    unseparated = con.execute("SELECT count(*) FROM foods WHERE folate_unseparated = 1").fetchone()[0]
+    if unseparated != 52:
+        err(f"{unseparated} món chưa tách axit folic, mong 52: món mới thì xem có thuộc loại được thêm axit folic không")
 
     # Cồn (đặc tả ruou-bia-nang-luong): năng lượng của đạm, béo, carb, cồn khớp calo của món, lệch không quá 10%.
     factors = pack["energyPerGram"]
