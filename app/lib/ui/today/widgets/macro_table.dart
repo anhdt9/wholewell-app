@@ -20,6 +20,10 @@ class FiberLine {
 
 class MacroTable extends StatelessWidget {
   final List<MacroShare> shares;
+
+  /// Phần năng lượng của cồn, đã làm tròn: một dòng dưới ba chất, không có khoảng khuyến nghị hay trạng thái (đặc tả
+  /// ruou-bia-nang-luong); 0 thì không có dòng.
+  final int alcoholPercent;
   final (Color, BarPattern) Function(String macro) swatch;
 
   /// Dòng chất xơ ở cuối (cùng cột tên, lượng, mức, trạng thái); null thì không có.
@@ -27,7 +31,14 @@ class MacroTable extends StatelessWidget {
 
   /// Hàng tiêu đề cột "Khuyến nghị"; tắt khi bảng thu gọn chỉ còn dòng chất xơ (đặc tả today-compact, phần 3).
   final bool showHeader;
-  const MacroTable({super.key, required this.shares, required this.swatch, this.fiber, this.showHeader = true});
+  const MacroTable({
+    super.key,
+    required this.shares,
+    this.alcoholPercent = 0,
+    required this.swatch,
+    this.fiber,
+    this.showHeader = true,
+  });
 
   /// Cỡ ô màu ([ShareSwatch]); ô rỗng của dòng chất xơ cùng cỡ để bốn tên thẳng lề (chủ dự án chọn 07/12/2026).
   static const _swatchSize = 12.0;
@@ -46,19 +57,17 @@ class MacroTable extends StatelessWidget {
       s.amdr.max.round(),
       _statusText(l10n, s.status!),
     );
-    Widget nameCell(MacroShare s) => Row(
+    final alcoholSemantics = l10n.todayMacroLegendItem(l10n.macroAlcohol, alcoholPercent);
+    Widget nameCell(String id) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ShareSwatch(color: swatch(s.macro).$1, pattern: swatch(s.macro).$2),
+        ShareSwatch(color: swatch(id).$1, pattern: swatch(id).$2),
         const SizedBox(width: AppSpacing.sm),
-        Flexible(child: Text(l10n.macroName(s.macro), style: t.bodyMedium)),
+        Flexible(child: Text(l10n.macroName(id), style: t.bodyMedium)),
       ],
     );
-    Widget pctCell(MacroShare s) => Text(
-      l10n.todayPercent(s.percentEnergy!.round()),
-      textAlign: TextAlign.right,
-      style: tabularNumberStyle(t.labelMedium),
-    );
+    Widget pctCell(int percent) =>
+        Text(l10n.todayPercent(percent), textAlign: TextAlign.right, style: tabularNumberStyle(t.labelMedium));
     final grey = context.noteText;
     final ww = context.wwColors;
     final fiber = this.fiber;
@@ -118,9 +127,9 @@ class MacroTable extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Expanded(child: nameCell(s)),
+                          Expanded(child: nameCell(s.macro)),
                           const SizedBox(width: AppSpacing.sm),
-                          pctCell(s),
+                          pctCell(s.percentEnergy!.round()),
                         ],
                       ),
                       Wrap(
@@ -130,6 +139,22 @@ class MacroTable extends StatelessWidget {
                           _MacroStatus(status: s.status!),
                         ],
                       ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          if (alcoholPercent > 0)
+            Semantics(
+              label: alcoholSemantics,
+              child: ExcludeSemantics(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                  child: Row(
+                    children: [
+                      Expanded(child: nameCell('alcohol')),
+                      const SizedBox(width: AppSpacing.sm),
+                      pctCell(alcoholPercent),
                     ],
                   ),
                 ),
@@ -213,8 +238,8 @@ class MacroTable extends StatelessWidget {
         for (final s in shares)
           TableRow(
             children: [
-              quiet(Padding(padding: rowPad, child: nameCell(s))),
-              quiet(Padding(padding: pctPad, child: pctCell(s))),
+              quiet(Padding(padding: rowPad, child: nameCell(s.macro))),
+              quiet(Padding(padding: pctPad, child: pctCell(s.percentEnergy!.round()))),
               quiet(
                 Padding(
                   padding: gap,
@@ -233,6 +258,15 @@ class MacroTable extends StatelessWidget {
                   child: _MacroStatus(status: s.status!),
                 ),
               ),
+            ],
+          ),
+        if (alcoholPercent > 0)
+          TableRow(
+            children: [
+              quiet(Padding(padding: rowPad, child: nameCell('alcohol'))),
+              quiet(Padding(padding: pctPad, child: pctCell(alcoholPercent))),
+              const SizedBox.shrink(),
+              const SizedBox.shrink(),
             ],
           ),
         if (fiber != null)
@@ -272,7 +306,11 @@ class MacroTable extends StatelessWidget {
         if (shares.isEmpty)
           table
         else
-          Semantics(container: true, label: shares.map(semantics).join('\n'), child: table),
+          Semantics(
+            container: true,
+            label: [...shares.map(semantics), if (alcoholPercent > 0) alcoholSemantics].join('\n'),
+            child: table,
+          ),
         // Chất xơ theo gam và là mức ước tính (AI), khác ba dòng trên (tỷ lệ năng lượng, khoảng khuyến nghị).
         if (fiber != null) Text(l10n.todayFiberNote, style: grey),
       ],

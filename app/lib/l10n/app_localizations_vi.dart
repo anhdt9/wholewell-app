@@ -3312,6 +3312,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get macroFat => 'Béo';
 
   @override
+  String get macroAlcohol => 'Cồn';
+
+  @override
   String get macroCarbohydrate => 'Carb';
 
   @override
@@ -3381,6 +3384,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get reasonIncompleteMacroData => 'Có món chưa rõ hết đạm, béo, carb.';
 
   @override
+  String get reasonNoMacroEnergy => 'Món đã ghi không có đạm, béo, carb.';
+
+  @override
   String get reasonCustomActivityNoKcal => 'Hoạt động tự thêm chưa có số calo.';
 
   @override
@@ -3431,6 +3437,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get todayMacroAllWithin => 'Trong khoảng khuyến nghị';
 
   @override
+  String get todayMacroAllWithinAlcohol => 'Đạm, béo, carb trong khoảng khuyến nghị';
+
+  @override
   String todayMacroAllWithinSemantics(int protein, int fat, int carb) {
     return 'Đạm $protein%, béo $fat%, carb $carb%, cả ba trong khoảng khuyến nghị';
   }
@@ -3441,8 +3450,9 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String todayMacroBarSemantics(int protein, int fat, int carb) {
-    return 'Năng lượng đến từ: đạm $protein%, béo $fat%, carb $carb%';
+  String todayMacroBarSemantics(int protein, int fat, int carb, int alcohol) {
+    String _temp0 = intl.Intl.pluralLogic(alcohol, locale: localeName, other: ', cồn $alcohol%', zero: '');
+    return 'Năng lượng đến từ: đạm $protein%, béo $fat%, carb $carb%$_temp0';
   }
 
   @override

@@ -67,11 +67,12 @@ extension SharedLabels on AppLocalizations {
     return diaryFoodSubtitle(portion, mealOfEntryInSentence(f.meal));
   }
 
-  /// Tên đa lượng (`protein`, `fat`, `carbohydrate`); mã khác giữ nguyên.
+  /// Tên đa lượng (`protein`, `fat`, `carbohydrate`) và cồn (`alcohol`); mã khác giữ nguyên.
   String macroName(String m) => switch (m) {
     'protein' => macroProtein,
     'fat' => macroFat,
     'carbohydrate' => macroCarbohydrate,
+    'alcohol' => macroAlcohol,
     _ => m,
   };
 
@@ -87,6 +88,7 @@ extension SharedLabels on AppLocalizations {
     NotComputedReason.missingCompoundRatio => reasonMissingCompoundRatio,
     NotComputedReason.missingNutrientInPack => reasonMissingNutrientInPack,
     NotComputedReason.incompleteMacroData => reasonIncompleteMacroData,
+    NotComputedReason.noMacroEnergy => reasonNoMacroEnergy,
     NotComputedReason.customActivityNoKcal => reasonCustomActivityNoKcal,
   };
 

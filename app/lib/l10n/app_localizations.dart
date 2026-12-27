@@ -5737,6 +5737,12 @@ abstract class AppLocalizations {
   /// **'Béo'**
   String get macroFat;
 
+  /// Thẻ Năng lượng: phần năng lượng của cồn trong rượu, bia (không gồm carb, đạm của rượu, bia).
+  ///
+  /// In vi, this message translates to:
+  /// **'Cồn'**
+  String get macroAlcohol;
+
   /// Đa lượng: carb (carbohydrate).
   ///
   /// In vi, this message translates to:
@@ -5869,6 +5875,12 @@ abstract class AppLocalizations {
   /// **'Có món chưa rõ hết đạm, béo, carb.'**
   String get reasonIncompleteMacroData;
 
+  /// Thẻ Năng lượng: ngày chỉ có món không có đạm, béo, carb (vd. nước lọc, rượu mạnh) nên không so với khoảng khuyến nghị.
+  ///
+  /// In vi, this message translates to:
+  /// **'Món đã ghi không có đạm, béo, carb.'**
+  String get reasonNoMacroEnergy;
+
   /// Lý do chưa tính: hoạt động tự thêm để trống số calo.
   ///
   /// In vi, this message translates to:
@@ -5959,6 +5971,12 @@ abstract class AppLocalizations {
   /// **'Trong khoảng khuyến nghị'**
   String get todayMacroAllWithin;
 
+  /// Như todayMacroAllWithin ở ngày có phần Cồn: nêu rõ ba chất được xét, vì cồn không có mức khuyến nghị.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đạm, béo, carb trong khoảng khuyến nghị'**
+  String get todayMacroAllWithinAlcohol;
+
   /// Thẻ Năng lượng, trình đọc màn hình: nút tóm tắt khi đạm, béo, carb đều trong khoảng.
   ///
   /// In vi, this message translates to:
@@ -5971,11 +5989,11 @@ abstract class AppLocalizations {
   /// **'{name} {pct}%'**
   String todayMacroLegendItem(String name, int pct);
 
-  /// Hôm nay, trình đọc màn hình: thanh chồng tỷ lệ năng lượng.
+  /// Hôm nay, trình đọc màn hình: thanh chồng tỷ lệ năng lượng; ngày không có cồn thì không đọc phần cồn.
   ///
   /// In vi, this message translates to:
-  /// **'Năng lượng đến từ: đạm {protein}%, béo {fat}%, carb {carb}%'**
-  String todayMacroBarSemantics(int protein, int fat, int carb);
+  /// **'Năng lượng đến từ: đạm {protein}%, béo {fat}%, carb {carb}%{alcohol, plural, =0{} other{, cồn {alcohol}%}}'**
+  String todayMacroBarSemantics(int protein, int fat, int carb, int alcohol);
 
   /// Hôm nay: dòng gom các bữa vượt giới hạn đường bổ sung.
   ///

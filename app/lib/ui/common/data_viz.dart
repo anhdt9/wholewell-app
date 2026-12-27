@@ -185,8 +185,8 @@ class _EnergyArcPainter extends CustomPainter {
   }
 }
 
-/// Họa tiết phân biệt đoạn (không chỉ dùng màu): đặc, sọc chéo, chấm.
-enum BarPattern { solid, stripes, dots }
+/// Họa tiết phân biệt đoạn (không chỉ dùng màu): đặc, sọc chéo, chấm, vạch đứng.
+enum BarPattern { solid, stripes, dots, ticks }
 
 /// Một đoạn của [MacroShareBar].
 @immutable
@@ -310,6 +310,10 @@ class _ShareBarPainter extends CustomPainter {
             for (var dx = rect.left + 2.5; dx < rect.right; dx += 4.5) {
               canvas.drawCircle(Offset(dx, dy), 1, ink);
             }
+          }
+        case BarPattern.ticks:
+          for (var tx = rect.left + 2.5; tx < rect.right; tx += 4) {
+            canvas.drawLine(Offset(tx, 0), Offset(tx, size.height), ink);
           }
       }
       canvas.restore();

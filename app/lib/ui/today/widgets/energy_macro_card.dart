@@ -150,8 +150,16 @@ class EnergyAndMacroCard extends StatelessWidget {
         Text(l10n.todayMacroHeader, style: t.titleSmall),
         const SizedBox(height: AppSpacing.sm),
       ],
-      if (!hasFood) ...[
-        Text(isToday ? l10n.todayNoFood : l10n.todayNoFoodDay, style: context.secondaryText),
+      // Chưa ghi món, hay món đã ghi không có đạm, béo, carb (nước lọc, rượu mạnh): không có gì để so.
+      if (!hasFood || r.macroRatioNotComputed == NotComputedReason.noMacroEnergy) ...[
+        Text(
+          hasFood
+              ? l10n.reasonNoMacroEnergy
+              : isToday
+              ? l10n.todayNoFood
+              : l10n.todayNoFoodDay,
+          style: context.secondaryText,
+        ),
         // Đã uống bột, viên chất xơ: Hôm nay chỉ có dòng này cho thấy lượng chất xơ, nên giữ lại.
         if (_fiberLine case final f? when f.grams > 0) ...[
           const SizedBox(height: AppSpacing.xs),
@@ -164,6 +172,7 @@ class EnergyAndMacroCard extends StatelessWidget {
       else
         _MacroShareSection(
           macros: r.macros,
+          alcoholPercent: r.alcoholPercentEnergy ?? 0,
           expanded: macroTableExpanded,
           onToggle: onToggleMacroTable,
           fiber: _fiberLine,
@@ -199,12 +208,22 @@ class _StatLine extends StatelessWidget {
 /// Cả ba nhóm trong khoảng (đặc tả today-compact, phần 3): bảng thu thành hàng chú thích và dòng "Cả ba trong khoảng
 /// khuyến nghị"; chạm dòng đó mở bảng đầy đủ (hàng chú thích ẩn vì bảng đã có ô màu), chạm lần nữa thu lại. Có nhóm
 /// ngoài khoảng thì luôn là bảng đầy đủ. Dòng chất xơ luôn có.
+///
+/// Ngày có rượu, bia (đặc tả ruou-bia-nang-luong): phần "Cồn" ở cuối thanh, chú thích và bảng, không có khoảng khuyến
+/// nghị. Dưới 1% sau khi làm tròn thì không hiện.
 class _MacroShareSection extends StatelessWidget {
   final List<MacroShare> macros;
+  final double alcoholPercent;
   final FiberLine? fiber;
   final bool expanded;
   final VoidCallback onToggle;
-  const _MacroShareSection({required this.macros, this.fiber, required this.expanded, required this.onToggle});
+  const _MacroShareSection({
+    required this.macros,
+    required this.alcoholPercent,
+    this.fiber,
+    required this.expanded,
+    required this.onToggle,
+  });
 
   static const _order = ['protein', 'fat', 'carbohydrate'];
 
@@ -221,9 +240,12 @@ class _MacroShareSection extends StatelessWidget {
       'protein' => (ww.macroProtein, BarPattern.solid),
       'fat' => (ww.macroFat, BarPattern.stripes),
       'carbohydrate' => (ww.macroCarb, BarPattern.dots),
+      'alcohol' => (ww.macroAlcohol, BarPattern.ticks),
       _ => (cs.primary, BarPattern.solid),
     };
     int pctOf(String id) => macros.where((m) => m.macro == id).firstOrNull?.percentEnergy?.round() ?? 0;
+    final alcohol = alcoholPercent.round();
+    final hasAlcohol = alcohol > 0;
     final allWithin = sorted.isNotEmpty && sorted.every((m) => m.status == RangeStatus.within);
 
     return Column(
@@ -233,19 +255,23 @@ class _MacroShareSection extends StatelessWidget {
           segments: [
             for (final m in sorted)
               ShareSegment(fraction: m.percentEnergy! / 100, color: style(m.macro).$1, pattern: style(m.macro).$2),
+            if (hasAlcohol)
+              ShareSegment(fraction: alcoholPercent / 100, color: style('alcohol').$1, pattern: style('alcohol').$2),
           ],
-          semanticsLabel: l10n.todayMacroBarSemantics(pctOf('protein'), pctOf('fat'), pctOf('carbohydrate')),
+          semanticsLabel: l10n.todayMacroBarSemantics(pctOf('protein'), pctOf('fat'), pctOf('carbohydrate'), alcohol),
         ),
         const SizedBox(height: AppSpacing.md),
         if (!allWithin)
-          MacroTable(shares: sorted, swatch: style, fiber: fiber)
+          MacroTable(shares: sorted, alcoholPercent: alcohol, swatch: style, fiber: fiber)
         else ...[
           AnimatedExpand(
             expanded: !expanded,
-            child: _MacroLegend(shares: sorted, swatch: style),
+            child: _MacroLegend(shares: sorted, alcoholPercent: alcohol, swatch: style),
           ),
           _AllWithinToggle(
             expanded: expanded,
+            // Dưới "Cồn 12%", câu "Trong khoảng khuyến nghị" dễ hiểu là cồn cũng đạt: nêu rõ ba chất được xét.
+            label: hasAlcohol ? l10n.todayMacroAllWithinAlcohol : l10n.todayMacroAllWithin,
             semanticsLabel: l10n.todayMacroAllWithinSemantics(pctOf('protein'), pctOf('fat'), pctOf('carbohydrate')),
             onTap: onToggle,
           ),
@@ -253,7 +279,7 @@ class _MacroShareSection extends StatelessWidget {
           if (fiber == null)
             AnimatedExpand(
               expanded: expanded,
-              child: MacroTable(shares: sorted, swatch: style, fiber: null, showHeader: true),
+              child: MacroTable(shares: sorted, alcoholPercent: alcohol, swatch: style, fiber: null, showHeader: true),
             )
           else
             AnimatedSize(
@@ -265,6 +291,7 @@ class _MacroShareSection extends StatelessWidget {
               clipBehavior: Clip.hardEdge,
               child: MacroTable(
                 shares: expanded ? sorted : const [],
+                alcoholPercent: expanded ? alcohol : 0,
                 swatch: style,
                 fiber: fiber,
                 showHeader: expanded,
@@ -279,9 +306,12 @@ class _MacroShareSection extends StatelessWidget {
 /// Hàng chú thích khi bảng thu gọn: ô màu và "{nhóm} {phần trăm}" của từng nhóm, tự xuống dòng khi chữ lớn. Trình đọc
 /// màn hình đọc phần trăm ở dòng tóm tắt, nên hàng này không đọc.
 class _MacroLegend extends StatelessWidget {
-  const _MacroLegend({required this.shares, required this.swatch});
+  const _MacroLegend({required this.shares, required this.alcoholPercent, required this.swatch});
 
   final List<MacroShare> shares;
+
+  /// Phần cồn đã làm tròn; 0 thì không hiện.
+  final int alcoholPercent;
   final (Color, BarPattern) Function(String macro) swatch;
 
   @override
@@ -293,16 +323,16 @@ class _MacroLegend extends StatelessWidget {
         spacing: AppSpacing.lg,
         runSpacing: AppSpacing.xs,
         children: [
-          for (final s in shares)
+          for (final (id, percent) in [
+            for (final s in shares) (s.macro, s.percentEnergy!.round()),
+            if (alcoholPercent > 0) ('alcohol', alcoholPercent),
+          ])
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                ShareSwatch(color: swatch(s.macro).$1, pattern: swatch(s.macro).$2),
+                ShareSwatch(color: swatch(id).$1, pattern: swatch(id).$2),
                 const SizedBox(width: AppSpacing.sm),
-                Text(
-                  l10n.todayMacroLegendItem(l10n.macroName(s.macro), s.percentEnergy!.round()),
-                  style: tabularNumberStyle(t.bodyMedium),
-                ),
+                Text(l10n.todayMacroLegendItem(l10n.macroName(id), percent), style: tabularNumberStyle(t.bodyMedium)),
               ],
             ),
         ],
@@ -313,9 +343,15 @@ class _MacroLegend extends StatelessWidget {
 
 /// Dòng "✓ Cả ba trong khoảng khuyến nghị ⌄/⌃": một nút cao 40 dp, mở hoặc thu bảng đạm, béo, carb.
 class _AllWithinToggle extends StatelessWidget {
-  const _AllWithinToggle({required this.expanded, required this.semanticsLabel, required this.onTap});
+  const _AllWithinToggle({
+    required this.expanded,
+    required this.label,
+    required this.semanticsLabel,
+    required this.onTap,
+  });
 
   final bool expanded;
+  final String label;
   final String semanticsLabel;
   final VoidCallback onTap;
 
@@ -339,7 +375,7 @@ class _AllWithinToggle extends StatelessWidget {
             children: [
               Icon(AppIcons.checkCircle, size: 16, color: ww.inRange),
               const SizedBox(width: AppSpacing.sm),
-              Expanded(child: Text(AppLocalizations.of(context).todayMacroAllWithin, style: t.bodyMedium)),
+              Expanded(child: Text(label, style: t.bodyMedium)),
               const SizedBox(width: AppSpacing.sm),
               Chevron.expand(expanded: expanded),
             ],

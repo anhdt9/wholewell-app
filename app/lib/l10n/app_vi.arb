@@ -5013,6 +5013,10 @@
   "@macroFat": {
     "description": "Đa lượng: béo."
   },
+  "macroAlcohol": "Cồn",
+  "@macroAlcohol": {
+    "description": "Thẻ Năng lượng: phần năng lượng của cồn trong rượu, bia (không gồm carb, đạm của rượu, bia)."
+  },
   "macroCarbohydrate": "Carb",
   "@macroCarbohydrate": {
     "description": "Đa lượng: carb (carbohydrate)."
@@ -5101,6 +5105,10 @@
   "@reasonIncompleteMacroData": {
     "description": "Lý do chưa đánh giá tỷ lệ: có món thiếu số."
   },
+  "reasonNoMacroEnergy": "Món đã ghi không có đạm, béo, carb.",
+  "@reasonNoMacroEnergy": {
+    "description": "Thẻ Năng lượng: ngày chỉ có món không có đạm, béo, carb (vd. nước lọc, rượu mạnh) nên không so với khoảng khuyến nghị."
+  },
   "reasonCustomActivityNoKcal": "Hoạt động tự thêm chưa có số calo.",
   "@reasonCustomActivityNoKcal": {
     "description": "Lý do chưa tính: hoạt động tự thêm để trống số calo."
@@ -5177,6 +5185,10 @@
   "@todayMacroAllWithin": {
     "description": "Thẻ Năng lượng: dòng tóm tắt khi đạm, béo, carb đều trong khoảng; chạm mở hoặc thu bảng (đặc tả today-compact, phần 3)."
   },
+  "todayMacroAllWithinAlcohol": "Đạm, béo, carb trong khoảng khuyến nghị",
+  "@todayMacroAllWithinAlcohol": {
+    "description": "Như todayMacroAllWithin ở ngày có phần Cồn: nêu rõ ba chất được xét, vì cồn không có mức khuyến nghị."
+  },
   "todayMacroAllWithinSemantics": "Đạm {protein}%, béo {fat}%, carb {carb}%, cả ba trong khoảng khuyến nghị",
   "@todayMacroAllWithinSemantics": {
     "description": "Thẻ Năng lượng, trình đọc màn hình: nút tóm tắt khi đạm, béo, carb đều trong khoảng.",
@@ -5204,9 +5216,9 @@
       }
     }
   },
-  "todayMacroBarSemantics": "Năng lượng đến từ: đạm {protein}%, béo {fat}%, carb {carb}%",
+  "todayMacroBarSemantics": "Năng lượng đến từ: đạm {protein}%, béo {fat}%, carb {carb}%{alcohol, plural, =0{} other{, cồn {alcohol}%}}",
   "@todayMacroBarSemantics": {
-    "description": "Hôm nay, trình đọc màn hình: thanh chồng tỷ lệ năng lượng.",
+    "description": "Hôm nay, trình đọc màn hình: thanh chồng tỷ lệ năng lượng; ngày không có cồn thì không đọc phần cồn.",
     "placeholders": {
       "protein": {
         "type": "int"
@@ -5215,6 +5227,9 @@
         "type": "int"
       },
       "carb": {
+        "type": "int"
+      },
+      "alcohol": {
         "type": "int"
       }
     }
