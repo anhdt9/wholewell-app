@@ -1811,3 +1811,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Thư viện món `2026.12.27-2`: chỉ đổi dấu này, mọi số liệu giống hệt bản trước. `check_food_library.py` (chạy trong CI) kiểm số món và chín món mẫu.
     - Thử trên S24: bảy trong tám mục đúng như duyệt. Câu "19–59 tuổi" của số calo buổi tập chưa xem được trên máy (đang ẩn calo, hồ sơ 34 tuổi), chỉ qua test tự động.
     - Test: `label_conflicts_screen_test` (thêm ca bàn phím).
+350. **Dòng "Niacin tăng cường chưa tách riêng" chỉ hiện ở món có thể được thêm niacin** (27/12/2026, nhánh `sua/nhac-niacin-thua`; chủ dự án duyệt sau khi thử #380 trên S24).
+    - Trước đây hiện ở mọi món có niacin (7.006 trên 7.571), kể cả cà chua sống. Nay 2.674 món: có bột, gạo tăng cường hoặc thuộc loại hay được thêm niacin. Quy tắc và nguồn FDA: [đặc tả](specs/kiem-toan-dinh-duong-quyet-dinh.md), mục "Khác đề xuất khi làm".
+    - Thư viện món `2026.12.27-3`: chỉ đổi dấu này, mọi số liệu giống hệt bản trước. `check_food_library.py` (chạy trong CI) kiểm số món, mười món mẫu, và mọi món có axit folic thêm vào đều mang dấu.
+    - Thử trên S24 (bản #380): hai chỗ sửa ở mục 349 chạy đúng.

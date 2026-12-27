@@ -135,7 +135,7 @@ Khung tham chiếu ~360 dp; dữ liệu mẫu khớp [mvp-overview.md](mvp-overv
     - Nếu `added_sugar_known = false`: `"Chưa rõ đường bổ sung (nguồn dữ liệu không tách riêng)."`
     - Nếu `totalSugar` có giá trị và khác đường bổ sung: hiện thêm dòng phụ `"Đường tổng: {g}"` để tham khảo.
     - Nếu `folate_unseparated = true`: `"Folate tổng, chưa tách riêng phần tăng cường."`
-    - Nếu `niacin_fortified_unseparated = true`: `"Niacin tăng cường chưa tách riêng khỏi thực phẩm."`
+    - Nếu `niacin_fortified_unseparated = true`: `"Niacin tăng cường chưa tách riêng khỏi thực phẩm."` (chỉ món có thể được thêm niacin, như bánh mì, bột, ngũ cốc ăn sáng; không hiện ở rau quả, thịt, cá; 27/12/2026)
 - **Ghi chú món tự lưu (khi vào `Chọn khẩu phần` từ `Món bạn đã lưu`):** chỉ giữ đúng một đơn vị là `{đơn vị trên nhãn}` (`label_basis_unit`, vd. `ml`, `g`, `gói`, `viên`), mặc định số lượng bằng `label_basis_qty` (vd. `100 ml`, hoặc `1 gói`); người dùng chỉnh thẳng lượng đã dùng (vd. `180 ml`, `2 gói`), lưu đúng `portion_unit = label_basis_unit` để đồng nhất 100% với `scaleLabelFoodPortion` khi sửa sau này. Bước nhảy `[ − ]` / `[ + ]` dùng `10` khi đơn vị là `g`/`ml` và `1` (hoặc `0,5` nếu `label_basis_qty < 5`) với đơn vị đếm; chạm số để nhập tự do.
 - **Nút `[ Lưu ]`:** ghim ở vùng dễ chạm cuối màn; lưu món vào `Nhật ký` với bữa đã chọn ở `Ghi món`.
 
