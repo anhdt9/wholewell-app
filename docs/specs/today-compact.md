@@ -108,6 +108,7 @@ Làm cả bốn phần mà không tắt thẻ nào thì màn mẫu còn khoảng
   - Dòng chất xơ và câu "Chất xơ tính theo gam, so với mức ước tính." giữ nguyên dưới cùng; chạm chất xơ vẫn mở Chi tiết chất.
 - **Có ít nhất một nhóm ngoài khoảng:** bảng đầy đủ như hiện nay, không có nút thu.
 - **Chưa có món, hoặc chưa đánh giá được tỷ lệ:** như hiện nay.
+- **Ngày có rượu, bia** (27/12/2026, [ruou-bia-nang-luong](ruou-bia-nang-luong.md)): chú thích và bảng có thêm "Cồn"; dòng tóm tắt ghi "Đạm, béo, carb trong khoảng khuyến nghị".
 - **Phần calo** (vòng calo, mục tiêu, tiêu hao khi tập) không đổi.
 - **Nhớ trạng thái mở:** chỉ trong lần mở app, không lưu CSDL; đổi ngày vẫn giữ.
 - **Mã:**

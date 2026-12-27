@@ -151,7 +151,7 @@ Dùng thống nhất giữa `reference_pack.json`, `health_engine`, `tools/refer
     - `int loggedDaysCount`: số ngày có ghi (sau khi lọc `d.isNotEmpty`).
     - `double averageEnergyInKcal`: trung bình năng lượng/ngày (`0` khi `loggedDaysCount == 0`).
     - `int? eerKcal`, `NotComputedReason? eerNotComputed`.
-    - `List<MacroShare> macros`: `grams` là trung bình gram/ngày (`tổng / n`), còn `percentEnergy` tính trên **tổng gram của cả `n` ngày** (tương đương tính trên trung bình gram/ngày; không lấy trung bình cộng % từng ngày vốn bị lệch theo ngày ăn ít calo).
+    - `List<MacroShare> macros`: `grams` là trung bình gram/ngày (`tổng / n`), còn `percentEnergy` tính trên **tổng gram của cả `n` ngày** (tương đương tính trên trung bình gram/ngày; không lấy trung bình cộng % từng ngày vốn bị lệch theo ngày ăn ít calo). Mẫu số là đạm × 4 + béo × 9 + bột đường × 4 + cồn × 7 (27/12/2026, [ruou-bia-nang-luong](ruou-bia-nang-luong.md)); phần của cồn ở `alcoholPercentEnergy`, cả ở `DailyReport`. Ba chất đều dưới 0,5% thì `percentEnergy` là null, lý do `noMacroEnergy`.
     - `double averageAddedSugarG`, `double addedSugarPercentEnergy`: `averageAddedSugarG = tổng đường bổ sung / n`; `addedSugarPercentEnergy` tính trên tổng `addedSugar * 4 / tổng energy * 100` của cả `n` ngày (cùng fallback Atwater khi tổng `energyKcal <= 0`). Không chứa `mealsOverLimit` hay `unknownSugarFoods` (chỉ kiểm theo từng bữa của ngày đang xem).
     - `List<NutrientStatus> nutrients`: trung bình/ngày (`tổng / n`) cho cả `totalAmount`, phân rã nguồn, và `ulAmount`.
     - `List<UlFlag> ulFlags`: kết quả từ `checkUlAverage`.

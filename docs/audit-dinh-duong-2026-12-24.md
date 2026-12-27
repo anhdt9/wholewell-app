@@ -133,7 +133,7 @@ Ghép 100 g cơm `usda:2708403` (129 kcal) với 10 g dầu đậu phộng `usda
 
 ### D11 · P1 · Phần trăm đạm, béo, bột đường có thể đảo kết luận
 
-> **Đã sửa một phần 26/12/2026**, xem mục 343 trong [status.md](status.md): ngày chỉ ghi viên bổ sung không còn hiện ba tỷ lệ 0%. Chưa sửa: tỷ lệ của ngày có món chứa cồn, và ngày chỉ có món không có đạm, béo, carb (nước lọc, rượu mạnh).
+> **Đã sửa 26–27/12/2026**, xem mục 343 và 346 trong [status.md](status.md): ngày chỉ ghi viên bổ sung không còn hiện ba tỷ lệ 0%; năng lượng của cồn vào mẫu số; ngày chỉ có món không có đạm, béo, carb không còn bị so. Còn lại: rượu, bia nhập theo nhãn chưa có ô cồn. Phần bên dưới mô tả bản trước khi sửa.
 
 `packages/health_engine/lib/src/assessment.dart:173–208` dùng mẫu số là tổng của ba chất quy đổi 4/9/4. Màn Hôm nay so các tỷ lệ đó với khoảng theo **tổng năng lượng**. Với 100 g `usda:2710618`, USDA công bố 58 kcal, 0,9 g đạm, 0,27 g bột đường, 0 g béo, 7,7 g cồn. App xếp đạm **76,92%**, trong khi 3,6/58 là **6,21%**. Tỷ lệ đạm chuyển từ dưới sang trên khoảng. Có 108 món trong tập USDA đã chọn có cồn dương.
 

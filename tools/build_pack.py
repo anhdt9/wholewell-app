@@ -32,6 +32,13 @@ SOURCES = [
      "retrieved": "2026-12-02",
      "quote": "Inactive TEE = 753.07 – (10.83 × age) + (6.50 × height) + (14.10 × weight)",
      "quoteAt": "Bảng 5-5"},
+    # Năng lượng của cồn (đặc tả ruou-bia-nang-luong): cùng đoạn ghi 4 kcal/g đạm, carb và 9 kcal/g béo.
+    {"id": "nasem_energy_factors", "label": "A",
+     "title": "NASEM – Dietary Reference Intakes for Energy (2023), năng lượng của 1 gam đạm, béo, carb, cồn",
+     "url": "https://www.nationalacademies.org/read/26818/chapter/3",
+     "retrieved": "2026-12-27",
+     "quote": "4 kcal/g for carbohydrate and protein, 9 kcal/g for fat, and 7 kcal/g for alcohol",
+     "quoteAt": "Ch. 1, Introduction"},
     {"id": "nasem_amdr", "label": "A",
      "title": "NASEM – khoảng tỷ lệ năng lượng từ đạm, béo, carb (AMDR)",
      "url": "https://nap.nationalacademies.org/read/10490/chapter/13",
@@ -410,7 +417,8 @@ AMDR = {"source": "nasem_amdr",
 # năng lượng/ngày (mức 10% của bản 2020–2025; 10% ở bản mới là của chất béo bão hòa).
 ADDED_SUGAR = {"source": "dga_2025_2030", "maxGramsPerMeal": 10}
 
-ENERGY_PER_GRAM = {"protein": 4, "carbohydrate": 4, "fat": 9, "alcohol": 7,
+ENERGY_PER_GRAM = {"source": "nasem_energy_factors",
+                   "protein": 4, "carbohydrate": 4, "fat": 9, "alcohol": 7,
                    "note": "hệ số Atwater chung"}
 
 # ---------------------------------------------------------------- vận động

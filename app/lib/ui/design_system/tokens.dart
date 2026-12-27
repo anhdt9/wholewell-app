@@ -182,6 +182,9 @@ class WholeWellColors {
   Color get macroFat => ds.series3.color;
   Color get macroCarb => ds.series2.color;
 
+  /// Phần cồn của thanh năng lượng: xám trung tính, không phải màu cảnh báo.
+  Color get macroAlcohol => ds.textSecondary;
+
   /// Nước, năng lượng, tập luyện (ô biểu tượng, thẻ, biểu đồ theo trụ cột).
   DsTone get water => ds.series4;
   DsTone get energy => ds.series3;

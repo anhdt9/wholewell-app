@@ -99,6 +99,29 @@ def main() -> int:
         if vit_a is None or vit_a < retinol - 1:
             err(f"{fid}: retinol {retinol} µg/100 g nhưng vitamin A tổng {vit_a}")
 
+    # Cồn (đặc tả ruou-bia-nang-luong): năng lượng của đạm, béo, carb, cồn khớp calo của món, lệch không quá 10%.
+    factors = pack["energyPerGram"]
+    alcohol_foods = con.execute(
+        """
+        SELECT food_id, unit, amount,
+          (SELECT e.amount FROM food_nutrients_per_100g e WHERE e.food_id = a.food_id AND e.nutrient_id = 'energyKcal')
+        FROM food_nutrients_per_100g a WHERE nutrient_id = 'alcohol'
+        """
+    ).fetchall()
+    if len(alcohol_foods) != 108:
+        err(f"{len(alcohol_foods)} món có cồn, mong 108 (USDA, chất 1018 lớn hơn 0)")
+    for fid, unit, grams, kcal in alcohol_foods:
+        parts = dict(con.execute(
+            "SELECT nutrient_id, amount FROM food_nutrients_per_100g WHERE food_id = ? "
+            "AND nutrient_id IN ('protein', 'fat', 'carbohydrate')", (fid,)
+        ))
+        total = grams * factors["alcohol"] + sum(v * factors[k] for k, v in parts.items())
+        if unit != "g" or grams <= 0 or kcal is None or abs(total - kcal) > 0.1 * kcal:
+            err(f"{fid}: cồn {grams} {unit}, bốn phần cộng ra {total:.1f} kcal nhưng món ghi {kcal}")
+    beer = dict((r[0], r[2]) for r in alcohol_foods).get("usda:2710616")
+    if beer != 3.9:
+        err(f"usda:2710616 (Bia): cồn {beer} g/100 g, mong 3,9 (USDA)")
+
     # Năng lượng (rà soát chất lượng 08/12/2026, mục 2): 0 kcal nguồn ghi rõ có dòng số 0; nguồn không có số thì không
     # có dòng (app hiện "chưa rõ"). Công thức có năng lượng khi và chỉ khi mọi nguyên liệu có lượng đều có.
     def energy(fid: str):

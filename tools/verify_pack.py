@@ -296,6 +296,9 @@ if e["pregnancy"]["lowActive"]["a"] != 693.35 or e["pregnancy"]["active"]["gestW
     err("EER mang thai sai")
 if e["lactation"]["0_6"] != {"milk": 540, "mobilization": 140}:
     err("EER cho con bú sai")
+if {k: p["energyPerGram"].get(k) for k in ("protein", "carbohydrate", "fat", "alcohol")} != {
+        "protein": 4, "carbohydrate": 4, "fat": 9, "alcohol": 7}:  # NASEM 2023, Ch. 1
+    err("Năng lượng mỗi gam đạm, béo, carb, cồn sai")
 if p["amdr"]["adult19"] != {"protein": [10, 35], "fat": [20, 35], "carbohydrate": [45, 65]}:
     err("AMDR sai")
 if p["addedSugar"] != {"source": "dga_2025_2030", "maxGramsPerMeal": 10}:
@@ -456,7 +459,7 @@ SOURCE_KEYS = ("source", "ulSource", "ulCrossRefSource")
 def required_source_refs(pack):
     """(đường dẫn, giá trị khóa nguồn) của mọi nhóm số bắt buộc khai nguồn, kể cả khi nhóm hay khóa bị bỏ."""
     refs = []
-    for top in ("eer", "amdr", "addedSugar", "pag", "unitConversions", "supplementFactsElemental"):
+    for top in ("eer", "amdr", "energyPerGram", "addedSugar", "pag", "unitConversions", "supplementFactsElemental"):
         refs.append((f"pack.{top}.source", (pack.get(top) or {}).get("source")))
     editions = (pack.get("labelDailyValues") or {}).get("editions") or []
     if not editions:
@@ -546,7 +549,7 @@ def self_test():
     q["scheduleRules"][0].pop("quote")
     next(s for s in q["sources"] if s["id"] == q["scheduleRules"][0]["source"]).pop("quote", None)
     cases.append(("quy tắc lịch thiếu câu gốc", q, "chưa có câu gốc"))
-    for top in ("eer", "amdr"):
+    for top in ("eer", "amdr", "energyPerGram"):
         q = copy.deepcopy(p)
         q[top].pop("source")
         cases.append((f"bỏ {top}.source", q, f"pack.{top}.source: thiếu tham chiếu nguồn"))

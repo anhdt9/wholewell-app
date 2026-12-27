@@ -12,7 +12,8 @@ class MacroShare {
   final String macro; // protein | fat | carbohydrate
   final double grams;
 
-  /// null khi không đánh giá tỷ lệ vì có món chưa rõ đủ số ([NotComputedReason.incompleteMacroData]).
+  /// Phần của **tổng** năng lượng (đạm, béo, bột đường và cồn). null khi không đánh giá tỷ lệ
+  /// ([NotComputedReason.incompleteMacroData], [NotComputedReason.noMacroEnergy]).
   final double? percentEnergy;
   final Range amdr;
   const MacroShare(this.macro, this.grams, this.percentEnergy, this.amdr);
@@ -89,6 +90,10 @@ class DailyReport {
   /// Khác null khi tỷ lệ trong [macros] không được đánh giá; số gam đã biết vẫn có.
   final NotComputedReason? macroRatioNotComputed;
 
+  /// Phần của tổng năng lượng đến từ cồn (đặc tả ruou-bia-nang-luong); cùng [macros] cộng lại 100%. Không có mức khuyến
+  /// nghị. null khi tỷ lệ không được đánh giá.
+  final double? alcoholPercentEnergy;
+
   /// Số món chưa rõ hết đạm, béo, bột đường ([IntakeItem.macrosKnown]).
   final int foodsMissingMacros;
 
@@ -107,6 +112,7 @@ class DailyReport {
     required this.energyOutWorkoutKcal,
     required this.macros,
     this.macroRatioNotComputed,
+    this.alcoholPercentEnergy,
     this.foodsMissingMacros = 0,
     this.foodsMissingEnergy = 0,
     required this.sugar,
@@ -126,6 +132,9 @@ class PeriodReport {
 
   /// Khác null khi không ngày nào đủ số để đánh giá tỷ lệ.
   final NotComputedReason? macroRatioNotComputed;
+
+  /// Như [DailyReport.alcoholPercentEnergy], tính trên tổng các ngày đủ số.
+  final double? alcoholPercentEnergy;
   final double averageAddedSugarG;
   final double addedSugarPercentEnergy;
   final List<NutrientStatus> nutrients;
@@ -139,6 +148,7 @@ class PeriodReport {
     required this.eerNotComputed,
     required this.macros,
     this.macroRatioNotComputed,
+    this.alcoholPercentEnergy,
     required this.averageAddedSugarG,
     required this.addedSugarPercentEnergy,
     required this.nutrients,
@@ -182,37 +192,50 @@ List<List<IntakeItem>>? _macroRatioDays(List<List<IntakeItem>> days) {
   return days.isNotEmpty && complete.isEmpty ? null : complete;
 }
 
-NotComputedReason? _macroRatioNotComputed(List<List<IntakeItem>> days) =>
-    _macroRatioDays(days) == null ? NotComputedReason.incompleteMacroData : null;
+const _macroKeys = ['protein', 'fat', 'carbohydrate'];
+
+/// Phần trăm năng lượng của từng chất trong [_macroKeys] và của cồn; `percent` null khi không đánh giá, lý do ở `why`.
+typedef _MacroRatio = ({Map<String, double>? percent, double? alcohol, NotComputedReason? why});
+
+/// Mẫu số là tổng năng lượng: đạm, béo, bột đường **và cồn**, vì khoảng khuyến nghị tính theo tổng năng lượng nạp (đặc
+/// tả ruou-bia-nang-luong). Cả ba chất đều làm tròn ra 0% (nước lọc, rượu mạnh) thì không có gì để so.
+_MacroRatio _macroRatio(ReferencePack pack, List<List<IntakeItem>> days) {
+  final ratioDays = _macroRatioDays(days);
+  if (ratioDays == null) return (percent: null, alcohol: null, why: NotComputedReason.incompleteMacroData);
+  final items = [for (final d in ratioDays) ...d];
+  double kcal(String key) => _sum(items, key) * pack.energyPerGram[key]!;
+  final byMacro = {for (final m in _macroKeys) m: kcal(m)};
+  final alcohol = kcal('alcohol');
+  final total = byMacro.values.fold(0.0, (a, b) => a + b) + alcohol;
+  double percent(double v) => total == 0 ? 0.0 : v / total * 100;
+  final percents = byMacro.map((m, v) => MapEntry(m, percent(v)));
+  if (items.isNotEmpty && percents.values.every((v) => v < 0.5)) {
+    return (percent: null, alcohol: null, why: NotComputedReason.noMacroEnergy);
+  }
+  return (percent: percents, alcohol: percent(alcohol), why: null);
+}
 
 /// Số gam tính trên mọi ngày; tỷ lệ chỉ tính trên ngày đủ số (đặc tả audit-ux-2026-12-04, mục 3).
-List<MacroShare> _computeMacros(ReferencePack pack, Profile p, List<List<IntakeItem>> days, {required bool average}) {
-  const keys = ['protein', 'fat', 'carbohydrate'];
+List<MacroShare> _computeMacros(
+  ReferencePack pack,
+  Profile p,
+  List<List<IntakeItem>> days,
+  _MacroRatio ratio, {
+  required bool average,
+}) {
   final gDef = driGroupDefFor(pack, p);
   final amdr = pack.amdr[gDef.amdrKey]!;
   final flat = [for (final d in days) ...d];
-  final ratioDays = _macroRatioDays(days);
-  Map<String, double>? kcal;
-  if (ratioDays != null) {
-    final complete = [for (final d in ratioDays) ...d];
-    kcal = {for (final m in keys) m: _sum(complete, m) * pack.energyPerGram[m]!};
-  }
-  final total = kcal?.values.fold(0.0, (a, b) => a + b) ?? 0;
   final divisor = average && days.isNotEmpty ? days.length.toDouble() : 1.0;
   return [
-    for (final m in keys)
-      MacroShare(
-        m,
-        average && days.isEmpty ? 0.0 : _sum(flat, m) / divisor,
-        kcal == null ? null : (total == 0 ? 0.0 : kcal[m]! / total * 100),
-        amdr[m]!,
-      ),
+    for (final m in _macroKeys)
+      MacroShare(m, average && days.isEmpty ? 0.0 : _sum(flat, m) / divisor, ratio.percent?[m], amdr[m]!),
   ];
 }
 
-/// Tỷ lệ năng lượng từ đạm, béo, bột đường (tính trên năng lượng của ba chất này).
+/// Tỷ lệ năng lượng từ đạm, béo, bột đường (tính trên tổng năng lượng, gồm cả cồn).
 List<MacroShare> macroShares(ReferencePack pack, Profile p, List<IntakeItem> day) =>
-    _computeMacros(pack, p, [day], average: false);
+    _computeMacros(pack, p, [day], _macroRatio(pack, [day]), average: false);
 
 List<NutrientStatus> _computeNutrientStatuses(
   ReferencePack pack,
@@ -422,6 +445,7 @@ DailyReport dailyReport(
   ];
   final flags = <UlFlag>[...checkUlDay(pack, p, today), ...checkUlAverage(pack, p, nonEmpty)];
   sortUlFlags(flags);
+  final ratio = _macroRatio(pack, [today]);
 
   return DailyReport(
     energyInKcal: _sum(today, 'energyKcal'),
@@ -432,8 +456,9 @@ DailyReport dailyReport(
       0.0,
       (s, w) => w.custom != null && w.custom!.kcalPerHour == null ? s : s + workoutKcal(pack, p, w),
     ),
-    macros: _computeMacros(pack, p, [today], average: false),
-    macroRatioNotComputed: _macroRatioNotComputed([today]),
+    macros: _computeMacros(pack, p, [today], ratio, average: false),
+    macroRatioNotComputed: ratio.why,
+    alcoholPercentEnergy: ratio.alcohol,
     foodsMissingMacros: _entriesWhere(today, (it) => !it.macrosKnown),
     foodsMissingEnergy: _entriesWhere(today, (it) => !it.energyKnown),
     sugar: sugarCheck(pack, today),
@@ -463,14 +488,16 @@ PeriodReport averageReport(
   final denomEnergy = totEnergy > 0
       ? totEnergy
       : _sum(flat, 'protein') * 4 + _sum(flat, 'carbohydrate') * 4 + _sum(flat, 'fat') * 9;
+  final ratio = _macroRatio(pack, nonEmpty);
 
   return PeriodReport(
     loggedDaysCount: n,
     averageEnergyInKcal: n == 0 ? 0.0 : totEnergy / n,
     eerKcal: eer,
     eerNotComputed: why,
-    macros: _computeMacros(pack, p, nonEmpty, average: true),
-    macroRatioNotComputed: _macroRatioNotComputed(nonEmpty),
+    macros: _computeMacros(pack, p, nonEmpty, ratio, average: true),
+    macroRatioNotComputed: ratio.why,
+    alcoholPercentEnergy: ratio.alcohol,
     averageAddedSugarG: n == 0 ? 0.0 : totSugar / n,
     addedSugarPercentEnergy: denomEnergy <= 0 ? 0.0 : totSugar * 4 / denomEnergy * 100,
     nutrients: _computeNutrientStatuses(pack, p, nonEmpty, average: true),

@@ -186,6 +186,15 @@
    "quoteAt": "Bảng 5-5"
   },
   {
+   "id": "nasem_energy_factors",
+   "label": "A",
+   "title": "NASEM – Dietary Reference Intakes for Energy (2023), năng lượng của 1 gam đạm, béo, carb, cồn",
+   "url": "https://www.nationalacademies.org/read/26818/chapter/3",
+   "retrieved": "2026-12-27",
+   "quote": "4 kcal/g for carbohydrate and protein, 9 kcal/g for fat, and 7 kcal/g for alcohol",
+   "quoteAt": "Ch. 1, Introduction"
+  },
+  {
    "id": "nasem_amdr",
    "label": "A",
    "title": "NASEM – khoảng tỷ lệ năng lượng từ đạm, béo, carb (AMDR)",
@@ -2077,6 +2086,7 @@
   "maxGramsPerMeal": 10
  },
  "energyPerGram": {
+  "source": "nasem_energy_factors",
   "protein": 4,
   "carbohydrate": 4,
   "fat": 9,
