@@ -3487,6 +3487,60 @@ abstract class AppLocalizations {
   /// **'Thêm {text}'**
   String confirmUnrecognizedAddSemantics(String text);
 
+  /// Xác nhận thành phần: tiêu đề mục chất có trên nhãn mà nhãn chỉ ghi % hay một mức chặn (đặc tả dong-nhan-khong-ghi-luong).
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhãn không ghi lượng ({count})'**
+  String confirmUncountedTitle(int count);
+
+  /// Xác nhận thành phần: mô tả mục Nhãn không ghi lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'App không tính các chất này vào tổng và cảnh báo. Thêm nếu bạn biết lượng.'**
+  String get confirmUncountedHint;
+
+  /// Xác nhận thành phần: dưới bộ đếm; chạm để cuộn tới mục Nhãn không ghi lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} chất không ghi lượng'**
+  String confirmUncountedLeft(int count);
+
+  /// Mục Nhãn không ghi lượng: chữ in trên nhãn, vd. 8% hay <1 g.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhãn chỉ ghi {printed}'**
+  String uncountedPrinted(String printed);
+
+  /// Mục Nhãn không ghi lượng: số % in trên nhãn.
+  ///
+  /// In vi, this message translates to:
+  /// **'{value}%'**
+  String uncountedPercent(String value);
+
+  /// Mục Nhãn không ghi lượng: mức chặn in trên nhãn, sau dấu <.
+  ///
+  /// In vi, this message translates to:
+  /// **'{value} {unit}'**
+  String uncountedAmount(String value, String unit);
+
+  /// Mục Nhãn không ghi lượng: trình đọc màn hình đọc dấu <.
+  ///
+  /// In vi, this message translates to:
+  /// **'dưới {amount}'**
+  String uncountedLessThanSpoken(String amount);
+
+  /// Bảng Thêm dòng mở từ mục Nhãn không ghi lượng; printed là câu Nhãn chỉ ghi 8%.
+  ///
+  /// In vi, this message translates to:
+  /// **'{printed}, không ghi lượng.'**
+  String uncountedNotePercent(String printed);
+
+  /// Bảng Thêm dòng mở từ mục Nhãn không ghi lượng; printed là câu Nhãn chỉ ghi <1 g.
+  ///
+  /// In vi, this message translates to:
+  /// **'{printed}, không ghi lượng chính xác.'**
+  String uncountedNoteLessThan(String printed);
+
   /// Xác nhận thành phần, bảng Sửa dòng: nhãn đọc màn hình của dải ảnh hàng trên nhãn.
   ///
   /// In vi, this message translates to:

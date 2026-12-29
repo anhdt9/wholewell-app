@@ -39,6 +39,7 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
   /// Cuộn tới mục "Chưa nhận ra" từ dòng dưới bộ đếm (thiết kế ux-ra-soat-21-12, mục B).
   final _scroll = ScrollController();
   final _unrecognizedKey = GlobalKey();
+  final _uncountedKey = GlobalKey();
 
   @override
   void dispose() {
@@ -47,15 +48,15 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
     super.dispose();
   }
 
-  /// Danh sách dựng dần: tiêu đề mục "Chưa nhận ra" (gần cuối) có thể chưa dựng, khi đó nhảy xuống cuối trước rồi đưa
-  /// tiêu đề vào màn. Tắt hiệu ứng chuyển động trong máy thì không cuộn mượt.
-  Future<void> _showUnrecognized() async {
+  /// Danh sách dựng dần: tiêu đề mục [header] ("Chưa nhận ra", "Nhãn không ghi lượng", gần cuối) có thể chưa dựng, khi
+  /// đó nhảy xuống cuối trước rồi đưa tiêu đề vào màn. Tắt hiệu ứng chuyển động trong máy thì không cuộn mượt.
+  Future<void> _showSection(GlobalKey header) async {
     final duration = MediaQuery.disableAnimationsOf(context) ? Duration.zero : Durations.medium2;
-    if (_unrecognizedKey.currentContext == null && _scroll.hasClients) {
+    if (header.currentContext == null && _scroll.hasClients) {
       _scroll.jumpTo(_scroll.position.maxScrollExtent);
       await WidgetsBinding.instance.endOfFrame;
     }
-    final target = _unrecognizedKey.currentContext;
+    final target = header.currentContext;
     if (target == null || !target.mounted) return;
     await Scrollable.ensureVisible(target, alignment: 0.1, duration: duration);
   }
@@ -88,6 +89,31 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
       ),
     );
     if (edited != null) _vm.addFromUnrecognized(row, edited);
+  }
+
+  /// "Thêm" ở mục "Nhãn không ghi lượng": bảng Thêm dòng đã chọn chất, lượng trống; hủy thì chất ở lại mục.
+  Future<void> _addUncounted(AppLocalizations l10n, UncountedIngredient item) async {
+    final printed = _printed(l10n, item);
+    final edited = await context.pushScreenOnce<EditableIngredient>(
+      (_) => EditIngredientScreen(
+        viewModel: _vm,
+        initial: _vm.lineFromUncounted(item),
+        isNew: true,
+        labelNote: item.unit == null ? l10n.uncountedNotePercent(printed) : l10n.uncountedNoteLessThan(printed),
+      ),
+    );
+    if (edited != null) _vm.addFromUncounted(item, edited);
+  }
+
+  /// Chữ in trên nhãn của [item]: "Nhãn chỉ ghi 8%", "Nhãn chỉ ghi <1 g". [spoken]: "<" đọc thành "dưới".
+  String _printed(AppLocalizations l10n, UncountedIngredient item, {bool spoken = false}) {
+    final unit = item.unit;
+    final amount = unit == null
+        ? l10n.uncountedPercent(fmt(item.value))
+        : l10n.uncountedAmount(fmt(item.value), unitLabel(unit.name));
+    return l10n.uncountedPrinted(
+      spoken && item.sign == '<' ? l10n.uncountedLessThanSpoken(amount) : '${item.sign}$amount',
+    );
   }
 
   Future<void> _submit() async {
@@ -182,6 +208,15 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
                 ],
               ),
             ),
+            // Mục "Nhãn không ghi lượng" (sản phẩm từ thư viện nhãn): chỉ báo, không chặn Lưu.
+            if (vm.uncounted.isNotEmpty) ...[
+              SectionHeader.aboveCard(l10n.confirmUncountedTitle(vm.uncounted.length), key: _uncountedKey),
+              Gutter(
+                bottom: AppSpacing.sm,
+                child: Text(l10n.confirmUncountedHint, style: context.noteText),
+              ),
+              Gutter(child: GroupCard(children: [for (final item in vm.uncounted) _uncountedRow(l10n, item)])),
+            ],
             // Mục "Chưa nhận ra": sau danh sách dòng, trước chữ đã đọc từ ảnh; không chặn Lưu.
             if (vm.unrecognized.isNotEmpty) ...[
               SectionHeader.aboveCard(l10n.confirmUnrecognizedTitle(vm.unrecognized.length), key: _unrecognizedKey),
@@ -220,13 +255,17 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
           ),
           // "8/8" chỉ đếm dòng đã nhận ra: còn hàng chưa nhận ra thì nói rõ, chạm để cuộn tới (không chặn Lưu).
           if (vm.unrecognized.isNotEmpty)
-            Center(
-              child: TextButton.icon(
-                key: const ValueKey('confirm-unrecognized-jump'),
-                onPressed: () => unawaited(_showUnrecognized()),
-                icon: const Icon(AppIcons.chevronDown),
-                label: Text(l10n.confirmUnrecognizedLeft(vm.unrecognized.length), textAlign: TextAlign.center),
-              ),
+            _jumpTo(
+              _unrecognizedKey,
+              l10n.confirmUnrecognizedLeft(vm.unrecognized.length),
+              key: const ValueKey('confirm-unrecognized-jump'),
+            ),
+          // "Xác nhận tất cả" ở đầu màn cho đi tiếp ngay, nên phải báo ở chỗ luôn thấy.
+          if (vm.uncounted.isNotEmpty)
+            _jumpTo(
+              _uncountedKey,
+              l10n.confirmUncountedLeft(vm.uncounted.length),
+              key: const ValueKey('confirm-uncounted-jump'),
             ),
           const SizedBox(height: AppSpacing.sm),
           FilledButton(
@@ -234,6 +273,29 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
             child: BusyLabel(submitLabel, busy: _saving),
           ),
         ],
+      ),
+    );
+  }
+
+  /// Dòng dưới bộ đếm: chạm thì cuộn tới mục [header].
+  Widget _jumpTo(GlobalKey header, String label, {required Key key}) => Center(
+    child: TextButton.icon(
+      key: key,
+      onPressed: () => unawaited(_showSection(header)),
+      icon: const Icon(AppIcons.chevronDown),
+      label: Text(label, textAlign: TextAlign.center),
+    ),
+  );
+
+  /// Một chất ở mục "Nhãn không ghi lượng": tên, chữ in trên nhãn, nút "Thêm".
+  Widget _uncountedRow(AppLocalizations l10n, UncountedIngredient item) {
+    final name = l10n.ingredientNutrientName(_vm.pack, item.nutrientId);
+    return ListRow(
+      title: name,
+      subtitleWidget: Text(_printed(l10n, item), semanticsLabel: _printed(l10n, item, spoken: true)),
+      trailing: TextButton(
+        onPressed: _saving ? null : () => _addUncounted(l10n, item),
+        child: Text(l10n.confirmUnrecognizedAdd, semanticsLabel: l10n.confirmUnrecognizedAddSemantics(name)),
       ),
     );
   }

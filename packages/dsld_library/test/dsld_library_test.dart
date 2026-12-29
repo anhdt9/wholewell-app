@@ -5,7 +5,7 @@ import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
 
-Future<String> _createSampleDb(String dir) async {
+Future<String> _createSampleDb(String dir, {bool percents = true}) async {
   final dbPath = p.join(dir, 'sample_dsld.db');
   final db = sqlite3.open(dbPath);
   db.execute('''
@@ -63,8 +63,14 @@ Future<String> _createSampleDb(String dir) async {
       (268234, 'Vitamin D', 1, '250', 'mcg', 1, 'Cholecalciferol', NULL, 3),
       (268234, 'Zinc', 2, '10', 'mg', 2, '', 1, 2),
       (268234, 'Zinc', 2, '20', 'mg', 2, '', NULL, 3),
-      (100001, 'Riboflavin', 1, '100', 'mg', 1, '', 0, NULL);
+      (100001, 'Riboflavin', 1, '100', 'mg', 1, '', 0, NULL),
+      (100001, 'Calcium', 2, '', '', 1, '', 0, NULL),
+      (100001, 'Iron', 2, '', '', 1, '', 0, NULL);
   ''');
+  if (percents) {
+    db.execute('CREATE TABLE fact_percents (fact_id INTEGER PRIMARY KEY, percent TEXT NOT NULL);');
+    db.execute("INSERT INTO fact_percents VALUES (6, '<2');");
+  }
   db.execute('CREATE INDEX idx_products_barcode ON products(barcode);');
   db.execute('CREATE INDEX idx_facts_dsld_id ON facts(dsld_id);');
   db.execute(
@@ -135,11 +141,29 @@ void main() {
 
     final detail = await repo.getDetail(100001);
     expect(detail, isNotNull);
-    expect(detail!.facts.single.amount, '100');
-    expect(detail.facts.single.form, isEmpty);
+    expect(detail!.facts.first.amount, '100');
+    expect(detail.facts.first.form, isEmpty);
+    // Dòng nhãn không ghi lượng: % in trên nhãn, chỉ khi có.
+    expect(
+      [for (final f in detail.facts) (f.ingredient, f.amount, f.percent)],
+      [('Riboflavin', '100', ''), ('Calcium', '', '<2'), ('Iron', '', '')],
+    );
     // Nhãn ghi uống 1-3 viên: lượng của bảng tính theo 3 viên.
     expect((detail.servingSize, detail.amountServing), ('1 Tablet', '3 Tablet(s)'));
-    expect((detail.facts.single.level, detail.facts.single.sameRow, detail.facts.single.serving), (0, false, ''));
+    expect((detail.facts.first.level, detail.facts.first.sameRow, detail.facts.first.serving), (0, false, ''));
+  });
+
+  test('thư viện chưa có bảng fact_percents vẫn đọc được, không có %', () async {
+    final tmp = await Directory.systemTemp.createTemp('dsld_lib_test_');
+    addTearDown(() => tmp.delete(recursive: true));
+    final dbPath = await _createSampleDb(tmp.path, percents: false);
+    final repo = await SqliteDsldLibraryRepository.openVerifiedPath(
+      path: dbPath,
+      expectedSha256: await computeDsldFileSha256(dbPath),
+    );
+    addTearDown(repo.close);
+    final detail = await repo.getDetail(100001);
+    expect([for (final f in detail!.facts) f.percent], ['', '', '']);
   });
 
   test('FakeDsldLibraryRepository supports barcode variants and search', () async {

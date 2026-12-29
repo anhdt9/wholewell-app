@@ -48,11 +48,18 @@ class SqliteDsldLibraryRepository implements DsldLibraryRepository {
       _dvGroups = _names(_db, 'dv_groups'),
       _netColumns = _db.select("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'net_units'").isEmpty
           ? 'NULL AS net_qty, NULL AS net_unit'
-          : 'net_qty, (SELECT name FROM net_units WHERE id = net_unit_id) AS net_unit';
+          : 'net_qty, (SELECT name FROM net_units WHERE id = net_unit_id) AS net_unit',
+      _percentColumn = _db.select("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'fact_percents'").isEmpty
+          ? 'NULL AS percent'
+          : '(SELECT percent FROM fact_percents WHERE fact_id = facts.id) AS percent';
 
   /// Số lượng tịnh và chữ đơn vị (bảng `net_units`, đặc tả ux-thao-tac-2026-12-18, mục 6); thư viện chưa có bảng này
   /// (bản cũ, bản dựng trong test) thì trả null.
   final String _netColumns;
+
+  /// % của dòng nhãn không ghi lượng (bảng `fact_percents`, đặc tả dong-nhan-khong-ghi-luong); thư viện chưa có bảng này
+  /// thì trả null.
+  final String _percentColumn;
 
   static const _detailColumns =
       'dsld_id, barcode, product_name, brand_name, serving_size, supplement_form, suggested_use, other_ingredients, '
@@ -181,7 +188,7 @@ class SqliteDsldLibraryRepository implements DsldLibraryRepository {
     final factRows = _db.select(
       '''
       SELECT ingredient, category_id, amount, unit, dv_group_id, form, level,
-             (SELECT name FROM servings WHERE id = serving_id) AS serving
+             (SELECT name FROM servings WHERE id = serving_id) AS serving, $_percentColumn
       FROM facts
       WHERE dsld_id = ?
       ORDER BY id ASC
@@ -203,6 +210,7 @@ class SqliteDsldLibraryRepository implements DsldLibraryRepository {
           level: level ?? facts.lastOrNull?.level ?? 0,
           sameRow: level == null,
           serving: f['serving'] as String? ?? '',
+          percent: f['percent'] as String? ?? '',
         ),
       );
     }

@@ -1821,3 +1821,10 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Lịch sử uống của người nhà vẫn hiện lần đã uống của sản phẩm đã xóa ("Sản phẩm đã xóa", chỉ để xem); trước đây biến mất cùng lịch.
     - Không đổi lược đồ CSDL.
     - Test: `product_delete_test` (mới), `archived_products_test`, `reminder_log_dose_test`, `repository_test`, `household_test`, `journal_change_test`.
+    - Thử trên S24 (bản #382) bằng một sản phẩm giả: hộp thoại, "Hủy", "Xóa hẳn" đúng; lần uống đã ghi còn, dữ liệu khác không đổi. Phần người nhà chỉ qua test tự động.
+352. **Báo chất mà nhãn không ghi lượng khi thêm từ thư viện nhãn** (29/12/2026, nhánh `dac-ta/dong-nhan-khong-ghi-luong`; chủ dự án duyệt [đặc tả](specs/dong-nhan-khong-ghi-luong.md) và [thiết kế](design/dong-nhan-khong-ghi-luong.md)).
+    - Màn Xác nhận thành phần có mục "Nhãn không ghi lượng": chất mà nhãn chỉ ghi "8%" hay "<1 g", nói rõ là không được tính, nút "Thêm" nếu biết lượng. Dưới bộ đếm có dòng báo, chạm thì cuộn tới mục. Không chặn lưu.
+    - Trước đây "Calcium 8%" bị bỏ mà không báo; "<1 g" thì bắt nhập số hay xóa dòng mới lưu được. Nay có ở 2.032 sản phẩm.
+    - App không đổi % ra lượng.
+    - Thư viện nhãn `2026.01.16-7`: thêm bảng `fact_percents` (6.162 dòng), tệp nén tăng 0,03 MB; các bảng cũ giống hệt. Chạy lại cả 94.612 sản phẩm: mọi dòng có lượng giống hệt trước.
+    - Test: `dsld_uncounted_test`, `uncounted_ingredients_test` (mới), `dsld_library_test`.

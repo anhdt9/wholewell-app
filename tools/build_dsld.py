@@ -11,13 +11,15 @@ Lược đồ gọn (đặc tả docs/specs/dsld-slim.md): `facts.category`, `fa
 Cấp của hàng (`facts.level`) và khẩu phần mà lượng tính theo (`facts.serving_id`, `products.amount_serving_id`, trỏ tới
 bảng `servings`): đặc tả dsld-library, mục 1, 6. App cần hai thứ này để không cộng một chất hai lần, không lấy lượng của 3
 viên làm lượng của 1 viên.
+Dòng nhãn chỉ ghi % giá trị hằng ngày, không ghi lượng: bảng `fact_percents` giữ số % đó (đặc tả
+dong-nhan-khong-ghi-luong), để app báo là chất này không được tính. Dòng có lượng thì không giữ %.
 Đầu vào:
   - tools/.cache/dsld/csv/DSLD-full-database-CSV/*.csv
   - tools/.cache/dsld/json/DSLD-full-database-JSON.zip (bản JSON đầy đủ cùng đợt phát hành): những gì CSV không ghi.
     Dạng trên nhãn của từng dòng (`ingredientRows[].forms[].name`, kể cả dòng con), đặc tả label-reading-accuracy mục 3;
     dòng vitamin A, E lấy thêm phần nhãn ghi mà tên dạng bỏ mất (`forms[].percent`, `notes`, `description`), đặc tả
     dsld-library mục 5. Hàng con (`nestedRows`), cột khẩu phần (`servingSizes`, `quantity[].servingSize…`), số lượng
-    tịnh (`netContents`)
+    tịnh (`netContents`), % giá trị hằng ngày của dòng không ghi lượng (`dailyValueTargetGroup[].percent`)
 Đầu ra:
   - app/assets/dsld_library.db.gz
   - app/assets/dsld_library_manifest.json
@@ -42,12 +44,12 @@ TMP_DB = CACHE_DSLD / "dsld_library.db"
 OUT_GZ = ROOT / "app/assets/dsld_library.db.gz"
 OUT_MANIFEST = ROOT / "app/assets/dsld_library_manifest.json"
 
-LIBRARY_VERSION = "2026.01.16-6"
+LIBRARY_VERSION = "2026.01.16-7"
 DSLD_RELEASE = (
     "NIH DSLD Bulk CSV 2026-01-16 (On Market + Valid Barcode); "
-    "forms, row levels, serving columns and net contents from Bulk JSON 2026-01-16"
+    "forms, row levels, serving columns, net contents and percent-only rows from Bulk JSON 2026-01-16"
 )
-BUILT_AT = "2026-12-26"
+BUILT_AT = "2026-12-29"
 
 
 def sha256_file(path: pathlib.Path) -> str:
@@ -147,11 +149,20 @@ class LabelFact(NamedTuple):
     place: int  # thứ tự của hàng trên nhãn
     level: int  # cấp của hàng: 0 là hàng chính, từ 1 là hàng con
     serving: str  # khẩu phần của lượng này khi bảng có nhiều cột; rỗng khi chỉ có một
+    percent: str  # % giá trị hằng ngày của dòng không ghi lượng, vd. "8", "<2"; rỗng khi có lượng hay ghi 0%
 
 
 def _number(value: float) -> str:
     """Số như CSV ghi, không dạng mũ: 4.9e-05 thành "0.000049"."""
     return str(int(value)) if value == int(value) else format(Decimal(repr(float(value))), "f")
+
+
+def _percent_only(quantity: dict, group: dict) -> str:
+    """% giá trị hằng ngày mà nhãn ghi thay cho lượng ("Calcium 8%"). 0% là không có chất đó."""
+    percent = group.get("percent")
+    if quantity.get("quantity") or not percent or percent < 0:
+        return ""
+    return f"{(group.get('operator') or '').rstrip('=')}{_number(percent)}"
 
 
 def _amount_key(amount: str) -> str:
@@ -311,7 +322,7 @@ def _label_facts(label: dict) -> tuple[list[LabelFact], str]:
                     "" if unit in ("NP", "Not Present") else unit,
                     group.get("name") or "",
                 )
-                facts.append(LabelFact(key, form, row["order"], level, serving))
+                facts.append(LabelFact(key, form, row["order"], level, serving, _percent_only(q, group)))
     return facts, of_table
 
 
@@ -338,6 +349,7 @@ def add_label_details(conn: sqlite3.Connection, *, csv_order: bool) -> dict[str,
     servings: dict[str, int] = {}
     net_units: dict[str, int] = {}
     details: list[tuple[int, int, str, int | None, int | None]] = []
+    percents: list[tuple[int, str]] = []
     moved = 0
     products: list[tuple[float | None, int | None, int | None, int]] = []
     with zipfile.ZipFile(JSON_ZIP) as z:
@@ -362,6 +374,8 @@ def add_label_details(conn: sqlite3.Connection, *, csv_order: bool) -> dict[str,
             for (new_id, _), (fid, fact) in zip(rows, by_place):
                 serving_id = servings.setdefault(fact.serving, len(servings) + 1) if fact.serving else None
                 details.append((new_id, fid, fact.form, None if fact.place == above else fact.level, serving_id))
+                if fact.percent:
+                    percents.append((new_id, fact.percent))
                 above = fact.place
             quantity, unit_id = _net_contents(label, net_units)
             table_id = servings.setdefault(of_table, len(servings) + 1) if of_table else None
@@ -386,6 +400,9 @@ def add_label_details(conn: sqlite3.Connection, *, csv_order: bool) -> dict[str,
         cur.execute(f"DROP TABLE IF EXISTS {table}")
         cur.execute(f"CREATE TABLE {table} (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE)")
         cur.executemany(f"INSERT INTO {table} (id, name) VALUES (?, ?)", [(i, n) for n, i in names.items()])
+    cur.execute("DROP TABLE IF EXISTS fact_percents")
+    cur.execute("CREATE TABLE fact_percents (fact_id INTEGER PRIMARY KEY, percent TEXT NOT NULL)")
+    cur.executemany("INSERT INTO fact_percents (fact_id, percent) VALUES (?, ?)", percents)
     have = [r[1] for r in cur.execute("PRAGMA table_info(products)")]
     for column, kind in (("net_qty", "REAL"), ("net_unit_id", "INTEGER"), ("amount_serving_id", "INTEGER")):
         if column not in have:
@@ -400,6 +417,7 @@ def add_label_details(conn: sqlite3.Connection, *, csv_order: bool) -> dict[str,
         "dòng là hàng con": sum(1 for d in details if d[3]),
         "dòng là lượng khác của cùng hàng": sum(1 for d in details if d[3] is None),
         "dòng ghi khẩu phần của cột": sum(1 for d in details if d[4]),
+        "dòng chỉ ghi %, không ghi lượng": len(percents),
         "sản phẩm xếp lại hàng theo nhãn": moved,
         "sản phẩm có lượng tính theo khẩu phần khác khẩu phần đầu": sum(1 for p in products if p[2]),
         "sản phẩm có số lượng tịnh": sum(1 for p in products if p[1]),

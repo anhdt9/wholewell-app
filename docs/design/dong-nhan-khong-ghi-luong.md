@@ -1,6 +1,6 @@
 # Thiết kế UX: Báo chất mà nhãn không ghi lượng
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án duyệt 29/12/2026)  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/dong-nhan-khong-ghi-luong.md](../specs/dong-nhan-khong-ghi-luong.md)
 
 Không có màn mới. Màn Xác nhận thành phần thêm một mục, dựng từ các thành phần đang có, giống mục "Chưa nhận ra" của ảnh nhãn ([label-reading-accuracy](label-reading-accuracy.md)).
@@ -95,7 +95,7 @@ Số lần chạm của luồng chính không đổi. Sản phẩm có chất gh
 
 | Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
 |---|---|---|---|---|
-| Xác nhận thành phần | Không có chất nào như vậy: không có mục, không có dòng dưới bộ đếm. Sản phẩm chỉ có mục này (18 sản phẩm): "Chưa có dòng thành phần nào.", mục mới ở dưới, "Tiếp tục" mờ tới khi thêm một dòng | Đang lưu: nút "Thêm" mờ như các nút khác | Như cũ | Không thêm cảnh báo |
+| Xác nhận thành phần | Không có chất nào như vậy: không có mục, không có dòng dưới bộ đếm. Sản phẩm chỉ có mục này (29 sản phẩm): "Chưa có dòng thành phần nào.", mục mới ở dưới, "Tiếp tục" mờ tới khi thêm một dòng | Đang lưu: nút "Thêm" mờ như các nút khác | Như cũ | Không thêm cảnh báo |
 | Thêm dòng | Ô lượng trống, "Xác nhận" xử lý như cũ | Như cũ | Như cũ | Như cũ |
 
 - Mục "Chưa nhận ra" chỉ có khi chụp ảnh nhãn, mục mới chỉ có ở sản phẩm từ thư viện nhãn, nên hai mục không bao giờ hiện cùng lúc.

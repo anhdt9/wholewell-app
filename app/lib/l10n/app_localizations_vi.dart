@@ -1964,6 +1964,49 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String confirmUncountedTitle(int count) {
+    return 'Nhãn không ghi lượng ($count)';
+  }
+
+  @override
+  String get confirmUncountedHint => 'App không tính các chất này vào tổng và cảnh báo. Thêm nếu bạn biết lượng.';
+
+  @override
+  String confirmUncountedLeft(int count) {
+    return '$count chất không ghi lượng';
+  }
+
+  @override
+  String uncountedPrinted(String printed) {
+    return 'Nhãn chỉ ghi $printed';
+  }
+
+  @override
+  String uncountedPercent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String uncountedAmount(String value, String unit) {
+    return '$value $unit';
+  }
+
+  @override
+  String uncountedLessThanSpoken(String amount) {
+    return 'dưới $amount';
+  }
+
+  @override
+  String uncountedNotePercent(String printed) {
+    return '$printed, không ghi lượng.';
+  }
+
+  @override
+  String uncountedNoteLessThan(String printed) {
+    return '$printed, không ghi lượng chính xác.';
+  }
+
+  @override
   String labelRowImageSemantics(String text) {
     return 'Ảnh hàng trên nhãn: $text. Chạm để phóng to.';
   }

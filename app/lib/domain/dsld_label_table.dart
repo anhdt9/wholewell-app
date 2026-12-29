@@ -175,7 +175,8 @@ class DsldLabelTable {
   /// Lượng của người lớn; còn nhiều lượng khác nhau (pha với nước, pha với sữa) thì lượng nhỏ nhất, và true để đánh dấu.
   static (DsldFact, bool) _amountToTake(List<DsldFact> facts) {
     final known = facts.where(_hasAmount).toList();
-    if (known.isEmpty) return (facts.first, false);
+    // Không ghi lượng: dòng của người lớn, để số % (nếu có) là của người lớn.
+    if (known.isEmpty) return (facts.where(_isAdult).firstOrNull ?? facts.first, false);
     final adult = known.where(_isAdult).toList();
     final left = adult.isEmpty ? known : adult;
     return (

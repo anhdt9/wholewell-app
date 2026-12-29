@@ -6,6 +6,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
 import 'models/editable_ingredient.dart';
+import 'models/uncounted_ingredient.dart';
 import 'label_unit_text.dart';
 import 'added_sugar.dart';
 import 'dsld_label_table.dart';
@@ -25,6 +26,10 @@ class DsldMappedProduct {
   final double? suggestedBoxRemaining;
   final List<EditableIngredient> ingredients;
 
+  /// Chất có trên nhãn mà nhãn không ghi lượng, theo thứ tự trên nhãn: báo cho người dùng, không tính (đặc tả
+  /// dong-nhan-khong-ghi-luong).
+  final List<UncountedIngredient> uncounted;
+
   /// Khẩu phần theo thìa hoặc muỗng, không ghi số gam.
   bool get servingNeedsInput => suggestedUnitsPerServing == null;
 
@@ -35,6 +40,7 @@ class DsldMappedProduct {
     required this.suggestedUnitsPerServing,
     required this.ingredients,
     this.suggestedBoxRemaining,
+    this.uncounted = const [],
   });
 }
 
@@ -131,6 +137,7 @@ class DsldIngredientMapper {
       if (labelRow.amountsDiffer) line.groupsDiffer = true;
       lines.add(line);
     }
+    final uncounted = _takeUncounted(table, mapped, lines, pack);
     _foldFolicAcidIntoFolate(lines);
     _betaCaroteneOfTotal(lines);
     // Mọi nhóm giá trị hằng ngày, không chỉ nhóm người lớn: có nhãn ghi axit folic ở nhóm khác (DSLD 214418).
@@ -146,7 +153,64 @@ class DsldIngredientMapper {
       suggestedUnitsPerServing: servingInfo.$2,
       suggestedBoxRemaining: boxCountFromNetContents(detail.netQuantity, detail.netUnit, servingInfo.$1),
       ingredients: lines,
+      uncounted: uncounted,
     );
+  }
+
+  static final _printedRe = RegExp('^([<>~]?) *($_num)\$');
+
+  /// Chất mà nhãn chỉ ghi % hay "<1 g" (đặc tả dong-nhan-khong-ghi-luong): bỏ các dòng đó khỏi [lines], vì không có lượng
+  /// để người dùng nhập theo nhãn. Chất đã có dòng khác thì không báo; mỗi chất báo một lần.
+  static List<UncountedIngredient> _takeUncounted(
+    DsldLabelTable table,
+    Map<DsldLabelRow, _MappedRow> mapped,
+    List<EditableIngredient> lines,
+    ReferencePack pack,
+  ) {
+    final found = <String, UncountedIngredient>{};
+    for (final row in table.rows) {
+      final f = row.fact;
+      final isPercent = f.percent.isNotEmpty || f.unit.trim() == '%';
+      final less = f.amount.trim().startsWith('<');
+      final blank = f.amount.trim().isEmpty && f.unit.trim().isEmpty;
+      if (!isPercent && !less && !blank) continue;
+      final unit = isPercent ? null : LabelUnitText.parse(f.unit);
+      final printed = _printedRe.firstMatch(f.percent.isNotEmpty ? f.percent : f.amount.trim());
+      final value = printed == null ? null : _toNumber(printed[2]!);
+      // "<2" mà không đọc ra số hay đơn vị: vẫn là dòng cần kiểm.
+      if (less && !isPercent && (value == null || unit == null)) continue;
+      final own = mapped[row]?.line;
+      if (own?.labelAmount != null) continue;
+      if (own != null) lines.remove(own);
+      if (value == null) continue; // Trống, hay "%" mà không có số: nhãn không cho biết gì.
+      final line =
+          own ??
+          _mapFact(
+            DsldFact(
+              ingredient: f.ingredient,
+              category: f.category,
+              amount: printed![2]!,
+              unit: '%',
+              dvGroup: f.dvGroup,
+              form: f.form,
+            ),
+            pack,
+          )?.line;
+      final id = line?.nutrientId;
+      if (line == null || id == null) continue;
+      found[_countedAs(id)!] ??= UncountedIngredient(
+        nutrientId: id,
+        sign: printed![1]!,
+        value: value,
+        unit: unit,
+        form: line.form,
+        labelForm: line.labelForm,
+      );
+    }
+    for (final l in lines) {
+      found.remove(_countedAs(l.nutrientId));
+    }
+    return found.values.toList();
   }
 
   /// Bảng nhãn ghi lượng này là lượng của chất trong cả khẩu phần. Hàng con nằm trong hỗn hợp thì DSLD không ghi nhóm giá

@@ -2800,6 +2800,85 @@
       }
     }
   },
+  "confirmUncountedTitle": "Nhãn không ghi lượng ({count})",
+  "@confirmUncountedTitle": {
+    "description": "Xác nhận thành phần: tiêu đề mục chất có trên nhãn mà nhãn chỉ ghi % hay một mức chặn (đặc tả dong-nhan-khong-ghi-luong).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "confirmUncountedHint": "App không tính các chất này vào tổng và cảnh báo. Thêm nếu bạn biết lượng.",
+  "@confirmUncountedHint": {
+    "description": "Xác nhận thành phần: mô tả mục Nhãn không ghi lượng."
+  },
+  "confirmUncountedLeft": "{count} chất không ghi lượng",
+  "@confirmUncountedLeft": {
+    "description": "Xác nhận thành phần: dưới bộ đếm; chạm để cuộn tới mục Nhãn không ghi lượng.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "uncountedPrinted": "Nhãn chỉ ghi {printed}",
+  "@uncountedPrinted": {
+    "description": "Mục Nhãn không ghi lượng: chữ in trên nhãn, vd. 8% hay <1 g.",
+    "placeholders": {
+      "printed": {
+        "type": "String"
+      }
+    }
+  },
+  "uncountedPercent": "{value}%",
+  "@uncountedPercent": {
+    "description": "Mục Nhãn không ghi lượng: số % in trên nhãn.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "uncountedAmount": "{value} {unit}",
+  "@uncountedAmount": {
+    "description": "Mục Nhãn không ghi lượng: mức chặn in trên nhãn, sau dấu <.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "uncountedLessThanSpoken": "dưới {amount}",
+  "@uncountedLessThanSpoken": {
+    "description": "Mục Nhãn không ghi lượng: trình đọc màn hình đọc dấu <.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "uncountedNotePercent": "{printed}, không ghi lượng.",
+  "@uncountedNotePercent": {
+    "description": "Bảng Thêm dòng mở từ mục Nhãn không ghi lượng; printed là câu Nhãn chỉ ghi 8%.",
+    "placeholders": {
+      "printed": {
+        "type": "String"
+      }
+    }
+  },
+  "uncountedNoteLessThan": "{printed}, không ghi lượng chính xác.",
+  "@uncountedNoteLessThan": {
+    "description": "Bảng Thêm dòng mở từ mục Nhãn không ghi lượng; printed là câu Nhãn chỉ ghi <1 g.",
+    "placeholders": {
+      "printed": {
+        "type": "String"
+      }
+    }
+  },
   "labelRowImageSemantics": "Ảnh hàng trên nhãn: {text}. Chạm để phóng to.",
   "@labelRowImageSemantics": {
     "description": "Xác nhận thành phần, bảng Sửa dòng: nhãn đọc màn hình của dải ảnh hàng trên nhãn.",

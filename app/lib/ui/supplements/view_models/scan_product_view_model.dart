@@ -403,6 +403,7 @@ class ScanProductViewModel extends ChangeNotifier {
     List<EditableIngredient> lines, {
     List<String> rawOcrLines = const [],
     List<UnrecognizedRow> unrecognized = const [],
+    List<UncountedIngredient> uncounted = const [],
     List<LabelRowRegion?> rowRegions = const [],
     List<Uint8List> labelImages = const [],
     bool fromDsld = false,
@@ -412,6 +413,7 @@ class ScanProductViewModel extends ChangeNotifier {
     initialLines: lines,
     rawOcrLines: rawOcrLines,
     unrecognized: unrecognized,
+    uncounted: uncounted,
     rowRegions: rowRegions,
     labelImages: labelImages,
     fromDsld: fromDsld,

@@ -71,20 +71,28 @@ Khi thêm sản phẩm bằng mã vạch hay tìm tên, người dùng biết ch
 
 ### Lỗi và biên
 
-- 18 sản phẩm không còn dòng thành phần nào, chỉ có mục mới: vẫn phải thêm ít nhất một dòng mới lưu được, như hiện nay.
+- 29 sản phẩm không còn dòng thành phần nào, chỉ có mục mới: vẫn phải thêm ít nhất một dòng mới lưu được, như hiện nay.
 - Người dùng bấm "Thêm" rồi hủy: dòng ở lại mục.
 
 ## Tiêu chí đạt
 
-- [ ] DSLD 2226: mục có Canxi "8%", Sắt "4%"; không có vitamin A, vitamin C (nhãn ghi 0%).
-- [ ] DSLD 13128 (DSLD ghi `%` ở cột đơn vị): Canxi "35%", Phốt pho "20%", Sắt "6%", Magie "15%" nằm ở mục mới, không ở danh sách thành phần; vitamin A, C (không có số) không hiện.
-- [ ] DSLD 7434: Natri "<40 mg" ở mục mới; xác nhận vitamin C 500 mg là lưu được.
-- [ ] Chất đã có dòng ghi lượng thì không có trong mục.
-- [ ] "Thêm" mở bảng đã chọn sẵn chất, ô lượng trống; xác nhận thì chuyển sang danh sách, hủy thì ở lại.
-- [ ] Đường bổ sung "<1 g" không cộng vào tổng đường bổ sung.
-- [ ] Chạy lại cả thư viện: thành phần **có lượng** của mọi sản phẩm giống hệt trước khi sửa; số sản phẩm có mục mới khớp bảng Hiện trạng.
-- [ ] Dựng lại thư viện: các bảng cũ giống hệt; tệp nén tăng không quá 0,2 MB.
-- [ ] Màn không tràn ở cỡ chữ 200%; trình đọc màn hình đọc được tên chất, chữ trên nhãn và nút "Thêm".
+- [x] DSLD 2226: mục có Canxi "8%", Sắt "4%"; không có vitamin A, vitamin C (nhãn ghi 0%).
+- [x] DSLD 13128 (DSLD ghi `%` ở cột đơn vị): Canxi "35%", Phốt pho "20%", Sắt "6%", Magie "15%" nằm ở mục mới, không ở danh sách thành phần; vitamin A, C (không có số) không hiện.
+- [x] DSLD 7434: Natri "<40 mg" ở mục mới; xác nhận vitamin C 500 mg là lưu được.
+- [x] Chất đã có dòng ghi lượng thì không có trong mục.
+- [x] "Thêm" mở bảng đã chọn sẵn chất, ô lượng trống; xác nhận thì chuyển sang danh sách, hủy thì ở lại.
+- [x] Đường bổ sung "<1 g" không cộng vào tổng đường bổ sung.
+- [x] Chạy lại cả thư viện: thành phần **có lượng** của mọi sản phẩm giống hệt trước khi sửa; số sản phẩm có mục mới khớp bảng Hiện trạng.
+- [x] Dựng lại thư viện: các bảng cũ giống hệt; tệp nén tăng không quá 0,2 MB.
+- [x] Màn không tràn ở cỡ chữ 200%; trình đọc màn hình đọc được tên chất, chữ trên nhãn và nút "Thêm".
+
+## Kết quả khi làm (29/12/2026)
+
+- Mục mới có ở 2.032 sản phẩm, 5.971 chất: 4.887 chất chỉ ghi %, 1.084 chất ghi "<". Nhiều hơn 2.012 ở bảng Hiện trạng vì có thêm chất xơ, đường bổ sung chỉ ghi %.
+- Mọi dòng có lượng của 94.612 sản phẩm giống hệt trước khi sửa. Dòng thiếu lượng bắt người dùng sửa: từ 1.270 còn 6.
+- Sản phẩm không còn dòng thành phần nào: 29, không phải 18, vì gồm cả sản phẩm chỉ có dòng "<".
+- Thêm so với đề xuất: "Vitamin B6" mà nhãn không ghi gì trước đây thành dòng thiếu lượng (vì tên có số), nay bỏ như các chất khác.
+- Thư viện `2026.01.16-7`: bảng `fact_percents` có 6.162 dòng, tệp nén tăng 0,03 MB.
 
 ## Ngoài phạm vi
 

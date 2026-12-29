@@ -36,6 +36,7 @@ Cho phép người dùng quét mã vạch (hoặc tìm theo tên) các sản ph�
 - **Cấp của hàng và khẩu phần của từng lượng** (thêm 26/12/2026, mục 6), cũng lấy từ JSON vì CSV bỏ mất:
   - `facts.level`: 0 là hàng chính, từ 1 là hàng con của hàng gần nhất phía trên có cấp nhỏ hơn (293.540 dòng). Trống là lượng khác của cùng hàng với dòng đứng trước: cột khẩu phần khác, nhóm giá trị hằng ngày khác (38.435 dòng).
   - `facts.serving_id`: khẩu phần của lượng này, chỉ có khi bảng ghi nhiều cột (59.165 dòng). `products.amount_serving_id`: khẩu phần mà cả bảng tính theo, chỉ có khi khác `serving_size` (11.933 sản phẩm). Cả hai trỏ tới bảng `servings`.
+  - `fact_percents` (thêm 29/12/2026, [dong-nhan-khong-ghi-luong](dong-nhan-khong-ghi-luong.md)): số % của 6.162 dòng mà nhãn không ghi lượng. App chỉ dùng để báo chất đó không được tính.
   - Các dòng của một sản phẩm xếp theo thứ tự trên nhãn, hàng con ngay dưới hàng tổng. DSLD để lệch ở 621 sản phẩm.
   - Tệp nén 22,9 → 23,3 MB; tệp trên máy 86,0 → 88,0 MB.
 
