@@ -176,6 +176,7 @@ Khi đang tìm "phở":
 |---|---|
 | Thông báo nhỏ sau khi ghi nhiều lần | Đã ghi {N} lần uống |
 | Như trên, có sản phẩm hết kho | Đã ghi {N} lần uống · Kho đã hết |
+| Như trên, các sản phẩm thiếu kho đều chưa có hộp | Đã ghi {N} lần uống · Chưa có hộp |
 | Hộp thoại, tiêu đề | Bỏ thay đổi? |
 | Hộp thoại, nội dung | Những gì vừa nhập sẽ không được lưu. |
 | Hộp thoại, nút | Ở lại · Bỏ thay đổi |

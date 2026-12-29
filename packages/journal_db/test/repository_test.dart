@@ -156,7 +156,7 @@ void main() {
     test('[Không trừ] hoặc kho hết: vẫn ghi và tính vào giới hạn, không có dòng trừ kho', () async {
       final kept = await repo.recordDose(dose(1, deduct: false)) as DoseRecorded;
       final empty = await repo.recordDose(dose(2)) as DoseRecorded;
-      expect(empty.shortfall, 2);
+      expect((empty.shortfall, empty.noBoxes), (2, true), reason: 'sản phẩm của nhóm test này chưa có hộp');
       final ds = await repo.dosesOn(dayKey(testNow()));
       expect(ds.map((d) => d.id), [kept.id, empty.id]);
       expect(ds.every((d) => d.deductions.isEmpty), isTrue);
@@ -744,6 +744,27 @@ void main() {
   });
 
   group('việc 5: sản phẩm, thành phần, hộp, updateDose và archiveProduct', () {
+    test('sửa số lượng khi chưa có hộp nào: phần thiếu kèm dấu chưa có hộp; hộp đã hết thì không', () async {
+      final repo = memoryJournalRepository();
+      final pid = await repo.addProduct('Kẽm', CountUnit.tablet, 1);
+      final at = DateTime(2026, 12, 17, 8);
+      DoseInput dose(int product) =>
+          DoseInput(at: at, productId: product, kind: DoseKind.extra, servings: 1, packVersion: 'v', lines: const []);
+      Future<DoseRecorded> edit(DoseResult r) async => await repo.updateDose(
+        UpdateDoseInput(doseId: (r as DoseRecorded).id, servings: 3, at: at, packVersion: 'v', lines: const []),
+      ) as DoseRecorded;
+
+      final none = await edit(await repo.recordDose(dose(pid)));
+      expect((none.shortfall, none.noBoxes), (3, true));
+
+      final other = await repo.addProduct('Magie', CountUnit.tablet, 1);
+      await repo.addBox(other, 1);
+      final enough = await repo.recordDose(dose(other)) as DoseRecorded;
+      expect((enough.shortfall, enough.noBoxes), (0, false));
+      final empty = await edit(enough);
+      expect((empty.shortfall, empty.noBoxes), (2, false));
+    });
+
     test('sửa giờ, tên, dòng chất mà giữ số lượng thì không đụng kho; đổi số lượng thì tính lại', () async {
       final repo = memoryJournalRepository();
       final pid = await repo.addProduct('Kẽm', CountUnit.tablet, 1);
@@ -753,7 +774,7 @@ void main() {
         DoseInput(at: at, productId: pid, kind: DoseKind.extra, servings: 2, packVersion: 'v', lines: const []),
       );
       final id = (rec as DoseRecorded).id;
-      expect(rec.shortfall, 2);
+      expect((rec.shortfall, rec.noBoxes), (2, true), reason: 'chưa thêm hộp nào');
       final box = await repo.addBox(pid, 40);
       Future<DoseRecorded> edit(double servings, DateTime when) async => await repo.updateDose(
         UpdateDoseInput(doseId: id, name: 'Kẽm', servings: servings, at: when, packVersion: 'v', lines: const []),

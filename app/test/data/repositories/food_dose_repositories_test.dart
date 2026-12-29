@@ -52,7 +52,7 @@ void main() {
         .ok;
     expect(fb.failed, isFalse);
     final summary = fb.summary as LoggedSummary;
-    expect((summary.name, summary.portion, summary.outOfStock), ('Phở bò', '1 Bát vừa', false));
+    expect((summary.name, summary.portion, summary.stock), ('Phở bò', '1 Bát vừa', StockNotice.none));
 
     final sample = (await journal.foodById(fb.savedFoodId!))!;
     final again = await repo.logRecentFood(sample, meal: Meal.lunch, at: DateTime(2026, 11, 30, 12)).ok;
@@ -119,6 +119,46 @@ void main() {
     expect(other.stillOverUl, isEmpty, reason: 'vitamin C không góp vào giới hạn magie');
     final again = await take('magnesium', 100, 9);
     expect([for (final s in again.stillOverUl) (s.nutrientId, s.amount)], [('magnesium', 600.0)]);
+  });
+
+  test('lần uống: sản phẩm chưa có hộp nào thì báo "Chưa có hộp", hộp dùng hết mới báo "Kho đã hết"', () async {
+    final journal = memoryJournalRepository();
+    await journal.saveProfile(_profile);
+    final repo = JournalSupplementDoseRepository(db: MemoryJournalDbService(journal), pack: testPack);
+    final at = DateTime(2026, 11, 30, 9);
+    Future<int> product(String name, {double? box}) async {
+      final pid = await journal.addProduct(name, CountUnit.tablet, 1);
+      if (box != null) await journal.addBox(pid, box);
+      return pid;
+    }
+
+    Future<(StockNotice, bool, int?)> take(int pid) async {
+      final out = await repo.recordDose(productId: pid, servings: 1, at: at, lines: const [], summaryLabel: 'x').ok;
+      final fb = (out as DoseLogged).feedback;
+      return ((fb.summary as LoggedSummary).stock, fb.shortfallNoBoxes, fb.shortfallProductId);
+    }
+
+    final none = await product('Chưa có hộp');
+    final one = await product('Một viên', box: 1);
+    expect(await take(none), (StockNotice.noBoxes, true, none));
+    expect(await take(one), (StockNotice.none, false, null));
+    expect(await take(one), (StockNotice.empty, false, one));
+
+    // Cả nhóm: chỉ nói "Chưa có hộp" khi mọi sản phẩm thiếu kho đều chưa có hộp.
+    Future<StockNotice> takeGroup(List<int> pids) async {
+      final items = <({Schedule schedule, String day})>[];
+      for (final pid in pids) {
+        final id = await journal.addSchedule(pid, 8 * 60, 1, validFrom: '2026-11-01');
+        final all = await journal.schedulesOn('2026-11-30');
+        items.add((schedule: all.firstWhere((s) => s.id == id), day: '2026-11-30'));
+      }
+      final out = await repo.recordScheduledDoses(items: items, at: at).ok;
+      return ((out! as DoseLogged).feedback.summary as ScheduledGroupSummary).stock;
+    }
+
+    final full = await product('Còn nhiều', box: 30);
+    expect(await takeGroup([none, full]), StockNotice.noBoxes);
+    expect(await takeGroup([none, one]), StockNotice.empty);
   });
 
   test('Result lỗi không bị nuốt trong phần mở rộng ok', () {

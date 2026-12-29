@@ -74,6 +74,7 @@ class _MemberPanelState extends State<MemberPanel> {
       // Kho không đổi (hết hàng, hộp đã xóa) thì chỉ báo đã đổi trạng thái.
       message: (units) => switch ((taken, units > 1e-9)) {
         (true, true) => l10n.householdSnackTaken(fmt(units), unit, name),
+        (true, false) when _vm.hasNoBoxes(row.schedule.productId) => l10n.householdSnackTakenNoBoxes,
         (true, false) => l10n.householdSnackTakenNoStock,
         (false, true) => l10n.householdSnackSkipped(fmt(units), unit, name),
         (false, false) => l10n.householdSnackSkippedNoStock,
@@ -280,7 +281,7 @@ class _MemberPanelState extends State<MemberPanel> {
         l10n.householdNotYet
       // Không uống thể hiện bằng ô không tích, không cần dòng phụ (chủ dự án 21/12/2026).
       else if (r.state != MemberDoseState.skipped && r.outOfStock)
-        l10n.householdOutOfStock,
+        _vm.hasNoBoxes(r.schedule.productId) ? l10n.householdNoBoxes : l10n.householdOutOfStock,
     ].join(' · ');
     return TimedCheckRow(
       time: r.schedule.anytime ? '' : formatMinutesHhMm(r.schedule.timeOfDay),

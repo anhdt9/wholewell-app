@@ -123,7 +123,7 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
   String? _servingHelper(AppLocalizations l10n) {
     final changed = _vm.servingChange(_unitsPerServing.text);
     if (changed != null) return l10n.productServingChangeNote(fmt(changed), l10n.countUnit(_countUnit));
-    return _vm.servingNeedsInput ? l10n.productServingSpoonHint : null;
+    return _vm.servingNeedsInput ? l10n.productServingUnclearHint : null;
   }
 
   void _clearError(ProductInfoError e) {

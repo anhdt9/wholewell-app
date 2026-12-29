@@ -57,39 +57,38 @@ Future<void> showFoodSaveFailed(BuildContext context, FoodLogFeedback? feedback)
 }
 
 String feedbackSummaryText(AppLocalizations l10n, FeedbackSummary s) => switch (s) {
-  LoggedSummary(:final name, :final portion, :final outOfStock) => _withStock(
+  LoggedSummary(:final name, :final portion, :final stock) => _withStock(
     l10n,
     portion == null ? l10n.feedbackLoggedName(name) : l10n.feedbackLogged(name, portion),
-    outOfStock,
+    stock,
   ),
-  ScheduledLoggedSummary(:final timeOfDay, :final outOfStock) => _withStock(
+  ScheduledLoggedSummary(:final timeOfDay, :final stock) => _withStock(
     l10n,
     timeOfDay == null ? l10n.feedbackLoggedExtra : l10n.feedbackLoggedScheduled(formatMinutesHhMm(timeOfDay)),
-    outOfStock,
+    stock,
   ),
-  LinkedLoggedSummary(:final name, :final timeOfDay, :final anytime, :final outOfStock) => _withStock(
+  LinkedLoggedSummary(:final name, :final timeOfDay, :final anytime, :final stock) => _withStock(
     l10n,
     timeOfDay == null
         ? l10n.feedbackLoggedNearExtra(name)
         : l10n.feedbackLoggedLinked(name, anytime ? l10n.doseLinkAnytime : formatMinutesHhMm(timeOfDay)),
-    outOfStock,
+    stock,
   ),
-  ScheduledGroupSummary(:final count, :final outOfStock) => _withStock(
-    l10n,
-    l10n.feedbackLoggedGroup(count),
-    outOfStock,
-  ),
+  ScheduledGroupSummary(:final count, :final stock) => _withStock(l10n, l10n.feedbackLoggedGroup(count), stock),
   MealRepeatedSummary(:final count, :final meal) => l10n.feedbackMealRepeated(count, l10n.mealInSentence(meal)),
   SavedSummary(:final name, :final portion) => l10n.feedbackSaved(name, portion),
-  DoseUpdatedSummary(:final name, :final outOfStock) => _withStock(l10n, l10n.savedNameSnack(name), outOfStock),
+  DoseUpdatedSummary(:final name, :final stock) => _withStock(l10n, l10n.savedNameSnack(name), stock),
   SaveFailedSummary() => l10n.saveFailedSnack,
   StorageFullSummary() => l10n.feedbackStorageFull,
   CustomFoodUnreadableSummary() => l10n.portionReadFailed,
   TextSummary(:final text) => text,
 };
 
-String _withStock(AppLocalizations l10n, String text, bool outOfStock) =>
-    outOfStock ? l10n.feedbackOutOfStock(text) : text;
+String _withStock(AppLocalizations l10n, String text, StockNotice stock) => switch (stock) {
+  StockNotice.none => text,
+  StockNotice.empty => l10n.feedbackOutOfStock(text),
+  StockNotice.noBoxes => l10n.feedbackNoBoxes(text),
+};
 
 /// Phản hồi sau khi ghi: có chất vượt giới hạn mới thì bảng cảnh báo (K4), không thì thông báo nhỏ (K6) tối đa hai
 /// câu, một nút: "Hoàn tác" khi gỡ được, không thì "Sửa" (đặc tả ui-dong-bo, C1).
@@ -223,7 +222,7 @@ class _WarningContent extends StatelessWidget {
           ListRow(
             flush: true,
             leading: IconBadge(AppDuotone.stock, tone: ds.warning),
-            title: l10n.feedbackStockOut,
+            title: feedback.shortfallNoBoxes ? l10n.stockNoBoxes : l10n.feedbackStockOut,
             trailing: onAddBox == null
                 ? null
                 : OutlinedButton(

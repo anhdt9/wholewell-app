@@ -81,7 +81,7 @@ Các bảng trong `schemaV1` (`products`, `ingredients`, `boxes`, `dose_entries`
   2. Gọi `recordDose`: nếu trả về **`NeedsExpiredChoice`**, hiển thị hộp thoại `"Trừ vào hộp đã hết hạn?"` (`[Trừ]` / `[Không trừ]`), rồi gọi lại `recordDose` với `ExpiredBoxChoice.deduct` hoặc `ExpiredBoxChoice.skip`.
   3. Khi trả về **`DoseRecorded`**:
      - Luôn chạy kiểm tra giới hạn an toàn (ngày & 7 ngày) và hiển thị `FoodFeedbackSheet` / `WarningCard` nếu vượt.
-     - Nếu `shortfall > 0`, hiển thị nhắc `"Kho đã hết · Thêm hộp"` (kèm lối mở thêm hộp). Khi vừa `shortfall > 0` vừa vượt UL, giữ nguyên tắc mỗi lần ghi chỉ 1 phản hồi chính: ưu tiên bảng cảnh báo UL, dòng nhắc `"Kho đã hết · Thêm hộp"` đi kèm gọn bên trong (chi tiết bố cục ở Bước 2 Thiết kế UX).
+     - Nếu `shortfall > 0`, hiển thị nhắc `"Kho đã hết · Thêm hộp"` (kèm lối mở thêm hộp). Khi vừa `shortfall > 0` vừa vượt UL, giữ nguyên tắc mỗi lần ghi chỉ 1 phản hồi chính: ưu tiên bảng cảnh báo UL, dòng nhắc `"Kho đã hết · Thêm hộp"` đi kèm gọn bên trong (chi tiết bố cục ở Bước 2 Thiết kế UX). Sản phẩm chưa thêm hộp nào thì ghi "Chưa có hộp" thay cho "Kho đã hết", như danh sách sản phẩm (29/12/2026).
 
 ### 5. Lỗi và biên
 - Từ chối quyền Camera: gợi ý chọn ảnh từ thư viện hoặc nhập tay từng dòng, không kẹt luồng.

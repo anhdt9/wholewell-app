@@ -71,6 +71,8 @@ class DsldIngredientMapper {
 
   /// Số, kể cả số thập phân thiếu số 0 đầu như `.46` (cách ghi của DSLD).
   static const _num = r'(?:\d+(?:[.,]\d+)?|[.,]\d+)';
+  static final _milligramRe = RegExp(r'^(?:mg|milligrams?)$');
+  static final _notServingAmountRe = RegExp(r'\bmakes\b|(?:ml|\bg|grams?)\s*(?:/|per\b)');
   static final _servingNumRe = RegExp('^($_num)');
   static final _spoonRe = RegExp(r'teaspoon|tablespoon|\btsp\b|\btbsp\b|scoop');
   static final _gramsRe = RegExp('(?<![\\d.,])($_num)\\s*(?:g|grams?)(?![a-z])');
@@ -529,7 +531,7 @@ class DsldIngredientMapper {
     if (w.contains('cap')) return CountUnit.capsule;
     if (RegExp(r'packet|sachet|\bpack\b|stick').hasMatch(w)) return CountUnit.sachet;
     if (RegExp(r'^(?:g|grams?|gram)$').hasMatch(w)) return CountUnit.g;
-    if (RegExp(r'^(?:ml|milliliters?)$').hasMatch(w)) return CountUnit.ml;
+    if (RegExp(r'^(?:ml|cc|milliliters?)$').hasMatch(w)) return CountUnit.ml;
     if (RegExp(r'^drops?$').hasMatch(w)) return CountUnit.drop;
     return null;
   }
@@ -575,7 +577,7 @@ class DsldIngredientMapper {
       final amount = _toNumber(m.group(1)!);
       final word = m.group(2)!.trim();
       if (amount == null) continue;
-      if (word == 'mg') {
+      if (_milligramRe.hasMatch(word)) {
         leads.add((CountUnit.g, amount / 1000));
         continue;
       }
@@ -598,7 +600,13 @@ class DsldIngredientMapper {
       return (unit, amount);
     }
     if (leads.length > 1) return (leads.first.$1, null);
-    if (measureLead || _spoonRe.hasMatch(lower)) {
+    // Bột, nước mà số đứng đầu không phải gam hay mL: số đó đếm lần xịt, lần bơm, lọ (`8 Spray(s)`). Chỉ lấy lượng ghi
+    // kèm khi là lượng của cả khẩu phần, không phải của một lần xịt (`.16 mL/spray`) hay của ấm trà pha ra.
+    final counted = fallbackUnit == CountUnit.g || fallbackUnit == CountUnit.ml;
+    if (counted && !measureLead && (_servingParts(lower).length > 1 || _notServingAmountRe.hasMatch(lower))) {
+      return (fallbackUnit, null);
+    }
+    if (measureLead || counted || _spoonRe.hasMatch(lower)) {
       final grams = _singleAmount(lower, _gramsRe, _gramRangeRe);
       if (grams != null) return (CountUnit.g, grams);
       final ml = _singleAmount(lower, _mlRe, _mlRangeRe);

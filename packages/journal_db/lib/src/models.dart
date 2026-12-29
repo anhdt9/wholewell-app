@@ -300,7 +300,10 @@ final class DoseRecorded extends DoseResult {
 
   /// Phần không trừ được vì kho hết (theo đơn vị đếm). > 0: "Kho đã hết · Thêm hộp".
   final double shortfall;
-  const DoseRecorded(this.id, this.shortfall);
+
+  /// Có [shortfall] vì sản phẩm chưa có hộp nào (chưa phải là hết).
+  final bool noBoxes;
+  const DoseRecorded(this.id, this.shortfall, {this.noBoxes = false});
 }
 
 /// Chỉ còn hộp đã hết hạn: hỏi "Trừ vào hộp đã hết hạn?". Chưa ghi gì.

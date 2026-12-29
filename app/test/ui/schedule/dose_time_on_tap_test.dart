@@ -292,7 +292,14 @@ void main() {
         'Đã ghi Phở bò, 1 Bát vừa',
       );
       expect(feedbackSummaryText(l10n, const LoggedSummary('Kẽm 15')), 'Đã ghi Kẽm 15');
-      expect(feedbackSummaryText(l10n, const LoggedSummary('Kẽm 15', outOfStock: true)), 'Đã ghi Kẽm 15 · Kho đã hết');
+      expect(
+        feedbackSummaryText(l10n, const LoggedSummary('Kẽm 15', stock: StockNotice.empty)),
+        'Đã ghi Kẽm 15 · Kho đã hết',
+      );
+      expect(
+        feedbackSummaryText(l10n, const LoggedSummary('Kẽm 15', stock: StockNotice.noBoxes)),
+        'Đã ghi Kẽm 15 · Chưa có hộp',
+      );
       expect(feedbackSummaryText(l10n, const ScheduledLoggedSummary(8 * 60)), 'Đã ghi lần uống 08:00 theo lịch');
       expect(feedbackSummaryText(l10n, const ScheduledLoggedSummary(null)), 'Đã ghi lần uống thêm');
       expect(feedbackSummaryText(l10n, const SavedSummary('Phở bò', '2 Bát vừa')), 'Đã lưu Phở bò, 2 Bát vừa');

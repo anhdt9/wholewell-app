@@ -40,7 +40,7 @@ Future<int> _product(
   AppBootstrap state,
   String name,
   List<IngredientDraft> ingredients, {
-  double box = 30,
+  double? box = 30,
   String? expiry,
 }) => state.createProductWithIngredientsAndBox(
   name: name,
@@ -103,6 +103,31 @@ void main() {
       reason: 'một nút (C1)',
     );
     expect(find.descendant(of: snack, matching: find.text('Sửa')), findsNothing);
+  });
+
+  testWidgets('sản phẩm chưa có hộp: thông báo nhỏ và bảng cảnh báo ghi "Chưa có hộp", không phải "Kho đã hết"', (
+    tester,
+  ) async {
+    final state = await _state(pack);
+    addTearDown(state.dispose);
+    await _product(state, 'Magie', [_ing('magnesium', 200)], box: null);
+    await pumpWholeWellApp(tester, state);
+    await tester.pumpAndSettle();
+
+    await _openChooser(tester);
+    await tester.tap(find.text('Ghi').last);
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: find.byType(SnackBar), matching: find.textContaining(' · Chưa có hộp')), findsOneWidget);
+    expect(find.textContaining('Kho đã hết'), findsNothing);
+
+    // Lần thứ hai: 400 mg, vượt giới hạn magie từ viên bổ sung.
+    await _openChooser(tester);
+    await tester.tap(find.text('Ghi').last);
+    await tester.pumpAndSettle();
+    final sheet = find.byType(BottomSheet);
+    expect(find.descendant(of: sheet, matching: find.text('Vừa vượt giới hạn an toàn')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text('Chưa có hộp')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text('Kho đã hết')), findsNothing);
   });
 
   testWidgets('Hoàn tác trên thông báo nhỏ xóa lần uống và trả lại kho', (tester) async {
