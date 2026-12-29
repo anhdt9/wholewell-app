@@ -45,10 +45,50 @@ class _Home {
   }
 }
 
+/// Lần uống ghi thêm của [productId], không kèm tên (như lần ghi cũ).
+DoseInput _extra(int productId, DateTime at) => DoseInput(
+  at: at,
+  productId: productId,
+  kind: DoseKind.extra,
+  servings: 1,
+  packVersion: testPack,
+  lines: const [],
+  deductStock: false,
+);
+
 Future<int> _intakeLineCount(DriftJournalRepository repo) async =>
     (await repo.db.customSelect('SELECT COUNT(*) AS n FROM intake_lines').getSingle()).data['n']! as int;
 
 void main() {
+  test(
+    'xóa hẳn sản phẩm nhiều người dùng (đặc tả product-delete): đếm lần uống, lịch đang chạy của cả nhà; xóa thì mất '
+    'lịch của mọi người, lần đã uống của mỗi người ở lại mang tên sản phẩm',
+    () async {
+      final h = await _Home.create();
+      final repo = h.repo;
+      final other = await repo.addProduct('Kẽm', CountUnit.tablet, 1);
+      expect(await repo.productDeleteSummary(other), (doses: 0, schedules: 0, memberSchedules: 0));
+
+      await repo.addSchedule(h.productId, 9 * 60, 1, validFrom: _day(0));
+      // Đã kết thúc, và chưa bắt đầu: không phải lịch đang chạy.
+      await repo.addSchedule(h.productId, 10 * 60, 1, validFrom: _day(-5), validTo: _day(0));
+      await repo.addSchedule(h.productId, 11 * 60, 1, validFrom: _day(3));
+      await repo.addSchedule(other, 9 * 60, 1, validFrom: _day(0));
+      await repo.recordDose(_extra(h.productId, _at(0, 7)));
+      expect(await h.deduct(_at(0, 9)), 1);
+      expect(await repo.productDeleteSummary(h.productId), (doses: 2, schedules: 3, memberSchedules: 2));
+
+      await repo.deleteProduct(h.productId);
+
+      await expectLater(repo.productDeleteSummary(h.productId), throwsStateError);
+      expect(await h.member.schedulesFrom(_day(0)), isEmpty);
+      expect([for (final s in await repo.schedulesFrom(_day(0))) s.productId], [other]);
+      expect([for (final d in await repo.dosesOn(_day(0))) (d.productId, d.name)], [(null, 'Canxi')]);
+      expect([for (final d in await h.member.dosesOn(_day(0))) (d.productId, d.name)], [(null, 'Canxi')]);
+      expect(await h.deduct(_at(1, 9)), 0, reason: 'không còn lịch để tự trừ');
+    },
+  );
+
   group('người nhà', () {
     test('thêm, sửa, đọc lại hồ sơ vắn tắt; mỗi người có một thời gian biểu riêng mang tên họ', () async {
       final repo = memoryJournalRepository(now: () => _at(0, 9));

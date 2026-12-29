@@ -1,6 +1,7 @@
 # Đặc tả: Xóa hẳn sản phẩm
 
 Trạng thái: Đã duyệt (chủ dự án gộp PR #294, 17/12/2026)  <!-- Nháp | Đã duyệt -->
+Bổ sung "Xóa thẳng sản phẩm đang dùng" (cuối tệp): Đã duyệt (chủ dự án, 29/12/2026)
 Thiết kế UX: [docs/design/product-delete.md](../design/product-delete.md)
 Thứ tự MVP: việc thêm, [status.md](../status.md) mục 264
 
@@ -56,3 +57,43 @@ Không có số hay quy tắc chuyên môn mới.
 - Xóa hẳn sản phẩm đang dùng không qua lưu trữ.
 - Hoàn tác sau khi xóa.
 - Xóa luôn các lần uống của sản phẩm (sẽ đổi số các ngày đã qua).
+
+## Bổ sung 29/12/2026: xóa thẳng sản phẩm đang dùng
+
+Trạng thái: Đã duyệt (chủ dự án, 29/12/2026)  <!-- Nháp | Đã duyệt -->
+
+### Mục tiêu
+
+Xóa một sản phẩm đang dùng ngay ở Chi tiết sản phẩm, không phải lưu trữ trước. Hiện sản phẩm đang dùng chỉ có dòng "Lưu trữ sản phẩm", nên người dùng tưởng app không xóa được. Phần này thay quy tắc "chỉ sản phẩm đã lưu trữ xóa được" và bỏ dòng "Xóa hẳn sản phẩm đang dùng không qua lưu trữ" khỏi "Ngoài phạm vi".
+
+### Cách làm
+
+- **Chỗ bấm:** nhóm Quản lý của Chi tiết sản phẩm có cả "Lưu trữ sản phẩm" và "Xóa hẳn sản phẩm". Sản phẩm đã lưu trữ vẫn chỉ có "Xóa hẳn sản phẩm".
+- **Hỏi một lần, nói đủ những gì mất.** Bỏ bước lưu trữ thì hộp thoại là chỗ duy nhất chặn xóa nhầm, nên với sản phẩm đang dùng có thêm:
+  - số lịch uống đang chạy sẽ dừng, tính cả lịch của người nhà;
+  - gợi ý lưu trữ nếu còn muốn dùng lại.
+- **Không hoàn tác**, như hiện nay.
+- **Xóa những gì:** đúng như bước 2 đến 5 ở "Thiết kế kỹ thuật". Lần uống đã ghi, của cả người nhà, ở lại nhật ký; số các ngày đã qua không đổi. Dấu "Không uống" và lần bỏ lỡ của các ngày trước mất cùng lịch, như khi xóa sản phẩm đã lưu trữ.
+
+### Thiết kế kỹ thuật
+
+- **Dữ liệu:** không đổi lược đồ. `JournalRepository.deleteProduct` bỏ điều kiện `archived`; các bước và bảng báo đổi giữ nguyên.
+- **Số cho hộp thoại:** thêm `JournalRepository.productDeleteSummary(id)`, đọc lúc chạm dòng xóa: số lần uống đã ghi và số lịch đang chạy (có hiệu lực hôm nay), tính mọi người. Lịch đang tạm dừng hay chưa tới ngày bắt đầu không đếm, nhưng vẫn bị xóa như câu đầu của hộp thoại nói. Nay số lần uống trong hộp thoại chỉ đếm của chủ máy, thiếu lần của người nhà dùng chung kho. Đọc lỗi thì báo và không mở hộp thoại, để không hỏi thiếu thông tin.
+- **Nhắc giờ và widget:** tự đặt lại theo bảng lịch như mọi lần sửa lịch. Thông báo của lịch vừa xóa còn trên màn hình thì bấm "Đã uống" không ghi gì.
+- **Lịch sử uống của người nhà** (thêm khi code): màn này dựng dòng theo lịch, nên xóa sản phẩm thì các lần đã uống của họ không còn dòng nào dù vẫn ở trong CSDL. Nay mỗi lần đó hiện một dòng đã tích, mang tên sản phẩm, ghi "Sản phẩm đã xóa", chỉ để xem. Lần "Không uống" không giữ.
+- **Đóng màn:** xóa xong về màn đã mở chi tiết (Bổ sung, Hôm nay, quét mã), thông báo nhỏ "Đã xóa hẳn {tên}".
+
+### Tiêu chí đạt
+
+- [x] Sản phẩm đang dùng có cả hai dòng; sản phẩm đã lưu trữ chỉ có "Xóa hẳn sản phẩm".
+- [x] Hộp thoại ghi đúng số lịch đang chạy và số lần uống đã ghi, gồm của người nhà; Hủy thì không đổi gì.
+- [x] Xóa sản phẩm đang có lịch: mất sản phẩm, thành phần, hộp, lịch; Hôm nay và nhắc giờ không còn lần uống của nó; sản phẩm khác không đổi.
+- [x] Lần uống đã ghi (kể cả hôm nay, kể cả của người nhà) ở lại với tên sản phẩm, lượng chất không đổi.
+- [x] Lịch sử uống của người nhà vẫn hiện lần đã uống của sản phẩm đã xóa, không sửa được.
+- [x] Bấm "Đã uống" trên thông báo của sản phẩm đã xóa: không ghi, không lỗi.
+- [x] Ghi lỗi: "Chưa lưu được", màn giữ nguyên, không xóa gì.
+
+### Ngoài phạm vi
+
+- Vuốt hay nhấn giữ để xóa ở danh sách Bổ sung: dễ xóa nhầm một thao tác không hoàn tác được.
+- Xóa nhiều sản phẩm một lần, hoàn tác sau khi xóa, xóa luôn lần uống đã ghi.

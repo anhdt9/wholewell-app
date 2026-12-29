@@ -60,6 +60,7 @@ class ProductDetailViewModel extends ChangeNotifier {
     _household = household?.watch(dayKey(clock.now()), notifyListeners);
     archive = Command0(() => supplements.archiveProduct(productId));
     unarchive = Command0(() => supplements.unarchiveProduct(productId));
+    readDeleteSummary = Command0(() => supplements.productDeleteSummary(productId));
     delete = Command0(_delete);
     saveIngredients = Command1((items) => supplements.saveIngredients(productId, items));
     _onDetail();
@@ -132,7 +133,10 @@ class ProductDetailViewModel extends ChangeNotifier {
   /// Thay thành phần của sản phẩm.
   late final Command1<void, List<IngredientDraft>> saveIngredients;
 
-  /// Xóa hẳn sản phẩm đã lưu trữ (đặc tả product-delete); xong thì màn đóng.
+  /// Đếm lần uống đã ghi và lịch đang chạy cho hộp thoại hỏi trước khi xóa hẳn.
+  late final Command0<ProductDeleteSummary> readDeleteSummary;
+
+  /// Xóa hẳn sản phẩm, đang dùng hay đã lưu trữ (đặc tả product-delete); xong thì màn đóng.
   late final Command0<void> delete;
 
   /// Bản giữ lại lúc xóa hẳn: màn đang đóng vẫn vẽ sản phẩm thay vì vòng tải hay lỗi khi đọc lại không còn sản phẩm.
@@ -140,7 +144,7 @@ class ProductDetailViewModel extends ChangeNotifier {
 
   Future<Result<void>> _delete() async {
     final d = detail;
-    if (d == null || !d.product.archived) return Result.error(Exception('product $productId is not archived'));
+    if (d == null) return Result.error(Exception('product $productId is not loaded'));
     _frozen = (detail: d, info: archivedInfo);
     final r = await _supplements.deleteProduct(productId);
     if (r is Err<void>) _frozen = null;
@@ -356,6 +360,7 @@ class ProductDetailViewModel extends ChangeNotifier {
     _household?.cancel();
     archive.dispose();
     unarchive.dispose();
+    readDeleteSummary.dispose();
     delete.dispose();
     saveIngredients.dispose();
     super.dispose();

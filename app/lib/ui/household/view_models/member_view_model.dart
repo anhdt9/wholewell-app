@@ -175,6 +175,18 @@ class MemberViewModel extends ChangeNotifier {
     );
   }
 
+  List<DoseEntry>? _lastDeleted;
+
+  /// Lần đã uống trong ngày đang xem của sản phẩm đã xóa hẳn (lịch mất cùng sản phẩm, lần uống giữ tên; đặc tả
+  /// product-delete): chỉ xem. Ngày mới chưa tải xong thì giữ của ngày vừa xem, như [rows].
+  List<DoseEntry> get deletedProductDoses {
+    if (!_dayHandle.loaded) return _lastDeleted ?? const [];
+    return _lastDeleted = [
+      for (final d in _dayHandle.value.doses)
+        if (d.productId == null) d,
+    ]..sort((a, b) => a.at.compareTo(b.at));
+  }
+
   Product? productOf(int id) {
     for (final p in _catalog.value.products) {
       if (p.product.id == id) return p.product;
