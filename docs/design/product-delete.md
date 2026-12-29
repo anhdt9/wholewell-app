@@ -162,7 +162,7 @@ Không có màn mới. Thêm một dòng ở Chi tiết sản phẩm và thêm c
 | Lúc | Hiện gì |
 |---|---|
 | Đang đọc số lịch, số lần uống (rất ngắn) | Màn giữ nguyên; chạm thêm bỏ qua |
-| Đọc lỗi | Thông báo nhỏ "Chưa đọc được dữ liệu. Thử lại." Không mở hộp thoại |
+| Đọc lỗi | Thông báo nhỏ "Chưa đọc được dữ liệu." Không mở hộp thoại |
 | Đang xóa | Màn giữ nguyên tới khi đóng; chạm thêm bỏ qua |
 | Ghi lỗi | Hộp thoại "Chưa lưu được" dùng chung, màn giữ nguyên |
 | Xóa sản phẩm cuối cùng | Tab Bổ sung hiện màn trống có sẵn |
@@ -176,7 +176,7 @@ Không có màn mới. Thêm một dòng ở Chi tiết sản phẩm và thêm c
 | Lịch đang chạy, có của người nhà | {n} lịch uống đang chạy sẽ dừng, kể cả của người nhà. |
 | Lần uống đã ghi (đổi chữ) | {n} lần uống đã ghi vẫn được giữ với tên {tên}, lượng chất không đổi. |
 | Gợi ý lưu trữ | Nếu còn muốn dùng lại, hãy chọn Lưu trữ sản phẩm. |
-| Đọc lỗi | Chưa đọc được dữ liệu. Thử lại. |
+| Đọc lỗi | Chưa đọc được dữ liệu. |
 
 Câu về lần uống trước đây ghi "vẫn ở lại nhật ký". Nay số này gồm cả lần của người nhà, vốn không nằm trong nhật ký của bạn, nên đổi thành "vẫn được giữ".
 
