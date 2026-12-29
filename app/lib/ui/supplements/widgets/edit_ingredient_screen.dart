@@ -22,11 +22,15 @@ class EditIngredientScreen extends StatefulWidget {
     required this.viewModel,
     required this.initial,
     this.isNew = false,
+    this.labelNote,
     this.labelImages,
   });
 
   final ConfirmIngredientsViewModel viewModel;
   final EditableIngredient initial;
+
+  /// Câu nói nhãn ghi gì, ở đầu bảng, khi nhãn không ghi lượng của chất (đặc tả dong-nhan-khong-ghi-luong).
+  final String? labelNote;
 
   /// Ảnh nhãn của màn Xác nhận, cho dải ảnh hàng của [initial] (nếu có vùng).
   final LabelImageCache? labelImages;
@@ -206,6 +210,11 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (widget.labelNote case final note?)
+              Gutter(
+                bottom: AppSpacing.md,
+                child: NoticeCard(message: note),
+              ),
             for (final w in warnings)
               Gutter(
                 bottom: AppSpacing.md,

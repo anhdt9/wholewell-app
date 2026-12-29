@@ -12,6 +12,7 @@ import 'package:journal_db/models.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../domain/models/editable_ingredient.dart';
+import '../../../domain/models/uncounted_ingredient.dart';
 import '../../../domain/added_sugar.dart';
 import '../../../domain/form_highlight.dart' show formNamesOf, namesMethylfolate;
 import '../../../domain/label_ocr/label_row_region.dart';
@@ -22,6 +23,7 @@ import '../../../domain/supplement_label_parser.dart' show UnrecognizedRow;
 export '../../../domain/added_sugar.dart';
 export '../../../domain/label_ocr/label_row_region.dart';
 export '../../../domain/models/editable_ingredient.dart';
+export '../../../domain/models/uncounted_ingredient.dart';
 export '../../../domain/supplement_label_parser.dart' show UnrecognizedRow;
 
 /// Lý do một dòng phải kiểm qua bảng sửa dòng, theo thứ tự ưu tiên hiển thị.
@@ -60,12 +62,14 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
     required List<EditableIngredient> initialLines,
     this.rawOcrLines = const [],
     List<UnrecognizedRow> unrecognized = const [],
+    List<UncountedIngredient> uncounted = const [],
     this.rowRegions = const [],
     this.labelImages = const [],
     this.editing = false,
     this.fromDsld = false,
   }) : _lines = [...initialLines],
-       _unrecognized = [...unrecognized] {
+       _unrecognized = [...unrecognized],
+       _uncounted = [...uncounted] {
     _settings = settings.watch(notifyListeners);
     for (final l in _lines) {
       final r = LabelPercentCheck.pickReading(
@@ -121,6 +125,7 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
 
   final List<EditableIngredient> _lines;
   final List<UnrecognizedRow> _unrecognized;
+  final List<UncountedIngredient> _uncounted;
 
   /// Hàng có lượng mà bộ đọc không biết của chất nào: mục "Chưa nhận ra" (đặc tả label-reading-accuracy, mục 5). Không
   /// tính vào số đã xác nhận, không chặn Lưu.
@@ -140,6 +145,22 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
   /// bắt tích lại; sửa 17/12/2026); hàng rời mục "Chưa nhận ra".
   void addFromUnrecognized(UnrecognizedRow row, EditableIngredient line) {
     if (!_unrecognized.remove(row)) return;
+    _edited = true;
+    _lines.add(line);
+    notifyListeners();
+  }
+
+  /// Chất có trên nhãn mà nhãn không ghi lượng (sản phẩm từ thư viện nhãn): mục "Nhãn không ghi lượng" (đặc tả
+  /// dong-nhan-khong-ghi-luong). Không tính vào tổng, vào số đã xác nhận, không chặn Lưu.
+  List<UncountedIngredient> get uncounted => List.unmodifiable(_uncounted);
+
+  /// Dòng cho bảng Thêm dòng từ chất [item]: chọn sẵn chất và dạng; lượng, đơn vị để trống cho người dùng nhập.
+  EditableIngredient lineFromUncounted(UncountedIngredient item) =>
+      EditableIngredient(nutrientId: item.nutrientId, form: item.form, labelForm: item.labelForm);
+
+  /// Thêm dòng người dùng vừa xác nhận ở bảng Thêm dòng từ chất [item]; chất rời mục "Nhãn không ghi lượng".
+  void addFromUncounted(UncountedIngredient item, EditableIngredient line) {
+    if (!_uncounted.remove(item)) return;
     _edited = true;
     _lines.add(line);
     notifyListeners();

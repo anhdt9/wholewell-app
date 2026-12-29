@@ -172,7 +172,7 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
   Future<void> _openDsldProduct(DsldProductDetail detail) {
     final mapped = _vm.mapDsld(detail);
     return _openConfirm(
-      _vm.createConfirm(mapped.ingredients, fromDsld: true),
+      _vm.createConfirm(mapped.ingredients, uncounted: mapped.uncounted, fromDsld: true),
       barcode: mapped.barcode,
       name: mapped.displayName,
       boxRemaining: mapped.suggestedBoxRemaining,

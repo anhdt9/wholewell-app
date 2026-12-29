@@ -66,6 +66,9 @@ class DsldFact {
   /// Khẩu phần của lượng này khi bảng ghi nhiều cột khẩu phần (vd. "2 Tablet(s)"); rỗng khi bảng chỉ có một.
   final String serving;
 
+  /// % giá trị hằng ngày mà nhãn ghi thay cho lượng ("8", "<2"); rỗng khi dòng có lượng, hay nhãn ghi 0% hoặc không ghi %.
+  final String percent;
+
   const DsldFact({
     required this.ingredient,
     required this.category,
@@ -76,6 +79,7 @@ class DsldFact {
     this.level = 0,
     this.sameRow = false,
     this.serving = '',
+    this.percent = '',
   });
 }
 
