@@ -1,7 +1,7 @@
 # Đặc tả: Báo chất mà nhãn không ghi lượng (sản phẩm từ thư viện nhãn)
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
-Thiết kế UX: docs/design/dong-nhan-khong-ghi-luong.md (viết sau khi đặc tả được duyệt)
+Trạng thái: Đã duyệt (chủ dự án duyệt 29/12/2026, gồm cả nhóm C)  <!-- Nháp | Đã duyệt -->
+Thiết kế UX: [docs/design/dong-nhan-khong-ghi-luong.md](../design/dong-nhan-khong-ghi-luong.md)
 Bổ sung cho: [dsld-library](dsld-library.md), [label-reading-accuracy](label-reading-accuracy.md) mục 5
 
 ## Mục tiêu
@@ -93,6 +93,6 @@ Khi thêm sản phẩm bằng mã vạch hay tìm tên, người dùng biết ch
 - **Nhãn chụp ảnh:** giữ như cũ. Ở đó lượng trống thường do đọc ảnh sót, nên vẫn phải kiểm.
 - **Sản phẩm đã lưu:** không tự đổi. Sau khi lưu, màn chi tiết sản phẩm cũng không nhắc lại các chất này, vì muốn vậy phải thêm bảng vào CSDL.
 
-## Câu hỏi còn mở
+## Đã quyết
 
-1. **Có gộp nhóm C ("<1 g") vào mục mới không?** Đề xuất: có. Nhãn cũng không ghi lượng chính xác, và việc này bỏ được bước bắt sửa ở 1.047 sản phẩm. Không gộp thì các dòng đó vẫn chặn lưu như nay.
+1. Nhóm C ("<1 g") gộp vào mục mới (29/12/2026). Nhãn cũng không ghi lượng chính xác, và việc này bỏ được bước bắt sửa ở 1.047 sản phẩm.
