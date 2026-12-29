@@ -1,7 +1,7 @@
 # Đặc tả: Xóa hẳn sản phẩm
 
 Trạng thái: Đã duyệt (chủ dự án gộp PR #294, 17/12/2026)  <!-- Nháp | Đã duyệt -->
-Bổ sung "Xóa thẳng sản phẩm đang dùng" (cuối tệp): Nháp, chờ chủ dự án duyệt (29/12/2026)
+Bổ sung "Xóa thẳng sản phẩm đang dùng" (cuối tệp): Đã duyệt (chủ dự án, 29/12/2026)
 Thiết kế UX: [docs/design/product-delete.md](../design/product-delete.md)
 Thứ tự MVP: việc thêm, [status.md](../status.md) mục 264
 
@@ -60,7 +60,7 @@ Không có số hay quy tắc chuyên môn mới.
 
 ## Bổ sung 29/12/2026: xóa thẳng sản phẩm đang dùng
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án, 29/12/2026)  <!-- Nháp | Đã duyệt -->
 
 ### Mục tiêu
 
