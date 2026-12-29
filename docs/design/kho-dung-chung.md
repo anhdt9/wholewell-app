@@ -168,7 +168,7 @@ flowchart LR
     mọi lần đã bỏ tích thì dòng là "Đánh dấu cả ngày: Đã uống". Chỉ có khi ngày có lần đã qua giờ. Còn lần chưa tới
     giờ thì dòng là "Đánh dấu các lần đã qua: Không uống" ("…: Đã uống"), thông báo nói đúng số lần đã đổi và giờ còn giữ: "Đã bỏ 1 lần. Lịch 20:00 vẫn giữ nguyên.", "Đã đánh dấu 1 lần
     đã uống. Lịch 20:00 vẫn giữ nguyên." (rà soát luồng 21/12/2026, mục 7).
-  - Kho đã hết thì dòng phụ thêm "Kho đã hết, không trừ được". Không uống thể hiện bằng ô không tích.
+  - Kho đã hết thì dòng phụ thêm "Kho đã hết, không trừ được"; sản phẩm chưa thêm hộp nào thì "Chưa có hộp, không trừ được". Không uống thể hiện bằng ô không tích.
   - Đổi tab hiện ngay (mở màn thì tải sẵn mọi người nhà). Đổi ngày: giữ danh sách của ngày vừa xem tới khi ngày mới tải
     xong, trong lúc đó không chạm được.
 - **Người chưa so giới hạn** (dưới 18 tuổi, mang thai, cho con bú): dòng hồ sơ là "Không so giới hạn an toàn", không có
@@ -319,8 +319,8 @@ thẻ gồm tóm tắt, cảnh báo, các giờ liền nhau (không có tiêu đ
 | Không so giới hạn | Không so giới hạn an toàn cho {tên}: bản này chỉ so cho người lớn từ 18 tuổi, không mang thai, không cho con bú. {tên} vẫn dùng kho chung được. |
 | Lỗi | Nhập tên gọi. · Tên này đã có. · Nhập tuổi từ 1 đến 120. · Chọn giới. · Chọn Có hoặc Không. · Cần người nhà đồng ý trước khi lưu. · Chưa lưu được. Thử lại. |
 | Tab một người nhà | {Nam/Nữ} · {tuổi} tuổi · Thận trọng · Không so giới hạn an toàn · Lịch vượt giới hạn: {chất} · Các mức trong app dành cho người khỏe mạnh. Với tình trạng của {tên}, mức phù hợp có thể khác; hãy hỏi bác sĩ. · Kho trừ theo lịch từ {ngày}. Bỏ tích lần nào {tên} không uống để trả lại kho. Cảnh báo chưa tính thức ăn. |
-| Lịch sử uống | {n} {đơn vị} · Trong ngày · Chưa tới giờ · Kho đã hết, không trừ được · Đánh dấu cả ngày: Không uống · Đánh dấu cả ngày: Đã uống · Đánh dấu các lần đã qua: Không uống · Đánh dấu các lần đã qua: Đã uống · Không có lịch uống ngày này. |
-| Thông báo nhỏ | Đã đánh dấu không uống · trả {n} {đơn vị} {sản phẩm} vào kho · Đã đánh dấu đã uống · trừ {n} {đơn vị} {sản phẩm} · Đã đánh dấu không uống · Đã đánh dấu đã uống · kho đã hết, không trừ được · Đã đánh dấu cả ngày không uống · Đã đánh dấu cả ngày đã uống · Đã bỏ {n} lần. Lịch {giờ} vẫn giữ nguyên. · Đã đánh dấu {n} lần đã uống. Lịch {giờ} vẫn giữ nguyên. · Đã xóa {tên} (không có Hoàn tác: xóa hẳn) · Hoàn tác (sau mỗi lần đổi lịch sử) |
+| Lịch sử uống | {n} {đơn vị} · Trong ngày · Chưa tới giờ · Kho đã hết, không trừ được · Chưa có hộp, không trừ được · Đánh dấu cả ngày: Không uống · Đánh dấu cả ngày: Đã uống · Đánh dấu các lần đã qua: Không uống · Đánh dấu các lần đã qua: Đã uống · Không có lịch uống ngày này. |
+| Thông báo nhỏ | Đã đánh dấu không uống · trả {n} {đơn vị} {sản phẩm} vào kho · Đã đánh dấu đã uống · trừ {n} {đơn vị} {sản phẩm} · Đã đánh dấu không uống · Đã đánh dấu đã uống · kho đã hết, không trừ được · Đã đánh dấu đã uống · chưa có hộp, không trừ được · Đã đánh dấu cả ngày không uống · Đã đánh dấu cả ngày đã uống · Đã bỏ {n} lần. Lịch {giờ} vẫn giữ nguyên. · Đã đánh dấu {n} lần đã uống. Lịch {giờ} vẫn giữ nguyên. · Đã xóa {tên} (không có Hoàn tác: xóa hẳn) · Hoàn tác (sau mỗi lần đổi lịch sử) |
 | Menu ⋮ | Sửa thông tin · Xóa {tên} (tên người của tab đang chọn, vd. "Xóa bố Tuấn") |
 | Xác nhận xóa | Xóa {tên}? Thông tin, thời gian biểu và lịch sử uống của {tên} bị xóa khỏi máy. Số đã trừ khỏi kho giữ nguyên. |
 | Thêm giờ, Sửa giờ | Thêm giờ cho {tên} · Sửa giờ cho {tên} · Lịch của {tên} vượt giới hạn an toàn |

@@ -134,8 +134,7 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
         lines: doseLinesFromIngredients(pack, detail.ingredients, schedule.servings),
         expiredBoxes: expiredBoxes,
         link: asExtra ? const DoseLinkExtra() : DoseLinkScheduled((scheduleId: schedule.id, day: scheduleDay)),
-        summary: (outOfStock, near, occurrence) =>
-            ScheduledLoggedSummary(asExtra ? null : schedule.timeOfDay, outOfStock: outOfStock),
+        summary: (stock, near, occurrence) => ScheduledLoggedSummary(asExtra ? null : schedule.timeOfDay, stock: stock),
       ),
     );
   }
@@ -208,8 +207,9 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
     final base = _feedback(
       doseId: recorded.last.$2.id,
       shortfall: recorded.fold<double>(0, (s, r) => s + r.$2.shortfall),
+      noBoxes: recorded.every((r) => r.$2.shortfall <= 0 || r.$2.noBoxes),
       productId: short.length == 1 ? short.single : null,
-      summary: (outOfStock) => ScheduledGroupSummary(recorded.length, outOfStock: outOfStock),
+      summary: (stock) => ScheduledGroupSummary(recorded.length, stock: stock),
       before: before,
       after: after,
       addedLines: [
@@ -221,6 +221,7 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
       savedDoseIds: [for (final (_, r) in recorded) r.id],
       stockShortfall: base.stockShortfall,
       shortfallProductId: base.shortfallProductId,
+      shortfallNoBoxes: base.shortfallNoBoxes,
       summary: base.summary,
       newUlFlags: base.newUlFlags,
       stillOverUl: base.stillOverUl,
@@ -281,13 +282,13 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
       lines: lines,
       expiredBoxes: expiredBoxes,
       link: link,
-      summary: (outOfStock, near, occurrence) => near == null
-          ? LoggedSummary(summaryLabel, outOfStock: outOfStock)
+      summary: (stock, near, occurrence) => near == null
+          ? LoggedSummary(summaryLabel, stock: stock)
           : LinkedLoggedSummary(
               summaryLabel,
               occurrence == null ? null : near.timeOfDay,
               anytime: near.anytime,
-              outOfStock: outOfStock,
+              stock: stock,
             ),
     ),
   );
@@ -303,7 +304,7 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
     required List<IntakeLine> lines,
     required ExpiredBoxChoice expiredBoxes,
     required DoseLink link,
-    required FeedbackSummary Function(bool outOfStock, DoseLinkCandidate? near, OccurrenceRef? occurrence) summary,
+    required FeedbackSummary Function(StockNotice stock, DoseLinkCandidate? near, OccurrenceRef? occurrence) summary,
   }) async {
     final j = _db.journal;
     if (j == null) return _failed;
@@ -352,8 +353,9 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
     final fb = _feedback(
       doseId: recorded.id,
       shortfall: recorded.shortfall,
+      noBoxes: recorded.noBoxes,
       productId: productId,
-      summary: (outOfStock) => summary(outOfStock, near, occ),
+      summary: (stock) => summary(stock, near, occ),
       before: before,
       after: await _reportAfterWrite(j, at),
       addedLines: lines,
@@ -413,8 +415,9 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
     final fb = _feedback(
       doseId: recorded.id,
       shortfall: recorded.shortfall,
+      noBoxes: recorded.noBoxes,
       productId: productId,
-      summary: (outOfStock) => DoseUpdatedSummary(summaryLabel, outOfStock: outOfStock),
+      summary: (stock) => DoseUpdatedSummary(summaryLabel, stock: stock),
       before: before,
       after: await _reportAfterWrite(j, at),
       addedLines: lines,
@@ -590,8 +593,9 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
   FoodLogFeedback _feedback({
     required int doseId,
     required double shortfall,
+    required bool noBoxes,
     required int? productId,
-    required FeedbackSummary Function(bool outOfStock) summary,
+    required FeedbackSummary Function(StockNotice stock) summary,
     required DailyReport? before,
     required DailyReport? after,
     required List<IntakeLine> addedLines,
@@ -608,7 +612,11 @@ class JournalSupplementDoseRepository implements SupplementDoseRepository {
       savedDoseId: doseId,
       stockShortfall: shortfall,
       shortfallProductId: shortfall > 0 ? productId : null,
-      summary: summary(shortfall > 0 && newFlags.isEmpty),
+      shortfallNoBoxes: shortfall > 0 && noBoxes,
+      summary: summary(switch (shortfall > 0 && newFlags.isEmpty) {
+        true => noBoxes ? StockNotice.noBoxes : StockNotice.empty,
+        false => StockNotice.none,
+      }),
       newUlFlags: newFlags,
       stillOverUl: stillOver,
     );

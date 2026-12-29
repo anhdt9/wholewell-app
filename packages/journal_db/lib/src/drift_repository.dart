@@ -2313,10 +2313,13 @@ class DriftJournalRepository implements JournalRepository {
     final (ms, tz, day) = _when(d.at);
     final deductions = <BoxDeduction>[];
     var shortfall = 0.0;
+    var noBoxes = false;
     if (d.productId != null && d.deductStock) {
       final product = await _product(d.productId!);
+      final boxes = await _boxesOf(d.productId!, includeEmpty: true);
+      noBoxes = boxes.isEmpty;
       final plan = planStockDeduction(
-        boxes: await _boxesOf(d.productId!),
+        boxes: boxes,
         need: doseUnits(d.servings, product.unitsPerServing),
         at: d.at,
         choice: d.expiredBoxes,
@@ -2362,7 +2365,7 @@ class DriftJournalRepository implements JournalRepository {
         [o.scheduleId, o.day, id, _nowMs],
       );
     }
-    return DoseRecorded(id, shortfall);
+    return DoseRecorded(id, shortfall, noBoxes: noBoxes && shortfall > 0);
   }
 
   Future<void> _deleteDoseTx(int id) async {
@@ -2411,11 +2414,14 @@ class DriftJournalRepository implements JournalRepository {
         // Kế hoạch trừ trên kho đã trả lại phần của lần cũ; cần hỏi thì dừng trước mọi thay đổi.
         var newDeductions = const <BoxDeduction>[];
         var shortfall = 0.0;
+        var noBoxes = false;
         if (productId != null && !stockUnchanged) {
+          final boxes = await _boxesOf(productId, includeEmpty: true);
+          noBoxes = boxes.isEmpty;
           final product = await _product(productId);
           final restored = [for (final r in oldDeductions) BoxDeduction(r['box_id']! as int, -_d(r['amount']))];
           final plan = planStockDeduction(
-            boxes: applyStockDeductions(await _boxesOf(productId, includeEmpty: true), restored),
+            boxes: applyStockDeductions(boxes, restored),
             need: doseUnits(input.servings, product.unitsPerServing),
             at: input.at,
             choice: input.expiredBoxes,
@@ -2452,7 +2458,7 @@ class DriftJournalRepository implements JournalRepository {
         );
         await _update('DELETE FROM intake_lines WHERE dose_entry_id = ?', [input.doseId]);
         await _insertLines(input.lines, doseId: input.doseId, day: day);
-        return DoseRecorded(input.doseId, shortfall);
+        return DoseRecorded(input.doseId, shortfall, noBoxes: noBoxes && shortfall > 0);
       }),
     );
   }

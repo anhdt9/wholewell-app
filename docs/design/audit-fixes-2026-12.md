@@ -24,7 +24,7 @@ flowchart LR
 |---|---|
 | Ghi một lần (bổ sung) | Vitamin E: thêm "Nhãn không ghi", mặc định |
 | Xác nhận thành phần (từ quét, ảnh, DSLD) | Dòng số kiểu hàng nghìn, dòng DSLD khác lượng giữa các nhóm: đánh dấu "Cần kiểm" như dòng AI hiện nay |
-| Thông tin sản phẩm (từ DSLD) | Khẩu phần theo thìa không ghi gam: ô số đơn vị trống, dòng nhắc |
+| Thông tin sản phẩm (từ DSLD) | Khẩu phần theo thìa, lần xịt không ghi gam hay mL: ô số đơn vị trống, dòng nhắc |
 | Ghi món theo nhãn | Niacin chỉ còn đơn vị mg |
 | Phản hồi sau khi ghi món | Câu "vẫn vượt giới hạn" theo đơn vị đã chọn |
 | Tôi → Sao lưu (Drive) | Báo khác tài khoản; hộp xác nhận cho cờ cũ |
@@ -50,14 +50,16 @@ flowchart LR
 
 Cùng nhãn "Cần kiểm" và cùng quy tắc chặn lưu khi chưa mở bảng sửa dòng như hiện nay.
 
-### Thông tin sản phẩm: khẩu phần theo thìa
+### Thông tin sản phẩm: chưa rõ khẩu phần
+
+Dùng chung cho nhãn ghi theo thìa, lần xịt, lần bơm mà không ghi gam hay mL, và nhãn ghi nhiều khẩu phần (sửa câu 29/12/2026).
 
 ```
 │ Đơn vị đếm        [ g ▾ ]                  │
 │ Số đơn vị mỗi khẩu phần *                  │
 │ [                ]                         │  ← trống, bắt buộc
-│ Nhãn ghi khẩu phần theo thìa, không ghi số │  ← chữ nhỏ, xám
-│ gam. Nhập theo nhãn hoặc chọn đơn vị khác. │
+│ Chưa rõ một khẩu phần là bao nhiêu. Nhập   │  ← chữ nhỏ, xám
+│ theo nhãn hoặc chọn đơn vị khác.           │
 ```
 
 ### Tôi → Sao lưu: tài khoản khác
@@ -98,7 +100,7 @@ Email che bớt như màn Drive hiện nay (nếu màn hiện đầy đủ email
 | Vị trí | Chữ hiển thị |
 |---|---|
 | Vitamin E, lựa chọn mới | Nhãn không ghi |
-| Dòng nhắc khẩu phần theo thìa | Nhãn ghi khẩu phần theo thìa, không ghi số gam. Nhập theo nhãn hoặc chọn đơn vị khác. |
+| Dòng nhắc chưa rõ khẩu phần | Chưa rõ một khẩu phần là bao nhiêu. Nhập theo nhãn hoặc chọn đơn vị khác. |
 | Khác tài khoản | Đây không phải tài khoản đã yêu cầu xóa. Chưa xóa gì trên tài khoản này. |
 | Nút | Đăng nhập lại |
 | Hộp xác nhận, tiêu đề | Xóa bản sao lưu trên Google Drive? |

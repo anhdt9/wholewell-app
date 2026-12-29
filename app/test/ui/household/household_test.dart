@@ -554,6 +554,34 @@ void main() {
     },
   );
 
+  testWidgets('sản phẩm chưa có hộp: lịch sử uống ghi "Chưa có hộp, không trừ được"', (tester) async {
+    usePhoneViewport(tester, size: const Size(412, 1400));
+    await withClock(Clock.fixed(_now), () async {
+      final state = await _state();
+      addTearDown(state.dispose);
+      final pid = await state.journal.addProduct('Magie', CountUnit.tablet, 1);
+      await withClock(Clock.fixed(DateTime(2026, 12, 20, 7)), () async {
+        await state.journal.setHouseholdEnabled(true);
+        final id = await state.journal.addHouseholdMember(_mom);
+        await state.journal.forMember(id).addSchedule(pid, 480, 1, validFrom: _today);
+      });
+      final id = (await state.journal.householdMembers()).single.id;
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+      unawaited(_router(tester).push(AppRoutes.householdFor(member: id)));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Chưa có hộp, không trừ được'), findsOneWidget);
+      expect(find.textContaining('Kho đã hết'), findsNothing);
+
+      await tester.tap(_dose('08:00', 'Magie', '1 viên'));
+      await tester.pumpAndSettle();
+      expect(find.text('Đã đánh dấu không uống'), findsOneWidget);
+      await tester.tap(_dose('08:00', 'Magie', '1 viên'));
+      await tester.pumpAndSettle();
+      expect(find.text('Đã đánh dấu đã uống · chưa có hộp, không trừ được'), findsOneWidget);
+    });
+  });
+
   testWidgets('sửa tên sau 11 tháng: giữ mốc nhập tuổi, ngày trả lời thận trọng; tuổi vẫn tăng đúng hạn', (
     tester,
   ) async {

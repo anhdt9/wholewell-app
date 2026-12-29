@@ -139,6 +139,12 @@ abstract class AppLocalizations {
   /// **'{summary} · Kho đã hết'**
   String feedbackOutOfStock(String summary);
 
+  /// Phản hồi sau khi ghi lần uống của sản phẩm chưa thêm hộp nào: câu tóm tắt rồi nhắc chưa có hộp.
+  ///
+  /// In vi, this message translates to:
+  /// **'{summary} · Chưa có hộp'**
+  String feedbackNoBoxes(String summary);
+
   /// Phản hồi sau khi sửa món: tên và khẩu phần mới.
   ///
   /// In vi, this message translates to:
@@ -6529,11 +6535,11 @@ abstract class AppLocalizations {
   /// **'Nhãn không ghi'**
   String get doseVitEUnknown;
 
-  /// Thông tin sản phẩm từ DSLD: khẩu phần theo thìa không có khối lượng.
+  /// Thông tin sản phẩm từ DSLD: nhãn ghi theo thìa, lần xịt mà không ghi gam hay mL, hoặc ghi nhiều khẩu phần.
   ///
   /// In vi, this message translates to:
-  /// **'Nhãn ghi khẩu phần theo thìa, không ghi số gam. Nhập theo nhãn hoặc chọn đơn vị khác.'**
-  String get productServingSpoonHint;
+  /// **'Chưa rõ một khẩu phần là bao nhiêu. Nhập theo nhãn hoặc chọn đơn vị khác.'**
+  String get productServingUnclearHint;
 
   /// Sau khi ghi món: chất vẫn vượt giới hạn, kèm lượng trong ngày.
   ///
@@ -10183,6 +10189,12 @@ abstract class AppLocalizations {
   /// **'Kho đã hết, không trừ được'**
   String get householdOutOfStock;
 
+  /// Lần đã uống của sản phẩm chưa thêm hộp nào.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có hộp, không trừ được'**
+  String get householdNoBoxes;
+
   /// Dòng cuối thẻ lịch sử uống: bỏ tích mọi lần đã qua giờ của ngày đang xem.
   ///
   /// In vi, this message translates to:
@@ -10260,6 +10272,12 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Đã đánh dấu đã uống · kho đã hết, không trừ được'**
   String get householdSnackTakenNoStock;
+
+  /// Thông báo nhỏ khi tích lại một lần của sản phẩm chưa thêm hộp nào.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã đánh dấu đã uống · chưa có hộp, không trừ được'**
+  String get householdSnackTakenNoBoxes;
 
   /// Thông báo nhỏ khi bỏ tích cả ngày.
   ///

@@ -194,6 +194,9 @@ class MemberViewModel extends ChangeNotifier {
     return null;
   }
 
+  /// Sản phẩm chưa có hộp nào: lần không trừ được kho ghi "Chưa có hộp", không phải "Kho đã hết".
+  bool hasNoBoxes(int productId) => _catalog.value.products.any((p) => p.product.id == productId && p.boxes.isEmpty);
+
   /// Các lần đã qua giờ của ngày đang xem.
   List<MemberDoseRow> get _past => [
     for (final r in rows)

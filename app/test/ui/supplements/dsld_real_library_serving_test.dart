@@ -77,6 +77,22 @@ void main() {
       expect((await mapped(26736)).servingNeedsInput, isTrue);
     });
 
+    test('bột, nước mà số đứng đầu đếm lần xịt, lần bơm, miligam: không lấy làm số mL, số gam', () async {
+      for (final (id, text, unit, units) in const <(int, String, CountUnit, double?)>[
+        (53439, '8 Spray(s)', CountUnit.ml, null),
+        (258256, '1 Pump(s) [2 mL]', CountUnit.ml, null), // lượng chất là của 4 lần bơm
+        (326089, '7 Spray(s) [0.03 fl.oz / 0.98 mL]', CountUnit.ml, 0.98),
+        (321550, '6 Spray(s) [approx. .16 mL/spray]', CountUnit.ml, null), // lượng của một lần xịt
+        (248552, '4 Pump(s) [2 mL]', CountUnit.ml, null), // lượng chất ghi cho 1 và 4 lần bơm
+        (75661, '1 Tea Bag(s) [Makes 8 fl oz 240 ml]', CountUnit.ml, null), // ấm trà pha ra
+        (330391, '50 Milligram(s)', CountUnit.g, 0.05),
+        (330731, '1500 Milligram(s) [about 1/2 tsp]', CountUnit.g, 1.5),
+      ]) {
+        expect(await serving(id), (text, unit, units), reason: 'DSLD $id');
+      }
+      expect((await mapped(53439)).servingNeedsInput, isTrue);
+    });
+
     test('kiểm lại f2ccbf7: phần đầu ghi khoảng thì không lấy lượng ở phần sau', () async {
       final (text13892, _, ups13892) = await serving(13892);
       expect((text13892, ups13892), ('0.25 tsp [1.25-2.5 g]; 2.5 g [1/2 teaspoon]', null));

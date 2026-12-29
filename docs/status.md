@@ -1828,3 +1828,11 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - App không đổi % ra lượng.
     - Thư viện nhãn `2026.01.16-7`: thêm bảng `fact_percents` (6.162 dòng), tệp nén tăng 0,03 MB; các bảng cũ giống hệt. Chạy lại cả 94.612 sản phẩm: mọi dòng có lượng giống hệt trước.
     - Test: `dsld_uncounted_test`, `uncounted_ingredients_test` (mới), `dsld_library_test`.
+    - Thử trên S24 (bản #383): mục mới, dòng báo, nút "Thêm" và "Xác nhận tất cả" chạy đúng ở hai sản phẩm thật.
+353. **Khẩu phần dạng xịt, và "Chưa có hộp" thay cho "Kho đã hết"** (29/12/2026, nhánh `sua/khau-phan-xit-chua-co-hop`; sửa lỗi).
+    - Thêm từ thư viện nhãn: "8 Spray(s)" không còn điền thành 8 mL, "50 Milligram(s)" không còn thành 50 g. Miligam đổi ra gam; lần xịt, lần bơm, lọ và nhãn không ghi khẩu phần thì để trống cho người dùng nhập, trừ khi nhãn ghi kèm lượng của cả khẩu phần. Lượng chất không đổi, chỉ số trừ kho trước đây sai.
+    - Chạy lại cả 94.612 sản phẩm: 266 sản phẩm đổi khẩu phần điền sẵn (239 để trống, 27 lấy đúng lượng nhãn ghi), còn lại giống hệt.
+    - Câu nhắc ở ô trống nay là "Chưa rõ một khẩu phần là bao nhiêu…", vì câu cũ chỉ nói về thìa.
+    - Ghi lần uống của sản phẩm chưa thêm hộp nào: phản hồi, bảng cảnh báo và lịch sử uống của người nhà ghi "Chưa có hộp", như danh sách sản phẩm.
+    - Sản phẩm đã lưu không tự đổi.
+    - Test: `dsld_real_library_serving_test`, `repository_test`, `food_dose_repositories_test`, `supplement_quick_log_test`, `household_test`.

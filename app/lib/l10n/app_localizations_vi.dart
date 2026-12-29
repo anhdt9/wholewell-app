@@ -46,6 +46,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String feedbackNoBoxes(String summary) {
+    return '$summary · Chưa có hộp';
+  }
+
+  @override
   String feedbackSaved(String name, String portion) {
     return 'Đã lưu $name, $portion';
   }
@@ -3809,8 +3814,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get doseVitEUnknown => 'Nhãn không ghi';
 
   @override
-  String get productServingSpoonHint =>
-      'Nhãn ghi khẩu phần theo thìa, không ghi số gam. Nhập theo nhãn hoặc chọn đơn vị khác.';
+  String get productServingUnclearHint => 'Chưa rõ một khẩu phần là bao nhiêu. Nhập theo nhãn hoặc chọn đơn vị khác.';
 
   @override
   String feedbackStillOverAmount(String name, String amount, String unit) {
@@ -6106,6 +6110,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get householdOutOfStock => 'Kho đã hết, không trừ được';
 
   @override
+  String get householdNoBoxes => 'Chưa có hộp, không trừ được';
+
+  @override
   String get householdDaySkip => 'Đánh dấu cả ngày: Không uống';
 
   @override
@@ -6153,6 +6160,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get householdSnackTakenNoStock => 'Đã đánh dấu đã uống · kho đã hết, không trừ được';
+
+  @override
+  String get householdSnackTakenNoBoxes => 'Đã đánh dấu đã uống · chưa có hộp, không trừ được';
 
   @override
   String get householdSnackDaySkipped => 'Đã đánh dấu cả ngày không uống';

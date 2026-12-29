@@ -3,43 +3,46 @@ library;
 
 import 'package:health_engine/health_engine.dart';
 
+/// Câu về kho kèm phản hồi sau khi ghi lần uống: trừ đủ (không nói gì), kho đã hết, hay chưa thêm hộp nào.
+enum StockNotice { none, empty, noBoxes }
+
 /// Câu tóm tắt của phản hồi, theo kiểu (rà soát 03/12, L6): lớp dữ liệu không viết chữ hiển thị; giao diện lấy chữ từ
 /// `app_vi.arb` (`feedbackSummaryText`).
 sealed class FeedbackSummary {
   const FeedbackSummary();
 }
 
-/// "Đã ghi {name}, {portion}" ([portion] null: "Đã ghi {name}"); [outOfStock]: thêm "· Kho đã hết".
+/// "Đã ghi {name}, {portion}" ([portion] null: "Đã ghi {name}"); [stock]: thêm "· Kho đã hết" hay "· Chưa có hộp".
 class LoggedSummary extends FeedbackSummary {
   final String name;
   final String? portion;
-  final bool outOfStock;
-  const LoggedSummary(this.name, {this.portion, this.outOfStock = false});
+  final StockNotice stock;
+  const LoggedSummary(this.name, {this.portion, this.stock = StockNotice.none});
 }
 
-/// Lần uống theo lịch: "Đã ghi lần uống {HH:mm} theo lịch"; [timeOfDay] null: "Đã ghi lần uống thêm". [outOfStock]:
-/// thêm "· Kho đã hết".
+/// Lần uống theo lịch: "Đã ghi lần uống {HH:mm} theo lịch"; [timeOfDay] null: "Đã ghi lần uống thêm". [stock]:
+/// thêm "· Kho đã hết" hay "· Chưa có hộp".
 class ScheduledLoggedSummary extends FeedbackSummary {
   final int? timeOfDay;
-  final bool outOfStock;
-  const ScheduledLoggedSummary(this.timeOfDay, {this.outOfStock = false});
+  final StockNotice stock;
+  const ScheduledLoggedSummary(this.timeOfDay, {this.stock = StockNotice.none});
 }
 
 /// Ghi nhanh gần giờ lịch: "Đã ghi {name}, tính cho lần {HH:mm}"; [timeOfDay] null: "Đã ghi {name}, uống thêm".
-/// [anytime]: lịch không giờ cố định, ghi "trong ngày" thay cho giờ. [outOfStock]: thêm "· Kho đã hết".
+/// [anytime]: lịch không giờ cố định, ghi "trong ngày" thay cho giờ. [stock]: thêm "· Kho đã hết" hay "· Chưa có hộp".
 class LinkedLoggedSummary extends FeedbackSummary {
   final String name;
   final int? timeOfDay;
   final bool anytime;
-  final bool outOfStock;
-  const LinkedLoggedSummary(this.name, this.timeOfDay, {this.anytime = false, this.outOfStock = false});
+  final StockNotice stock;
+  const LinkedLoggedSummary(this.name, this.timeOfDay, {this.anytime = false, this.stock = StockNotice.none});
 }
 
-/// Ghi cả khung giờ: "Đã ghi {count} lần uống"; [outOfStock]: thêm "· Kho đã hết" (đặc tả audit-ux-2026-12, mục A).
+/// Ghi cả khung giờ: "Đã ghi {count} lần uống"; [stock]: thêm "· Kho đã hết" hay "· Chưa có hộp" (đặc tả audit-ux-2026-12, mục A).
 class ScheduledGroupSummary extends FeedbackSummary {
   final int count;
-  final bool outOfStock;
-  const ScheduledGroupSummary(this.count, {this.outOfStock = false});
+  final StockNotice stock;
+  const ScheduledGroupSummary(this.count, {this.stock = StockNotice.none});
 }
 
 /// Ghi lại cả một bữa đã ăn: "Đã ghi {count} món vào bữa {meal}" (đặc tả food-repeat-meal).
@@ -50,11 +53,11 @@ class MealRepeatedSummary extends FeedbackSummary {
 }
 
 /// "Đã lưu {name}, {portion}" (sửa món).
-/// Sửa lần uống: "Đã lưu {name}"; [outOfStock]: thêm "· Kho đã hết".
+/// Sửa lần uống: "Đã lưu {name}"; [stock]: thêm "· Kho đã hết" hay "· Chưa có hộp".
 class DoseUpdatedSummary extends FeedbackSummary {
   final String name;
-  final bool outOfStock;
-  const DoseUpdatedSummary(this.name, {this.outOfStock = false});
+  final StockNotice stock;
+  const DoseUpdatedSummary(this.name, {this.stock = StockNotice.none});
 }
 
 class SavedSummary extends FeedbackSummary {
@@ -103,6 +106,9 @@ class FoodLogFeedback {
   final List<int> savedDoseIds;
   final double stockShortfall;
   final int? shortfallProductId;
+
+  /// Mọi sản phẩm thiếu kho đều chưa có hộp nào: ghi "Chưa có hộp" thay cho "Kho đã hết".
+  final bool shortfallNoBoxes;
   final FeedbackSummary summary;
   final List<UlFlag> newUlFlags;
   final List<StillOverUl> stillOverUl;
@@ -116,6 +122,7 @@ class FoodLogFeedback {
     this.savedDoseIds = const [],
     this.stockShortfall = 0,
     this.shortfallProductId,
+    this.shortfallNoBoxes = false,
     required this.summary,
     this.newUlFlags = const [],
     this.stillOverUl = const [],

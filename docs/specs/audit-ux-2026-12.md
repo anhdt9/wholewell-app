@@ -66,7 +66,7 @@ Không có số hay quy tắc dinh dưỡng mới.
 - **Hộp hết hạn:** hỏi một lần cho cả nhóm, bằng hộp thoại đã có. Lựa chọn áp cho mọi sản phẩm chỉ còn hộp hết hạn.
 - **Hoàn tác:** gỡ cả nhóm trong một giao dịch. Dùng `ScheduledDoseActions.undoGroup(ids)`, không giữ ViewModel đã hủy (như P1-2).
 - **Phản hồi:**
-  - **Không vượt:** thông báo nhỏ "Đã ghi N lần uống", nút Hoàn tác. Có sản phẩm hết kho thì thêm "· Kho đã hết". Nút "Thêm hộp" chỉ có khi đúng một sản phẩm hết kho.
+  - **Không vượt:** thông báo nhỏ "Đã ghi N lần uống", nút Hoàn tác. Có sản phẩm hết kho thì thêm "· Kho đã hết"; mọi sản phẩm thiếu kho đều chưa có hộp nào thì thêm "· Chưa có hộp" (29/12/2026). Nút "Thêm hộp" chỉ có khi đúng một sản phẩm hết kho.
   - **Vượt giới hạn mới:** một bảng cảnh báo cho cả nhóm, liệt kê mọi chất vừa vượt. Nút "Hoàn tác lần ghi" gỡ cả nhóm.
 
 ### B. Nút Quay lại (L3)
