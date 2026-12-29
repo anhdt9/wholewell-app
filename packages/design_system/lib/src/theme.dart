@@ -40,6 +40,17 @@ final _textTheme = TextTheme(
   labelSmall: _style(11, 14, FontWeight.w600),
 );
 
+/// Chuyển màn: giữ hiệu ứng mặc định của từng nền tảng, nhưng trên Android không chụp ảnh màn mới.
+///
+/// Mặc định Material chụp khung hình đầu của màn mới rồi trượt tấm ảnh đó tới hết hiệu ứng (450 ms). Màn nào đọc dữ liệu
+/// xong sau khung đầu thì người dùng thấy màn trống gần nửa giây dù dữ liệu đã có sau vài chục ms.
+final _pageTransitions = PageTransitionsTheme(
+  builders: {
+    ...const PageTransitionsTheme().builders,
+    TargetPlatform.android: const PredictiveBackPageTransitionsBuilder(allowSnapshotting: false),
+  },
+);
+
 /// Tạo [ThemeData] mật độ cao cho chế độ [brightness] từ bảng màu [palette] của app (thiết kế dai-tu-giao-dien; bỏ
 /// khuôn Material 3 theo quyết định chủ dự án 10/12/2026).
 ///
@@ -61,6 +72,7 @@ ThemeData buildAppTheme({
     scaffoldBackgroundColor: ds.canvas,
     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
     visualDensity: VisualDensity.standard,
+    pageTransitionsTheme: _pageTransitions,
     extensions: [ds, ...extensions],
   );
   final t = base.textTheme;

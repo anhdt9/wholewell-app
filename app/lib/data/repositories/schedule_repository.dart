@@ -25,7 +25,13 @@ const unmarkedDays = 7;
 Future<List<UnmarkedDose>> loadUnmarkedDoses(JournalRepository journal, String today) async {
   final t = DateTime.parse(today);
   final days = [for (var i = 1; i <= unmarkedDays; i++) dayKey(DateTime(t.year, t.month, t.day - i, 12))];
-  final (schedules, products) = await (journal.schedulesFrom(days.last), journal.listProducts()).wait;
+  // Dấu của cả khoảng ngày trong một truy vấn, không truy vấn từng ngày.
+  final (schedules, products, occurrences) = await (
+    journal.schedulesFrom(days.last),
+    journal.listProducts(),
+    journal.occurrencesBetween(days.last, days.first),
+  ).wait;
+  final marked = {for (final o in occurrences) (o.scheduleId, o.day)};
   final active = {for (final p in products) p.product.id};
   final out = <UnmarkedDose>[];
   for (final day in days) {
@@ -35,10 +41,9 @@ Future<List<UnmarkedDose>> loadUnmarkedDoses(JournalRepository journal, String t
         if (active.contains(s.productId) && s.runsOn(day) && !s.anytime) s,
     ];
     if (due.isEmpty) continue;
-    final marked = {for (final o in await journal.occurrencesOn(day)) o.scheduleId};
     out.addAll([
       for (final s in due.reversed)
-        if (!marked.contains(s.id)) (schedule: s, day: day),
+        if (!marked.contains((s.id, day))) (schedule: s, day: day),
     ]);
   }
   return out;
