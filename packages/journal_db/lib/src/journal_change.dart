@@ -163,7 +163,7 @@ abstract final class JournalWrites {
   /// Lưu trữ sản phẩm kết thúc các lịch của nó.
   static const archiveProduct = {JournalTables.products, JournalTables.schedules};
 
-  /// Xóa hẳn sản phẩm đã lưu trữ: xóa thành phần, hộp (kèm dòng trừ kho), lịch (kèm trạng thái lần theo lịch); lần
+  /// Xóa hẳn sản phẩm: xóa thành phần, hộp (kèm dòng trừ kho), lịch (kèm trạng thái lần theo lịch); lần
   /// uống bỏ mã sản phẩm.
   static const deleteProduct = {
     JournalTables.products,

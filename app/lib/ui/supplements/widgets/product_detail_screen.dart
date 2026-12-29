@@ -1,10 +1,12 @@
 /// Màn Sản phẩm (K2): tên, kho, thành phần mỗi khẩu phần, cách dùng trên nhãn, lịch uống, quản lý; nút "Ghi lần
-/// uống" ghim đáy. Sản phẩm đã lưu trữ (đặc tả archived-products): nhãn "Đã lưu trữ", số lần đã uống thay nhóm Lịch,
-/// không có "Lưu trữ sản phẩm" mà có "Xóa hẳn sản phẩm" (đặc tả product-delete); nút ghim đáy là "Dùng lại".
+/// uống" ghim đáy. Cuối nhóm Quản lý luôn có "Xóa hẳn sản phẩm" (đặc tả product-delete). Sản phẩm đã lưu trữ (đặc tả
+/// archived-products): nhãn "Đã lưu trữ", số lần đã uống thay nhóm Lịch, không có "Lưu trữ sản phẩm"; nút ghim đáy là
+/// "Dùng lại".
 library;
 
 import 'dart:async';
 
+import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
@@ -59,18 +61,35 @@ class ProductDetailScreen extends StatelessWidget {
     }
   }
 
-  /// Xóa hẳn sản phẩm đã lưu trữ (đặc tả product-delete): hỏi một lần, xóa xong đóng màn, báo bằng thông báo nhỏ.
+  /// Xóa hẳn sản phẩm (đặc tả product-delete): hỏi một lần, nói đủ những gì mất và còn lại, xóa xong đóng màn, báo bằng
+  /// thông báo nhỏ.
   Future<void> _delete(BuildContext context) async {
     final cmd = viewModel.delete;
-    if (cmd.running) return;
+    final read = viewModel.readDeleteSummary;
+    if (cmd.running || read.running) return;
     final l10n = AppLocalizations.of(context);
     final name = viewModel.detail?.product.name ?? '';
-    final doses = viewModel.archivedInfo?.doseCount ?? 0;
-    final body = l10n.productDeleteBody(name);
+    await read.execute();
+    if (!context.mounted) return;
+    final result = read.result;
+    read.clearResult();
+    if (result is! Ok<ProductDeleteSummary>) {
+      AppFeedback.showSnack(context, l10n.readFailedSnack);
+      return;
+    }
+    final summary = result.value;
     final ok = await showConfirmDialog(
       context,
       title: l10n.productDeleteTitle,
-      message: doses == 0 ? body : '$body\n\n${l10n.productDeleteKeepsDoses(doses, name)}',
+      message: [
+        l10n.productDeleteBody(name),
+        if (summary.memberSchedules > 0)
+          l10n.productDeleteSchedulesShared(summary.schedules)
+        else if (summary.schedules > 0)
+          l10n.productDeleteSchedules(summary.schedules),
+        if (summary.doses > 0) l10n.productDeleteKeepsDoses(summary.doses, name),
+        if (!viewModel.archived) l10n.productDeleteArchiveHint,
+      ].join('\n\n'),
       confirmLabel: l10n.productDeleteAction,
       destructive: true,
     );
@@ -535,9 +554,9 @@ class ProductDetailScreen extends StatelessWidget {
                       leading: const IconBadge(AppDuotone.archive),
                       title: l10n.productArchive,
                       onTap: () => _archive(context),
-                    )
-                  else
-                    DestructiveTile(label: l10n.productDelete, onPressed: () => _delete(context)),
+                    ),
+                  // Đang dùng hay đã lưu trữ đều xóa hẳn được, luôn ở cuối nhóm (đặc tả product-delete, 29/12/2026).
+                  DestructiveTile(label: l10n.productDelete, onPressed: () => _delete(context)),
                 ],
               ),
             ),

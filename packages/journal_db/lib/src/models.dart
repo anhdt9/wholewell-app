@@ -339,6 +339,10 @@ class ArchivedProduct {
   final String? lastDay;
 }
 
+/// Những gì hộp thoại "Xóa hẳn sản phẩm?" cần nói (đặc tả product-delete, bổ sung 29/12/2026), tính cả chủ máy và người
+/// nhà: số lần uống đã ghi (được giữ lại), số lịch đang chạy hôm nay (sẽ dừng) và trong đó bao nhiêu của người nhà.
+typedef ProductDeleteSummary = ({int doses, int schedules, int memberSchedules});
+
 class IngredientDraft {
   final String? nutrientId;
   final String? freeName;

@@ -1,7 +1,7 @@
 # Thiết kế UX: Xóa hẳn sản phẩm
 
 Trạng thái: Đã duyệt (chủ dự án gộp PR #294, 17/12/2026)  <!-- Nháp | Đã duyệt -->
-Bổ sung "Xóa thẳng sản phẩm đang dùng" (cuối tệp): Nháp, chờ chủ dự án duyệt (29/12/2026)
+Bổ sung "Xóa thẳng sản phẩm đang dùng" (cuối tệp): Đã duyệt (chủ dự án, 29/12/2026)
 Đặc tả: [docs/specs/product-delete.md](../specs/product-delete.md)
 
 ## Luồng người dùng
@@ -94,7 +94,7 @@ flowchart LR
 
 ## Bổ sung 29/12/2026: xóa thẳng sản phẩm đang dùng
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án, 29/12/2026)  <!-- Nháp | Đã duyệt -->
 Đặc tả: [mục "Bổ sung 29/12/2026"](../specs/product-delete.md)
 
 ### Luồng
@@ -156,6 +156,15 @@ Không có màn mới. Thêm một dòng ở Chi tiết sản phẩm và thêm c
 - Sản phẩm đã lưu trữ: đoạn đầu, và đoạn lần uống nếu có.
 - Chữ 200%: thân hộp thoại cuộn, hai nút luôn thấy (hộp thoại dùng chung đã làm vậy).
 - Xóa xong: màn chi tiết đóng, về màn đã mở nó; thông báo nhỏ "Đã xóa hẳn Vitamin D3", không có Hoàn tác.
+
+### Lịch sử uống của người nhà (thêm khi code)
+
+```
+│ 09:00  Vitamin D3             ☑  │  ← chỉ để xem, không chạm được
+│        Sản phẩm đã xóa           │
+```
+
+Lịch mất cùng sản phẩm, nên lần đã uống hiện riêng một dòng sau các lần theo lịch của ngày đó. Không có dòng này thì câu "vẫn được giữ" trong hộp thoại không đúng với người nhà.
 
 ### Trạng thái
 

@@ -138,6 +138,7 @@ class _MemberPanelState extends State<MemberPanel> {
     final profile = member.profile;
     final flags = vm.ulFlags;
     final rows = vm.rows;
+    final deleted = vm.deletedProductDoses;
     final now = clock.now();
     final profileLine = profile == null
         ? l10n.householdNoLimitsLong
@@ -216,7 +217,7 @@ class _MemberPanelState extends State<MemberPanel> {
         // Ngày mới chưa tải xong: giữ danh sách của ngày vừa xem, tạm không cho chạm (không nháy).
         if (!dayLoaded)
           const SizedBox.shrink()
-        else if (rows.isEmpty)
+        else if (rows.isEmpty && deleted.isEmpty)
           Gutter(child: Text(l10n.householdNoSchedulesDay, style: muted))
         else
           Gutter(
@@ -227,6 +228,14 @@ class _MemberPanelState extends State<MemberPanel> {
                 dividerInset: GroupCard.textRowTextInset,
                 children: [
                   for (final r in rows) _row(l10n, r),
+                  for (final d in deleted)
+                    TimedCheckRow(
+                      time: formatMinutesHhMm(d.at.hour * 60 + d.at.minute),
+                      title: d.name ?? '',
+                      subtitle: l10n.scheduleNoticeDeletedProduct,
+                      value: true,
+                      onChanged: null,
+                    ),
                   // Dòng cuối thẻ: đánh dấu cả ngày (chỉ các lần đã qua giờ).
                   if (showDayToggle)
                     ListRow(

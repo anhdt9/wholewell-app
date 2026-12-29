@@ -126,6 +126,19 @@ void main() {
       expect(await _remaining(s, other.product), 30);
     });
 
+    test('sản phẩm đã xóa hẳn khi thông báo còn trên màn: không ghi, không lỗi; loại khác cùng giờ vẫn ghi', () async {
+      final n = FakeNotificationService();
+      final s = await _ready(n);
+      final zinc = await _scheduled(s, 'Kẽm 15');
+      final vitC = await _scheduled(s, 'Vitamin C');
+      await s.journal.deleteProduct(zinc.product);
+      final useCase = _useCase(s, n);
+
+      expect(await useCase.log(_request([zinc.schedule])), _nothing);
+      expect(await s.journal.dosesOn('2026-12-04'), isEmpty);
+      expect(await useCase.log(_request([zinc.schedule, vitC.schedule])), _logged(1));
+    });
+
     test('đã đánh dấu bớt trong app: số trên thông báo xác nhận là số vừa ghi', () async {
       final n = FakeNotificationService();
       final s = await _ready(n);

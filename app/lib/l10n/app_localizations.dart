@@ -2605,31 +2605,49 @@ abstract class AppLocalizations {
   /// **'Lưu trữ'**
   String get productArchiveAction;
 
-  /// Chi tiết sản phẩm đã lưu trữ: dòng xóa hẳn trong nhóm Quản lý (đặc tả product-delete).
+  /// Chi tiết sản phẩm: dòng xóa hẳn cuối nhóm Quản lý (đặc tả product-delete).
   ///
   /// In vi, this message translates to:
   /// **'Xóa hẳn sản phẩm'**
   String get productDelete;
 
-  /// Chi tiết sản phẩm đã lưu trữ: tiêu đề hộp thoại xóa hẳn.
+  /// Hộp thoại xóa hẳn sản phẩm: tiêu đề.
   ///
   /// In vi, this message translates to:
   /// **'Xóa hẳn sản phẩm?'**
   String get productDeleteTitle;
 
-  /// Chi tiết sản phẩm đã lưu trữ: nội dung hộp thoại xóa hẳn.
+  /// Hộp thoại xóa hẳn sản phẩm: đoạn đầu.
   ///
   /// In vi, this message translates to:
   /// **'Xóa {name} cùng thành phần, các hộp trong kho và lịch uống. Không hoàn tác được.'**
   String productDeleteBody(String name);
 
-  /// Chi tiết sản phẩm đã lưu trữ: câu thêm của hộp thoại xóa hẳn khi đã có lần uống.
+  /// Hộp thoại xóa hẳn sản phẩm: câu thêm khi có lịch đang chạy, chỉ của chủ máy.
   ///
   /// In vi, this message translates to:
-  /// **'{count} lần uống đã ghi vẫn ở lại nhật ký với tên {name}, lượng chất không đổi.'**
+  /// **'{count} lịch uống đang chạy sẽ dừng.'**
+  String productDeleteSchedules(int count);
+
+  /// Hộp thoại xóa hẳn sản phẩm: câu thêm khi trong các lịch đang chạy có lịch của người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} lịch uống đang chạy sẽ dừng, kể cả của người nhà.'**
+  String productDeleteSchedulesShared(int count);
+
+  /// Hộp thoại xóa hẳn sản phẩm đang dùng: câu cuối, chỉ cách giữ lại.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nếu còn muốn dùng lại, hãy chọn Lưu trữ sản phẩm.'**
+  String get productDeleteArchiveHint;
+
+  /// Hộp thoại xóa hẳn sản phẩm: câu thêm khi đã có lần uống (tính cả người nhà).
+  ///
+  /// In vi, this message translates to:
+  /// **'{count} lần uống đã ghi vẫn được giữ với tên {name}, lượng chất không đổi.'**
   String productDeleteKeepsDoses(int count, String name);
 
-  /// Chi tiết sản phẩm đã lưu trữ: nút xác nhận xóa hẳn.
+  /// Hộp thoại xóa hẳn sản phẩm: nút xác nhận.
   ///
   /// In vi, this message translates to:
   /// **'Xóa hẳn'**

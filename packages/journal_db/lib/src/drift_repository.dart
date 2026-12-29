@@ -1576,11 +1576,28 @@ class DriftJournalRepository implements JournalRepository {
   );
 
   @override
+  Future<ProductDeleteSummary> productDeleteSummary(int productId) => _guard(() async {
+    await _product(productId);
+    final today = dayKey(_now());
+    final r = (await _select(
+      'SELECT (SELECT COUNT(*) FROM dose_entries WHERE product_id = ?1) AS doses, '
+      'COUNT(s.id) AS schedules, COUNT(t.member_id) AS member_schedules '
+      'FROM schedules s JOIN schedule_sets t ON t.id = s.set_id '
+      'WHERE s.product_id = ?1 AND s.valid_from <= ?2 AND (s.valid_to IS NULL OR s.valid_to > ?2)',
+      [productId, today],
+    )).first;
+    return (
+      doses: r['doses']! as int,
+      schedules: r['schedules']! as int,
+      memberSchedules: r['member_schedules']! as int,
+    );
+  });
+
+  @override
   Future<void> deleteProduct(int id) => _guard(
     writes: JournalWrites.deleteProduct,
     () => db.transaction(() async {
       final product = await _product(id);
-      if (!product.archived) throw StateError('Sản phẩm $id chưa lưu trữ');
       await _update(
         'DELETE FROM dose_occurrences WHERE schedule_id IN (SELECT id FROM schedules WHERE product_id = ?)',
         [id],

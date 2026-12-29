@@ -289,7 +289,7 @@ Future<void> _scenario(_Recorder r) async {
   await r.step('archiveProduct', () => repo.archiveProduct(product));
   await r.step('unarchiveProduct', () => repo.unarchiveProduct(product));
 
-  // Xóa hẳn sản phẩm đã lưu trữ (đặc tả product-delete): có thành phần, hộp, lịch, lần uống theo lịch đã trừ kho.
+  // Xóa hẳn sản phẩm đang dùng (đặc tả product-delete): có thành phần, hộp, lịch, lần uống theo lịch đã trừ kho.
   final gone = await r.step('addProduct', () => repo.addProduct('Sắt', CountUnit.tablet, 1));
   await r.step(
     'saveProductIngredients',
@@ -298,8 +298,6 @@ Future<void> _scenario(_Recorder r) async {
   await r.step('addBox', () => repo.addBox(gone, 30));
   final goneMorning = await r.step('addSchedule', () => repo.addSchedule(gone, 480, 1, validFrom: today));
   await r.step('recordDose', () => repo.recordDose(_dose(gone, now, occurrence: OccurrenceRef(goneMorning, today))));
-  await r.failingStep('deleteProduct:chưa lưu trữ', () => repo.deleteProduct(gone));
-  await r.step('archiveProduct', () => repo.archiveProduct(gone));
   await r.step('deleteProduct', () => repo.deleteProduct(gone));
   await r.failingStep('deleteProduct:không còn', () => repo.deleteProduct(gone));
 

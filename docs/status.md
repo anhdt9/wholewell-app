@@ -1,6 +1,6 @@
 # Trạng thái dự án
 
-Cập nhật 27/12/2026. Agent cập nhật tệp này khi xong một việc.
+Cập nhật 29/12/2026. Agent cập nhật tệp này khi xong một việc.
 
 Người mới nhận dự án: đọc [handoff.md](handoff.md) trước.
 
@@ -1815,3 +1815,9 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Trước đây hiện ở mọi món có niacin (7.006 trên 7.571), kể cả cà chua sống. Nay 2.674 món: có bột, gạo tăng cường hoặc thuộc loại hay được thêm niacin. Quy tắc và nguồn FDA: [đặc tả](specs/kiem-toan-dinh-duong-quyet-dinh.md), mục "Khác đề xuất khi làm".
     - Thư viện món `2026.12.27-3`: chỉ đổi dấu này, mọi số liệu giống hệt bản trước. `check_food_library.py` (chạy trong CI) kiểm số món, mười món mẫu, và mọi món có axit folic thêm vào đều mang dấu.
     - Thử trên S24 (bản #380): hai chỗ sửa ở mục 349 chạy đúng.
+351. **Xóa thẳng sản phẩm đang dùng** (29/12/2026, nhánh `dac-ta/xoa-truc-tiep-san-pham`; chủ dự án duyệt [đặc tả](specs/product-delete.md) và [thiết kế](design/product-delete.md), mục "Bổ sung 29/12/2026").
+    - Chi tiết sản phẩm, nhóm Quản lý: có cả "Lưu trữ sản phẩm" và "Xóa hẳn sản phẩm"; không phải lưu trữ trước. Hộp thoại nói số lịch đang chạy sẽ dừng, số lần uống được giữ và gợi ý lưu trữ.
+    - Hai số này tính cả người nhà; trước đây chỉ đếm lần uống của chủ máy.
+    - Lịch sử uống của người nhà vẫn hiện lần đã uống của sản phẩm đã xóa ("Sản phẩm đã xóa", chỉ để xem); trước đây biến mất cùng lịch.
+    - Không đổi lược đồ CSDL.
+    - Test: `product_delete_test` (mới), `archived_products_test`, `reminder_log_dose_test`, `repository_test`, `household_test`, `journal_change_test`.

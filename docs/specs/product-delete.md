@@ -78,18 +78,20 @@ Xóa một sản phẩm đang dùng ngay ở Chi tiết sản phẩm, không ph�
 ### Thiết kế kỹ thuật
 
 - **Dữ liệu:** không đổi lược đồ. `JournalRepository.deleteProduct` bỏ điều kiện `archived`; các bước và bảng báo đổi giữ nguyên.
-- **Số cho hộp thoại:** thêm `JournalRepository.productDeleteSummary(id)`, đọc lúc chạm dòng xóa: số lần uống đã ghi và số lịch chưa kết thúc, tính mọi người. Nay số lần uống trong hộp thoại chỉ đếm của chủ máy, thiếu lần của người nhà dùng chung kho. Đọc lỗi thì báo và không mở hộp thoại, để không hỏi thiếu thông tin.
+- **Số cho hộp thoại:** thêm `JournalRepository.productDeleteSummary(id)`, đọc lúc chạm dòng xóa: số lần uống đã ghi và số lịch đang chạy (có hiệu lực hôm nay), tính mọi người. Lịch đang tạm dừng hay chưa tới ngày bắt đầu không đếm, nhưng vẫn bị xóa như câu đầu của hộp thoại nói. Nay số lần uống trong hộp thoại chỉ đếm của chủ máy, thiếu lần của người nhà dùng chung kho. Đọc lỗi thì báo và không mở hộp thoại, để không hỏi thiếu thông tin.
 - **Nhắc giờ và widget:** tự đặt lại theo bảng lịch như mọi lần sửa lịch. Thông báo của lịch vừa xóa còn trên màn hình thì bấm "Đã uống" không ghi gì.
+- **Lịch sử uống của người nhà** (thêm khi code): màn này dựng dòng theo lịch, nên xóa sản phẩm thì các lần đã uống của họ không còn dòng nào dù vẫn ở trong CSDL. Nay mỗi lần đó hiện một dòng đã tích, mang tên sản phẩm, ghi "Sản phẩm đã xóa", chỉ để xem. Lần "Không uống" không giữ.
 - **Đóng màn:** xóa xong về màn đã mở chi tiết (Bổ sung, Hôm nay, quét mã), thông báo nhỏ "Đã xóa hẳn {tên}".
 
 ### Tiêu chí đạt
 
-- [ ] Sản phẩm đang dùng có cả hai dòng; sản phẩm đã lưu trữ chỉ có "Xóa hẳn sản phẩm".
-- [ ] Hộp thoại ghi đúng số lịch đang chạy và số lần uống đã ghi, gồm của người nhà; Hủy thì không đổi gì.
-- [ ] Xóa sản phẩm đang có lịch: mất sản phẩm, thành phần, hộp, lịch; Hôm nay và nhắc giờ không còn lần uống của nó; sản phẩm khác không đổi.
-- [ ] Lần uống đã ghi (kể cả hôm nay, kể cả của người nhà) ở lại với tên sản phẩm, lượng chất không đổi.
-- [ ] Bấm "Đã uống" trên thông báo của sản phẩm đã xóa: không ghi, không lỗi.
-- [ ] Ghi lỗi: "Chưa lưu được", màn giữ nguyên, không xóa gì.
+- [x] Sản phẩm đang dùng có cả hai dòng; sản phẩm đã lưu trữ chỉ có "Xóa hẳn sản phẩm".
+- [x] Hộp thoại ghi đúng số lịch đang chạy và số lần uống đã ghi, gồm của người nhà; Hủy thì không đổi gì.
+- [x] Xóa sản phẩm đang có lịch: mất sản phẩm, thành phần, hộp, lịch; Hôm nay và nhắc giờ không còn lần uống của nó; sản phẩm khác không đổi.
+- [x] Lần uống đã ghi (kể cả hôm nay, kể cả của người nhà) ở lại với tên sản phẩm, lượng chất không đổi.
+- [x] Lịch sử uống của người nhà vẫn hiện lần đã uống của sản phẩm đã xóa, không sửa được.
+- [x] Bấm "Đã uống" trên thông báo của sản phẩm đã xóa: không ghi, không lỗi.
+- [x] Ghi lỗi: "Chưa lưu được", màn giữ nguyên, không xóa gì.
 
 ### Ngoài phạm vi
 

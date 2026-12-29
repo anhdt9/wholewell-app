@@ -450,6 +450,16 @@ class FakeSupplementRepository implements SupplementRepository {
   @override
   Future<Result<void>> unarchiveProduct(int id) async => _write('unarchive:$id', null);
 
+  /// Kết quả đếm trước khi xóa hẳn; [deleteSummaryError] khác null thì đọc lỗi.
+  ProductDeleteSummary deleteSummary = (doses: 0, schedules: 0, memberSchedules: 0);
+  Exception? deleteSummaryError;
+
+  @override
+  Future<Result<ProductDeleteSummary>> productDeleteSummary(int productId) async {
+    final e = deleteSummaryError;
+    return e == null ? Result.ok(deleteSummary) : Result.error(e);
+  }
+
   @override
   Future<Result<void>> deleteProduct(int id) async => _write('deleteProduct:$id', null);
 

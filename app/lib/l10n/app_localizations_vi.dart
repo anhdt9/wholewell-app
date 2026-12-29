@@ -1437,8 +1437,21 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String productDeleteSchedules(int count) {
+    return '$count lịch uống đang chạy sẽ dừng.';
+  }
+
+  @override
+  String productDeleteSchedulesShared(int count) {
+    return '$count lịch uống đang chạy sẽ dừng, kể cả của người nhà.';
+  }
+
+  @override
+  String get productDeleteArchiveHint => 'Nếu còn muốn dùng lại, hãy chọn Lưu trữ sản phẩm.';
+
+  @override
   String productDeleteKeepsDoses(int count, String name) {
-    return '$count lần uống đã ghi vẫn ở lại nhật ký với tên $name, lượng chất không đổi.';
+    return '$count lần uống đã ghi vẫn được giữ với tên $name, lượng chất không đổi.';
   }
 
   @override
