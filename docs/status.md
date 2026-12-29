@@ -1,6 +1,6 @@
 # Trạng thái dự án
 
-Cập nhật 29/12/2026. Agent cập nhật tệp này khi xong một việc.
+Cập nhật 30/12/2026. Agent cập nhật tệp này khi xong một việc.
 
 Người mới nhận dự án: đọc [handoff.md](handoff.md) trước.
 
@@ -1836,3 +1836,11 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Ghi lần uống của sản phẩm chưa thêm hộp nào: phản hồi, bảng cảnh báo và lịch sử uống của người nhà ghi "Chưa có hộp", như danh sách sản phẩm.
     - Sản phẩm đã lưu không tự đổi.
     - Test: `dsld_real_library_serving_test`, `repository_test`, `food_dose_repositories_test`, `supplement_quick_log_test`, `household_test`.
+    - Đã thử trên S24 (30/12/2026): sản phẩm dạng xịt để trống khẩu phần kèm câu nhắc và không cho lưu; ghi lần uống của sản phẩm chưa có hộp báo "Chưa có hộp". Bảng cảnh báo và câu chữ của người nhà chỉ kiểm bằng test tự động.
+354. **Mở màn nhanh hơn** (30/12/2026, nhánh `hieu-nang/mo-man`; chủ dự án báo nhiều màn tải hơi chậm; sửa lỗi, không đổi hiệu ứng).
+    - Nguyên nhân: hiệu ứng chuyển màn mặc định của Material trên Android chụp khung hình đầu của màn mới rồi trượt tấm ảnh đó tới hết 450 ms. Màn đọc CSDL xong sau khung đầu vì thế trông trống gần nửa giây. Đây cũng là nguyên nhân từng sửa riêng cho Giờ trong ngày và Ghi nước.
+    - Sửa một chỗ cho mọi màn: `buildAppTheme` tắt việc chụp ảnh (`allowSnapshotting: false`). Hiệu ứng, thời lượng và cử chỉ quay lại giữ nguyên.
+    - "Lần chưa đánh dấu" đọc dấu của 7 ngày trong một truy vấn thay cho mỗi ngày một truy vấn.
+    - Đo xen kẽ hai cách trên máy ảo Android 16, bản profile, dữ liệu giả 120 ngày rồi 1 năm, 39 màn. 13 màn từng hiện đủ sau khoảng 270–520 ms, nay sau 44–170 ms (120 ngày) và 48–258 ms (1 năm, lâu nhất là Xem lại lịch uống). 26 màn còn lại vốn đã đủ nội dung ở khung đầu, gần như không đổi.
+    - Đổi lại, 1% khung hình vẽ chậm nhất nặng hơn một chút (44 so với 37 ms ở 120 ngày, 66 so với 54 ms ở 1 năm); số khung mỗi lần mở gần như bằng nhau. Số của máy ảo chỉ để so trước và sau, không phải tốc độ trên máy thật.
+    - Test: `page_transition_test` (nội dung đọc xong giữa hiệu ứng phải được vẽ ngay; bỏ bản sửa thì test này báo lỗi).

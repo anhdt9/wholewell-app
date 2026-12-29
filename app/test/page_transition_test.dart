@@ -107,6 +107,31 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  // Chi tiết sản phẩm đọc CSDL sau khung đầu: hiệu ứng phải vẽ nội dung ngay khi có, không trượt tấm ảnh chụp lúc còn
+  // trống tới hết 450 ms (chủ dự án báo nhiều màn mở chậm 30/12/2026).
+  testWidgets('màn đọc xong dữ liệu giữa hiệu ứng thì vẽ ngay, không chờ hết hiệu ứng', (tester) async {
+    final state = await _pumpHome(tester);
+    final id = await state.createProductWithIngredientsAndBox(
+      name: 'Vitamin D3',
+      countUnit: CountUnit.softgel,
+      unitsPerServing: 1,
+      ingredients: const [],
+      initialBoxRemaining: 10,
+    );
+    await tester.pumpAndSettle();
+    unawaited(GoRouter.of(tester.element(find.byType(HomeScreen))).push<void>(AppRoutes.product(id)));
+    await tester.pump();
+    for (var i = 0; i < 15; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    final name = find.text('Vitamin D3');
+    expect(name, findsOneWidget);
+    expect(ModalRoute.of(tester.element(name))!.animation!.isAnimating, isTrue, reason: 'hiệu ứng còn đang chạy');
+    final snapshots = tester.widgetList<SnapshotWidget>(find.ancestor(of: name, matching: find.byType(SnapshotWidget)));
+    expect(snapshots.where((s) => s.controller.allowSnapshotting), isEmpty);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('mở biểu mẫu toàn màn (Thêm hộp): màn Quản lý hộp cũng lùi và mờ đi', (tester) async {
     final state = await _pumpHome(tester);
     final id = await state.createProductWithIngredientsAndBox(
