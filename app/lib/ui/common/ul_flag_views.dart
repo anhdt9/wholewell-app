@@ -73,6 +73,18 @@ class _UlText {
   }
 }
 
+/// Dòng giới hạn của một chất vượt ("Giới hạn …/ngày · vượt … (…%) · phạm vi"), dưới tên chất ở màn Tổng các chất theo
+/// lịch.
+class UlLimitLine extends StatelessWidget {
+  const UlLimitLine({super.key, required this.flag, required this.pack});
+
+  final UlFlag flag;
+  final ReferencePack pack;
+
+  @override
+  Widget build(BuildContext context) => _UlText(context, flag, pack).limitLine(context, appendScope: true);
+}
+
 /// Một chất trong khung tóm tắt: cả mục là một nút ([onTap]), nhãn trợ năng đọc đủ số và [tapHint].
 class UlFlagRow extends StatelessWidget {
   const UlFlagRow({super.key, required this.flag, required this.pack, required this.onTap, required this.tapHint});

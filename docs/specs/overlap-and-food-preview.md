@@ -4,6 +4,8 @@ Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Thiết kế UX: [docs/design/overlap-and-food-preview.md](../design/overlap-and-food-preview.md)
 Thứ tự MVP: việc thêm, chủ dự án yêu cầu 11/12/2026 (mở rộng tính năng có sẵn, hướng 2/7); mục 207 trong [docs/status.md](../status.md).
 
+> **Đổi 30/12/2026:** màn "Chất trùng" và dòng "Chất có trong nhiều sản phẩm" ở Thời gian biểu được thay bằng màn [Tổng các chất theo lịch](tong-chat-theo-lich.md), có đủ mọi chất. Mục "Cũng có trong sản phẩm khác" ở Chi tiết sản phẩm và phần báo trước khi ghi món giữ nguyên.
+
 ## Mục tiêu
 
 Hai chỗ người dùng dễ vượt giới hạn an toàn mà chưa thấy rõ:

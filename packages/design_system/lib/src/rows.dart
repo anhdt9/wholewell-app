@@ -467,12 +467,17 @@ class ListSubRow extends StatelessWidget {
 
 /// Dòng gập mở (thiết kế dai-tu-giao-dien, mục Nhóm, dòng; thay `ExpansionTile` đặt trong màn): tên như [ListRow], mũi
 /// tên lên xuống ở đuôi; [children] là dòng con ([ListSubRow]) hay đoạn chữ, không có vạch chia. Đang mở thì dòng tên có
-/// nền chọn nhạt, để cuộn ngược lên vẫn nhận ra chỗ chạm để gập (chủ dự án yêu cầu 11/12/2026).
+/// nền chọn nhạt, để cuộn ngược lên vẫn nhận ra chỗ chạm để gập (chủ dự án yêu cầu 11/12/2026). Tùy chọn: số ở đuôi
+/// ([value]; chữ lớn thì xuống dưới tên), nhãn cạnh tên ([tag]), dòng phụ luôn hiện ([subtitle]).
 class ExpandRow extends StatefulWidget {
   const ExpandRow({
     super.key,
     this.leading,
     required this.title,
+    this.value,
+    this.danger = false,
+    this.tag,
+    this.subtitle,
     required this.children,
     this.initiallyExpanded = false,
     this.onExpansionChanged,
@@ -480,6 +485,14 @@ class ExpandRow extends StatefulWidget {
 
   final Widget? leading;
   final String title;
+
+  /// Số ở đuôi, trước mũi tên.
+  final String? value;
+
+  /// [value] là mức vượt: chữ đỏ.
+  final bool danger;
+  final Widget? tag;
+  final Widget? subtitle;
   final List<Widget> children;
   final bool initiallyExpanded;
   final ValueChanged<bool>? onExpansionChanged;
@@ -508,6 +521,36 @@ class _ExpandRowState extends State<ExpandRow> {
     return ListTileTheme.merge(tileColor: _expanded ? ds.selected : null, child: _tile(leading, horizontal, ds));
   }
 
+  Widget _title(DsColors ds) {
+    final name = Text(widget.title, style: tabularNumberStyle(_expanded ? TextStyle(color: ds.brand.text) : null));
+    final (value, tag, subtitle) = (widget.value, widget.tag, widget.subtitle);
+    if (value == null && tag == null && subtitle == null) return name;
+    final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
+    final amount = value == null
+        ? null
+        : Text(value, style: tabularNumberStyle(TextStyle(color: widget.danger ? ds.danger.text : ds.textPrimary)));
+    final head = tag == null
+        ? name
+        : Wrap(spacing: AppSpacing.sm, crossAxisAlignment: WrapCrossAlignment.center, children: [name, tag]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (large || amount == null) ...[
+          head,
+          ?amount,
+        ] else
+          Row(
+            children: [
+              Expanded(child: head),
+              const SizedBox(width: AppSpacing.sm),
+              amount,
+            ],
+          ),
+        ?subtitle,
+      ],
+    );
+  }
+
   Widget _tile(Widget? leading, double horizontal, DsColors ds) => ExpansionTile(
     tilePadding: EdgeInsetsDirectional.symmetric(horizontal: horizontal),
     minTileHeight: leading == null ? null : AppSize.iconBadge + 2 * ListRow.verticalPadding,
@@ -518,7 +561,7 @@ class _ExpandRowState extends State<ExpandRow> {
             width: AppSize.iconBadge,
             child: Center(child: leading),
           ),
-    title: Text(widget.title, style: tabularNumberStyle(_expanded ? TextStyle(color: ds.brand.text) : null)),
+    title: _title(ds),
     // Cùng mũi tên với tiêu đề nhóm gập mở (`SectionHeader`), tô màu nhấn khi đang mở đồng bộ với nhóm vi chất.
     trailing: Chevron.expand(expanded: _expanded, color: _expanded ? ds.brand.text : null),
     // Không kẻ đường trên, dưới khi mở: vạch chia do thẻ nhóm kẻ giữa các dòng.

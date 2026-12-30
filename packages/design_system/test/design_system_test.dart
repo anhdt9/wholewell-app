@@ -1488,6 +1488,41 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('dòng gập mở có số, nhãn, dòng phụ: số ở đuôi, chữ 200% thì xuống dưới tên', (tester) async {
+      _phone(tester);
+      Widget card({bool danger = false}) => GroupCard(
+        children: [
+          ExpandRow(
+            title: 'Kẽm',
+            value: '45 mg/ngày',
+            danger: danger,
+            tag: const StatusTag('Vượt', tone: NoticeTone.error),
+            subtitle: const Text('Giới hạn 40 mg'),
+            children: const [ListSubRow(title: 'Viên kẽm')],
+          ),
+        ],
+      );
+      Rect r(String text) => tester.getRect(find.text(text));
+      Color? color() => tester.widget<Text>(find.text('45 mg/ngày')).style?.color;
+      await tester.pumpWidget(app(card()));
+      final ds = tester.element(find.byType(ExpandRow)).dsColors;
+      expect(r('45 mg/ngày').right, lessThanOrEqualTo(tester.getRect(find.byIcon(AppIcons.chevronDown)).left));
+      expect(r('45 mg/ngày').center.dy, closeTo(r('Kẽm').center.dy, 2));
+      expect(r('Giới hạn 40 mg').top, greaterThanOrEqualTo(r('Kẽm').bottom));
+      expect(r('Giới hạn 40 mg').left, r('Kẽm').left);
+      expect(color(), ds.textPrimary);
+      await tester.pumpWidget(app(card(danger: true)));
+      expect(color(), ds.danger.text);
+      await tester.tap(find.text('Kẽm'));
+      await tester.pumpAndSettle();
+      expect(find.text('Viên kẽm'), findsOneWidget);
+
+      await tester.pumpWidget(app(card(), scale: 2));
+      expect(r('45 mg/ngày').left, r('Kẽm').left);
+      expect(r('45 mg/ngày').top, greaterThanOrEqualTo(r('Kẽm').bottom));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('dòng gập mở: mũi tên thẳng cột mũi tên của dòng khác, chạm mở và gập, báo trạng thái', (tester) async {
       _phone(tester);
       final changes = <bool>[];

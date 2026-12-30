@@ -17,7 +17,7 @@ const _routes = [
   AppRoutes.todayDoses,
   AppRoutes.timetable,
   AppRoutes.doseAdherence,
-  AppRoutes.supplementOverlap,
+  AppRoutes.scheduleTotals,
   AppRoutes.waterSchedule,
   AppRoutes.unmarkedDoses,
   AppRoutes.addProduct,

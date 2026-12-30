@@ -74,20 +74,20 @@ Hôm nay app đã tính số này để cảnh báo, nhưng chỉ hiện một p
 
 ## Tiêu chí đạt
 
-- [ ] Lịch có 3 sản phẩm: chất chỉ có trong một sản phẩm vẫn hiện, với đúng tổng và tên sản phẩm.
-- [ ] Sản phẩm uống 2 giờ một ngày, mỗi giờ 1,5 khẩu phần: lượng bằng 3 khẩu phần.
-- [ ] Với mọi chất, lượng của các sản phẩm cộng lại bằng tổng.
-- [ ] Với cùng một lịch, các chất có dấu vượt và số vượt trùng khớp `worstUlFlags` (cảnh báo khi lưu lịch của chủ máy, cảnh báo lịch của người nhà).
-- [ ] Magie chỉ so phần bổ sung; folate so axit folic; vitamin A so retinol; đơn vị ghi đúng từng dòng.
-- [ ] Lịch thứ 2, 4, 6: số của ngày nhiều nhất, có ghi chú. Lịch bắt đầu sau 3 ngày nữa có tính; sau 10 ngày nữa thì không.
-- [ ] Lịch tạm dừng, thời gian biểu tắt, sản phẩm lưu trữ không góp vào.
-- [ ] Creatine 5 g ở hai sản phẩm: một dòng 10 g, không có giới hạn.
-- [ ] Hợp chất chưa rõ dạng: "Chưa rõ lượng", tổng ghi "ít nhất".
-- [ ] Lịch của Mẹ không đổi số của chủ máy, và ngược lại.
-- [ ] Người nhà chưa so giới hạn: có tổng, không có giới hạn, có câu nói rõ.
-- [ ] Không so với mức khuyến nghị (chỉ có tên nhóm "Không có mức khuyến nghị", như Hôm nay), không khuyên thêm, bớt (test kiểm chuỗi ARB mới).
-- [ ] Không còn đường vào màn "Chất có trong nhiều sản phẩm"; mục "Cũng có trong sản phẩm khác" vẫn chạy.
-- [ ] Màn qua kiểm trợ năng của `pumpApp`; test kiến trúc không thêm vi phạm.
+- [x] Lịch có 3 sản phẩm: chất chỉ có trong một sản phẩm vẫn hiện, với đúng tổng và tên sản phẩm.
+- [x] Sản phẩm uống 2 giờ một ngày, mỗi giờ 1,5 khẩu phần: lượng bằng 3 khẩu phần.
+- [x] Với mọi chất, lượng của các sản phẩm cộng lại bằng tổng.
+- [x] Với cùng một lịch, các chất có dấu vượt và số vượt trùng khớp `worstUlFlags` (cảnh báo khi lưu lịch của chủ máy, cảnh báo lịch của người nhà).
+- [x] Magie chỉ so phần bổ sung; folate so axit folic; vitamin A so retinol; đơn vị ghi đúng từng dòng.
+- [x] Lịch thứ 2, 4, 6: số của ngày nhiều nhất, có ghi chú. Lịch bắt đầu sau 3 ngày nữa có tính; sau 10 ngày nữa thì không.
+- [x] Lịch tạm dừng, thời gian biểu tắt, sản phẩm lưu trữ không góp vào.
+- [x] Creatine 5 g ở hai sản phẩm: một dòng 10 g, không có giới hạn.
+- [x] Hợp chất chưa rõ dạng: "Chưa rõ lượng", tổng ghi "ít nhất".
+- [x] Lịch của Mẹ không đổi số của chủ máy, và ngược lại.
+- [x] Người nhà chưa so giới hạn: có tổng, không có giới hạn, có câu nói rõ.
+- [x] Không so với mức khuyến nghị (chỉ có tên nhóm "Không có mức khuyến nghị", như Hôm nay), không khuyên thêm, bớt (test kiểm chuỗi ARB mới).
+- [x] Không còn đường vào màn "Chất có trong nhiều sản phẩm"; mục "Cũng có trong sản phẩm khác" vẫn chạy.
+- [x] Màn qua kiểm trợ năng của `pumpApp`; test kiến trúc không thêm vi phạm.
 
 ## Ngoài phạm vi
 

@@ -1,6 +1,6 @@
 # Thiết kế UX: Tổng các chất theo lịch uống
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án duyệt 30/12/2026, cách mỗi chất một dòng)  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/tong-chat-theo-lich.md](../specs/tong-chat-theo-lich.md)
 
 ## Luồng người dùng
@@ -21,7 +21,7 @@ flowchart LR
 |---|---|---|---|
 | Thời gian biểu uống (đổi) | Dòng "Tổng các chất theo lịch" thay dòng "Chất có trong nhiều sản phẩm" | Tab Bổ sung | Tổng các chất theo lịch |
 | Thời gian biểu của một người nhà (đổi) | Thêm dòng "Tổng các chất theo lịch" | Kho dùng chung | Tổng các chất của {tên} |
-| Tổng các chất theo lịch (mới, dùng chung cho chủ máy và người nhà) | Mỗi chất một dòng: tổng mỗi ngày, giới hạn; mở ra thấy từng sản phẩm | Hai màn trên | Chi tiết sản phẩm, Chi tiết chất |
+| Tổng các chất theo lịch (mới, dùng chung cho chủ máy và người nhà) | Mỗi chất một dòng: tên, tổng mỗi ngày; mở ra thấy giới hạn và từng sản phẩm | Hai màn trên | Chi tiết sản phẩm, Chi tiết chất |
 | Chất có trong nhiều sản phẩm (bỏ) | Màn mới đã gồm đủ | — | — |
 
 ## Wireframe
@@ -71,11 +71,9 @@ Thời gian biểu uống (chủ máy)              Thời gian biểu của M�
 │ │    Magie                   200 mg  │ │
 │ │    (Xem chi tiết)                  │ │
 │ │ ───────────────────────────────── │ │
-│ │ Vitamin B12           525 µg/ngày ⌄│ │  ← không có giới hạn: một dòng
+│ │ Vitamin B12           525 µg/ngày ⌄│ │  ← đang gập: một dòng, chỉ tên và tổng
 │ │ ───────────────────────────────── │ │
 │ │ Sắt                    10 mg/ngày ⌄│ │
-│ │ Ngày nhiều nhất · Giới hạn 45      │ │  ← lịch khác nhau theo thứ
-│ │ mg/ngày                            │ │
 │ │ ───────────────────────────────── │ │
 │ │ EPA + DHA             600 mg/ngày ⌄│ │
 │ └───────────────────────────────────┘ │
@@ -89,7 +87,8 @@ Thời gian biểu uống (chủ máy)              Thời gian biểu của M�
 
 - **Chạm một chất** mở hoặc gập danh sách sản phẩm. Lúc vào màn: chất vượt mở sẵn, chất khác gập, để nhìn lướt được cả danh sách.
 - **Sản phẩm** nhiều nhất đứng trước. Uống nhiều lần một ngày thì cộng thành một dòng.
-- **"Ngày nhiều nhất"** hiện khi tổng không giống nhau ở mọi ngày. Sản phẩm bên trong là của đúng ngày đó.
+- **Mỗi chất một dòng khi gập** (chủ dự án duyệt 30/12/2026, để danh sách ngắn). Dòng phụ (ngày nhiều nhất, phần tính vào giới hạn, giới hạn, phạm vi) chỉ hiện khi mở. Riêng chất vượt luôn hiện dòng giới hạn, cả khi gập.
+- **"Ngày nhiều nhất"** hiện trong chất mà tổng không giống nhau ở mọi ngày. Sản phẩm bên trong là của đúng ngày đó. Có chất như vậy thì ghi chú đầu màn thêm câu "Ngày nào lịch khác nhau thì lấy ngày nhiều nhất.".
 - **Ba nhóm, tên và thứ tự theo Hôm nay:** chất vượt; các chất theo đúng thứ tự ở Hôm nay (magie, canxi, vitamin D, các vitamin, vitamin C, kẽm, omega-3, rồi chất còn lại; đạm, chất xơ, natri ở cuối); "Không có mức khuyến nghị" gồm creatine, inositol, bo…, xếp theo tên.
 - Chất ghi theo tên trên nhãn (kể cả EPA + DHA) không có "Xem chi tiết", vì không có màn Chi tiết chất.
 
@@ -142,6 +141,7 @@ Cùng bố cục, khác ba chỗ:
 | Dòng mở màn | Tổng các chất theo lịch ({n}) |
 | Tiêu đề màn | Tổng các chất theo lịch · Tổng các chất của {tên} |
 | Ghi chú đầu màn | Theo lịch trong 7 ngày tới, không phải lượng đã uống. Chưa tính thức ăn. |
+| Ghi chú, khi có chất khác nhau giữa các ngày | Ngày nào lịch khác nhau thì lấy ngày nhiều nhất. |
 | Ghi chú, người nhà không so giới hạn | Lịch này không so với giới hạn an toàn. |
 | Tiêu đề nhóm | Vượt giới hạn an toàn ({n}) (chuỗi có sẵn) · Các chất ({n}) · Không có mức khuyến nghị ({n}) (chuỗi có sẵn) |
 | Tổng của chất | {lượng} {đơn vị}/ngày · Ít nhất {lượng} {đơn vị}/ngày · Chưa rõ lượng |

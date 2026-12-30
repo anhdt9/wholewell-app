@@ -199,12 +199,12 @@ class _TimetableScreenState extends State<TimetableScreen> {
                 trailing: chevron,
                 onTap: () => context.pushOnce<void>(AppRoutes.doseAdherence),
               ),
-            if (_vm.overlapCount case final n when n > 0)
+            if (_vm.nutrientCount case final n when n > 0)
               ListRow(
                 leading: IconBadge(AppDuotone.list, tone: tone),
-                title: l10n.timetableOverlapRow(n),
+                title: l10n.totalsRow(n),
                 trailing: chevron,
-                onTap: () => context.pushOnce<void>(AppRoutes.supplementOverlap),
+                onTap: () => context.pushOnce<void>(AppRoutes.scheduleTotals),
               ),
           ],
         ),

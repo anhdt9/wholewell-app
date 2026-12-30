@@ -5034,73 +5034,63 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get overlapTitle => 'Chất có trong nhiều sản phẩm';
+  String get totalsTitle => 'Tổng các chất theo lịch';
 
   @override
-  String get overlapNote => 'Theo lịch đang chạy. Chưa tính thức ăn.';
-
-  @override
-  String overlapPerDay(String amount, String unit) {
-    return '$amount $unit/ngày';
+  String totalsTitleOf(String name) {
+    return 'Tổng các chất của $name';
   }
 
   @override
-  String overlapCounted(String value) {
+  String totalsRow(int count) {
+    return 'Tổng các chất theo lịch ($count)';
+  }
+
+  @override
+  String get totalsNote => 'Theo lịch trong 7 ngày tới, không phải lượng đã uống. Chưa tính thức ăn.';
+
+  @override
+  String get totalsNoteVaries => 'Ngày nào lịch khác nhau thì lấy ngày nhiều nhất.';
+
+  @override
+  String get totalsNoLimits => 'Lịch này không so với giới hạn an toàn.';
+
+  @override
+  String totalsSection(int count) {
+    return 'Các chất ($count)';
+  }
+
+  @override
+  String totalsAtLeast(String value) {
+    return 'Ít nhất $value';
+  }
+
+  @override
+  String get totalsUnknown => 'Chưa rõ lượng';
+
+  @override
+  String get totalsMaxDay => 'Ngày nhiều nhất';
+
+  @override
+  String totalsCounted(String value) {
     return '$value tính vào giới hạn';
   }
 
   @override
-  String overlapUnitFolicAcid(String unit) {
+  String totalsUnitFolicAcid(String unit) {
     return '$unit axit folic';
   }
 
   @override
-  String overlapUnitRetinol(String unit) {
+  String totalsUnitRetinol(String unit) {
     return '$unit retinol';
   }
 
   @override
-  String overlapTotal(String value) {
-    return 'Tổng theo lịch $value';
-  }
+  String get totalsNoIngredients => 'Các sản phẩm trong lịch chưa có thành phần.';
 
   @override
-  String overlapMaxDay(String value) {
-    return '$value (ngày nhiều nhất)';
-  }
-
-  @override
-  String overlapLimit(String ul) {
-    return 'Giới hạn an toàn $ul';
-  }
-
-  @override
-  String overlapLimitOver(String ul, int percent) {
-    return 'Vượt giới hạn an toàn $ul (vượt $percent%)';
-  }
-
-  @override
-  String get overlapScopeSupplement => 'chỉ tính bổ sung';
-
-  @override
-  String get overlapScopeSynthetic => 'chỉ tính bổ sung và thực phẩm tăng cường';
-
-  @override
-  String get overlapScopeRetinol => 'chỉ tính retinol';
-
-  @override
-  String get overlapScopeFolicAcid => 'chỉ tính axit folic';
-
-  @override
-  String get overlapEmpty => 'Không có chất nào có trong nhiều sản phẩm đang có lịch.';
-
-  @override
-  String get overlapLoadFailed => 'Chưa đọc được lịch uống.';
-
-  @override
-  String timetableOverlapRow(int count) {
-    return 'Chất có trong nhiều sản phẩm ($count)';
-  }
+  String get totalsLoadFailed => 'Chưa đọc được lịch uống.';
 
   @override
   String get productOverlapTitle => 'Cũng có trong sản phẩm khác';

@@ -60,6 +60,7 @@ import '../ui/log/widgets/water_log_screen.dart';
 import '../ui/log/widgets/workout_log_screen.dart';
 import '../ui/me/view_models/day_times_view_model.dart';
 import '../ui/household/view_models/household_timetable_view_model.dart';
+import '../ui/household/view_models/member_schedule_totals_view_model.dart';
 import '../ui/household/view_models/household_view_model.dart';
 import '../ui/household/view_models/member_form_view_model.dart';
 import '../ui/household/widgets/household_screen.dart';
@@ -87,7 +88,7 @@ import '../ui/onboarding/widgets/body_profile_screen.dart';
 import '../ui/onboarding/widgets/onboarding_flow.dart';
 import '../ui/schedule/view_models/dose_adherence_view_model.dart';
 import '../ui/schedule/view_models/timetable_view_model.dart';
-import '../ui/schedule/view_models/supplement_overlap_view_model.dart';
+import '../ui/schedule/view_models/own_schedule_totals_view_model.dart';
 import '../ui/water/view_models/water_create_view_model.dart';
 import '../ui/water/view_models/water_schedule_view_model.dart';
 import '../ui/water/view_models/water_slot_view_model.dart';
@@ -115,7 +116,7 @@ import '../ui/supplements/widgets/product_detail_screen.dart';
 import '../ui/supplements/widgets/scan_product_screen.dart';
 import '../ui/supplements/widgets/supplement_dose_screen.dart';
 import '../ui/schedule/widgets/dose_adherence_screen.dart';
-import '../ui/schedule/widgets/supplement_overlap_screen.dart';
+import '../ui/common/schedule_totals_screen.dart';
 import '../ui/schedule/widgets/time_slot_screen.dart';
 import '../ui/schedule/widgets/timetable_screen.dart';
 import '../ui/schedule/widgets/today_doses_screen.dart';
@@ -158,9 +159,8 @@ abstract final class AppRoutes {
   /// dose-adherence).
   static const doseAdherence = '/dose-adherence';
 
-  /// Chất có trong nhiều sản phẩm đang có lịch (route con của [home], mở từ Thời gian biểu; đặc tả
-  /// overlap-and-food-preview).
-  static const supplementOverlap = '/supplement-overlap';
+  /// Tổng các chất theo lịch uống của chủ máy (route con của [home], mở từ Thời gian biểu; đặc tả tong-chat-theo-lich).
+  static const scheduleTotals = '/schedule-totals';
 
   /// Thời gian biểu uống nước (route con của [home]; đặc tả water-schedule).
   static const waterSchedule = '/water-schedule';
@@ -270,6 +270,11 @@ abstract final class AppRoutes {
 
   /// Thời gian biểu của một người nhà.
   static String householdTimetableOf(int id) => '$householdTimetable?id=$id';
+
+  static const householdTotals = '$household/totals';
+
+  /// Tổng các chất theo lịch uống của một người nhà (đặc tả tong-chat-theo-lich).
+  static String householdTotalsOf(int id) => '$householdTotals?id=$id';
 
   /// Thêm giờ hay Sửa giờ cho một người nhà ([householdSlotFor]); người nhà truyền qua `extra`.
   static const householdSlot = '$household/slot';
@@ -530,15 +535,15 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
             ),
           ),
           GoRoute(
-            path: AppRoutes.supplementOverlap.substring(1),
+            path: AppRoutes.scheduleTotals.substring(1),
             builder: (_, _) => ChangeNotifierProvider(
-              create: (context) => SupplementOverlapViewModel(
+              create: (context) => OwnScheduleTotalsViewModel(
                 schedules: context.read<ScheduleRepository>(),
                 supplements: context.read<SupplementRepository>(),
                 settings: context.read<SettingsRepository>(),
                 pack: context.read<ReferencePack>(),
               ),
-              builder: (context, _) => SupplementOverlapScreen(viewModel: context.read<SupplementOverlapViewModel>()),
+              builder: (context, _) => ScheduleTotalsScreen(viewModel: context.read<OwnScheduleTotalsViewModel>()),
             ),
           ),
           GoRoute(
@@ -903,6 +908,20 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                 memberId: int.parse(state.uri.queryParameters['id']!),
               ),
               builder: (context, _) => HouseholdTimetableScreen(viewModel: context.read<HouseholdTimetableViewModel>()),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes.householdTotals.substring(1),
+            redirect: (_, state) =>
+                int.tryParse(state.uri.queryParameters['id'] ?? '') == null ? AppRoutes.household : null,
+            builder: (_, state) => ChangeNotifierProvider(
+              create: (context) => MemberScheduleTotalsViewModel(
+                household: context.read<HouseholdRepository>(),
+                supplements: context.read<SupplementRepository>(),
+                pack: context.read<ReferencePack>(),
+                memberId: int.parse(state.uri.queryParameters['id']!),
+              ),
+              builder: (context, _) => ScheduleTotalsScreen(viewModel: context.read<MemberScheduleTotalsViewModel>()),
             ),
           ),
           GoRoute(
