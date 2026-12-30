@@ -180,7 +180,7 @@ class SupplementLabelParser {
   // Số: nhiều nhóm hàng nghìn (`1,234,567`, `1.000.000`) trước, rồi số thường, rồi số thập phân thiếu số 0 đầu (`.025`);
   // không bắt đầu giữa một số khác.
   static final _amountUnitRe = RegExp(
-    r'(?<!\d)(?<!\d[.,])(\d{1,3}(?:,\d{3}){2,}|\d{1,3}(?:\.\d{3}){2,}|\d+(?:[.,]\d+)?|[.,]\d+)\s*((?:mcg|µg|μg|ug|mca|mcq|mog|meg)\s*(?:d[fe]?e|df|\(\s*dfe\s*\))|(?:mcg|µg|μg|ug|mca|mcq|mog|meg)\s*(?:rae|\(\s*rae\s*\))|mg\s*ne|micrograms?|milligrams?|grams?|international\s+units?|mcg|µg|μg|ug|meg|ucg|pcg|u9|mca|mcq|mog|mcn|ncg|mc|mg|mq|m9|ma|mo|ng|iu|iú|íu|ui|1u|lu|u|g)(?![a-zA-ZÀ-ỹ])',
+    r'(?<!\d)(?<!\d[.,])(\d{1,3}(?:,\d{3}){2,}|\d{1,3}(?:\.\d{3}){2,}|\d+(?:[.,]\d+)?|[.,]\d+)\s*((?:mcg|µg|μg|ug|mca|mcq|mog|meg)\s*(?:d[fe]?e|df|\(\s*dfe\s*\))|(?:mcg|µg|μg|ug|mca|mcq|mog|meg)\s*(?:rae|\(\s*rae\s*\))|mg\s*ne|micrograms?|milligrams?|grams?|international\s+units?|mcg|µg|μg|ug|meg|ucg|pcg|u9|mca|mcq|mog|mcn|ncg|mc|mg|mq|m9|ma|mo|n[g9]|(?<=\d)my|iu|iú|íu|ui|1u|lu|u|(?![kp])(?:[a-z]\s)?[a-z]{0,4}\s?ogr?a[mn]s?|g)(?![a-zA-ZÀ-ỹ])',
     caseSensitive: false,
   );
 
@@ -464,16 +464,20 @@ class SupplementLabelParser {
   static final _ugDfeRe = RegExp(r'^(?:mcg|µg|μg|ug|mca|mcq|mog|meg)d(?:[fe]?e|f)$');
   static final _ugRaeRe = RegExp(r'^(?:mcg|µg|μg|ug|mca|mcq|mog|meg)rae$');
 
+  /// "Micrograms" viết đủ mà ảnh cong, lóa làm OCR mất hay thừa chữ: "micogams", "icrograms", "n ograms".
+  static final _brokenMicrogramRe = RegExp(r'^[a-z]*ogr?a[mn]s?$');
+
   static LabelUnit? _ocrUnit(String raw) {
     // "1125 mcg (RAE)": bỏ cả ngoặc quanh DFE, RAE.
     final u = raw.toLowerCase().replaceAll(RegExp(r'[\s()]+'), '');
     // "668 mca DEE", "200 mog DE", "40 mcq RAE": OCR đọc hỏng cả hai phần của µg DFE, µg RAE.
     if (_ugDfeRe.hasMatch(u)) return LabelUnit.ugDfe;
     if (_ugRaeRe.hasMatch(u)) return LabelUnit.ugRae;
+    if (_brokenMicrogramRe.hasMatch(u)) return LabelUnit.ug;
     return switch (u) {
       'mgne' => LabelUnit.mgNe,
       // "Vitamin C35 ng 103%": chữ m đọc thành n; đơn vị đoán, dòng cần kiểm ([_guessedUnits]).
-      'mg' || 'mq' || 'm9' || 'ma' || 'ng' || 'milligram' || 'milligrams' => LabelUnit.mg,
+      'mg' || 'mq' || 'm9' || 'ma' || 'ng' || 'n9' || 'my' || 'milligram' || 'milligrams' => LabelUnit.mg,
       'mcg' ||
       'µg' ||
       'μg' ||
@@ -1082,9 +1086,9 @@ class SupplementLabelParser {
   static final _letterRe = RegExp('[a-zA-ZÀ-ỹ]');
 
   /// Chữ "vitamin" OCR đọc sai một, hai chữ ("Vilamin C", "Yitamin E", "Viłamin D3", "VilaminC", "Vtamin D"), đứng
-  /// trước chữ cái của vitamin. Chữ phải mở đầu bằng v/y/w hay "ita" (mất chữ V): "L-Glutamine", "stamina" không phải.
+  /// trước chữ cái của vitamin. Chữ phải mở đầu bằng v/y/w/n hay "ita" (mất chữ V): "L-Glutamine", "stamina" không phải.
   static final _misreadVitaminRe = RegExp(
-    r'(?<![^\s(\[|])((?:[vyw]|ita)\S{3,7}?)\s*([abcdek])(?:\s*-?\s*(\d{1,2}))?(?![a-zà-ỹ\d])',
+    r'(?<![^\s(\[|])((?:[vywn]|ita)\S{3,7}?)\s*([abcdek])(?:\s*-?\s*(\d{1,2}))?(?![a-zà-ỹ\d])',
   );
 
   /// "Vincamine" (từ cây dừa cạn), "Vitashine" (tên thương mại của vitamin D3) không phải "vitamin E" đọc sai.
@@ -1438,6 +1442,8 @@ class SupplementLabelParser {
   /// "tương đương", "equiv.", "providing"… (đã bỏ dấu). [_equalsRe]: chỉ các chữ nói hai lượng là một.
   static const _equals = r'equiv[a-z]*|equals?|tuong duong|tuong ung|td';
   static final _equalsRe = RegExp('(?<![a-z])(?:$_equals)(?![a-z])|[=≈]');
+  static final _startsWithEquals = RegExp('^[\\s,;:.(]*(?:$_equals)(?![a-z])');
+  static final _endsWithEquals = RegExp('(?<![a-z])(?:$_equals)[\\s.]*\$');
   static final _givesRe = RegExp(
     '(?<![a-z])(?:$_equals|eq|provid(?:es|ing|e)|yield(?:s|ing)?|suppl(?:ies|ying|y)|deliver(?:s|ing)?|'
     'contain(?:s|ing)?|cung cap|co chua|chua)(?![a-z])|[=≈]',
@@ -1473,14 +1479,15 @@ class SupplementLabelParser {
   /// Khối lượng tính bằng µg; null khi không phải đơn vị khối lượng.
   static double? _massUg(Match m) {
     final amount = _parseNumber(m.group(1)!);
-    final factor = switch (_ocrUnit(m.group(2)!)) {
-      LabelUnit.ug => 1,
-      LabelUnit.mg => 1e3,
-      LabelUnit.g => 1e6,
-      _ => null,
-    };
-    return amount == null || amount <= 0 || factor == null ? null : amount * factor;
+    return amount == null || amount <= 0 ? null : _ugOf(amount, _ocrUnit(m.group(2)!));
   }
+
+  static double? _ugOf(double amount, LabelUnit? unit) => switch (unit) {
+    LabelUnit.ug => amount,
+    LabelUnit.mg => amount * 1e3,
+    LabelUnit.g => amount * 1e6,
+    _ => null,
+  };
 
   /// Lượng của chính khoáng [nid] ghi trong [text] (mỗi cụm hay hàng một dòng), và chỗ phần ghi đó kết thúc: "(tương
   /// đương 10 mg kẽm)", "equiv. zinc 5 mg", "(65 mg elemental iron)". Null khi không có, hay có nhiều số khác nhau.
@@ -1692,7 +1699,7 @@ class SupplementLabelParser {
   /// `, ` hay `;` rồi chữ; hoặc dấu phẩy dính liền chữ hoa (nhãn viết liền, OCR mất dấu cách: "…(0%DV),Sodium 55mg");
   /// hoặc sau số % của một lượng OCR đọc mất chữ số ("Vit. E Zmg 50% Vit. B, 2mg 120%": 2 mg không phải của vitamin E).
   static final _segmentBreakRe = RegExp(
-    r'[;,]\s+(?=[a-zA-ZÀ-ỹ(])|[;,](?=[A-Z])'
+    r'[;,]\s+(?:[;,]\s*)*(?=[a-zA-ZÀ-ỹ(])|[;,](?=[A-Z])'
     r'|(?<=\s[a-zA-Z]{1,2}\s?(?:mg|mcg)\s+\d{1,4}\s*%)\s+(?=[a-zA-ZÀ-ỹ])',
   );
 
@@ -1729,6 +1736,25 @@ class SupplementLabelParser {
     return out;
   }
 
+  /// Đầu hàng còn lại của "… equiv. to" hàng trên: "to Vitamin A 225 micrograms RE".
+  static final _equalsToRe = RegExp(r'^\s*(?:equiv\w*\.?\s+)?to\s+(?=vi?t)', caseSensitive: false);
+
+  static final _asSourceRe = RegExp(r'\(\s*(?:as|from)\b|\s[l{\[(|]as\b', caseSensitive: false);
+
+  /// Dòng ghép của "Magnesium (magnesium bisglycinate," với "magnesium oxide) 200 mg", để giữ đủ các dạng. Hàng trên có
+  /// thể lẫn chữ của cột bên cạnh ("…bisglycinate, A factor in the"): chỉ giữ cụm có tên hợp chất. Null khi hàng trên
+  /// không mở phần nguồn, hay hàng này có ngoặc riêng.
+  static String? _joinedSource(String context, String line, String nid) {
+    final open = context.indexOf('(');
+    if (open <= 0 || context.contains(')') || line.contains('(')) return null;
+    if (_matchNutrientId(context.substring(0, open).toLowerCase()) != nid) return null;
+    final kept = [
+      for (final c in context.substring(open + 1).split(','))
+        if (_formWordRe.hasMatch(c.toLowerCase())) c.trim(),
+    ];
+    return kept.isEmpty ? null : '${context.substring(0, open)}(${kept.join(', ')}, $line';
+  }
+
   /// Hàng khoáng ghi lượng của chính chất liền với lượng hợp chất, không có ngoặc: "Kẽm gluconat 70 mg tương đương 10 mg
   /// kẽm", "Kẽm gluconat tương đương 10 mg kẽm 70 mg". Trả chỗ kết thúc phần ghi đó, tính từ đầu [p], để không cắt rời nó
   /// khỏi tên; null khi lượng [m] hay lượng kế tiếp [next] không phải của chất đứng đầu đoạn.
@@ -1743,6 +1769,13 @@ class SupplementLabelParser {
     return at == m.start || at == next?.start ? start + found.end : null;
   }
 
+  /// Số % của cột bên trái dính vào đầu hàng ("125% Chloride 72 mg", "50% Selenium 55 mcg"): không thuộc hàng này. "29%
+  /// as beta-carotene" là phần nêu dạng, giữ.
+  static final _otherColumnPercentRe = RegExp(
+    r'^(?:\d{1,4}(?:[.,]\d+)?\s*%+[\s*†‡|]*)+(?=[a-zA-ZÀ-ỹ]{3})(?!(?:from|daily)\b)',
+    caseSensitive: false,
+  );
+
   /// Các đoạn kèm chỉ số dòng OCR gốc chứa đoạn đó.
   static List<(String, int)> _splitSegmentsIndexed(List<String> rawLines) {
     final segments = <(String, int)>[];
@@ -1753,7 +1786,7 @@ class SupplementLabelParser {
       // "Vitamin A (as retinyl palmitate, beta-carotene)": cắt thì mất ngữ cảnh dạng của chất).
       final parts = _joinSameNutrient(_splitOutsideParens(t));
       for (final part in parts) {
-        final p = part.trim();
+        final p = part.trim().replaceFirst(_otherColumnPercentRe, '');
         if (p.isEmpty) continue;
         // Chỉ cắt ở lượng nằm ngoài ngoặc: "Calcium (S. cerevisiae; 2000 mg) 100 mg" là một thành phần.
         final matches = [
@@ -1809,6 +1842,10 @@ class SupplementLabelParser {
 
   static final _letterOInNumberRe = RegExp(r'(?<=\d)[oO](?=\d|\s*(?:mg|mcg|ma|iu)\b)', caseSensitive: false);
 
+  /// Số 0 đọc thành chữ dính sau số, ngay trước đơn vị: "Magnesium 10G mg" là 100 mg, không phải 10 g. Số đoán, dòng
+  /// cần kiểm (trừ khi khớp số %).
+  static final _letterAsZeroRe = RegExp(r'(?<=\d)[GQDCc](?=\s*(?:mg|mcg)\b)');
+
   /// "d-alpha" là một từ riêng: không khớp "mixed alpha".
   static final _dAlphaRe = RegExp(r'\bd[- ]alpha');
 
@@ -1820,6 +1857,10 @@ class SupplementLabelParser {
         if (l.contains(unreadableChar)) i,
     };
     final rawLines = unclearAlpha.isEmpty ? rows : [for (final l in rows) l.replaceAll(unreadableChar, '')];
+    final guessedDigitRows = {
+      for (final (i, l) in rows.indexed)
+        if (_letterAsZeroRe.hasMatch(l)) i,
+    };
     // Nhãn kẻ dấu chấm dẫn dòng ("Biotin........ 300 mcg"): OCR hay để sót một dấu chấm trước lượng (" .5000 mcg").
     final dotLeaders = rawLines.where(_leaderRunRe.hasMatch).length >= 3;
     final indexed = _splitSegmentsIndexed([
@@ -1828,6 +1869,7 @@ class SupplementLabelParser {
             .replaceAll(_leadingZeroDecimalRe, '0.')
             .replaceAll(_leaderDotsRe, ' ')
             .replaceAll(_letterOInNumberRe, '0')
+            .replaceAll(_letterAsZeroRe, '0')
             .replaceAll(_iuAsDigitRe, ' IU')
             .replaceAll(_iuOcrRe, ' IU')
             .replaceAll(_letterOneBeforeUnitRe, '1')
@@ -2037,8 +2079,13 @@ class SupplementLabelParser {
         if (lineNutrient != null) {
           final bare = _bareNutrientRow(line);
           final ri = indexed[i].$2;
+          // Bảng in thành đoạn văn ("…, Zinc (as Zinc oxide) 1.4 mg, Copper (as Cupric oxide) …"): hàng có nhiều đoạn,
+          // đoạn có phần nguồn mà mất lượng vẫn là một chất. Danh sách thành phần không có lượng thì không tính.
+          final inProse =
+              (_asSourceRe.hasMatch(line) || _equalsToRe.hasMatch(line)) &&
+              indexed.any((e) => e.$2 == ri && _amountUnitRe.hasMatch(e.$1));
           if (bare != null &&
-              indexed.where((e) => e.$2 == ri).length == 1 &&
+              (inProse || indexed.where((e) => e.$2 == ri).length == 1) &&
               (percentOnlyAllowed || !_percentOnlyRe.hasMatch(line) || _massRequired.contains(bare)) &&
               !_zeroPercentRe.hasMatch(line)) {
             nameOnly[i] = (bare, line);
@@ -2055,6 +2102,7 @@ class SupplementLabelParser {
 
       final amount = _parseNumber(m.group(1)!);
       if (amount == null || amount <= 0) continue;
+      if (_doseLimitRe.hasMatch(line.substring(0, m.start))) continue;
       // Hàng không chắc: thêm một số đứng riêng ngoài ngoặc trước lượng ("Zinc 8 42 mcg": OCR ghép hai hàng, không biết
       // số nào đúng), hay bước dựng bảng không chắc lượng thuộc hàng nào.
       // Đơn vị cụt hay hỏng ("63 mc", "35 mcn", "20 ncg") là dấu OCR đọc kém hàng đó: lượng cũng có thể sai.
@@ -2063,11 +2111,19 @@ class SupplementLabelParser {
           _strayNumberBefore(line, m.start) ||
           _percentBefore(line, m.start) ||
           uncertainRows.contains(indexed[i].$2) ||
-          _guessedUnits.contains(m.group(2)!.toLowerCase()) ||
+          guessedDigitRows.contains(indexed[i].$2) ||
+          _isGuessedUnit(m.group(2)!) ||
           _letterGluedBefore(line, m.start) ||
           _garbledPercentAfterRe.hasMatch(line.substring(m.end));
 
       final unit = _ocrUnit(m.group(2)!);
+      // Lượng IU đứng cùng đoạn với chất không tính bằng IU ("Vitamin E) 3 IU ,Iodine (as …"): của hàng khác.
+      if (unit == LabelUnit.iu && lineNutrient != null && !_iuNutrients.contains(lineNutrient)) {
+        nameOnly[i] = (lineNutrient, line);
+        pendingNutrientId = null;
+        contextBuffer.clear();
+        continue;
+      }
       final labelPercents = [..._percentsAfter(line, m.end), ..._percentsBefore(line, m.start)];
 
       // Đoạn trong ngoặc ghi lại cùng chất trên cùng dòng nhãn, vd.
@@ -2136,7 +2192,25 @@ class SupplementLabelParser {
           : '';
       // Chỉ mượn tên ở trên khi dòng này không có tên riêng ("(as …) 25 mcg", "as … 900 mcg", "25 mcg"); "5-HTP 150 mg"
       // ngay sau "Zinc (as …" chưa có lượng là thành phần khác, mượn thì kẽm nhận 150 mg.
-      if (matchedNid == null && nearPending(i, 3) && !_hasOwnName(line, m.start)) {
+      // "Manganese (as" rồi "Manganese sulfate monohydrate) 1 mg": phần nguồn mở ngoặc ở hàng trên, đóng ngay trước lượng.
+      // Chữ của phần nguồn OCR đọc hỏng thì không phải tên riêng của hàng.
+      final head0 = line.substring(0, m.start);
+      final openAbove = contextBuffer.join(' ');
+      final closesSource =
+          pendingIndex == i - 1 &&
+          _closesUnopened(head0) &&
+          !openAbove.contains(')') &&
+          _matchNutrientId(openAbove.split('(').first.toLowerCase()) == pendingNutrientId;
+      if (closesSource && matchedNid == pendingNutrientId) {
+        final joined = _joinedSource(contextBuffer.join(' '), line, matchedNid!);
+        if (joined != null) {
+          combinedLine = joined;
+          rawRows = {for (var k = pendingIndex; k <= i; k++) indexed[k].$2}.toList();
+          nameOnly.remove(pendingIndex);
+        }
+      }
+      final sourceUnsure = matchedNid == null && closesSource && _hasOwnName(line, m.start);
+      if (matchedNid == null && nearPending(i, 3) && (closesSource || !_hasOwnName(line, m.start))) {
         matchedNid = pendingNutrientId;
         combinedLine = '${contextBuffer.join(' ')} $line';
         rawRows = {for (var k = pendingIndex; k <= i; k++) indexed[k].$2}.toList();
@@ -2185,6 +2259,30 @@ class SupplementLabelParser {
       var compoundKind = CompoundKind.elemental;
       String? betaName;
       final head = combinedLine.substring(0, combinedLine.length - line.length + m.start);
+
+      // "Calcium pantothenate 2.18 mg, equiv. to pantothenic acid 2 mg": lượng của vitamin là số sau, số trước là khối
+      // lượng của muối. Khoáng có cách đọc riêng ([statedElement]).
+      final salt = ingredients.lastOrNull;
+      final saltMass = salt?.amount == null ? null : _ugOf(salt!.amount!, salt.unit);
+      final ownMass = _massUg(m);
+      final equalsLead =
+          _startsWithEquals.hasMatch(foldVietnameseChars(head)) ||
+          // "… 258.7 micrograms equiv." rồi "to Vitamin A 225 micrograms RE".
+          (salt != null && _equalsToRe.hasMatch(head) && _endsWithEquals.hasMatch(foldVietnameseChars(salt.rawLine)));
+      String? saltForm;
+      if (equalsLead &&
+          salt != null &&
+          matchedNid != null &&
+          salt.nutrientId == matchedNid &&
+          !_elements.containsKey(matchedNid) &&
+          rawIndex - lastAddedRaw <= 1 &&
+          saltMass != null &&
+          ownMass != null &&
+          ownMass <= saltMass) {
+        saltForm = salt.labelForm;
+        ingredients.removeLast();
+        order.removeLast();
+      }
 
       // Khoáng ghi bằng tên hợp chất (kiểm toán 24/12/2026, D04): nhãn ghi kèm lượng của chính chất thì lấy số đó. Số ghi
       // kèm lớn hơn cả hợp chất là đọc sai một trong hai: giữ số của dòng, dòng cần kiểm.
@@ -2246,7 +2344,8 @@ class SupplementLabelParser {
       // Phần tên: chữ mượn từ hàng trên (nếu có) và chữ trước lượng.
       final labelForm =
           betaName ??
-          _labelFormOf(nameHead) ??
+          saltForm ??
+          (equalsLead ? null : _labelFormOf(nameHead)) ??
           _labelFormAfter(line.substring(m.end)) ??
           (namesSalt || (matchedNid != null && isFormName(ownHead, matchedNid)) ? _compoundNameOf(nameHead) : null);
       // "Mixed Tocopherols 60 mg": chữ đó đã là tên dòng, không lặp lại ở chỗ dạng.
@@ -2268,8 +2367,9 @@ class SupplementLabelParser {
           lostDecimal: _lostDecimalRe.hasMatch(quantity.group(1)!.trim()),
           rowUncertain:
               rowUncertain ||
+              sourceUnsure ||
               (conflict && namesSalt) ||
-              _guessedUnits.contains(quantity.group(2)!.toLowerCase()) ||
+              _isGuessedUnit(quantity.group(2)!) ||
               _mixedRow(line, m, matchedNid) ||
               _offScale(quantityUnit, matchedNid) ||
               (matchedNid != null && _nameAfterOtherWords(head, matchedNid)),
@@ -2329,14 +2429,34 @@ class SupplementLabelParser {
     for (final l in ingredients) {
       final k = kept.indexWhere(
         (o) =>
-            (o.rawLine, o.nutrientId, o.amount, o.unit) == (l.rawLine, l.nutrientId, l.amount, l.unit) &&
-            (o.form == l.form || o.labelForm == null || l.labelForm == null),
+            (o.nutrientId, o.amount, o.unit) == (l.nutrientId, l.amount, l.unit) &&
+            (o.rawLine == l.rawLine
+                ? o.form == l.form || o.labelForm == null || l.labelForm == null
+                : _sameRowReread(o, l)),
       );
       if (k < 0) {
         kept.add(l);
       } else if (kept[k].form == NutrientForm.unknown && l.form != NutrientForm.unknown) {
         kept[k] = l;
       }
+    }
+
+    // "Vtamin 25 mcg (1000 IU)": OCR mất chữ cái của vitamin, không biết là vitamin nào. Trùng lượng với một vitamin đã
+    // đọc ra (lần đọc kia đủ chữ) thì là cùng hàng; không thì vào mục "Chưa nhận ra", không thành chất khác.
+    for (final l in [...kept]) {
+      final name = l.freeName?.trim().toLowerCase();
+      if (l.nutrientId != null || name == null || !_fuzzyEquals(name, 'vitamin', 2)) continue;
+      kept.remove(l);
+      if (kept.any((o) => o.nutrientId != null && o.amount == l.amount && o.unit == l.unit)) continue;
+      unrecognized.add(
+        UnrecognizedRow(
+          text: l.rawLine.trim(),
+          name: l.freeName!,
+          amount: l.amount!,
+          unit: l.unit,
+          rawIndex: l.rawRows.last,
+        ),
+      );
     }
 
     // Hàng mang tên một dạng ("Nicotinic Acid 15 mg") bên cạnh hàng của chính chất đó ("Niacin 100 mg") mà không có số %
@@ -2379,6 +2499,14 @@ class SupplementLabelParser {
   }
 
   static List<ParsedIngredientLine> parseLines(List<String> rawLines) => parsePackage(rawLines).ingredients;
+
+  /// Hai dòng cùng chất, cùng lượng mà chữ chỉ khác một, hai chữ cái ("Vtamin E) 3 IU", "Ntamin E) 3 IU"): một hàng đọc
+  /// hai lần. Chữ số khác nhau ("Vitamin D2", "Vitamin D3") hay dạng khác nhau thì là hai hàng thật.
+  static bool _sameRowReread(ParsedIngredientLine a, ParsedIngredientLine b) {
+    if (a.nutrientId == null || a.amount == null || a.form != b.form || a.labelForm != b.labelForm) return false;
+    String digits(String s) => s.replaceAll(RegExp(r'\D'), '');
+    return digits(a.rawLine) == digits(b.rawLine) && _fuzzyEquals(a.rawLine, b.rawLine, 2);
+  }
 
   static bool _sameAmount(double a, double b) => (a - b).abs() <= 1e-9 * math.max(1, a.abs());
 
@@ -2509,6 +2637,16 @@ class SupplementLabelParser {
     return _depthAt(line, m.start) > 0 && _amountUnitRe.hasMatch(line.substring(m.end));
   }
 
+  /// Câu cảnh báo quá liều in cạnh bảng: "When taken in excess of 3000 micrograms retinol equivalents, vitamin A can
+  /// cause birth defects". Lượng đó không phải thành phần.
+  static final _doseLimitRe = RegExp(
+    r'(?:\bexcess\s+(?:\S{1,2}\s+)?of|\bmore\s+than|\bexceed(?:s|ing)?|\bgreater\s+than|vượt\s+quá|nhiều\s+hơn|không\s+quá)\s*$',
+    caseSensitive: false,
+  );
+
+  /// Chất nhãn được ghi bằng IU: vitamin A, D, E (FDA, hướng dẫn đổi đơn vị 2019).
+  static const _iuNutrients = {'vitA', 'vitD', 'vitE'};
+
   /// Phần trước lượng có tên riêng: chữ (từ 3 chữ cái) ngoài ngoặc, không phải "as"/"from" mở đầu phần dạng.
   static bool _hasOwnName(String line, int amountStart) {
     final head = line.substring(0, amountStart).trim();
@@ -2556,7 +2694,13 @@ class SupplementLabelParser {
     return [if (digits.endsWith('9')) cut, ?cut2, whole, if (!digits.endsWith('9')) cut].where((v) => v > 0).toList();
   }
 
-  static const _guessedUnits = {'mc', 'mcn', 'ncg', 'ng'};
+  static const _guessedUnits = {'mc', 'mcn', 'ncg', 'ng', 'n9', 'my'};
+
+  /// Đơn vị [raw] đoán từ chữ OCR đọc hỏng: lượng cũng có thể sai, dòng cần kiểm.
+  static bool _isGuessedUnit(String raw) {
+    final u = raw.toLowerCase().replaceAll(RegExp(r'\s+'), '');
+    return _guessedUnits.contains(u) || (_brokenMicrogramRe.hasMatch(u) && !u.startsWith('microgram'));
+  }
 
   /// Chất in bằng µg hay vài mg: lượng tính bằng gam là OCR đọc hỏng. Chất in bằng mg trở lên (vitamin E, C, khoáng
   /// đa lượng, choline): lượng tính bằng µg là OCR đọc hỏng. Chỉ để đánh dấu hàng cần kiểm, không đổi số.
@@ -2603,6 +2747,12 @@ class SupplementLabelParser {
     r'^(?:(?:vitamin|vit\.?)?\s*(?:[a-k](?:[\s\-]?\d{1,2})?|pp)|cobalamin)$',
     caseSensitive: false,
   );
+
+  /// Tên khác của vitamin mà OCR đọc hỏng: "(VitamiğB6)", "(Vtanin D3)", "(Vtamin".
+  static bool _isMisreadAlias(String t) {
+    final m = RegExp(r'^(\S+?)\s*(?:[a-k](?:\s?-?\d{1,2})?)?$', caseSensitive: false).firstMatch(t);
+    return m != null && _fuzzyEquals(m[1]!.toLowerCase(), 'vitamin', 2);
+  }
 
   /// Dạng trên nhãn từ phần tên của hàng (trước lượng), xem [ParsedIngredientLine.labelForm]. Ngoặc có "as"/"from"
   /// đứng trước các ngoặc khác; ngoặc chỉ có tên khác của vitamin, số kèm đơn vị hay % không phải dạng.
@@ -2668,7 +2818,7 @@ class SupplementLabelParser {
 
   static bool _usableForm(String c) {
     final t = _formCore(c);
-    if (t.length < 3 || t.contains('%') || _vitaminAliasRe.hasMatch(t)) return false;
+    if (t.length < 3 || t.contains('%') || _vitaminAliasRe.hasMatch(t) || _isMisreadAlias(t)) return false;
     return !_amountUnitRe.hasMatch(t);
   }
 
@@ -2703,7 +2853,7 @@ class SupplementLabelParser {
   /// Sulfate"), hàng chỉ có tên ("Sodium") trả null; [nameOnlyRow]: nhận cả hàng chỉ có tên (phần cột bên cạnh sau
   /// lượng, "250% Chromium").
   static String? _bareNutrientRow(String line, {bool nameOnlyRow = false}) {
-    final t = _matchable(line.toLowerCase()).replaceFirst(RegExp(r'^[^a-z0-9(]+'), '');
+    final t = _matchable(line.toLowerCase().replaceFirst(_equalsToRe, '')).replaceFirst(RegExp(r'^[^a-z0-9(]+'), '');
     // "(as" OCR hay đọc thành "las", "{as", "[as".
     final cut = RegExp(r'[(%]|(?<![a-z\-\d])\d|(?<=\s)[l|\[{]?as\b').firstMatch(t);
     final end = cut?.start ?? (nameOnlyRow ? t.replaceFirst(RegExp(r'[\s.,:;*†‡]+$'), '').length : 0);

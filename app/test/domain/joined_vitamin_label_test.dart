@@ -40,7 +40,8 @@ void main() {
   });
 
   test('bỏ số phần trăm dính ở đầu tên tự do', () {
-    expect(_line('125% Chloride 72 mg').freeName, 'Chloride');
+    // Clorua là vi chất có giới hạn: phải nhận ra, không thành chất khác (ảnh chụp thật 30/12/2026).
+    expect(_line('125% Chloride 72 mg').nutrientId, 'chloride');
     expect(_line('250% Lycopene 300 mcg').freeName, 'Lycopene');
     expect(_line('100 % Lutein 250 mcg').freeName, 'Lutein');
     expect(_line('Lutein 250 mcg').freeName, 'Lutein');
