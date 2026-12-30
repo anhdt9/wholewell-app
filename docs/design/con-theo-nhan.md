@@ -1,6 +1,6 @@
 # Thiết kế UX: ghi độ cồn khi nhập rượu, bia theo nhãn
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Tạm dừng, chưa duyệt (chủ dự án, 30/12/2026)  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/con-theo-nhan.md](../specs/con-theo-nhan.md)
 
 ## Luồng người dùng

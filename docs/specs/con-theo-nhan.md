@@ -1,6 +1,6 @@
 # Đặc tả: ghi độ cồn khi nhập rượu, bia theo nhãn
 
-Trạng thái: Đã duyệt (chủ dự án, 30/12/2026, theo đề xuất ở cả ba câu hỏi)  <!-- Nháp | Đã duyệt -->
+Trạng thái: Tạm dừng (chủ dự án, 30/12/2026: ngoài trọng tâm của app; đã duyệt cùng ngày nhưng không code)  <!-- Nháp | Đã duyệt -->
 Thiết kế UX: [docs/design/con-theo-nhan.md](../design/con-theo-nhan.md)
 Thứ tự MVP: phần còn lại của D11 trong [kiểm toán dinh dưỡng](../audit-dinh-duong-2026-12-24.md), nối tiếp [rượu, bia và tỷ lệ năng lượng](ruou-bia-nang-luong.md)
 
