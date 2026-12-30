@@ -18,6 +18,12 @@ class SecondReadMerge {
 
   /// Cùng thứ tự với [lines]: (lần đọc 0 hay 1, chỉ số hàng trong lần đọc đó).
   final List<(int, int)> sources;
+
+  /// Hàng trong [lines] lấy từ lần đọc thứ hai → hàng đầu tiên của ảnh (0).
+  Map<int, int> get rereadLines => {
+    for (final (i, (pass, _)) in sources.indexed)
+      if (pass == 1) i: 0,
+  };
   const SecondReadMerge(this.lines, this.uncertainLines, this.sources);
 }
 

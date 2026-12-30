@@ -1850,10 +1850,14 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Mã: `ScheduleTotalsUseCase` (dùng chung); `ui/common/schedule_totals_screen.dart` với hai ViewModel `OwnScheduleTotalsViewModel`, `MemberScheduleTotalsViewModel`; `ExpandRow` của `design_system` thêm số ở đuôi, nhãn cạnh tên, dòng phụ (chỗ đang dùng không đổi).
     - Thử trên máy ảo Android 16 (bản dev, dữ liệu giả, 30/12/2026): tổng, giới hạn, ngày nhiều nhất và phần tính vào giới hạn khớp số tính tay; màn của người nhà có và chưa so giới hạn đều đúng. **Sửa một chỗ:** EPA + DHA và chất ghi theo tên hiện "1.000 mg" trong khi chất khác hiện "1400 IU"; nay cùng một cách ghi, không dấu ngăn hàng nghìn ([PR #387](https://github.com/anhdt9/wholewell-app/pull/387), đã gộp 30/12/2026). Chưa thử trên máy thật.
     - Chất vượt và số vượt có test so với `worstUlFlags` (cảnh báo lịch). Test: `test/domain/schedule_totals_test.dart`, `test/ui/common/schedule_totals_screen_test.dart`, `test/ui/household/household_totals_test.dart`.
-356. **Đọc nhãn chính xác hơn, đo trên ảnh chụp thật** (30/12/2026, nhánh `sua/doc-nhan-anh-that`; sửa lỗi, không đổi giao diện).
+356. **Đọc nhãn chính xác hơn, đo trên ảnh chụp thật** (30/12/2026, nhánh `sua/doc-nhan-anh-that`; sửa lỗi, không đổi giao diện). **Đã gộp** 30/12/2026 ([PR #388](https://github.com/anhdt9/wholewell-app/pull/388)), CI qua; đã cài lên S24.
     - Lần đầu đo bằng ảnh thật: 30 ảnh của 14 sản phẩm chủ dự án chụp trên S24. Trên 67 dòng thành phần, đọc đúng 50 → 58, sai mà không đánh dấu cần kiểm 3 → 1 (dòng còn lại có câu nhắc kiểm mg/µg), sót hẳn 10 → 1. Bộ đọc sửa theo chính các ảnh này nên số "sau" không phải độ chính xác trên nhãn mới.
     - Bộ mô phỏng 629 nhãn không kém đi: đúng 2.695 → 2.699 dòng, sai lọt giữ nguyên 9.
     - Danh sách lỗi đã sửa và giới hạn còn lại (vỉ nhôm, chữ bị lóa): [đặc tả](specs/label-reading-accuracy.md), mục "Đo trên ảnh chụp thật".
     - Sản phẩm đã lưu không tự đổi. Ảnh không đưa vào repo.
     - Test: `real_photo_rows_test` (mới).
 357. **Dừng mục nhập độ cồn cho món thêm từ nhãn** (chủ dự án quyết 30/12/2026: lệch trọng tâm). Phần "Cồn" trên thanh năng lượng của món trong thư viện giữ nguyên.
+358. **Sửa lỗi đọc nhãn thấy khi thử trên S24** (30/12/2026, nhánh `sua/doc-nhan-thu-s24`; sửa lỗi, không đổi giao diện).
+    - Đọc 8 ảnh của 6 sản phẩm bằng bản #388. Sửa: chất ra hai dòng khi ảnh được đọc hai lần; mất lượng khi đơn vị chỉ còn chữ "m"; câu cảnh báo quá liều thành 3.000 µg vitamin A; khối lượng muối ghi thành lượng vitamin B1; "Vtarnin E"; màn quét vẫn ghi "Đang đọc…" sau khi đọc xong.
+    - Chấm lại: ảnh thật đúng 58 → 59 trên 67 dòng; bộ mô phỏng đúng 2.699 → 2.700, sai lọt giữ 9, thừa 171 → 164. Chi tiết: [đặc tả](specs/label-reading-accuracy.md), mục "Thử trên S24".
+    - Bản sửa chưa thử lại trên điện thoại. Test: `real_photo_s24_test` (mới).

@@ -36,6 +36,9 @@ class OcrLabelResult {
   /// Chỉ số trong [lines] của hàng mà bước dựng bảng không chắc lượng thuộc hàng nào.
   final Set<int> uncertainLines;
 
+  /// Hàng trong [lines] lấy từ lần đọc thứ hai của một ảnh (`LabelSecondRead`) → hàng đầu tiên của ảnh đó.
+  final Map<int, int> rereadLines;
+
   /// Vùng trên ảnh của từng hàng trong [lines] (cùng thứ tự; rỗng hay null khi không biết), để cắt dải ảnh hàng.
   final List<LabelRowRegion?> regions;
 
@@ -46,6 +49,7 @@ class OcrLabelResult {
     this.lines = const [],
     this.pages = const [],
     this.uncertainLines = const {},
+    this.rereadLines = const {},
     this.regions = const [],
     this.images = const [],
     this.errorMessage,
@@ -57,6 +61,7 @@ class OcrLabelResult {
     final lines = <String>[];
     final pages = <OcrPage>[];
     final uncertain = <int>{};
+    final reread = <int, int>{};
     final regions = <LabelRowRegion?>[];
     final images = <Uint8List>[];
     String? err;
@@ -66,6 +71,7 @@ class OcrLabelResult {
         continue;
       }
       uncertain.addAll([for (final i in res.uncertainLines) lines.length + i]);
+      reread.addAll({for (final e in res.rereadLines.entries) lines.length + e.key: lines.length + e.value});
       for (var i = 0; i < res.lines.length; i++) {
         final r = i < res.regions.length ? res.regions[i] : null;
         regions.add(
@@ -77,7 +83,14 @@ class OcrLabelResult {
       images.addAll(res.images);
     }
     if (lines.isEmpty && err != null) return OcrLabelResult(errorMessage: err);
-    return OcrLabelResult(lines: lines, pages: pages, uncertainLines: uncertain, regions: regions, images: images);
+    return OcrLabelResult(
+      lines: lines,
+      pages: pages,
+      uncertainLines: uncertain,
+      rereadLines: reread,
+      regions: regions,
+      images: images,
+    );
   }
 }
 
@@ -275,6 +288,7 @@ class MlKitOcrService implements OcrService {
         lines: merged.lines,
         pages: [page, ?second?.page],
         uncertainLines: merged.uncertainLines,
+        rereadLines: merged.rereadLines,
         regions: images.isEmpty
             ? const []
             : [

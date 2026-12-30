@@ -1098,7 +1098,9 @@ class SupplementLabelParser {
     for (final m in _misreadVitaminRe.allMatches(lower)) {
       final word = m[1]!;
       // "Vitamins", "Vitamina", "Vitamine" là chữ thật, không phải đọc sai.
-      if (word.startsWith('vitamin') || _notVitaminWords.contains(word) || !_fuzzyEquals(word, 'vitamin', 2)) continue;
+      if (word.startsWith('vitamin') || _notVitaminWords.contains(word)) continue;
+      // "Vtarnin": chữ m đọc thành "rn".
+      if (![word, word.replaceAll('rn', 'm')].any((w) => _fuzzyEquals(w, 'vitamin', 2))) continue;
       final nid = _matchName('vitamin ${m[2]}${m[3] ?? ''}');
       // "Vtamn b9 as cholecalciero": chữ "vitamin" đã đọc sai thì "b9" hay là "D3" đọc sai (ảnh nhãn 178320).
       if (nid != null && nid != 'folate') return nid;
@@ -1443,6 +1445,9 @@ class SupplementLabelParser {
   static const _equals = r'equiv[a-z]*|equals?|tuong duong|tuong ung|td';
   static final _equalsRe = RegExp('(?<![a-z])(?:$_equals)(?![a-z])|[=≈]');
   static final _startsWithEquals = RegExp('^[\\s,;:.(]*(?:$_equals)(?![a-z])');
+
+  /// "100 micrograrmsequiv. to Pyridoxine (Vitamin B6) 600 micrograms": khối lượng muối đọc hỏng đứng trước tên vitamin.
+  static final _saltEqualsRe = RegExp(r'^\D{0,40}\d.*?equiv[a-z]*\.?\s+to\s+', caseSensitive: false);
   static final _endsWithEquals = RegExp('(?<![a-z])(?:$_equals)[\\s.]*\$');
   static final _givesRe = RegExp(
     '(?<![a-z])(?:$_equals|eq|provid(?:es|ing|e)|yield(?:s|ing)?|suppl(?:ies|ying|y)|deliver(?:s|ing)?|'
@@ -1846,11 +1851,39 @@ class SupplementLabelParser {
   /// cần kiểm (trừ khi khớp số %).
   static final _letterAsZeroRe = RegExp(r'(?<=\d)[GQDCc](?=\s*(?:mg|mcg)\b)');
 
+  /// "Selenium 55 m 100%": đơn vị chỉ còn chữ "m", sau đó là số %. Trước lượng không có số khác ngoài số của vitamin.
+  static final _cutUnitRe = RegExp(
+    r'^((?:\D|(?<=[a-z]-?)\d{1,2}(?=[\s),]))*?)(\d+(?:[.,]\d+)?)\s*m(?=\s+\d{1,3}\s*%)',
+    caseSensitive: false,
+  );
+
+  /// Chất mà nhãn luôn in bằng µg, để đoán đơn vị cụt ([_cutUnitRe]). Không có chất in bằng cả hai đơn vị (đồng,
+  /// mangan) hay có đơn vị riêng (folate, vitamin A).
+  static const _alwaysMicrograms = {'vitD', 'vitK', 'vitB12', 'biotin', 'iodine', 'selenium', 'chromium', 'molybdenum'};
+
+  /// Hàng có đơn vị cụt, viết lại với đơn vị nhãn luôn in của chất đó; null khi không phải hay không chắc đơn vị nào.
+  /// Đơn vị đoán, dòng cần kiểm.
+  static String? _withCutUnit(String row) {
+    final l = row.replaceFirst(_otherColumnPercentRe, '');
+    final m = _cutUnitRe.firstMatch(l);
+    if (m == null) return null;
+    // Hàng phải mở đầu bằng đúng tên chất: "Phgsohonis fps Dicalcium Phosphate) 20 m 2%" không phải canxi.
+    final nid = _bareNutrientRow(m[1]!, nameOnlyRow: true);
+    final unit = _alwaysMicrograms.contains(nid) ? 'mcg' : (_milliScale.contains(nid) ? 'mg' : null);
+    return unit == null ? null : '${m[1]}${m[2]} $unit${l.substring(m.end)}';
+  }
+
   /// "d-alpha" là một từ riêng: không khớp "mixed alpha".
   static final _dAlphaRe = RegExp(r'\bd[- ]alpha');
 
   /// [uncertainRows]: chỉ số hàng trong [rows] mà bước dựng bảng không chắc lượng thuộc hàng nào.
-  static ParsedLabelPackage parsePackage(List<String> rows, {Set<int> uncertainRows = const {}}) {
+  /// [rereadRows]: hàng lấy từ lần đọc thứ hai của một ảnh (`LabelSecondRead`) → hàng đầu tiên của ảnh đó; chất đã có
+  /// dòng cùng lượng từ lần đọc đầu của chính ảnh đó thì không thêm dòng nữa.
+  static ParsedLabelPackage parsePackage(
+    List<String> rows, {
+    Set<int> uncertainRows = const {},
+    Map<int, int> rereadRows = const {},
+  }) {
     // "d\uFFFD-alpha": nhìn trên ảnh không rõ là "d" hay "dl" (`DlAlphaCheck`), nên hàng đó không nhận dạng tự nhiên.
     final unclearAlpha = {
       for (final (i, l) in rows.indexed)
@@ -1859,13 +1892,13 @@ class SupplementLabelParser {
     final rawLines = unclearAlpha.isEmpty ? rows : [for (final l in rows) l.replaceAll(unreadableChar, '')];
     final guessedDigitRows = {
       for (final (i, l) in rows.indexed)
-        if (_letterAsZeroRe.hasMatch(l)) i,
+        if (_letterAsZeroRe.hasMatch(l) || _withCutUnit(l) != null) i,
     };
     // Nhãn kẻ dấu chấm dẫn dòng ("Biotin........ 300 mcg"): OCR hay để sót một dấu chấm trước lượng (" .5000 mcg").
     final dotLeaders = rawLines.where(_leaderRunRe.hasMatch).length >= 3;
     final indexed = _splitSegmentsIndexed([
       for (final l in rawLines)
-        (dotLeaders ? l.replaceAll(_strayLeaderDotRe, '') : l)
+        (dotLeaders ? l.replaceAll(_strayLeaderDotRe, '') : (_withCutUnit(l) ?? l))
             .replaceAll(_leadingZeroDecimalRe, '0.')
             .replaceAll(_leaderDotsRe, ' ')
             .replaceAll(_letterOInNumberRe, '0')
@@ -2117,6 +2150,24 @@ class SupplementLabelParser {
           _garbledPercentAfterRe.hasMatch(line.substring(m.end));
 
       final unit = _ocrUnit(m.group(2)!);
+      // "Thiamine nitrate 700 micrograms equiv. to Thiamine (Vitamin B1)" mà lượng của vitamin ở hàng dưới hay không đọc
+      // được: 700 là khối lượng của muối. Ra dòng chưa có lượng; hàng dưới mở đầu bằng số thì là lượng của vitamin.
+      final after = foldVietnameseChars(line.substring(m.end).toLowerCase());
+      if (lineNutrient != null &&
+          !_elements.containsKey(lineNutrient) &&
+          _startsWithEquals.hasMatch(after) &&
+          !_amountUnitRe.hasMatch(after) &&
+          _matchNutrientId(after) == lineNutrient) {
+        nameOnly[i] = (lineNutrient, line);
+        contextBuffer.clear();
+        pendingNutrientId = null;
+        if (i + 1 < lines.length && RegExp(r'^\W*\d').hasMatch(lines[i + 1])) {
+          pendingNutrientId = lineNutrient;
+          pendingIndex = i;
+          contextBuffer.add(line);
+        }
+        continue;
+      }
       // Lượng IU đứng cùng đoạn với chất không tính bằng IU ("Vitamin E) 3 IU ,Iodine (as …"): của hàng khác.
       if (unit == LabelUnit.iu && lineNutrient != null && !_iuNutrients.contains(lineNutrient)) {
         nameOnly[i] = (lineNutrient, line);
@@ -2209,7 +2260,8 @@ class SupplementLabelParser {
           nameOnly.remove(pendingIndex);
         }
       }
-      final sourceUnsure = matchedNid == null && closesSource && _hasOwnName(line, m.start);
+      // "terahydrate) 5 micrograms": tên chỉ là phần cuối của ngoặc mở ở hàng trên.
+      final sourceUnsure = matchedNid == null && _closesUnopened(head0) && _hasOwnName(line, m.start);
       if (matchedNid == null && nearPending(i, 3) && (closesSource || !_hasOwnName(line, m.start))) {
         matchedNid = pendingNutrientId;
         combinedLine = '${contextBuffer.join(' ')} $line';
@@ -2345,7 +2397,7 @@ class SupplementLabelParser {
       final labelForm =
           betaName ??
           saltForm ??
-          (equalsLead ? null : _labelFormOf(nameHead)) ??
+          (equalsLead ? null : _labelFormOf(nameHead.replaceFirst(_saltEqualsRe, ''))) ??
           _labelFormAfter(line.substring(m.end)) ??
           (namesSalt || (matchedNid != null && isFormName(ownHead, matchedNid)) ? _compoundNameOf(nameHead) : null);
       // "Mixed Tocopherols 60 mg": chữ đó đã là tên dòng, không lặp lại ở chỗ dạng.
@@ -2422,6 +2474,19 @@ class SupplementLabelParser {
       ingredients[k] = _withFormBelow(ingredients[k], rawLines, unclearAlpha);
     }
 
+    // Hàng của lần đọc thứ hai mang theo chất lần đầu đã đọc đúng ("Iron (as Ferus fumarate) 1.9 mg", "Iron (as Fers
+    // fumarate) 1.9 mg"): cùng ảnh, cùng lượng là cùng hàng. Hai dạng khác nhau đã nhận ra, hay hai ảnh khác nhau (có thể
+    // là hai bảng) thì giữ cả hai.
+    bool rereadOf(ParsedIngredientLine o, ParsedIngredientLine l) {
+      final from = l.rawRows.isEmpty ? null : rereadRows[l.rawRows.last];
+      return from != null &&
+          l.nutrientId != null &&
+          l.amount != null &&
+          l.rawRows.every(rereadRows.containsKey) &&
+          o.rawRows.every((r) => r >= from && r < l.rawRows.last && !rereadRows.containsKey(r)) &&
+          (o.form == l.form || o.form == NutrientForm.unknown || l.form == NutrientForm.unknown);
+    }
+
     // Cùng một hàng đọc hai lần (nhãn in hai lần, hay bước dựng bảng lấy lại): giữ một dòng, không thì màn Xác nhận
     // coi là hai dòng trùng chất. Chỉ bỏ khi chữ của hàng, chất, dạng, lượng, đơn vị đều trùng. Một lần đọc được hàng
     // dạng bên dưới, lần kia không: giữ dòng có dạng.
@@ -2432,7 +2497,7 @@ class SupplementLabelParser {
             (o.nutrientId, o.amount, o.unit) == (l.nutrientId, l.amount, l.unit) &&
             (o.rawLine == l.rawLine
                 ? o.form == l.form || o.labelForm == null || l.labelForm == null
-                : _sameRowReread(o, l)),
+                : _sameRowReread(o, l) || rereadOf(o, l)),
       );
       if (k < 0) {
         kept.add(l);
@@ -2640,7 +2705,7 @@ class SupplementLabelParser {
   /// Câu cảnh báo quá liều in cạnh bảng: "When taken in excess of 3000 micrograms retinol equivalents, vitamin A can
   /// cause birth defects". Lượng đó không phải thành phần.
   static final _doseLimitRe = RegExp(
-    r'(?:\bexcess\s+(?:\S{1,2}\s+)?of|\bmore\s+than|\bexceed(?:s|ing)?|\bgreater\s+than|vượt\s+quá|nhiều\s+hơn|không\s+quá)\s*$',
+    r'(?:\bexcess\s+(?:\S{1,2}\s+)?of|\bmore\s+than|\bexceed(?:s|ing)?|\bgreater\s+than|vượt\s+quá|nhiều\s+hơn|không\s+quá)(?:\s+\d{1,2})?\s*$',
     caseSensitive: false,
   );
 
