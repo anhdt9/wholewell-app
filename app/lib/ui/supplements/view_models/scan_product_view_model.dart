@@ -376,7 +376,13 @@ class ScanProductViewModel extends ChangeNotifier {
       }
       _rowRegions = ocr.regions;
       _labelImages = ocr.images;
-      return SupplementLabelParser.parsePackage(ocr.lines, uncertainRows: ocr.uncertainLines);
+      // Đọc xong thì bỏ câu "Đang đọc…": Quay lại từ màn Xác nhận vẫn thấy màn này.
+      _status = null;
+      return SupplementLabelParser.parsePackage(
+        ocr.lines,
+        uncertainRows: ocr.uncertainLines,
+        rereadRows: ocr.rereadLines,
+      );
     } on Object catch (e, st) {
       ErrorReporter.report(e, st, source: 'scan_product_view_model');
       _set(() => _status = ScanStatus.readFailed);

@@ -348,6 +348,21 @@ Bộ đọc được sửa dựa trên chính các ảnh này, nên số "sau" c
 
 Test: `app/test/domain/label_ocr/real_photo_rows_test.dart` (chỉ chép hàng chữ OCR).
 
+### Thử trên S24 (30/12/2026)
+
+Bản cài từ `main` sau PR #388, chọn ảnh từ thư viện: 6 lượt đọc, 8 ảnh của 6 sản phẩm. Ba ảnh của một lọ đọc trong khoảng 7 giây. Ảnh đi qua bộ chọn ảnh của máy nên chữ OCR khác lần đo trên máy ảo, lộ thêm các lỗi sau, đã sửa:
+
+- **Lần đọc thứ hai mang theo chất đã đọc:** một hàng của lần hai được lấy vì chất còn thiếu, nhưng hàng đó hay hàng bên cạnh có cả chất lần đầu đã đọc đúng, nên sắt, kẽm, biotin ra hai dòng. Nay hàng của lần hai được đánh dấu (`SecondReadMerge.rereadLines`); cùng chất, cùng lượng, cùng đơn vị với dòng của lần đầu thì chỉ giữ một dòng. Hai hàng của cùng một lần đọc, hai ảnh khác nhau, hay lượng khác nhau vẫn giữ cả hai để người dùng so với nhãn.
+- **Đơn vị chỉ còn chữ "m"** ("Selenium 55 m 100%"): chất mà nhãn luôn in bằng µg, hay luôn in bằng mg, thì ra lượng với đơn vị đó và cần kiểm (khớp số % thì không). Hàng phải mở đầu bằng đúng tên chất. Chất in bằng cả hai (đồng, mangan) vẫn để trống lượng.
+- Câu cảnh báo quá liều có số lạ dính trước lượng ("in excess of 3 3000 micrograms retinol") từng thành 3.000 µg vitamin A.
+- "Thiamine nitrate 700 micrograms equiv. to Thiamine" mà mất lượng tương đương: từng ghi 700 µg (khối lượng muối), nay để trống lượng. Lượng ở hàng dưới thì lấy lượng đó.
+- "Vtarnin E" (chữ m đọc thành "rn") là vitamin E. Tên chỉ là phần cuối của ngoặc ở hàng trên ("terahydrate) 5 micrograms") thì cần kiểm. Khối lượng muối đọc hỏng không thành dạng của vitamin.
+- Quay lại từ màn Xác nhận, màn quét không còn ghi "Đang đọc chữ trên ảnh…".
+
+Chấm lại ảnh thật: đúng 59 trên 67 dòng, sai lọt 1. Bộ mô phỏng `flat+crop2`: đúng 2.700, sai lọt 9, sót 317, thừa 164, không nhãn nào mất dòng đúng; `photo+pcs` không đổi. Bản sửa chấm lại trên PC từ chữ OCR đã lưu, chưa cài lại lên S24.
+
+Test: `app/test/domain/label_ocr/real_photo_s24_test.dart`.
+
 ## Tiêu chí đạt
 
 - [ ] Nhãn B-complex (một cột): đủ 10 dòng, đúng chất và lượng (6,5 mg riboflavin, 8,5 mg B6, 12 µg B12, 300 µg biotin), có dạng của 9 dòng. Riêng 6,5 và 8,5: nếu OCR vẫn mất dấu chấm thì dòng là "cần kiểm" có số ngụ ý, không được hiện như đã đúng.

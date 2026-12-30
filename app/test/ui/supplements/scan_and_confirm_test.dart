@@ -166,6 +166,7 @@ void main() {
     s.ocr.nextOcrResult = const OcrLabelResult(lines: ['Supplement Facts', 'Vitamin C 500 mg']);
     final pkg = await s.vm.analyzeImages();
     expect(pkg!.ingredients.single.nutrientId, 'vitC');
+    expect(s.vm.status, isNull, reason: 'Quay lại từ màn Xác nhận không còn thấy câu "Đang đọc…"');
   });
 
   test('đọc nhãn: hàng OCR không chắc lượng thuộc hàng nào thì dòng là "cần kiểm", sửa xong thì hết', () async {

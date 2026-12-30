@@ -23,8 +23,8 @@ void main() {
       expect(_amount(['125% Chloride 72 mg 3%'], 'chloride'), (72, LabelUnit.mg));
       expect(_amount(['15%% Vanadium 10 mcg'], 'vanadium'), (10, LabelUnit.ug));
     });
-    test('đơn vị đọc hỏng: ra dòng chưa có lượng, không mất chất', () {
-      final p = _row(['50% Selenium 55 m 100%'], 'selenium');
+    test('đơn vị đọc hỏng, không có số % theo sau: ra dòng chưa có lượng, không mất chất', () {
+      final p = _row(['50% Selenium 55 m'], 'selenium');
       expect(p.amount, isNull);
     });
     test('"(29% as beta-carotene)" vẫn là phần nêu dạng', () {
