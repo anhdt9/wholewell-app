@@ -129,6 +129,13 @@ class _HouseholdTimetableScreenState extends State<HouseholdTimetableScreen> {
             trailing: const Chevron(),
             onTap: () => _openSlot(member),
           ),
+          if (b.nutrients > 0)
+            ListRow(
+              leading: IconBadge(AppDuotone.list, tone: context.dsColors.series2),
+              title: l10n.totalsRow(b.nutrients),
+              trailing: const Chevron(),
+              onTap: () => context.pushOnce<void>(AppRoutes.householdTotalsOf(member.id)),
+            ),
         ],
       ),
     );

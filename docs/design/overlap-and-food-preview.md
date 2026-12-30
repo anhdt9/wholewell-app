@@ -3,6 +3,8 @@
 Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/overlap-and-food-preview.md](../specs/overlap-and-food-preview.md)
 
+> **Đổi 30/12/2026:** màn "Chất trùng" và dòng mở màn ở Thời gian biểu được thay bằng màn [Tổng các chất theo lịch](tong-chat-theo-lich.md). Mục "Cũng có trong sản phẩm khác" ở Chi tiết sản phẩm và phần báo trước khi ghi món giữ nguyên.
+
 ## Luồng người dùng
 
 ```mermaid

@@ -15,12 +15,21 @@ import '../../../data/repositories/table_cache.dart';
 import '../../../domain/household.dart';
 import '../../../domain/timetable.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
+import '../../../domain/use_cases/schedule_totals_use_case.dart';
 import 'day_rollover.dart';
 
 export '../../../domain/timetable.dart' show Timetable;
 
 /// Khối của một người nhà.
-typedef MemberBlock = ({HouseholdMember member, Timetable timetable, int hours, int products, List<UlFlag> ulFlags});
+/// `nutrients`: số chất trong lịch 7 ngày tới (dòng mở màn Tổng các chất theo lịch).
+typedef MemberBlock = ({
+  HouseholdMember member,
+  Timetable timetable,
+  int hours,
+  int products,
+  List<UlFlag> ulFlags,
+  int nutrients,
+});
 
 class HouseholdTimetableViewModel extends ChangeNotifier {
   HouseholdTimetableViewModel({
@@ -30,6 +39,7 @@ class HouseholdTimetableViewModel extends ChangeNotifier {
     required this.memberId,
   }) : _household = household,
        _safety = ScheduleSafetyUseCase(pack),
+       _totals = ScheduleTotalsUseCase(pack),
        today = dayKey(clock.now()) {
     _data = household.watch(today, notifyListeners);
     _catalog = supplements.watchCatalog(notifyListeners);
@@ -39,6 +49,7 @@ class HouseholdTimetableViewModel extends ChangeNotifier {
 
   final HouseholdRepository _household;
   final ScheduleSafetyUseCase _safety;
+  final ScheduleTotalsUseCase _totals;
   final ReferencePack pack;
 
   /// Người nhà của màn.
@@ -93,6 +104,13 @@ class HouseholdTimetableViewModel extends ChangeNotifier {
         ingredients: catalog.ingredients,
         now: now,
       ),
+      nutrients: _totals(
+        subject: null,
+        schedules: m.upcoming,
+        products: catalog.products,
+        ingredients: catalog.ingredients,
+        today: today,
+      ).count,
     );
   }
 

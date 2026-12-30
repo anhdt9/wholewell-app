@@ -14,7 +14,7 @@ import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../domain/timetable.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
-import '../../../domain/use_cases/supplement_overlap_use_case.dart';
+import '../../../domain/use_cases/schedule_totals_use_case.dart';
 import '../../common/view_models/schedule_pause_view_model.dart';
 import 'edit_schedule_view_model.dart';
 
@@ -38,7 +38,7 @@ class TimetableViewModel extends ChangeNotifier {
        _supplementsRepo = supplements,
        _settingsRepo = settings,
        _safety = ScheduleSafetyUseCase(pack),
-       _overlap = SupplementOverlapUseCase(pack) {
+       _totals = ScheduleTotalsUseCase(pack) {
     _catalog = supplements.watchCatalog(notifyListeners);
     _settings = settings.watch(notifyListeners);
     _sets = schedules.watchSets(notifyListeners);
@@ -54,7 +54,7 @@ class TimetableViewModel extends ChangeNotifier {
   final SupplementRepository _supplementsRepo;
   final SettingsRepository _settingsRepo;
   final ScheduleSafetyUseCase _safety;
-  final SupplementOverlapUseCase _overlap;
+  final ScheduleTotalsUseCase _totals;
   final ReferencePack pack;
 
   /// Hôm nay (`YYYY-MM-DD`); đổi khi qua nửa đêm ([refresh]).
@@ -112,31 +112,25 @@ class TimetableViewModel extends ChangeNotifier {
 
   Timetable get timetable => buildTimetable(_upcoming.value, today);
 
-  List<Schedule>? _overlapSchedules;
-  SupplementCatalog? _overlapCatalog;
-  String? _overlapDay;
-  int _overlapCount = 0;
+  (List<Schedule>, SupplementCatalog, String)? _countKey;
+  int _count = 0;
 
-  /// Số chất có trong từ 2 sản phẩm đang có lịch (dòng mở màn Chất trùng; đặc tả overlap-and-food-preview).
-  int get overlapCount {
-    final schedules = _upcoming.value;
-    final catalog = _catalog.value;
-    if (identical(schedules, _overlapSchedules) && identical(catalog, _overlapCatalog) && today == _overlapDay) {
-      return _overlapCount;
+  /// Số chất trong lịch 7 ngày tới (dòng mở màn Tổng các chất theo lịch; đặc tả tong-chat-theo-lich).
+  int get nutrientCount {
+    final (schedules, catalog) = (_upcoming.value, _catalog.value);
+    if (_countKey case (final s, final c, final d)
+        when identical(s, schedules) && identical(c, catalog) && d == today) {
+      return _count;
     }
-    _overlapSchedules = schedules;
-    _overlapDay = today;
-    _overlapCatalog = catalog;
+    _countKey = (schedules, catalog, today);
     // Chỉ đếm chất, không cần giới hạn theo hồ sơ.
-    return _overlapCount = _overlap
-        .byNutrient(
-          profile: null,
-          schedules: schedules,
-          products: catalog.products,
-          ingredients: catalog.ingredients,
-          today: today,
-        )
-        .length;
+    return _count = _totals(
+      subject: null,
+      schedules: schedules,
+      products: catalog.products,
+      ingredients: catalog.ingredients,
+      today: today,
+    ).count;
   }
 
   bool get hasProducts => _catalog.value.products.isNotEmpty;

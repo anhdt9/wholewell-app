@@ -133,6 +133,7 @@ Người am hiểu vi chất trong nhà mua thuốc bổ về cho cả nhà, nh�
    - Màn riêng, tách khỏi "Thời gian biểu uống" của chủ máy. Chỉ người đó: các giờ của họ và nút Thêm giờ.
    - Code dùng lại dòng giờ của màn chủ máy.
    - Thêm giờ, Sửa giờ dùng màn hiện có, không có phần nhắc giờ.
+   - Dòng "Tổng các chất theo lịch" mở tổng mỗi chất theo lịch của người đó ([đặc tả](tong-chat-theo-lich.md), 30/12/2026).
    - Lưu mà lịch vượt giới hạn của người đó thì hiện bảng cảnh báo hiện có, với tên người nhà ở tiêu đề. Vẫn lưu được, như với lịch của chủ máy.
 4. **Xem tình trạng** ở màn "Kho dùng chung" (chủ dự án đổi 20/12/2026): mỗi người nhà một tab, tab cuối "+" thêm người nhà.
    - Tab có dấu cảnh báo khi lịch của người đó vượt giới hạn; trong tab có thẻ "Lịch của {tên} vượt giới hạn an toàn: {chất}".

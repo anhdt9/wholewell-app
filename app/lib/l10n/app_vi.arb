@@ -7565,124 +7565,100 @@
       }
     }
   },
-  "overlapTitle": "Chất có trong nhiều sản phẩm",
-  "@overlapTitle": {
-    "description": "Màn Chất trùng: tiêu đề (đặc tả overlap-and-food-preview)."
+  "totalsTitle": "Tổng các chất theo lịch",
+  "@totalsTitle": {
+    "description": "Tổng các chất theo lịch: tiêu đề màn của chủ máy (đặc tả tong-chat-theo-lich)."
   },
-  "overlapNote": "Theo lịch đang chạy. Chưa tính thức ăn.",
-  "@overlapNote": {
-    "description": "Màn Chất trùng: ghi chú đầu màn."
-  },
-  "overlapPerDay": "{amount} {unit}/ngày",
-  "@overlapPerDay": {
-    "description": "Màn Chất trùng: lượng theo lịch mỗi ngày.",
+  "totalsTitleOf": "Tổng các chất của {name}",
+  "@totalsTitleOf": {
+    "description": "Tổng các chất theo lịch: tiêu đề màn của một người nhà.",
     "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "unit": {
+      "name": {
         "type": "String"
       }
     }
   },
-  "overlapCounted": "{value} tính vào giới hạn",
-  "@overlapCounted": {
-    "description": "Màn Chất trùng: dòng phụ của sản phẩm khi phần tính vào giới hạn khác lượng của nó (vitamin E tổng hợp, canxi hay sắt chưa rõ dạng); value gồm đơn vị.",
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "overlapUnitFolicAcid": "{unit} axit folic",
-  "@overlapUnitFolicAcid": {
-    "description": "Màn Chất trùng: đơn vị của tổng folate và phần tính vào giới hạn, vd. \"µg axit folic\".",
-    "placeholders": {
-      "unit": {
-        "type": "String"
-      }
-    }
-  },
-  "overlapUnitRetinol": "{unit} retinol",
-  "@overlapUnitRetinol": {
-    "description": "Màn Chất trùng: đơn vị của tổng vitamin A và phần tính vào giới hạn, vd. \"µg retinol\".",
-    "placeholders": {
-      "unit": {
-        "type": "String"
-      }
-    }
-  },
-  "overlapTotal": "Tổng theo lịch {value}",
-  "@overlapTotal": {
-    "description": "Màn Chất trùng: dòng tổng; value là \"45 mg/ngày\" hoặc kèm \"(ngày nhiều nhất)\".",
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "overlapMaxDay": "{value} (ngày nhiều nhất)",
-  "@overlapMaxDay": {
-    "description": "Màn Chất trùng: lịch theo thứ, tổng mỗi ngày khác nhau; số là của ngày nhiều nhất.",
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
-  "overlapLimit": "Giới hạn an toàn {ul}",
-  "@overlapLimit": {
-    "description": "Màn Chất trùng: giới hạn khi tổng chưa vượt; ul gồm đơn vị.",
-    "placeholders": {
-      "ul": {
-        "type": "String"
-      }
-    }
-  },
-  "overlapLimitOver": "Vượt giới hạn an toàn {ul} (vượt {percent}%)",
-  "@overlapLimitOver": {
-    "description": "Màn Chất trùng: tổng theo lịch vượt giới hạn; ul gồm đơn vị.",
-    "placeholders": {
-      "ul": {
-        "type": "String"
-      },
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
-  "overlapScopeSupplement": "chỉ tính bổ sung",
-  "@overlapScopeSupplement": {
-    "description": "Màn Chất trùng: phạm vi giới hạn (magie)."
-  },
-  "overlapScopeSynthetic": "chỉ tính bổ sung và thực phẩm tăng cường",
-  "@overlapScopeSynthetic": {
-    "description": "Màn Chất trùng: phạm vi giới hạn (niacin, vitamin E)."
-  },
-  "overlapScopeRetinol": "chỉ tính retinol",
-  "@overlapScopeRetinol": {
-    "description": "Màn Chất trùng: phạm vi giới hạn của vitamin A."
-  },
-  "overlapScopeFolicAcid": "chỉ tính axit folic",
-  "@overlapScopeFolicAcid": {
-    "description": "Màn Chất trùng: phạm vi giới hạn của folate."
-  },
-  "overlapEmpty": "Không có chất nào có trong nhiều sản phẩm đang có lịch.",
-  "@overlapEmpty": {
-    "description": "Màn Chất trùng: trạng thái trống."
-  },
-  "overlapLoadFailed": "Chưa đọc được lịch uống.",
-  "@overlapLoadFailed": {
-    "description": "Màn Chất trùng: lỗi đọc."
-  },
-  "timetableOverlapRow": "Chất có trong nhiều sản phẩm ({count})",
-  "@timetableOverlapRow": {
-    "description": "Thời gian biểu: dòng mở màn Chất trùng.",
+  "totalsRow": "Tổng các chất theo lịch ({count})",
+  "@totalsRow": {
+    "description": "Tổng các chất theo lịch: dòng mở màn ở Thời gian biểu và thời gian biểu của người nhà.",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
+  },
+  "totalsNote": "Theo lịch trong 7 ngày tới, không phải lượng đã uống. Chưa tính thức ăn.",
+  "@totalsNote": {
+    "description": "Tổng các chất theo lịch: ghi chú đầu màn."
+  },
+  "totalsNoteVaries": "Ngày nào lịch khác nhau thì lấy ngày nhiều nhất.",
+  "@totalsNoteVaries": {
+    "description": "Tổng các chất theo lịch: câu thêm ở ghi chú khi có chất mà tổng khác nhau giữa các ngày."
+  },
+  "totalsNoLimits": "Lịch này không so với giới hạn an toàn.",
+  "@totalsNoLimits": {
+    "description": "Tổng các chất theo lịch: câu thêm ở ghi chú khi không so giới hạn cho người nhà."
+  },
+  "totalsSection": "Các chất ({count})",
+  "@totalsSection": {
+    "description": "Tổng các chất theo lịch: tiêu đề nhóm chất không vượt giới hạn.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "totalsAtLeast": "Ít nhất {value}",
+  "@totalsAtLeast": {
+    "description": "Tổng các chất theo lịch: có sản phẩm chưa rõ lượng nên số là mức ít nhất; value gồm đơn vị.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "totalsUnknown": "Chưa rõ lượng",
+  "@totalsUnknown": {
+    "description": "Tổng các chất theo lịch: nhãn có chất này nhưng không đổi được ra lượng."
+  },
+  "totalsMaxDay": "Ngày nhiều nhất",
+  "@totalsMaxDay": {
+    "description": "Tổng các chất theo lịch: tổng khác nhau giữa các ngày; số là của ngày nhiều nhất."
+  },
+  "totalsCounted": "{value} tính vào giới hạn",
+  "@totalsCounted": {
+    "description": "Tổng các chất theo lịch: phần tính vào giới hạn khi khác lượng của chất; value gồm đơn vị.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "totalsUnitFolicAcid": "{unit} axit folic",
+  "@totalsUnitFolicAcid": {
+    "description": "Tổng các chất theo lịch: đơn vị của phần tính vào giới hạn của folate, vd. \"µg axit folic\".",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "totalsUnitRetinol": "{unit} retinol",
+  "@totalsUnitRetinol": {
+    "description": "Tổng các chất theo lịch: đơn vị của phần tính vào giới hạn của vitamin A, vd. \"µg retinol\".",
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "totalsNoIngredients": "Các sản phẩm trong lịch chưa có thành phần.",
+  "@totalsNoIngredients": {
+    "description": "Tổng các chất theo lịch: trạng thái trống khi có lịch."
+  },
+  "totalsLoadFailed": "Chưa đọc được lịch uống.",
+  "@totalsLoadFailed": {
+    "description": "Tổng các chất theo lịch: lỗi đọc."
   },
   "productOverlapTitle": "Cũng có trong sản phẩm khác",
   "@productOverlapTitle": {

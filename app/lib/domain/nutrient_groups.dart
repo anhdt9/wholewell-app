@@ -292,9 +292,9 @@ List<FreeNameLine> freeNameLines(List<ProductIngredient> productIngredients, Lis
     final u = unit?.trim() ?? '';
     if (trimmed.isEmpty || u.isEmpty || amount == null || !amount.isFinite || amount < 0) return;
     final key = foldVietnamese(trimmed);
-    if (isEpaOrDhaName(trimmed) || _notSupplementLine.hasMatch(key)) return;
+    if (isEpaOrDhaName(trimmed) || !isSupplementFreeName(trimmed)) return;
     final total = byKey.putIfAbsent(key, () => _FreeTotal(trimmed, u));
-    if (taken) total.amount += _convertLabelAmount(amount, u, total.unit) ?? 0;
+    if (taken) total.amount += convertLabelAmount(amount, u, total.unit) ?? 0;
   }
 
   for (final i in productIngredients) {
@@ -318,13 +318,16 @@ class _FreeTotal {
   double amount = 0;
 }
 
+/// [name] (dòng tên tự do) là chất người dùng uống, không phải dòng calo, chất béo, đường, cholesterol trên nhãn.
+bool isSupplementFreeName(String name) => !_notSupplementLine.hasMatch(foldVietnamese(name));
+
 /// Dòng năng lượng và chất béo, đường, cholesterol trên nhãn (tên đã bỏ dấu, chữ thường): không phải chất người dùng uống.
 final _notSupplementLine = RegExp(
   r'calor|kcal|nang luong|(^|[^a-z])fats?([^a-z]|$)|chat beo|sugar|(^|[^a-z])duong([^a-z]|$)|cholesterol',
 );
 
 /// [amount] theo đơn vị [from] đổi sang [to]; null khi không đổi được.
-double? _convertLabelAmount(double amount, String from, String to) {
+double? convertLabelAmount(double amount, String from, String to) {
   if (foldVietnamese(from) == foldVietnamese(to)) return amount;
   final mg = massInMg(amount, from);
   final perUnit = massInMg(1, to);

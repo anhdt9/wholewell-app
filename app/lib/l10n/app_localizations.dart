@@ -8449,107 +8449,95 @@ abstract class AppLocalizations {
   /// **' {count} ngày vượt giới hạn an toàn.'**
   String nutrientHistorySummaryOver(int count);
 
-  /// Màn Chất trùng: tiêu đề (đặc tả overlap-and-food-preview).
+  /// Tổng các chất theo lịch: tiêu đề màn của chủ máy (đặc tả tong-chat-theo-lich).
   ///
   /// In vi, this message translates to:
-  /// **'Chất có trong nhiều sản phẩm'**
-  String get overlapTitle;
+  /// **'Tổng các chất theo lịch'**
+  String get totalsTitle;
 
-  /// Màn Chất trùng: ghi chú đầu màn.
+  /// Tổng các chất theo lịch: tiêu đề màn của một người nhà.
   ///
   /// In vi, this message translates to:
-  /// **'Theo lịch đang chạy. Chưa tính thức ăn.'**
-  String get overlapNote;
+  /// **'Tổng các chất của {name}'**
+  String totalsTitleOf(String name);
 
-  /// Màn Chất trùng: lượng theo lịch mỗi ngày.
+  /// Tổng các chất theo lịch: dòng mở màn ở Thời gian biểu và thời gian biểu của người nhà.
   ///
   /// In vi, this message translates to:
-  /// **'{amount} {unit}/ngày'**
-  String overlapPerDay(String amount, String unit);
+  /// **'Tổng các chất theo lịch ({count})'**
+  String totalsRow(int count);
 
-  /// Màn Chất trùng: dòng phụ của sản phẩm khi phần tính vào giới hạn khác lượng của nó (vitamin E tổng hợp, canxi hay sắt chưa rõ dạng); value gồm đơn vị.
+  /// Tổng các chất theo lịch: ghi chú đầu màn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Theo lịch trong 7 ngày tới, không phải lượng đã uống. Chưa tính thức ăn.'**
+  String get totalsNote;
+
+  /// Tổng các chất theo lịch: câu thêm ở ghi chú khi có chất mà tổng khác nhau giữa các ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày nào lịch khác nhau thì lấy ngày nhiều nhất.'**
+  String get totalsNoteVaries;
+
+  /// Tổng các chất theo lịch: câu thêm ở ghi chú khi không so giới hạn cho người nhà.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch này không so với giới hạn an toàn.'**
+  String get totalsNoLimits;
+
+  /// Tổng các chất theo lịch: tiêu đề nhóm chất không vượt giới hạn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Các chất ({count})'**
+  String totalsSection(int count);
+
+  /// Tổng các chất theo lịch: có sản phẩm chưa rõ lượng nên số là mức ít nhất; value gồm đơn vị.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ít nhất {value}'**
+  String totalsAtLeast(String value);
+
+  /// Tổng các chất theo lịch: nhãn có chất này nhưng không đổi được ra lượng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa rõ lượng'**
+  String get totalsUnknown;
+
+  /// Tổng các chất theo lịch: tổng khác nhau giữa các ngày; số là của ngày nhiều nhất.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày nhiều nhất'**
+  String get totalsMaxDay;
+
+  /// Tổng các chất theo lịch: phần tính vào giới hạn khi khác lượng của chất; value gồm đơn vị.
   ///
   /// In vi, this message translates to:
   /// **'{value} tính vào giới hạn'**
-  String overlapCounted(String value);
+  String totalsCounted(String value);
 
-  /// Màn Chất trùng: đơn vị của tổng folate và phần tính vào giới hạn, vd. "µg axit folic".
+  /// Tổng các chất theo lịch: đơn vị của phần tính vào giới hạn của folate, vd. "µg axit folic".
   ///
   /// In vi, this message translates to:
   /// **'{unit} axit folic'**
-  String overlapUnitFolicAcid(String unit);
+  String totalsUnitFolicAcid(String unit);
 
-  /// Màn Chất trùng: đơn vị của tổng vitamin A và phần tính vào giới hạn, vd. "µg retinol".
+  /// Tổng các chất theo lịch: đơn vị của phần tính vào giới hạn của vitamin A, vd. "µg retinol".
   ///
   /// In vi, this message translates to:
   /// **'{unit} retinol'**
-  String overlapUnitRetinol(String unit);
+  String totalsUnitRetinol(String unit);
 
-  /// Màn Chất trùng: dòng tổng; value là "45 mg/ngày" hoặc kèm "(ngày nhiều nhất)".
+  /// Tổng các chất theo lịch: trạng thái trống khi có lịch.
   ///
   /// In vi, this message translates to:
-  /// **'Tổng theo lịch {value}'**
-  String overlapTotal(String value);
+  /// **'Các sản phẩm trong lịch chưa có thành phần.'**
+  String get totalsNoIngredients;
 
-  /// Màn Chất trùng: lịch theo thứ, tổng mỗi ngày khác nhau; số là của ngày nhiều nhất.
-  ///
-  /// In vi, this message translates to:
-  /// **'{value} (ngày nhiều nhất)'**
-  String overlapMaxDay(String value);
-
-  /// Màn Chất trùng: giới hạn khi tổng chưa vượt; ul gồm đơn vị.
-  ///
-  /// In vi, this message translates to:
-  /// **'Giới hạn an toàn {ul}'**
-  String overlapLimit(String ul);
-
-  /// Màn Chất trùng: tổng theo lịch vượt giới hạn; ul gồm đơn vị.
-  ///
-  /// In vi, this message translates to:
-  /// **'Vượt giới hạn an toàn {ul} (vượt {percent}%)'**
-  String overlapLimitOver(String ul, int percent);
-
-  /// Màn Chất trùng: phạm vi giới hạn (magie).
-  ///
-  /// In vi, this message translates to:
-  /// **'chỉ tính bổ sung'**
-  String get overlapScopeSupplement;
-
-  /// Màn Chất trùng: phạm vi giới hạn (niacin, vitamin E).
-  ///
-  /// In vi, this message translates to:
-  /// **'chỉ tính bổ sung và thực phẩm tăng cường'**
-  String get overlapScopeSynthetic;
-
-  /// Màn Chất trùng: phạm vi giới hạn của vitamin A.
-  ///
-  /// In vi, this message translates to:
-  /// **'chỉ tính retinol'**
-  String get overlapScopeRetinol;
-
-  /// Màn Chất trùng: phạm vi giới hạn của folate.
-  ///
-  /// In vi, this message translates to:
-  /// **'chỉ tính axit folic'**
-  String get overlapScopeFolicAcid;
-
-  /// Màn Chất trùng: trạng thái trống.
-  ///
-  /// In vi, this message translates to:
-  /// **'Không có chất nào có trong nhiều sản phẩm đang có lịch.'**
-  String get overlapEmpty;
-
-  /// Màn Chất trùng: lỗi đọc.
+  /// Tổng các chất theo lịch: lỗi đọc.
   ///
   /// In vi, this message translates to:
   /// **'Chưa đọc được lịch uống.'**
-  String get overlapLoadFailed;
-
-  /// Thời gian biểu: dòng mở màn Chất trùng.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chất có trong nhiều sản phẩm ({count})'**
-  String timetableOverlapRow(int count);
+  String get totalsLoadFailed;
 
   /// Chi tiết sản phẩm: tiêu đề mục chất trùng.
   ///
