@@ -1,7 +1,7 @@
 # Đặc tả: Tổng các chất theo lịch uống
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
-Thiết kế UX: [docs/design/tong-chat-theo-lich.md](../design/tong-chat-theo-lich.md) (viết sau khi duyệt đặc tả)
+Trạng thái: Đã duyệt (chủ dự án duyệt 30/12/2026, theo ba đề xuất)  <!-- Nháp | Đã duyệt -->
+Thiết kế UX: [docs/design/tong-chat-theo-lich.md](../design/tong-chat-theo-lich.md)
 Thứ tự MVP: việc thêm, chủ dự án yêu cầu 30/12/2026; mục 355 trong [docs/status.md](../status.md). Bổ sung cho [overlap-and-food-preview](overlap-and-food-preview.md) và [kho-dung-chung](kho-dung-chung.md).
 
 ## Mục tiêu
@@ -99,6 +99,8 @@ Hôm nay app đã tính số này để cảnh báo, nhưng chỉ hiện một p
 
 ## Câu hỏi còn mở
 
-1. **Có thay màn "Chất có trong nhiều sản phẩm" không?** Đề xuất: có, để không có hai màn gần giống nhau.
-2. **Có hiện chất không có chuẩn Mỹ** như creatine, EPA và DHA không? Đề xuất: có, ở nhóm "Chất khác", chỉ ghi lượng.
-3. **Có hiện % mức khuyến nghị cho chủ máy không?** Đề xuất: không, vì tổng này chưa gồm thức ăn.
+Không còn. Chủ dự án duyệt 30/12/2026, chốt theo đề xuất:
+
+1. **Thay màn "Chất có trong nhiều sản phẩm":** có, để không có hai màn gần giống nhau.
+2. **Hiện chất không có chuẩn Mỹ** như creatine, EPA và DHA: có, ở nhóm "Chất khác", chỉ ghi lượng.
+3. **Hiện % mức khuyến nghị cho chủ máy:** không, vì tổng này chưa gồm thức ăn.
