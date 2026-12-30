@@ -1,7 +1,7 @@
 # Đặc tả: ghi độ cồn khi nhập rượu, bia theo nhãn
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
-Thiết kế UX: viết sau khi đặc tả được duyệt
+Trạng thái: Đã duyệt (chủ dự án, 30/12/2026, theo đề xuất ở cả ba câu hỏi)  <!-- Nháp | Đã duyệt -->
+Thiết kế UX: [docs/design/con-theo-nhan.md](../design/con-theo-nhan.md)
 Thứ tự MVP: phần còn lại của D11 trong [kiểm toán dinh dưỡng](../audit-dinh-duong-2026-12-24.md), nối tiếp [rượu, bia và tỷ lệ năng lượng](ruou-bia-nang-luong.md)
 
 ## Mục tiêu
@@ -47,7 +47,7 @@ Thức ăn ngày bia có 18% đạm, 27% béo, 55% carb; ngày vang có 15%, 37%
 | Độ cồn trên nhãn là phần trăm thể tích | TTB, [Definitions](https://www.ttb.gov/scientific-services-division/dbmenu1sub1) | "Proof is twice the percentage of ethanol by volume" |
 | 1 g cồn = 7 kcal | Đã có trong gói dữ liệu (NASEM 2023) | xem [đặc tả trước](ruou-bia-nang-luong.md) |
 
-TTB là cơ quan chính phủ Mỹ nên thuộc nhãn A, nhưng là **cơ quan mới** so với danh sách đang ghi trong AGENTS.md. Xem câu hỏi 1.
+TTB là cơ quan chính phủ Mỹ nên thuộc nhãn A. Chủ dự án duyệt dùng cho đúng hệ số này (30/12/2026), đã ghi vào bảng chuẩn ở AGENTS.md.
 
 **Kiểm chéo hai nguồn khác:**
 
@@ -118,7 +118,7 @@ Ngưỡng 10% là quy tắc của app để bắt lỗi gõ, cùng mức đang d
 - Thêm loại bia, rượu Việt Nam vào thư viện món.
 - Sửa số của món đã lưu.
 
-## Câu hỏi còn mở
+## Câu hỏi đã chốt (30/12/2026, đều theo đề xuất)
 
 1. **Dùng TTB làm nguồn cho đúng một hệ số này?** TTB là cơ quan chính phủ Mỹ, số liệu công khai và miễn phí. *Đề xuất: có, và thêm một dòng vào bảng chuẩn trong AGENTS.md, ghi rõ chỉ dùng để đổi độ cồn ra gam.*
 2. **Nhãn không ghi calo thì sao?** *Đề xuất: không tự tính. Thay vào đó, dưới ô độ cồn có câu gợi ý chọn "Bia" trong thư viện nếu nhãn không ghi calo.*
