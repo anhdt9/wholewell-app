@@ -314,6 +314,40 @@ So mọi dòng của 1.418 nhãn trong bộ thử, trước và sau, theo đư�
 
 Chưa làm: phần nêu dạng bắt đầu ở hàng có lượng rồi tràn xuống dưới (folate ở nhãn 249760, 320533).
 
+## Đo trên ảnh chụp thật (30/12/2026)
+
+Chủ dự án chụp 30 ảnh của 14 sản phẩm trên S24: nhãn Mỹ, Canada (song ngữ), Úc (bảng in thành đoạn văn), hộp và vỉ thuốc Việt Nam; nhiều lọ cong, có vệt lóa. Ảnh chỉ dùng để đo trên máy, không đưa vào repo. Chạy ML Kit và đường đọc thật của app trên máy ảo, ảnh thu về cạnh dài 2.500 điểm như khi chọn từ thư viện. Chấm 16 ảnh có bảng thành phần, trong đó 14 ảnh có chất app theo dõi (67 dòng):
+
+| | Dòng đúng | Sai lọt | Cần kiểm | Không đọc ra | Trong đó sót theo mục 5 |
+|---|---|---|---|---|---|
+| Trước khi sửa | 50 (75%) | 3 | 3 | 11 | 10 (15%) |
+| Sau khi sửa | 58 (87%) | 1 | 6 | 2 | 1 (1,5%) |
+
+Bộ đọc được sửa dựa trên chính các ảnh này, nên số "sau" cho biết lỗi đã hết, chưa phải độ chính xác trên nhãn mới. Muốn có số đó phải chụp thêm sản phẩm khác.
+
+**Đã sửa** (mọi chỗ phải đoán đều đánh dấu cần kiểm):
+
+- Số % của cột bên trái dính đầu hàng ("125% Chloride 72 mg") làm clorua thành chất khác, còn selen thì mất.
+- "10G mg" từng thành 10 g magie; nay là 100 mg.
+- "Micrograms" mất hay thừa chữ ("micogams", "icrograms"), "25my", "1.4n9".
+- Lượng IU không gán cho chất ngoài vitamin A, D, E.
+- Bảng in thành đoạn văn: tên và phần nguồn ở hàng trên, lượng ở hàng dưới; chất mất lượng ra dòng để nhập.
+- "Calcium pantothenate 2.18 mg, equiv. to pantothenic acid 2 mg": lấy 2 mg, không lấy khối lượng muối.
+- Câu cảnh báo "in excess of 3000 micrograms retinol" từng thành 3.000 µg vitamin A.
+- Hai dạng ngắt hai hàng ("magnesium bisglycinate," rồi "magnesium oxide) 200 mg") giữ đủ cả hai.
+- Hàng mất chữ cái của vitamin ("Vtamin 25 mcg") vào "Chưa nhận ra", hay bỏ khi trùng dòng đã đọc.
+
+**Chạy lại bộ mô phỏng**, trước và sau: `flat+crop2` đúng 2.695 → 2.699, sai lọt 9 → 9, sót 323 → 318, thừa 179 → 171, không nhãn nào mất dòng đúng; `photo+pcs` đúng 180, sai lọt 0.
+
+**Còn lại:**
+
+- Một dòng sai không có dấu cần kiểm: vanadi 10 mcg đọc thành 10 mg. Màn Xác nhận vẫn hiện câu nhắc kiểm lại đơn vị mg/µg, vì lượng này vượt giới hạn an toàn.
+- Vỉ nhôm in chữ lên mặt dập nổi (vitamin C 500 mg): OCR không đọc ra chữ nào dùng được, phải nhập tay.
+- Chữ bị vệt lóa che thì OCR đọc sai hay mất số: B12 2 µg thành 22 µg, iot, đồng và vitamin A mất lượng. Các dòng này đều bị đánh dấu cần kiểm.
+- Đọc ảnh gốc 4.000 điểm không tốt hơn (đúng 52 so với 50, trước khi sửa), nên giữ cỡ 2.500.
+
+Test: `app/test/domain/label_ocr/real_photo_rows_test.dart` (chỉ chép hàng chữ OCR).
+
 ## Tiêu chí đạt
 
 - [ ] Nhãn B-complex (một cột): đủ 10 dòng, đúng chất và lượng (6,5 mg riboflavin, 8,5 mg B6, 12 µg B12, 300 µg biotin), có dạng của 9 dòng. Riêng 6,5 và 8,5: nếu OCR vẫn mất dấu chấm thì dòng là "cần kiểm" có số ngụ ý, không được hiện như đã đúng.
