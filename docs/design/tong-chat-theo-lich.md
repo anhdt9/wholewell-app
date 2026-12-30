@@ -12,7 +12,7 @@ flowchart LR
   T -- chạm một chất --> X[Mở ra: từng sản phẩm]
   TM -- chạm một chất --> X
   X -- chạm sản phẩm --> P[Chi tiết sản phẩm]
-  X -- 'Xem chi tiết chất', chỉ chủ máy --> D[Chi tiết chất]
+  X -- 'Xem chi tiết', chỉ chủ máy --> D[Chi tiết chất]
 ```
 
 ## Danh sách màn hình
@@ -33,11 +33,10 @@ Thời gian biểu uống (chủ máy)              Thời gian biểu của M�
 │ ＋ Thêm giờ                        › │   │ ● Mẹ · Nữ 66                       │
 │ ⏸ Tạm dừng                         › │   │   2 giờ · 2 sản phẩm               │
 │ ✓ Xem lại lịch uống                › │   │ ⚠ Lịch vượt giới hạn: Vitamin D  › │
-│ ▤ Tổng các chất theo lịch          › │   │ 08:00 …                          › │
-│   18 chất                            │   │ 20:30 …                          › │
+│ ▤ Tổng các chất theo lịch (18)     › │   │ 08:00 …                          › │
+                                           │ 20:30 …                          › │
                                            │ ＋ Thêm giờ cho Mẹ               › │
-                                           │ ▤ Tổng các chất theo lịch        › │
-                                           │   9 chất                           │
+                                           │ ▤ Tổng các chất theo lịch (9)    › │
 ```
 
 - Ẩn khi lịch 7 ngày tới không có chất nào.
@@ -52,44 +51,38 @@ Thời gian biểu uống (chủ máy)              Thời gian biểu của M�
 │ Theo lịch trong 7 ngày tới, không     │
 │ phải lượng đã uống. Chưa tính thức ăn.│  ← SectionNote
 │                                       │
-│ Vượt giới hạn an toàn                 │  ← SectionHeader, chỉ khi có
+│ Vượt giới hạn an toàn (1)             │  ← SectionHeader, chỉ khi có
 │ ┌───────────────────────────────────┐ │
-│ │ Kẽm                    45 mg/ngày ⌃│ │  ← chất vượt mở sẵn
-│ │ ⚠ Vượt giới hạn an toàn 40 mg      │ │
-│ │   (vượt 13%)                       │ │
-│ │    Viên kẽm            25 mg/ngày  │ │  ← ListSubRow, chạm mở sản phẩm
-│ │    Viên tổng hợp       15 mg/ngày  │ │
-│ │    B-complex            5 mg/ngày  │ │
+│ │ Kẽm  [Vượt]            45 mg/ngày ⌃│ │  ← chất vượt mở sẵn; số đỏ, nhãn "Vượt" như Hôm nay
+│ │ Giới hạn 40 mg/ngày · vượt 5 mg    │ │  ← cùng câu với mọi cảnh báo vượt
+│ │ (13%)                              │ │
+│ │    Viên kẽm                 25 mg  │ │  ← ListSubRow, chạm mở sản phẩm
+│ │    Viên tổng hợp            15 mg  │ │
+│ │    B-complex                 5 mg  │ │
 │ │    Hỏi bác sĩ hoặc dược sĩ nếu cần.│ │
-│ │    Xem chi tiết chất             › │ │
+│ │    (Xem chi tiết)                  │ │  ← nút nhỏ, như nhóm chất ở Hôm nay
 │ └───────────────────────────────────┘ │
 │                                       │
-│ Vitamin                               │
+│ Các chất (16)                         │
 │ ┌───────────────────────────────────┐ │
-│ │ Vitamin B12           525 µg/ngày ⌄│ │  ← gập: tên, tổng
+│ │ Magie                 200 mg/ngày ⌃│ │  ← đang mở: dòng tên có nền chọn
+│ │ Giới hạn 350 mg/ngày · chỉ tính từ │ │
+│ │ thuốc, thực phẩm bổ sung           │ │
+│ │    Magie                   200 mg  │ │
+│ │    (Xem chi tiết)                  │ │
 │ │ ───────────────────────────────── │ │
-│ │ Vitamin D3             45 µg/ngày ⌄│ │
-│ │ Giới hạn an toàn 100 µg            │ │  ← có giới hạn thì thêm dòng phụ
-│ └───────────────────────────────────┘ │
-│                                       │
-│ Khoáng chất                           │
-│ ┌───────────────────────────────────┐ │
-│ │ Magie                 200 mg/ngày ⌃│ │  ← đang mở
-│ │ Giới hạn an toàn 350 mg · chỉ tính │ │
-│ │ bổ sung                            │ │
-│ │    Magie              200 mg/ngày  │ │
-│ │    Xem chi tiết chất             › │ │
+│ │ Vitamin B12           525 µg/ngày ⌄│ │  ← không có giới hạn: một dòng
 │ │ ───────────────────────────────── │ │
 │ │ Sắt                    10 mg/ngày ⌄│ │
-│ │ Ngày nhiều nhất · Giới hạn an toàn │ │  ← lịch khác nhau theo thứ
-│ │ 45 mg                              │ │
+│ │ Ngày nhiều nhất · Giới hạn 45      │ │  ← lịch khác nhau theo thứ
+│ │ mg/ngày                            │ │
+│ │ ───────────────────────────────── │ │
+│ │ EPA + DHA             600 mg/ngày ⌄│ │
 │ └───────────────────────────────────┘ │
 │                                       │
-│ Chất khác                             │
+│ Không có mức khuyến nghị (1)          │
 │ ┌───────────────────────────────────┐ │
 │ │ Creatine                5 g/ngày  ⌄│ │
-│ │ ───────────────────────────────── │ │
-│ │ EPA và DHA            600 mg/ngày ⌄│ │
 │ └───────────────────────────────────┘ │
 └───────────────────────────────────────┘
 ```
@@ -97,20 +90,20 @@ Thời gian biểu uống (chủ máy)              Thời gian biểu của M�
 - **Chạm một chất** mở hoặc gập danh sách sản phẩm. Lúc vào màn: chất vượt mở sẵn, chất khác gập, để nhìn lướt được cả danh sách.
 - **Sản phẩm** nhiều nhất đứng trước. Uống nhiều lần một ngày thì cộng thành một dòng.
 - **"Ngày nhiều nhất"** hiện khi tổng không giống nhau ở mọi ngày. Sản phẩm bên trong là của đúng ngày đó.
-- **Thứ tự trong nhóm:** như danh sách chất ở Hôm nay; Chất khác xếp theo tên.
-- Chất ghi theo tên trên nhãn không có "Xem chi tiết chất".
+- **Ba nhóm, tên và thứ tự theo Hôm nay:** chất vượt; các chất theo đúng thứ tự ở Hôm nay (magie, canxi, vitamin D, các vitamin, vitamin C, kẽm, omega-3, rồi chất còn lại; đạm, chất xơ, natri ở cuối); "Không có mức khuyến nghị" gồm creatine, inositol, bo…, xếp theo tên.
+- Chất ghi theo tên trên nhãn (kể cả EPA + DHA) không có "Xem chi tiết", vì không có màn Chi tiết chất.
 
 ### Phần tính vào giới hạn khác với lượng của chất
 
 Folate, vitamin A, vitamin E tổng hợp, canxi hay sắt chưa rõ dạng. Dòng phụ ghi phần được tính, như màn cũ:
 
 ```
-│ │ Folate             1.020 µg DFE/ngày ⌃│ │
+│ │ Folate              1020 µg DFE/ngày ⌃│ │
 │ │ 600 µg axit folic tính vào giới hạn · │ │
-│ │ Giới hạn an toàn 1.000 µg             │ │
-│ │    B-complex         680 µg DFE/ngày  │ │
+│ │ Giới hạn 1000 µg/ngày                 │ │
+│ │    B-complex              680 µg DFE  │ │
 │ │    400 µg axit folic                  │ │
-│ │    Viên tổng hợp     340 µg DFE/ngày  │ │
+│ │    Viên tổng hợp          340 µg DFE  │ │
 │ │    200 µg axit folic                  │ │
 ```
 
@@ -118,7 +111,7 @@ Folate, vitamin A, vitamin E tổng hợp, canxi hay sắt chưa rõ dạng. Dò
 
 ```
 │ │ Canxi         Ít nhất 250 mg/ngày ⌃│ │
-│ │    Canxi              250 mg/ngày  │ │
+│ │    Canxi                   250 mg  │ │
 │ │    Viên khoáng       Chưa rõ lượng │ │
 ```
 
@@ -129,7 +122,7 @@ Folate, vitamin A, vitamin E tổng hợp, canxi hay sắt chưa rõ dạng. Dò
 Cùng bố cục, khác ba chỗ:
 
 - Tiêu đề "Tổng các chất của Mẹ"; giới hạn theo tuổi và giới của Mẹ.
-- Không có "Xem chi tiết chất", vì màn đó là số liệu của chủ máy.
+- Không có "Xem chi tiết", vì màn đó là số liệu của chủ máy.
 - Người nhà không so giới hạn: không có nhóm Vượt, không có dòng giới hạn, ghi chú đầu màn thêm câu "Lịch này không so với giới hạn an toàn."
 
 ## Trạng thái
@@ -137,7 +130,7 @@ Cùng bố cục, khác ba chỗ:
 | Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
 |---|---|---|---|---|
 | Hai thời gian biểu | Không có chất nào: ẩn dòng | Như hiện nay | Như hiện nay | Không đổi |
-| Tổng các chất | Lịch vừa bị xóa hay tắt: "Chưa có lịch uống nào đang chạy." Có lịch nhưng sản phẩm chưa có thành phần: "Các sản phẩm trong lịch chưa có thành phần." | `DelayedProgress` | "Chưa đọc được lịch uống." và "Thử lại" | Nhóm "Vượt giới hạn an toàn" đứng đầu, mở sẵn, có ⚠ và chữ "Vượt" |
+| Tổng các chất | Lịch vừa bị xóa hay tắt: "Chưa có giờ uống nào." Có lịch nhưng sản phẩm chưa có thành phần: "Các sản phẩm trong lịch chưa có thành phần." | `DelayedProgress` | "Chưa đọc được lịch uống." và "Thử lại" | Nhóm "Vượt giới hạn an toàn" đứng đầu, mở sẵn, số đỏ kèm nhãn "Vượt" |
 
 - Người nhà vừa bị xóa: màn tự đóng.
 - Qua 0 giờ: tính lại; chất đang mở vẫn mở.
@@ -146,26 +139,39 @@ Cùng bố cục, khác ba chỗ:
 
 | Vị trí | Chữ hiển thị |
 |---|---|
-| Dòng mở màn | Tổng các chất theo lịch · dòng phụ: {n} chất |
+| Dòng mở màn | Tổng các chất theo lịch ({n}) |
 | Tiêu đề màn | Tổng các chất theo lịch · Tổng các chất của {tên} |
 | Ghi chú đầu màn | Theo lịch trong 7 ngày tới, không phải lượng đã uống. Chưa tính thức ăn. |
 | Ghi chú, người nhà không so giới hạn | Lịch này không so với giới hạn an toàn. |
-| Tiêu đề nhóm | Vượt giới hạn an toàn · Vitamin · Khoáng chất · Chất khác |
+| Tiêu đề nhóm | Vượt giới hạn an toàn ({n}) (chuỗi có sẵn) · Các chất ({n}) · Không có mức khuyến nghị ({n}) (chuỗi có sẵn) |
 | Tổng của chất | {lượng} {đơn vị}/ngày · Ít nhất {lượng} {đơn vị}/ngày · Chưa rõ lượng |
-| Dòng phụ | Ngày nhiều nhất · Giới hạn an toàn {ul} {đơn vị}{ · phạm vi} |
-| Dòng phụ, vượt | Vượt giới hạn an toàn {ul} {đơn vị} (vượt {p}%){ · phạm vi} (chuỗi có sẵn) |
+| Dòng phụ | Ngày nhiều nhất · Giới hạn {ul} {đơn vị}/ngày{ · phạm vi} |
+| Dòng phụ, vượt | Giới hạn {ul} {đơn vị}/ngày · vượt {mức} {đơn vị} ({p}%){ · phạm vi} (chuỗi có sẵn của ul-card-unify) |
 | Dòng phụ, phần tính khác lượng | {lượng} {đơn vị} tính vào giới hạn |
-| Phạm vi | chỉ tính bổ sung · chỉ tính retinol · chỉ tính axit folic · chỉ tính bổ sung và thực phẩm tăng cường (chuỗi có sẵn) |
-| Dòng sản phẩm | {tên sản phẩm}   {lượng} {đơn vị}/ngày · Chưa rõ lượng |
+| Phạm vi | chỉ tính từ thuốc, thực phẩm bổ sung · chỉ tính bổ sung và thực phẩm tăng cường (chuỗi có sẵn, như mọi cảnh báo) |
+| Dòng sản phẩm | {tên sản phẩm}   {lượng} {đơn vị} · Chưa rõ lượng |
 | Khi vượt | Hỏi bác sĩ hoặc dược sĩ nếu cần. (chuỗi có sẵn) |
-| Mở Chi tiết chất | Xem chi tiết chất |
-| EPA, DHA | EPA và DHA |
-| Trống | Chưa có lịch uống nào đang chạy. · Các sản phẩm trong lịch chưa có thành phần. |
+| Mở Chi tiết chất | Xem chi tiết (chuỗi có sẵn) |
+| EPA, DHA | EPA + DHA (chuỗi có sẵn) |
+| Trống | Chưa có giờ uống nào. (chuỗi có sẵn) · Các sản phẩm trong lịch chưa có thành phần. |
 | Lỗi | Chưa đọc được lịch uống. · Thử lại (chuỗi có sẵn) |
 
 ## Thành phần
 
-- `GroupCard`, `SectionHeader`, `SectionNote`, `ListSubRow` có sẵn. `ExpandRow` của `design_system` thêm hai chỗ tùy chọn: số ở đuôi và dòng phụ; chỗ đang dùng không đổi.
+- `GroupCard`, `SectionHeader`, `SectionNote`, `ListSubRow` (thụt `nestedIndent`), `StatusTag`, `RowActions` có sẵn. `ExpandRow` của `design_system` thêm ba chỗ tùy chọn: số ở đuôi, nhãn cạnh tên và dòng phụ; chỗ đang dùng không đổi.
+- Dòng giới hạn khi vượt dùng chung phần dựng của `ul_flag_views.dart`, không viết câu riêng.
+- Đơn vị và số theo `NutrientUnits` (người dùng chọn IU cho vitamin D thì màn này cũng IU).
+
+## Đồng bộ với các màn đang có
+
+| Phần | Theo màn nào |
+|---|---|
+| Chất vượt: số đỏ, nhãn "Vượt", câu "Giới hạn … · vượt …" | Hôm nay, bảng chuông, bảng cảnh báo lịch ([ul-card-unify](ul-card-unify.md)) |
+| Chạm để mở từng nguồn, nền chọn khi mở, nút "Xem chi tiết" | Danh sách vi chất ở Hôm nay |
+| Tên nhóm, thứ tự chất, "EPA + DHA", "Không có mức khuyến nghị" | Danh sách vi chất ở Hôm nay |
+| Số đếm trong ngoặc ở tên dòng, tên nhóm | "Thành phần mỗi khẩu phần (2)", "Đã lưu trữ (3)" |
+| Dòng phần tính vào giới hạn, chạm sản phẩm để mở | Màn "Chất có trong nhiều sản phẩm" (bị thay) |
+| Khác có chủ ý: không có thanh tiến độ và % | Tổng theo lịch không so mức khuyến nghị (đặc tả) |
 
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
 
@@ -173,5 +179,5 @@ Cùng bố cục, khác ba chỗ:
 - [x] Ẩn số calo được tôn trọng: không có calo trong màn.
 - [x] Tối đa 3 lần chạm cho thao tác chính: từ thời gian biểu, một chạm là thấy tổng, hai chạm là thấy sản phẩm.
 - [x] Cỡ chữ 200%, vùng chạm 32 dp, tương phản AA: chữ lớn thì số xuống dưới tên. Trình đọc màn hình đọc tên, tổng, giới hạn và trạng thái gập mở trong một lần chạm.
-- [x] Không chỉ dùng màu: vượt có ⚠ và chữ "Vượt".
+- [x] Không chỉ dùng màu: vượt có nhãn "Vượt" và câu ghi mức vượt.
 - [x] Không quảng cáo ở màn cảnh báo: không có quảng cáo.

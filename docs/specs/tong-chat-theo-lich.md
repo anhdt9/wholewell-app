@@ -44,8 +44,8 @@ Hôm nay app đã tính số này để cảnh báo, nhưng chỉ hiện một p
    - từng sản phẩm góp vào và lượng mỗi ngày của sản phẩm đó (uống 2 lần thì cộng cả 2);
    - giới hạn an toàn nếu có, kèm phạm vi ("chỉ tính bổ sung"); vượt thì có dấu báo và số % vượt, như màn chất trùng hiện nay.
 3. **Lịch khác nhau theo thứ:** số là của ngày nhiều nhất trong 7 ngày tới, có ghi "(ngày nhiều nhất)". Danh sách sản phẩm là của đúng ngày đó, nên cộng lại khớp tổng.
-4. **Thứ tự:** chất vượt giới hạn lên đầu; rồi vitamin, khoáng chất, chất khác.
-5. **Chất khác** gồm omega-3, đạm, chất xơ và chất ghi theo tên trên nhãn như creatine: chỉ có tổng và sản phẩm, không có giới hạn. Không gồm dòng calo, đường, chất béo và cholesterol.
+4. **Thứ tự:** chất vượt giới hạn lên đầu; rồi các chất theo thứ tự ở Hôm nay; cuối cùng là chất không có mức khuyến nghị.
+5. **Chất ghi theo tên trên nhãn** như creatine, EPA và DHA: chỉ có tổng và sản phẩm, không có giới hạn. Không gồm dòng calo, đường, chất béo và cholesterol.
 6. **Thay màn "Chất có trong nhiều sản phẩm":** màn mới có đủ mọi thứ của màn đó, nên dòng cũ ở Thời gian biểu đổi thành dòng mới và bỏ màn cũ. Mục "Cũng có trong sản phẩm khác" ở Chi tiết sản phẩm giữ nguyên.
 
 ### Phạm vi tính
@@ -85,7 +85,7 @@ Hôm nay app đã tính số này để cảnh báo, nhưng chỉ hiện một p
 - [ ] Hợp chất chưa rõ dạng: "Chưa rõ lượng", tổng ghi "ít nhất".
 - [ ] Lịch của Mẹ không đổi số của chủ máy, và ngược lại.
 - [ ] Người nhà chưa so giới hạn: có tổng, không có giới hạn, có câu nói rõ.
-- [ ] Không có chữ nào về mức khuyến nghị hay khuyên thêm, bớt (test kiểm chuỗi ARB mới).
+- [ ] Không so với mức khuyến nghị (chỉ có tên nhóm "Không có mức khuyến nghị", như Hôm nay), không khuyên thêm, bớt (test kiểm chuỗi ARB mới).
 - [ ] Không còn đường vào màn "Chất có trong nhiều sản phẩm"; mục "Cũng có trong sản phẩm khác" vẫn chạy.
 - [ ] Màn qua kiểm trợ năng của `pumpApp`; test kiến trúc không thêm vi phạm.
 
@@ -102,5 +102,5 @@ Hôm nay app đã tính số này để cảnh báo, nhưng chỉ hiện một p
 Không còn. Chủ dự án duyệt 30/12/2026, chốt theo đề xuất:
 
 1. **Thay màn "Chất có trong nhiều sản phẩm":** có, để không có hai màn gần giống nhau.
-2. **Hiện chất không có chuẩn Mỹ** như creatine, EPA và DHA: có, ở nhóm "Chất khác", chỉ ghi lượng.
+2. **Hiện chất không có chuẩn Mỹ** như creatine, EPA và DHA: có, chỉ ghi lượng.
 3. **Hiện % mức khuyến nghị cho chủ máy:** không, vì tổng này chưa gồm thức ăn.
