@@ -1844,3 +1844,5 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Đo xen kẽ hai cách trên máy ảo Android 16, bản profile, dữ liệu giả 120 ngày rồi 1 năm, 39 màn. 13 màn từng hiện đủ sau khoảng 270–520 ms, nay sau 44–170 ms (120 ngày) và 48–258 ms (1 năm, lâu nhất là Xem lại lịch uống). 26 màn còn lại vốn đã đủ nội dung ở khung đầu, gần như không đổi.
     - Đổi lại, 1% khung hình vẽ chậm nhất nặng hơn một chút (44 so với 37 ms ở 120 ngày, 66 so với 54 ms ở 1 năm); số khung mỗi lần mở gần như bằng nhau. Số của máy ảo chỉ để so trước và sau, không phải tốc độ trên máy thật.
     - Test: `page_transition_test` (nội dung đọc xong giữa hiệu ứng phải được vẽ ngay; bỏ bản sửa thì test này báo lỗi).
+355. **Tổng các chất theo lịch uống** (chủ dự án yêu cầu 30/12/2026, nhánh `dac-ta/tong-chat-theo-lich`; [đặc tả](specs/tong-chat-theo-lich.md) **chờ duyệt**, chưa có thiết kế UX, chưa code).
+    - Mỗi chất tổng bao nhiêu một ngày theo lịch, từ sản phẩm nào, giới hạn an toàn; cho chủ máy và từng người nhà.
