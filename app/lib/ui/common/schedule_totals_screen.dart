@@ -114,7 +114,8 @@ class _TotalRow extends StatelessWidget {
       EpaDhaTotal() => (l10n.todayEpaDhaName, 'mg'),
       FreeNameTotal(:final name, :final unit) => (name, unitLabel(unit)),
     };
-    String text(double v) => nutrient == null ? fmtGrouped(v) : units.text(nutrient.nutrientId, v);
+    // Cùng cách ghi số với các chất trong danh sách: "1.000 mg" cạnh "1400 IU" dễ đọc nhầm thành 1 mg.
+    String text(double v) => nutrient == null ? fmt(v) : units.text(nutrient.nutrientId, v);
     String productValue(TotalProduct p) {
       if (p.unknown && p.perDay <= 0) return l10n.totalsUnknown;
       final value = l10n.todayUlAmount(text(p.perDay), unit);

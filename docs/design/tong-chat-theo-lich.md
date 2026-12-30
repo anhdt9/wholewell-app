@@ -91,6 +91,7 @@ Thời gian biểu uống (chủ máy)              Thời gian biểu của M�
 - **"Ngày nhiều nhất"** hiện trong chất mà tổng không giống nhau ở mọi ngày. Sản phẩm bên trong là của đúng ngày đó. Có chất như vậy thì ghi chú đầu màn thêm câu "Ngày nào lịch khác nhau thì lấy ngày nhiều nhất.".
 - **Ba nhóm, tên và thứ tự theo Hôm nay:** chất vượt; các chất theo đúng thứ tự ở Hôm nay (magie, canxi, vitamin D, các vitamin, vitamin C, kẽm, omega-3, rồi chất còn lại; đạm, chất xơ, natri ở cuối); "Không có mức khuyến nghị" gồm creatine, inositol, bo…, xếp theo tên.
 - Chất ghi theo tên trên nhãn (kể cả EPA + DHA) không có "Xem chi tiết", vì không có màn Chi tiết chất.
+- **Cách ghi số** giống nhau ở mọi dòng, không dấu ngăn hàng nghìn ("1000 mg", "1400 IU"): "1.000 mg" cạnh "1400 IU" dễ đọc nhầm thành 1 mg.
 
 ### Phần tính vào giới hạn khác với lượng của chất
 

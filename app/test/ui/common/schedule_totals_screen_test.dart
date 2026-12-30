@@ -173,6 +173,25 @@ void main() {
     });
   });
 
+  testWidgets('số từ 1000: chất theo tên và EPA + DHA ghi như các chất khác, không dấu ngăn hàng nghìn', (
+    tester,
+  ) async {
+    await withClock(Clock.fixed(_now), () async {
+      final s = await open(tester, [
+        _plan('Dầu cá', [_line(null, 900, freeName: 'EPA'), _line(null, 600, freeName: 'DHA')]),
+        _plan('Viên C', [_line('vitC', 1500), _line(null, 2000, freeName: 'Creatine')]),
+      ]);
+      expect(find.text('1500 mg/ngày'), findsNWidgets(2), reason: 'vitamin C và EPA + DHA');
+      expect(find.text('2000 mg/ngày'), findsOneWidget);
+      await tester.tap(find.text('EPA + DHA'));
+      await tester.pumpAndSettle();
+      expect(find.text('Dầu cá'), findsOneWidget);
+      expect(find.text('1500\u00a0mg'), findsOneWidget);
+      expect(find.textContaining(RegExp(r'\d\.\d{3}')), findsNothing);
+      expect(s.ids, hasLength(2));
+    });
+  });
+
   testWidgets('folate: lượng theo µg DFE, phần tính vào giới hạn theo axit folic ở tổng và từng sản phẩm', (
     tester,
   ) async {
