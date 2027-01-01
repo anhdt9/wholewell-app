@@ -398,21 +398,8 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
   }
 
   /// Thành phần để lưu; chỉ gọi khi [allConfirmed] hoặc không còn dòng cần kiểm (mọi dòng đã có đơn vị).
-  List<IngredientDraft> drafts() => _drafts(_lines);
-
-  /// Các dòng đổi được ra lượng, để xem trước trong lúc đang sửa.
-  List<IngredientDraft> knownDrafts() => _drafts([
+  List<IngredientDraft> drafts() => [
     for (final l in _lines)
-      if (!const {
-        IngredientReviewReason.noAmount,
-        IngredientReviewReason.noUnit,
-        IngredientReviewReason.unitIncompatible,
-      }.contains(reviewReason(l)))
-        l,
-  ]);
-
-  List<IngredientDraft> _drafts(List<EditableIngredient> lines) => [
-    for (final l in lines)
       SupplementIngredientHelper.toDraft(
         pack,
         nutrientId: l.nutrientId,

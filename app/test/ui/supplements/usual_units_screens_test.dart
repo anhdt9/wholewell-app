@@ -161,7 +161,7 @@ void main() {
       expect(find.textContaining('1 viên nang = 50\u00a0mg canxi'), findsOneWidget);
     });
 
-    testWidgets('sửa sản phẩm: không động vào "Mỗi lần uống" thì vẫn lưu như cũ', (tester) async {
+    testWidgets('sửa sản phẩm: không hỏi "Mỗi lần uống", số đang lưu giữ nguyên', (tester) async {
       final repo = FakeSupplementRepository();
       for (final usual in [null, 3.0]) {
         final vm = ProductInfoViewModel(
@@ -170,12 +170,34 @@ void main() {
           pack: testPack,
         );
         await pumpScreen(tester, ProductInfoScreen(key: ValueKey(usual), viewModel: vm));
-        expect(_text(tester, 'Mỗi lần uống'), usual == null ? '2' : '3');
+        expect(_field('Mỗi lần uống'), findsNothing);
+        expect(find.text('Bạn uống'), findsNothing);
         await _save(tester);
         await tester.pumpWidget(const SizedBox());
         vm.dispose();
       }
       expect(repo.calls, ['updateProduct:7:Canxi:capsule:2.0:null', 'updateProduct:7:Canxi:capsule:2.0:null:usual3.0']);
+    });
+
+    test('sửa đơn vị đếm: viên sang viên giữ "Mỗi lần uống", viên sang gam thì bỏ', () async {
+      final repo = FakeSupplementRepository();
+      final vm = ProductInfoViewModel(
+        supplements: repo,
+        editing: const Product(7, 'Canxi', CountUnit.capsule, 2, usualUnits: 3),
+      );
+      addTearDown(vm.dispose);
+      for (final unit in [CountUnit.tablet, CountUnit.g]) {
+        await vm.save.execute((
+          name: 'Canxi',
+          barcode: '',
+          countUnit: unit,
+          unitsPerServing: '2',
+          usualUnits: '',
+          boxRemaining: '',
+          boxExpiry: '',
+        ));
+      }
+      expect(repo.calls, ['updateProduct:7:Canxi:tablet:2.0:null:usual3.0', 'updateProduct:7:Canxi:g:2.0:null']);
     });
 
     testWidgets('chữ 200% ở 360 dp: câu hỏi, chữ phụ, dòng kết quả không bị cắt', (tester) async {
@@ -276,7 +298,6 @@ void main() {
       expect((await _perDay(app)).$1, 200);
       usePhoneViewport(tester, size: const Size(400, 1600));
       await pumpScreen(tester, ProductDetailScreen(viewModel: _detail(app, id)));
-      expect(find.text('Mỗi lần uống 4 viên nang'), findsOneWidget);
       expect(find.text('Số viên đang lưu khác nhãn'), findsOneWidget);
       expect(
         find.text(

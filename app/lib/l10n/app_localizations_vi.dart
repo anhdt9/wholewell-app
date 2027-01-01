@@ -1379,11 +1379,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String productUsualUnitsLine(String units, String countUnit) {
-    return 'Mỗi lần uống $units $countUnit';
-  }
-
-  @override
   String doseUsualEach(String units, String countUnit) {
     return 'Mỗi lần $units $countUnit';
   }

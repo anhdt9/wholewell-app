@@ -44,7 +44,7 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
 
   /// Người dùng đã tự nhập "Mỗi lần uống": giữ nguyên khi số trên nhãn đổi. Chưa nhập thì đi theo số trên nhãn và lưu là
   /// trống.
-  late bool _usualTyped;
+  bool _usualTyped = false;
   final _boxRemaining = TextEditingController();
   final _boxExpiry = TextEditingController();
   late CountUnit _countUnit;
@@ -73,13 +73,7 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
     final ups = p?.unitsPerServing ?? _vm.initialUnitsPerServing;
     _unitsPerServing = TextEditingController(text: ups == null ? '' : editableNumber(ups));
     _labelOpen = ups == null;
-    _usualTyped = p?.usualUnits != null;
-    _usualUnits = TextEditingController(
-      text: switch (p?.doseUnitsPrefill ?? ups) {
-        final units? => editableNumber(units),
-        null => '',
-      },
-    );
+    _usualUnits = TextEditingController(text: _unitsPerServing.text);
     _countUnit = p?.countUnit ?? _vm.initialCountUnit ?? CountUnit.tablet;
     final box = _vm.initialBoxRemaining;
     if (p == null && box != null) _boxRemaining.text = editableNumber(box);
@@ -297,28 +291,28 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
                   top: AppSpacing.sm,
                   child: Text(l10n.confirmEditIntro, style: context.noteText),
                 ),
-              SectionHeader(l10n.productUsageSection),
             ],
-            Gutter(
-              key: _fieldKeys[ProductInfoError.usualInvalid],
-              top: _vm.lines == null ? AppSpacing.md : AppSpacing.sm,
-              child: TextField(
-                controller: _usualUnits,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                // Dòng kết quả đổi theo số đang gõ.
-                onChanged: (_) => setState(() {
-                  _usualTyped = true;
-                  if (_invalid == ProductInfoError.usualInvalid) _invalid = null;
-                }),
-                decoration: InputDecoration(
-                  labelText: l10n.productUsualUnitsLabel,
-                  suffixText: l10n.countUnit(_countUnit),
-                  helperText: _doseResult(l10n),
-                  helperMaxLines: 8,
-                  errorText: _errorFor(l10n, ProductInfoError.usualInvalid),
+            if (!_vm.isEdit)
+              Gutter(
+                key: _fieldKeys[ProductInfoError.usualInvalid],
+                top: AppSpacing.md,
+                child: TextField(
+                  controller: _usualUnits,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  // Dòng kết quả đổi theo số đang gõ.
+                  onChanged: (_) => setState(() {
+                    _usualTyped = true;
+                    if (_invalid == ProductInfoError.usualInvalid) _invalid = null;
+                  }),
+                  decoration: InputDecoration(
+                    labelText: l10n.productUsualUnitsLabel,
+                    suffixText: l10n.countUnit(_countUnit),
+                    helperText: _doseResult(l10n),
+                    helperMaxLines: 8,
+                    errorText: _errorFor(l10n, ProductInfoError.usualInvalid),
+                  ),
                 ),
               ),
-            ),
             if (!_vm.isEdit) ...[SectionHeader(l10n.productOpenBoxTitle), Gutter(child: _boxFields(l10n, large))],
           ],
         ),

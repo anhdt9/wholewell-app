@@ -24,6 +24,8 @@ flowchart LR
 
 ### Chi tiết sản phẩm
 
+Dưới tên không còn dòng "Mỗi lần uống": số viên đã có trong thẻ "Bạn uống".
+
 Thứ tự: tên, thẻ nhắc (nếu có), **Bạn uống**, Kho, **Theo nhãn**, Quản lý.
 
 ```
@@ -66,10 +68,9 @@ Thứ tự: tên, thẻ nhắc (nếu có), **Bạn uống**, Kho, **Theo nhãn*
 │ ┌ Canxi 200 mg                    › ┐ │
 │ │ Vitamin D 100 IU                › │ │
 │ └ ＋ Thêm dòng                      ┘ │
-│ Bạn uống                              │
-│ [Mỗi lần uống        2    viên nang ] │
-│ 2 viên nang = 400 mg canxi, …         │
 ```
+
+- Màn này chỉ để đính chính thông tin nhập sai so với sản phẩm thật, nên không có ô "Mỗi lần uống" (chủ dự án chốt 01/01/2027 sau khi thử). Số viên mỗi lần đặt ở lịch, hay ở ô lượng khi ghi lần uống.
 
 - Chạm một chất thì mở màn sửa dòng có sẵn, xóa dòng cũng ở đó. Không có ô tích xác nhận: dòng người dùng tự sửa coi như đã xác nhận.
 - Dòng cần kiểm vẫn có câu nhắc dưới dòng.

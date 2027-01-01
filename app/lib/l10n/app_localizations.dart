@@ -2515,12 +2515,6 @@ abstract class AppLocalizations {
   /// **'{amounts} và {count} chất khác'**
   String doseResultMore(String amounts, int count);
 
-  /// Chi tiết sản phẩm: dòng dưới tên.
-  ///
-  /// In vi, this message translates to:
-  /// **'Mỗi lần uống {units} {countUnit}'**
-  String productUsualUnitsLine(String units, String countUnit);
-
   /// Ghi bổ sung: số đơn vị nút Ghi sẽ ghi.
   ///
   /// In vi, this message translates to:
@@ -2833,7 +2827,7 @@ abstract class AppLocalizations {
   /// **'Theo nhãn'**
   String get productLabelSection;
 
-  /// Chi tiết sản phẩm, Sửa sản phẩm: lịch và lượng người dùng uống.
+  /// Chi tiết sản phẩm: lịch và lượng người dùng uống.
   ///
   /// In vi, this message translates to:
   /// **'Bạn uống'**

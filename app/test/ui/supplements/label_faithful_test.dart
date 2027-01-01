@@ -237,7 +237,8 @@ void main() {
       await _tap(tester, find.widgetWithText(ListRow, 'Canxi'));
       await tester.enterText(_field('Lượng mỗi khẩu phần'), '250');
       await _tap(tester, find.text('Xác nhận'));
-      expect(find.text('1 viên nang = 250\u00a0mg canxi, 2,5\u00a0µg vitamin D'), findsOneWidget);
+      expect(find.text('250 mg'), findsOneWidget);
+      expect(find.text('Mỗi lần uống'), findsNothing, reason: 'màn sửa chỉ đính chính theo sản phẩm thật');
 
       await _tap(tester, find.text('Lưu'));
       expect(find.byType(ProductInfoScreen), findsNothing);
@@ -387,7 +388,7 @@ void main() {
     }
     final edit = vm.createEdit();
     await pumpScreen(tester, ProductInfoScreen(viewModel: edit));
-    for (final t in ['nhãn 30,25 mg', 'Thêm dòng thành phần', 'viên nang = ']) {
+    for (final t in ['nhãn 30,25 mg', 'Thêm dòng thành phần']) {
       await check(t);
     }
     await tester.pumpWidget(const SizedBox());

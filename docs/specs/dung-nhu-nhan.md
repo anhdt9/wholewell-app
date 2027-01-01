@@ -51,6 +51,7 @@ Không có số liệu hay quy tắc mới.
 ### 3. Màn "Sửa sản phẩm"
 
 - Gộp "Sửa thông tin sản phẩm" và "Sửa thành phần". Một nút Lưu, ghi cùng một giao dịch: lỗi thì không phần nào đổi.
+- Chỉ đính chính thông tin theo sản phẩm thật: không hỏi người dùng uống bao nhiêu (chủ dự án chốt 01/01/2027). "Mỗi lần uống" đã lưu khi thêm sản phẩm giữ nguyên, trừ khi đổi giữa viên và g, ml thì bỏ.
 - Không sửa thành phần thì không ghi lại thành phần.
 - Dòng cần kiểm của sản phẩm cũ chỉ chặn Lưu khi người dùng có sửa thành phần.
 - Thêm sản phẩm mới giữ hai bước như hiện nay.

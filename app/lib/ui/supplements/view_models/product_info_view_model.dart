@@ -36,7 +36,8 @@ enum ProductInfoError {
 /// (ml, g).
 enum CountUnitChange { sameKind, otherKind }
 
-/// Chữ trong các ô của màn. `usualUnits` (mỗi lần uống) trống là theo số trên nhãn `unitsPerServing`.
+/// Chữ trong các ô của màn. `usualUnits` (mỗi lần uống) trống là theo số trên nhãn `unitsPerServing`; chỉ dùng khi thêm
+/// mới.
 typedef ProductInfoInput = ({
   String name,
   String barcode,
@@ -73,7 +74,6 @@ class ProductInfoViewModel extends ChangeNotifier {
     DsldRepository? dsld,
     this.editing,
     this.ingredients = const [],
-    List<ProductIngredient> savedIngredients = const [],
     this.lines,
     this.pack,
     this.initialName,
@@ -81,8 +81,7 @@ class ProductInfoViewModel extends ChangeNotifier {
     this.initialBoxRemaining,
     this.initialUnitsPerServing,
     this.initialCountUnit,
-  }) : _knownIngredients = editing == null ? ingredientsOfDrafts(ingredients) : savedIngredients,
-       _supplements = supplements,
+  }) : _supplements = supplements,
        _dsld = dsld {
     save = Command1(_save);
     lines?.addListener(notifyListeners);
@@ -103,13 +102,8 @@ class ProductInfoViewModel extends ChangeNotifier {
   /// Các dòng thành phần đang sửa; null khi thêm mới. ViewModel này hủy nó.
   final ConfirmIngredientsViewModel? lines;
 
-  final List<ProductIngredient> _knownIngredients;
-
-  /// Thành phần để ghi lượng chất của mỗi lần uống: sắp lưu (thêm mới, hoặc đã sửa dòng) hoặc đang lưu.
-  List<ProductIngredient> get doseIngredients {
-    final lines = this.lines;
-    return lines != null && lines.linesChanged ? ingredientsOfDrafts(lines.knownDrafts()) : _knownIngredients;
-  }
+  /// Thành phần sắp lưu, để ghi lượng chất của mỗi lần uống.
+  late final List<ProductIngredient> doseIngredients = ingredientsOfDrafts(ingredients);
 
   /// Gói dữ liệu để tính lượng chất; null thì không có dòng kết quả.
   final ReferencePack? pack;
@@ -197,7 +191,6 @@ class ProductInfoViewModel extends ChangeNotifier {
     if (error != null) return Result.error(FormatException(error.name));
     final name = input.name.trim();
     final ups = _parse(input.unitsPerServing)!;
-    final usual = input.usualUnits.trim().isEmpty ? null : _parse(input.usualUnits);
     final barcode = input.barcode.trim().isEmpty ? null : input.barcode.trim();
     final ex = editing;
     if (ex != null) {
@@ -206,7 +199,9 @@ class ProductInfoViewModel extends ChangeNotifier {
         name: name,
         countUnit: input.countUnit,
         unitsPerServing: ups,
-        usualUnits: usual,
+        // Màn sửa chỉ đính chính theo sản phẩm thật, không hỏi số người dùng uống (chủ dự án chốt 01/01/2027): giữ số đang
+        // lưu, trừ khi đổi giữa viên và g, ml, vì số cũ không còn nghĩa.
+        usualUnits: isMeasuredUnit(input.countUnit) == isMeasuredUnit(ex.countUnit) ? ex.usualUnits : null,
         barcode: barcode,
         ingredients: switch (lines) {
           final l? when l.linesChanged => l.drafts(),
@@ -223,7 +218,7 @@ class ProductInfoViewModel extends ChangeNotifier {
       name: name,
       countUnit: input.countUnit,
       unitsPerServing: ups,
-      usualUnits: usual,
+      usualUnits: input.usualUnits.trim().isEmpty ? null : _parse(input.usualUnits),
       barcode: barcode,
       ingredients: ingredients,
       initialBoxRemaining: hasBox ? _parse(input.boxRemaining) : null,

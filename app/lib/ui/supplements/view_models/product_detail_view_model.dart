@@ -437,9 +437,7 @@ class ProductDetailViewModel extends ChangeNotifier {
     supplements: _supplements,
     dsld: _dsld,
     editing: detail!.product,
-    savedIngredients: detail!.ingredients,
     lines: ConfirmIngredientsViewModel.saved(settings: _settingsRepo, pack: pack, ingredients: detail!.ingredients),
-    pack: pack,
   );
 
   /// Màn Đặt lịch (thêm, hoặc sửa [existing]). Bên gọi hủy ViewModel khi màn đóng.

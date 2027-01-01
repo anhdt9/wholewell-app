@@ -246,7 +246,7 @@ void main() {
       const p = Product(7, 'Siro', CountUnit.ml, 12.34);
       final supplements = FakeSupplementRepository();
       await pumpInfo(tester, ProductInfoViewModel(supplements: supplements, editing: p));
-      expect(text(tester, 'Mỗi lần uống'), '12,34');
+      expect(find.text('Nhãn ghi lượng cho 12,34 ml'), findsOneWidget);
       await tester.tap(find.text('Sửa'));
       await tester.pumpAndSettle();
       expect(text(tester, 'Lượng trên nhãn tính cho bao nhiêu ml?'), '12,34');

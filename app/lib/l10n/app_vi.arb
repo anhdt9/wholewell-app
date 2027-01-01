@@ -1924,11 +1924,6 @@
     "description": "Lượng chất của một lần uống khi có nhiều hơn số chất nêu tên.",
     "placeholders": {"amounts": {"type": "String"}, "count": {"type": "int"}}
   },
-  "productUsualUnitsLine": "Mỗi lần uống {units} {countUnit}",
-  "@productUsualUnitsLine": {
-    "description": "Chi tiết sản phẩm: dòng dưới tên.",
-    "placeholders": {"units": {"type": "String"}, "countUnit": {"type": "String"}}
-  },
   "doseUsualEach": "Mỗi lần {units} {countUnit}",
   "@doseUsualEach": {
     "description": "Ghi bổ sung: số đơn vị nút Ghi sẽ ghi.",
@@ -2227,7 +2222,7 @@
   "productLabelSection": "Theo nhãn",
   "@productLabelSection": {"description": "Chi tiết sản phẩm, Sửa sản phẩm: phần ghi đúng như nhãn."},
   "productUsageSection": "Bạn uống",
-  "@productUsageSection": {"description": "Chi tiết sản phẩm, Sửa sản phẩm: lịch và lượng người dùng uống."},
+  "@productUsageSection": {"description": "Chi tiết sản phẩm: lịch và lượng người dùng uống."},
   "productServingRow": "Khẩu phần",
   "@productServingRow": {"description": "Khối Theo nhãn: số đơn vị mà nhãn ghi lượng cho."},
   "productAppCounts": "App tính: {amount}",

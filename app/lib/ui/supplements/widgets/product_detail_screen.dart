@@ -376,11 +376,7 @@ class ProductDetailScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl).withSystemBottom(context),
           children: [
-            ObjectHeader(
-              p.name,
-              tags: [if (archived) StatusTag(l10n.productArchivedTag)],
-              subtitle: l10n.productUsualUnitsLine(fmt(p.doseUnitsPrefill), unit),
-            ),
+            ObjectHeader(p.name, tags: [if (archived) StatusTag(l10n.productArchivedTag)]),
             if (vm.servingMismatch case final m?)
               Gutter(top: AppSpacing.md, child: _servingNotice(context, l10n, detail, m)),
             if (!archived)

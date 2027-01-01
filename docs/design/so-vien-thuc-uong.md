@@ -18,7 +18,7 @@ flowchart LR
 
 | Màn | Đổi gì |
 |---|---|
-| Sản phẩm mới, Sửa sản phẩm | Ô "Số đơn vị mỗi khẩu phần" thành dòng "Nhãn ghi lượng cho …" và ô "Mỗi lần uống" có dòng kết quả |
+| Sản phẩm mới, Sửa sản phẩm | Ô "Số đơn vị mỗi khẩu phần" thành dòng "Nhãn ghi lượng cho …"; Sản phẩm mới có ô "Mỗi lần uống" kèm dòng kết quả (Sửa sản phẩm không còn ô này, xem [dung-nhu-nhan](dung-nhu-nhan.md)) |
 | Chi tiết sản phẩm | Dòng dưới tên, tên mục thành phần, thẻ nhắc khi số đang lưu khác nhãn |
 | Tab Bổ sung | Nhãn "Kiểm lại" ở sản phẩm có thẻ nhắc |
 | Ghi bổ sung | Dòng phụ ghi số viên mỗi lần; ô lượng điền sẵn và dòng kết quả |
@@ -78,7 +78,6 @@ Dòng đổi thành ô nhập ngay tại chỗ, không mở hộp thoại:
 │ ‹  Chi tiết sản phẩm                  │
 ├───────────────────────────────────────┤
 │ Calcium Citrate with Vitamin D        │
-│ Mỗi lần uống 2 viên nang              │  ← thay "1 khẩu phần = 4 viên nang"
 │ ┌───────────────────────────────────┐ │
 │ │ ⚠ Số viên đang lưu khác nhãn      │ │
 │ │ Thư viện nhãn: 200 mg canxi cho   │ │
@@ -147,7 +146,7 @@ Dòng đổi thành ô nhập ngay tại chỗ, không mở hộp thoại:
 | Dòng kết quả | {n} {đơn vị} = {lượng} {chất}, {lượng} {chất} và {k} chất khác |
 | Dòng kết quả, ô lượng | = {lượng} {chất}, {lượng} {chất} và {k} chất khác |
 | Lỗi | Nhập số lớn hơn 0. |
-| Chi tiết, dưới tên | Mỗi lần uống {n} {đơn vị} |
+| Chi tiết, dưới tên | Đã bỏ: số viên ở thẻ "Bạn uống" ([dung-nhu-nhan](dung-nhu-nhan.md)) |
 | Chi tiết, mục thành phần | Thay bằng khối "Theo nhãn" ([dung-nhu-nhan](dung-nhu-nhan.md)) |
 | Thẻ nhắc, tiêu đề | Số viên đang lưu khác nhãn |
 | Thẻ nhắc, nội dung | Thư viện nhãn: {lượng} {chất} cho {a} {đơn vị}. Đang lưu: cho {b} {đơn vị}, nên app tính thấp hơn nhãn. Xem lại nhãn trên hộp. · hoặc: cao hơn nhãn |
