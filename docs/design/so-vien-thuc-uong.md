@@ -1,6 +1,6 @@
 # Thiết kế UX: Tính theo số viên người dùng thực uống
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án duyệt 01/01/2027, gồm nhãn "Kiểm lại")  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/so-vien-thuc-uong.md](../specs/so-vien-thuc-uong.md)
 
 ## Luồng người dùng

@@ -11,7 +11,7 @@ import 'package:sqlite3/sqlite3.dart' show Database;
 import 'models.dart' show defaultScheduleSetName;
 
 /// Phiên bản lược đồ bản app này biết.
-const currentSchemaVersion = 18;
+const currentSchemaVersion = 19;
 
 /// Các bước di chuyển lược đồ mặc định (từ phiên bản n lên n + 1).
 final Map<int, void Function(Database db)> defaultDbMigrations = {
@@ -88,7 +88,20 @@ final Map<int, void Function(Database db)> defaultDbMigrations = {
     }
   },
   17: (db) => db.execute(customActivitiesAerobicColumn),
+  18: (db) {
+    for (final sql in productUsualUnitsColumns) {
+      db.execute(sql);
+    }
+  },
 };
+
+/// Số viên người dùng uống mỗi lần (v19; đặc tả so-vien-thuc-uong): `usual_units` theo đơn vị đếm của sản phẩm, chỉ để
+/// điền sẵn lịch và lần uống mới; `NULL` là theo số trên nhãn (`units_per_serving`). `serving_checked`: người dùng đã
+/// chọn giữ `units_per_serving` khác thư viện nhãn, không nhắc lại.
+const productUsualUnitsColumns = <String>[
+  'ALTER TABLE products ADD COLUMN usual_units REAL CHECK (usual_units IS NULL OR usual_units > 0)',
+  'ALTER TABLE products ADD COLUMN serving_checked INTEGER NOT NULL DEFAULT 0 CHECK (serving_checked IN (0, 1))',
+];
 
 /// Hoạt động tự thêm có vận động liên tục hay chỉ tập tăng cơ (v18; đặc tả kiem-toan-dinh-duong-quyet-dinh, mục 8).
 /// 0: phút không tính vào phút vận động, như bài tạ của thư viện. Hoạt động có từ trước là 1, giữ cách tính cũ.
@@ -397,6 +410,7 @@ CREATE TABLE settings (
   ...foodSearchAsciiSchema,
   ...householdSchema,
   customActivitiesAerobicColumn,
+  ...productUsualUnitsColumns,
 ];
 
 /// Các câu tạo lược đồ v1, chạy trong một giao dịch.

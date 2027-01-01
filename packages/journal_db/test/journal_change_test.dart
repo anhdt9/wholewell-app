@@ -221,6 +221,7 @@ Future<void> _scenario(_Recorder r) async {
     'saveProductIngredients',
     () => repo.saveProductIngredients(product, const [IngredientDraft(nutrientId: 'vitamin_d', amountPerServing: 25)]),
   );
+  await r.step('confirmProductServing', () => repo.confirmProductServing(product));
   final box = await r.step('addBox', () => repo.addBox(product, 30));
   await r.step('updateBox', () => repo.updateBox(box, remaining: 20));
   final morning = await r.step('addSchedule', () => repo.addSchedule(product, 480, 1, validFrom: today));
@@ -434,8 +435,8 @@ void main() {
     // `deleteEntry(food)`, `deleteEntry(water)`… là một hàm ghi, báo bảng theo loại mục.
     expect(
       {for (final k in r.reportedByMethod.keys) k.split('(').first},
-      hasLength(85),
-      reason: 'đủ 85 hàm ghi của JournalRepository',
+      hasLength(86),
+      reason: 'đủ 86 hàm ghi của JournalRepository',
     );
   });
 
