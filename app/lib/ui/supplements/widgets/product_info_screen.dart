@@ -275,7 +275,7 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
             Gutter(
               key: _fieldKeys[ProductInfoError.servingsInvalid],
               top: AppSpacing.md,
-              child: _labelOpen ? _labelField(l10n) : _labelRow(l10n, large),
+              child: _labelOpen ? _labelField(l10n, large) : _labelRow(l10n, large),
             ),
             Gutter(
               key: _fieldKeys[ProductInfoError.usualInvalid],
@@ -321,9 +321,12 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
           );
   }
 
-  Widget _labelField(AppLocalizations l10n) {
+  /// Ô số trên nhãn. Chữ lớn thì câu hỏi dài hơn một dòng nên nằm trên ô, không đè lên số trong ô.
+  Widget _labelField(AppLocalizations l10n, bool large) {
     final unit = l10n.countUnit(_countUnit);
-    return TextField(
+    final question = isPillUnit(_countUnit) ? l10n.productLabelUnitsPillLabel : l10n.productLabelUnitsLabel(unit);
+    final field = TextField(
+      key: const ValueKey('label-units'),
       controller: _unitsPerServing,
       focusNode: _labelFocus,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -333,17 +336,22 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
         if (!_usualTyped) _usualUnits.text = v;
       }),
       decoration: InputDecoration(
-        // Nhãn dài xuống dòng thay vì bị cắt ở chữ lớn (kiểm giao diện 03/12/2026).
-        label: Text(
-          isPillUnit(_countUnit) ? l10n.productLabelUnitsPillLabel : l10n.productLabelUnitsLabel(unit),
-          maxLines: 3,
-        ),
+        labelText: large ? null : question,
         suffixText: unit,
         helperText: _labelHelper(l10n),
         // Chữ giải thích dài hơn mức chung của theme ở chữ 200%.
         helperMaxLines: 20,
         errorText: _errorFor(l10n, ProductInfoError.servingsInvalid),
       ),
+    );
+    if (!large) return field;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpacing.xs,
+      children: [
+        ExcludeSemantics(child: Text(question)),
+        Semantics(label: question, child: field),
+      ],
     );
   }
 

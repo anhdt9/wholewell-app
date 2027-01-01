@@ -189,8 +189,10 @@ void main() {
     await tester.ensureVisible(expiry);
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(expiry).dy, greaterThan(tester.getBottomLeft(remaining).dy));
-    final units = tester.widget<Text>(find.text('Lượng trên nhãn tính cho mấy viên?'));
-    expect(units.maxLines, greaterThanOrEqualTo(2));
+    // Câu hỏi dài nằm trên ô số, không đè lên số trong ô.
+    final question = find.text('Lượng trên nhãn tính cho mấy viên?');
+    final units = find.byKey(const ValueKey('label-units'));
+    expect(tester.getTopLeft(units).dy, greaterThanOrEqualTo(tester.getBottomLeft(question).dy));
   });
 
   testWidgets('hộp thoại toàn màn hình Thêm hộp xoay ngang, chữ 200%: cuộn được, không tràn, lưu được', (tester) async {

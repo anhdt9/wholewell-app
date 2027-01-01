@@ -18,7 +18,7 @@ const _servingNote =
 const _unitNote = 'Số còn lại trong hộp và số mỗi lần giữ nguyên, chỉ đổi tên đơn vị.';
 const _kindNote = '$_unitNote Kiểm lại số còn lại trong hộp.';
 
-Finder get _servingField => find.widgetWithText(TextField, 'Lượng trên nhãn tính cho mấy viên?');
+Finder get _servingField => find.byKey(const ValueKey('label-units'));
 
 /// Chạm "Sửa" ở dòng "Nhãn ghi lượng cho …": dòng đổi thành ô nhập.
 Future<void> _openServing(WidgetTester tester) async {
