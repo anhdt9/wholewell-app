@@ -1864,4 +1864,4 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 360. **Tổng các chất theo lịch: gộp chất vượt vào nhóm "Các chất"** (chủ dự án yêu cầu 01/01/2027, nhánh `sua/tong-chat-gop-muc`; [thiết kế](design/tong-chat-theo-lich.md) đã cập nhật).
     - Bỏ nhóm "Vượt giới hạn an toàn" của màn này. Chất vượt đứng đầu nhóm, khi gập có số đỏ và nhãn "Vượt"; mức vượt, sản phẩm và câu hỏi bác sĩ hiện khi mở.
     - Dùng cho cả chủ máy và người nhà. Cách tính không đổi. `ExpandRow` bỏ dòng phụ vì không còn chỗ dùng.
-    - Test: `schedule_totals_screen_test`, `household_totals_test` (sửa).
+    - Test: `schedule_totals_screen_test`, `household_totals_test` (sửa). Sửa thêm 3 test viết cứng ngày cuối năm 2026 nên hỏng từ 01/01/2027 (`timetable_screens_test`, `supplements_list_test`); app không lỗi.
