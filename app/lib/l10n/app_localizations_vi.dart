@@ -1606,7 +1606,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get productLabelPanel => 'Bảng đầy đủ trên nhãn';
+  String get productLabelOthers => 'Nhãn còn ghi';
 
   @override
   String get productPerDay => 'Mỗi ngày theo lịch';
@@ -1641,9 +1641,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get productOtherIngredients => 'Thành phần khác (theo nhãn)';
-
-  @override
-  String get productSchedules => 'Lịch';
 
   @override
   String get productNoSchedule => 'Chưa có lịch uống';

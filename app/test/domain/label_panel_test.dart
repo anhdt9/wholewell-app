@@ -1,4 +1,4 @@
-// Bảng đầy đủ trên nhãn và lượng uống mỗi ngày của một sản phẩm (docs/specs/dung-nhu-nhan.md).
+// Các hàng trên nhãn và lượng uống mỗi ngày của một sản phẩm (docs/specs/dung-nhu-nhan.md).
 import 'package:dsld_library/dsld_library.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:journal_db/models.dart';
@@ -63,7 +63,7 @@ ProductDayUse? _use(List<Schedule> schedules, {double unitsPerServing = 1}) => p
 );
 
 void main() {
-  group('bảng đầy đủ', () {
+  group('hàng của nhãn', () {
     test('mọi hàng, đúng thứ tự, chữ và số như nhãn; hàng app không tính cũng có', () {
       final rows = labelPanelRows(
         _label([
@@ -130,6 +130,56 @@ void main() {
       expect(rows[1].amount, '9\u00a0mg');
       expect(rows[1].amounts, isEmpty);
       expect(rows[2].amounts, ['Adults: 100\u00a0mg', 'Children: 50\u00a0mg']);
+    });
+  });
+
+  group('hàng chưa có trong thành phần đang lưu', () {
+    List<(String, String, int)> others(DsldProductDetail label, [List<ProductIngredient>? saved]) => [
+      for (final r in otherLabelRows(label, saved ?? savedIngredientsOf(label, testPack), testPack))
+        (r.name, r.amount, r.level),
+    ];
+
+    test('mọi chất của nhãn đã lưu: không còn hàng nào', () {
+      expect(others(calciumLabel()), isEmpty);
+    });
+
+    test('chưa lưu, hay đã sửa khác nhãn: hàng của chất đó vẫn hiện', () {
+      expect(others(calciumLabel(), const []), [('Calcium', '200\u00a0mg', 0), ('Vitamin D', '2.5\u00a0mcg', 0)]);
+      final edited = savedIngredientsOf(calciumLabel(calcium: '250'), testPack);
+      expect(others(calciumLabel(), edited), [('Calcium', '200\u00a0mg', 0)]);
+    });
+
+    test('hàng app không tính, chất nhãn chỉ ghi %, hỗn hợp có chất con không ghi lượng', () {
+      final label = _label([
+        _fact('Calories', '10', 'Calorie(s)'),
+        _fact('Iron', '', '', percent: '8'),
+        _fact('Magnesium', '100', 'mg'),
+        _fact('Herbal Blend', '350', 'mg'),
+        _fact('Ginger Root', '', '', level: 1),
+      ]);
+      expect(others(label), [
+        ('Calories', '10', 0),
+        ('Iron', '8%', 0),
+        ('Herbal Blend', '350\u00a0mg', 0),
+        ('Ginger Root', '', 1),
+      ]);
+    });
+
+    test('một chất ghi hai lượng: giữ cả hàng, vì khối Theo nhãn chỉ có một lượng', () {
+      final label = _label([
+        _fact('Zinc', '5', 'mg', serving: '1 Tablet(s)'),
+        _fact('Zinc', '10', 'mg', serving: '2 Tablet(s)', sameRow: true),
+      ]);
+      expect(others(label), [('Zinc', '', 0)]);
+    });
+
+    test('khẩu phần in trên nhãn chỉ hiện khi nói nhiều hơn số đang lưu', () {
+      String? printed(String serving, double units, {CountUnit unit = CountUnit.capsule}) =>
+          printedServingOf(calciumLabel(serving: serving), Product(1, 'P', unit, units), testPack);
+      expect(printed('1 Capsule(s)', 1), isNull);
+      expect(printed('2 Vegetarian Capsule(s)', 2), isNull);
+      expect(printed('4 Capsule(s)', 1), '4 Capsule(s)');
+      expect(printed('1 Scoop(s) [30 g]', 30, unit: CountUnit.g), '1 Scoop(s) [30 g]');
     });
   });
 

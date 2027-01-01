@@ -2833,7 +2833,7 @@ abstract class AppLocalizations {
   /// **'Theo nhãn'**
   String get productLabelSection;
 
-  /// Chi tiết sản phẩm, Sửa sản phẩm: phần lượng người dùng uống.
+  /// Chi tiết sản phẩm, Sửa sản phẩm: lịch và lượng người dùng uống.
   ///
   /// In vi, this message translates to:
   /// **'Bạn uống'**
@@ -2857,11 +2857,11 @@ abstract class AppLocalizations {
   /// **'App tính: {amount} {nutrient}'**
   String productAppCountsOf(String amount, String nutrient);
 
-  /// Khối Theo nhãn: mọi hàng của bảng trên nhãn, nguyên văn.
+  /// Khối Theo nhãn: các hàng của nhãn chưa có trong danh sách chất ở trên, nguyên văn.
   ///
   /// In vi, this message translates to:
-  /// **'Bảng đầy đủ trên nhãn'**
-  String get productLabelPanel;
+  /// **'Nhãn còn ghi'**
+  String get productLabelOthers;
 
   /// Khối Bạn uống: số đơn vị mỗi ngày.
   ///
@@ -2922,12 +2922,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thành phần khác (theo nhãn)'**
   String get productOtherIngredients;
-
-  /// Sản phẩm: tiêu đề nhóm lịch.
-  ///
-  /// In vi, this message translates to:
-  /// **'Lịch'**
-  String get productSchedules;
 
   /// Chi tiết sản phẩm: chưa có lịch.
   ///

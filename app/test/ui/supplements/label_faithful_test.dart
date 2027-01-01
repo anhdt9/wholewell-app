@@ -1,5 +1,5 @@
 // Thông tin sản phẩm đúng như nhãn (docs/specs/dung-nhu-nhan.md, docs/design/dung-nhu-nhan.md): khối "Theo nhãn", "Bạn
-// uống" ở Chi tiết sản phẩm; màn "Sửa sản phẩm" gộp thông tin và thành phần. Bảng đầy đủ ở label_panel_test.dart.
+// uống" ở Chi tiết sản phẩm; màn "Sửa sản phẩm" gộp thông tin và thành phần. Hàng của nhãn ở label_panel_test.dart.
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:dsld_library/dsld_library.dart';
@@ -91,6 +91,7 @@ void main() {
         _fact('Vitamin D', '400', 'IU', category: 'vitamin'),
         _fact('Calcium Carbonate', '30.25', 'mg', category: 'mineral'),
         _fact('Zinc', '15', 'mg', category: 'mineral', form: 'Zinc Citrate'),
+        _fact('Copper', '1', 'mg', category: 'mineral'),
       ]);
       final id = await _add(app, label);
       await pumpScreen(tester, ProductDetailScreen(viewModel: _detail(app, id, label)));
@@ -99,6 +100,7 @@ void main() {
       expect(amount, '30,25\u00a0mg', reason: 'không làm tròn số trên nhãn');
       expect(sub, contains('App tính: 12,1\u00a0mg canxi'));
       expect(_row(tester, 'label', 'Kẽm'), ('15\u00a0mg', 'Zinc Citrate'));
+      expect(_row(tester, 'label', 'Đồng'), ('1\u00a0mg', null), reason: '1000 µg là cùng lượng');
     });
 
     testWidgets('nhãn ghi 2,5 µg: không có dòng phụ', (tester) async {
@@ -110,7 +112,9 @@ void main() {
       expect(find.textContaining('App tính'), findsNothing);
     });
 
-    testWidgets('bảng đầy đủ: mọi hàng nguyên văn, đúng thứ tự; ẩn calo thì bỏ hàng năng lượng', (tester) async {
+    testWidgets('"Nhãn còn ghi": chỉ các hàng chưa có ở trên, nguyên văn, đúng thứ tự; ẩn calo thì bỏ năng lượng', (
+      tester,
+    ) async {
       tall(tester);
       final app = testApp();
       final label = _label([
@@ -124,12 +128,12 @@ void main() {
       final vm = _detail(app, id, label);
       await pumpScreen(tester, ProductDetailScreen(viewModel: vm));
       expect(find.text('Ginger Root'), findsNothing, reason: 'thu gọn sẵn');
-      await _tap(tester, find.text('Bảng đầy đủ trên nhãn'));
+      await _tap(tester, find.text('Nhãn còn ghi'));
       const rows = ['Calories', 'Total Carbohydrates', 'Herbal Blend', 'Ginger Root'];
       final tops = [for (final r in rows) tester.getTopLeft(find.text(r).last).dy];
       expect(tops, [...tops]..sort());
-      expect(find.text('1 Capsule(s)'), findsOneWidget);
-      expect(find.text('400\u00a0IU'), findsNWidgets(2), reason: 'khối Theo nhãn và bảng đầy đủ');
+      expect(find.text('1 Capsule(s)'), findsNothing, reason: 'đã có ở dòng Khẩu phần');
+      expect(find.text('400\u00a0IU'), findsOneWidget, reason: 'không ghi lại chất đã có ở trên');
       expect(find.text('<1\u00a0g'), findsOneWidget);
 
       await app.settingsRepository.setHideCalories(true);
@@ -145,8 +149,9 @@ void main() {
       await pumpScreen(tester, ProductDetailScreen(viewModel: _detail(app, id, calciumLabel())));
       expect(_firstRow(tester, 'Khẩu phần'), '2\u00a0viên');
       expect(find.text('Chưa có thành phần'), findsOneWidget);
-      expect(find.text('Bảng đầy đủ trên nhãn'), findsNothing);
-      expect(find.text('Bạn uống'), findsNothing, reason: 'chưa có lịch');
+      expect(find.text('Nhãn còn ghi'), findsNothing);
+      expect(find.text('Chưa có lịch uống'), findsOneWidget);
+      expect(find.text('Mỗi ngày theo lịch'), findsNothing);
     });
 
     testWidgets('trên 5 chất: 5 chất đầu rồi "Xem thêm 2 chất" mở tại chỗ', (tester) async {
@@ -192,9 +197,11 @@ void main() {
       expect(_row(tester, 'usage', 'Vitamin D'), ('10\u00a0µg', null));
       double top(String text) => tester.getTopLeft(find.text(text).first).dy;
       final tops = [
-        for (final t in ['Lịch', 'Bạn uống', 'Kho', 'Theo nhãn', 'Quản lý']) top(t),
+        for (final t in ['Bạn uống', 'Mỗi ngày theo lịch', 'Thêm lịch', 'Kho', 'Theo nhãn', 'Quản lý']) top(t),
       ];
       expect(tops, [...tops]..sort());
+      expect(find.ancestor(of: find.text('Mỗi ngày theo lịch'), matching: find.byType(GroupCard)), findsOneWidget);
+      expect(find.text('Nhãn còn ghi'), findsNothing, reason: 'mọi hàng của nhãn đã có ở trên');
 
       await app.journal.addSchedule(id, 12 * 60, 1, validFrom: dayKey(clock.now()));
       await tester.pumpAndSettle();
@@ -360,6 +367,7 @@ void main() {
     final label = _label([
       _fact('Vitamin D', '400', 'IU', category: 'vitamin', form: 'Cholecalciferol'),
       _fact('Calcium Carbonate', '30.25', 'mg', category: 'mineral'),
+      _fact('Herbal Blend', '350', 'mg', category: 'blend'),
     ]);
     final id = await _add(app, label);
     await app.journal.addSchedule(id, 480, 2, validFrom: dayKey(clock.now()));
@@ -373,7 +381,7 @@ void main() {
       expect(tester.takeException(), isNull, reason: text);
     }
 
-    for (final t in ['Mỗi ngày theo lịch', 'App tính: 10', 'Bảng đầy đủ trên nhãn']) {
+    for (final t in ['Mỗi ngày theo lịch', 'App tính: 10', 'Nhãn còn ghi']) {
       await tester.scrollUntilVisible(find.textContaining(t), 200, scrollable: find.byType(Scrollable).first);
       await check(t);
     }

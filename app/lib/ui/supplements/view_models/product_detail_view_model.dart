@@ -1,5 +1,5 @@
 /// ViewModel của màn Chi tiết sản phẩm (PR 6.7a): thành phần, kho, lịch đang áp dụng, sắp áp dụng và tạm dừng, lưu ý
-/// theo lịch hôm nay, lượng mỗi ngày theo lịch, bảng đầy đủ và cách dùng trên nhãn (thư viện DSLD theo mã vạch); lưu trữ
+/// theo lịch hôm nay, lượng mỗi ngày theo lịch, hàng khác và cách dùng trên nhãn (thư viện DSLD theo mã vạch); lưu trữ
 /// sản phẩm; tạo ViewModel cho màn Sửa sản phẩm, Đặt lịch và các bảng tạm dừng.
 library;
 
@@ -217,6 +217,10 @@ class ProductDetailViewModel extends ChangeNotifier {
   List<DsldProductDetail> _labels = const [];
   DsldProductDetail? _label;
   List<LabelPanelRow> _panel = const [];
+  String? _printedServing;
+
+  /// Thành phần và các nhãn đã dùng để chọn [_label].
+  (ProductDetail?, List<DsldProductDetail>?) _pickedFor = (null, null);
   bool _disposed = false;
 
   /// Sản phẩm đã lưu trữ thì chờ cả lần đã uống (đọc lỗi thì thôi), để dòng đó không hiện sau làm nhảy màn.
@@ -304,14 +308,17 @@ class ProductDetailViewModel extends ChangeNotifier {
   /// Sản phẩm cùng mã vạch trong thư viện nhãn DSLD; nhiều phiên bản nhãn thì là bản trùng lượng chất đang lưu.
   DsldProductDetail? get label => _label;
 
-  /// Mọi hàng của bảng trên nhãn [label], đúng thứ tự; bỏ hàng năng lượng khi người dùng ẩn số calo. Rỗng khi sản phẩm
-  /// không có trong thư viện.
-  List<LabelPanelRow> get labelPanel => _settings.value.hideCalories ?? false
+  /// Các hàng của nhãn [label] mà thành phần đang lưu chưa ghi, đúng thứ tự; bỏ hàng năng lượng khi người dùng ẩn số
+  /// calo. Rỗng khi sản phẩm không có trong thư viện.
+  List<LabelPanelRow> get otherLabelLines => _settings.value.hideCalories ?? false
       ? [
           for (final r in _panel)
             if (!r.isEnergy) r,
         ]
       : _panel;
+
+  /// Khẩu phần như nhãn in, khi nói nhiều hơn số đơn vị đang lưu.
+  String? get printedServing => _printedServing;
 
   (List<Schedule>, ProductDetail, String)? _dayUseKey;
   ProductDayUse? _dayUse;
@@ -417,10 +424,12 @@ class ProductDetailViewModel extends ChangeNotifier {
   /// Chọn lại phiên bản nhãn khi đọc xong thư viện hay khi thành phần đổi.
   void _pickLabel() {
     final d = detail;
+    if (identical(d, _pickedFor.$1) && identical(_labels, _pickedFor.$2)) return;
+    _pickedFor = (d, _labels);
     final found = d == null ? null : labelVersionOf(d.product, d.ingredients, _labels, pack);
-    if (identical(found, _label)) return;
     _label = found;
-    _panel = found == null ? const [] : labelPanelRows(found);
+    _panel = found == null ? const [] : otherLabelRows(found, d!.ingredients, pack);
+    _printedServing = found == null ? null : printedServingOf(found, d!.product, pack);
   }
 
   /// Màn Sửa sản phẩm: thông tin và thành phần đang lưu. Bên gọi hủy ViewModel khi màn đóng.

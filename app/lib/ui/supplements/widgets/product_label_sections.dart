@@ -1,5 +1,5 @@
 /// Hai khối của Chi tiết sản phẩm (thiết kế dung-nhu-nhan): "Theo nhãn" ghi đúng khẩu phần, lượng, đơn vị in trên nhãn;
-/// "Bạn uống" là lượng mỗi ngày theo lịch của riêng sản phẩm này.
+/// phần lượng mỗi ngày của khối "Bạn uống" theo lịch của riêng sản phẩm này.
 library;
 
 import 'package:health_engine/health_engine.dart';
@@ -16,10 +16,10 @@ import '../view_models/product_detail_view_model.dart';
 /// Số chất hiện sẵn của mỗi khối; còn lại mở bằng "Xem thêm".
 const _shownNutrients = 5;
 
-/// Khối "Bạn uống": số đơn vị mỗi ngày theo lịch và lượng từng chất, tính như màn Tổng các chất theo lịch. Chỉ ghi lượng,
-/// không nói đủ hay thiếu.
-class ProductUsageCard extends StatelessWidget {
-  const ProductUsageCard({super.key, required this.use, required this.countUnit, required this.pack});
+/// Lượng mỗi ngày, ngay dưới các lịch trong thẻ "Bạn uống": số đơn vị theo lịch và lượng từng chất, tính như màn Tổng các
+/// chất theo lịch. Chỉ ghi lượng, không nói đủ hay thiếu.
+class ProductDayUseRows extends StatelessWidget {
+  const ProductDayUseRows({super.key, required this.use, required this.countUnit, required this.pack});
 
   final ProductDayUse use;
   final CountUnit countUnit;
@@ -35,24 +35,32 @@ class ProductUsageCard extends StatelessWidget {
       return t.atLeast ? l10n.totalsAtLeast(text) : text;
     }
 
-    return GroupCard(
-      dividerInset: GroupCard.textRowTextInset,
+    const indent = GroupCard.iconRowTextInset;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _Line(
           title: use.varies ? l10n.productMaxDay : l10n.productPerDay,
           value: '${fmt(use.units)}\u00a0${l10n.countUnit(countUnit)}',
+          indent: indent,
         ),
         if (use.totals.isNotEmpty)
           _NutrientRows([
             for (final t in use.totals)
-              _Line(key: ValueKey('usage-${t.key}'), title: scheduleTotalName(l10n, pack, t), value: amount(t)),
-          ]),
+              _Line(
+                key: ValueKey('usage-${t.key}'),
+                title: scheduleTotalName(l10n, pack, t),
+                value: amount(t),
+                indent: indent,
+              ),
+          ], indent: indent),
       ],
     );
   }
 }
 
-/// Khối "Theo nhãn": khẩu phần, các chất với số và đơn vị in trên nhãn, bảng đầy đủ, cách dùng, thành phần khác.
+/// Khối "Theo nhãn": khẩu phần, các chất với số và đơn vị in trên nhãn, các hàng app không đọc thành chất, cách dùng,
+/// thành phần khác.
 /// [fishOil] là dòng EPA + DHA của dầu cá, nếu có.
 class ProductLabelCard extends StatelessWidget {
   const ProductLabelCard({super.key, required this.detail, required this.viewModel, this.fishOil});
@@ -66,12 +74,13 @@ class ProductLabelCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final product = detail.product;
     final label = viewModel.label;
-    final panel = viewModel.labelPanel;
+    final others = viewModel.otherLabelLines;
     return GroupCard(
       dividerInset: GroupCard.textRowTextInset,
       children: [
         _Line(
           title: l10n.productServingRow,
+          subtitle: viewModel.printedServing,
           value: '${editableNumber(product.unitsPerServing)}\u00a0${l10n.countUnit(product.countUnit)}',
         ),
         if (detail.ingredients.isEmpty)
@@ -87,13 +96,11 @@ class ProductLabelCard extends StatelessWidget {
               ),
           ]),
         ?fishOil,
-        if (label != null && panel.isNotEmpty)
+        if (others.isNotEmpty)
           ExpandRow(
-            title: l10n.productLabelPanel,
+            title: l10n.productLabelOthers,
             children: [
-              if (_printedServing(label) case final serving when serving.isNotEmpty)
-                _Line(title: l10n.productServingRow, value: serving),
-              for (final r in panel)
+              for (final r in others)
                 _Line(
                   title: r.name,
                   subtitle: [if (r.form.isNotEmpty) r.form, ...r.amounts].join('\n'),
@@ -110,10 +117,6 @@ class ProductLabelCard extends StatelessWidget {
       ],
     );
   }
-
-  /// Khẩu phần mà các lượng của bảng tính theo.
-  static String _printedServing(DsldProductDetail label) =>
-      label.amountServing.isNotEmpty ? label.amountServing : label.servingSize;
 
   String _name(AppLocalizations l10n, ProductIngredient ing) => switch (ing.nutrientId) {
     final id? => l10n.ingredientNutrientName(viewModel.pack, id),
@@ -145,15 +148,21 @@ class ProductLabelCard extends StatelessWidget {
     _ => null,
   };
 
-  /// "App tính: 10 µg"; null khi app dùng đúng số in trên nhãn (kể cả khi chỉ khác cách gọi đơn vị, mg và mg NE).
+  /// "App tính: 10 µg"; null khi app dùng đúng số in trên nhãn (kể cả khi chỉ khác cách gọi đơn vị, mg và mg NE, hay
+  /// cùng khối lượng, 1 mg và 1000 µg).
   String? _appCounts(AppLocalizations l10n, NutrientUnits units, ProductIngredient ing) {
     final label = _labelAmount(ing);
     final app = _appAmount(units, ing);
     final id = ing.nutrientId;
     if (label == null || app == null || id == null || label == app) return null;
-    final (a, b) = (ing.labelAmount!, ing.amountPerServing!);
-    String base(String unit) => unitLabel(unit).split(' ').first;
-    if (base(ing.labelUnit!) == base(ing.unit!) && (a - b).abs() <= 1e-6 * a) return null;
+    (String, double) mass(double amount, String unit) => switch (unitLabel(unit).split(' ').first) {
+      'g' => ('µg', amount * 1000000),
+      'mg' => ('µg', amount * 1000),
+      final other => (other, amount),
+    };
+    final (labelBase, a) = mass(ing.labelAmount!, ing.labelUnit!);
+    final (appBase, b) = mass(ing.amountPerServing!, ing.unit!);
+    if (labelBase == appBase && (a - b).abs() <= 1e-6 * a) return null;
     final text = ing.isCompound
         ? l10n.productAppCountsOf(app, nameInSentence(_name(l10n, ing)))
         : l10n.productAppCounts(app);
@@ -162,31 +171,36 @@ class ProductLabelCard extends StatelessWidget {
   }
 }
 
-/// Một dòng số liệu; trình đọc màn hình đọc tên, lượng, dòng phụ thành một mục. [level] từ 1: hàng con thụt vào.
+/// Một dòng số liệu, lề trái [indent]; trình đọc màn hình đọc tên, lượng, dòng phụ thành một mục. [level] từ 1: hàng con
+/// thụt vào.
 class _Line extends StatelessWidget {
-  const _Line({super.key, required this.title, this.subtitle, this.value, this.level = 0});
+  const _Line({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.value,
+    this.level = 0,
+    this.indent = GroupCard.textRowTextInset,
+  });
 
   final String title;
   final String? subtitle;
   final String? value;
   final int level;
+  final double indent;
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
-    child: ListSubRow(
-      title: title,
-      subtitle: subtitle,
-      value: value,
-      indent: GroupCard.textRowTextInset + level * AppSpacing.md,
-    ),
+    child: ListSubRow(title: title, subtitle: subtitle, value: value, indent: indent + level * AppSpacing.md),
   );
 }
 
 /// Các chất của một khối: [_shownNutrients] chất đầu, rồi "Xem thêm {n} chất" mở tại chỗ.
 class _NutrientRows extends StatefulWidget {
-  const _NutrientRows(this.rows);
+  const _NutrientRows(this.rows, {this.indent = GroupCard.textRowTextInset});
 
   final List<Widget> rows;
+  final double indent;
 
   @override
   State<_NutrientRows> createState() => _NutrientRowsState();
@@ -205,12 +219,16 @@ class _NutrientRowsState extends State<_NutrientRows> {
       children: [
         ...hidden > 0 ? rows.take(_shownNutrients) : rows,
         if (hidden > 0)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              onPressed: () => setState(() => _all = true),
-              icon: const Icon(AppIcons.chevronDown),
-              label: Text(l10n.productMoreNutrients(hidden)),
+          Padding(
+            // Chữ của nút có lề riêng như một dòng chữ.
+            padding: EdgeInsetsDirectional.only(start: widget.indent - GroupCard.textRowTextInset),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: () => setState(() => _all = true),
+                icon: const Icon(AppIcons.chevronDown),
+                label: Text(l10n.productMoreNutrients(hidden)),
+              ),
             ),
           ),
       ],

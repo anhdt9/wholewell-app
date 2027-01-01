@@ -282,7 +282,7 @@ class ProductDetailScreen extends StatelessWidget {
     return dayKey(DateTime(p[0], p[1], p[2] - 1));
   }
 
-  /// Nhóm Lịch (sản phẩm đang dùng): các lịch, lần chưa đánh dấu, đặt hay thêm lịch, tạm dừng; rồi lưu ý theo lịch.
+  /// Nhóm "Bạn uống" (sản phẩm đang dùng): các lịch, lượng mỗi ngày theo lịch, lần chưa đánh dấu, đặt hay thêm lịch, tạm dừng; rồi lưu ý theo lịch.
   List<Widget> _scheduleSection(
     BuildContext context,
     AppLocalizations l10n,
@@ -294,11 +294,12 @@ class ProductDetailScreen extends StatelessWidget {
   ) {
     final p = vm.detail!.product;
     return [
-      SectionHeader.aboveCard(l10n.productSchedules),
+      SectionHeader.aboveCard(l10n.productUsageSection),
       Gutter(
         child: GroupCard(
           children: [
             for (final row in schedules) _scheduleTile(context, l10n, vm, row, unit),
+            if (vm.dayUse case final use?) ProductDayUseRows(use: use, countUnit: p.countUnit, pack: vm.pack),
             if (vm.unmarkedCount > 0)
               ListRow(
                 leading: IconBadge(AppDuotone.unmarked, tone: supplement),
@@ -389,12 +390,6 @@ class ProductDetailScreen extends StatelessWidget {
                 top: AppSpacing.lg,
                 child: GroupCard(children: [_historyRow(context, l10n, history)]),
               ),
-            if (vm.dayUse case final use?) ...[
-              SectionHeader.aboveCard(l10n.productUsageSection),
-              Gutter(
-                child: ProductUsageCard(use: use, countUnit: p.countUnit, pack: vm.pack),
-              ),
-            ],
             if (vm.users case final users when users.isNotEmpty) ...[
               SectionHeader.aboveCard(l10n.householdWhoUses),
               Gutter(

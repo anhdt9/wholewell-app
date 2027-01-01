@@ -132,7 +132,7 @@ void main() {
         expect(find.text('Đã lưu trữ'), findsOneWidget, reason: 'nhãn cạnh tên');
         expect(find.text('Đã uống 4 lần'), findsOneWidget);
         expect(find.text('Từ 07/12 đến 10/12'), findsOneWidget);
-        for (final gone in ['Lịch', 'Đặt lịch', 'Lưu trữ sản phẩm', 'Ghi lần uống']) {
+        for (final gone in ['Bạn uống', 'Đặt lịch', 'Lưu trữ sản phẩm', 'Ghi lần uống']) {
           expect(find.text(gone), findsNothing, reason: gone);
         }
 

@@ -255,7 +255,7 @@ void main() {
     expect(tester.widget<ExpansionTile>(label).shape, const Border());
     expect(tester.widget<ExpansionTile>(label).collapsedShape, const Border());
     // Lịch cần để ý nhất nên nằm trên Kho.
-    expect(tester.getTopLeft(find.text('Lịch')).dy, lessThan(tester.getTopLeft(find.text('Kho')).dy));
+    expect(tester.getTopLeft(find.text('Bạn uống')).dy, lessThan(tester.getTopLeft(find.text('Kho')).dy));
     expect(find.text('Kẽm'), findsOneWidget);
     expect(find.text('Uống 1 viên mỗi ngày.'), findsNothing);
     await tester.tap(find.text('Cách dùng trên nhãn'));

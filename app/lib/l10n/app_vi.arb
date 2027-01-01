@@ -2227,15 +2227,15 @@
   "productLabelSection": "Theo nhãn",
   "@productLabelSection": {"description": "Chi tiết sản phẩm, Sửa sản phẩm: phần ghi đúng như nhãn."},
   "productUsageSection": "Bạn uống",
-  "@productUsageSection": {"description": "Chi tiết sản phẩm, Sửa sản phẩm: phần lượng người dùng uống."},
+  "@productUsageSection": {"description": "Chi tiết sản phẩm, Sửa sản phẩm: lịch và lượng người dùng uống."},
   "productServingRow": "Khẩu phần",
   "@productServingRow": {"description": "Khối Theo nhãn: số đơn vị mà nhãn ghi lượng cho."},
   "productAppCounts": "App tính: {amount}",
   "@productAppCounts": {"description": "Khối Theo nhãn: lượng app dùng để tính, khi khác số in trên nhãn.", "placeholders": {"amount": {"type": "String"}}},
   "productAppCountsOf": "App tính: {amount} {nutrient}",
   "@productAppCountsOf": {"description": "Khối Theo nhãn: nhãn ghi khối lượng hợp chất, app tính lượng chất trong đó.", "placeholders": {"amount": {"type": "String"}, "nutrient": {"type": "String"}}},
-  "productLabelPanel": "Bảng đầy đủ trên nhãn",
-  "@productLabelPanel": {"description": "Khối Theo nhãn: mọi hàng của bảng trên nhãn, nguyên văn."},
+  "productLabelOthers": "Nhãn còn ghi",
+  "@productLabelOthers": {"description": "Khối Theo nhãn: các hàng của nhãn chưa có trong danh sách chất ở trên, nguyên văn."},
   "productPerDay": "Mỗi ngày theo lịch",
   "@productPerDay": {"description": "Khối Bạn uống: số đơn vị mỗi ngày."},
   "productMaxDay": "Ngày uống nhiều nhất",
@@ -2265,10 +2265,6 @@
   "productOtherIngredients": "Thành phần khác (theo nhãn)",
   "@productOtherIngredients": {
     "description": "Chi tiết sản phẩm: thành phần khác theo DSLD."
-  },
-  "productSchedules": "Lịch",
-  "@productSchedules": {
-    "description": "Sản phẩm: tiêu đề nhóm lịch."
   },
   "productNoSchedule": "Chưa có lịch uống",
   "@productNoSchedule": {
