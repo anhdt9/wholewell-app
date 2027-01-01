@@ -1484,7 +1484,8 @@ void main() {
       expect(tapped, 1);
       await tester.pumpWidget(app(card(), scale: 2));
       expect(r('250 mg').left, r('Magie').left);
-      expect(r('250 mg').top, greaterThanOrEqualTo(r('nhãn 250 mg').bottom));
+      expect(r('250 mg').top, greaterThanOrEqualTo(r('Magie').bottom));
+      expect(r('nhãn 250 mg').top, greaterThanOrEqualTo(r('250 mg').bottom));
       expect(tester.takeException(), isNull);
     });
 

@@ -100,7 +100,7 @@ String _unitText(DsldFact f) {
 bool _isCalorieUnit(String unit) =>
     const {'calorie(s)', '{calories}', 'calories', 'calorie', 'kcal', 'kcal(s)'}.contains(unit.trim().toLowerCase());
 
+/// Nhận theo tên: DSLD có chỗ gõ nhầm đơn vị ("Total Carbohydrates" theo Calories, "Calories" theo Gram).
 final _energyName = RegExp(r'^(?:total |fat )?calories(?:$| from\b| derived from\b)|^energy$', caseSensitive: false);
 
-bool _isEnergy(DsldFact f) =>
-    _isCalorieUnit(f.unit) || f.unit.trim().toLowerCase() == 'kj' || _energyName.hasMatch(f.ingredient.trim());
+bool _isEnergy(DsldFact f) => _energyName.hasMatch(f.ingredient.trim());

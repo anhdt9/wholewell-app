@@ -106,11 +106,12 @@ void main() {
           _fact('Calories from Fat', '5', '{Calories}'),
           _fact('Energy', '42', 'kJ'),
           _fact('Calories', '', ''),
+          _fact('Total Carbohydrates', '5', '{Calories}'),
           _fact('Energy & Focus Matrix', '300', 'mg'),
           _fact('Calorie Burn Blend (Combination)', '200', 'mg'),
         ]),
       );
-      expect([for (final r in rows) r.isEnergy], [true, true, true, false, false]);
+      expect([for (final r in rows) r.isEnergy], [true, true, true, false, false, false]);
     });
 
     test('nhiều cột khẩu phần: mỗi lượng một dòng; cùng lượng cho hai nhóm tuổi thì ghi một lần', () {
