@@ -400,7 +400,11 @@ void main() {
           pack: testPack,
         );
         addTearDown(vm.dispose);
-        await pumpScreen(tester, Scaffold(body: SupplementsScreen(viewModel: vm)));
+        // Ngày cố định: "đến 10/12" không kèm năm khi cùng năm với hôm nay.
+        await withClock(
+          Clock.fixed(DateTime(2026, 12, 6, 10)),
+          () => pumpScreen(tester, Scaffold(body: SupplementsScreen(viewModel: vm))),
+        );
       }
 
       addTearDown(tester.view.reset);

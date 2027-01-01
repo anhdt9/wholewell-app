@@ -468,7 +468,7 @@ class ListSubRow extends StatelessWidget {
 /// Dòng gập mở (thiết kế dai-tu-giao-dien, mục Nhóm, dòng; thay `ExpansionTile` đặt trong màn): tên như [ListRow], mũi
 /// tên lên xuống ở đuôi; [children] là dòng con ([ListSubRow]) hay đoạn chữ, không có vạch chia. Đang mở thì dòng tên có
 /// nền chọn nhạt, để cuộn ngược lên vẫn nhận ra chỗ chạm để gập (chủ dự án yêu cầu 11/12/2026). Tùy chọn: số ở đuôi
-/// ([value]; chữ lớn thì xuống dưới tên), nhãn cạnh tên ([tag]), dòng phụ luôn hiện ([subtitle]).
+/// ([value]; chữ lớn thì xuống dưới tên), nhãn cạnh tên ([tag]).
 class ExpandRow extends StatefulWidget {
   const ExpandRow({
     super.key,
@@ -477,7 +477,6 @@ class ExpandRow extends StatefulWidget {
     this.value,
     this.danger = false,
     this.tag,
-    this.subtitle,
     required this.children,
     this.initiallyExpanded = false,
     this.onExpansionChanged,
@@ -492,7 +491,6 @@ class ExpandRow extends StatefulWidget {
   /// [value] là mức vượt: chữ đỏ.
   final bool danger;
   final Widget? tag;
-  final Widget? subtitle;
   final List<Widget> children;
   final bool initiallyExpanded;
   final ValueChanged<bool>? onExpansionChanged;
@@ -523,8 +521,8 @@ class _ExpandRowState extends State<ExpandRow> {
 
   Widget _title(DsColors ds) {
     final name = Text(widget.title, style: tabularNumberStyle(_expanded ? TextStyle(color: ds.brand.text) : null));
-    final (value, tag, subtitle) = (widget.value, widget.tag, widget.subtitle);
-    if (value == null && tag == null && subtitle == null) return name;
+    final (value, tag) = (widget.value, widget.tag);
+    if (value == null && tag == null) return name;
     final large = MediaQuery.textScalerOf(context).scale(1) >= 1.3;
     final amount = value == null
         ? null
@@ -546,7 +544,6 @@ class _ExpandRowState extends State<ExpandRow> {
               amount,
             ],
           ),
-        ?subtitle,
       ],
     );
   }

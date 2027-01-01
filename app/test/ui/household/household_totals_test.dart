@@ -90,7 +90,10 @@ void main() {
 
       expect(find.text('Tổng các chất của Mẹ'), findsOneWidget);
       expect(find.text('12000 IU/ngày'), findsOneWidget, reason: 'hai giờ, 3 viên; không gồm viên của chủ máy');
-      expect(find.text('Vượt giới hạn an toàn (1)'), findsOneWidget);
+      expect(find.text('Vượt'), findsOneWidget);
+      expect(find.text('12000\u00a0IU'), findsNothing, reason: 'chưa mở chất');
+      await tester.tap(find.text('Vitamin D'));
+      await tester.pumpAndSettle();
       expect(find.text('12000\u00a0IU'), findsOneWidget);
       expect(find.text('Xem chi tiết'), findsNothing);
       await expectA11yGuidelines(tester);
@@ -101,7 +104,7 @@ void main() {
       unawaited(router.push(AppRoutes.scheduleTotals));
       await tester.pumpAndSettle();
       expect(find.text('4000 IU/ngày'), findsOneWidget, reason: 'lịch của Mẹ không vào số của chủ máy');
-      expect(find.textContaining('Vượt giới hạn an toàn'), findsNothing);
+      expect(find.text('Vượt'), findsNothing);
     });
   });
 

@@ -975,7 +975,7 @@ void main() {
         _Fakes(
           schedules: [
             _s(1, _a, 480),
-            weekly(2, _b, 420, 1 | 4 | 16, to: '2027-01-01'),
+            weekly(2, _b, 420, 1 | 4 | 16, to: _daysAhead(14)),
             anytime(3, _c, mask: 1 | 4 | 16, remind: true),
           ],
         ),
@@ -1007,7 +1007,7 @@ void main() {
       final f = _Fakes(
         schedules: [
           _s(1, _a, 420),
-          weekly(2, _a, 480, 1 | 4 | 16, to: '2027-01-01'),
+          weekly(2, _a, 480, 1 | 4 | 16, to: _daysAhead(14)),
           anytime(3, _a, mask: 2 | 8, remind: true),
         ],
       );

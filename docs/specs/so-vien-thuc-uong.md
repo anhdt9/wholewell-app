@@ -1,7 +1,7 @@
 # Đặc tả: Tính theo số viên người dùng thực uống
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
-Thiết kế UX: docs/design/so-vien-thuc-uong.md (viết sau khi duyệt đặc tả)
+Trạng thái: Đã duyệt (chủ dự án duyệt 01/01/2027, theo ba đề xuất)  <!-- Nháp | Đã duyệt -->
+Thiết kế UX: [docs/design/so-vien-thuc-uong.md](../design/so-vien-thuc-uong.md)
 Thứ tự MVP: chủ dự án yêu cầu 01/01/2027; [status.md](../status.md), mục 359.
 
 ## Mục tiêu
@@ -92,6 +92,8 @@ Lượng chất luôn tính theo số viên thực uống ghi ở lịch hay l�
 
 ## Câu hỏi còn mở
 
-1. **Số người dùng nhập là mỗi lần hay mỗi ngày?** Đề xuất: mỗi lần, vì lịch và lần uống đều ghi theo lần. Tổng mỗi ngày do lịch cộng ra, như 2 viên × 2 lần.
-2. **Có nhắc sản phẩm đã lưu sai không?** Đề xuất: có (mục 3). Không nhắc thì sản phẩm đã lưu sai vẫn tính thiếu mà người dùng không biết.
-3. **App có tự sửa sản phẩm đã lưu sai không?** Đề xuất: không, chỉ nhắc, vì nhãn đang cầm có thể khác bản trong thư viện.
+Không còn. Chủ dự án duyệt 01/01/2027, chốt theo đề xuất:
+
+1. **Số người dùng nhập là mỗi lần:** lịch và lần uống đều ghi theo lần. Tổng mỗi ngày do lịch cộng ra, như 2 viên × 2 lần.
+2. **Có nhắc sản phẩm đã lưu sai** (mục 3): không nhắc thì sản phẩm đó vẫn tính sai mà người dùng không biết.
+3. **App không tự sửa**, chỉ nhắc, vì nhãn đang cầm có thể khác bản trong thư viện.
