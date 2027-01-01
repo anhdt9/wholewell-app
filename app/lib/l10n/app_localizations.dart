@@ -2695,12 +2695,6 @@ abstract class AppLocalizations {
   /// **'Quản lý'**
   String get productManage;
 
-  /// Sản phẩm: dòng mở hộp thoại sửa thông tin.
-  ///
-  /// In vi, this message translates to:
-  /// **'Sửa thông tin sản phẩm'**
-  String get productEditInfo;
-
   /// Chi tiết sản phẩm: hỏi lưu trữ.
   ///
   /// In vi, this message translates to:
@@ -2833,23 +2827,77 @@ abstract class AppLocalizations {
   /// **'{count} hộp · Chạm để xem / thêm hộp'**
   String stockBoxesHint(int count);
 
-  /// Chi tiết sản phẩm: nhóm thành phần.
+  /// Chi tiết sản phẩm, Sửa sản phẩm: phần ghi đúng như nhãn.
   ///
   /// In vi, this message translates to:
-  /// **'Thành phần trong {units} {countUnit} ({count})'**
-  String productIngredientsTitle(String units, String countUnit, int count);
+  /// **'Theo nhãn'**
+  String get productLabelSection;
+
+  /// Chi tiết sản phẩm, Sửa sản phẩm: phần lượng người dùng uống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn uống'**
+  String get productUsageSection;
+
+  /// Khối Theo nhãn: số đơn vị mà nhãn ghi lượng cho.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khẩu phần'**
+  String get productServingRow;
+
+  /// Khối Theo nhãn: lượng app dùng để tính, khi khác số in trên nhãn.
+  ///
+  /// In vi, this message translates to:
+  /// **'App tính: {amount}'**
+  String productAppCounts(String amount);
+
+  /// Khối Theo nhãn: nhãn ghi khối lượng hợp chất, app tính lượng chất trong đó.
+  ///
+  /// In vi, this message translates to:
+  /// **'App tính: {amount} {nutrient}'**
+  String productAppCountsOf(String amount, String nutrient);
+
+  /// Khối Theo nhãn: mọi hàng của bảng trên nhãn, nguyên văn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bảng đầy đủ trên nhãn'**
+  String get productLabelPanel;
+
+  /// Khối Bạn uống: số đơn vị mỗi ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi ngày theo lịch'**
+  String get productPerDay;
+
+  /// Khối Bạn uống: các ngày khác nhau thì số là của ngày nhiều nhất.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày uống nhiều nhất'**
+  String get productMaxDay;
+
+  /// Chi tiết sản phẩm: mở hết các chất của khối.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem thêm {count} chất'**
+  String productMoreNutrients(int count);
+
+  /// Khối Theo nhãn khi sản phẩm chưa có thành phần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có thành phần'**
+  String get productNoIngredients;
+
+  /// Sửa sản phẩm: bấm Lưu khi đã sửa thành phần mà còn dòng cần kiểm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {count} dòng cần kiểm. Chạm từng dòng để sửa.'**
+  String productLinesNeedReview(int count);
 
   /// Thành phần: chất không có tên.
   ///
   /// In vi, this message translates to:
   /// **'Chất khác'**
   String get ingredientOther;
-
-  /// Thành phần: chất ngoài gói dữ liệu.
-  ///
-  /// In vi, this message translates to:
-  /// **'Không có mức tham chiếu'**
-  String get ingredientNoReference;
 
   /// Thành phần: dạng hợp chất chưa rõ.
   ///
@@ -2863,12 +2911,6 @@ abstract class AppLocalizations {
   /// **'dạng chưa rõ, tính như dạng tổng hợp'**
   String get ingredientVitEUnknownForm;
 
-  /// Thành phần: lượng ghi trên nhãn.
-  ///
-  /// In vi, this message translates to:
-  /// **'nhãn {amount} {unit}'**
-  String ingredientLabelAmount(String amount, String unit);
-
   /// Chi tiết sản phẩm: cách dùng theo DSLD.
   ///
   /// In vi, this message translates to:
@@ -2880,12 +2922,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thành phần khác (theo nhãn)'**
   String get productOtherIngredients;
-
-  /// Chi tiết sản phẩm: nút sửa thành phần.
-  ///
-  /// In vi, this message translates to:
-  /// **'Sửa thành phần'**
-  String get productEditIngredients;
 
   /// Sản phẩm: tiêu đề nhóm lịch.
   ///
@@ -3505,7 +3541,7 @@ abstract class AppLocalizations {
   /// **'Xác nhận thành phần'**
   String get confirmTitle;
 
-  /// Sửa thành phần: lời đầu.
+  /// Sửa sản phẩm: câu dưới danh sách thành phần khi đã sửa.
   ///
   /// In vi, this message translates to:
   /// **'Thay đổi thành phần chỉ áp dụng cho lần uống mới.'**

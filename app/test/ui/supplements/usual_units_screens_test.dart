@@ -277,7 +277,6 @@ void main() {
       usePhoneViewport(tester, size: const Size(400, 1600));
       await pumpScreen(tester, ProductDetailScreen(viewModel: _detail(app, id)));
       expect(find.text('Mỗi lần uống 4 viên nang'), findsOneWidget);
-      expect(find.text('Thành phần trong 4 viên nang (2)'), findsOneWidget);
       expect(find.text('Số viên đang lưu khác nhãn'), findsOneWidget);
       expect(
         find.text(
@@ -312,7 +311,7 @@ void main() {
       final again = _detail(app, id);
       await tester.pumpAndSettle();
       expect(again.servingMismatch, isNull);
-      await again.saveIngredients.execute(draftsOf(calciumLabel(), testPack));
+      await app.journal.saveProductIngredients(id, draftsOf(calciumLabel(), testPack));
       await tester.pumpAndSettle();
       expect(again.servingMismatch?.labelUnits, 1);
     });

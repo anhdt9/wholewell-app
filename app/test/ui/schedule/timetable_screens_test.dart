@@ -1000,9 +1000,7 @@ void main() {
       expect(tester.widget<PillChip>(find.widgetWithText(PillChip, 'T3')).selected, isFalse);
     });
 
-    testWidgets('Chi tiết sản phẩm: dòng lịch ghi kiểu lặp; Sửa thành phần nằm trong Quản lý (mục 118A)', (
-      tester,
-    ) async {
+    testWidgets('Chi tiết sản phẩm: dòng lịch ghi kiểu lặp; Sửa sản phẩm nằm trong Quản lý', (tester) async {
       usePhoneViewport(tester, size: const Size(400, 2400));
       final f = _Fakes(
         schedules: [
@@ -1019,10 +1017,9 @@ void main() {
       expect(find.text('Nhắc lúc 20:00 nếu chưa uống'), findsOneWidget);
 
       double top(String text) => tester.getTopLeft(find.text(text).first).dy;
-      expect(top('Sửa thành phần'), greaterThan(top('Quản lý')), reason: 'nằm trong mục Quản lý');
-      expect(top('Sửa thành phần'), greaterThan(top('Thêm lịch')));
-      expect(top('Sửa thành phần'), lessThan(top('Lưu trữ sản phẩm')));
-      expect(top('Sửa thành phần'), greaterThan(top('Sửa thông tin sản phẩm')));
+      expect(top('Sửa sản phẩm'), greaterThan(top('Quản lý')), reason: 'nằm trong mục Quản lý');
+      expect(top('Sửa sản phẩm'), greaterThan(top('Thêm lịch')));
+      expect(top('Sửa sản phẩm'), lessThan(top('Lưu trữ sản phẩm')));
     });
 
     testWidgets('thẻ ở tab Bổ sung chỉ xem trước giờ kế tiếp trong lịch hôm nay (hằng ngày, theo thứ, Trong ngày)', (

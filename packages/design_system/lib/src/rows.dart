@@ -451,9 +451,10 @@ class ListSubRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title, style: strong),
+                // Chữ lớn: lượng xuống ngay dưới tên, trước dòng phụ.
+                if (large && amount != null) amount,
                 if (subtitle != null && subtitle!.isNotEmpty)
                   Text(subtitle!, style: tabularNumberStyle(context.secondaryText)),
-                if (large && amount != null) amount,
               ],
             ),
           ),

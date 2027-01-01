@@ -2056,10 +2056,6 @@
   "@productManage": {
     "description": "Sản phẩm: tiêu đề nhóm cuối trang."
   },
-  "productEditInfo": "Sửa thông tin sản phẩm",
-  "@productEditInfo": {
-    "description": "Sản phẩm: dòng mở hộp thoại sửa thông tin."
-  },
   "productArchiveBody": "Ẩn sản phẩm khỏi danh sách và dừng mọi lịch uống của nó từ hôm nay. Lịch sử đã uống vẫn được giữ. Xem lại hay dùng lại ở mục Đã lưu trữ, cuối tab Bổ sung.",
   "@productArchiveBody": {
     "description": "Chi tiết sản phẩm: hỏi lưu trữ."
@@ -2228,18 +2224,31 @@
       }
     }
   },
-  "productIngredientsTitle": "Thành phần trong {units} {countUnit} ({count})",
-  "@productIngredientsTitle": {
-    "description": "Chi tiết sản phẩm: nhóm thành phần.",
-    "placeholders": {"units": {"type": "String"}, "countUnit": {"type": "String"}, "count": {"type": "int"}}
-  },
+  "productLabelSection": "Theo nhãn",
+  "@productLabelSection": {"description": "Chi tiết sản phẩm, Sửa sản phẩm: phần ghi đúng như nhãn."},
+  "productUsageSection": "Bạn uống",
+  "@productUsageSection": {"description": "Chi tiết sản phẩm, Sửa sản phẩm: phần lượng người dùng uống."},
+  "productServingRow": "Khẩu phần",
+  "@productServingRow": {"description": "Khối Theo nhãn: số đơn vị mà nhãn ghi lượng cho."},
+  "productAppCounts": "App tính: {amount}",
+  "@productAppCounts": {"description": "Khối Theo nhãn: lượng app dùng để tính, khi khác số in trên nhãn.", "placeholders": {"amount": {"type": "String"}}},
+  "productAppCountsOf": "App tính: {amount} {nutrient}",
+  "@productAppCountsOf": {"description": "Khối Theo nhãn: nhãn ghi khối lượng hợp chất, app tính lượng chất trong đó.", "placeholders": {"amount": {"type": "String"}, "nutrient": {"type": "String"}}},
+  "productLabelPanel": "Bảng đầy đủ trên nhãn",
+  "@productLabelPanel": {"description": "Khối Theo nhãn: mọi hàng của bảng trên nhãn, nguyên văn."},
+  "productPerDay": "Mỗi ngày theo lịch",
+  "@productPerDay": {"description": "Khối Bạn uống: số đơn vị mỗi ngày."},
+  "productMaxDay": "Ngày uống nhiều nhất",
+  "@productMaxDay": {"description": "Khối Bạn uống: các ngày khác nhau thì số là của ngày nhiều nhất."},
+  "productMoreNutrients": "Xem thêm {count} chất",
+  "@productMoreNutrients": {"description": "Chi tiết sản phẩm: mở hết các chất của khối.", "placeholders": {"count": {"type": "int"}}},
+  "productNoIngredients": "Chưa có thành phần",
+  "@productNoIngredients": {"description": "Khối Theo nhãn khi sản phẩm chưa có thành phần."},
+  "productLinesNeedReview": "Còn {count} dòng cần kiểm. Chạm từng dòng để sửa.",
+  "@productLinesNeedReview": {"description": "Sửa sản phẩm: bấm Lưu khi đã sửa thành phần mà còn dòng cần kiểm.", "placeholders": {"count": {"type": "int"}}},
   "ingredientOther": "Chất khác",
   "@ingredientOther": {
     "description": "Thành phần: chất không có tên."
-  },
-  "ingredientNoReference": "Không có mức tham chiếu",
-  "@ingredientNoReference": {
-    "description": "Thành phần: chất ngoài gói dữ liệu."
   },
   "ingredientUnknownForm": "Chưa rõ dạng",
   "@ingredientUnknownForm": {
@@ -2249,18 +2258,6 @@
   "@ingredientVitEUnknownForm": {
     "description": "Chi tiết sản phẩm: vitamin E nhãn không ghi tự nhiên hay tổng hợp, nên số so với mức khuyến nghị tính như dạng tổng hợp (khác số trên nhãn)."
   },
-  "ingredientLabelAmount": "nhãn {amount} {unit}",
-  "@ingredientLabelAmount": {
-    "description": "Thành phần: lượng ghi trên nhãn.",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "unit": {
-        "type": "String"
-      }
-    }
-  },
   "productSuggestedUse": "Cách dùng trên nhãn",
   "@productSuggestedUse": {
     "description": "Chi tiết sản phẩm: cách dùng theo DSLD."
@@ -2268,10 +2265,6 @@
   "productOtherIngredients": "Thành phần khác (theo nhãn)",
   "@productOtherIngredients": {
     "description": "Chi tiết sản phẩm: thành phần khác theo DSLD."
-  },
-  "productEditIngredients": "Sửa thành phần",
-  "@productEditIngredients": {
-    "description": "Chi tiết sản phẩm: nút sửa thành phần."
   },
   "productSchedules": "Lịch",
   "@productSchedules": {
@@ -2784,7 +2777,7 @@
   },
   "confirmEditIntro": "Thay đổi thành phần chỉ áp dụng cho lần uống mới.",
   "@confirmEditIntro": {
-    "description": "Sửa thành phần: lời đầu."
+    "description": "Sửa sản phẩm: câu dưới danh sách thành phần khi đã sửa."
   },
   "confirmDsldIntro": "Điền sẵn từ thư viện nhãn Mỹ (NIH DSLD). Kiểm tra lại trước khi lưu.",
   "@confirmDsldIntro": {

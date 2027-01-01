@@ -148,7 +148,7 @@ Dòng đổi thành ô nhập ngay tại chỗ, không mở hộp thoại:
 | Dòng kết quả, ô lượng | = {lượng} {chất}, {lượng} {chất} và {k} chất khác |
 | Lỗi | Nhập số lớn hơn 0. |
 | Chi tiết, dưới tên | Mỗi lần uống {n} {đơn vị} |
-| Chi tiết, mục thành phần | Thành phần trong {n} {đơn vị} ({k}) |
+| Chi tiết, mục thành phần | Thay bằng khối "Theo nhãn" ([dung-nhu-nhan](dung-nhu-nhan.md)) |
 | Thẻ nhắc, tiêu đề | Số viên đang lưu khác nhãn |
 | Thẻ nhắc, nội dung | Thư viện nhãn: {lượng} {chất} cho {a} {đơn vị}. Đang lưu: cho {b} {đơn vị}, nên app tính thấp hơn nhãn. Xem lại nhãn trên hộp. · hoặc: cao hơn nhãn |
 | Thẻ nhắc, nút | Sửa thành {a} · Giữ {b} |

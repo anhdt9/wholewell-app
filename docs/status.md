@@ -1870,4 +1870,9 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Bỏ nhóm "Vượt giới hạn an toàn" của màn này. Chất vượt đứng đầu nhóm, khi gập có số đỏ và nhãn "Vượt"; mức vượt, sản phẩm và câu hỏi bác sĩ hiện khi mở.
     - Dùng cho cả chủ máy và người nhà. Cách tính không đổi. `ExpandRow` bỏ dòng phụ vì không còn chỗ dùng.
     - Test: `schedule_totals_screen_test`, `household_totals_test` (sửa). Sửa thêm 3 test viết cứng ngày cuối năm 2026 nên hỏng từ 01/01/2027 (`timetable_screens_test`, `supplements_list_test`); app không lỗi.
-361. **Thông tin sản phẩm đúng như nhãn** (chủ dự án yêu cầu 01/01/2027, nhánh `dac-ta/dung-nhu-nhan`; [đặc tả](specs/dung-nhu-nhan.md), [thiết kế](design/dung-nhu-nhan.md) **chờ duyệt**). Khối "Theo nhãn" và "Bạn uống" ở Chi tiết sản phẩm; gộp hai màn sửa thành "Sửa sản phẩm".
+361. **Thông tin sản phẩm đúng như nhãn** (chủ dự án yêu cầu 01/01/2027, nhánh `tinh-nang/dung-nhu-nhan`; [đặc tả](specs/dung-nhu-nhan.md), [thiết kế](design/dung-nhu-nhan.md) chủ dự án duyệt 01/01/2027). **Code xong, chờ chủ dự án gộp**, gộp sau PR #391.
+    - Chi tiết sản phẩm: khối "Theo nhãn" ghi đúng khẩu phần, số và đơn vị in trên nhãn, app tính số khác thì thêm dòng "App tính"; "Bảng đầy đủ trên nhãn" có mọi hàng nguyên văn, đọc từ thư viện theo mã vạch. Khối "Bạn uống" là lượng mỗi ngày theo lịch của riêng sản phẩm.
+    - "Sửa sản phẩm" gộp hai màn sửa (mục 118, phương án B), ghi cùng một giao dịch. Dòng cũ cần kiểm chỉ chặn Lưu khi đã sửa thành phần.
+    - Cách tính, gói dữ liệu, lược đồ CSDL không đổi.
+    - Sửa kèm: dòng hợp chất ghi đủ đơn vị của nhãn, và nhãn ghi theo gam thì lượng nguyên tố đổi đúng đơn vị (trước hiện "nhãn 1,25 → nguyên tố 0,5 mg"; số lưu vẫn đúng). Chữ lớn: số của dòng con nằm ngay dưới tên.
+    - Test: `label_panel_test`, `label_faithful_test`.

@@ -1494,9 +1494,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get productManage => 'Quản lý';
 
   @override
-  String get productEditInfo => 'Sửa thông tin sản phẩm';
-
-  @override
   String get productArchiveBody =>
       'Ẩn sản phẩm khỏi danh sách và dừng mọi lịch uống của nó từ hôm nay. Lịch sử đã uống vẫn được giữ. Xem lại hay dùng lại ở mục Đã lưu trữ, cuối tab Bổ sung.';
 
@@ -1590,15 +1587,48 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String productIngredientsTitle(String units, String countUnit, int count) {
-    return 'Thành phần trong $units $countUnit ($count)';
+  String get productLabelSection => 'Theo nhãn';
+
+  @override
+  String get productUsageSection => 'Bạn uống';
+
+  @override
+  String get productServingRow => 'Khẩu phần';
+
+  @override
+  String productAppCounts(String amount) {
+    return 'App tính: $amount';
+  }
+
+  @override
+  String productAppCountsOf(String amount, String nutrient) {
+    return 'App tính: $amount $nutrient';
+  }
+
+  @override
+  String get productLabelPanel => 'Bảng đầy đủ trên nhãn';
+
+  @override
+  String get productPerDay => 'Mỗi ngày theo lịch';
+
+  @override
+  String get productMaxDay => 'Ngày uống nhiều nhất';
+
+  @override
+  String productMoreNutrients(int count) {
+    return 'Xem thêm $count chất';
+  }
+
+  @override
+  String get productNoIngredients => 'Chưa có thành phần';
+
+  @override
+  String productLinesNeedReview(int count) {
+    return 'Còn $count dòng cần kiểm. Chạm từng dòng để sửa.';
   }
 
   @override
   String get ingredientOther => 'Chất khác';
-
-  @override
-  String get ingredientNoReference => 'Không có mức tham chiếu';
 
   @override
   String get ingredientUnknownForm => 'Chưa rõ dạng';
@@ -1607,18 +1637,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get ingredientVitEUnknownForm => 'dạng chưa rõ, tính như dạng tổng hợp';
 
   @override
-  String ingredientLabelAmount(String amount, String unit) {
-    return 'nhãn $amount $unit';
-  }
-
-  @override
   String get productSuggestedUse => 'Cách dùng trên nhãn';
 
   @override
   String get productOtherIngredients => 'Thành phần khác (theo nhãn)';
-
-  @override
-  String get productEditIngredients => 'Sửa thành phần';
 
   @override
   String get productSchedules => 'Lịch';

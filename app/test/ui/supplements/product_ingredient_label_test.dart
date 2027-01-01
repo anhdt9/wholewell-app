@@ -1,5 +1,5 @@
-// Chi tiết sản phẩm, danh sách thành phần: dòng "nhãn …" chỉ hiện khi số trên nhãn khác số app dùng để so với chuẩn
-// (chủ dự án hỏi 07/12/2026 vì hai số trùng nhau trông như nhãn ghi khác hàm lượng thực tế).
+// Chi tiết sản phẩm, khối "Theo nhãn": số chính là số in trên nhãn; "App tính …" chỉ hiện khi app dùng số khác để so với
+// chuẩn (chủ dự án hỏi 07/12/2026 vì hai số trùng nhau trông như nhãn ghi khác hàm lượng; đổi số chính 01/01/2027).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
@@ -68,53 +68,31 @@ Future<void> _open(WidgetTester tester, List<ProductIngredient> ingredients) asy
   );
   addTearDown(vm.dispose);
   await pumpScreen(tester, ProductDetailScreen(viewModel: vm));
-  await tester.tap(find.textContaining('Thành phần'));
+  if (find.textContaining('Xem thêm').evaluate().isEmpty) return;
+  await tester.tap(find.textContaining('Xem thêm'));
   await tester.pumpAndSettle();
 }
 
 void main() {
-  testWidgets('số trên nhãn trùng số so chuẩn thì không ghi "nhãn …"; khác thì ghi, vitamin E kèm lý do', (
+  testWidgets('app dùng đúng số trên nhãn thì không có dòng phụ; khác thì ghi "App tính", vitamin E kèm lý do', (
     tester,
   ) async {
-    usePhoneViewport(tester, size: const Size(400, 1600));
-    final supplements = FakeSupplementRepository()
-      ..setDetail(
-        ProductDetail(
-          product: _multi,
-          ingredients: [
-            _line('vitA', amount: 860, unit: 'ug_RAE', labelAmount: 860, labelUnit: 'ugRae'),
-            _line('vitC', amount: 100, unit: 'mg', labelAmount: 100, labelUnit: 'mg'),
-            _line('vitD', amount: 10, unit: 'ug', labelAmount: 400, labelUnit: 'iu'),
-            _line('vitE', amount: 10, unit: 'mg', labelAmount: 20, labelUnit: 'mg'),
-          ],
-          boxes: const [],
-        ),
-      );
-    final vm = ProductDetailViewModel(
-      productId: 4,
-      supplements: supplements,
-      schedules: FakeScheduleRepository(),
-      settings: FakeSettingsRepository(SettingsData.empty),
-      dsld: FakeDsldRepository(const {}),
-      pack: testPack,
-    );
-    addTearDown(vm.dispose);
-    await pumpScreen(tester, ProductDetailScreen(viewModel: vm));
-    await tester.tap(find.textContaining('Thành phần'));
-    await tester.pumpAndSettle();
-
-    // Trùng nhau: chỉ còn số bên phải.
-    expect(find.text('860 µg RAE'), findsOneWidget);
-    expect(find.text('nhãn 860 µg RAE'), findsNothing);
-    expect(find.text('100 mg'), findsOneWidget);
-    expect(find.text('nhãn 100 mg'), findsNothing);
-    // Đổi đơn vị: ghi số trên nhãn để thấy vì sao khác.
-    expect(find.text('10 µg'), findsOneWidget);
-    expect(find.text('nhãn 400 IU'), findsOneWidget);
-    // Vitamin E nhãn không ghi tự nhiên hay tổng hợp: số so chuẩn tính như dạng tổng hợp.
-    expect(find.text('10 mg'), findsOneWidget);
-    expect(find.text('nhãn 20 mg · dạng chưa rõ, tính như dạng tổng hợp'), findsOneWidget);
-    expect(find.textContaining('nhãn'), findsNWidgets(2));
+    await _open(tester, [
+      _line('vitA', amount: 860, unit: 'ug_RAE', labelAmount: 860, labelUnit: 'ugRae'),
+      _line('vitC', amount: 100, unit: 'mg', labelAmount: 100, labelUnit: 'mg'),
+      // Cùng số, chỉ khác cách gọi đơn vị.
+      _line('niacin', amount: 20, unit: 'mg_NE', labelAmount: 20, labelUnit: 'mg'),
+      _line('vitD', amount: 10, unit: 'ug', labelAmount: 400, labelUnit: 'iu'),
+      _line('vitE', amount: 10, unit: 'mg', labelAmount: 20, labelUnit: 'mg'),
+    ]);
+    expect(find.text('860\u00a0µg\u00a0RAE'), findsOneWidget);
+    expect(find.text('100\u00a0mg'), findsOneWidget);
+    expect(find.text('20\u00a0mg'), findsNWidgets(2));
+    expect(find.text('400\u00a0IU'), findsOneWidget);
+    expect(find.text('App tính: 10\u00a0µg'), findsOneWidget);
+    // Vitamin E nhãn không ghi tự nhiên hay tổng hợp: app tính như dạng tổng hợp.
+    expect(find.text('App tính: 10\u00a0mg · dạng chưa rõ, tính như dạng tổng hợp'), findsOneWidget);
+    expect(find.textContaining('App tính'), findsNWidgets(2));
   });
 
   // Dòng không có chữ nêu dạng (nhãn không ghi, hay người dùng tự chọn dạng): trước đây hiện mã nội bộ "beta_carotene".
@@ -132,46 +110,29 @@ void main() {
       // Mã không có tên: không hiện gì.
       _line('magnesium', amount: 100, unit: 'mg', labelAmount: 100, labelUnit: 'mg', form: 'magnesium_citrate'),
     ]);
-    expect(find.text('Beta-caroten · nhãn 25000 IU'), findsOneWidget);
-    expect(find.text('Beta-caroten · nhãn 6 mg'), findsOneWidget);
+    expect(find.text('Beta-caroten\nApp tính: 7500\u00a0µg\u00a0RAE'), findsOneWidget);
+    expect(find.text('Beta-caroten\nApp tính: 3000\u00a0µg\u00a0RAE'), findsOneWidget);
     expect(find.text('Retinol'), findsOneWidget);
-    expect(find.text('Tự nhiên (d-alpha) · nhãn 400 IU'), findsOneWidget);
+    expect(find.text('Tự nhiên (d-alpha)\nApp tính: 268\u00a0mg'), findsOneWidget);
     expect(find.text('Tổng hợp (dl-alpha)'), findsOneWidget);
-    expect(find.text('Axit folic · nhãn 400 µg'), findsOneWidget);
+    expect(find.text('Axit folic\nApp tính: 680\u00a0µg\u00a0DFE'), findsOneWidget);
     expect(find.text('Folate tự nhiên, methylfolate'), findsOneWidget);
     expect(find.text('Axit folic'), findsNothing);
     expect(find.textContaining('_'), findsNothing);
   });
 
-  testWidgets('chất không có mức tham chiếu gom xuống cuối dưới một tiêu đề, mỗi dòng không còn dòng phụ', (
-    tester,
-  ) async {
+  testWidgets('đúng thứ tự của nhãn, kể cả chất không có mức tham chiếu; dầu cá có dòng EPA + DHA', (tester) async {
     await _open(tester, [
       _free('Total Fat', 1, 'g'),
       _line('vitC', amount: 100, unit: 'mg', labelAmount: 100, labelUnit: 'mg'),
-      _free('Eicosapentaenoic Acid', 643, 'mg'),
-      _free('Docosahexaenoic Acid', 257, 'mg'),
-    ]);
-    expect(find.text('Không có mức tham chiếu'), findsOneWidget, reason: 'một tiêu đề cho cả nhóm');
-    final header = tester.getRect(find.text('Không có mức tham chiếu'));
-    expect(tester.getRect(find.text('Vitamin C')).top, lessThan(header.top), reason: 'chất có mức tham chiếu trước');
-    for (final name in ['Total Fat', 'Eicosapentaenoic Acid', 'Docosahexaenoic Acid']) {
-      final tile = find.widgetWithText(ListSubRow, name);
-      expect(tester.getRect(tile).top, greaterThan(header.top), reason: '$name dưới tiêu đề');
-      expect(tester.widget<ListSubRow>(tile).subtitle, isNull, reason: '$name một dòng');
-    }
-  });
-
-  testWidgets('sản phẩm chỉ có chất không mức tham chiếu (dầu cá): tiêu đề một lần, dòng EPA + DHA vẫn có', (
-    tester,
-  ) async {
-    await _open(tester, [
-      _free('Total Fat', 1, 'g'),
       _free('Fish Oil Concentrate', 1286, 'mg'),
       _free('Eicosapentaenoic Acid', 643, 'mg'),
       _free('Docosahexaenoic Acid', 257, 'mg'),
     ]);
-    expect(find.text('Không có mức tham chiếu'), findsOneWidget);
+    const names = ['Total Fat', 'Vitamin C', 'Fish Oil Concentrate', 'Eicosapentaenoic Acid', 'Docosahexaenoic Acid'];
+    final rows = tester.widgetList<ListSubRow>(find.byType(ListSubRow)).where((r) => names.contains(r.title)).toList();
+    expect([for (final r in rows) r.title], names);
+    expect([for (final r in rows) r.subtitle], everyElement(isEmpty), reason: 'mỗi dòng không có dòng phụ');
     expect(find.text('EPA + DHA: 70% (900/1.286 mg)'), findsOneWidget);
   });
 }

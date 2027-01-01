@@ -38,6 +38,8 @@ Không có số liệu hay quy tắc mới.
 - **Khẩu phần:** `unitsPerServing` và đơn vị đếm.
 - **Mỗi chất:** số và đơn vị **in trên nhãn** là số chính. App tính ra số khác thì ghi ở dòng phụ, vd. "App tính: 12 mg canxi".
 - **Bảng đầy đủ trên nhãn:** mọi dòng của bảng, đúng thứ tự, tên và lượng nguyên văn, kể cả dòng app không tính. Đọc từ thư viện theo mã vạch lúc mở, như "Cách dùng trên nhãn" hiện nay, nên không cần lưu thêm. Mã có nhiều phiên bản nhãn thì lấy bản trùng lượng chất đang lưu; không có bản trùng thì lấy bản đầu.
+- Các chất theo đúng thứ tự trên nhãn, không tách riêng chất không có mức tham chiếu. Số trên nhãn không làm tròn. Chỉ khác cách gọi đơn vị (mg và mg NE) thì không có dòng phụ.
+- Nhãn có nhiều cột khẩu phần hay nhóm tuổi: bảng đầy đủ ghi mỗi lượng một dòng, kèm khẩu phần hay nhóm.
 - Sản phẩm chụp ảnh hay nhập tay mà không có trong thư viện: hiện những dòng đã xác nhận, không có bảng đầy đủ.
 
 ### 2. Khối "Bạn uống"
@@ -55,12 +57,12 @@ Không có số liệu hay quy tắc mới.
 
 ## Tiêu chí đạt
 
-- [ ] Nhãn "Vitamin D 400 IU": "Theo nhãn" ghi 400 IU, dòng phụ ghi 10 µg. Nhãn ghi 2,5 µg thì không có dòng phụ.
-- [ ] Nhãn ghi khối lượng hợp chất: số chính là số trên nhãn, dòng phụ là lượng app tính.
-- [ ] Bảng đầy đủ có đủ mọi dòng của nhãn, đúng thứ tự.
-- [ ] Nhãn 1 viên 200 mg canxi, lịch 2 viên × 2 lần: "Theo nhãn" ghi 200 mg, "Bạn uống" ghi 4 viên và 800 mg. Đổi lịch thì "Theo nhãn" không đổi.
-- [ ] Sửa tên và lượng một chất rồi Lưu: cả hai được ghi; lỗi ghi thì không phần nào đổi.
-- [ ] Chữ 200% ở 360 dp không bị cắt.
+- [x] Nhãn "Vitamin D 400 IU": "Theo nhãn" ghi 400 IU, dòng phụ ghi 10 µg. Nhãn ghi 2,5 µg thì không có dòng phụ.
+- [x] Nhãn ghi khối lượng hợp chất: số chính là số trên nhãn, dòng phụ là lượng app tính.
+- [x] Bảng đầy đủ có đủ mọi dòng của nhãn, đúng thứ tự.
+- [x] Nhãn 1 viên 200 mg canxi, lịch 2 viên × 2 lần: "Theo nhãn" ghi 200 mg, "Bạn uống" ghi 4 viên và 800 mg. Đổi lịch thì "Theo nhãn" không đổi.
+- [x] Sửa tên và lượng một chất rồi Lưu: cả hai được ghi; lỗi ghi thì không phần nào đổi.
+- [x] Chữ 200% ở 360 dp không bị cắt.
 
 ## Ngoài phạm vi
 

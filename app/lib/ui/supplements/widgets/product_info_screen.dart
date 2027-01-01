@@ -1,5 +1,6 @@
 /// Sản phẩm mới, Sửa sản phẩm (hộp thoại toàn màn hình, K3): tên, mã vạch, đơn vị đếm, số đơn vị mà nhãn ghi lượng,
-/// mỗi lần uống mấy đơn vị kèm lượng chất (thiết kế so-vien-thuc-uong), hộp đang mở (khi thêm mới).
+/// mỗi lần uống mấy đơn vị kèm lượng chất (thiết kế so-vien-thuc-uong), hộp đang mở (khi thêm mới). Khi sửa: chia "Theo
+/// nhãn" (có cả thành phần) và "Bạn uống", một nút Lưu cho mọi thứ (thiết kế dung-nhu-nhan).
 library;
 
 import 'package:app_core/app_core.dart';
@@ -14,9 +15,13 @@ import '../../common/common_widgets.dart';
 import '../../common/dose_result.dart';
 import '../../common/form_dialog.dart';
 import '../../core/nutrient_units.dart';
+import '../../core/push_once.dart';
 import '../../labels.dart';
+import '../view_models/confirm_ingredients_view_model.dart';
 import '../view_models/product_info_view_model.dart';
 import 'brand_suggest_field.dart';
+import 'edit_ingredient_screen.dart';
+import 'ingredient_line_text.dart';
 
 class ProductInfoScreen extends StatefulWidget {
   const ProductInfoScreen({super.key, required this.viewModel});
@@ -124,7 +129,7 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
   ];
 
   /// Đóng khi thêm mới thì về lại Xác nhận thành phần (thành phần còn nguyên), nên chỉ hỏi khi đã sửa ở màn này.
-  bool get _hasUnsavedChanges => !listEquals(_formSnapshot(), _initialForm);
+  bool get _hasUnsavedChanges => !listEquals(_formSnapshot(), _initialForm) || (_vm.lines?.linesChanged ?? false);
 
   @override
   void dispose() {
@@ -171,6 +176,7 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
     return switch (e) {
       ProductInfoError.nameRequired => l10n.productNameRequired,
       ProductInfoError.servingsInvalid || ProductInfoError.usualInvalid => l10n.productServingsInvalid,
+      ProductInfoError.linesNeedReview => l10n.productLinesNeedReview(_vm.lines?.reviewCount ?? 0),
       ProductInfoError.boxRemainingNegative => l10n.boxRemainingNegative,
       ProductInfoError.expiryInvalid => l10n.expiryInvalid,
       ProductInfoError.boxRemainingMissing => l10n.boxRemainingMissing,
@@ -258,8 +264,9 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
                 decoration: InputDecoration(labelText: l10n.productBarcodeLabel),
               ),
             ),
+            if (_vm.lines != null) SectionHeader(l10n.productLabelSection),
             Gutter(
-              top: AppSpacing.md,
+              top: _vm.lines == null ? AppSpacing.md : AppSpacing.sm,
               child: DsDropdown<CountUnit>(
                 label: l10n.productCountUnitLabel,
                 value: _countUnit,
@@ -277,9 +284,24 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
               top: AppSpacing.md,
               child: _labelOpen ? _labelField(l10n, large) : _labelRow(l10n, large),
             ),
+            if (_vm.lines case final lines?) ...[
+              Gutter(
+                key: _fieldKeys[ProductInfoError.linesNeedReview],
+                top: AppSpacing.sm,
+                child: _linesCard(l10n, lines),
+              ),
+              if (_errorFor(l10n, ProductInfoError.linesNeedReview) case final error?)
+                Gutter(top: AppSpacing.sm, child: FieldErrorText(error)),
+              if (lines.linesChanged && _vm.inUse)
+                Gutter(
+                  top: AppSpacing.sm,
+                  child: Text(l10n.confirmEditIntro, style: context.noteText),
+                ),
+              SectionHeader(l10n.productUsageSection),
+            ],
             Gutter(
               key: _fieldKeys[ProductInfoError.usualInvalid],
-              top: AppSpacing.md,
+              top: _vm.lines == null ? AppSpacing.md : AppSpacing.sm,
               child: TextField(
                 controller: _usualUnits,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -302,6 +324,40 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
         ),
       ),
     );
+  }
+
+  /// Các dòng thành phần: chạm một dòng để sửa hay xóa.
+  Widget _linesCard(AppLocalizations l10n, ConfirmIngredientsViewModel lines) => GroupCard(
+    dividerInset: GroupCard.textRowTextInset,
+    children: [
+      for (final (i, l) in lines.lines.indexed)
+        ListRow(
+          title: ingredientLineName(l10n, lines.pack, l),
+          subtitleWidget: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (ingredientLineDetail(l10n, lines, l) case final detail when detail.isNotEmpty) Text(detail),
+              ?ingredientLineNote(l10n, lines, l),
+            ],
+          ),
+          trailing: const Chevron(),
+          onTap: () => _editLine(lines, i),
+        ),
+      ListRow(title: l10n.confirmAddLine, trailing: const Icon(AppIcons.add), onTap: () => _editLine(lines)),
+    ],
+  );
+
+  Future<void> _editLine(ConfirmIngredientsViewModel lines, [int? index]) async {
+    final edited = await context.pushScreenOnce<EditableIngredient>(
+      (_) => EditIngredientScreen(
+        viewModel: lines,
+        initial: index == null ? EditableIngredient() : lines.lines[index],
+        isNew: index == null,
+        onDelete: index == null ? null : () => lines.removeLine(index),
+      ),
+    );
+    if (edited != null) lines.saveLine(index, edited);
+    if (mounted) _clearError(ProductInfoError.linesNeedReview);
   }
 
   /// "Nhãn ghi lượng cho 1 viên nang" kèm nút Sửa; chữ lớn thì nút xuống dưới.

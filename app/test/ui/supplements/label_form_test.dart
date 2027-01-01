@@ -127,7 +127,7 @@ void main() {
         EditableIngredient(nutrientId: 'vitC', labelAmount: 90, labelUnit: LabelUnit.mg),
       ]);
       expect(find.text('6 mg · thiamine HCl'), findsOneWidget);
-      expect(find.text('calcium carbonate · nhãn 500 → nguyên tố 200 mg'), findsOneWidget);
+      expect(find.text('calcium carbonate · nhãn 500 mg → nguyên tố 200 mg'), findsOneWidget);
       expect(find.text('15 mg · dl-alpha tocopheryl acetate · tính thận trọng'), findsOneWidget);
       expect(find.text('90 mg'), findsOneWidget);
     });
@@ -289,9 +289,8 @@ void main() {
     );
     addTearDown(vm.dispose);
     await pumpScreen(tester, ProductDetailScreen(viewModel: vm));
-    await tester.tap(find.textContaining('Thành phần'));
-    await tester.pumpAndSettle();
-    expect(find.text('cholecalciferol · nhãn 1000 IU'), findsOneWidget);
+    expect(find.text('1000\u00a0IU'), findsOneWidget);
+    expect(find.text('cholecalciferol\nApp tính: 25\u00a0µg'), findsOneWidget);
     expect(find.text('triglyceride form'), findsOneWidget);
   });
 }

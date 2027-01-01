@@ -792,7 +792,7 @@ Cập nhật 06/12/2026 (chủ dự án): mục Lịch nằm trên Kho, và "Th�
 ```
 
 - Dòng lịch ghi kiểu lặp: "Mỗi ngày", "Thứ 2, 4, 6", "Trong ngày" (không giờ), "Chỉ hôm nay"; lịch có ngày kết thúc thêm dòng "Đến hết {ngày}". Chạm sửa được mọi dòng chưa kết thúc.
-- "Sửa thành phần" mở đúng màn hiện có; không đổi gì khác. Mục 118 phương án B (gộp hai màn) không làm.
+- "Sửa thành phần" mở đúng màn hiện có; không đổi gì khác. Mục 118 phương án B (gộp hai màn) không làm ở đợt này; đã gộp thành "Sửa sản phẩm" ngày 01/01/2027 ([dung-nhu-nhan](dung-nhu-nhan.md)).
 
 ### Thêm so với đặc tả (duyệt thiết kế là duyệt cả)
 

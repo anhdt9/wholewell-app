@@ -71,30 +71,56 @@ ServingMismatch? servingMismatch(
     final mapped = DsldIngredientMapper.mapProduct(label, pack);
     final units = mapped.suggestedUnitsPerServing;
     if (units == null || units <= 0 || !_sameKind(mapped.suggestedCountUnit, product.countUnit)) continue;
-    final lines = ingredientsOfDrafts([
-      for (final l in mapped.ingredients)
-        if (l.labelUnit case final unit?)
-          SupplementIngredientHelper.toDraft(
-            pack,
-            nutrientId: l.nutrientId,
-            freeName: l.freeName,
-            form: l.form,
-            labelAmount: l.labelAmount,
-            labelUnit: unit,
-            isCompound: l.isCompound,
-            origin: l.origin,
-            confirmed: true,
-            folicAcidUg: l.folicAcidUg,
-            labelForm: l.labelForm,
-          ),
-    ]);
-    if (!_sameAmounts(ingredients, lines, pack)) continue;
+    if (!_sameAmounts(ingredients, _linesOf(mapped, pack), pack)) continue;
     if (_sameUnits(units, product.unitsPerServing, product.countUnit)) return null;
     if (labelUnits != null && labelUnits != units) return null;
     labelUnits = units;
   }
   return labelUnits == null ? null : ServingMismatch(labelUnits: labelUnits, savedUnits: product.unitsPerServing);
 }
+
+/// Phiên bản nhãn của sản phẩm trong các nhãn [labels] cùng mã vạch: bản trùng lượng mọi chất và số đơn vị, rồi bản chỉ
+/// trùng lượng, rồi bản đầu (đặc tả dung-nhu-nhan, mục 1); null khi không có nhãn nào.
+DsldProductDetail? labelVersionOf(
+  Product product,
+  List<ProductIngredient> ingredients,
+  List<DsldProductDetail> labels,
+  ReferencePack pack,
+) {
+  if (labels.length < 2) return labels.firstOrNull;
+  DsldProductDetail? sameAmounts;
+  for (final label in labels) {
+    final mapped = DsldIngredientMapper.mapProduct(label, pack);
+    if (!_sameAmounts(ingredients, _linesOf(mapped, pack), pack)) continue;
+    final units = mapped.suggestedUnitsPerServing;
+    if (units != null &&
+        _sameKind(mapped.suggestedCountUnit, product.countUnit) &&
+        _sameUnits(units, product.unitsPerServing, product.countUnit)) {
+      return label;
+    }
+    sameAmounts ??= label;
+  }
+  return sameAmounts ?? labels.first;
+}
+
+/// Thành phần app đọc từ nhãn [mapped], như khi người dùng xác nhận mọi dòng.
+List<ProductIngredient> _linesOf(DsldMappedProduct mapped, ReferencePack pack) => ingredientsOfDrafts([
+  for (final l in mapped.ingredients)
+    if (l.labelUnit case final unit?)
+      SupplementIngredientHelper.toDraft(
+        pack,
+        nutrientId: l.nutrientId,
+        freeName: l.freeName,
+        form: l.form,
+        labelAmount: l.labelAmount,
+        labelUnit: unit,
+        isCompound: l.isCompound,
+        origin: l.origin,
+        confirmed: true,
+        folicAcidUg: l.folicAcidUg,
+        labelForm: l.labelForm,
+      ),
+]);
 
 bool _sameKind(CountUnit a, CountUnit b) => a == b || (isPillUnit(a) && isPillUnit(b));
 

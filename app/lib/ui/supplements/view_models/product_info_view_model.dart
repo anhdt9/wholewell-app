@@ -1,5 +1,5 @@
 /// ViewModel của màn Thông tin sản phẩm (PR 6.7a): kiểm ô nhập, thêm sản phẩm (kèm thành phần đã xác nhận và hộp đang
-/// mở) hoặc sửa thông tin sản phẩm đang có.
+/// mở) hoặc sửa sản phẩm đang có, cả thông tin và thành phần trong một lần lưu (đặc tả dung-nhu-nhan, mục 3).
 library;
 
 import '../../../domain/number_input.dart';
@@ -16,12 +16,16 @@ import '../../../data/repositories/supplement_repository.dart';
 import '../../../domain/expiry_month.dart';
 import '../../../domain/fold_text.dart';
 import '../../../domain/label_serving.dart';
+import 'confirm_ingredients_view_model.dart';
 
 export '../../../domain/label_serving.dart' show isMeasuredUnit, isPillUnit;
 
 enum ProductInfoError {
   nameRequired,
   servingsInvalid,
+
+  /// Người dùng đã sửa thành phần mà còn dòng cần kiểm.
+  linesNeedReview,
   usualInvalid,
   boxRemainingNegative,
   expiryInvalid,
@@ -70,16 +74,18 @@ class ProductInfoViewModel extends ChangeNotifier {
     this.editing,
     this.ingredients = const [],
     List<ProductIngredient> savedIngredients = const [],
+    this.lines,
     this.pack,
     this.initialName,
     this.initialBarcode,
     this.initialBoxRemaining,
     this.initialUnitsPerServing,
     this.initialCountUnit,
-  }) : doseIngredients = editing == null ? ingredientsOfDrafts(ingredients) : savedIngredients,
+  }) : _knownIngredients = editing == null ? ingredientsOfDrafts(ingredients) : savedIngredients,
        _supplements = supplements,
        _dsld = dsld {
     save = Command1(_save);
+    lines?.addListener(notifyListeners);
     if (editing case final p?) unawaited(_loadInUse(p.id));
   }
 
@@ -94,8 +100,16 @@ class ProductInfoViewModel extends ChangeNotifier {
   /// Thành phần đã xác nhận, lưu cùng sản phẩm mới.
   final List<IngredientDraft> ingredients;
 
-  /// Thành phần để ghi lượng chất của mỗi lần uống: sắp lưu (thêm mới) hoặc đang lưu (sửa).
-  final List<ProductIngredient> doseIngredients;
+  /// Các dòng thành phần đang sửa; null khi thêm mới. ViewModel này hủy nó.
+  final ConfirmIngredientsViewModel? lines;
+
+  final List<ProductIngredient> _knownIngredients;
+
+  /// Thành phần để ghi lượng chất của mỗi lần uống: sắp lưu (thêm mới, hoặc đã sửa dòng) hoặc đang lưu.
+  List<ProductIngredient> get doseIngredients {
+    final lines = this.lines;
+    return lines != null && lines.linesChanged ? ingredientsOfDrafts(lines.knownDrafts()) : _knownIngredients;
+  }
 
   /// Gói dữ liệu để tính lượng chất; null thì không có dòng kết quả.
   final ReferencePack? pack;
@@ -159,6 +173,8 @@ class ProductInfoViewModel extends ChangeNotifier {
     if (input.name.trim().isEmpty) return ProductInfoError.nameRequired;
     final ups = _parse(input.unitsPerServing);
     if (ups == null || ups <= 0) return ProductInfoError.servingsInvalid;
+    // Dòng cần kiểm của sản phẩm cũ không chặn khi người dùng không sửa thành phần.
+    if (lines case final l? when l.linesChanged && l.reviewCount > 0) return ProductInfoError.linesNeedReview;
     if (input.usualUnits.trim().isNotEmpty && (_parse(input.usualUnits) ?? 0) <= 0) {
       return ProductInfoError.usualInvalid;
     }
@@ -192,6 +208,10 @@ class ProductInfoViewModel extends ChangeNotifier {
         unitsPerServing: ups,
         usualUnits: usual,
         barcode: barcode,
+        ingredients: switch (lines) {
+          final l? when l.linesChanged => l.drafts(),
+          _ => null,
+        },
       );
       return switch (r) {
         Ok() => const Result.ok(null),
@@ -330,6 +350,7 @@ class ProductInfoViewModel extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _brandTimer?.cancel();
+    lines?.dispose();
     save.dispose();
     super.dispose();
   }
