@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/dose_time_slot.dart';
 import '../../core/listenable_memo.dart';
-import '../../../domain/entry_time.dart';
+import '../../../domain/models/dose_link.dart' show DosePrefill;
 import '../../../domain/timetable.dart' show isOnlyToday;
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
@@ -218,54 +218,26 @@ class _TodayDosesScreenState extends State<TodayDosesScreen> {
   }
 }
 
-/// Nút ghi cả giờ [time] của màn: có khi còn từ hai lần chưa đánh dấu cùng pha (trong khung "Đã uống" hoặc đã quá
-/// giờ); null khi không đủ điều kiện (chưa tới giờ thì chỉ ghi từng lần, vì "Uống sớm?" phải hỏi từng lần).
+/// Nút ghi cả giờ [time] của màn: có khi còn từ hai lần chưa đánh dấu đã tới giờ; null khi không đủ điều kiện (chưa tới
+/// giờ thì chỉ ghi từng lần, vì "Uống sớm?" phải hỏi từng lần).
 Widget? _bulkOf(TodayDosesViewModel vm, int time, DateTime now) {
-  final pending = _pendingAt(vm, time, now);
-  if (pending == null) return null;
-  return _SlotBulkButton(
-    key: ValueKey('bulk$time'),
-    viewModel: vm,
-    time: time,
-    phase: pending.phase,
-    count: pending.count,
-  );
+  final count = _pendingAt(vm, time, now).length;
+  return count < 2 ? null : _SlotBulkButton(key: ValueKey('bulk$time'), viewModel: vm, time: time, count: count);
 }
 
-/// Các lần chưa đánh dấu của giờ [time] khi chúng cùng pha "Đã uống" hoặc "Đánh dấu"; null khi dưới hai lần.
-({ScheduleWindowPhase phase, int count, List<Schedule> items})? _pendingAt(
-  TodayDosesViewModel vm,
-  int time,
-  DateTime now,
-) {
-  final items = <Schedule>[];
-  ScheduleWindowPhase? phase;
-  for (final s in vm.schedulesAt(time)) {
-    final p = vm.phaseOf(s, now);
-    if (p != ScheduleWindowPhase.inWindow && p != ScheduleWindowPhase.overdue) continue;
-    if (phase != null && phase != p) return null;
-    phase = p;
-    items.add(s);
-  }
-  if (phase == null || items.length < 2) return null;
-  return (phase: phase, count: items.length, items: items);
-}
+/// Các lần chưa đánh dấu của giờ [time] đã tới giờ hoặc đã quá giờ.
+List<Schedule> _pendingAt(TodayDosesViewModel vm, int time, DateTime now) => [
+  for (final s in vm.schedulesAt(time))
+    if (const {ScheduleWindowPhase.inWindow, ScheduleWindowPhase.overdue}.contains(vm.phaseOf(s, now))) s,
+];
 
-/// Nút ghi cả giờ dưới dòng cuối của giờ: trong khung "Đã uống" thì "Đã uống cả N" ghi giờ lúc chạm (như thẻ ở Hôm
-/// nay); quá giờ thì "Đánh dấu cả N" hỏi giờ đã uống một lần rồi ghi cả nhóm trong một giao dịch, một phản hồi chung,
-/// "Hoàn tác" gỡ cả nhóm.
+/// Nút "Đã uống cả N" dưới dòng cuối của giờ: ghi đúng giờ lịch (như thẻ ở Hôm nay), một giao dịch, một phản
+/// hồi chung, "Hoàn tác" gỡ cả nhóm.
 class _SlotBulkButton extends StatefulWidget {
-  const _SlotBulkButton({
-    super.key,
-    required this.viewModel,
-    required this.time,
-    required this.phase,
-    required this.count,
-  });
+  const _SlotBulkButton({super.key, required this.viewModel, required this.time, required this.count});
 
   final TodayDosesViewModel viewModel;
   final int time;
-  final ScheduleWindowPhase phase;
   final int count;
 
   @override
@@ -279,35 +251,22 @@ class _SlotBulkButtonState extends State<_SlotBulkButton> {
 
   Future<void> _run() async {
     if (_busy) return;
-    // Pha lúc chạm, không phải lúc dựng nút: đã ra khỏi khung hay có lần vừa được ghi thì chỉ làm mới.
-    final pending = _pendingAt(_vm, widget.time, _vm.now);
-    if (pending == null || pending.phase != widget.phase) {
+    // Đọc lại lúc chạm, không phải lúc dựng nút: lần vừa được ghi ở nơi khác thì bỏ.
+    final now = _vm.now;
+    final pending = _pendingAt(_vm, widget.time, now);
+    if (pending.isEmpty) {
       _vm.refresh();
       return;
     }
     setState(() => _busy = true);
     try {
-      var at = _vm.now;
-      if (widget.phase == ScheduleWindowPhase.overdue) {
-        final picked = await showTimePicker(
-          context: context,
-          initialTime: TimeOfDay(hour: at.hour, minute: at.minute),
-        );
-        if (picked == null || !mounted) return;
-        at = DateTime(at.year, at.month, at.day, picked.hour, picked.minute);
-        if (isFutureEntryTime(at, now: _vm.now)) {
-          AppFeedback.showSnack(context, AppLocalizations.of(context).entryTimeNotYet);
-          return;
-        }
-      } else {
-        unawaited(HapticFeedback.selectionClick());
-      }
+      unawaited(HapticFeedback.selectionClick());
       await logScheduledDoses(
         context,
         actions: _vm.actions,
         pack: _vm.pack,
-        items: [for (final s in pending.items) (schedule: s, day: _vm.day, product: _vm.productOf(s.productId))],
-        at: at,
+        items: [for (final s in pending) (schedule: s, day: _vm.day, product: _vm.productOf(s.productId))],
+        at: doseTimeAtTap(timeOfDay: widget.time, day: _vm.day, now: now),
       );
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -317,9 +276,7 @@ class _SlotBulkButtonState extends State<_SlotBulkButton> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final label = widget.phase == ScheduleWindowPhase.overdue
-        ? l10n.doseMarkAll(widget.count)
-        : l10n.todayTakeAll(widget.count);
+    final label = l10n.todayTakeAll(widget.count);
     return ListenableBuilder(
       listenable: _vm.actions.takeGroup,
       // Nút phụ nhỏ như "Đã uống" của từng dòng, thẳng đầu chữ của dòng.
@@ -387,21 +344,25 @@ class _DoseTileState extends State<_DoseTile> {
     }
   }
 
-  /// "Đánh dấu" lần đã quá giờ: hỏi giờ đã uống; mốc mặc định là giờ lúc chạm (rà soát 03/12, L1). Giờ chưa tới thì
-  /// không ghi (rà soát UX 04/12/2026, mục 5).
-  Future<void> _markOverdue() async {
-    final at = _vm.now;
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(hour: at.hour, minute: at.minute),
+  /// "Đã uống": ghi đúng giờ lịch; lịch không giờ cố định ghi lúc chạm.
+  Future<void> _takeNow() {
+    final s = widget.schedule;
+    unawaited(HapticFeedback.selectionClick());
+    return _take(s.anytime ? _vm.now : doseTimeAtTap(timeOfDay: s.timeOfDay, day: _vm.day, now: _vm.now));
+  }
+
+  /// "Sửa" lần đã quá giờ: mở Ghi lần uống điền sẵn theo lịch, để đổi giờ hay số lượng trước khi ghi (như ở Chưa đánh
+  /// dấu).
+  void _editOverdue() {
+    final s = widget.schedule;
+    final DosePrefill prefill = (
+      productId: s.productId,
+      scheduleId: s.id,
+      day: _vm.day,
+      timeOfDay: s.timeOfDay,
+      servings: s.servings,
     );
-    if (picked == null || !mounted) return;
-    final taken = DateTime(at.year, at.month, at.day, picked.hour, picked.minute);
-    if (isFutureEntryTime(taken, now: _vm.now)) {
-      AppFeedback.showSnack(context, AppLocalizations.of(context).entryTimeNotYet);
-      return;
-    }
-    await _take(taken);
+    unawaited(context.pushOnce<void>(AppRoutes.logSupplement, extra: prefill));
   }
 
   Future<void> _takeEarly() async {
@@ -460,6 +421,10 @@ class _DoseTileState extends State<_DoseTile> {
           onPressed: _busy ? null : () => _runGuarded(() => _mark(_vm.skip)),
           child: BusyLabel(l10n.doseSkip, busy: markRunning, semanticsLabel: spoken(l10n.doseSkip)),
         );
+        final take = FilledButton.tonal(
+          onPressed: _busy ? null : () => _runGuarded(_takeNow),
+          child: BusyLabel(l10n.doseTaken, busy: takeRunning, semanticsLabel: spoken(l10n.doseTaken)),
+        );
         final (String? status, List<Widget> actions) = switch (widget.phase) {
           ScheduleWindowPhase.skipped => (
             l10n.doseSkipped,
@@ -473,28 +438,15 @@ class _DoseTileState extends State<_DoseTile> {
           ScheduleWindowPhase.overdue => (
             l10n.doseNotMarked,
             [
-              FilledButton.tonal(
-                onPressed: _busy ? null : () => _runGuarded(_markOverdue),
-                child: BusyLabel(l10n.doseMark, busy: takeRunning, semanticsLabel: spoken(l10n.doseMark)),
-              ),
+              take,
               skip,
+              OutlinedButton(
+                onPressed: _busy ? null : _editOverdue,
+                child: Text(l10n.editAction, semanticsLabel: spoken(l10n.editAction)),
+              ),
             ],
           ),
-          ScheduleWindowPhase.inWindow => (
-            null,
-            [
-              FilledButton.tonal(
-                onPressed: _busy
-                    ? null
-                    : () {
-                        unawaited(HapticFeedback.selectionClick());
-                        unawaited(_runGuarded(() => _take(_vm.now)));
-                      },
-                child: BusyLabel(l10n.doseTaken, busy: takeRunning, semanticsLabel: spoken(l10n.doseTaken)),
-              ),
-              skip,
-            ],
-          ),
+          ScheduleWindowPhase.inWindow => (null, [take, skip]),
           ScheduleWindowPhase.early || ScheduleWindowPhase.taken => (
             null,
             [

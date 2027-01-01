@@ -141,8 +141,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  // Đặc tả ux-thao-tac-2026-12-18, mục 7.
-  testWidgets('quá giờ: "Đánh dấu" hỏi giờ ngay trên thẻ rồi ghi, không mở Lần uống hôm nay; Huỷ thì không ghi', (
+  // Chủ dự án yêu cầu 02/01/2027: quên đánh dấu thì một chạm ghi đúng giờ của thời gian biểu, không hỏi giờ.
+  testWidgets('quá giờ: "Đã uống" ghi ngay đúng giờ lịch, không hỏi giờ, không mở màn khác; Hoàn tác gỡ', (
     tester,
   ) async {
     await withClock(Clock.fixed(DateTime(2026, 12, 5, 15)), () async {
@@ -151,29 +151,22 @@ void main() {
       await _scheduleAt(state, 11 * 60);
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
-      final mark = find.widgetWithText(OutlinedButton, 'Đánh dấu');
-      expect(mark, findsOneWidget);
-
-      await tester.tap(mark);
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Đã uống'));
       await tester.pumpAndSettle();
+      expect(find.byType(TimePickerDialog), findsNothing);
       expect(find.byType(TodayDosesScreen), findsNothing);
-      await tester.tap(find.text('Huỷ'));
+      expect((await state.dayData()).doses.single.at, DateTime(2026, 12, 5, 11));
+      expect(find.text('Đã ghi lần uống 11:00 theo lịch'), findsOneWidget);
+      expect(find.text('Đã hoàn tất các lần uống theo lịch hôm nay.'), findsOneWidget);
+
+      await tester.tap(find.text('Hoàn tác'));
       await tester.pumpAndSettle();
       expect((await state.dayData()).doses, isEmpty);
-
-      await tester.tap(mark);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('OK'));
-      await tester.pumpAndSettle();
-      final doses = (await state.dayData()).doses;
-      expect(doses, hasLength(1));
-      expect((doses.single.at.hour, doses.single.at.minute), (15, 0));
-      expect(find.byType(TodayDosesScreen), findsNothing);
-      expect(find.text('Đã hoàn tất các lần uống theo lịch hôm nay.'), findsOneWidget);
+      expect(find.widgetWithText(OutlinedButton, 'Đã uống'), findsOneWidget);
     });
   });
 
-  testWidgets('2 sản phẩm quá giờ cùng giờ: nút ghi "Đánh dấu cả 2"; chọn giờ thì ghi cả 2', (tester) async {
+  testWidgets('2 sản phẩm quá giờ cùng giờ: "Đã uống cả 2" ghi cả 2 đúng giờ lịch', (tester) async {
     await withClock(Clock.fixed(DateTime(2026, 12, 5, 15)), () async {
       final state = await _state(pack);
       addTearDown(state.dispose);
@@ -181,55 +174,15 @@ void main() {
       await _scheduleAt(state, 11 * 60, name: 'Kẽm 15');
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
-      final markAll = find.widgetWithText(OutlinedButton, 'Đánh dấu cả 2');
-      expect(markAll, findsOneWidget);
-      expect(find.widgetWithText(OutlinedButton, 'Đánh dấu'), findsNothing);
-
-      await tester.tap(markAll);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('OK'));
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Đã uống cả 2'));
       await tester.pumpAndSettle();
       final doses = (await state.dayData()).doses;
-      expect(doses, hasLength(2));
-      for (final d in doses) {
-        expect((d.at.hour, d.at.minute), (15, 0));
-      }
+      expect([for (final d in doses) d.at], List.filled(2, DateTime(2026, 12, 5, 11)));
       expect(find.text('Đã hoàn tất các lần uống theo lịch hôm nay.'), findsOneWidget);
     });
   });
 
-  // Rà soát code và luồng 18/12/2026, mục 7.
-  testWidgets(
-    '"Đánh dấu cả 2": trong lúc chọn giờ, một lần được ghi ở nơi khác; OK thì chỉ ghi lần còn lại, không báo lỗi',
-    (tester) async {
-      await withClock(Clock.fixed(DateTime(2026, 12, 5, 15)), () async {
-        final state = await _state(pack);
-        addTearDown(state.dispose);
-        await _scheduleAt(state, 11 * 60);
-        await _scheduleAt(state, 11 * 60, name: 'Kẽm 15');
-        await pumpWholeWellApp(tester, state);
-        await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(OutlinedButton, 'Đánh dấu cả 2'));
-        await tester.pumpAndSettle();
-
-        // Ghi một lần từ nơi khác (như nút trên thông báo) trong lúc bộ chọn giờ còn mở.
-        final first = (await state.journal.schedulesOn('2026-12-05')).first;
-        await state.supplementDoseRepository.recordScheduledDose(
-          schedule: first,
-          scheduleDay: '2026-12-05',
-          at: DateTime(2026, 12, 5, 14, 50),
-        );
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('OK'));
-        await tester.pumpAndSettle();
-        expect((await state.dayData()).doses, hasLength(2), reason: 'lần đã ghi giữ một bản, lần còn lại được ghi');
-        expect(find.text('Chưa lưu được'), findsNothing);
-        expect(find.text('Đã hoàn tất các lần uống theo lịch hôm nay.'), findsOneWidget);
-      });
-    },
-  );
-
-  testWidgets('quá giờ, 2 sản phẩm, rộng 360 dp, cỡ chữ 200%: nút "Đánh dấu cả 2" không bị cắt', (tester) async {
+  testWidgets('quá giờ, 2 sản phẩm, rộng 360 dp, cỡ chữ 200%: nút "Đã uống cả 2" không bị cắt', (tester) async {
     await withClock(Clock.fixed(DateTime(2026, 12, 5, 15)), () async {
       usePhoneViewport(tester);
       final state = await _state(pack);
@@ -238,9 +191,9 @@ void main() {
       await _scheduleAt(state, 11 * 60, name: 'Kẽm 15');
       await pumpWholeWellApp(tester, state, textScale: 2);
       await tester.pumpAndSettle();
-      final button = find.widgetWithText(OutlinedButton, 'Đánh dấu cả 2');
+      final button = find.widgetWithText(OutlinedButton, 'Đã uống cả 2');
       expect(button, findsOneWidget);
-      final text = find.descendant(of: button, matching: find.text('Đánh dấu cả 2'));
+      final text = find.descendant(of: button, matching: find.text('Đã uống cả 2'));
       expect(tester.getRect(text).height, lessThan(48), reason: 'chữ nằm gọn một dòng, không xuống dòng hay cắt');
       expect(tester.takeException(), isNull);
     });

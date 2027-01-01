@@ -11,7 +11,6 @@ import 'package:go_router/go_router.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../domain/entry_time.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
@@ -109,12 +108,12 @@ class _WaterScheduleScreenState extends State<WaterScheduleScreen> {
 
   // ------------------------------------------------------------------ đánh dấu
 
-  /// Ghi lượng của giờ lúc [at]; báo lượng vừa thêm và tổng của hôm nay, kèm Hoàn tác.
-  Future<void> _take(WaterSlot slot, DateTime at) async {
+  /// Ghi lượng của giờ; báo lượng vừa thêm và tổng của hôm nay, kèm Hoàn tác.
+  Future<void> _take(WaterSlot slot) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.maybeOf(context);
     final before = _vm.waterTotalMl;
-    await _vm.take.execute((slot: slot, at: at));
+    await _vm.take.execute(slot);
     final result = _vm.take.result;
     _vm.take.clearResult();
     if (messenger == null) return;
@@ -137,22 +136,6 @@ class _WaterScheduleScreenState extends State<WaterScheduleScreen> {
   Future<void> _undoTake(ScaffoldMessengerState messenger, WaterRecord record) async {
     final l10n = AppLocalizations.of(messenger.context);
     if (await _vm.undoTake(record) is Err) AppFeedback.show(messenger, l10n.saveFailedSnack);
-  }
-
-  /// "Đánh dấu" (quá 2 giờ): hỏi giờ đã uống, sẵn giờ hẹn; không nhận giờ chưa tới.
-  Future<void> _markOverdue(WaterSlot slot) async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(hour: slot.timeOfDay ~/ 60, minute: slot.timeOfDay % 60),
-    );
-    if (picked == null || !mounted) return;
-    final now = clock.now();
-    final at = DateTime(now.year, now.month, now.day, picked.hour, picked.minute);
-    if (isFutureEntryTime(at, now: now)) {
-      AppFeedback.showSnack(context, AppLocalizations.of(context).entryTimeNotYet);
-      return;
-    }
-    await _take(slot, at);
   }
 
   Future<void> _mark(Command1<void, int> command, int slotId) async {
@@ -486,7 +469,8 @@ class _WaterScheduleScreenState extends State<WaterScheduleScreen> {
     }
 
     final skip = button(l10n.doseSkip, #skip, () => unawaited(_guard(slot.id, #skip, () => _mark(_vm.skip, slot.id))));
-    // "Đã uống", "Uống sớm?" ghi giờ lúc bấm (`clock.now()`), không phải lúc mở màn.
+    void take() => unawaited(_guard(slot.id, #take, () => _take(slot)));
+    final taken = button(l10n.doseTaken, #take, take, main: true);
     final (String? status, List<Widget> actions) = switch (state.phase) {
       ScheduleWindowPhase.skipped => (
         l10n.doseSkipped,
@@ -498,33 +482,10 @@ class _WaterScheduleScreenState extends State<WaterScheduleScreen> {
           ),
         ],
       ),
-      ScheduleWindowPhase.overdue => (
-        l10n.doseNotMarked,
-        [
-          button(l10n.doseMark, #take, () => unawaited(_guard(slot.id, #take, () => _markOverdue(slot))), main: true),
-          skip,
-        ],
-      ),
-      ScheduleWindowPhase.inWindow => (
-        null,
-        [
-          button(
-            l10n.doseTaken,
-            #take,
-            () => unawaited(_guard(slot.id, #take, () => _take(slot, clock.now()))),
-            main: true,
-          ),
-          skip,
-        ],
-      ),
-      ScheduleWindowPhase.early || ScheduleWindowPhase.taken => (
-        null,
-        [
-          if (state.offersEarly)
-            button(l10n.doseEarly, #take, () => unawaited(_guard(slot.id, #take, () => _take(slot, clock.now())))),
-          skip,
-        ],
-      ),
+      ScheduleWindowPhase.overdue => (l10n.doseNotMarked, [taken, skip]),
+      ScheduleWindowPhase.inWindow => (null, [taken, skip]),
+      ScheduleWindowPhase.early ||
+      ScheduleWindowPhase.taken => (null, [if (state.offersEarly) button(l10n.doseEarly, #take, take), skip]),
     };
     return ListRow(
       title: title,

@@ -15,7 +15,7 @@ import '../../../data/repositories/journal_day_repository.dart';
 import '../../../data/repositories/schedule_repository.dart';
 import '../../../data/repositories/supplement_dose_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
-import '../../../domain/schedule_phase.dart' show scheduledAt;
+import '../../../domain/schedule_phase.dart' show doseTimeAtTap, scheduledAt;
 import '../../../domain/use_cases/log_reminder_doses_use_case.dart';
 import 'scheduled_dose_actions.dart';
 
@@ -41,7 +41,8 @@ class ReminderConfirmViewModel extends ChangeNotifier {
        actions = ScheduledDoseActions(doses: doses, journalDay: journalDay) {
     _now = now ?? (() => clock.now());
     _openedAt = _now();
-    _pickedMinutes = _openedAt.hour * 60 + _openedAt.minute;
+    final at = _defaultAt;
+    _pickedMinutes = at.hour * 60 + at.minute;
     load = Command0(_load);
   }
 
@@ -80,13 +81,18 @@ class ReminderConfirmViewModel extends ChangeNotifier {
       if (_selected.contains(it.schedule.id)) it,
   ];
 
-  /// Giờ ghi. Chưa đổi giờ thì là lúc mở sheet. Đã chọn giờ thì lấy ngày của lần nhắc hoặc ngày sau đó, ngày nào làm giờ
+  /// Giờ điền sẵn: đúng giờ lịch; mở trước giờ lịch thì là lúc mở sheet.
+  DateTime get _defaultAt => doseTimeAtTap(
+    timeOfDay: timeOfDay,
+    day: _reminderDay,
+    now: DateTime(_openedAt.year, _openedAt.month, _openedAt.day, _openedAt.hour, _openedAt.minute),
+  );
+
+  /// Giờ ghi. Chưa đổi giờ thì là [_defaultAt]. Đã chọn giờ thì lấy ngày của lần nhắc hoặc ngày sau đó, ngày nào làm giờ
   /// chọn gần giờ lịch hơn mà chưa ở tương lai (00:30 xác nhận lần 23:00 hôm qua: chọn 23:00 là hôm qua, 00:20 là hôm
   /// nay). Null khi giờ chọn chưa tới: không tự lùi sang hôm trước (rà soát 03/12, L6; 17/12/2026, mục 2.5).
   DateTime? get logAt {
-    if (!_timePicked) {
-      return DateTime(_openedAt.year, _openedAt.month, _openedAt.day, _pickedMinutes ~/ 60, _pickedMinutes % 60);
-    }
+    if (!_timePicked) return _defaultAt;
     final now = _now();
     final day = DateTime.parse(_reminderDay);
     final scheduled = DateTime(day.year, day.month, day.day, timeOfDay ~/ 60, timeOfDay % 60);

@@ -234,7 +234,7 @@ void main() {
     await tester.pump();
     gate.complete();
     await tester.pumpAndSettle();
-    expect(f.doses.calls, ['take:1:$_today:08:30:ask']);
+    expect(f.doses.calls, ['take:1:$_today:08:00:ask']);
   });
 
   testWidgets('màn: chỉ còn hộp hết hạn thì hỏi rồi ghi lại với lựa chọn; ghi lỗi báo snack', (tester) async {
@@ -248,7 +248,7 @@ void main() {
     expect(find.text('Trừ vào hộp đã hết hạn?'), findsOneWidget);
     await tester.tap(find.text('Trừ'));
     await tester.pumpAndSettle();
-    expect(f.doses.calls, ['take:1:$_today:08:30:ask', 'take:1:$_today:08:30:deduct']);
+    expect(f.doses.calls, ['take:1:$_today:08:00:ask', 'take:1:$_today:08:00:deduct']);
 
     f.doses.outcomes.add(const Result.error(StorageException('đầy')));
     await tester.tap(find.text('Đã uống'));
@@ -258,7 +258,7 @@ void main() {
 
   testWidgets(
     'màn: nút theo giờ như thẻ ở Hôm nay: sớm hơn 1 giờ không có nút, trong 1 giờ trước "Uống sớm?", từ đúng giờ '
-    '"Đã uống", quá 2 giờ "Đánh dấu"',
+    '"Đã uống", quá 2 giờ thêm "Chưa đánh dấu" và "Sửa"',
     (tester) async {
       final f = _Fakes();
       // Bây giờ 08:30: 10:00 còn 1 giờ 30 phút; 09:20 còn 50 phút; 08:00 đã quá 30 phút; 06:00 đã quá 2 giờ 30 phút.
@@ -268,8 +268,9 @@ void main() {
       ));
       await pumpScreen(tester, TodayDosesScreen(viewModel: f.todayDoses()));
       expect(find.text('Uống sớm?'), findsOneWidget, reason: 'chỉ lần 09:20');
-      expect(find.widgetWithText(FilledButton, 'Đã uống'), findsOneWidget, reason: 'chỉ lần 08:00');
-      expect(find.text('Đánh dấu'), findsOneWidget, reason: 'chỉ lần 06:00');
+      expect(find.widgetWithText(FilledButton, 'Đã uống'), findsNWidgets(2), reason: 'lần 08:00 và 06:00');
+      expect(find.text('Chưa đánh dấu'), findsOneWidget, reason: 'chỉ lần 06:00');
+      expect(find.text('Sửa'), findsOneWidget, reason: 'chỉ lần 06:00');
       expect(find.text('Bỏ qua'), findsNWidgets(4), reason: 'mọi lần đều bỏ qua được');
     },
   );
@@ -363,52 +364,40 @@ void main() {
     expect(find.text('Thêm sản phẩm'), findsOneWidget);
   });
 
-  testWidgets('màn: Đánh dấu lần quá giờ không nhận giờ chưa tới (rà soát UX 04/12, mục 5)', (tester) async {
+  testWidgets('màn: "Đã uống" lần quá giờ ghi ngay đúng giờ lịch, không hỏi giờ (chủ dự án yêu cầu 02/01/2027)', (
+    tester,
+  ) async {
     final f = _Fakes();
     f.schedules.setDay(_today, (schedules: [_at(6, 4, 5 * 60)], occurrences: const []));
     await pumpScreen(tester, TodayDosesScreen(viewModel: f.todayDoses()));
-
-    await tester.tap(find.text('Đánh dấu'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Đã uống'));
     await tester.pumpAndSettle();
-    await typePickedTime(tester, 9, 0);
-    expect(find.text('Giờ này chưa tới.'), findsOneWidget);
-    expect(f.doses.calls, isEmpty);
-
-    await tester.tap(find.text('Đánh dấu'));
-    await tester.pumpAndSettle();
-    await typePickedTime(tester, 5, 10);
-    expect(f.doses.calls, ['take:6:$_today:05:10:ask']);
+    expect(find.byType(TimePickerDialog), findsNothing);
+    expect(f.doses.calls, ['take:6:$_today:05:00:ask']);
   });
 
-  testWidgets('màn: nút ghi cả giờ, từ hai lần chưa đánh dấu: trong khung "Đã uống cả N", quá giờ "Đánh dấu cả N"', (
-    tester,
-  ) async {
-    usePhoneViewport(tester, size: const Size(400, 1600));
-    final f = _Fakes();
-    f.schedules.setDay(_today, (
-      schedules: [_at(1, 4, 8 * 60), _at(2, 5, 8 * 60), _at(6, 4, 5 * 60), _at(7, 5, 5 * 60)],
-      occurrences: const [],
-    ));
-    await pumpScreen(tester, TodayDosesScreen(viewModel: f.todayDoses()));
-
-    // 08:00 đang trong khung: ghi cả hai cùng giờ lúc chạm, một giao dịch.
-    expect(find.text('Đã uống cả 2'), findsOneWidget);
-    expect(find.text('Đánh dấu cả 2'), findsOneWidget);
-    await tester.tap(find.text('Đã uống cả 2'));
-    await tester.pumpAndSettle();
-    expect(f.doses.calls, ['takeAll:1,2:08:30:ask']);
-
-    // 05:00 đã quá giờ: hỏi giờ đã uống một lần; giờ chưa tới thì không ghi.
-    await tester.tap(find.text('Đánh dấu cả 2'));
-    await tester.pumpAndSettle();
-    await typePickedTime(tester, 9, 0);
-    expect(find.text('Giờ này chưa tới.'), findsOneWidget);
-    expect(f.doses.calls, hasLength(1));
-    await tester.tap(find.text('Đánh dấu cả 2'));
-    await tester.pumpAndSettle();
-    await typePickedTime(tester, 5, 10);
-    expect(f.doses.calls, ['takeAll:1,2:08:30:ask', 'takeAll:6,7:05:10:ask']);
-  });
+  testWidgets(
+    'màn: nút ghi cả giờ "Đã uống cả N", từ hai lần chưa đánh dấu, trong khung hay quá giờ đều ghi giờ lịch',
+    (tester) async {
+      usePhoneViewport(tester, size: const Size(400, 1600));
+      final f = _Fakes();
+      f.schedules.setDay(_today, (
+        schedules: [_at(1, 4, 8 * 60), _at(2, 5, 8 * 60), _at(6, 4, 5 * 60), _at(7, 5, 5 * 60)],
+        occurrences: const [],
+      ));
+      await pumpScreen(tester, TodayDosesScreen(viewModel: f.todayDoses()));
+      // Bản giả không đánh dấu lần đã ghi nên hai nút giữ nguyên chỗ: 05:00 trước, 08:00 sau.
+      final bulk = find.text('Đã uống cả 2');
+      expect(bulk, findsNWidgets(2));
+      await tester.tap(bulk.last);
+      await tester.pumpAndSettle();
+      expect(f.doses.calls, ['takeAll:1,2:08:00:ask']);
+      await tester.tap(bulk.first);
+      await tester.pumpAndSettle();
+      expect(find.byType(TimePickerDialog), findsNothing);
+      expect(f.doses.calls, ['takeAll:1,2:08:00:ask', 'takeAll:6,7:05:00:ask']);
+    },
+  );
 
   testWidgets('màn: không hiện nút ghi cả giờ khi chỉ còn một lần chưa đánh dấu, chưa tới giờ, hoặc đã bỏ qua', (
     tester,
@@ -431,7 +420,6 @@ void main() {
     ));
     await pumpScreen(tester, TodayDosesScreen(viewModel: f.todayDoses()));
     expect(find.textContaining('Đã uống cả'), findsNothing);
-    expect(find.textContaining('Đánh dấu cả'), findsNothing);
   });
 
   testWidgets(
@@ -618,7 +606,7 @@ void main() {
 
     await tester.tap(find.text('Ghi đã chọn (1)'));
     await tester.pumpAndSettle();
-    expect(f.doses.calls, ['take:1:$_today:08:30:ask']);
+    expect(f.doses.calls, ['take:1:$_today:08:00:ask']);
   });
 
   testWidgets('màn: mở với giờ uống thì khung giờ đó ở đầu vùng nhìn (rà soát UX 09/12/2026, U2)', (tester) async {
@@ -816,12 +804,14 @@ void main() {
       await pumpScreen(tester, TodayDosesScreen(viewModel: f.todayDoses()), settle: false);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      for (final label in ['Đã uống cả 2', 'Đánh dấu cả 2']) {
-        final paragraph = tester.renderObject<RenderParagraph>(find.text(label));
-        final boxes = paragraph.getBoxesForSelection(TextSelection(baseOffset: 0, extentOffset: label.length));
-        expect({for (final b in boxes) b.top.round()}, hasLength(1), reason: '$label một dòng');
+      const label = 'Đã uống cả 2';
+      expect(find.text(label), findsNWidgets(2), reason: '08:00 trong khung, 05:00 đã quá giờ');
+      for (final i in [0, 1]) {
+        final paragraph = tester.renderObject<RenderParagraph>(find.text(label).at(i));
+        final boxes = paragraph.getBoxesForSelection(const TextSelection(baseOffset: 0, extentOffset: label.length));
+        expect({for (final b in boxes) b.top.round()}, hasLength(1), reason: 'một dòng');
         expect(
-          tester.getSize(find.ancestor(of: find.text(label), matching: find.byType(FilledButton))).height,
+          tester.getSize(find.ancestor(of: find.text(label).at(i), matching: find.byType(FilledButton))).height,
           greaterThanOrEqualTo(AppSize.minTarget),
         );
       }

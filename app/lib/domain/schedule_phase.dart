@@ -49,6 +49,14 @@ ScheduleWindowPhase classifyNextDosePhase({
   return classifySchedulePhase(schedule: schedule, scheduleDay: scheduleDay, now: now);
 }
 
+/// Giờ ghi khi bấm "Đã uống" lúc [now] cho giờ [timeOfDay] của ngày [day]: luôn là giờ lịch, vì bấm nút là đánh dấu lần
+/// đã uống theo thời gian biểu; uống lệch giờ thì người dùng sửa sau (chủ dự án yêu cầu 02/01/2027). Bấm trước giờ lịch
+/// ("Uống sớm?") thì là lúc bấm, không ghi giờ chưa tới. Lịch không giờ cố định không dùng hàm này ở màn: ghi lúc bấm.
+DateTime doseTimeAtTap({required int timeOfDay, required String day, required DateTime now}) {
+  final at = scheduledAt(day, timeOfDay);
+  return now.isBefore(at) ? now : at;
+}
+
 /// Thẻ lần uống kế tiếp ở Hôm nay chỉ mời "Uống sớm?" trong 1 giờ trước giờ uống (chủ dự án yêu cầu 05/12/2026);
 /// sớm hơn thì thẻ không có nút.
 bool offersTakeEarly({required Schedule schedule, required String scheduleDay, required DateTime now}) =>
