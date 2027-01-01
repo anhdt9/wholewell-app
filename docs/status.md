@@ -1861,3 +1861,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Đọc 8 ảnh của 6 sản phẩm bằng bản #388. Sửa: chất ra hai dòng khi ảnh được đọc hai lần; mất lượng khi đơn vị chỉ còn chữ "m"; câu cảnh báo quá liều thành 3.000 µg vitamin A; khối lượng muối ghi thành lượng vitamin B1; "Vtarnin E"; màn quét vẫn ghi "Đang đọc…" sau khi đọc xong.
     - Chấm lại: ảnh thật đúng 58 → 59 trên 67 dòng; bộ mô phỏng đúng 2.699 → 2.700, sai lọt giữ 9, thừa 171 → 164. Chi tiết: [đặc tả](specs/label-reading-accuracy.md), mục "Thử trên S24".
     - Bản sửa chưa thử lại trên điện thoại. Test: `real_photo_s24_test` (mới).
+360. **Tổng các chất theo lịch: gộp chất vượt vào nhóm "Các chất"** (chủ dự án yêu cầu 01/01/2027, nhánh `sua/tong-chat-gop-muc`; [thiết kế](design/tong-chat-theo-lich.md) đã cập nhật).
+    - Bỏ nhóm "Vượt giới hạn an toàn" của màn này. Chất vượt đứng đầu nhóm, khi gập có số đỏ và nhãn "Vượt"; mức vượt, sản phẩm và câu hỏi bác sĩ hiện khi mở.
+    - Dùng cho cả chủ máy và người nhà. Cách tính không đổi. `ExpandRow` bỏ dòng phụ vì không còn chỗ dùng.
+    - Test: `schedule_totals_screen_test`, `household_totals_test` (sửa).

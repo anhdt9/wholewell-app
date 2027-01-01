@@ -73,8 +73,8 @@ class _UlText {
   }
 }
 
-/// Dòng giới hạn của một chất vượt ("Giới hạn …/ngày · vượt … (…%) · phạm vi"), dưới tên chất ở màn Tổng các chất theo
-/// lịch.
+/// Dòng giới hạn của một chất vượt ("Giới hạn …/ngày · vượt … (…%) · phạm vi"), trong phần mở ra của chất ở màn Tổng
+/// các chất theo lịch.
 class UlLimitLine extends StatelessWidget {
   const UlLimitLine({super.key, required this.flag, required this.pack});
 
