@@ -189,7 +189,7 @@ void main() {
     await tester.ensureVisible(expiry);
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(expiry).dy, greaterThan(tester.getBottomLeft(remaining).dy));
-    final units = tester.widget<Text>(find.text('Số đơn vị mỗi khẩu phần'));
+    final units = tester.widget<Text>(find.text('Lượng trên nhãn tính cho mấy viên?'));
     expect(units.maxLines, greaterThanOrEqualTo(2));
   });
 

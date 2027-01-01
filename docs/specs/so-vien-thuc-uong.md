@@ -75,14 +75,14 @@ Lượng chất luôn tính theo số viên thực uống ghi ở lịch hay l�
 
 ## Tiêu chí đạt
 
-- [ ] Nhãn 1 viên 200 mg canxi, 2,5 µg vitamin D; lịch 2 viên × 2 lần mỗi ngày: tổng 800 mg canxi, 10 µg (400 IU) vitamin D, dù "Mỗi lần uống" là 1, 2 hay 4.
-- [ ] Nhãn 2 viên 200 mg magie, uống 1 viên: 100 mg.
-- [ ] Nhập 2 ở "Mỗi lần uống": lịch mới, Ghi bổ sung và nút ghi nhanh điền sẵn 2 viên; `unitsPerServing` không đổi.
-- [ ] Dòng kết quả đổi theo số đang gõ và khớp lượng tính khi ghi lần uống.
-- [ ] Sản phẩm lưu 4 viên mà thư viện ghi 1 viên, cùng lượng chất: có thẻ nhắc; sửa theo nhãn thì lịch vẫn 2 viên mỗi lần và tổng thành 800 mg; giữ nguyên thì không nhắc lại.
-- [ ] Lượng chất đã sửa tay khác thư viện: không nhắc.
-- [ ] Nâng lược đồ giữ nguyên dữ liệu; phục hồi được bản sao lưu cũ.
-- [ ] Chữ 200% ở 360 dp không bị cắt.
+- [x] Nhãn 1 viên 200 mg canxi, 2,5 µg vitamin D; lịch 2 viên × 2 lần mỗi ngày: tổng 800 mg canxi, 10 µg (400 IU) vitamin D, dù "Mỗi lần uống" là 1, 2 hay 4.
+- [x] Nhãn 2 viên 200 mg magie, uống 1 viên: 100 mg.
+- [x] Nhập 2 ở "Mỗi lần uống": lịch mới, Ghi bổ sung và nút ghi nhanh điền sẵn 2 viên; `unitsPerServing` không đổi.
+- [x] Dòng kết quả đổi theo số đang gõ và khớp lượng tính khi ghi lần uống.
+- [x] Sản phẩm lưu 4 viên mà thư viện ghi 1 viên, cùng lượng chất: có thẻ nhắc; sửa theo nhãn thì lịch vẫn 2 viên mỗi lần và tổng thành 800 mg; giữ nguyên thì không nhắc lại.
+- [x] Lượng chất đã sửa tay khác thư viện: không nhắc.
+- [x] Nâng lược đồ giữ nguyên dữ liệu; phục hồi được bản sao lưu cũ.
+- [x] Chữ 200% ở 360 dp không bị cắt.
 
 ## Ngoài phạm vi
 

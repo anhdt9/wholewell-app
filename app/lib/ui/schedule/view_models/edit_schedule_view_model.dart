@@ -333,6 +333,9 @@ class EditScheduleViewModel extends ChangeNotifier {
     };
   }
 
+  /// Thành phần của sản phẩm, để ghi lượng chất dưới ô lượng.
+  List<ProductIngredient> get ingredients => _catalog.value.ingredients[product.id] ?? const [];
+
   /// Lịch như đang nhập, bắt đầu từ [from].
   Schedule _draft(double servings, String from) => Schedule(
     existing?.id ?? -1,

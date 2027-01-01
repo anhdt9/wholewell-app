@@ -211,11 +211,11 @@ void main() {
             initialCountUnit: CountUnit.tablet,
           ),
         );
-        expect((text(tester, 'Số đơn vị mỗi khẩu phần'), text(tester, 'Số còn lại')), ('2', '60'));
+        expect((text(tester, 'Mỗi lần uống'), text(tester, 'Số còn lại')), ('2', '60'));
         await chooseUnit(tester, 'viên nang');
-        expect((text(tester, 'Số đơn vị mỗi khẩu phần'), text(tester, 'Số còn lại')), ('2', '60'));
+        expect((text(tester, 'Mỗi lần uống'), text(tester, 'Số còn lại')), ('2', '60'));
         await chooseUnit(tester, 'g');
-        expect((text(tester, 'Số đơn vị mỗi khẩu phần'), text(tester, 'Số còn lại')), ('', ''));
+        expect((text(tester, 'Mỗi lần uống'), text(tester, 'Số còn lại')), ('', ''));
       },
     );
 
@@ -232,7 +232,7 @@ void main() {
       );
       await tester.enterText(find.widgetWithText(TextField, 'Số còn lại'), '250');
       await chooseUnit(tester, 'g');
-      expect((text(tester, 'Số đơn vị mỗi khẩu phần'), text(tester, 'Số còn lại')), ('', '250'));
+      expect((text(tester, 'Mỗi lần uống'), text(tester, 'Số còn lại')), ('', '250'));
     });
 
     test('mục 5: số để sửa giữ đủ phần lẻ đã lưu', () {
@@ -246,7 +246,10 @@ void main() {
       const p = Product(7, 'Siro', CountUnit.ml, 12.34);
       final supplements = FakeSupplementRepository();
       await pumpInfo(tester, ProductInfoViewModel(supplements: supplements, editing: p));
-      expect(text(tester, 'Số đơn vị mỗi khẩu phần'), '12,34');
+      expect(text(tester, 'Mỗi lần uống'), '12,34');
+      await tester.tap(find.text('Sửa'));
+      await tester.pumpAndSettle();
+      expect(text(tester, 'Lượng trên nhãn tính cho bao nhiêu ml?'), '12,34');
     });
   });
 

@@ -52,7 +52,7 @@ Future<int> _product(
 );
 
 /// Nút ghi nhanh của sản phẩm [name] (theo nhãn trình đọc màn hình).
-Finder _quick(String name) => find.bySemanticsLabel('Ghi 1 khẩu phần $name');
+Finder _quick(String name) => find.bySemanticsLabel('Ghi 1 viên $name');
 
 /// Ghi → Bổ sung: tới bước chọn sản phẩm (2 lần chạm).
 Future<void> _openChooser(WidgetTester tester) async {

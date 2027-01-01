@@ -140,7 +140,6 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
     double? boxRemaining,
     double? unitsPerServing,
     CountUnit? countUnit,
-    bool servingNeedsInput = false,
   }) async {
     try {
       await context.pushScreenOnce<void>(
@@ -154,7 +153,6 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
               boxRemaining: boxRemaining,
               unitsPerServing: unitsPerServing,
               countUnit: countUnit,
-              servingNeedsInput: servingNeedsInput,
             );
             try {
               await ctx.pushScreenOnce<bool>((_) => ProductInfoScreen(viewModel: infoVm));
@@ -178,7 +176,6 @@ class _ScanProductScreenState extends State<ScanProductScreen> {
       boxRemaining: mapped.suggestedBoxRemaining,
       unitsPerServing: mapped.suggestedUnitsPerServing,
       countUnit: mapped.suggestedCountUnit,
-      servingNeedsInput: mapped.servingNeedsInput,
     );
   }
 

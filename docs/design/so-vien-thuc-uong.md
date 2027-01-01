@@ -91,7 +91,7 @@ Dòng đổi thành ô nhập ngay tại chỗ, không mở hộp thoại:
 │ ▤ Thành phần trong 4 viên nang (2)  ⌄ │  ← thay "Thành phần mỗi khẩu phần (2)"
 ```
 
-- Thẻ chỉ hiện khi trùng mã vạch, đơn vị đếm và lượng của mọi chất, chỉ khác số viên.
+- Thẻ chỉ hiện khi trùng mã vạch, đơn vị đếm và lượng của mọi chất, chỉ khác số viên. Viên nén, viên nang, viên nang mềm là cùng đơn vị. Một mã có nhiều phiên bản nhãn mà không thống nhất, hoặc có bản trùng số đang lưu, thì không nhắc.
 - **Sửa thành 1:** thẻ đóng, báo "Đã sửa theo nhãn" kèm Hoàn tác. Lịch giữ nguyên số viên. Hôm nay, tổng theo lịch và cảnh báo tự tính lại; lần đã ghi không đổi.
 - **Giữ 4:** thẻ đóng, không nhắc lại cho sản phẩm này. Sau đó sửa thành phần hay số trên nhãn thì app so lại từ đầu.
 - Sản phẩm đã lưu trữ: không có thẻ.

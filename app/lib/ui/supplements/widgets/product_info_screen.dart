@@ -1,5 +1,5 @@
-/// Sản phẩm mới, Sửa sản phẩm (hộp thoại toàn màn hình, K3): tên, mã vạch, đơn vị đếm, số đơn vị mỗi khẩu phần, hộp
-/// đang mở (khi thêm mới).
+/// Sản phẩm mới, Sửa sản phẩm (hộp thoại toàn màn hình, K3): tên, mã vạch, đơn vị đếm, số đơn vị mà nhãn ghi lượng,
+/// mỗi lần uống mấy đơn vị kèm lượng chất (thiết kế so-vien-thuc-uong), hộp đang mở (khi thêm mới).
 library;
 
 import 'package:app_core/app_core.dart';
@@ -11,7 +11,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
+import '../../common/dose_result.dart';
 import '../../common/form_dialog.dart';
+import '../../core/nutrient_units.dart';
 import '../../labels.dart';
 import '../view_models/product_info_view_model.dart';
 import 'brand_suggest_field.dart';
@@ -29,6 +31,15 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
   late final TextEditingController _name;
   late final TextEditingController _barcode;
   late final TextEditingController _unitsPerServing;
+  late final TextEditingController _usualUnits;
+  final _labelFocus = FocusNode();
+
+  /// Số trên nhãn đang là ô nhập: app chưa biết số này, hoặc người dùng chạm "Sửa".
+  late bool _labelOpen;
+
+  /// Người dùng đã tự nhập "Mỗi lần uống": giữ nguyên khi số trên nhãn đổi. Chưa nhập thì đi theo số trên nhãn và lưu là
+  /// trống.
+  late bool _usualTyped;
   final _boxRemaining = TextEditingController();
   final _boxExpiry = TextEditingController();
   late CountUnit _countUnit;
@@ -55,12 +66,14 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
     _name = TextEditingController(text: p?.name ?? _vm.initialName ?? '');
     _barcode = TextEditingController(text: p?.barcode ?? _vm.initialBarcode ?? '');
     final ups = p?.unitsPerServing ?? _vm.initialUnitsPerServing;
-    _unitsPerServing = TextEditingController(
-      text: ups != null
-          ? editableNumber(ups)
-          : _vm.servingNeedsInput
-          ? ''
-          : '1',
+    _unitsPerServing = TextEditingController(text: ups == null ? '' : editableNumber(ups));
+    _labelOpen = ups == null;
+    _usualTyped = p?.usualUnits != null;
+    _usualUnits = TextEditingController(
+      text: switch (p?.doseUnitsPrefill ?? ups) {
+        final units? => editableNumber(units),
+        null => '',
+      },
     );
     _countUnit = p?.countUnit ?? _vm.initialCountUnit ?? CountUnit.tablet;
     final box = _vm.initialBoxRemaining;
@@ -74,13 +87,18 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
     _vm.addListener(_onViewModel);
   }
 
-  /// Viên nén, viên nang, viên nang mềm cùng là "viên": đổi qua lại giữ số đã điền.
-  static const _pillUnits = {CountUnit.tablet, CountUnit.capsule, CountUnit.softgel};
-
   void _selectCountUnit(CountUnit v) => setState(() {
-    final sameKind = v == _countUnit || (_pillUnits.contains(v) && _pillUnits.contains(_countUnit));
+    // Viên nén, viên nang, viên nang mềm cùng là "viên": đổi qua lại giữ số đã điền.
+    final sameKind = v == _countUnit || (isPillUnit(v) && isPillUnit(_countUnit));
+    // Từ viên sang g, ml hay ngược lại: hai số cũ không còn nghĩa, kể cả số đã nhập tay.
+    final otherMeasure = isMeasuredUnit(v) != isMeasuredUnit(_countUnit);
     if (!sameKind) {
-      if (_autoUnitsPerServing != null && _unitsPerServing.text == _autoUnitsPerServing) _unitsPerServing.clear();
+      if (otherMeasure || (_autoUnitsPerServing != null && _unitsPerServing.text == _autoUnitsPerServing)) {
+        _unitsPerServing.clear();
+        _labelOpen = true;
+        if (otherMeasure) _usualTyped = false;
+        if (!_usualTyped) _usualUnits.clear();
+      }
       if (_autoBoxRemaining != null && _boxRemaining.text == _autoBoxRemaining) _boxRemaining.clear();
       _autoUnitsPerServing = null;
       _autoBoxRemaining = null;
@@ -99,6 +117,7 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
     _name.text,
     _barcode.text,
     _unitsPerServing.text,
+    _usualUnits.text,
     _boxRemaining.text,
     _boxExpiry.text,
     _countUnit,
@@ -113,17 +132,34 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
     _name.dispose();
     _barcode.dispose();
     _unitsPerServing.dispose();
+    _usualUnits.dispose();
+    _labelFocus.dispose();
     _boxRemaining.dispose();
     _boxExpiry.dispose();
     super.dispose();
   }
 
-  /// Chữ phụ dưới ô số đơn vị mỗi khẩu phần: giải thích khi đổi số của sản phẩm đang dùng, gợi ý thìa khi nhãn không
-  /// ghi số gam.
-  String? _servingHelper(AppLocalizations l10n) {
-    final changed = _vm.servingChange(_unitsPerServing.text);
-    if (changed != null) return l10n.productServingChangeNote(fmt(changed), l10n.countUnit(_countUnit));
-    return _vm.servingNeedsInput ? l10n.productServingUnclearHint : null;
+  /// Chữ phụ dưới ô số trên nhãn: số này không phải số người dùng uống; sửa số của sản phẩm đang dùng thì nói thêm lịch
+  /// và lần đã uống giữ nguyên (đặc tả product-serving-edit).
+  String _labelHelper(AppLocalizations l10n) => [
+    isPillUnit(_countUnit) ? l10n.productLabelUnitsPillHelper : l10n.productLabelUnitsHelper,
+    if (_vm.servingChange(_unitsPerServing.text) != null) l10n.productServingChangeNote(l10n.countUnit(_countUnit)),
+  ].join(' ');
+
+  /// "2 viên nang = 400 mg canxi, 5 µg vitamin D"; null khi số chưa hợp lệ hay không có chất nào biết lượng.
+  String? _doseResult(AppLocalizations l10n) {
+    final pack = _vm.pack;
+    final dose = _vm.typedDose(unitsPerServing: _unitsPerServing.text, usualUnits: _usualUnits.text);
+    if (pack == null || dose == null) return null;
+    final result = doseResultText(l10n, NutrientUnits.of(context), pack, _vm.doseIngredients, dose.servings);
+    return result == null ? null : l10n.productDoseResult(fmt(dose.units), l10n.countUnit(_countUnit), result);
+  }
+
+  void _openLabelField() {
+    setState(() => _labelOpen = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _labelFocus.requestFocus();
+    });
   }
 
   void _clearError(ProductInfoError e) {
@@ -134,7 +170,7 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
     if (_invalid != e) return null;
     return switch (e) {
       ProductInfoError.nameRequired => l10n.productNameRequired,
-      ProductInfoError.servingsInvalid => l10n.productServingsInvalid,
+      ProductInfoError.servingsInvalid || ProductInfoError.usualInvalid => l10n.productServingsInvalid,
       ProductInfoError.boxRemainingNegative => l10n.boxRemainingNegative,
       ProductInfoError.expiryInvalid => l10n.expiryInvalid,
       ProductInfoError.boxRemainingMissing => l10n.boxRemainingMissing,
@@ -155,6 +191,7 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
       barcode: _barcode.text,
       countUnit: _countUnit,
       unitsPerServing: _unitsPerServing.text,
+      usualUnits: _usualTyped ? _usualUnits.text : '',
       boxRemaining: _boxRemaining.text,
       boxExpiry: _boxExpiry.text,
     );
@@ -238,27 +275,74 @@ class _ProductInfoScreenState extends State<ProductInfoScreen> {
             Gutter(
               key: _fieldKeys[ProductInfoError.servingsInvalid],
               top: AppSpacing.md,
+              child: _labelOpen ? _labelField(l10n) : _labelRow(l10n, large),
+            ),
+            Gutter(
+              key: _fieldKeys[ProductInfoError.usualInvalid],
+              top: AppSpacing.md,
               child: TextField(
-                controller: _unitsPerServing,
+                controller: _usualUnits,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                onChanged: (_) {
-                  _clearError(ProductInfoError.servingsInvalid);
-                  // Chữ phụ giải thích theo số đang gõ.
-                  if (_vm.isEdit) setState(() {});
-                },
+                // Dòng kết quả đổi theo số đang gõ.
+                onChanged: (_) => setState(() {
+                  _usualTyped = true;
+                  if (_invalid == ProductInfoError.usualInvalid) _invalid = null;
+                }),
                 decoration: InputDecoration(
-                  // Nhãn dài xuống dòng thay vì bị cắt ở chữ lớn (kiểm giao diện 03/12/2026).
-                  label: Text(l10n.productUnitsPerServingLabel, maxLines: 3),
-                  helperText: _servingHelper(l10n),
-                  // Chữ giải thích khi đổi khẩu phần dài hơn mức chung của theme ở chữ 200%.
-                  helperMaxLines: 20,
-                  errorText: _errorFor(l10n, ProductInfoError.servingsInvalid),
+                  labelText: l10n.productUsualUnitsLabel,
+                  suffixText: l10n.countUnit(_countUnit),
+                  helperText: _doseResult(l10n),
+                  helperMaxLines: 8,
+                  errorText: _errorFor(l10n, ProductInfoError.usualInvalid),
                 ),
               ),
             ),
             if (!_vm.isEdit) ...[SectionHeader(l10n.productOpenBoxTitle), Gutter(child: _boxFields(l10n, large))],
           ],
         ),
+      ),
+    );
+  }
+
+  /// "Nhãn ghi lượng cho 1 viên nang" kèm nút Sửa; chữ lớn thì nút xuống dưới.
+  Widget _labelRow(AppLocalizations l10n, bool large) {
+    final text = Text(
+      l10n.productLabelUnitsLine(_unitsPerServing.text, l10n.countUnit(_countUnit)),
+      style: Theme.of(context).textTheme.bodyMedium,
+    );
+    final edit = TextButton(onPressed: _openLabelField, child: Text(l10n.editAction));
+    return large
+        ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [text, edit])
+        : Row(
+            children: [
+              Expanded(child: text),
+              edit,
+            ],
+          );
+  }
+
+  Widget _labelField(AppLocalizations l10n) {
+    final unit = l10n.countUnit(_countUnit);
+    return TextField(
+      controller: _unitsPerServing,
+      focusNode: _labelFocus,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      // Chữ phụ và dòng kết quả theo số đang gõ.
+      onChanged: (v) => setState(() {
+        if (_invalid == ProductInfoError.servingsInvalid) _invalid = null;
+        if (!_usualTyped) _usualUnits.text = v;
+      }),
+      decoration: InputDecoration(
+        // Nhãn dài xuống dòng thay vì bị cắt ở chữ lớn (kiểm giao diện 03/12/2026).
+        label: Text(
+          isPillUnit(_countUnit) ? l10n.productLabelUnitsPillLabel : l10n.productLabelUnitsLabel(unit),
+          maxLines: 3,
+        ),
+        suffixText: unit,
+        helperText: _labelHelper(l10n),
+        // Chữ giải thích dài hơn mức chung của theme ở chữ 200%.
+        helperMaxLines: 20,
+        errorText: _errorFor(l10n, ProductInfoError.servingsInvalid),
       ),
     );
   }

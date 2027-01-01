@@ -219,6 +219,29 @@ class ScheduleTotalsUseCase {
     );
   }
 
+  /// Các chất của một lần uống [servings] khẩu phần, cùng phép tính và thứ tự với [call] (đặc tả so-vien-thuc-uong).
+  List<ScheduleTotal> ofDose(List<ProductIngredient> ingredients, double servings) {
+    const product = Product(1, '', CountUnit.tablet, 1);
+    const day = '2026-01-05';
+    final t = call(
+      subject: null,
+      schedules: [Schedule(1, product.id, 0, servings, day, null)],
+      products: const [
+        ProductSummary(
+          product: product,
+          validRemaining: 0,
+          expiredRemaining: 0,
+          nearestExpiryMonth: null,
+          estimatedDaysLeft: null,
+          isLowStock: false,
+        ),
+      ],
+      ingredients: {product.id: ingredients},
+      today: day,
+    );
+    return [...t.nutrients, ...t.noTarget];
+  }
+
   _DoseParts _dose(Schedule s, String name, List<ProductIngredient> ingredients) {
     final lines = doseLinesFromIngredients(pack, ingredients, s.servings);
     // Cùng cách gom của `ScheduleSafetyUseCase`.

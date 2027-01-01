@@ -12,9 +12,11 @@ import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/amount_field.dart';
 import '../../common/common_widgets.dart';
+import '../../common/dose_result.dart';
 import '../../common/form_dialog.dart';
 import '../../common/ul_warning_sheet.dart';
 import '../../core/date_time_format.dart';
+import '../../core/nutrient_units.dart';
 import '../../labels.dart';
 import '../view_models/edit_schedule_view_model.dart';
 import '../../core/repeat_section.dart';
@@ -30,8 +32,8 @@ class EditScheduleScreen extends StatefulWidget {
 }
 
 class _EditScheduleScreenState extends State<EditScheduleScreen> {
-  /// Số khẩu phần điền sẵn: của lịch đang sửa, hoặc một khẩu phần.
-  late final double _openServings = _vm.existing?.servings ?? 1.0;
+  /// Số khẩu phần điền sẵn: của lịch đang sửa, hoặc số viên mỗi lần của sản phẩm.
+  late final double _openServings = _vm.existing?.servings ?? _vm.product.servingsPrefill;
   late final TextEditingController _amountCtrl = TextEditingController(
     text: fmt(doseUnits(_openServings, _vm.product.unitsPerServing)),
   );
@@ -349,7 +351,7 @@ class _EditScheduleScreenState extends State<EditScheduleScreen> {
                       l10n,
                       label: l10n.scheduleAmountLabel,
                       product: vm.product,
-                      servings: _parsedServings,
+                      result: doseResultText(l10n, NutrientUnits.of(context), vm.pack, vm.ingredients, servings),
                       errorText: _amountInvalid ? l10n.scheduleAmountError : null,
                     ),
                   ),

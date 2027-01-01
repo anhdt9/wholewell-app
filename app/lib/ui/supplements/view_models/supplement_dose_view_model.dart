@@ -185,9 +185,9 @@ class SupplementDoseViewModel extends ChangeNotifier {
   /// Sản phẩm đang ghi nhanh (vòng xoay trên nút); null khi không ghi.
   int? get quickLoggingProductId => quickLog.running ? _quickProductId : null;
 
-  /// Dòng chất của 1 khẩu phần sản phẩm [productId] theo thành phần đã lưu.
-  List<IntakeLine> _quickLines(int productId) =>
-      doseLinesFromIngredients(pack, _catalog.value.ingredients[productId] ?? const [], 1);
+  /// Dòng chất của [servings] khẩu phần sản phẩm [productId] theo thành phần đã lưu.
+  List<IntakeLine> _quickLines(int productId, [double servings = 1]) =>
+      doseLinesFromIngredients(pack, _catalog.value.ingredients[productId] ?? const [], servings);
 
   /// Sản phẩm ra ít nhất một dòng chất (có thành phần đủ chất, lượng, đơn vị): có nút ghi nhanh.
   bool canQuickLog(int productId) => _quickLines(productId).any((l) => l.nutrientId != null);
@@ -203,12 +203,13 @@ class SupplementDoseViewModel extends ChangeNotifier {
     final at = DateTime(day.year, day.month, day.day, now.hour, now.minute);
     _quickAt = at;
     final name = summary.product.name;
+    final servings = summary.product.servingsPrefill;
     return _doses.recordDose(
       productId: input.productId,
       name: name,
-      servings: 1,
+      servings: servings,
       at: at,
-      lines: _quickLines(input.productId),
+      lines: _quickLines(input.productId, servings),
       expiredBoxes: input.expired,
       summaryLabel: name,
     );
@@ -287,7 +288,7 @@ class SupplementDoseViewModel extends ChangeNotifier {
       final pre = prefill;
       _initialServings = ex != null && ex.productId == p.product.id
           ? ex.servings
-          : (pre != null && pre.productId == p.product.id ? pre.servings : 1);
+          : (pre != null && pre.productId == p.product.id ? pre.servings : p.product.servingsPrefill);
       _initialAmountText = fmt(doseUnits(_initialServings, p.product.unitsPerServing));
       _amountText = _initialAmountText;
     }
