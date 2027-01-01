@@ -1,0 +1,98 @@
+# Thiết kế UX: Thông tin sản phẩm đúng như nhãn
+
+Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Đặc tả: [docs/specs/dung-nhu-nhan.md](../specs/dung-nhu-nhan.md)
+
+## Luồng người dùng
+
+```mermaid
+flowchart LR
+  D[Chi tiết sản phẩm] --> N[Theo nhãn: bảng đầy đủ]
+  D --> U[Bạn uống: theo lịch]
+  D -- 'Sửa sản phẩm' --> S[Một màn sửa, một nút Lưu]
+  S -- chạm một chất --> E[Sửa dòng thành phần có sẵn]
+```
+
+## Danh sách màn hình
+
+| Màn | Đổi gì |
+|---|---|
+| Chi tiết sản phẩm | Khối "Theo nhãn" thay nhóm thành phần hiện nay; thêm khối "Bạn uống"; Quản lý còn một dòng "Sửa sản phẩm" |
+| Sửa sản phẩm | Gộp hai màn sửa |
+
+## Wireframe
+
+### Chi tiết sản phẩm
+
+Thứ tự: tên, thẻ nhắc (nếu có), Lịch, **Bạn uống**, Kho, **Theo nhãn**, Quản lý.
+
+```
+│ Bạn uống                              │
+│ ┌───────────────────────────────────┐ │
+│ │ Mỗi ngày theo lịch    4 viên nang │ │
+│ │ Canxi                      800 mg │ │
+│ │ Vitamin D                   10 µg │ │
+│ └───────────────────────────────────┘ │
+│ Theo nhãn                             │
+│ ┌───────────────────────────────────┐ │
+│ │ Khẩu phần             1 viên nang │ │
+│ │ Canxi                      200 mg │ │
+│ │ Vitamin D                  100 IU │ │  ← đúng số in trên nhãn
+│ │   App tính: 2,5 µg                │ │  ← chỉ khi khác
+│ │ Bảng đầy đủ trên nhãn           ⌄ │ │
+│ │ Cách dùng trên nhãn             ⌄ │ │
+│ │ Thành phần khác (theo nhãn)     ⌄ │ │
+│ └───────────────────────────────────┘ │
+```
+
+- Trên 5 chất: mỗi khối hiện 5 chất đầu, rồi dòng "Xem thêm {n} chất" mở tại chỗ.
+- Lịch không đều các ngày: dòng đầu là "Ngày uống nhiều nhất".
+
+### Sửa sản phẩm
+
+```
+│ ✕  Sửa sản phẩm                   Lưu │
+│ [Tên sản phẩm                       ] │
+│ [Mã vạch                            ] │
+│ Theo nhãn                             │
+│ [Đơn vị đếm            viên nang   ▾] │
+│ Nhãn ghi lượng cho 1 viên nang   Sửa  │
+│ ┌ Canxi 200 mg                    › ┐ │
+│ │ Vitamin D 100 IU                › │ │
+│ └ ＋ Thêm dòng                      ┘ │
+│ Bạn uống                              │
+│ [Mỗi lần uống        2    viên nang ] │
+│ 2 viên nang = 400 mg canxi, …         │
+```
+
+- Chạm một chất thì mở màn sửa dòng có sẵn, xóa dòng cũng ở đó. Không có ô tích xác nhận: dòng người dùng tự sửa coi như đã xác nhận.
+- Dòng cần kiểm vẫn có câu nhắc dưới dòng.
+- Thoát khi chưa lưu thì hỏi "Bỏ thay đổi?" như hiện nay.
+
+## Trạng thái
+
+| Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
+|---|---|---|---|---|
+| Theo nhãn | Chưa có thành phần: "Chưa có thành phần" | Bảng đầy đủ hiện sau khi đọc xong thư viện | Không đọc được thư viện: không có bảng đầy đủ | Không có |
+| Bạn uống | Không có lịch: ẩn cả khối | Như nhóm Lịch | Như nhóm Lịch | Cảnh báo vượt giới hạn giữ ở chỗ hiện nay |
+| Sửa sản phẩm | Chưa có thành phần: chỉ có "Thêm dòng" | Nút Lưu quay | Hộp thoại lưu lỗi có sẵn, chữ đã nhập còn nguyên | Câu nhắc ở dòng cần kiểm |
+
+## Nội dung chữ
+
+| Vị trí | Chữ hiển thị |
+|---|---|
+| Tiêu đề khối | Theo nhãn · Bạn uống |
+| Dòng khẩu phần | Khẩu phần · {n} {đơn vị} |
+| Dòng phụ của chất | App tính: {lượng} · hợp chất: App tính: {lượng} {chất} |
+| Bảng đầy đủ | Bảng đầy đủ trên nhãn |
+| Dòng đầu "Bạn uống" | Mỗi ngày theo lịch · Ngày uống nhiều nhất |
+| Mở hết chất | Xem thêm {n} chất |
+| Quản lý | Sửa sản phẩm |
+
+## Kiểm theo nguyên tắc (`docs/design/README.md`)
+
+- [x] Lời lẽ đúng vai tham chiếu: "Bạn uống" chỉ ghi lượng, không nói đủ hay thiếu.
+- [x] Ẩn số calo được tôn trọng: bảng đầy đủ bỏ dòng năng lượng khi người dùng đã ẩn calo.
+- [x] Tối đa 3 lần chạm cho thao tác chính.
+- [x] Cỡ chữ 200%: lượng xuống dưới tên chất.
+- [x] Không quảng cáo.
