@@ -1,6 +1,6 @@
 # Đặc tả: Thông tin sản phẩm đúng như nhãn
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án duyệt 01/01/2027)  <!-- Nháp | Đã duyệt -->
 Thiết kế UX: [docs/design/dung-nhu-nhan.md](../design/dung-nhu-nhan.md)
 Thứ tự MVP: chủ dự án yêu cầu 01/01/2027; [status.md](../status.md), mục 361. Làm sau [so-vien-thuc-uong](so-vien-thuc-uong.md) (PR #391).
 

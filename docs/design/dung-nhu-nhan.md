@@ -1,6 +1,6 @@
 # Thiết kế UX: Thông tin sản phẩm đúng như nhãn
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án duyệt 01/01/2027)  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/dung-nhu-nhan.md](../specs/dung-nhu-nhan.md)
 
 ## Luồng người dùng
