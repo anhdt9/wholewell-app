@@ -830,6 +830,7 @@ void main() {
     testWidgets('lịch mới chưa tới ngày bắt đầu: ghi "Bắt đầu từ…", chạm mở Sửa lịch, không có mục tạm dừng', (
       tester,
     ) async {
+      usePhoneViewport(tester, size: const Size(400, 1600));
       final f = _Fakes(schedules: [_s(1, _a, 420, from: _daysAhead(7))]);
       await pumpScreen(tester, ProductDetailScreen(viewModel: f.detail(_a)));
       expect(find.textContaining('Bắt đầu từ '), findsOneWidget);
