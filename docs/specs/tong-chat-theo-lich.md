@@ -44,7 +44,7 @@ Hôm nay app đã tính số này để cảnh báo, nhưng chỉ hiện một p
    - từng sản phẩm góp vào và lượng mỗi ngày của sản phẩm đó (uống 2 lần thì cộng cả 2);
    - giới hạn an toàn nếu có, kèm phạm vi ("chỉ tính bổ sung"); vượt thì có dấu báo và số % vượt, như màn chất trùng hiện nay.
 3. **Lịch khác nhau theo thứ:** số là của ngày nhiều nhất trong 7 ngày tới, có ghi "(ngày nhiều nhất)". Danh sách sản phẩm là của đúng ngày đó, nên cộng lại khớp tổng.
-4. **Thứ tự:** chất vượt giới hạn lên đầu; rồi các chất theo thứ tự ở Hôm nay; cuối cùng là chất không có mức khuyến nghị.
+4. **Thứ tự:** chất vượt giới hạn lên đầu, cùng nhóm với các chất khác (chủ dự án yêu cầu 01/01/2027); rồi các chất theo thứ tự ở Hôm nay; cuối cùng là chất không có mức khuyến nghị.
 5. **Chất ghi theo tên trên nhãn** như creatine, EPA và DHA: chỉ có tổng và sản phẩm, không có giới hạn. Không gồm dòng calo, đường, chất béo và cholesterol.
 6. **Thay màn "Chất có trong nhiều sản phẩm":** màn mới có đủ mọi thứ của màn đó, nên dòng cũ ở Thời gian biểu đổi thành dòng mới và bỏ màn cũ. Mục "Cũng có trong sản phẩm khác" ở Chi tiết sản phẩm giữ nguyên.
 

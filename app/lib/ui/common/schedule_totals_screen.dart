@@ -1,6 +1,6 @@
 /// Màn Tổng các chất theo lịch (thiết kế tong-chat-theo-lich), dùng chung cho chủ máy và người nhà: mỗi chất một dòng
-/// (tên, tổng mỗi ngày), chạm để mở giới hạn và từng sản phẩm. Chất vượt giới hạn đứng đầu, mở sẵn. Chỉ liệt kê và cộng,
-/// không so mức khuyến nghị, không khuyên thêm hay bớt.
+/// (tên, tổng mỗi ngày), chạm để mở giới hạn và từng sản phẩm. Chất vượt giới hạn đứng đầu nhóm "Các chất", số đỏ kèm
+/// nhãn "Vượt". Chỉ liệt kê và cộng, không so mức khuyến nghị, không khuyên thêm hay bớt.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -57,6 +57,7 @@ class _ScheduleTotalsScreenState extends State<ScheduleTotalsScreen> {
     if (!vm.loaded) return const DelayedProgress();
     if (vm.gone) return const SizedBox.shrink();
     final totals = vm.totals;
+    final nutrients = [...totals.over, ...totals.nutrients];
     if (totals.isEmpty) {
       return EmptyState(
         icon: AppDuotone.list,
@@ -84,8 +85,7 @@ class _ScheduleTotalsScreenState extends State<ScheduleTotalsScreen> {
               if (!vm.limitsChecked) l10n.totalsNoLimits,
             ].join(' '),
           ),
-          if (totals.over.isNotEmpty) ...section(l10n.todayAlertsUlSection(totals.over.length), totals.over),
-          if (totals.nutrients.isNotEmpty) ...section(l10n.totalsSection(totals.nutrients.length), totals.nutrients),
+          if (nutrients.isNotEmpty) ...section(l10n.totalsSection(nutrients.length), nutrients),
           if (totals.noTarget.isNotEmpty) ...section(l10n.todayNoTargetTitle(totals.noTarget.length), totals.noTarget),
         ],
       ),
@@ -135,10 +135,8 @@ class _TotalRow extends StatelessWidget {
           : l10n.totalsUnknown,
       danger: over != null,
       tag: over == null ? null : StatusTag(l10n.todayNutrientOverTag, tone: NoticeTone.error),
-      subtitle: over == null ? null : UlLimitLine(flag: over, pack: vm.pack),
-      initiallyExpanded: over != null,
       children: [
-        if (lines.isNotEmpty)
+        if (over != null || lines.isNotEmpty)
           Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(
               GroupCard.textRowTextInset,
@@ -146,7 +144,13 @@ class _TotalRow extends StatelessWidget {
               AppSpacing.md,
               AppSpacing.xs,
             ),
-            child: Text(lines, style: tabularNumberStyle(context.secondaryText)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (over != null) UlLimitLine(flag: over, pack: vm.pack),
+                if (lines.isNotEmpty) Text(lines, style: tabularNumberStyle(context.secondaryText)),
+              ],
+            ),
           ),
         for (final p in total.products)
           ListSubRow(
@@ -188,8 +192,8 @@ class _TotalRow extends StatelessWidget {
     );
   }
 
-  /// "600 µg axit folic tính vào giới hạn · Giới hạn 1000 µg/ngày"; null khi không có gì để ghi. Chất vượt đã có dòng
-  /// giới hạn dưới tên nên chỉ ghi phần tính vào giới hạn.
+  /// "600 µg axit folic tính vào giới hạn · Giới hạn 1000 µg/ngày"; null khi không có gì để ghi. Chất vượt có dòng
+  /// giới hạn riêng ([UlLimitLine]) nên chỉ ghi phần tính vào giới hạn.
   String? _limitText(AppLocalizations l10n, NutrientUnits units, NutrientTotal t) {
     final ul = t.ul;
     if (ul == null) return null;

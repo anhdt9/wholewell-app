@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:clock/clock.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
@@ -129,7 +130,7 @@ void main() {
     return (app: s.app, ids: s.ids, vm: vm);
   }
 
-  testWidgets('chất vượt đứng đầu, mở sẵn, đủ sản phẩm; chất khác một dòng, chạm mới thấy giới hạn và sản phẩm', (
+  testWidgets('chất vượt đứng đầu nhóm Các chất, số đỏ và nhãn Vượt; chạm mới thấy giới hạn và sản phẩm', (
     tester,
   ) async {
     await withClock(Clock.fixed(_now), () async {
@@ -140,12 +141,26 @@ void main() {
         findsOneWidget,
         reason: 'mọi ngày như nhau thì không có câu về ngày nhiều nhất',
       );
-      expect(find.text('Vượt giới hạn an toàn (1)'), findsOneWidget);
-      expect(find.text('Các chất (2)'), findsOneWidget);
+      expect(find.textContaining('Vượt giới hạn an toàn'), findsNothing, reason: 'không tách nhóm riêng');
+      expect(find.text('Các chất (3)'), findsOneWidget);
       expect(find.text('Không có mức khuyến nghị (1)'), findsOneWidget);
 
       expect(_in('zinc', '45 mg/ngày'), findsOneWidget);
       expect(_in('zinc', 'Vượt'), findsOneWidget);
+      Color? color(String text) => tester.widget<Text>(find.text(text)).style?.color;
+      final ds = tester.element(find.byType(ScheduleTotalsScreen)).dsColors;
+      expect(color('45 mg/ngày'), ds.danger.text);
+      expect(color('200 mg/ngày'), ds.textPrimary);
+      for (final other in ['Magie', 'Vitamin B12']) {
+        expect(tester.getTopLeft(find.text('Kẽm')).dy, lessThan(tester.getTopLeft(find.text(other)).dy));
+      }
+
+      // Chất vượt cũng gập như chất khác: mức vượt, sản phẩm, lời nhắc chỉ hiện khi mở.
+      expect(find.textContaining('vượt 5', findRichText: true), findsNothing);
+      expect(find.text('Viên kẽm'), findsNothing);
+      expect(_in('zinc', 'Hỏi bác sĩ hoặc dược sĩ nếu cần.'), findsNothing);
+      await tester.tap(find.text('Kẽm'));
+      await tester.pumpAndSettle();
       expect(find.textContaining('vượt 5', findRichText: true), findsOneWidget);
       expect(_product('zinc', s.ids[0], '25\u00a0mg'), findsOneWidget);
       expect(_product('zinc', s.ids[1], '15\u00a0mg'), findsOneWidget);
@@ -245,6 +260,9 @@ void main() {
         tester.getTopLeft(_in('zinc', '45 mg/ngày')).dy,
         greaterThanOrEqualTo(tester.getBottomLeft(_in('zinc', 'Kẽm')).dy),
       );
+      await tester.tap(find.text('Kẽm'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('vượt 5', findRichText: true), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

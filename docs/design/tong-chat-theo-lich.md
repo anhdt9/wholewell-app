@@ -1,6 +1,6 @@
 # Thiết kế UX: Tổng các chất theo lịch uống
 
-Trạng thái: Đã duyệt (chủ dự án duyệt 30/12/2026, cách mỗi chất một dòng)  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án duyệt 30/12/2026, cách mỗi chất một dòng; 01/01/2027 yêu cầu gộp chất vượt vào nhóm "Các chất")  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/tong-chat-theo-lich.md](../specs/tong-chat-theo-lich.md)
 
 ## Luồng người dùng
@@ -51,21 +51,20 @@ Thời gian biểu uống (chủ máy)              Thời gian biểu của M�
 │ Theo lịch trong 7 ngày tới, không     │
 │ phải lượng đã uống. Chưa tính thức ăn.│  ← SectionNote
 │                                       │
-│ Vượt giới hạn an toàn (1)             │  ← SectionHeader, chỉ khi có
+│ Các chất (17)                         │  ← SectionHeader
 │ ┌───────────────────────────────────┐ │
-│ │ Kẽm  [Vượt]            45 mg/ngày ⌃│ │  ← chất vượt mở sẵn; số đỏ, nhãn "Vượt" như Hôm nay
-│ │ Giới hạn 40 mg/ngày · vượt 5 mg    │ │  ← cùng câu với mọi cảnh báo vượt
+│ │ Vitamin D  [Vượt]   4400 IU/ngày  ⌄│ │  ← chất vượt đứng đầu; số đỏ, nhãn "Vượt" như Hôm nay; vẫn gập
+│ │ ───────────────────────────────── │ │
+│ │ Kẽm  [Vượt]            45 mg/ngày ⌃│ │  ← đang mở: dòng tên có nền chọn
+│ │ Giới hạn 40 mg/ngày · vượt 5 mg    │ │  ← cùng câu với mọi cảnh báo vượt, chỉ hiện khi mở
 │ │ (13%)                              │ │
 │ │    Viên kẽm                 25 mg  │ │  ← ListSubRow, chạm mở sản phẩm
 │ │    Viên tổng hợp            15 mg  │ │
 │ │    B-complex                 5 mg  │ │
 │ │    Hỏi bác sĩ hoặc dược sĩ nếu cần.│ │
 │ │    (Xem chi tiết)                  │ │  ← nút nhỏ, như nhóm chất ở Hôm nay
-│ └───────────────────────────────────┘ │
-│                                       │
-│ Các chất (16)                         │
-│ ┌───────────────────────────────────┐ │
-│ │ Magie                 200 mg/ngày ⌃│ │  ← đang mở: dòng tên có nền chọn
+│ │ ───────────────────────────────── │ │
+│ │ Magie                 200 mg/ngày ⌃│ │
 │ │ Giới hạn 350 mg/ngày · chỉ tính từ │ │
 │ │ thuốc, thực phẩm bổ sung           │ │
 │ │    Magie                   200 mg  │ │
@@ -85,11 +84,11 @@ Thời gian biểu uống (chủ máy)              Thời gian biểu của M�
 └───────────────────────────────────────┘
 ```
 
-- **Chạm một chất** mở hoặc gập danh sách sản phẩm. Lúc vào màn: chất vượt mở sẵn, chất khác gập, để nhìn lướt được cả danh sách.
+- **Chạm một chất** mở hoặc gập danh sách sản phẩm. Lúc vào màn mọi chất đều gập, kể cả chất vượt (chủ dự án yêu cầu 01/01/2027), để nhìn lướt được cả danh sách.
 - **Sản phẩm** nhiều nhất đứng trước. Uống nhiều lần một ngày thì cộng thành một dòng.
-- **Mỗi chất một dòng khi gập** (chủ dự án duyệt 30/12/2026, để danh sách ngắn). Dòng phụ (ngày nhiều nhất, phần tính vào giới hạn, giới hạn, phạm vi) chỉ hiện khi mở. Riêng chất vượt luôn hiện dòng giới hạn, cả khi gập.
+- **Mỗi chất một dòng khi gập** (chủ dự án duyệt 30/12/2026, để danh sách ngắn). Dòng phụ (ngày nhiều nhất, phần tính vào giới hạn, giới hạn, phạm vi) chỉ hiện khi mở. Chất vượt khi gập có số đỏ và nhãn "Vượt"; mức vượt, sản phẩm và câu hỏi bác sĩ hiện khi mở.
 - **"Ngày nhiều nhất"** hiện trong chất mà tổng không giống nhau ở mọi ngày. Sản phẩm bên trong là của đúng ngày đó. Có chất như vậy thì ghi chú đầu màn thêm câu "Ngày nào lịch khác nhau thì lấy ngày nhiều nhất.".
-- **Ba nhóm, tên và thứ tự theo Hôm nay:** chất vượt; các chất theo đúng thứ tự ở Hôm nay (magie, canxi, vitamin D, các vitamin, vitamin C, kẽm, omega-3, rồi chất còn lại; đạm, chất xơ, natri ở cuối); "Không có mức khuyến nghị" gồm creatine, inositol, bo…, xếp theo tên.
+- **Hai nhóm, tên và thứ tự theo Hôm nay:** "Các chất" gồm chất vượt đứng đầu rồi các chất theo đúng thứ tự ở Hôm nay (magie, canxi, vitamin D, các vitamin, vitamin C, kẽm, omega-3, rồi chất còn lại; đạm, chất xơ, natri ở cuối); "Không có mức khuyến nghị" gồm creatine, inositol, bo…, xếp theo tên.
 - Chất ghi theo tên trên nhãn (kể cả EPA + DHA) không có "Xem chi tiết", vì không có màn Chi tiết chất.
 - **Cách ghi số** giống nhau ở mọi dòng, không dấu ngăn hàng nghìn ("1000 mg", "1400 IU"): "1.000 mg" cạnh "1400 IU" dễ đọc nhầm thành 1 mg.
 
@@ -123,14 +122,14 @@ Cùng bố cục, khác ba chỗ:
 
 - Tiêu đề "Tổng các chất của Mẹ"; giới hạn theo tuổi và giới của Mẹ.
 - Không có "Xem chi tiết", vì màn đó là số liệu của chủ máy.
-- Người nhà không so giới hạn: không có nhóm Vượt, không có dòng giới hạn, ghi chú đầu màn thêm câu "Lịch này không so với giới hạn an toàn."
+- Người nhà không so giới hạn: không có nhãn "Vượt", không có dòng giới hạn, ghi chú đầu màn thêm câu "Lịch này không so với giới hạn an toàn."
 
 ## Trạng thái
 
 | Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
 |---|---|---|---|---|
 | Hai thời gian biểu | Không có chất nào: ẩn dòng | Như hiện nay | Như hiện nay | Không đổi |
-| Tổng các chất | Lịch vừa bị xóa hay tắt: "Chưa có giờ uống nào." Có lịch nhưng sản phẩm chưa có thành phần: "Các sản phẩm trong lịch chưa có thành phần." | `DelayedProgress` | "Chưa đọc được lịch uống." và "Thử lại" | Nhóm "Vượt giới hạn an toàn" đứng đầu, mở sẵn, số đỏ kèm nhãn "Vượt" |
+| Tổng các chất | Lịch vừa bị xóa hay tắt: "Chưa có giờ uống nào." Có lịch nhưng sản phẩm chưa có thành phần: "Các sản phẩm trong lịch chưa có thành phần." | `DelayedProgress` | "Chưa đọc được lịch uống." và "Thử lại" | Chất vượt đứng đầu nhóm "Các chất", số đỏ kèm nhãn "Vượt"; mở ra thấy mức vượt |
 
 - Người nhà vừa bị xóa: màn tự đóng.
 - Qua 0 giờ: tính lại; chất đang mở vẫn mở.
@@ -144,7 +143,7 @@ Cùng bố cục, khác ba chỗ:
 | Ghi chú đầu màn | Theo lịch trong 7 ngày tới, không phải lượng đã uống. Chưa tính thức ăn. |
 | Ghi chú, khi có chất khác nhau giữa các ngày | Ngày nào lịch khác nhau thì lấy ngày nhiều nhất. |
 | Ghi chú, người nhà không so giới hạn | Lịch này không so với giới hạn an toàn. |
-| Tiêu đề nhóm | Vượt giới hạn an toàn ({n}) (chuỗi có sẵn) · Các chất ({n}) · Không có mức khuyến nghị ({n}) (chuỗi có sẵn) |
+| Tiêu đề nhóm | Các chất ({n}), gồm cả chất vượt · Không có mức khuyến nghị ({n}) (chuỗi có sẵn) |
 | Tổng của chất | {lượng} {đơn vị}/ngày · Ít nhất {lượng} {đơn vị}/ngày · Chưa rõ lượng |
 | Dòng phụ | Ngày nhiều nhất · Giới hạn {ul} {đơn vị}/ngày{ · phạm vi} |
 | Dòng phụ, vượt | Giới hạn {ul} {đơn vị}/ngày · vượt {mức} {đơn vị} ({p}%){ · phạm vi} (chuỗi có sẵn của ul-card-unify) |
@@ -159,7 +158,7 @@ Cùng bố cục, khác ba chỗ:
 
 ## Thành phần
 
-- `GroupCard`, `SectionHeader`, `SectionNote`, `ListSubRow` (thụt `nestedIndent`), `StatusTag`, `RowActions` có sẵn. `ExpandRow` của `design_system` thêm ba chỗ tùy chọn: số ở đuôi, nhãn cạnh tên và dòng phụ; chỗ đang dùng không đổi.
+- `GroupCard`, `SectionHeader`, `SectionNote`, `ListSubRow` (thụt `nestedIndent`), `StatusTag`, `RowActions` có sẵn. `ExpandRow` của `design_system` thêm hai chỗ tùy chọn: số ở đuôi, nhãn cạnh tên; chỗ đang dùng không đổi.
 - Dòng giới hạn khi vượt dùng chung phần dựng của `ul_flag_views.dart`, không viết câu riêng.
 - Đơn vị và số theo `NutrientUnits` (người dùng chọn IU cho vitamin D thì màn này cũng IU).
 
