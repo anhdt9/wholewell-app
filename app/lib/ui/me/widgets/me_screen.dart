@@ -12,7 +12,7 @@ import '../../core/date_time_format.dart';
 import '../../core/push_once.dart';
 import '../../core/system_bar_padding.dart';
 import '../view_models/me_view_model.dart';
-import 'text_size_sheet.dart';
+import 'text_size_row.dart';
 
 /// Tab Tôi: bốn nhóm dòng (Hồ sơ và lịch sinh hoạt, Nhắc giờ và hiển thị, Sao lưu, Thông tin).
 class MeScreen extends StatefulWidget {
@@ -28,27 +28,37 @@ class _MeScreenState extends State<MeScreen> {
   // Quay lại từ cài đặt của máy thì đọc lại quyền cho dòng "Nhắc giờ" (đặc tả exact-reminder-notice).
   late final AppLifecycleListener _lifecycle;
 
+  /// Thanh cỡ chữ đứng yên dưới ngón tay khi cả trang đổi cỡ chữ.
+  final _textSizeKey = GlobalKey();
+
+  late final _saves = [widget.viewModel.setThemeMode, widget.viewModel.setTextScale];
+
   @override
   void initState() {
     super.initState();
     widget.viewModel.activate();
     _lifecycle = AppLifecycleListener(onResume: () => unawaited(widget.viewModel.refreshReminderAccess()));
-    widget.viewModel.setThemeMode.addListener(_onThemeModeResult);
+    for (final save in _saves) {
+      save.addListener(_onSaveResult);
+    }
   }
 
   @override
   void dispose() {
-    widget.viewModel.setThemeMode.removeListener(_onThemeModeResult);
+    for (final save in _saves) {
+      save.removeListener(_onSaveResult);
+    }
     _lifecycle.dispose();
     super.dispose();
   }
 
-  /// Đổi giao diện lỗi thì báo như mọi lần ghi khác, rồi xóa kết quả để không báo lại.
-  void _onThemeModeResult() {
-    final command = widget.viewModel.setThemeMode;
-    if (!command.error || !mounted) return;
-    command.clearResult();
-    AppFeedback.showSnack(context, AppLocalizations.of(context).saveFailedSnack);
+  /// Đổi giao diện, cỡ chữ lỗi thì báo như mọi lần ghi khác, rồi xóa kết quả để không báo lại.
+  void _onSaveResult() {
+    if (!mounted) return;
+    for (final save in _saves.where((s) => s.error)) {
+      save.clearResult();
+      AppFeedback.showSnack(context, AppLocalizations.of(context).saveFailedSnack);
+    }
   }
 
   static String _mealSummary(AppLocalizations l10n, DayTimesSettings s) {
@@ -83,7 +93,8 @@ class _MeScreenState extends State<MeScreen> {
         // Lần sao lưu gần nhất của cả tệp và Drive (đặc tả audit-decisions-2026-12, T1).
         final backup = vm.backupStatus;
         final lastBackup = backup.lastAt;
-        return ListView(
+        return AnchoredListView(
+          anchor: _textSizeKey,
           // Đáy chừa thanh tab nổi của màn chính (MediaQuery, thiết kế floating-nav).
           padding: const EdgeInsets.only(bottom: AppSpacing.lg).withSystemBottom(context),
           children: [
@@ -138,12 +149,8 @@ class _MeScreenState extends State<MeScreen> {
               ),
               // Giao diện ra ngoài, một chạm: theo máy, sáng hay tối (chủ dự án yêu cầu 06/12/2026).
               _ThemeRow(mode: vm.themeMode, onChanged: vm.setThemeMode.execute),
-              _MeRow(
-                icon: AppDuotone.textSize,
-                title: l10n.textSizeTitle,
-                subtitle: l10n.textSizePercent((currentTextScale(context, vm) * 100).round()),
-                onTap: () => unawaited(showTextSizeSheet(context, vm)),
-              ),
+              // Chỉnh ngay tại dòng, không mở bảng (chủ dự án yêu cầu 02/01/2027).
+              TextSizeRow(viewModel: vm, sliderKey: _textSizeKey),
             ]),
             SectionHeader.aboveCard(l10n.meGroupBackup),
             _group([

@@ -1895,8 +1895,11 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - "Đã hiểu" nhớ theo loại lưu ý, không theo giờ hay sản phẩm: loại đã hiểu không lên Hôm nay nữa, chuông vẫn liệt kê nhưng không tính vào huy hiệu. Loại lưu ý mới vẫn hiện một lần. Lưu ý đã hiểu ở bản cũ vẫn được nhớ. Đặc tả [alerts-improve-1](specs/alerts-improve-1.md), mục D đã sửa.
     - Thẻ vi chất: mỗi chất một khối, nền trắng và xanh bạc hà rất nhạt xen kẽ (`StripedRows` của `design_system`), đệm dọc 8 thay 4. Dải ô của Vitamin tổng hợp: ô chưa đạt là ô rỗng có viền, trước đó chìm trên nền xanh khi mở nhóm; thanh của mỗi chất có viền mảnh.
 
-365. **Cỡ chữ riêng của app** (chủ dự án yêu cầu 02/01/2027, nhánh `tinh-nang/co-chu-rieng`; [đặc tả](specs/co-chu-rieng.md), [thiết kế](design/co-chu-rieng.md) chủ dự án duyệt 02/01/2027). **Code xong, chờ chủ dự án gộp.**
+365. **Cỡ chữ riêng của app** (chủ dự án yêu cầu 02/01/2027, nhánh `tinh-nang/co-chu-rieng`; [đặc tả](specs/co-chu-rieng.md), [thiết kế](design/co-chu-rieng.md) chủ dự án duyệt 02/01/2027). **Đã gộp** 02/01/2027 ([PR #395](https://github.com/anhdt9/wholewell-app/pull/395)), CI qua.
     - Tôi → "Cỡ chữ": một thanh trượt, mỗi nấc là một mức của thanh cỡ chữ trong Cài đặt của máy; kéo thì chữ mẫu đổi, thả tay là cả app đổi và nhớ luôn. Chưa kéo lần nào thì app dùng cỡ chữ của máy như trước. Thông báo, widget vẫn theo máy.
     - App hỏi Android cỡ thật của chữ ở từng mức (`TextScaleHost`), nên đúng cả cách phóng không đều từ Android 14. Đo trên máy ảo Android 16 (02/01/2027): cỡ chữ trong app khớp cỡ của máy ở cả bảy mức và mức 80%.
     - Kèm: thanh tab không còn tràn trong lúc co lại khi đổi cỡ chữ.
-    - **Còn phải làm trên S24:** so các mức trong app với thanh cỡ chữ của Samsung (Samsung dùng thang riêng).
+    - **Còn phải làm trên S24:** so các mức trong app với thanh cỡ chữ của Samsung (Samsung dùng thang riêng). Ảnh chủ dự án chụp 02/01/2027: app hiện bảy nấc.
+
+366. **Thanh cỡ chữ nằm ngay ở dòng "Cỡ chữ" của tab Tôi** (chủ dự án yêu cầu 02/01/2027, nhánh `tinh-nang/thanh-co-chu-o-toi`; sửa [thiết kế](design/co-chu-rieng.md)). **Code xong, chờ chủ dự án gộp.**
+    - Thanh cùng hàng với tên, kéo ngay tại dòng; bỏ bảng có chữ mẫu. Cả trang đổi cỡ thì thanh vẫn đứng yên dưới ngón tay (`AnchoredListView`). Đặt tay lên thanh rồi cuộn trang thì không đổi cỡ chữ.

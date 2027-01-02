@@ -6549,7 +6549,7 @@
   },
   "textSizeTitle": "Cỡ chữ",
   "@textSizeTitle": {
-    "description": "Tab Tôi: dòng và tiêu đề bảng chọn cỡ chữ riêng của app."
+    "description": "Tab Tôi: dòng có thanh chọn cỡ chữ riêng của app."
   },
   "textSizePercent": "{percent}%",
   "@textSizePercent": {
@@ -6560,26 +6560,6 @@
   "@textSizePercentSpoken": {
     "description": "Trình đọc màn hình đọc nấc của thanh cỡ chữ.",
     "placeholders": {"percent": {"type": "int"}}
-  },
-  "textSizeLetter": "A",
-  "@textSizeLetter": {
-    "description": "Chữ nhỏ và chữ lớn ở hai đầu thanh cỡ chữ."
-  },
-  "textSizeSampleName": "Magie",
-  "@textSizeSampleName": {
-    "description": "Bảng Cỡ chữ: tên chất trong chữ mẫu."
-  },
-  "textSizeSampleAmount": "220/420 mg",
-  "@textSizeSampleAmount": {
-    "description": "Bảng Cỡ chữ: lượng trong chữ mẫu."
-  },
-  "textSizeSampleNote": "Từ bổ sung và món ăn hôm nay",
-  "@textSizeSampleNote": {
-    "description": "Bảng Cỡ chữ: dòng phụ trong chữ mẫu."
-  },
-  "textSizeNote": "Chỉ đổi trong app. Thông báo và widget vẫn theo máy.",
-  "@textSizeNote": {
-    "description": "Bảng Cỡ chữ: phạm vi của lựa chọn."
   },
   "displayThemeHeader": "Giao diện",
   "@displayThemeHeader": {

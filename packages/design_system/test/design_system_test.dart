@@ -1053,47 +1053,133 @@ void main() {
       expect(tester.widget<Divider>(dividers.first).indent, GroupCard.iconRowTextInset);
     });
 
-    testWidgets('thanh trượt theo nấc: báo từng nấc khi kéo, báo xong khi thả; chữ hai đầu không theo cỡ chữ', (
-      tester,
-    ) async {
+    testWidgets('dòng có thanh trượt nấc: cùng hàng với tên, kéo đổi từng nấc, thả tay mới báo xong', (tester) async {
       _phone(tester);
-      var index = 1;
       final changed = <int>[];
       final ended = <int>[];
+      var cancelled = 0;
+      var index = 1;
+      final scale = ValueNotifier(1.0);
+      addTearDown(scale.dispose);
       await tester.pumpWidget(
-        app(
-          MediaQuery.withClampedTextScaling(
-            minScaleFactor: 2,
-            child: StatefulBuilder(
-              builder: (context, setState) => StepSlider(
-                count: 5,
-                index: index,
-                onChanged: (i) => setState(() => changed.add(index = i)),
-                onChangeEnd: ended.add,
-                smallLabel: 'A',
-                semanticsLabel: 'Cỡ chữ',
-                semanticsValue: (i) => 'nấc $i',
+        MaterialApp(
+          theme: _theme(Brightness.light),
+          home: Scaffold(
+            body: ValueListenableBuilder(
+              valueListenable: scale,
+              builder: (context, value, child) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(value)),
+                child: child!,
+              ),
+              child: StatefulBuilder(
+                builder: (context, setState) => ListView(
+                  children: [
+                    GroupCard(
+                      children: [
+                        StepSliderRow(
+                          leading: const IconBadge(AppDuotone.textSize),
+                          title: 'Cỡ chữ',
+                          value: '$index',
+                          count: 5,
+                          index: index,
+                          onChanged: (i) => setState(() => changed.add(index = i)),
+                          onChangeEnd: ended.add,
+                          onCancel: () => cancelled++,
+                          labelOf: (i) => i == 4 ? '100' : '$i',
+                          semanticsValue: (i) => 'nấc $i',
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 2000),
+                  ],
+                ),
               ),
             ),
           ),
         ),
       );
-      final letters = find.text('A');
-      expect(tester.getSize(letters.first).height, lessThan(tester.getSize(letters.last).height));
-      expect(tester.getSize(letters.last).height, lessThan(30), reason: 'không phóng theo cỡ chữ 200%');
       expect(find.semantics.byValue('nấc 1'), findsOne);
+      const inset = AppSize.rowGap + 10;
+      final title = find.text('Cỡ chữ');
       final rect = tester.getRect(find.byType(Slider));
-      final step = (rect.width - 48) / 4;
-      final gesture = await tester.startGesture(Offset(rect.left + 24 + step, rect.center.dy));
+      expect(rect.height, greaterThanOrEqualTo(AppSize.minTarget));
+      expect(rect.center.dy, closeTo(tester.getCenter(title).dy, 1), reason: 'cùng hàng');
+      expect(rect.left, closeTo(tester.getRect(title).right, 0.5));
+      expect(tester.getSize(find.byType(StepSliderRow)).height, 48, reason: 'cao bằng dòng một hàng khác');
+      final step = (rect.width - 2 * inset) / 4;
+      final start = Offset(rect.left + inset + step, rect.center.dy);
+      final gesture = await tester.startGesture(start);
       for (var i = 0; i < 3; i++) {
         await gesture.moveBy(Offset(step, 0));
         await tester.pump();
       }
       expect(changed.last, 4);
       expect(ended, isEmpty);
+      expect(tester.getRect(find.byType(Slider)), rect, reason: 'giá trị dài ngắn không làm thanh đổi cỡ');
       await gesture.up();
       await tester.pumpAndSettle();
       expect(ended, [4]);
+
+      // Đặt tay lên thanh rồi cuộn trang: không tính là chọn.
+      final scroll = await tester.startGesture(start);
+      await tester.pump(const Duration(milliseconds: 200));
+      await scroll.moveBy(const Offset(0, -30));
+      await scroll.moveBy(const Offset(0, -30));
+      await tester.pump();
+      await scroll.up();
+      await tester.pumpAndSettle();
+      expect(tester.getRect(find.byType(Slider)).top, lessThan(rect.top), reason: 'trang đã cuộn');
+      expect(ended, [4]);
+      expect(cancelled, 1);
+
+      // Chữ lớn, hết chỗ cạnh tên: thanh xuống hàng dưới, nút ở nấc đầu thẳng cột chữ.
+      scale.value = 2.6;
+      await tester.pumpAndSettle();
+      final below = tester.getRect(find.byType(Slider));
+      expect(below.top, greaterThanOrEqualTo(tester.getRect(title).bottom));
+      expect(below.left + AppSize.rowGap, closeTo(tester.getRect(title).left, 0.5));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('danh sách giữ dòng neo đứng yên khi cỡ chữ đổi, không cuộn quá đầu', (tester) async {
+      _phone(tester);
+      final anchor = GlobalKey();
+      final scale = ValueNotifier(1.0);
+      addTearDown(scale.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: _theme(Brightness.light),
+          home: Scaffold(
+            body: ValueListenableBuilder(
+              valueListenable: scale,
+              builder: (context, value, child) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(value)),
+                child: child!,
+              ),
+              child: AnchoredListView(
+                anchor: anchor,
+                children: [
+                  for (var i = 0; i < 30; i++) ListRow(key: i == 8 ? anchor : null, title: 'Dòng $i', subtitle: 'phụ'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      double top() => tester.getTopLeft(find.byKey(anchor)).dy;
+      final before = top();
+      for (final value in [2.0, 1.3, 1.0]) {
+        scale.value = value;
+        await tester.pump();
+        expect(top(), closeTo(before, 0.5), reason: 'ngay khung hình đầu ở cỡ $value');
+        await tester.pumpAndSettle();
+        expect(top(), closeTo(before, 0.5));
+      }
+      expect(tester.state<ScrollableState>(find.byType(Scrollable)).position.pixels, closeTo(0, 0.5));
+      scale.value = 0.85;
+      await tester.pumpAndSettle();
+      expect(top(), lessThan(before));
+      expect(tester.state<ScrollableState>(find.byType(Scrollable)).position.pixels, 0);
       expect(tester.takeException(), isNull);
     });
 
