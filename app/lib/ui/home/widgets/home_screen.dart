@@ -74,23 +74,14 @@ class _HomeScreenState extends State<HomeScreen> {
     widget.supplementsRequests?.addListener(_onSupplementsRequest);
     widget.todayViewModel.addListener(_onTodayMeta);
     _fabLeft = widget.todayViewModel.fabLeft;
-    _viewingToday = widget.todayViewModel.viewingToday;
   }
 
-  /// Nút tròn ở bên trái (Tôi → Hiển thị) và trạng thái đang xem hôm nay (đổi tông vầng đầu trang). Chỉ dựng lại màn
-  /// khi hai giá trị này đổi, không theo mọi thay đổi của Hôm nay.
+  /// Nút tròn ở bên trái (Tôi → Hiển thị). Chỉ dựng lại màn khi giá trị này đổi, không theo mọi thay đổi của Hôm nay.
   bool _fabLeft = false;
-  bool _viewingToday = true;
 
   void _onTodayMeta() {
     final left = widget.todayViewModel.fabLeft;
-    final today = widget.todayViewModel.viewingToday;
-    if ((left != _fabLeft || today != _viewingToday) && mounted) {
-      setState(() {
-        _fabLeft = left;
-        _viewingToday = today;
-      });
-    }
+    if (left != _fabLeft && mounted) setState(() => _fabLeft = left);
   }
 
   void _onSupplementsRequest() {
@@ -114,7 +105,6 @@ class _HomeScreenState extends State<HomeScreen> {
       old.todayViewModel.removeListener(_onTodayMeta);
       widget.todayViewModel.addListener(_onTodayMeta);
       _fabLeft = widget.todayViewModel.fabLeft;
-      _viewingToday = widget.todayViewModel.viewingToday;
     }
   }
 
@@ -252,40 +242,16 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// Độ đậm vầng sắc của tab Hôm nay, Bổ sung (gấp đôi mặc định).
-  static const double _glowIntensity = 2;
-
-  Color _glowColor(BuildContext context) {
-    final ds = context.dsColors;
-    return _tab == 1 ? ds.series2.color : (_viewingToday ? ds.brand.color : ds.sectionTitle);
-  }
-
-  double _glowOpacityFor(int tab) => tab == 1 ? 0.8 : 1;
-
-  /// Nền thanh trên khi nội dung cuộn dưới nó: liền màu với vầng phía sau.
-  Color _barTint(BuildContext context) =>
-      AmbientTopGlow.topTint(context, _glowColor(context), intensity: _glowIntensity, opacity: _glowOpacityFor(_tab));
-
   Widget _scaffold(BuildContext context, AppLocalizations l10n, TodayViewModel today) {
-    return AmbientScaffold(
-      // Nội dung chạy sau thanh tab nổi; danh sách các tab chừa đáy theo MediaQuery (thiết kế floating-nav). Tab Hôm
-      // nay, Bổ sung: vầng sắc phủ cả màn, đậm gấp đôi, đứng yên khi cuộn (chủ dự án 21/12/2026).
+    return Scaffold(
+      // Nội dung chạy sau thanh tab nổi; danh sách các tab chừa đáy theo MediaQuery (thiết kế floating-nav). Ba tab cùng
+      // nền phẳng (chủ dự án 02/01/2027, thiết kế giao-dien-sinh-dong).
       extendBody: true,
-      glowVisible: _tab < 2,
-      glowColor: _glowColor(context),
-      glowOpacity: _glowOpacityFor(_tab),
-      glowFill: true,
-      glowIntensity: _glowIntensity,
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(kToolbarHeight),
         child: _tab == 0
             ? ListenableBuilder(listenable: today, builder: (context, _) => _dateBar(context, today))
-            : DsAppBar.tab(
-                key: ValueKey(_tab),
-                transparentWhenAtTop: _tab == 1,
-                scrolledColor: _tab == 1 ? _barTint(context) : null,
-                title: Text(_tab == 1 ? l10n.homeTabSupplements : l10n.homeTabMe),
-              ),
+            : DsAppBar.tab(key: ValueKey(_tab), title: Text(_tab == 1 ? l10n.homeTabSupplements : l10n.homeTabMe)),
       ),
       body: RepaintBoundary(
         child: Stack(
@@ -366,8 +332,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final canPrev = day.isAfter(DateTime(2020, 1, 2));
     return DsAppBar.tab(
       key: ValueKey(_tab),
-      transparentWhenAtTop: true,
-      scrolledColor: _barTint(context),
       // Chỉ tên ngày là tiêu đề; các nút trong cụm giữa không nằm trong nút tiêu đề.
       excludeHeaderSemantics: true,
       titleSpacing: 0,

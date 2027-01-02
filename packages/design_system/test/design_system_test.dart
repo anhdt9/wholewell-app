@@ -5,6 +5,7 @@ import 'dart:ui' show SemanticsAction;
 import 'package:design_system/design_system.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter/services.dart' show SystemChrome;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 import 'package:material_ui/material_ui.dart';
@@ -2632,7 +2633,7 @@ void main() {
       );
       AppBar bar() => tester.widget<AppBar>(find.byType(AppBar));
       Color? barBg() => bar().backgroundColor;
-      expect(barBg(), Colors.transparent);
+      expect(barBg()!.a, 0);
       expect(
         find.descendant(
           of: find.byType(AmbientTopGlow),
@@ -2709,7 +2710,7 @@ void main() {
           ),
         ),
       );
-      expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, Colors.transparent);
+      expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor!.a, 0);
     });
 
     testWidgets('AmbientScaffold với fadeOnScroll tự mờ vầng sáng khi cuộn xuống', (tester) async {
@@ -2738,61 +2739,26 @@ void main() {
       expect(glowBox(), findsNothing);
     });
 
-    testWidgets(
-      'vầng phủ cả màn (glowFill): cao bằng màn, đậm theo glowIntensity, đáy vẫn có sắc, cuộn không mờ; thanh '
-      'trên khi cuộn có nền topTint',
-      (tester) async {
-        tester.view.physicalSize = const Size(400, 800);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        final color = testPalette.light.brand.color;
-        late BuildContext ctx;
+    testWidgets('thanh trên trong suốt: giờ, pin của máy tối trên nền sáng, sáng trên nền tối', (tester) async {
+      for (final (brightness, icons) in [(Brightness.light, Brightness.dark), (Brightness.dark, Brightness.light)]) {
         await tester.pumpWidget(
           MaterialApp(
-            theme: _theme(),
-            home: Builder(
-              builder: (context) {
-                ctx = context;
-                return AmbientScaffold(
-                  glowColor: color,
-                  glowFill: true,
-                  glowIntensity: 2,
-                  appBar: DsAppBar(
-                    title: const Text('Hôm nay'),
-                    transparentWhenAtTop: true,
-                    scrolledColor: AmbientTopGlow.topTint(context, color, intensity: 2),
-                  ),
-                  body: ListView(children: const [SizedBox(height: 2000)]),
-                );
-              },
+            key: ValueKey(brightness),
+            theme: _theme(brightness),
+            home: AmbientScaffold(
+              appBar: const DsAppBar(title: Text('Nước uống'), transparentWhenAtTop: true),
+              body: ListView(children: const [SizedBox(height: 1200)]),
             ),
           ),
         );
-        final glow = find.descendant(
-          of: find.byType(AmbientTopGlow),
-          matching: find.byWidgetPredicate(
-            (w) =>
-                w is DecoratedBox && w.decoration is BoxDecoration && (w.decoration as BoxDecoration).gradient != null,
-          ),
-        );
-        expect(tester.getSize(glow).height, 800);
-        final gradient = (tester.widget<DecoratedBox>(glow).decoration as BoxDecoration).gradient! as RadialGradient;
-        // Gấp đôi (0,14 × 2), chặn ở mức chữ tiêu đề nhóm và chữ phụ còn đạt 4,5:1.
-        final peak = gradient.colors.first.a;
-        expect(peak, greaterThan(0.14));
-        expect(peak, lessThanOrEqualTo(0.28 + 1e-6));
-        expect(peak, moreOrLessEquals(AmbientTopGlow.maxAlpha(ctx, color).clamp(0, 0.28), epsilon: 0.005));
-        expect(gradient.colors.last.a, greaterThan(0), reason: 'đáy màn vẫn có sắc');
-
-        await tester.drag(find.byType(ListView), const Offset(0, -400));
         await tester.pumpAndSettle();
-        expect(glow, findsOneWidget, reason: 'cuộn không làm mờ vầng');
-        expect(
-          tester.widget<AppBar>(find.byType(AppBar)).backgroundColor,
-          AmbientTopGlow.topTint(ctx, color, intensity: 2),
-        );
-      },
-    );
+        expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor!.a, 0);
+        expect(SystemChrome.latestStyle?.statusBarIconBrightness, icons, reason: 'ở đỉnh trang, $brightness');
+        await tester.drag(find.byType(ListView), const Offset(0, -300));
+        await tester.pumpAndSettle();
+        expect(SystemChrome.latestStyle?.statusBarIconBrightness, icons, reason: 'đã cuộn, $brightness');
+      }
+    });
 
     testWidgets('Chevron.expand xoay mượt khi đổi trạng thái và kết thúc đúng icon', (tester) async {
       Widget buildChevron(bool expanded, {bool disable = false}) => MaterialApp(

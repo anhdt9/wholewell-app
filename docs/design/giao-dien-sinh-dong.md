@@ -176,3 +176,13 @@ hiện" và "gấp đôi".
 - Thanh trên: trong suốt khi ở đầu trang; nội dung cuộn dưới thì nền đặc cùng tông với vầng (`AmbientTopGlow.topTint`)
   kèm vạch viền mờ.
 - Màn Nước uống, Lịch tập, Vận động 7 ngày, Chào mừng giữ vầng đỉnh màn mờ dần khi cuộn như cũ. Tab Tôi giữ nền phẳng.
+
+## Đổi ngày 02/01/2027: tab Hôm nay, Bổ sung về nền phẳng
+
+Chủ dự án thấy nền màu làm màn khó nhìn hơn và chọn nền phẳng. Phần này thay mục ngày 21/12/2026 và mục 1 của Đợt 1 cho
+hai tab.
+
+- Ba tab Hôm nay, Bổ sung, Tôi cùng nền phẳng (`canvas`), cả khi cuộn và khi xem ngày cũ. Màu chỉ còn ở chỗ có ý nghĩa:
+  thanh lượng chất, "Vượt", nút chính. Chữ xám ngoài thẻ đo trên S24 từ 4,8:1 lên 5,7:1.
+- Màn Nước uống, Lịch tập, Vận động 7 ngày, Chào mừng giữ vầng đỉnh màn. Ở mọi màn có thanh trên trong suốt, giờ và pin
+  của máy phải theo nền: tối trên nền sáng, sáng trên nền tối.
