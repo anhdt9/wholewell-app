@@ -1,6 +1,6 @@
 # Thiết kế UX: Đọc to khi đến giờ uống
 
-Trạng thái: Nháp  <!-- Nháp | Đã duyệt -->
+Trạng thái: Đã duyệt (chủ dự án, 02/01/2027)  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/doc-to-nhac-uong.md](../specs/doc-to-nhac-uong.md)
 
 ## Luồng người dùng
