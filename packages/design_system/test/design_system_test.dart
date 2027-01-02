@@ -1053,6 +1053,50 @@ void main() {
       expect(tester.widget<Divider>(dividers.first).indent, GroupCard.iconRowTextInset);
     });
 
+    testWidgets('thanh trượt theo nấc: báo từng nấc khi kéo, báo xong khi thả; chữ hai đầu không theo cỡ chữ', (
+      tester,
+    ) async {
+      _phone(tester);
+      var index = 1;
+      final changed = <int>[];
+      final ended = <int>[];
+      await tester.pumpWidget(
+        app(
+          MediaQuery.withClampedTextScaling(
+            minScaleFactor: 2,
+            child: StatefulBuilder(
+              builder: (context, setState) => StepSlider(
+                count: 5,
+                index: index,
+                onChanged: (i) => setState(() => changed.add(index = i)),
+                onChangeEnd: ended.add,
+                smallLabel: 'A',
+                semanticsLabel: 'Cỡ chữ',
+                semanticsValue: (i) => 'nấc $i',
+              ),
+            ),
+          ),
+        ),
+      );
+      final letters = find.text('A');
+      expect(tester.getSize(letters.first).height, lessThan(tester.getSize(letters.last).height));
+      expect(tester.getSize(letters.last).height, lessThan(30), reason: 'không phóng theo cỡ chữ 200%');
+      expect(find.semantics.byValue('nấc 1'), findsOne);
+      final rect = tester.getRect(find.byType(Slider));
+      final step = (rect.width - 48) / 4;
+      final gesture = await tester.startGesture(Offset(rect.left + 24 + step, rect.center.dy));
+      for (var i = 0; i < 3; i++) {
+        await gesture.moveBy(Offset(step, 0));
+        await tester.pump();
+      }
+      expect(changed.last, 4);
+      expect(ended, isEmpty);
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(ended, [4]);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('nền xen kẽ: mục lẻ nền thẻ, mục chẵn nền nhạt; chữ phụ và rãnh vẫn thấy rõ; chạm được', (
       tester,
     ) async {

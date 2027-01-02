@@ -688,6 +688,49 @@ class PbAppInfo {
   }
 }
 
+/// Một mức của thanh cỡ chữ trong Cài đặt của máy (đặc tả co-chu-rieng): hệ số và cỡ hiện ra của chữ cỡ 1, 2, 3…
+class PbTextScaleLevel {
+  PbTextScaleLevel({required this.scale, required this.sizes});
+
+  double scale;
+
+  List<double> sizes;
+
+  List<Object?> _toList() {
+    return <Object?>[scale, sizes];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static PbTextScaleLevel decode(Object result) {
+    result as List<Object?>;
+    return PbTextScaleLevel(scale: result[0]! as double, sizes: (result[1]! as List<Object?>).cast<double>());
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! PbTextScaleLevel || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(scale, other.scale) && _deepEquals(sizes, other.sizes);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'PbTextScaleLevel(scale: $scale, sizes: $sizes)';
+  }
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -731,6 +774,9 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is PbAppInfo) {
       buffer.putUint8(140);
       writeValue(buffer, value.encode());
+    } else if (value is PbTextScaleLevel) {
+      buffer.putUint8(141);
+      writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
     }
@@ -765,6 +811,8 @@ class _PigeonCodec extends StandardMessageCodec {
         return PbExpiryEntry.decode(readValue(buffer)!);
       case 140:
         return PbAppInfo.decode(readValue(buffer)!);
+      case 141:
+        return PbTextScaleLevel.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -1521,6 +1569,38 @@ class ReminderSpeechHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+}
+
+class TextScaleHostApi {
+  /// Constructor for [TextScaleHostApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  TextScaleHostApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  /// Mở tài nguyên của app Cài đặt nên chạy ở luồng nền.
+  Future<List<PbTextScaleLevel>> levels() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.wholewell.TextScaleHostApi.levels$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return (pigeonVar_replyValue! as List<Object?>).cast<PbTextScaleLevel>();
   }
 }
 

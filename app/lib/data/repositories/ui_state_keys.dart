@@ -51,6 +51,9 @@ abstract final class UiStateKeys {
   /// Giao diện: `light` hoặc `dark`; không có khóa là theo máy (Tôi → Hiển thị, 06/12/2026).
   static const themeMode = 'theme_mode';
 
+  /// Cỡ chữ riêng của app, hệ số như "1.15"; thiếu là dùng cỡ chữ của máy (đặc tả co-chu-rieng).
+  static const textScale = 'text_scale';
+
   /// `left`: nút tròn ghi món, thêm sản phẩm ở bên trái (Tôi → Hiển thị, chủ dự án duyệt 11/12/2026); không có khóa là
   /// bên phải.
   static const fabSide = 'fab_side';

@@ -38,6 +38,7 @@ import '../data/services/app_info_service.dart';
 import '../data/services/home_widget_service.dart';
 import '../data/services/speech_input_service.dart';
 import '../data/services/speech_output_service.dart';
+import '../data/services/text_scale_service.dart';
 import '../data/services/backup_file_service.dart';
 import '../data/services/barcode_service.dart';
 import '../data/services/screen_privacy_service.dart';
@@ -56,6 +57,7 @@ import '../data/services/notification_service.dart';
 import '../data/services/ocr_service.dart';
 import '../data/services/session_lifecycle.dart';
 import '../domain/models/food_data_coverage.dart';
+import '../domain/text_scale.dart';
 import '../platform/android_db_key_store.dart';
 import '../platform/bundled_db_asset_store.dart';
 import '../platform/perf_probe.dart';
@@ -100,6 +102,7 @@ Future<AppBootstrap> bootstrap() async {
     homeWidget: PigeonHomeWidgetService(),
     speech: PigeonSpeechInputService(),
     speechOutput: PigeonSpeechOutputService(),
+    textScaleService: PigeonTextScaleService(),
     notifications: PigeonNotificationService(),
     backupFiles: const PlatformBridgeBackupFileService(),
     googleAuth: googleAuth,
@@ -150,6 +153,7 @@ class AppBootstrap implements SessionLifecycle {
     HomeWidgetService? homeWidget,
     SpeechInputService? speech,
     SpeechOutputService? speechOutput,
+    TextScaleService? textScaleService,
   }) : webLinks = webLinks ?? FakeWebLinkService(),
        screenPrivacy = screenPrivacy ?? FakeScreenPrivacyService(),
        errorLog = errorLog ?? FakeErrorLogService(),
@@ -157,6 +161,7 @@ class AppBootstrap implements SessionLifecycle {
        homeWidget = homeWidget ?? FakeHomeWidgetService(),
        speech = speech ?? FakeSpeechInputService(),
        speechOutput = speechOutput ?? FakeSpeechOutputService(),
+       _textScaleService = textScaleService ?? FakeTextScaleService(),
        _openFoodLibrary = openFoodLibrary,
        _openDsldLibrary = openDsldLibrary,
        _backupFiles = backupFiles,
@@ -254,6 +259,12 @@ class AppBootstrap implements SessionLifecycle {
 
   /// Đọc to lời nhắc bằng giọng của máy (đặc tả doc-to-nhac-uong); bản giả (không có giọng) khi không truyền.
   final SpeechOutputService speechOutput;
+
+  /// Hỏi các mức cỡ chữ của máy (đặc tả co-chu-rieng); bản giả (bảy mức Android gốc) khi không truyền.
+  final TextScaleService _textScaleService;
+
+  /// Các mức cỡ chữ của máy; bảy mức Android gốc tới khi hỏi xong lúc mở app.
+  final ValueNotifier<TextScales> textScales = ValueNotifier(TextScales.standard);
   final NotificationService notifications;
   final BackupFileService _backupFiles;
   final Future<FoodLibraryRepository> Function()? _openFoodLibrary;
@@ -327,13 +338,19 @@ class AppBootstrap implements SessionLifecycle {
   @override
   final ValueNotifier<int> journalLoads = ValueNotifier<int>(0);
 
+  bool _disposed = false;
+
   @override
   Future<void> start() async {
+    // Chạy song song với mở CSDL (chậm hơn), nên không kéo dài lúc mở app.
+    final textScalesReady = _loadTextScales();
     await _waitForBackgroundLog();
     await PerfProbe.step('session_start', () async {
       await sessionRepository.start(
         onReady: () async {
           PerfProbe.mark('db_open');
+          // Cỡ chữ riêng đọc được cùng cài đặt: có bảng phóng trước thì màn đầu không nháy cỡ.
+          await textScalesReady;
           await _onJournalReady();
           // Mốc `today_ready` ghi ở TodayScreen khi lần đầu có báo cáo ngày (rà soát P1-6), không ghi ở đây.
         },
@@ -345,6 +362,11 @@ class AppBootstrap implements SessionLifecycle {
     unawaited(ocr.purgeTempImages());
     unawaited(_backupFiles.purgeTempFiles());
     await drive.checkState();
+  }
+
+  Future<void> _loadTextScales() async {
+    final scales = await _textScaleService.load();
+    if (!_disposed) textScales.value = scales;
   }
 
   /// Phần ghi nền từ thông báo đang chạy (app được mở đúng lúc đó) thì chờ xong rồi mới mở CSDL, để không có hai kết
@@ -458,6 +480,8 @@ class AppBootstrap implements SessionLifecycle {
   }
 
   void dispose() {
+    _disposed = true;
+    textScales.dispose();
     dsld.dispose();
     drive.dispose();
     foodLibraryService.dispose();

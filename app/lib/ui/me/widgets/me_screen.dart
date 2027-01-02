@@ -12,6 +12,7 @@ import '../../core/date_time_format.dart';
 import '../../core/push_once.dart';
 import '../../core/system_bar_padding.dart';
 import '../view_models/me_view_model.dart';
+import 'text_size_sheet.dart';
 
 /// Tab Tôi: bốn nhóm dòng (Hồ sơ và lịch sinh hoạt, Nhắc giờ và hiển thị, Sao lưu, Thông tin).
 class MeScreen extends StatefulWidget {
@@ -137,6 +138,12 @@ class _MeScreenState extends State<MeScreen> {
               ),
               // Giao diện ra ngoài, một chạm: theo máy, sáng hay tối (chủ dự án yêu cầu 06/12/2026).
               _ThemeRow(mode: vm.themeMode, onChanged: vm.setThemeMode.execute),
+              _MeRow(
+                icon: AppDuotone.textSize,
+                title: l10n.textSizeTitle,
+                subtitle: l10n.textSizePercent((currentTextScale(context, vm) * 100).round()),
+                onTap: () => unawaited(showTextSizeSheet(context, vm)),
+              ),
             ]),
             SectionHeader.aboveCard(l10n.meGroupBackup),
             _group([

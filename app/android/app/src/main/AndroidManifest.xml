@@ -96,5 +96,7 @@
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE"/>
         </intent>
+        <!-- Đọc các mức của thanh cỡ chữ trong Cài đặt (Android 11+; đặc tả co-chu-rieng). -->
+        <package android:name="com.android.settings"/>
     </queries>
 </manifest>

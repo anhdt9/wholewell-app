@@ -320,6 +320,20 @@ abstract class ReminderSpeechHostApi {
   void openVoiceSettings();
 }
 
+/// Một mức của thanh cỡ chữ trong Cài đặt của máy (đặc tả co-chu-rieng): hệ số và cỡ hiện ra của chữ cỡ 1, 2, 3…
+class PbTextScaleLevel {
+  PbTextScaleLevel({required this.scale, required this.sizes});
+  double scale;
+  List<double> sizes;
+}
+
+@HostApi()
+abstract class TextScaleHostApi {
+  /// Mở tài nguyên của app Cài đặt nên chạy ở luồng nền.
+  @TaskQueue(type: TaskQueueType.serialBackgroundThread)
+  List<PbTextScaleLevel> levels();
+}
+
 /// Bản chụp lịch hôm nay cho widget 4×1: giờ, nhóm mã lịch và mô tả sản phẩm, thành phần chất đã xác nhận.
 @HostApi()
 abstract class HomeWidgetHostApi {

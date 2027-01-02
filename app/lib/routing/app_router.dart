@@ -3,6 +3,7 @@
 /// chưa lưu và màn sửa mục màn cha đã tải mới mở bằng `Navigator.push` (docs/architecture.md, mục 3).
 library;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:go_router/go_router.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,6 +39,7 @@ import '../data/services/speech_input_service.dart';
 import '../data/services/speech_output_service.dart';
 import '../data/services/web_link_service.dart';
 import '../domain/models/food_data_coverage.dart';
+import '../domain/text_scale.dart';
 import '../ui/activity/view_models/activity_weekly_view_model.dart';
 import '../ui/activity/widgets/activity_weekly_screen.dart';
 import '../ui/backup/view_models/backup_view_model.dart';
@@ -433,6 +435,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                   notifications: context.read<NotificationService>(),
                   journalDay: context.read<JournalDayRepository>(),
                   household: context.read<HouseholdRepository>(),
+                  textScales: context.read<ValueListenable<TextScales>>(),
                 ),
               ),
               ChangeNotifierProvider(

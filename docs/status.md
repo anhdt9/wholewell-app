@@ -1883,7 +1883,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Cùng quy tắc ở thẻ Hôm nay, Lần uống hôm nay, thông báo, widget (ghi ngay, không mở app), bảng Đến giờ uống (điền sẵn giờ lịch) và giờ uống nước.
     - Bấm thông báo sau nửa đêm: lượng tính vào ngày của lần nhắc, không còn rơi sang hôm sau.
     - Cách tính, gói dữ liệu, lược đồ CSDL không đổi. Test: sửa `next_dose_card_test`, `today_doses_test`, `dose_time_on_tap_test`, `water_reminder_test`, `reminder_log_dose_test`, `DoseWidgetLogicTest`.
-363. **Đọc to khi đến giờ uống** (chủ dự án yêu cầu 02/01/2027, nhánh `tinh-nang/doc-to-nhac-uong`; [đặc tả](specs/doc-to-nhac-uong.md), [thiết kế](design/doc-to-nhac-uong.md) chủ dự án duyệt 02/01/2027). **Code xong, chờ chủ dự án gộp.**
+363. **Đọc to khi đến giờ uống** (chủ dự án yêu cầu 02/01/2027, nhánh `tinh-nang/doc-to-nhac-uong`; [đặc tả](specs/doc-to-nhac-uong.md), [thiết kế](design/doc-to-nhac-uong.md) chủ dự án duyệt 02/01/2027). **Đã gộp** 02/01/2027 ([PR #394](https://github.com/anhdt9/wholewell-app/pull/394)), CI qua.
     - Tôi → Nhắc giờ có công tắc "Đọc to khi đến giờ uống" (mặc định tắt); dòng "Nghe thử" ở màn này đã bỏ sau khi chủ dự án thử trên S24. Chuông kêu thì đọc giờ, tên sản phẩm, lượng đã đặt, kể cả khi máy khóa và app đã đóng. Máy im lặng, rung, Không làm phiền hoặc đang gọi thì không đọc. Bấm nút, gạt thông báo hoặc mở app thì dừng.
     - Tên được tách theo tiếng, mỗi tiếng một giọng: tên Anh đọc giọng Anh, chữ Việt và lượng đọc giọng Việt; nhận cả Nhật, Hàn, Trung, Pháp, Đức, Tây Ban Nha. Tự nhận sai thì chọn ở Chi tiết sản phẩm → "Giọng đọc tên". Chỉ dùng giọng đã tải về máy, không cần mạng.
     - Thông báo nhắc uống hiện thêm lượng đã đặt ("Magie · 1 viên"), kể cả khi tắt đọc to; mở rộng thì mỗi sản phẩm một dòng. Lời đồng ý bản `notif-4`, chính sách quyền riêng tư sửa theo.
@@ -1891,6 +1891,12 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Đã thử trên máy ảo Android 16 (02/01/2027), app đã đóng: chuông kêu thì đọc đủ câu, cả khi màn hình tắt; bấm "Đã uống" hoặc gạt thông báo thì dừng ngay; máy để rung thì chỉ hiện thông báo. Chủ dự án đã thử trên S24 cùng ngày: dùng được.
     - Test: `reminder_speech_test` (43 tên), `reminder_speech_screens_test`, `product_speech_lang_test`, `ReminderSpeechTest` (Kotlin).
 
-364. **Hôm nay: lưu ý lịch chỉ hiện tới khi "Đã hiểu", danh sách vi chất có nền xen kẽ** (chủ dự án yêu cầu 02/01/2027, cùng PR với mục 363). **Code xong, chờ chủ dự án gộp.**
+364. **Hôm nay: lưu ý lịch chỉ hiện tới khi "Đã hiểu", danh sách vi chất có nền xen kẽ** (chủ dự án yêu cầu 02/01/2027). **Đã gộp** 02/01/2027 ([PR #394](https://github.com/anhdt9/wholewell-app/pull/394)), CI qua.
     - "Đã hiểu" nhớ theo loại lưu ý, không theo giờ hay sản phẩm: loại đã hiểu không lên Hôm nay nữa, chuông vẫn liệt kê nhưng không tính vào huy hiệu. Loại lưu ý mới vẫn hiện một lần. Lưu ý đã hiểu ở bản cũ vẫn được nhớ. Đặc tả [alerts-improve-1](specs/alerts-improve-1.md), mục D đã sửa.
     - Thẻ vi chất: mỗi chất một khối, nền trắng và xanh bạc hà rất nhạt xen kẽ (`StripedRows` của `design_system`), đệm dọc 8 thay 4. Dải ô của Vitamin tổng hợp: ô chưa đạt là ô rỗng có viền, trước đó chìm trên nền xanh khi mở nhóm; thanh của mỗi chất có viền mảnh.
+
+365. **Cỡ chữ riêng của app** (chủ dự án yêu cầu 02/01/2027, nhánh `tinh-nang/co-chu-rieng`; [đặc tả](specs/co-chu-rieng.md), [thiết kế](design/co-chu-rieng.md) chủ dự án duyệt 02/01/2027). **Code xong, chờ chủ dự án gộp.**
+    - Tôi → "Cỡ chữ": một thanh trượt, mỗi nấc là một mức của thanh cỡ chữ trong Cài đặt của máy; kéo thì chữ mẫu đổi, thả tay là cả app đổi và nhớ luôn. Chưa kéo lần nào thì app dùng cỡ chữ của máy như trước. Thông báo, widget vẫn theo máy.
+    - App hỏi Android cỡ thật của chữ ở từng mức (`TextScaleHost`), nên đúng cả cách phóng không đều từ Android 14. Đo trên máy ảo Android 16 (02/01/2027): cỡ chữ trong app khớp cỡ của máy ở cả bảy mức và mức 80%.
+    - Kèm: thanh tab không còn tràn trong lúc co lại khi đổi cỡ chữ.
+    - **Còn phải làm trên S24:** so các mức trong app với thanh cỡ chữ của Samsung (Samsung dùng thang riêng).

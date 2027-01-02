@@ -16,6 +16,8 @@ class MainActivity : FlutterActivity() {
         // Kênh riêng của app qua Pigeon (pigeons/messages.dart, PR 4b).
         AppInfoHostApi.setUp(messenger, AppInfoHost(applicationContext))
         LabelImageHostApi.setUp(messenger, LabelImageHost())
+        // Cỡ chữ riêng của app (đặc tả co-chu-rieng).
+        TextScaleHostApi.setUp(messenger, TextScaleHost(applicationContext))
         CameraHostApi.setUp(messenger, CameraHost(applicationContext))
         // Widget lần uống (đặc tả home-widget).
         HomeWidgetHostApi.setUp(messenger, HomeWidgetHost(applicationContext))

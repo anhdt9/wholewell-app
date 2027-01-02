@@ -20,6 +20,7 @@ import '../../../data/repositories/table_cache.dart';
 import '../../../data/services/notification_service.dart';
 import '../../../domain/backup_status.dart';
 import '../../../domain/models/app_theme_mode.dart';
+import '../../../domain/text_scale.dart';
 import '../../../domain/use_cases/late_reminder_use_case.dart';
 
 export '../../../domain/backup_status.dart' show BackupPlace;
@@ -32,8 +33,10 @@ class MeViewModel extends ChangeNotifier {
     required NotificationService notifications,
     JournalDayRepository? journalDay,
     HouseholdRepository? household,
+    ValueListenable<TextScales>? textScales,
   }) : _settings = settings,
        _householdRepo = household,
+       _textScales = textScales,
        _schedules = schedules,
        _notifications = notifications,
        _lateReminder = LateReminderUseCase(notifications: notifications, settings: settings),
@@ -47,6 +50,7 @@ class MeViewModel extends ChangeNotifier {
     setShowPlanCard = Command1<void, bool>(_settings.setShowPlanCard);
     setVitaminDIu = Command1<void, bool>((iu) => _settings.setVitaminDUnit(iu: iu));
     setThemeMode = Command1<void, AppThemeMode>(_settings.setThemeMode);
+    setTextScale = Command1<void, double>(_settings.setTextScale);
     setFabLeft = Command1<void, bool>((left) => _settings.setFabLeft(left: left));
     setHouseholdEnabled = Command1<void, bool>((enabled) async {
       final repo = _householdRepo;
@@ -100,6 +104,7 @@ class MeViewModel extends ChangeNotifier {
 
   /// Đổi giao diện: theo máy, sáng hay tối.
   late final Command1<void, AppThemeMode> setThemeMode;
+  late final Command1<void, double> setTextScale;
 
   /// Đặt nút tròn ghi món, thêm sản phẩm bên trái (true) hay bên phải (false).
   late final Command1<void, bool> setFabLeft;
@@ -108,6 +113,7 @@ class MeViewModel extends ChangeNotifier {
   void activate() {
     if (_handle != null) return;
     _handle = _settings.watch(notifyListeners);
+    _textScales?.addListener(notifyListeners);
     _household = _householdRepo?.watch(dayKey(clock.now()), notifyListeners);
     unawaited(_loadJournalDays());
     unawaited(refreshReminderAccess());
@@ -184,6 +190,13 @@ class MeViewModel extends ChangeNotifier {
   bool get showPlanCard => _data.uiState[UiStateKeys.todayPlanCard] != '0';
 
   /// Giao diện đang chọn; mặc định theo máy.
+  /// Các mức của thanh cỡ chữ trên máy này.
+  TextScales get textScales => _textScales?.value ?? TextScales.standard;
+  final ValueListenable<TextScales>? _textScales;
+
+  /// Cỡ chữ riêng đã chọn; null khi chưa chọn (dùng cỡ chữ của máy).
+  double? get textScale => TextScales.fromStored(_data.uiState[UiStateKeys.textScale]);
+
   AppThemeMode get themeMode => AppThemeMode.fromStored(_data.uiState[UiStateKeys.themeMode]);
 
   /// Mặc định IU; chỉ µg khi người dùng chọn.
@@ -196,6 +209,7 @@ class MeViewModel extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _handle?.cancel();
+    _textScales?.removeListener(notifyListeners);
     _today?.cancel();
     _household?.cancel();
     setHouseholdEnabled.dispose();
@@ -208,6 +222,7 @@ class MeViewModel extends ChangeNotifier {
     setShowPlanCard.dispose();
     setVitaminDIu.dispose();
     setThemeMode.dispose();
+    setTextScale.dispose();
     setFabLeft.dispose();
     super.dispose();
   }
