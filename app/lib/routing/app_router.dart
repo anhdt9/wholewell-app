@@ -966,8 +966,6 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                 notifications: context.read<NotificationService>(),
                 waterSchedule: context.read<WaterScheduleRepository>(),
                 speech: context.read<SpeechOutputService>(),
-                schedules: context.read<ScheduleRepository>(),
-                supplements: context.read<SupplementRepository>(),
               ),
               builder: (context, _) => NotificationSettingsScreen(
                 viewModel: context.read<NotificationSettingsViewModel>(),

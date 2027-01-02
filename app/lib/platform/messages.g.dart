@@ -1477,9 +1477,8 @@ class ReminderSpeechHostApi {
     return (pigeonVar_replyValue! as List<Object?>).cast<String>();
   }
 
-  /// Đọc [parts]; có [timeOfDayMinutes] thì đọc câu mở đầu như lúc chuông kêu. Trả khi đọc xong hoặc bị dừng; false khi
-  /// máy không đọc được. Đang đọc thì bỏ lần trước.
-  Future<bool> speak(int? timeOfDayMinutes, List<PbSpeechPart> parts) async {
+  /// Đọc thử [parts]. Trả khi đọc xong hoặc bị dừng; false khi máy không đọc được. Đang đọc thì bỏ lần trước.
+  Future<bool> speak(List<PbSpeechPart> parts) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.wholewell.ReminderSpeechHostApi.speak$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -1487,7 +1486,7 @@ class ReminderSpeechHostApi {
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[timeOfDayMinutes, parts]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[parts]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
       pigeonVar_replyList,

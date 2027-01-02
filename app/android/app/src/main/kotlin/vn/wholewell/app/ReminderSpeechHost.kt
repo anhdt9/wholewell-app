@@ -28,12 +28,11 @@ class ReminderSpeechHost(private val context: Context) : ReminderSpeechHostApi {
         }
     }
 
-    override suspend fun speak(timeOfDayMinutes: Long?, parts: List<PbSpeechPart>): Boolean {
+    override suspend fun speak(parts: List<PbSpeechPart>): Boolean {
         stop()
         ReminderSpeechService.stop()
-        val body = parts.map { SpeechPart(it.lang, it.text) }
-        if (body.isEmpty()) return false
-        val script = if (timeOfDayMinutes == null) body else listOf(ReminderSpeech.intro(timeOfDayMinutes.toInt())) + body
+        val script = parts.map { SpeechPart(it.lang, it.text) }
+        if (script.isEmpty()) return false
         val done = CompletableDeferred<Boolean>()
         val speaker = ReminderSpeaker(context, AudioAttributes.USAGE_MEDIA)
         preview = speaker

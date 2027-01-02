@@ -4,16 +4,13 @@ library;
 import 'dart:async';
 
 import 'package:app_core/app_core.dart';
-import 'package:journal_db/models.dart' show CountUnit;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/listenable_memo.dart';
 import '../../core/push_once.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
-import '../../../domain/reminder_speech.dart';
 import '../../common/common_widgets.dart';
-import '../../labels.dart';
 import '../view_models/notification_settings_view_model.dart';
 import '../../core/system_bar_padding.dart';
 
@@ -99,9 +96,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
   /// Bật đọc to: hỏi máy có giọng Việt không trước, thiếu thì mời tải và công tắc vẫn tắt (đặc tả doc-to-nhac-uong).
   Future<void> _toggleSpeech(bool on) async {
     if (_vm.busy) return;
-    if (!on) {
-      unawaited(_vm.stopSpeaking());
-    } else if (!await _vm.checkVietnameseVoice()) {
+    if (on && !await _vm.checkVietnameseVoice()) {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context);
       final open = await showConfirmDialog(
@@ -115,22 +110,6 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
       return;
     }
     if (mounted) await _save(_vm.setSpeech, () => _vm.setSpeech.execute(on));
-  }
-
-  Future<void> _listen() async {
-    if (_vm.speaking) return _vm.stopSpeaking();
-    final l10n = AppLocalizations.of(context);
-    final ok = await _vm.playNextReminder(
-      unitLabel: l10n.countUnit,
-      sample: (
-        minutesOfDay: 7 * 60 + 30,
-        parts: [
-          ...nameSpeech(l10n.speechSampleName),
-          amountSpeech(1, CountUnit.tablet, l10n.countUnit(CountUnit.tablet)),
-        ],
-      ),
-    );
-    if (!ok && mounted) AppFeedback.showSnack(context, l10n.speechFailed);
   }
 
   @override
@@ -194,16 +173,6 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                         subtitle: l10n.remindersSpeechHint,
                         value: vm.speechOn,
                         onChanged: _toggleSpeech,
-                      ),
-                    if (vm.speechOn && !vm.missingVietnamese)
-                      ListRow(
-                        title: l10n.speechPreview,
-                        titleSemanticLabel: vm.speaking ? l10n.speechStop : null,
-                        trailing: Icon(
-                          vm.speaking ? AppIcons.stop : AppIcons.play,
-                          color: context.dsColors.brand.color,
-                        ),
-                        onTap: _listen,
                       ),
                     // Thời gian biểu uống nước dùng chung công tắc nhắc giờ (đặc tả water-schedule): vào được cả khi đã tắt
                     // thẻ Nước ở Hiển thị.

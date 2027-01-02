@@ -9029,10 +9029,6 @@
   "@speechStop": {
     "description": "Nút dừng đọc thử."
   },
-  "speechFailed": "Máy không đọc được. Thử lại hoặc kiểm tra giọng đọc của máy.",
-  "@speechFailed": {
-    "description": "Nhắc giờ: thông báo nhỏ khi bộ đọc của máy lỗi."
-  },
   "speechFailedTitle": "Máy không đọc được",
   "@speechFailedTitle": {
     "description": "Giọng đọc tên: hộp thoại khi bộ đọc của máy lỗi."
@@ -9060,10 +9056,6 @@
   "speechGetVoices": "Tải giọng đọc",
   "@speechGetVoices": {
     "description": "Nút mở phần giọng đọc trong cài đặt máy."
-  },
-  "speechSampleName": "Vitamin C",
-  "@speechSampleName": {
-    "description": "Nhắc giờ: tên sản phẩm trong câu đọc mẫu khi chưa có lịch."
   },
   "speechLangTitle": "Giọng đọc tên",
   "@speechLangTitle": {

@@ -10537,12 +10537,6 @@ abstract class AppLocalizations {
   /// **'Dừng đọc'**
   String get speechStop;
 
-  /// Nhắc giờ: thông báo nhỏ khi bộ đọc của máy lỗi.
-  ///
-  /// In vi, this message translates to:
-  /// **'Máy không đọc được. Thử lại hoặc kiểm tra giọng đọc của máy.'**
-  String get speechFailed;
-
   /// Giọng đọc tên: hộp thoại khi bộ đọc của máy lỗi.
   ///
   /// In vi, this message translates to:
@@ -10584,12 +10578,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Tải giọng đọc'**
   String get speechGetVoices;
-
-  /// Nhắc giờ: tên sản phẩm trong câu đọc mẫu khi chưa có lịch.
-  ///
-  /// In vi, this message translates to:
-  /// **'Vitamin C'**
-  String get speechSampleName;
 
   /// Chi tiết sản phẩm: dòng và tiêu đề bảng chọn tiếng đọc tên.
   ///

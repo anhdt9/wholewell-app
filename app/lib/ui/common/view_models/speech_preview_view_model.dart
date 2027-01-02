@@ -1,4 +1,4 @@
-/// Giọng đọc của máy và nghe thử (đặc tả doc-to-nhac-uong), dùng chung cho màn Nhắc giờ và bảng "Giọng đọc tên".
+/// Giọng đọc của máy và nghe thử (đặc tả doc-to-nhac-uong).
 library;
 
 import 'package:flutter/foundation.dart';
@@ -29,10 +29,10 @@ class SpeechPreviewViewModel extends ChangeNotifier {
   }
 
   /// Đọc [parts] (bỏ câu đang đọc). `false` khi máy không đọc được.
-  Future<bool> play(List<SpeechPart> parts, {int? minutesOfDay}) async {
+  Future<bool> play(List<SpeechPart> parts) async {
     final seq = ++_seq;
     _set(speaking: true);
-    final ok = await _speech.speak(parts, minutesOfDay: minutesOfDay);
+    final ok = await _speech.speak(parts);
     // Câu sau đã thay câu này thì để câu sau báo.
     if (seq != _seq) return true;
     _set(speaking: false);

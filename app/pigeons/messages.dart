@@ -310,10 +310,9 @@ abstract class ReminderSpeechHostApi {
   @async
   List<String> languages();
 
-  /// Đọc [parts]; có [timeOfDayMinutes] thì đọc câu mở đầu như lúc chuông kêu. Trả khi đọc xong hoặc bị dừng; false khi
-  /// máy không đọc được. Đang đọc thì bỏ lần trước.
+  /// Đọc thử [parts]. Trả khi đọc xong hoặc bị dừng; false khi máy không đọc được. Đang đọc thì bỏ lần trước.
   @async
-  bool speak(int? timeOfDayMinutes, List<PbSpeechPart> parts);
+  bool speak(List<PbSpeechPart> parts);
 
   void stop();
 

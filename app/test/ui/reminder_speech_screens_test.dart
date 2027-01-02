@@ -1,7 +1,6 @@
 /// Đọc to khi đến giờ uống (đặc tả doc-to-nhac-uong): câu đọc kèm lịch nhắc, màn Nhắc giờ, bảng "Giọng đọc tên".
 library;
 
-import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,7 +18,6 @@ import '../../testing/fakes/fake_schedule_repositories.dart';
 import '../../testing/fakes/fake_settings_repository.dart';
 import '../helpers/pump_app.dart';
 
-final _now = DateTime(2027, 1, 2, 7); // thứ bảy
 const _today = '2027-01-02';
 const _calcium = Product(1, 'Life Extension Calcium Citrate with Vitamin D', CountUnit.capsule, 1);
 const _magnesium = Product(2, 'Magie', CountUnit.tablet, 2);
@@ -40,18 +38,11 @@ ProductSummary _summary(Product p) => ProductSummary(
 
 String _unit(CountUnit u) => u == CountUnit.capsule ? 'viên nang' : 'viên';
 
-NotificationSettingsViewModel _vm(
-  FakeSettingsRepository settings,
-  FakeSpeechOutputService speech, {
-  List<Schedule> schedules = const [],
-}) {
+NotificationSettingsViewModel _vm(FakeSettingsRepository settings, FakeSpeechOutputService speech) {
   final vm = NotificationSettingsViewModel(
     settings: settings,
     notifications: FakeNotificationService(),
     speech: speech,
-    schedules: FakeScheduleRepository()..setFrom(dayKey(clock.now()), schedules),
-    supplements: FakeSupplementRepository()
-      ..catalog = (products: [_summary(_calcium), _summary(_magnesium)], ingredients: const {}),
   );
   addTearDown(vm.dispose);
   return vm;
@@ -103,74 +94,25 @@ void main() {
       );
       expect(german.first.entries.first.speech.first.lang, 'de');
     });
-
-    test('câu sắp tới: giờ sau bây giờ, đúng thứ và còn hiệu lực; không có thì null', () {
-      final slots = ReminderSyncUseCase.slots(schedules: schedules, products: products, unitLabel: _unit, speech: true);
-      final next = ReminderSyncUseCase.nextSpeech(slots, _now)!;
-      expect((next.minutesOfDay, next.parts.length), (450, 4), reason: '7:30 hôm nay, hai sản phẩm');
-      // Sau 7:30 thì tới 7:30 ngày mai (lịch 8:00 cũng chỉ chạy từ mai).
-      expect(ReminderSyncUseCase.nextSpeech(slots, DateTime(2027, 1, 2, 9))!.minutesOfDay, 450);
-      final ended = ReminderSyncUseCase.slots(
-        schedules: const [Schedule(1, 1, 450, 2, '2026-12-01', _today)],
-        products: products,
-        unitLabel: _unit,
-        speech: true,
-      );
-      expect(ReminderSyncUseCase.nextSpeech(ended, _now), isNull);
-      // Chỉ thứ hai (bit 0): lần tới là 04/01.
-      final monday = ReminderSyncUseCase.slots(
-        schedules: const [Schedule(1, 1, 450, 2, _today, null, weekdays: 1)],
-        products: products,
-        unitLabel: _unit,
-        speech: true,
-      );
-      expect(ReminderSyncUseCase.nextSpeech(monday, _now), isNotNull);
-    });
   });
 
   group('màn Nhắc giờ', () {
-    testWidgets('mặc định tắt; bật thì có Nghe thử đọc đúng câu của giờ sắp tới, chạm nữa là dừng', (tester) async {
-      await withClock(Clock.fixed(_now), () async {
-        final settings = FakeSettingsRepository(_settings());
-        final speech = FakeSpeechOutputService(available: {'vi', 'en'});
-        final vm = _vm(settings, speech, schedules: const [Schedule(1, 1, 450, 2, _today, null)]);
-        await pumpScreen(tester, NotificationSettingsScreen(viewModel: vm));
-        expect(tester.widget<DsSwitch>(_switch('Đọc to khi đến giờ uống')).value, isFalse);
-        expect(find.text('Nghe thử'), findsNothing);
-
-        await tester.tap(find.text('Đọc to khi đến giờ uống'));
-        await tester.pumpAndSettle();
-        expect(settings.writes, ['reminderSpeech:on']);
-        await tester.tap(find.text('Nghe thử'));
-        await tester.pump();
-        expect(speech.spoken.single.minutesOfDay, 450);
-        expect(speech.spoken.single.parts.last.text, '2 viên nang.');
-        expect(find.byIcon(AppIcons.stop), findsOneWidget);
-        await tester.tap(find.text('Nghe thử'));
-        await tester.pumpAndSettle();
-        expect((speech.speaking, find.byIcon(AppIcons.play).evaluate().length), (false, 1));
-        expect(find.byType(SnackBar), findsNothing, reason: 'tự dừng không phải lỗi');
-
-        await tester.tap(find.text('Đọc to khi đến giờ uống'));
-        await tester.pumpAndSettle();
-        expect(settings.writes.last, 'reminderSpeech:off');
-        expect(find.text('Nghe thử'), findsNothing);
-      });
-    });
-
-    testWidgets('chưa có lịch: đọc câu mẫu; máy không đọc được thì báo', (tester) async {
-      final speech = FakeSpeechOutputService(available: {'vi', 'en'});
+    testWidgets('mặc định tắt; bật, tắt thì ghi lại; màn không có dòng Nghe thử', (tester) async {
+      final settings = FakeSettingsRepository(_settings());
       await pumpScreen(
         tester,
-        NotificationSettingsScreen(viewModel: _vm(FakeSettingsRepository(_settings(speech: true)), speech)),
+        NotificationSettingsScreen(viewModel: _vm(settings, FakeSpeechOutputService(available: {'vi', 'en'}))),
       );
-      await tester.tap(find.text('Nghe thử'));
-      await tester.pump();
-      expect(speech.spoken.single, (parts: speech.spoken.single.parts, minutesOfDay: 450));
-      expect([for (final p in speech.spoken.single.parts) p.text], ['Vitamin C', '1 viên.']);
-      speech.finish(ok: false);
+      bool on() => tester.widget<DsSwitch>(_switch('Đọc to khi đến giờ uống')).value;
+      expect(on(), isFalse);
+      await tester.tap(find.text('Đọc to khi đến giờ uống'));
       await tester.pumpAndSettle();
-      expect(find.text('Máy không đọc được. Thử lại hoặc kiểm tra giọng đọc của máy.'), findsOneWidget);
+      expect(on(), isTrue);
+      // Chủ dự án bỏ dòng này sau khi thử trên S24 (02/01/2027).
+      expect(find.text('Nghe thử'), findsNothing);
+      await tester.tap(find.text('Đọc to khi đến giờ uống'));
+      await tester.pumpAndSettle();
+      expect(settings.writes, ['reminderSpeech:on', 'reminderSpeech:off']);
     });
 
     testWidgets('máy không có giọng Việt: hỏi mở cài đặt, công tắc vẫn tắt', (tester) async {
@@ -186,12 +128,13 @@ void main() {
       expect(settings.writes, isEmpty);
     });
 
-    testWidgets('thiếu giọng Anh: thẻ báo kèm nút tải; đã bật mà mất giọng Việt thì không có Nghe thử', (tester) async {
+    testWidgets('thiếu giọng Anh: thẻ báo kèm nút tải; đã bật mà mất giọng Việt thì báo, công tắc vẫn bật', (
+      tester,
+    ) async {
       final speech = FakeSpeechOutputService(available: {'vi'});
       final vm = _vm(FakeSettingsRepository(_settings(speech: true)), speech);
       await pumpScreen(tester, NotificationSettingsScreen(viewModel: vm));
       expect(find.textContaining('Máy chưa có giọng tiếng Anh.'), findsOneWidget);
-      expect(find.text('Nghe thử'), findsOneWidget);
       await tester.tap(find.text('Tải giọng đọc'));
       expect(speech.openSettingsCalls, 1);
 
@@ -199,7 +142,6 @@ void main() {
       await vm.refreshPermissions();
       await tester.pumpAndSettle();
       expect(find.text('Máy chưa có giọng tiếng Việt nên chưa đọc được.'), findsOneWidget);
-      expect(find.text('Nghe thử'), findsNothing);
       expect(tester.widget<DsSwitch>(_switch('Đọc to khi đến giờ uống')).value, isTrue);
     });
   });
@@ -246,8 +188,7 @@ void main() {
 
       await tester.tap(find.text('Tiếng Pháp'));
       await tester.pump();
-      expect(speech.spoken.single.minutesOfDay, isNull, reason: 'chỉ đọc tên');
-      expect(speech.spoken.single.parts.single.lang, 'fr');
+      expect(speech.spoken.single.single.lang, 'fr');
       expect(find.text('Dừng đọc'), findsOneWidget);
       speech.finish();
       await tester.pumpAndSettle();

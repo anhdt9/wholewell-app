@@ -3,12 +3,14 @@
 Trạng thái: Đã duyệt (chủ dự án, 02/01/2027)  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/doc-to-nhac-uong.md](../specs/doc-to-nhac-uong.md)
 
+> **Đổi 02/01/2027 (chủ dự án quyết sau khi thử trên S24):** bỏ dòng "Nghe thử" ở màn Nhắc giờ. Nghe thử chỉ còn ở bảng "Giọng đọc tên".
+
 ## Luồng người dùng
 
 ```mermaid
 flowchart LR
   N[Tôi → Nhắc giờ] -->|bật Đọc to| G{Máy có giọng Việt?}
-  G -->|có| B[Công tắc bật, hiện Nghe thử]
+  G -->|có| B[Công tắc bật]
   G -->|không| T[Hộp thoại: mở phần giọng đọc của máy]
   C[Chi tiết sản phẩm] -->|Giọng đọc tên| S[Bảng chọn giọng, Nghe thử]
   R[Đến giờ uống] --> TB[Thông báo + đọc to] -->|bấm nút hoặc gạt| D[Dừng đọc]
@@ -18,7 +20,7 @@ flowchart LR
 
 | Màn | Thay đổi |
 |---|---|
-| Nhắc giờ | Thêm công tắc "Đọc to khi đến giờ uống" và dòng "Nghe thử" |
+| Nhắc giờ | Thêm công tắc "Đọc to khi đến giờ uống" |
 | Chi tiết sản phẩm | Thêm dòng "Giọng đọc tên" ở nhóm Quản lý, chỉ khi đã bật đọc to |
 | Bảng "Giọng đọc tên" | Mới |
 | Thông báo nhắc uống | Thêm lượng đã đặt |
@@ -40,16 +42,12 @@ flowchart LR
 │ │ Người xung quanh có thể nghe thấy.│ │
 │ │ Không đọc khi máy im lặng, rung.  │ │
 │ │───────────────────────────────────│ │
-│ │ Nghe thử                      [▶] │ │  ← chỉ khi đã bật
-│ │───────────────────────────────────│ │
 │ │ Thời gian biểu uống nước        › │ │
 │ │ Lịch tập                        › │ │
 │ └───────────────────────────────────┘ │
 ```
 
 - Công tắc mặc định tắt. Tắt "Thông báo nhắc giờ" thì cả nhóm này ẩn như hiện nay.
-- **Nghe thử** đọc đúng câu của giờ uống sắp tới, kể cả khi có nhiều sản phẩm. Chưa có lịch thì đọc câu mẫu: "Đến giờ uống, 7 giờ 30. Vitamin C. 1 viên." Đang đọc thì biểu tượng thành ■, chạm để dừng.
-- Nghe thử vẫn đọc khi máy để im lặng, vì người dùng vừa bấm; dùng âm lượng đa phương tiện.
 
 Thiếu giọng, ngay dưới công tắc:
 
@@ -143,8 +141,8 @@ Nhiều sản phẩm, khi mở rộng mỗi sản phẩm một dòng:
 
 | Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
 |---|---|---|---|---|
-| Nhắc giờ | Chưa có lịch: Nghe thử đọc câu mẫu | Đang đọc: ■. Đang lưu: không mờ công tắc | Không đọc được: thông báo nhỏ "Máy không đọc được. Thử lại hoặc kiểm tra giọng đọc của máy." | Thiếu giọng Anh: thẻ kèm nút tải |
-| Giọng đọc tên | Không có | Đang đọc: ■ | Như trên; lưu lỗi: hộp thoại chung | Tiếng chưa có giọng: dòng mờ có chữ |
+| Nhắc giờ | Không có | Đang lưu: không mờ công tắc | Lưu lỗi: thông báo nhỏ chung | Thiếu giọng Anh: thẻ kèm nút tải |
+| Giọng đọc tên | Không có | Đang đọc: ■ | Không đọc được: hộp thoại "Máy không đọc được"; lưu lỗi: hộp thoại chung | Tiếng chưa có giọng: dòng mờ có chữ |
 | Thông báo | Không có | Đang đọc | Không đọc được: thông báo vẫn hiện bình thường | Không có |
 
 Đã bật mà sau đó giọng Việt bị gỡ khỏi máy: công tắc vẫn bật, thẻ báo "Máy chưa có giọng tiếng Việt nên chưa đọc được." kèm "Tải giọng đọc".

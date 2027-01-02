@@ -6329,9 +6329,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get speechStop => 'Dừng đọc';
 
   @override
-  String get speechFailed => 'Máy không đọc được. Thử lại hoặc kiểm tra giọng đọc của máy.';
-
-  @override
   String get speechFailedTitle => 'Máy không đọc được';
 
   @override
@@ -6351,9 +6348,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get speechGetVoices => 'Tải giọng đọc';
-
-  @override
-  String get speechSampleName => 'Vitamin C';
 
   @override
   String get speechLangTitle => 'Giọng đọc tên';

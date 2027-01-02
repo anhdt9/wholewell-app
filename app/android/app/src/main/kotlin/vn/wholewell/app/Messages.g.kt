@@ -1657,11 +1657,8 @@ class SpeechFlutterApi(private val binaryMessenger: BinaryMessenger, private val
 interface ReminderSpeechHostApi {
   /** Mã ngôn ngữ các giọng dùng được khi không có mạng; rỗng khi máy không có bộ đọc. */
   suspend fun languages(): List<String>
-  /**
-   * Đọc [parts]; có [timeOfDayMinutes] thì đọc câu mở đầu như lúc chuông kêu. Trả khi đọc xong hoặc bị dừng; false khi
-   * máy không đọc được. Đang đọc thì bỏ lần trước.
-   */
-  suspend fun speak(timeOfDayMinutes: Long?, parts: List<PbSpeechPart>): Boolean
+  /** Đọc thử [parts]. Trả khi đọc xong hoặc bị dừng; false khi máy không đọc được. Đang đọc thì bỏ lần trước. */
+  suspend fun speak(parts: List<PbSpeechPart>): Boolean
   fun stop()
   /** Mở phần giọng đọc trong cài đặt máy. */
   fun openVoiceSettings()
@@ -1697,11 +1694,10 @@ interface ReminderSpeechHostApi {
         if (api != null) {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
-            val timeOfDayMinutesArg = args[0] as Long?
-            val partsArg = args[1] as List<PbSpeechPart>
+            val partsArg = args[0] as List<PbSpeechPart>
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                listOf(api.speak(timeOfDayMinutesArg, partsArg))
+                listOf(api.speak(partsArg))
               } catch (exception: Throwable) {
                 MessagesPigeonUtils.wrapError(exception)
               }

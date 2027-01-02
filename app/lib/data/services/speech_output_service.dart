@@ -13,9 +13,8 @@ abstract interface class SpeechOutputService {
   /// Mã ngôn ngữ (`vi`, `en`…) các giọng dùng được khi không có mạng; rỗng khi máy không có bộ đọc.
   Future<Set<String>> languages();
 
-  /// Đọc [parts]; có [minutesOfDay] thì đọc câu mở đầu như lúc chuông kêu. Xong khi đọc hết hay bị [stop]; `false` khi máy
-  /// không đọc được. Đang đọc câu khác thì bỏ câu đó.
-  Future<bool> speak(List<SpeechPart> parts, {int? minutesOfDay});
+  /// Đọc [parts]. Xong khi đọc hết hay bị [stop]; `false` khi máy không đọc được. Đang đọc câu khác thì bỏ câu đó.
+  Future<bool> speak(List<SpeechPart> parts);
 
   Future<void> stop();
 
@@ -33,9 +32,8 @@ class PigeonSpeechOutputService implements SpeechOutputService {
   Future<Set<String>> languages() async => await _guard(() async => (await _api.languages()).toSet()) ?? const {};
 
   @override
-  Future<bool> speak(List<SpeechPart> parts, {int? minutesOfDay}) async =>
-      await _guard(() => _api.speak(minutesOfDay, [for (final p in parts) PbSpeechPart(lang: p.lang, text: p.text)])) ??
-      false;
+  Future<bool> speak(List<SpeechPart> parts) async =>
+      await _guard(() => _api.speak([for (final p in parts) PbSpeechPart(lang: p.lang, text: p.text)])) ?? false;
 
   @override
   Future<void> stop() => _guard(_api.stop);
@@ -59,7 +57,7 @@ class FakeSpeechOutputService implements SpeechOutputService {
   FakeSpeechOutputService({this.available = const {}});
 
   Set<String> available;
-  final spoken = <({List<SpeechPart> parts, int? minutesOfDay})>[];
+  final spoken = <List<SpeechPart>>[];
   int openSettingsCalls = 0;
   Completer<bool>? _current;
 
@@ -69,9 +67,9 @@ class FakeSpeechOutputService implements SpeechOutputService {
   Future<Set<String>> languages() async => available;
 
   @override
-  Future<bool> speak(List<SpeechPart> parts, {int? minutesOfDay}) {
+  Future<bool> speak(List<SpeechPart> parts) {
     finish();
-    spoken.add((parts: parts, minutesOfDay: minutesOfDay));
+    spoken.add(parts);
     return (_current = Completer<bool>()).future;
   }
 

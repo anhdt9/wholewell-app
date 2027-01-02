@@ -53,27 +53,6 @@ class ReminderSyncUseCase {
     return [for (final t in times) ScheduledReminderSlot(timeOfDayMinutes: t, entries: byTime[t]!)];
   }
 
-  /// Câu đọc của lần nhắc gần nhất sau [now] trong 7 ngày tới, để nghe thử; null khi không có lịch nào. Mỗi lịch trong
-  /// [slots] phải kèm câu đọc.
-  static ({int minutesOfDay, List<SpeechPart> parts})? nextSpeech(List<ScheduledReminderSlot> slots, DateTime now) {
-    final minute = now.hour * 60 + now.minute;
-    for (var ahead = 0; ahead <= 7; ahead++) {
-      final day = dayKey(DateTime(now.year, now.month, now.day + ahead));
-      for (final slot in slots) {
-        if (ahead == 0 && slot.timeOfDayMinutes <= minute) continue;
-        final parts = [
-          for (final e in slot.entries)
-            if (e.validFrom.compareTo(day) <= 0 &&
-                (e.validTo == null || day.compareTo(e.validTo!) < 0) &&
-                e.weekdays & (1 << weekdayIndexOf(day)) != 0)
-              ...e.speech,
-        ];
-        if (parts.isNotEmpty) return (minutesOfDay: slot.timeOfDayMinutes, parts: parts);
-      }
-    }
-    return null;
-  }
-
   /// Mã lịch đã đánh dấu (uống hoặc bỏ qua) trong ngày, xếp tăng.
   static List<int> handledIds(List<Occurrence> occurrences) =>
       ({for (final o in occurrences) o.scheduleId}.toList()..sort());

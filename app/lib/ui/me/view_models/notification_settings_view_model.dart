@@ -9,18 +9,13 @@ import 'dart:async';
 import 'package:app_core/app_core.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
-import 'package:journal_db/models.dart' show CountUnit, Schedule, WaterSchedule, dayKey;
+import 'package:journal_db/models.dart' show WaterSchedule, dayKey;
 
-import '../../../data/repositories/schedule_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
-import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../data/repositories/water_schedule_repository.dart';
 import '../../../data/services/notification_service.dart';
 import '../../../data/services/speech_output_service.dart';
-import '../../../domain/reminder_speech.dart';
-import '../../../domain/use_cases/reminder_sync_use_case.dart';
-import '../../common/view_models/speech_preview_view_model.dart';
 
 class NotificationSettingsViewModel extends ChangeNotifier {
   NotificationSettingsViewModel({
@@ -28,23 +23,15 @@ class NotificationSettingsViewModel extends ChangeNotifier {
     required NotificationService notifications,
     WaterScheduleRepository? waterSchedule,
     SpeechOutputService? speech,
-    ScheduleRepository? schedules,
-    SupplementRepository? supplements,
   }) : _settingsRepo = settings,
-       _notifications = notifications {
+       _notifications = notifications,
+       _speech = speech {
     _settings = settings.watch(notifyListeners);
     _water = waterSchedule?.watchDay(dayKey(clock.now()), notifyListeners);
     enable = Command0(_enable);
     disable = Command0(_disable);
     setLowStock = Command1(_settingsRepo.setLowStockNotice);
     setSpeech = Command1(_settingsRepo.setReminderSpeech);
-    if (speech != null) {
-      _preview = SpeechPreviewViewModel(speech)..addListener(notifyListeners);
-      unawaited(_preview!.refresh());
-      // Câu nghe thử lấy từ lịch thật: nghe sẵn để bấm là đọc ngay.
-      _schedules = schedules?.watchFrom(dayKey(clock.now()), _ignoreChange);
-      _catalog = supplements?.watchCatalog(_ignoreChange);
-    }
     unawaited(refreshPermissions());
   }
 
@@ -55,11 +42,10 @@ class NotificationSettingsViewModel extends ChangeNotifier {
 
   final SettingsRepository _settingsRepo;
   final NotificationService _notifications;
+  final SpeechOutputService? _speech;
   late final CacheHandle<SettingsData> _settings;
   CacheHandle<WaterScheduleDay>? _water;
-  CacheHandle<List<Schedule>>? _schedules;
-  CacheHandle<SupplementCatalog>? _catalog;
-  SpeechPreviewViewModel? _preview;
+  Set<String>? _voices;
   bool _disposed = false;
   bool _hasPermission = true;
   bool _exactAlarmsOk = true;
@@ -77,53 +63,33 @@ class NotificationSettingsViewModel extends ChangeNotifier {
   late final Command1<void, bool> setSpeech;
 
   /// Có công tắc đọc to (app có bộ đọc của máy để hỏi).
-  bool get hasSpeech => _preview != null;
+  bool get hasSpeech => _speech != null;
 
   bool get speechOn => hasSpeech && _settings.value.reminderSpeech;
 
-  /// Đang đọc thử.
-  bool get speaking => _preview?.speaking ?? false;
-
   /// Đang bật mà máy không có giọng Việt: chưa đọc được.
-  bool get missingVietnamese => speechOn && (_preview?.languages?.contains('vi') == false);
+  bool get missingVietnamese => speechOn && _voices?.contains('vi') == false;
 
   /// Đang bật, có giọng Việt nhưng không có giọng Anh: tên tiếng Anh đọc bằng giọng Việt.
   bool get missingEnglish {
-    final langs = _preview?.languages;
+    final langs = _voices;
     return speechOn && langs != null && langs.contains('vi') && !langs.contains('en');
   }
 
   /// Hỏi lại máy rồi trả lời có giọng Việt không, trước khi bật.
   Future<bool> checkVietnameseVoice() async {
-    await _preview?.refresh();
-    return _preview?.languages?.contains('vi') ?? false;
+    await _refreshVoices();
+    return _voices?.contains('vi') ?? false;
   }
 
-  Future<void> openVoiceSettings() async => _preview?.openVoiceSettings();
-
-  /// Nghe thử câu của giờ uống sắp tới; chưa có lịch thì [sample]. `false` khi máy không đọc được.
-  Future<bool> playNextReminder({
-    required String Function(CountUnit unit) unitLabel,
-    required ({int minutesOfDay, List<SpeechPart> parts}) sample,
-  }) async {
-    final preview = _preview;
-    if (preview == null) return false;
-    final next = ReminderSyncUseCase.nextSpeech(
-      ReminderSyncUseCase.slots(
-        schedules: _schedules?.value ?? const [],
-        products: _catalog?.value.products ?? const [],
-        unitLabel: unitLabel,
-        speech: true,
-      ),
-      clock.now(),
-    );
-    final say = next ?? sample;
-    return preview.play(say.parts, minutesOfDay: say.minutesOfDay);
+  Future<void> _refreshVoices() async {
+    final found = await _speech?.languages();
+    if (_disposed || found == null || setEquals(found, _voices)) return;
+    _voices = found;
+    notifyListeners();
   }
 
-  Future<void> stopSpeaking() async => _preview?.stop();
-
-  static void _ignoreChange() {}
+  Future<void> openVoiceSettings() async => _speech?.openVoiceSettings();
 
   bool get enabled => _settings.value.notificationConsent != null;
 
@@ -150,7 +116,7 @@ class NotificationSettingsViewModel extends ChangeNotifier {
 
   /// Đọc lại quyền gửi thông báo và báo thức chính xác, cả giọng đọc của máy (vừa tải xong trong cài đặt).
   Future<void> refreshPermissions() async {
-    unawaited(_preview?.refresh());
+    unawaited(_refreshVoices());
     final hasPerm = await _notifications.hasPermission();
     final exactOk = await _notifications.canScheduleExactAlarms();
     if (_disposed) return;
@@ -198,9 +164,6 @@ class NotificationSettingsViewModel extends ChangeNotifier {
     _disposed = true;
     _settings.cancel();
     _water?.cancel();
-    _schedules?.cancel();
-    _catalog?.cancel();
-    _preview?.dispose();
     enable.dispose();
     disable.dispose();
     setLowStock.dispose();
