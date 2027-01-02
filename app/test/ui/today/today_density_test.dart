@@ -181,6 +181,12 @@ void main() {
       expect(tester.getTopLeft(find.text('Vitamin tổng hợp')).dx, card.left + 12, reason: 'dòng nhóm thẳng cột');
       // Thanh 8 dp nằm giữa khung 14 (chừa 3 mỗi phía cho vạch mốc).
       final bar = tester.getRect(find.descendant(of: rows.at(0), matching: find.byType(TwoSegmentProgressBar)));
+      expect(
+        tester.widgetList<TwoSegmentProgressBar>(
+          find.descendant(of: list, matching: find.byType(TwoSegmentProgressBar)),
+        ),
+        everyElement(isA<TwoSegmentProgressBar>().having((b) => b.outlined, 'viền trên nền màu', isTrue)),
+      );
       Finder blockOf(Finder row) => find.ancestor(of: row, matching: find.byType(ColoredBox)).first;
       final (a, b) = (blockOf(rows.at(0)), blockOf(rows.at(1)));
       expect(tester.getRect(b).top, tester.getRect(a).bottom, reason: 'hai khối liền nhau');

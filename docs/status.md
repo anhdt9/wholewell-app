@@ -1893,4 +1893,4 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 
 364. **Hôm nay: lưu ý lịch chỉ hiện tới khi "Đã hiểu", danh sách vi chất có nền xen kẽ** (chủ dự án yêu cầu 02/01/2027, cùng PR với mục 363). **Code xong, chờ chủ dự án gộp.**
     - "Đã hiểu" nhớ theo loại lưu ý, không theo giờ hay sản phẩm: loại đã hiểu không lên Hôm nay nữa, chuông vẫn liệt kê nhưng không tính vào huy hiệu. Loại lưu ý mới vẫn hiện một lần. Lưu ý đã hiểu ở bản cũ vẫn được nhớ. Đặc tả [alerts-improve-1](specs/alerts-improve-1.md), mục D đã sửa.
-    - Thẻ vi chất: mỗi chất một khối, nền trắng và xanh bạc hà rất nhạt xen kẽ (`StripedRows` của `design_system`), đệm dọc 8 thay 4.
+    - Thẻ vi chất: mỗi chất một khối, nền trắng và xanh bạc hà rất nhạt xen kẽ (`StripedRows` của `design_system`), đệm dọc 8 thay 4. Dải ô của Vitamin tổng hợp: ô chưa đạt là ô rỗng có viền, trước đó chìm trên nền xanh khi mở nhóm; thanh của mỗi chất có viền mảnh.

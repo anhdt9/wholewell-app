@@ -176,6 +176,7 @@ class NutrientRow extends StatelessWidget {
               supplementAmount: status.supplementAmount,
               targetAmount: target?.value ?? (status.ul ?? status.totalAmount),
               overLimit: overLimit,
+              outlined: true,
             ),
             if (formLines.isNotEmpty) _FormLines(def: def, lines: formLines),
           ],
@@ -403,7 +404,8 @@ class _MultiGroupRow extends StatelessWidget {
   }
 }
 
-/// Dải ô, mỗi chất một ô theo thứ tự của nhóm: đủ (xanh), vượt (đỏ), còn lại (rãnh).
+/// Dải ô, mỗi chất một ô theo thứ tự của nhóm: đủ (xanh), vượt (đỏ), còn lại ô rỗng có viền. Ô rỗng không dùng màu rãnh
+/// vì chìm trên nền dòng đang mở (chủ dự án báo 02/01/2027).
 class _StatusStrip extends StatelessWidget {
   const _StatusStrip({required this.members});
 
@@ -424,7 +426,8 @@ class _StatusStrip extends StatelessWidget {
                     ? ds.danger.color
                     : m.adequate
                     ? ds.positive.color
-                    : ds.track,
+                    : ds.card,
+                border: m.overLimit || m.adequate ? null : Border.all(color: ds.trackOutline),
                 borderRadius: AppRadius.pillRadius,
               ),
             ),

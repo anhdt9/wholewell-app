@@ -104,6 +104,11 @@ void main() {
         expect(contrastRatio(value.onContainer, value.container), greaterThanOrEqualTo(4.5), reason: '$key nền nhạt');
         expect(contrastRatio(value.onColor, value.text), greaterThanOrEqualTo(4.5), reason: '$key nền đặc');
       }
+      // Ô rỗng, phần chưa đạt của thanh: viền thấy được trên nền thẻ, nền xen kẽ và nền dòng đang mở (02/01/2027).
+      for (final bg in [ds.card, ds.stripe, ds.selected]) {
+        final line = Color.alphaBlend(ds.trackOutline, bg);
+        expect(contrastRatio(line, bg), greaterThanOrEqualTo(1.8), reason: 'viền phần chưa đạt trên $bg');
+      }
       // Chú ý: hình nhỏ (chấm, mũi tên) dùng tông chữ vì tông hình hổ phách chỉ 3:1 trên nền trắng.
       expect(contrastRatio(ds.warning.text, ds.track), greaterThanOrEqualTo(3));
       expect(contrastRatio(ds.warning.onContainer, ds.warning.container), greaterThanOrEqualTo(4.5));

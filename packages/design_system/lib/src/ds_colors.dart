@@ -129,6 +129,9 @@ class DsColors extends ThemeExtension<DsColors> {
   /// (nền [selected]) vẫn khác.
   Color get stripe => Color.lerp(card, selected, 0.5)!;
 
+  /// Viền của phần chưa đạt (ô rỗng, rãnh của thanh) để thấy được trên mọi nền: nền thẻ, [stripe], [selected].
+  Color get trackOutline => fieldBorder.withValues(alpha: 0.55);
+
   @override
   DsColors copyWith({
     Color? canvas,
