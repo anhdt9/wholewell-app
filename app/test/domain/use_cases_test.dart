@@ -50,27 +50,6 @@ void main() {
   group('ScheduleSafety', () {
     const uc = ScheduleSafetyUseCase.new;
 
-    test('chữ ký không phụ thuộc thứ tự câu nhắc', () {
-      const a = ScheduleNotice(
-        ruleId: 'r1',
-        severity: 'notice',
-        timeOfDay: 480,
-        productIds: [1],
-        uncertain: false,
-        messageVi: '',
-      );
-      const b = ScheduleNotice(
-        ruleId: 'r2',
-        severity: 'notice',
-        timeOfDay: 1200,
-        productIds: [2, 3],
-        uncertain: false,
-        messageVi: '',
-      );
-      expect(ScheduleSafetyUseCase.signature([a, b]), ScheduleSafetyUseCase.signature([b, a]));
-      expect(ScheduleSafetyUseCase.signature([a, b]), 'r1@480@1|r2@1200@2,3');
-    });
-
     test('không hồ sơ hoặc không lịch: không cờ, không câu nhắc; câu "Bạn có biết" chỉ khi xem hôm nay', () {
       final s = uc(testPack);
       expect(s.ulFlags(profile: null, schedules: const [], products: const [], ingredients: const {}), isEmpty);

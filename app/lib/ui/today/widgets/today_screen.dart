@@ -277,7 +277,7 @@ class _TodayScreenState extends State<TodayScreen> {
     final isToday = vm.viewingToday;
 
     final combinedFlags = vm.ulFlags;
-    final activeNotices = vm.scheduleNotices;
+    final newNotices = vm.unacknowledgedNotices;
     final tipRule = vm.tipRule(hasUlWarnings: combinedFlags.isNotEmpty);
     final planCard = isToday && vm.showPlanCard ? vm.planCard : null;
 
@@ -337,20 +337,20 @@ class _TodayScreenState extends State<TodayScreen> {
             ),
           ),
         ),
-      // "Đã hiểu" thì ẩn hẳn thẻ; xem lại qua chuông (đặc tả alerts-improve-1, mục D).
-      if (activeNotices.isNotEmpty && !vm.noticesCollapsed(activeNotices))
+      // "Đã hiểu" một loại lưu ý thì loại đó không lên đây nữa; xem lại qua chuông (đặc tả alerts-improve-1, mục D).
+      if (newNotices.isNotEmpty)
         (
           const ValueKey('today-row-schedule-notes'),
           () => gutter(
             CollapsibleScheduleNote(
               items: [
-                for (final g in vm.groupedScheduleNotices)
+                for (final g in newNotices)
                   ScheduleNoteItem(
                     message: g.messageVi,
                     detail: scheduleNoticeDetailText(l10n, vm.noticeDetail(g), g.timesOfDay),
                   ),
               ],
-              onAcknowledge: () => vm.dismissScheduleNotices(activeNotices),
+              onAcknowledge: vm.acknowledgeScheduleNotices,
             ),
           ),
         ),

@@ -98,7 +98,7 @@ Chỉ từ món ăn:
 └────────────────────────────────────────┘
 ```
 
-- Bấm "Đã hiểu": thẻ ẩn hẳn (không còn dòng "Lưu ý lịch (n)"). Lịch đổi làm bộ lưu ý khác: thẻ hiện lại.
+- Bấm "Đã hiểu": thẻ ẩn hẳn (không còn dòng "Lưu ý lịch (n)"). Loại lưu ý đã hiểu không lên Hôm nay nữa, kể cả khi đổi lịch hay sản phẩm; loại mới thì thẻ hiện riêng loại đó (đổi 02/01/2027, chủ dự án yêu cầu).
 
 ### D. Chuông và huy hiệu
 
@@ -114,7 +114,7 @@ Còn mục chưa đọc:            Đã đọc hết:
 - Mở bảng chuông không làm mất huy hiệu; chạm một chất trong bảng thì chất đó thành đã đọc.
 - Cũng tính đã đọc: mở Chi tiết chất của chất đang vượt từ bất kỳ đâu (danh sách vi chất, bộ lọc) khi xem hôm nay; bảng phản hồi sau khi ghi báo chất đó mới vượt.
 - Chất đã đọc, sau đó hết vượt (xóa, hoàn tác lần ghi) rồi vượt lại: ghi trong app thì bảng phản hồi báo lại (tính đã đọc); ghi từ nút trên thông báo thì chất đó thành chưa đọc, thẻ và huy hiệu đếm lại (sửa 05/12/2026).
-- Lưu ý lịch tính theo cả bộ: thêm lịch sinh lưu ý mới thì thẻ hiện lại với mọi lưu ý.
+- Lưu ý lịch nhớ theo loại: thẻ và huy hiệu chỉ tính loại chưa từng "Đã hiểu" (đổi 02/01/2027).
 
 ## Trạng thái
 

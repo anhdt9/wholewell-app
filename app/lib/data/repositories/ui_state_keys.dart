@@ -1,6 +1,7 @@
 /// Khóa `ui_state` mà app đọc.
 abstract final class UiStateKeys {
-  static const dismissedScheduleNoticeSig = 'dismissed_schedule_notice_sig';
+  /// Các loại lưu ý lịch đã "Đã hiểu" (`acknowledged_notices.dart`; tên khóa giữ từ bản cũ).
+  static const acknowledgedScheduleNotices = 'dismissed_schedule_notice_sig';
   static const hiddenTipDay = 'hidden_tip_day';
 
   /// Chất vượt giới hạn an toàn đã đọc hôm nay: "{ngày}|{chất},{chất}" (đặc tả alerts-improve-1, mục D).

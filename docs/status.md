@@ -1890,3 +1890,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Việc chạy nền thứ hai của app: dịch vụ chỉ chạy trong lúc đọc ([ADR 0017](adr/0017-doc-to-nhac-uong.md)). Lược đồ CSDL 20: `products.speech_lang`.
     - Đã thử trên máy ảo Android 16 (02/01/2027), app đã đóng: chuông kêu thì đọc đủ câu, cả khi màn hình tắt; bấm "Đã uống" hoặc gạt thông báo thì dừng ngay; máy để rung thì chỉ hiện thông báo. Chủ dự án đã thử trên S24 cùng ngày: dùng được.
     - Test: `reminder_speech_test` (43 tên), `reminder_speech_screens_test`, `product_speech_lang_test`, `ReminderSpeechTest` (Kotlin).
+
+364. **Hôm nay: lưu ý lịch chỉ hiện tới khi "Đã hiểu", danh sách vi chất có nền xen kẽ** (chủ dự án yêu cầu 02/01/2027, cùng PR với mục 363). **Code xong, chờ chủ dự án gộp.**
+    - "Đã hiểu" nhớ theo loại lưu ý, không theo giờ hay sản phẩm: loại đã hiểu không lên Hôm nay nữa, chuông vẫn liệt kê nhưng không tính vào huy hiệu. Loại lưu ý mới vẫn hiện một lần. Lưu ý đã hiểu ở bản cũ vẫn được nhớ. Đặc tả [alerts-improve-1](specs/alerts-improve-1.md), mục D đã sửa.
+    - Thẻ vi chất: mỗi chất một khối, nền trắng và xanh bạc hà rất nhạt xen kẽ (`StripedRows` của `design_system`), đệm dọc 8 thay 4.

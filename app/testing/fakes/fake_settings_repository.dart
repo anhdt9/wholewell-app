@@ -8,6 +8,7 @@ import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 import 'package:wholewell/data/repositories/settings_repository.dart';
 import 'package:wholewell/data/repositories/table_cache.dart';
+import 'package:wholewell/domain/acknowledged_notices.dart';
 import 'package:wholewell/domain/models/app_theme_mode.dart';
 import 'package:wholewell/domain/ul_seen.dart';
 
@@ -147,9 +148,10 @@ class FakeSettingsRepository implements SettingsRepository {
   });
 
   @override
-  Future<Result<void>> dismissScheduleNotices(String signature) async => _write(() {
-    writes.add('noticeSig:$signature');
-    data = _copy(uiState: {..._data.uiState, UiStateKeys.dismissedScheduleNoticeSig: signature});
+  Future<Result<void>> acknowledgeScheduleNotices(Iterable<String> ruleIds) async => _write(() {
+    writes.add('noticesOk:${ruleIds.join(',')}');
+    const key = UiStateKeys.acknowledgedScheduleNotices;
+    _setUi(key, acknowledgeNoticeRules(_data.uiState[key], ruleIds));
   });
 
   @override
@@ -191,20 +193,24 @@ class FakeSettingsRepository implements SettingsRepository {
   });
 
   @override
-  Future<Result<void>> markAlertsRead(DateTime at, Iterable<String> nutrientIds, {String? noticeSignature}) async =>
-      _write(() {
-        final day = dayKey(at);
-        final ui = {..._data.uiState};
-        if (day == dayKey(clock.now()) && nutrientIds.isNotEmpty) {
-          ui[UiStateKeys.seenUlNutrients] = encodeSeenUl(day, {
-            ...seenUlIdsFor(ui[UiStateKeys.seenUlNutrients], day),
-            ...nutrientIds,
-          });
-        }
-        if (noticeSignature != null) ui[UiStateKeys.dismissedScheduleNoticeSig] = noticeSignature;
-        writes.add('alertsRead:${nutrientIds.join(',')}:${noticeSignature ?? ''}');
-        data = _copy(uiState: ui);
+  Future<Result<void>> markAlertsRead(
+    DateTime at,
+    Iterable<String> nutrientIds, {
+    Iterable<String> noticeRules = const [],
+  }) async => _write(() {
+    final day = dayKey(at);
+    final ui = {..._data.uiState};
+    if (day == dayKey(clock.now()) && nutrientIds.isNotEmpty) {
+      ui[UiStateKeys.seenUlNutrients] = encodeSeenUl(day, {
+        ...seenUlIdsFor(ui[UiStateKeys.seenUlNutrients], day),
+        ...nutrientIds,
       });
+    }
+    const key = UiStateKeys.acknowledgedScheduleNotices;
+    if (noticeRules.isNotEmpty) ui[key] = acknowledgeNoticeRules(ui[key], noticeRules);
+    writes.add('alertsRead:${nutrientIds.join(',')}:${noticeRules.join(',')}');
+    data = _copy(uiState: ui);
+  });
 
   @override
   Future<Result<void>> setVitaminDUnit({required bool iu}) async => _write(() {

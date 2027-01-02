@@ -14,6 +14,7 @@ import 'package:journal_db/journal_db.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wholewell/config/bootstrap.dart';
 import 'package:wholewell/data/repositories/supplement_dose_repository.dart';
+import 'package:wholewell/domain/acknowledged_notices.dart';
 import 'package:wholewell/domain/ul_seen.dart';
 import 'package:wholewell/domain/ul_source_split.dart';
 import 'package:wholewell/domain/use_cases/schedule_safety_use_case.dart';
@@ -340,7 +341,7 @@ void main() {
     });
 
     testWidgets(
-      'canxi và sắt 07:15: thẻ ghi tên sản phẩm; Đã hiểu thì ẩn thẻ, chuông còn không huy hiệu; đổi lịch thì hiện lại',
+      'canxi và sắt 07:15: thẻ ghi tên sản phẩm; Đã hiểu thì chỉ còn trong chuông, đổi lịch cũng không hiện lại',
       (tester) async {
         final state = await _state(pack);
         addTearDown(state.dispose);
@@ -378,14 +379,48 @@ void main() {
         await tester.tapAt(tester.getTopLeft(find.byType(Scaffold).first) + const Offset(20, 20));
         await tester.pumpAndSettle();
 
-        // Thêm lịch làm bộ lưu ý khác: thẻ và huy hiệu hiện lại (tính theo cả bộ).
+        // Thêm giờ uống, thêm sản phẩm khác cùng loại lưu ý: không lên Hôm nay nữa, chuông vẫn liệt kê đủ.
         await state.addSchedule(ca, 1140, 1, validFrom: dayKey(state.day));
+        final ca2 = await _product(state, 'Canxi Citrat 700', _ing('calcium', 'calcium_citrate', 700));
+        await state.addSchedule(ca2, 1200, 1, validFrom: dayKey(state.day));
         await tester.pumpAndSettle();
-        expect(find.text('Lưu ý lịch'), findsOneWidget);
-        expect(tester.widget<Badge>(_badge).isLabelVisible, isTrue);
+        expect(find.text('Lưu ý lịch'), findsNothing);
+        expect(tester.widget<Badge>(_badge).isLabelVisible, isFalse);
+        await tester.tap(_bell);
+        await tester.pumpAndSettle();
+        expect(_inSheet(find.textContaining('Canxi Citrat 700 lúc 20:00')), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets('đã hiểu canxi, sau đó có loại lưu ý mới (sắt): thẻ chỉ hiện loại mới', (tester) async {
+      final state = await _state(pack);
+      addTearDown(state.dispose);
+      final ca = await _product(state, 'Canxi 600', _ing('calcium', 'calcium_citrate', 600));
+      await state.addSchedule(ca, 435, 1, validFrom: dayKey(state.day));
+      await pumpWholeWellApp(tester, state);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Đã hiểu'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lưu ý lịch'), findsNothing);
+
+      final fe = await _product(state, 'Sắt 18', _ing('iron', 'unknown', 18));
+      await state.addSchedule(fe, 435, 1, validFrom: dayKey(state.day));
+      await tester.pumpAndSettle();
+      expect(find.text('Canxi 600 + Sắt 18 lúc 07:15'), findsOneWidget);
+      expect(find.textContaining('mỗi lần không quá 500 mg'), findsNothing);
+      expect((tester.widget<Badge>(_badge).label! as Text).data, '1');
+    });
+
+    test('giá trị lưu của bản cũ (kèm giờ, sản phẩm) vẫn tính là đã hiểu', () {
+      expect(acknowledgedNoticeRules('ca_iron_co_timing@435@1,2|ca_single_dose_500@435@1'), {
+        'ca_iron_co_timing',
+        'ca_single_dose_500',
+      });
+      expect(acknowledgedNoticeRules(null), isEmpty);
+      expect(acknowledgedNoticeRules(''), isEmpty);
+      expect(acknowledgeNoticeRules('b@1@2', ['a', 'b']), 'a|b');
+    });
   });
 
   group('D. chất vượt đã đọc', () {

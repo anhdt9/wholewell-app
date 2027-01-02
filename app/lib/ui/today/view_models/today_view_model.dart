@@ -35,6 +35,7 @@ import '../../../domain/home_recipe_food.dart' show isLibraryBasedFoodRef;
 import '../../../domain/nutrient_groups.dart';
 import '../../../domain/schedule_phase.dart';
 import '../../../domain/use_cases/daily_report_use_case.dart';
+import '../../../domain/acknowledged_notices.dart';
 import '../../../domain/ul_seen.dart';
 import '../../../domain/use_cases/late_reminder_use_case.dart';
 import '../../../domain/use_cases/nutrient_history_use_case.dart' show foodDaysOf;
@@ -910,19 +911,15 @@ class TodayViewModel extends ChangeNotifier {
     await _settingsRepo.markUlSeen(clock.now(), [nutrientId]);
   }
 
-  /// Nút "Đánh dấu đã đọc" của bảng chuông (đặc tả alerts-mark-all-read): ghi đã đọc mọi chất vượt chưa đọc và bộ lưu
+  /// Nút "Đánh dấu đã đọc" của bảng chuông (đặc tả alerts-mark-all-read): ghi đã đọc mọi chất vượt chưa đọc và các lưu
   /// ý lịch hiện tại, chỉ các mục có lúc bấm. Ghi lỗi thì bỏ qua (huy hiệu còn, bấm lại được).
   Future<void> markAllAlertsRead() async {
     if (!viewingToday) return;
     final ids = [for (final f in unseenUlFlags) f.nutrientId, if (sugarAlertUnseen) addedSugarId];
-    final notices = unacknowledgedNotices.isEmpty ? const <ScheduleNotice>[] : scheduleNotices;
-    if (ids.isEmpty && notices.isEmpty) return;
+    final rules = [for (final g in unacknowledgedNotices) g.ruleId];
+    if (ids.isEmpty && rules.isEmpty) return;
     // Một giao dịch: không ghi được nửa chừng, cài đặt chỉ nạp lại một lần (rà soát P2-2).
-    await _settingsRepo.markAlertsRead(
-      clock.now(),
-      ids,
-      noticeSignature: notices.isEmpty ? null : ScheduleSafetyUseCase.signature(notices),
-    );
+    await _settingsRepo.markAlertsRead(clock.now(), ids, noticeRules: rules);
   }
 
   List<ScheduleNotice> get _allNotices {
@@ -952,7 +949,7 @@ class TodayViewModel extends ChangeNotifier {
   List<ScheduleNotice> _scheduleNotices = const [];
   List<GroupedScheduleNotice>? _groupedNoticesSrcCache;
   List<ScheduleNotice>? _unackNoticesSrc;
-  String? _unackDismissedSig;
+  String? _unackAcknowledged;
   List<GroupedScheduleNotice> _unackNotices = const [];
 
   /// Câu nhắc lịch (mức "notice") khi xem hôm nay.
@@ -980,17 +977,20 @@ class TodayViewModel extends ChangeNotifier {
     return _groupedNoticesSrcCache = List<GroupedScheduleNotice>.unmodifiable(ScheduleSafetyUseCase.group(n));
   }
 
-  /// Lưu ý lịch hôm nay chưa bấm "Đã hiểu" (đã gộp); rỗng khi đã hiểu hoặc không có.
+  /// Lưu ý lịch hôm nay thuộc loại chưa bấm "Đã hiểu" lần nào (đã gộp), cho thẻ ở Hôm nay và huy hiệu chuông.
   List<GroupedScheduleNotice> get unacknowledgedNotices {
     final n = scheduleNotices;
-    final sig = _s.uiState[UiStateKeys.dismissedScheduleNoticeSig];
-    if (identical(n, _unackNoticesSrc) && sig == _unackDismissedSig) {
+    final raw = _s.uiState[UiStateKeys.acknowledgedScheduleNotices];
+    if (identical(n, _unackNoticesSrc) && raw == _unackAcknowledged) {
       return _unackNotices;
     }
     _unackNoticesSrc = n;
-    _unackDismissedSig = sig;
-    if (n.isEmpty || noticesCollapsed(n)) return _unackNotices = const [];
-    return _unackNotices = groupedScheduleNotices;
+    _unackAcknowledged = raw;
+    final known = acknowledgedNoticeRules(raw);
+    return _unackNotices = List<GroupedScheduleNotice>.unmodifiable([
+      for (final g in groupedScheduleNotices)
+        if (!known.contains(g.ruleId)) g,
+    ]);
   }
 
   /// Đã đọc xong cài đặt, nhật ký, lịch và kho: chuông không chớp lúc mở app.
@@ -1042,10 +1042,6 @@ class TodayViewModel extends ChangeNotifier {
 
   bool get showAlertsBell =>
       viewingToday && alertsLoaded && (ulFlags.isNotEmpty || scheduleNotices.isNotEmpty || sugarOverLimit);
-
-  /// Bộ câu nhắc lịch hiện tại đã được thu gọn.
-  bool noticesCollapsed(List<ScheduleNotice> notices) =>
-      ScheduleSafetyUseCase.signature(notices) == _s.uiState[UiStateKeys.dismissedScheduleNoticeSig];
 
   DayJournalData? _splitFor;
   final _splits = <String, UlSourceSplit?>{};
@@ -1115,8 +1111,9 @@ class TodayViewModel extends ChangeNotifier {
 
   // Trạng thái giao diện: ghi lỗi thì bỏ qua như trước (lần sau vẫn hiện lại).
 
-  Future<void> dismissScheduleNotices(List<ScheduleNotice> notices) =>
-      _settingsRepo.dismissScheduleNotices(ScheduleSafetyUseCase.signature(notices));
+  /// "Đã hiểu" trên thẻ Lưu ý lịch: các loại đang hiện không lên Hôm nay nữa, chỉ còn trong chuông.
+  Future<void> acknowledgeScheduleNotices() =>
+      _settingsRepo.acknowledgeScheduleNotices([for (final g in unacknowledgedNotices) g.ruleId]);
 
   Future<void> hideTipForToday() => _settingsRepo.hideTipForDay(dayKey(_viewedDay.day));
 
