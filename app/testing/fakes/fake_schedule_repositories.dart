@@ -451,8 +451,8 @@ class FakeSupplementRepository implements SupplementRepository {
   Future<Result<void>> confirmServing(int id) async => _write('confirmServing:$id', null);
 
   @override
-  Future<Result<void>> setSpeechLang(int id, NameLanguage? lang) async =>
-      _write('speechLang:$id:${lang?.name ?? 'auto'}', null);
+  Future<Result<void>> setSpeech(int id, {required NameLanguage? lang, required String? name}) async =>
+      _write('speech:$id:${lang?.name ?? 'auto'}:${name ?? ''}', null);
 
   @override
   Future<Result<void>> archiveProduct(int id) async => _write('archive:$id', null);

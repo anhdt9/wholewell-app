@@ -10,6 +10,8 @@ import 'tokens.dart';
 /// [SheetTitle]) ghim trên (màn thấp thì cuộn cùng nội dung), [actions] ghim ở đáy bảng. Màn thấp (xoay ngang) hoặc bàn
 /// phím mở thì bảng mở hết chỗ còn lại, trên bàn phím.
 /// [initiallyExpanded]: mở sẵn ở dạng hết màn (có ✕) thay vì nửa màn, cho bảng có danh sách dài mà mọi mục cần thấy ngay.
+/// [enableDrag] false: vuốt cả bảng xuống không đóng, cho bảng có ô nhập cần hỏi trước khi đóng (`PopScope` không chặn
+/// được cách đóng này); tay kéo, ✕, chạm ngoài và Quay lại vẫn đóng, đi qua `PopScope`.
 Future<T?> showDsBottomSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -17,11 +19,13 @@ Future<T?> showDsBottomSheet<T>({
   WidgetBuilder? actions,
   EdgeInsetsGeometry padding = const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.lg),
   bool initiallyExpanded = false,
+  bool enableDrag = true,
 }) => showModalBottomSheet<T>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: false,
+  enableDrag: enableDrag,
   builder: (context) => _AdaptiveSheet(
     builder: builder,
     header: header,

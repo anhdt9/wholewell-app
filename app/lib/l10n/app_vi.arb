@@ -9045,11 +9045,11 @@
   },
   "speechFailedTitle": "Máy không đọc được",
   "@speechFailedTitle": {
-    "description": "Giọng đọc tên: hộp thoại khi bộ đọc của máy lỗi."
+    "description": "Cách đọc tên: hộp thoại khi bộ đọc của máy lỗi."
   },
   "speechFailedBody": "Thử lại hoặc kiểm tra giọng đọc của máy.",
   "@speechFailedBody": {
-    "description": "Giọng đọc tên: thân hộp thoại khi bộ đọc của máy lỗi."
+    "description": "Cách đọc tên: thân hộp thoại khi bộ đọc của máy lỗi."
   },
   "speechNoVietnameseTitle": "Máy chưa có giọng tiếng Việt",
   "@speechNoVietnameseTitle": {
@@ -9071,27 +9071,47 @@
   "@speechGetVoices": {
     "description": "Nút mở phần giọng đọc trong cài đặt máy."
   },
-  "speechLangTitle": "Giọng đọc tên",
+  "speechLangTitle": "Cách đọc tên",
   "@speechLangTitle": {
-    "description": "Chi tiết sản phẩm: dòng và tiêu đề bảng chọn tiếng đọc tên."
+    "description": "Chi tiết sản phẩm: dòng và tiêu đề bảng đặt tên ngắn, chọn giọng đọc tên."
+  },
+  "speechNameLabel": "Tên khi đọc",
+  "@speechNameLabel": {
+    "description": "Cách đọc tên: nhãn ô tên ngắn."
+  },
+  "speechNameHelper": "Để trống thì đọc tên đầy đủ.",
+  "@speechNameHelper": {
+    "description": "Cách đọc tên: dòng dưới ô tên ngắn."
+  },
+  "speechNameClear": "Xóa tên khi đọc",
+  "@speechNameClear": {
+    "description": "Cách đọc tên: nút xóa chữ trong ô tên ngắn."
+  },
+  "speechNameInvalid": "Nhập ít nhất một chữ hoặc số.",
+  "@speechNameInvalid": {
+    "description": "Cách đọc tên: tên ngắn chỉ có dấu, không đọc được."
+  },
+  "speechVoiceSection": "Giọng đọc",
+  "@speechVoiceSection": {
+    "description": "Cách đọc tên: tiêu đề phần chọn giọng."
   },
   "speechLangAuto": "Tự động",
   "@speechLangAuto": {
-    "description": "Giọng đọc tên: app tự nhận tiếng của từng từ."
+    "description": "Cách đọc tên: app tự nhận tiếng của từng từ."
   },
   "speechLangReading": "Đang đọc bằng {languages}",
   "@speechLangReading": {
-    "description": "Giọng đọc tên: dòng phụ của Tự động; vd. \"tiếng Việt và tiếng Anh\".",
+    "description": "Cách đọc tên: dòng phụ của Tự động; vd. \"tiếng Việt và tiếng Anh\".",
     "placeholders": {"languages": {"type": "String"}}
   },
   "speechLanguagesJoin": "{first} và {last}",
   "@speechLanguagesJoin": {
-    "description": "Giọng đọc tên: nối tên các tiếng.",
+    "description": "Cách đọc tên: nối tên các tiếng.",
     "placeholders": {"first": {"type": "String"}, "last": {"type": "String"}}
   },
   "speechLangMissing": "Máy chưa có giọng này",
   "@speechLangMissing": {
-    "description": "Giọng đọc tên: tiếng máy chưa có giọng, không chọn được."
+    "description": "Cách đọc tên: tiếng máy chưa có giọng, không chọn được."
   },
   "speechLanguage": "{code, select, vi{Tiếng Việt} en{Tiếng Anh} fr{Tiếng Pháp} de{Tiếng Đức} es{Tiếng Tây Ban Nha} ja{Tiếng Nhật} ko{Tiếng Hàn} zh{Tiếng Trung} ru{Tiếng Nga} th{Tiếng Thái} other{Tiếng khác}}",
   "@speechLanguage": {

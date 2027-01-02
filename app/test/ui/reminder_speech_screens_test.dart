@@ -1,4 +1,4 @@
-/// Đọc to khi đến giờ uống (đặc tả doc-to-nhac-uong): câu đọc kèm lịch nhắc, màn Nhắc giờ, bảng "Giọng đọc tên".
+/// Đọc to khi đến giờ uống (đặc tả doc-to-nhac-uong): câu đọc kèm lịch nhắc, màn Nhắc giờ, bảng "Cách đọc tên".
 library;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -94,6 +94,27 @@ void main() {
       );
       expect(german.first.entries.first.speech.first.lang, 'de');
     });
+
+    test('tên ngắn: đọc "Canxi" bằng giọng Việt, thông báo vẫn là tên trên nhãn', () {
+      final entry = ReminderSyncUseCase.slots(
+        schedules: schedules,
+        products: [
+          _summary(
+            const Product(
+              1,
+              'Life Extension Calcium Citrate with Vitamin D',
+              CountUnit.capsule,
+              1,
+              speechName: 'Canxi',
+            ),
+          ),
+        ],
+        unitLabel: _unit,
+        speech: true,
+      ).first.entries.first;
+      expect(entry.speech, [(lang: 'vi', text: 'Canxi'), (lang: 'vi', text: '2 viên nang.')]);
+      expect(entry.name, 'Life Extension Calcium Citrate with Vitamin D');
+    });
   });
 
   group('màn Nhắc giờ', () {
@@ -146,7 +167,7 @@ void main() {
     });
   });
 
-  group('Giọng đọc tên', () {
+  group('Cách đọc tên', () {
     Future<(FakeSupplementRepository, FakeSpeechOutputService)> open(
       WidgetTester tester, {
       bool speechOn = true,
@@ -172,12 +193,12 @@ void main() {
 
     testWidgets('chỉ có dòng này khi đã bật đọc to', (tester) async {
       await open(tester, speechOn: false);
-      expect(find.text('Giọng đọc tên'), findsNothing);
+      expect(find.text('Cách đọc tên'), findsNothing);
     });
 
     testWidgets('chạm một tiếng là đọc thử luôn; Lưu mới ghi; tiếng máy chưa có thì không chọn được', (tester) async {
       final (supplements, speech) = await open(tester);
-      await tester.tap(find.text('Giọng đọc tên'));
+      await tester.tap(find.text('Cách đọc tên'));
       await tester.pumpAndSettle();
       expect(find.text('Đang đọc bằng tiếng Anh'), findsOneWidget);
       expect(find.text('Máy chưa có giọng này'), findsNWidgets(5));
@@ -195,7 +216,7 @@ void main() {
       expect(supplements.calls, isEmpty);
       await tester.tap(find.text('Lưu'));
       await tester.pumpAndSettle();
-      expect(supplements.calls, ['speechLang:1:fr']);
+      expect(supplements.calls, ['speech:1:fr:']);
       expect(find.text('Lưu'), findsNothing, reason: 'bảng đóng');
     });
 
@@ -205,7 +226,7 @@ void main() {
         product: const Product(1, 'Viên uống Magnesium', CountUnit.tablet, 1, speechLang: NameLanguage.fr),
       );
       expect(find.text('Tiếng Pháp'), findsOneWidget, reason: 'dòng phụ ở Chi tiết');
-      await tester.tap(find.text('Giọng đọc tên'));
+      await tester.tap(find.text('Cách đọc tên'));
       await tester.pumpAndSettle();
       expect(find.text('Đang đọc bằng tiếng Việt và tiếng Anh'), findsOneWidget);
       await tester.tap(find.text('Nghe thử'));
@@ -215,6 +236,118 @@ void main() {
       await tester.pumpAndSettle();
       expect(speech.speaking, isFalse);
       expect(supplements.calls, isEmpty);
+      expect(find.text('Bỏ thay đổi?'), findsNothing, reason: 'chưa sửa gì');
+      expect(find.text('Nghe thử'), findsNothing, reason: 'bảng đóng');
+    });
+
+    testWidgets('gõ tên ngắn: nghe thử đọc chữ đang gõ, gõ tiếp thì dừng, Lưu ghi cả tên và giọng', (tester) async {
+      final (supplements, speech) = await open(tester);
+      await tester.tap(find.text('Cách đọc tên'));
+      await tester.pumpAndSettle();
+      expect(find.text('Để trống thì đọc tên đầy đủ.'), findsOneWidget);
+      expect(find.byTooltip('Xóa tên khi đọc'), findsNothing);
+
+      await tester.enterText(find.byType(TextField), ' Canxi ');
+      await tester.pumpAndSettle();
+      expect(find.text('Đang đọc bằng tiếng Việt'), findsOneWidget);
+      await tester.tap(find.text('Nghe thử'));
+      await tester.pump();
+      expect(speech.spoken.last, [(lang: 'vi', text: 'Canxi')]);
+      await tester.enterText(find.byType(TextField), 'Canxi D3');
+      await tester.pumpAndSettle();
+      expect(speech.speaking, isFalse);
+
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      expect(supplements.calls, ['speech:1:auto:Canxi D3']);
+      expect(find.text('Lưu'), findsNothing, reason: 'bảng đóng');
+    });
+
+    testWidgets('xóa tên ngắn: đọc lại tên đầy đủ; ô không cho quá 60 ký tự', (tester) async {
+      final (supplements, speech) = await open(
+        tester,
+        product: const Product(1, 'Nature Zinc', CountUnit.tablet, 1, speechName: 'Kẽm'),
+      );
+      expect(find.text('Kẽm · Tự động'), findsOneWidget, reason: 'dòng phụ ở Chi tiết');
+      await tester.tap(find.text('Cách đọc tên'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'a' * 80);
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'a' * 60);
+      await tester.pump();
+      await tester.tap(find.byTooltip('Xóa tên khi đọc'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Nghe thử'));
+      await tester.pump();
+      expect(speech.spoken.last, [(lang: 'en', text: 'Nature Zinc')]);
+      speech.finish();
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      expect(supplements.calls, ['speech:1:auto:']);
+    });
+
+    testWidgets('tên chỉ có dấu: báo lỗi ở ô, không đọc, không lưu; gõ lại thì hết lỗi', (tester) async {
+      final (supplements, speech) = await open(tester);
+      await tester.tap(find.text('Cách đọc tên'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '---');
+      await tester.pump();
+      expect(find.text('Nhập ít nhất một chữ hoặc số.'), findsNothing, reason: 'chưa bấm gì');
+      await tester.tap(find.text('Nghe thử'));
+      await tester.pumpAndSettle();
+      expect(find.text('Nhập ít nhất một chữ hoặc số.'), findsOneWidget);
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      expect(speech.spoken, isEmpty);
+      expect(supplements.calls, isEmpty);
+      await tester.enterText(find.byType(TextField), 'B1');
+      await tester.pumpAndSettle();
+      expect(find.text('Nhập ít nhất một chữ hoặc số.'), findsNothing);
+    });
+
+    testWidgets('đã sửa mà đóng: hỏi "Bỏ thay đổi?"; vuốt bảng xuống không làm mất chữ đang gõ', (tester) async {
+      final (supplements, _) = await open(tester);
+      await tester.tap(find.text('Cách đọc tên'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Canxi');
+      await tester.pumpAndSettle();
+      await tester.fling(find.text('Cách đọc tên').last, const Offset(0, 600), 2000);
+      await tester.pumpAndSettle();
+      expect(find.text('Canxi'), findsOneWidget);
+
+      // ✕ của bảng; ô tên cũng có một nút ✕.
+      final close = find.byTooltip('Đóng');
+      await tester.tap(close);
+      await tester.pumpAndSettle();
+      expect(find.text('Bỏ thay đổi?'), findsOneWidget);
+      await tester.tap(find.text('Ở lại'));
+      await tester.pumpAndSettle();
+      expect(find.text('Canxi'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Bỏ thay đổi'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tên khi đọc'), findsNothing);
+      expect(supplements.calls, isEmpty);
+    });
+
+    testWidgets('chữ 200%, màn 360 × 640, bàn phím mở: không tràn, bấm Lưu được', (tester) async {
+      final (supplements, _) = await open(tester);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.tap(find.text('Cách đọc tên'));
+      await tester.pumpAndSettle();
+      tester.view.physicalSize = const Size(360, 640) * tester.view.devicePixelRatio;
+      tester.view.viewInsets = FakeViewPadding(bottom: 250 * tester.view.devicePixelRatio);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Canxi');
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.ensureVisible(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Lưu'));
+      await tester.pumpAndSettle();
+      expect(supplements.calls, ['speech:1:auto:Canxi']);
     });
   });
 }

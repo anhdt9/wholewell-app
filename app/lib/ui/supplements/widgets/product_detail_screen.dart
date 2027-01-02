@@ -45,7 +45,7 @@ class ProductDetailScreen extends StatelessWidget {
     }
   }
 
-  /// Bảng "Giọng đọc tên" (đặc tả doc-to-nhac-uong).
+  /// Bảng "Cách đọc tên" (đặc tả doc-to-nhac-uong).
   Future<void> _pickSpeechLang(BuildContext context) async {
     final vm = viewModel.createSpeechLang();
     if (vm == null) return;
@@ -498,7 +498,7 @@ class ProductDetailScreen extends StatelessWidget {
                     ListRow(
                       leading: const IconBadge(AppDuotone.readAloud),
                       title: l10n.speechLangTitle,
-                      subtitle: speechLangLabel(l10n, p.speechLang),
+                      subtitle: productSpeechLabel(l10n, p),
                       trailing: chevron,
                       onTap: () => _pickSpeechLang(context),
                     ),

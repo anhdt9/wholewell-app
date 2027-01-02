@@ -10555,13 +10555,13 @@ abstract class AppLocalizations {
   /// **'Dừng đọc'**
   String get speechStop;
 
-  /// Giọng đọc tên: hộp thoại khi bộ đọc của máy lỗi.
+  /// Cách đọc tên: hộp thoại khi bộ đọc của máy lỗi.
   ///
   /// In vi, this message translates to:
   /// **'Máy không đọc được'**
   String get speechFailedTitle;
 
-  /// Giọng đọc tên: thân hộp thoại khi bộ đọc của máy lỗi.
+  /// Cách đọc tên: thân hộp thoại khi bộ đọc của máy lỗi.
   ///
   /// In vi, this message translates to:
   /// **'Thử lại hoặc kiểm tra giọng đọc của máy.'**
@@ -10597,31 +10597,61 @@ abstract class AppLocalizations {
   /// **'Tải giọng đọc'**
   String get speechGetVoices;
 
-  /// Chi tiết sản phẩm: dòng và tiêu đề bảng chọn tiếng đọc tên.
+  /// Chi tiết sản phẩm: dòng và tiêu đề bảng đặt tên ngắn, chọn giọng đọc tên.
   ///
   /// In vi, this message translates to:
-  /// **'Giọng đọc tên'**
+  /// **'Cách đọc tên'**
   String get speechLangTitle;
 
-  /// Giọng đọc tên: app tự nhận tiếng của từng từ.
+  /// Cách đọc tên: nhãn ô tên ngắn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tên khi đọc'**
+  String get speechNameLabel;
+
+  /// Cách đọc tên: dòng dưới ô tên ngắn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Để trống thì đọc tên đầy đủ.'**
+  String get speechNameHelper;
+
+  /// Cách đọc tên: nút xóa chữ trong ô tên ngắn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xóa tên khi đọc'**
+  String get speechNameClear;
+
+  /// Cách đọc tên: tên ngắn chỉ có dấu, không đọc được.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhập ít nhất một chữ hoặc số.'**
+  String get speechNameInvalid;
+
+  /// Cách đọc tên: tiêu đề phần chọn giọng.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giọng đọc'**
+  String get speechVoiceSection;
+
+  /// Cách đọc tên: app tự nhận tiếng của từng từ.
   ///
   /// In vi, this message translates to:
   /// **'Tự động'**
   String get speechLangAuto;
 
-  /// Giọng đọc tên: dòng phụ của Tự động; vd. "tiếng Việt và tiếng Anh".
+  /// Cách đọc tên: dòng phụ của Tự động; vd. "tiếng Việt và tiếng Anh".
   ///
   /// In vi, this message translates to:
   /// **'Đang đọc bằng {languages}'**
   String speechLangReading(String languages);
 
-  /// Giọng đọc tên: nối tên các tiếng.
+  /// Cách đọc tên: nối tên các tiếng.
   ///
   /// In vi, this message translates to:
   /// **'{first} và {last}'**
   String speechLanguagesJoin(String first, String last);
 
-  /// Giọng đọc tên: tiếng máy chưa có giọng, không chọn được.
+  /// Cách đọc tên: tiếng máy chưa có giọng, không chọn được.
   ///
   /// In vi, this message translates to:
   /// **'Máy chưa có giọng này'**

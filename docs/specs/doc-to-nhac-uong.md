@@ -94,11 +94,33 @@ Cả hai cách ở bước 1 đều không được thì dừng và báo chủ d
 - [ ] Bấm nút trên thông báo thì dừng đọc ngay.
 - [ ] Trên S24: app đã đóng, máy khóa, vẫn đọc. Chủ dự án nghe 20 tên sản phẩm thật và xác nhận đọc đúng.
 
+## Bổ sung: tên ngắn khi đọc
+
+Trạng thái phần này: Đã duyệt (chủ dự án, 02/01/2027)
+
+Tên trên nhãn thường dài, nghe lâu và khó nhận ra. Người dùng tự gõ tên ngắn cho từng sản phẩm, ví dụ "Life Extension Calcium Citrate with Vitamin D" đọc là "Canxi". Lúc 07:30 máy đọc: "Đến giờ uống, 7 giờ 30. Canxi. 2 viên nang."
+
+- **Chỗ gõ:** ô "Tên khi đọc" ở đầu bảng "Giọng đọc tên". Để trống thì đọc tên đầy đủ như hiện nay. App không tự đặt hay gợi ý tên ngắn.
+- **Chỉ dùng để đọc.** Thông báo, thời gian biểu, kho và mọi màn khác vẫn hiện đúng tên trên nhãn.
+- **Giọng:** chọn giọng áp dụng cho chữ sẽ được đọc. Để Tự động thì app nhận tiếng theo tên ngắn: "Canxi" đọc bằng giọng Việt. "Nghe thử" đọc đúng chữ đang gõ, kể cả khi chưa lưu.
+- **Giới hạn:** tối đa 60 ký tự, bỏ khoảng trắng hai đầu. Phải có ít nhất một chữ hoặc số, nếu không thì báo lỗi ngay ở ô.
+- Sửa tên sản phẩm không làm mất tên ngắn. Hai sản phẩm được đặt trùng tên ngắn: app vẫn đọc cả hai như đã gõ.
+- **Dữ liệu:** lược đồ CSDL 21, thêm cột `products.speech_name` (trống là đọc tên đầy đủ). Có trong sao lưu; bản sao lưu cũ nhận giá trị trống. Giọng và tên ngắn lưu trong cùng một lần ghi.
+- **Android:** không đổi, vì câu đọc đã được tách sẵn ở Dart.
+- **Chính sách quyền riêng tư:** thêm "hoặc tên ngắn bạn đặt" vào câu về bộ đọc của máy.
+
+Tiêu chí đạt:
+
+- [ ] Đặt "Canxi": câu đọc có đúng ba đoạn, đều giọng Việt; thông báo vẫn hiện tên đầy đủ.
+- [ ] Xóa tên ngắn: đọc lại tên đầy đủ.
+- [ ] Nghe thử đọc chữ đang gõ; đóng bảng mà chưa lưu thì không đổi gì.
+- [ ] Lưu xong thì lần nhắc kế tiếp dùng tên mới, không cần khởi động lại app.
+- [ ] CSDL bản 20 và bản sao lưu cũ mở được, mọi sản phẩm đọc tên đầy đủ.
+
 ## Ngoài phạm vi
 
 - Đọc nhắc uống nước, lịch tập, sắp hết hàng, cảnh báo vượt giới hạn.
 - Trả lời bằng giọng nói ("đã uống rồi").
-- Tự gõ cách phát âm cho từng tên.
 - iOS.
 
 ## Quyết định đã chốt (02/01/2027)

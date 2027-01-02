@@ -14,7 +14,7 @@ const _en = 'en';
 /// hay số nào thì rỗng.
 List<SpeechPart> nameSpeech(String name, {NameLanguage? language}) {
   final clean = name.replaceAll(_marks, ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
-  if (!clean.contains(_letterOrDigit)) return const [];
+  if (!isSpeakable(clean)) return const [];
   if (language != null) return _part(language.name, clean);
   final words = clean.split(' ');
   final langs = _languages(words);
@@ -29,6 +29,9 @@ List<SpeechPart> nameSpeech(String name, {NameLanguage? language}) {
   }
   return out;
 }
+
+/// Có chữ hay số để đọc.
+bool isSpeakable(String text) => text.contains(_letterOrDigit);
 
 /// Tên đọc bằng những tiếng nào khi để tự nhận, theo thứ tự xuất hiện.
 List<String> detectedLanguages(String name) => {for (final p in nameSpeech(name)) p.lang}.toList();

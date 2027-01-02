@@ -6363,7 +6363,22 @@ class AppLocalizationsVi extends AppLocalizations {
   String get speechGetVoices => 'Tải giọng đọc';
 
   @override
-  String get speechLangTitle => 'Giọng đọc tên';
+  String get speechLangTitle => 'Cách đọc tên';
+
+  @override
+  String get speechNameLabel => 'Tên khi đọc';
+
+  @override
+  String get speechNameHelper => 'Để trống thì đọc tên đầy đủ.';
+
+  @override
+  String get speechNameClear => 'Xóa tên khi đọc';
+
+  @override
+  String get speechNameInvalid => 'Nhập ít nhất một chữ hoặc số.';
+
+  @override
+  String get speechVoiceSection => 'Giọng đọc';
 
   @override
   String get speechLangAuto => 'Tự động';
