@@ -1912,4 +1912,4 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
 368. **Thang cỡ chữ đúng của Samsung** (chủ dự án yêu cầu 02/01/2027, nhánh `sua/thang-co-chu-samsung`; sửa lỗi so với [đặc tả](specs/co-chu-rieng.md), giao diện không đổi). **Code xong, chờ chủ dự án gộp.**
     - App Cài đặt của Samsung có hai danh sách mức; app đọc nhầm danh sách của Android gốc. Nay đọc danh sách của Samsung trước: 80%, 90%, 100%, 108%, 115%, 130%, 150%, 170%, 200%. Máy khác giữ như cũ.
     - Mức đã chọn từ trước mà thang mới không có (85%, 180%) vẫn giữ nguyên cỡ, thanh chỉ vào nấc gần nhất.
-    - **Còn phải làm trên S24:** đếm nấc trên thanh cỡ chữ của máy, so với chín nấc trong app.
+    - Đã đếm trên S24: thanh cỡ chữ của máy có chín nấc, nấc đầu là 80%.

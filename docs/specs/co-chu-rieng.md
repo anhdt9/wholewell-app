@@ -25,7 +25,7 @@ Không có số liệu dinh dưỡng. Cách Android phóng chữ:
 
 - Android gốc có bảy mức: 85%, 100%, 115%, 130%, 150%, 180%, 200% (danh sách `entryvalues_font_size`; đã đọc trong app Cài đặt của máy ảo Android 16 ngày 02/01/2027).
 - Từ Android 14, chữ đã lớn sẵn phóng ít hơn chữ nhỏ ([Flutter: nonlinear font scaling](https://docs.flutter.dev/release/breaking-changes/android-14-nonlinear-text-scaling-migration); bảng quy đổi trong `FontScaleConverterFactory` của Android SDK 36.1). Ví dụ ở mức 200%, chữ 14 thành 26, chữ 30 thành 38.
-- Samsung dùng thang riêng: 80%, 90%, 100%, 108%, 115%, 130%, 150%, 170%, 200% (danh sách `sec_entryvalues_8_step_font_size`; đã đọc trong app Cài đặt của S24, Android 17, One UI 9, ngày 02/01/2027). App Cài đặt của Samsung có cả danh sách của Android gốc; S24 đang ở 80%, mức chỉ có trong danh sách của Samsung, nên lấy danh sách này. Chưa đếm nấc trên thanh thật.
+- Samsung dùng thang riêng: 80%, 90%, 100%, 108%, 115%, 130%, 150%, 170%, 200% (danh sách `sec_entryvalues_8_step_font_size`; đã đọc trong app Cài đặt của S24, Android 17, One UI 9, ngày 02/01/2027). App Cài đặt của Samsung có cả danh sách của Android gốc, nhưng thanh cỡ chữ thật trên S24 có chín nấc và nấc đầu là 80%, khớp danh sách của Samsung.
 
 ## Thiết kế kỹ thuật
 
