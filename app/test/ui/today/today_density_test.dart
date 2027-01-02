@@ -1,5 +1,5 @@
 // Rà mật độ thông tin 09/12/2026 (docs/design/audit-density-2026-12-09.md), PR 1 ở màn Hôm nay: D1 lề trên danh sách 8,
-// D3 vòng calo cạnh số ở 360 dp, D4 dòng vi chất (nay trong một thẻ, hai dòng cách nhau 12: thiết kế dai-tu-giao-dien),
+// D3 vòng calo cạnh số ở 360 dp, D4 dòng vi chất (nay trong một thẻ, nền xen kẽ, đệm dọc 8),
 // D6 lưu ý cuối trang hai dòng kèm nút "Nguồn số liệu". D2 (thanh trên) kiểm ở date_bar_title_test,
 // front_screens_refresh_test. Đo bằng phông thật của app (số dòng, bề ngang).
 import 'package:clock/clock.dart';
@@ -167,20 +167,28 @@ void main() {
     }
   });
 
-  testWidgets('D4: mọi dòng trong một thẻ, chữ cách mép thẻ 12; hai dòng chất cách nhau 12', (tester) async {
-    await _pumpToday(tester);
-    final list = find.byType(NutrientGroupList);
-    final card = tester.getRect(find.descendant(of: list, matching: find.byType(GroupCard)));
-    expect(card.left, 16);
-    final rows = find.byType(NutrientRow);
-    Rect nameOf(int i) => tester.getRect(find.descendant(of: rows.at(i), matching: find.byType(Text)).first);
-    expect(nameOf(0).left, card.left + 12);
-    expect(nameOf(1).left, card.left + 12);
-    expect(tester.getTopLeft(find.text('Vitamin tổng hợp')).dx, card.left + 12, reason: 'dòng nhóm thẳng cột');
-    // Thanh 8 dp nằm giữa khung 14 (chừa 3 mỗi phía cho vạch mốc).
-    final bar = tester.getRect(find.descendant(of: rows.at(0), matching: find.byType(TwoSegmentProgressBar)));
-    expect(nameOf(1).top - (bar.bottom - 3), moreOrLessEquals(12, epsilon: 1), reason: 'hai dòng cách nhau 12');
-  });
+  testWidgets(
+    'D4: mọi dòng trong một thẻ, chữ cách mép thẻ 12; hai khối liền nhau khác nền, chữ và thanh cách mép nền 8',
+    (tester) async {
+      await _pumpToday(tester);
+      final list = find.byType(NutrientGroupList);
+      final card = tester.getRect(find.descendant(of: list, matching: find.byType(GroupCard)));
+      expect(card.left, 16);
+      final rows = find.byType(NutrientRow);
+      Rect nameOf(int i) => tester.getRect(find.descendant(of: rows.at(i), matching: find.byType(Text)).first);
+      expect(nameOf(0).left, card.left + 12);
+      expect(nameOf(1).left, card.left + 12);
+      expect(tester.getTopLeft(find.text('Vitamin tổng hợp')).dx, card.left + 12, reason: 'dòng nhóm thẳng cột');
+      // Thanh 8 dp nằm giữa khung 14 (chừa 3 mỗi phía cho vạch mốc).
+      final bar = tester.getRect(find.descendant(of: rows.at(0), matching: find.byType(TwoSegmentProgressBar)));
+      Finder blockOf(Finder row) => find.ancestor(of: row, matching: find.byType(ColoredBox)).first;
+      final (a, b) = (blockOf(rows.at(0)), blockOf(rows.at(1)));
+      expect(tester.getRect(b).top, tester.getRect(a).bottom, reason: 'hai khối liền nhau');
+      expect(tester.widget<ColoredBox>(a).color, isNot(tester.widget<ColoredBox>(b).color));
+      expect(tester.getRect(a).bottom - bar.bottom, 8);
+      expect(nameOf(1).top - tester.getRect(b).top, moreOrLessEquals(8, epsilon: 1));
+    },
+  );
 
   group('D6: lưu ý cuối trang', () {
     testWidgets('chữ 100%, 360 dp và 412 dp: câu lưu ý hai dòng, nút "Nguồn số liệu ›" cùng hàng', (tester) async {

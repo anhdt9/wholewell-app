@@ -125,6 +125,10 @@ class DsColors extends ThemeExtension<DsColors> {
   /// Nguy hiểm: vượt giới hạn, lỗi, xóa (cùng giá trị với `ColorScheme.error`).
   final DsTone danger;
 
+  /// Nền xen kẽ của `StripedRows`: nửa đường từ nền thẻ tới nền đang chọn, đủ thấy ranh giới mà mục đang mở
+  /// (nền [selected]) vẫn khác.
+  Color get stripe => Color.lerp(card, selected, 0.5)!;
+
   @override
   DsColors copyWith({
     Color? canvas,

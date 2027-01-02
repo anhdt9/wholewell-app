@@ -80,8 +80,8 @@ void main() {
         'chú ý': ds.warning,
         'nguy hiểm': ds.danger,
       };
-      // Chữ đạt 4,5:1 trên nền màn, nền thẻ, nền nổi; đồ họa 3:1 trên nền thẻ và rãnh.
-      for (final bg in [ds.canvas, ds.card, ds.raised]) {
+      // Chữ đạt 4,5:1 trên nền màn, nền thẻ, nền nổi, nền xen kẽ; đồ họa 3:1 trên nền thẻ và rãnh.
+      for (final bg in [ds.canvas, ds.card, ds.raised, ds.stripe]) {
         for (final (name, color) in [
           ('chữ chính', cs.onSurface),
           ('chữ phụ', cs.onSurfaceVariant),
@@ -93,7 +93,7 @@ void main() {
       }
       // Nhãn ngắn, mảnh 13 sp ("µg", "IU" ở nút chọn): khử răng cưa làm nét chữ chỉ còn khoảng 90% màu; vẫn phải đạt 4,5:1.
       // Nút chọn đặt chữ phụ trên rãnh; màu đạt sát ngưỡng thì phần kiểm trợ năng trên Linux đo hỏng (CI, 10/12/2026).
-      for (final bg in [ds.canvas, ds.card, ds.raised, ds.track]) {
+      for (final bg in [ds.canvas, ds.card, ds.raised, ds.track, ds.stripe]) {
         final thin = Color.lerp(bg, ds.textSecondary, 0.9)!;
         expect(contrastRatio(thin, bg), greaterThanOrEqualTo(4.5), reason: 'chữ phụ mảnh trên $bg');
       }

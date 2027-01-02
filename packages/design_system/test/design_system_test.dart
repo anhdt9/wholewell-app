@@ -1053,6 +1053,40 @@ void main() {
       expect(tester.widget<Divider>(dividers.first).indent, GroupCard.iconRowTextInset);
     });
 
+    testWidgets('nền xen kẽ: mục lẻ nền thẻ, mục chẵn nền nhạt; chữ phụ và rãnh vẫn thấy rõ; chạm được', (
+      tester,
+    ) async {
+      _phone(tester);
+      var tapped = 0;
+      await tester.pumpWidget(
+        app(
+          GroupCard(
+            children: [
+              StripedRows(
+                children: [
+                  const SizedBox(key: ValueKey('a'), height: 40),
+                  InkWell(
+                    onTap: () => tapped++,
+                    child: const SizedBox(height: 40, child: Text('B')),
+                  ),
+                  const SizedBox(height: 40),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+      final ds = tester.element(find.byType(StripedRows)).dsColors;
+      final boxes = tester.widgetList<ColoredBox>(
+        find.descendant(of: find.byType(StripedRows), matching: find.byType(ColoredBox)),
+      );
+      expect([for (final b in boxes) b.color], [ds.card, ds.stripe, ds.card]);
+      expect({ds.card, ds.stripe, ds.track, ds.selected}, hasLength(4));
+      expect(boxes.first.key, const ValueKey<Key?>(ValueKey('a')));
+      await tester.tap(find.text('B'));
+      expect(tapped, 1);
+    });
+
     testWidgets('nút chọn viên thuốc: cao 36, không ✓, đọc "đã chọn"; ô chỉ có biểu tượng có tên', (tester) async {
       _phone(tester);
       String? picked = 'a';

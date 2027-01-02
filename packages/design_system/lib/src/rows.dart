@@ -125,6 +125,33 @@ class GroupCardSlice extends StatelessWidget {
   }
 }
 
+/// Các mục của một [GroupCard] phân cách bằng nền xen kẽ thay vạch chia: mục thứ 1, 3, 5… nền thẻ, mục thứ 2, 4, 6… nền
+/// [DsColors.stripe]. Dùng khi mỗi mục là một khối nhiều hàng (tên, thanh, dòng con, phần gập mở), vạch chia không đủ để
+/// thấy hàng nào thuộc mục nào. Khóa của mục chuyển cho phần tử để đổi bộ lọc không lẫn trạng thái gập mở.
+class StripedRows extends StatelessWidget {
+  const StripedRows({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final ds = context.dsColors;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, child) in children.indexed)
+          ColoredBox(
+            key: child.key == null ? null : ValueKey(child.key),
+            color: i.isOdd ? ds.stripe : ds.card,
+            // Hiệu ứng chạm vẽ trên nền của mục, không bị nền che.
+            child: Material(type: MaterialType.transparency, child: child),
+          ),
+      ],
+    );
+  }
+}
+
 class _InGroupCard extends InheritedWidget {
   const _InGroupCard({required super.child});
 
