@@ -23,7 +23,7 @@ Người dùng chọn cỡ chữ riêng cho WholeWell mà không phải đổi c
 
 Không có số liệu dinh dưỡng. Cách Android phóng chữ:
 
-- Android gốc có bảy mức: 85%, 100%, 115%, 130%, 150%, 180%, 200% (danh sách `entryvalues_font_size` của AOSP).
+- Android gốc có bảy mức: 85%, 100%, 115%, 130%, 150%, 180%, 200% (danh sách `entryvalues_font_size`; đã đọc trong app Cài đặt của máy ảo Android 16 ngày 02/01/2027).
 - Từ Android 14, chữ đã lớn sẵn phóng ít hơn chữ nhỏ ([Flutter: nonlinear font scaling](https://docs.flutter.dev/release/breaking-changes/android-14-nonlinear-text-scaling-migration); bảng quy đổi trong `FontScaleConverterFactory` của Android SDK 36.1). Ví dụ ở mức 200%, chữ 14 thành 26, chữ 30 thành 38.
 - Samsung dùng thang riêng, khác Android gốc (S24 của chủ dự án đang ở 80%, mức mà Android gốc không có). Chưa tìm được tài liệu chính thức ghi đủ các mức, nên **không đoán**: lấy từ máy.
 
