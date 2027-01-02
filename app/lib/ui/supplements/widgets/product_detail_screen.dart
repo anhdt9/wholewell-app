@@ -302,7 +302,8 @@ class ProductDetailScreen extends StatelessWidget {
             if (vm.dayUse case final use?) ProductDayUseRows(use: use, countUnit: p.countUnit, pack: vm.pack),
             if (vm.unmarkedCount > 0)
               ListRow(
-                leading: IconBadge(AppDuotone.unmarked, tone: supplement),
+                tone: context.dsColors.warning,
+                leading: IconBadge(AppDuotone.unmarked, tone: context.dsColors.warning),
                 title: l10n.unmarkedCount(vm.unmarkedCount),
                 subtitle: l10n.unmarkedWindow,
                 trailing: chevron,

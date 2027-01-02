@@ -151,7 +151,7 @@ Hết các giờ của hôm nay
   - sớm hơn 1 giờ trước: "Bỏ qua";
   - trong 1 giờ trước: "Uống sớm?", "Bỏ qua";
   - từ đúng giờ tới 2 giờ sau: "Đã uống" (nền nhạt), "Bỏ qua";
-  - quá 2 giờ: dòng "Chưa đánh dấu", nút "Đã uống" (nền nhạt), "Bỏ qua";
+  - quá 2 giờ: nhãn hổ phách "Chưa đánh dấu" (dấu giờ cùng màu), nút "Đã uống" (nền nhạt), "Bỏ qua";
   - đã uống: "Đã uống {giờ ghi}", mũi tên; chạm mở lần nước đó ở Sửa lần uống nước (như chạm ở Nhật ký) để đổi lượng, giờ hoặc xóa. Xóa lần nước thì giờ đó trở lại chưa đánh dấu;
   - đã bỏ qua: "Đã bỏ qua", nút "Hủy bỏ qua".
 - "Đã uống" ghi ngay lượng của giờ đó, đúng giờ hẹn (chủ dự án yêu cầu 02/01/2027); "Uống sớm?" tính giờ lúc chạm; thông báo nhỏ "Đã thêm {ml} ml · tổng {tổng} ml" kèm "Hoàn tác". "Bỏ qua" không có thông báo nhỏ: dòng đổi ngay sang "Đã bỏ qua", có "Hủy bỏ qua".

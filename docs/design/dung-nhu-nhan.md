@@ -53,7 +53,7 @@ Thứ tự: tên, thẻ nhắc (nếu có), **Bạn uống**, Kho, **Theo nhãn*
 
 - Chủ dự án chỉnh 01/01/2027 sau khi thử: gộp thẻ Lịch và thẻ "Bạn uống" làm một; bỏ "Bảng đầy đủ trên nhãn" vì lặp lại các chất ở trên, thay bằng "Nhãn còn ghi" chỉ có các hàng chưa nêu.
 - Khẩu phần in trên nhãn nói nhiều hơn số đơn vị ("8.5 Gram(s) [1 scoop]") thì ghi ở dòng phụ của "Khẩu phần".
-- Trên 5 chất: mỗi khối hiện 5 chất đầu, rồi dòng "Xem thêm {n} chất" mở tại chỗ.
+- Trên 3 chất: "Bạn uống" và "Theo nhãn" đều hiện 3 chất đầu (chủ dự án yêu cầu 02/01/2027, để đỡ chiếm màn), rồi dòng "Xem thêm {n} chất" mở tại chỗ.
 - Lịch không đều các ngày: dòng đầu là "Ngày uống nhiều nhất".
 
 ### Sửa sản phẩm

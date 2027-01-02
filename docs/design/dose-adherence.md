@@ -68,6 +68,7 @@ flowchart LR
 - **Theo lịch:** một khối cho mỗi lịch, sắp theo giờ; lịch "Không có giờ cố định" ở cuối. Lịch của cùng sản phẩm cùng giờ (do sửa lịch) gộp một khối. Khối nhiều sản phẩm cùng giờ thì mỗi sản phẩm một khối (đếm theo sản phẩm).
 - **Giờ nào hay bị sót:** đọc từ các khối đã sắp theo giờ; không có mục riêng theo khung giờ.
 - **Lưới ngày** (thành phần mới `DayStatusGrid` trong `packages/design_system`): mỗi ô một ngày, bốn trạng thái phân biệt bằng hình: ● đã uống, ✕ bỏ qua, ○ chưa đánh dấu, · không đến hạn. Màu chỉ phụ (đã uống dùng màu chính, còn lại màu chữ phụ); không dùng màu đỏ.
+- **Ô ○ màu hổ phách** (nền nhạt, viền; chủ dự án yêu cầu 02/01/2027) để thấy ngay chỗ quên đánh dấu.
 - **Chạm ô ○:** mở "Lần chưa đánh dấu" của ngày đó (màn có sẵn). Ô khác không chạm được.
 - **Lịch đã kết thúc trong khoảng:** khối ghi thêm "Đã kết thúc {d/m}"; ô sau ngày kết thúc là ·.
 - **Tạm dừng:** ô các ngày tạm dừng là ·; khối ghi "Tạm dừng {d/m}–{d/m}" (hoặc "Đang tạm dừng").

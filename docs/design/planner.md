@@ -49,7 +49,7 @@ flowchart LR
 │ ┌ ⏱ Lần uống hôm nay         › ┐ │
 │ │   ○ 20:00 Sản phẩm B         │ │
 │ │ ──────────────────────────── │ │
-│ │ ◌ 2 lần chưa đánh dấu      › │ │  ← cùng thẻ lịch uống (chủ dự án 21/12/2026)
+│ │ ◌ 2 lần chưa đánh dấu      › │ │  ← cùng thẻ lịch uống (chủ dự án 21/12/2026), nền và biểu tượng hổ phách để dễ thấy (02/01/2027)
 │ │   Trong 7 ngày trước hôm nay │ │
 │ └──────────────────────────────┘ │
 │ Kho                              │
@@ -80,7 +80,7 @@ flowchart LR
 │ …                                │
 │ Lịch                             │
 │ ⏱ Mỗi ngày 4 viên lúc 20:00    › │
-│ ◌ 2 lần chưa đánh dấu          › │
+│ ◌ 2 lần chưa đánh dấu          › │  ← nền và biểu tượng hổ phách (02/01/2027)
 │   Trong 7 ngày trước hôm nay     │
 │ ＋ Thêm lịch                    › │
 │ …                                │

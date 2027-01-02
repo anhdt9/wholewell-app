@@ -151,6 +151,7 @@ void main() {
       await _scheduleAt(state, 11 * 60);
       await pumpWholeWellApp(tester, state);
       await tester.pumpAndSettle();
+      expect(tester.widget<ListRow>(find.widgetWithText(ListRow, 'Lần uống 11:00')).tone, isNotNull, reason: 'thẻ nổi');
       await tester.tap(find.widgetWithText(OutlinedButton, 'Đã uống'));
       await tester.pumpAndSettle();
       expect(find.byType(TimePickerDialog), findsNothing);

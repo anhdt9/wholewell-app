@@ -15,7 +15,7 @@ import '../../../data/repositories/journal_day_repository.dart';
 import '../../../data/repositories/schedule_repository.dart';
 import '../../../data/repositories/supplement_dose_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
-import '../../../domain/schedule_phase.dart' show doseTimeAtTap, scheduledAt;
+import '../../../domain/schedule_phase.dart' show doseTimeAtTap, isDoseOverdue, scheduledAt;
 import '../../../domain/use_cases/log_reminder_doses_use_case.dart';
 import 'scheduled_dose_actions.dart';
 
@@ -110,7 +110,7 @@ class ReminderConfirmViewModel extends ChangeNotifier {
 
   bool get isEarly => _openedAt.isBefore(scheduledAt(_reminderDay, timeOfDay));
 
-  bool get isOverdue => _openedAt.difference(scheduledAt(_reminderDay, timeOfDay)).inMinutes > 120;
+  bool get isOverdue => isDoseOverdue(timeOfDay: timeOfDay, day: _reminderDay, now: _openedAt);
 
   String get _reminderDay => _day ?? reminderDayFor(_openedAt, timeOfDay);
 

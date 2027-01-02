@@ -21,6 +21,7 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../domain/household.dart';
+import '../../../domain/schedule_phase.dart';
 import '../../../domain/use_cases/stock_overview_use_case.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
 import '../../../domain/use_cases/serving_check_use_case.dart';
@@ -143,12 +144,14 @@ class SupplementsViewModel extends ChangeNotifier {
   }
 
   /// Qua 0 giờ (hẹn giờ, app trở lại): lịch, trạng thái từng lần, lần chưa đánh dấu và giới hạn an toàn chuyển sang
-  /// hôm nay mới (rà soát Flutter best practices 08/12/2026, mục 4.2). Chưa qua ngày thì chỉ hẹn lại.
+  /// hôm nay mới (rà soát Flutter best practices 08/12/2026, mục 4.2). Chưa qua ngày thì hẹn lại và dựng lại.
   void refresh() {
     if (_disposed || _catalog == null) return;
     final now = clock.now();
     if (dayKey(now) == _day) {
       _armMidnight(now);
+      // Giờ đã trôi: dòng xem trước có thể vừa quá giờ.
+      notifyListeners();
       return;
     }
     final old = [_today, _unmarked, _journal, _owner];
@@ -389,6 +392,12 @@ class SupplementsViewModel extends ChangeNotifier {
       next ??= line(time, null);
     }
     return _todayPreview = (taken: taken, next: next);
+  }
+
+  /// Dòng xem trước chưa uống đã quá giờ (quên đánh dấu): màn làm nổi.
+  bool get nextPreviewOverdue {
+    final time = todayPreview.next?.timeOfDay;
+    return time != null && isDoseOverdue(timeOfDay: time, day: _day, now: clock.now());
   }
 
   Profile? _overProfile;

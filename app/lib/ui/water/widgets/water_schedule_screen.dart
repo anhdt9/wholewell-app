@@ -436,7 +436,8 @@ class _WaterScheduleScreenState extends State<WaterScheduleScreen> {
   static DoseSlotStatus _status(ScheduleWindowPhase phase) => switch (phase) {
     ScheduleWindowPhase.taken => DoseSlotStatus.taken,
     ScheduleWindowPhase.skipped => DoseSlotStatus.settled,
-    ScheduleWindowPhase.inWindow || ScheduleWindowPhase.overdue => DoseSlotStatus.due,
+    ScheduleWindowPhase.overdue => DoseSlotStatus.overdue,
+    ScheduleWindowPhase.inWindow => DoseSlotStatus.due,
     ScheduleWindowPhase.early => DoseSlotStatus.upcoming,
   };
 
@@ -471,9 +472,9 @@ class _WaterScheduleScreenState extends State<WaterScheduleScreen> {
     final skip = button(l10n.doseSkip, #skip, () => unawaited(_guard(slot.id, #skip, () => _mark(_vm.skip, slot.id))));
     void take() => unawaited(_guard(slot.id, #take, () => _take(slot)));
     final taken = button(l10n.doseTaken, #take, take, main: true);
-    final (String? status, List<Widget> actions) = switch (state.phase) {
+    final (Widget? status, List<Widget> actions) = switch (state.phase) {
       ScheduleWindowPhase.skipped => (
-        l10n.doseSkipped,
+        Text(l10n.doseSkipped),
         [
           button(
             l10n.doseUnskip,
@@ -482,7 +483,7 @@ class _WaterScheduleScreenState extends State<WaterScheduleScreen> {
           ),
         ],
       ),
-      ScheduleWindowPhase.overdue => (l10n.doseNotMarked, [taken, skip]),
+      ScheduleWindowPhase.overdue => (const UnmarkedTag(), [taken, skip]),
       ScheduleWindowPhase.inWindow => (null, [taken, skip]),
       ScheduleWindowPhase.early ||
       ScheduleWindowPhase.taken => (null, [if (state.offersEarly) button(l10n.doseEarly, #take, take), skip]),
@@ -492,7 +493,7 @@ class _WaterScheduleScreenState extends State<WaterScheduleScreen> {
       subtitleWidget: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (status != null) Text(status),
+          ?status,
           RowActions(children: actions),
         ],
       ),

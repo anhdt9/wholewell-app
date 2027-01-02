@@ -160,7 +160,13 @@ void main() {
     final vm = f.todayDoses();
     expect(
       [for (final t in vm.times) vm.slotStatusAt(t, _now)],
-      [DoseSlotStatus.taken, DoseSlotStatus.settled, DoseSlotStatus.due, DoseSlotStatus.due, DoseSlotStatus.upcoming],
+      [
+        DoseSlotStatus.taken,
+        DoseSlotStatus.settled,
+        DoseSlotStatus.overdue,
+        DoseSlotStatus.due,
+        DoseSlotStatus.upcoming,
+      ],
     );
   });
 
@@ -269,7 +275,7 @@ void main() {
       await pumpScreen(tester, TodayDosesScreen(viewModel: f.todayDoses()));
       expect(find.text('Uống sớm?'), findsOneWidget, reason: 'chỉ lần 09:20');
       expect(find.widgetWithText(FilledButton, 'Đã uống'), findsNWidgets(2), reason: 'lần 08:00 và 06:00');
-      expect(find.text('Chưa đánh dấu'), findsOneWidget, reason: 'chỉ lần 06:00');
+      expect(find.widgetWithText(StatusTag, 'Chưa đánh dấu'), findsOneWidget, reason: 'nhãn nổi, chỉ lần 06:00');
       expect(find.text('Sửa'), findsOneWidget, reason: 'chỉ lần 06:00');
       expect(find.text('Bỏ qua'), findsNWidgets(4), reason: 'mọi lần đều bỏ qua được');
     },

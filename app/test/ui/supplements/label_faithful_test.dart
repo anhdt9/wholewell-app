@@ -100,6 +100,7 @@ void main() {
       expect(amount, '30,25\u00a0mg', reason: 'không làm tròn số trên nhãn');
       expect(sub, contains('App tính: 12,1\u00a0mg canxi'));
       expect(_row(tester, 'label', 'Kẽm'), ('15\u00a0mg', 'Zinc Citrate'));
+      await _tap(tester, find.text('Xem thêm 1 chất'));
       expect(_row(tester, 'label', 'Đồng'), ('1\u00a0mg', null), reason: '1000 µg là cùng lượng');
     });
 
@@ -154,7 +155,7 @@ void main() {
       expect(find.text('Mỗi ngày theo lịch'), findsNothing);
     });
 
-    testWidgets('trên 5 chất: 5 chất đầu rồi "Xem thêm 2 chất" mở tại chỗ', (tester) async {
+    testWidgets('trên 3 chất: 3 chất đầu rồi "Xem thêm 4 chất" mở tại chỗ', (tester) async {
       tall(tester);
       final app = testApp();
       final label = _label([
@@ -171,15 +172,35 @@ void main() {
       ]);
       final id = await _add(app, label);
       await pumpScreen(tester, ProductDetailScreen(viewModel: _detail(app, id, label)));
-      expect(find.text('Kẽm'), findsOneWidget);
-      expect(find.text('Mangan'), findsNothing);
-      await _tap(tester, find.text('Xem thêm 2 chất'));
+      expect(find.text('Sắt'), findsOneWidget);
+      expect(find.text('Magie'), findsNothing);
+      await _tap(tester, find.text('Xem thêm 4 chất'));
       expect(find.text('Mangan'), findsOneWidget);
       expect(find.textContaining('Xem thêm'), findsNothing);
     });
   });
 
   group('Bạn uống', () {
+    testWidgets('cũng chỉ 3 chất đầu, mở riêng với khối Theo nhãn (chủ dự án yêu cầu 02/01/2027)', (tester) async {
+      tall(tester);
+      final app = testApp();
+      final label = _label([
+        for (final (name, amount) in [('Calcium', '200'), ('Magnesium', '50'), ('Zinc', '5'), ('Copper', '1')])
+          _fact(name, amount, 'mg', category: 'mineral'),
+      ]);
+      final id = await _add(app, label);
+      await app.journal.addSchedule(id, 8 * 60, 1, validFrom: dayKey(clock.now()));
+      await pumpScreen(tester, ProductDetailScreen(viewModel: _detail(app, id, label)));
+      for (final name in ['Magie', 'Kẽm']) {
+        expect(find.text(name), findsNWidgets(2), reason: '$name ở cả hai khối');
+      }
+      expect(find.text('Đồng'), findsNothing);
+      expect(find.text('Xem thêm 1 chất'), findsNWidgets(2));
+      await _tap(tester, find.text('Xem thêm 1 chất').first);
+      expect(find.text('Đồng'), findsOneWidget, reason: 'chỉ khối vừa mở');
+      expect(find.text('Xem thêm 1 chất'), findsOneWidget);
+    });
+
     testWidgets('nhãn 1 viên 200 mg, lịch 2 viên × 2 lần: 4 viên, 800 mg; đổi lịch thì Theo nhãn không đổi', (
       tester,
     ) async {

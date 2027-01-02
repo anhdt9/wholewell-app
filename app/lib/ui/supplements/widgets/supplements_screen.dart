@@ -323,7 +323,7 @@ class _TodayPlanCard extends StatelessWidget {
                       const SizedBox(height: AppSpacing.xs),
                     ],
                     if (preview.taken case final line?) _PreviewLine(line, taken: true),
-                    if (preview.next case final line?) _PreviewLine(line, taken: false),
+                    if (preview.next case final line?) _PreviewLine(line, taken: false, overdue: vm.nextPreviewOverdue),
                   ],
                 ),
           trailing: const Chevron(),
@@ -337,11 +337,13 @@ class _TodayPlanCard extends StatelessWidget {
             trailing: const Chevron(),
             onTap: () => context.pushOnce<void>(AppRoutes.doseAdherence),
           ),
-        // Lần chưa đánh dấu trong 7 ngày trước: dòng cuối cùng thẻ (chủ dự án 21/12/2026, gộp một thẻ).
+        // Lần chưa đánh dấu trong 7 ngày trước: dòng cuối cùng thẻ (chủ dự án 21/12/2026, gộp một thẻ), nền hổ phách để
+        // người dùng để ý mà vào kiểm lại (chủ dự án yêu cầu 02/01/2027).
         if (vm.unmarkedCount > 0)
           ListRow(
             key: const ValueKey('supp-unmarked-row'),
-            leading: IconBadge(AppDuotone.unmarked, tone: tone),
+            tone: context.dsColors.warning,
+            leading: IconBadge(AppDuotone.unmarked, tone: context.dsColors.warning),
             title: l10n.unmarkedCount(vm.unmarkedCount),
             subtitle: l10n.unmarkedWindow,
             trailing: const Chevron(),
@@ -355,16 +357,20 @@ class _TodayPlanCard extends StatelessWidget {
 /// Một dòng xem trước trên thẻ lịch uống, không bấm được (chạm rơi xuống hàng chứa nó): ô tích (đã uống) hay ô trống
 /// (chưa uống), giờ và tên sản phẩm, một dòng, dài thì cắt "…". Giờ null là lịch không giờ cố định ("Trong ngày").
 class _PreviewLine extends StatelessWidget {
-  const _PreviewLine(this.line, {required this.taken});
+  const _PreviewLine(this.line, {required this.taken, this.overdue = false});
 
   final TodayPreviewLine line;
   final bool taken;
+
+  /// Quá giờ chưa đánh dấu: ô và chữ màu hổ phách.
+  final bool overdue;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final cs = Theme.of(context).colorScheme;
     final time = line.timeOfDay == null ? l10n.timetableAnytimeCard : formatMinutesHhMm(line.timeOfDay!);
+    final alert = overdue ? context.dsColors.warning.text : null;
     final text = line.names.isEmpty ? time : '$time ${line.names}';
     return Semantics(
       label: taken ? l10n.supplementsPreviewTaken(text) : l10n.supplementsPreviewNext(text),
@@ -374,11 +380,16 @@ class _PreviewLine extends StatelessWidget {
           Icon(
             taken ? AppIcons.checkbox : AppIcons.checkboxEmpty,
             size: 18,
-            color: taken ? cs.primary : cs.onSurfaceVariant,
+            color: taken ? cs.primary : (alert ?? cs.onSurfaceVariant),
           ),
           const SizedBox(width: AppSpacing.xs),
           Expanded(
-            child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: tabularNumberStyle(null)),
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: tabularNumberStyle(alert == null ? null : TextStyle(color: alert)),
+            ),
           ),
         ],
       ),

@@ -425,9 +425,9 @@ class _DoseTileState extends State<_DoseTile> {
           onPressed: _busy ? null : () => _runGuarded(_takeNow),
           child: BusyLabel(l10n.doseTaken, busy: takeRunning, semanticsLabel: spoken(l10n.doseTaken)),
         );
-        final (String? status, List<Widget> actions) = switch (widget.phase) {
+        final (Widget? status, List<Widget> actions) = switch (widget.phase) {
           ScheduleWindowPhase.skipped => (
-            l10n.doseSkipped,
+            Text(l10n.doseSkipped),
             [
               OutlinedButton(
                 onPressed: _busy ? null : () => _runGuarded(() => _mark(_vm.clearSkip)),
@@ -436,7 +436,7 @@ class _DoseTileState extends State<_DoseTile> {
             ],
           ),
           ScheduleWindowPhase.overdue => (
-            l10n.doseNotMarked,
+            const UnmarkedTag(),
             [
               take,
               skip,
@@ -465,7 +465,7 @@ class _DoseTileState extends State<_DoseTile> {
           subtitleWidget: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (status != null) Text(status),
+              ?status,
               if (note != null) Text(note),
               RowActions(children: actions),
             ],

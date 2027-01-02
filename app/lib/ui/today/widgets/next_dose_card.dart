@@ -160,6 +160,8 @@ class _NextDoseCardState extends State<NextDoseCard> {
     final time = formatMinutesHhMm(firstTime);
     final title = l10n.todayNextDoseAt(time);
     final inWindow = phase == ScheduleWindowPhase.inWindow;
+    // Quá giờ chưa đánh dấu: thẻ hổ phách để người dùng để ý (chủ dự án yêu cầu 02/01/2027).
+    final alert = phase == ScheduleWindowPhase.overdue ? ds.warning : null;
     final takeLabel = slotItems.length > 1 ? l10n.todayTakeAll(slotItems.length) : l10n.todayTakeOne;
     // Ngoài khung: trước giờ uống (thẻ chỉ hiện trong 1 giờ trước) là "Uống sớm?", quá giờ vẫn là "Đã uống". Cả hai ghi
     // ngay cả khung giờ.
@@ -187,7 +189,8 @@ class _NextDoseCardState extends State<NextDoseCard> {
               _fitsBeside(context, box.maxWidth, title: title, names: names, action: outsideLabel, closable: upcoming);
           final below = !inWindow && !beside;
           final header = ListRow(
-            leading: IconBadge(AppDuotone.supplement, tone: ds.series2),
+            tone: alert,
+            leading: IconBadge(AppDuotone.supplement, tone: alert ?? ds.series2),
             title: title,
             // Cả hàng đọc một câu: giờ, tên sản phẩm, chạm thì mở đâu. Nút ở đuôi đọc riêng.
             titleSemanticLabel: l10n.todayNextDoseSemantics(time, names),
@@ -231,13 +234,14 @@ class _NextDoseCardState extends State<NextDoseCard> {
           );
         },
       ),
+      tone: alert,
     );
   }
 
   /// Thẻ một dòng, tự thêm lề và khoảng cách dưới (ẩn thẻ thì không chừa chỗ).
-  static Widget _spaced(Widget row) => Gutter(
+  static Widget _spaced(Widget row, {DsTone? tone}) => Gutter(
     bottom: AppSpacing.md,
-    child: GroupCard(children: [row]),
+    child: GroupCard(tone: tone, children: [row]),
   );
 
   /// Cạnh nút [action] (và nút ✕ khi [closable]) trong thẻ rộng [width], giờ uống còn nằm một dòng và tên sản phẩm
