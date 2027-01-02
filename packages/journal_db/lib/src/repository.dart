@@ -274,8 +274,9 @@ abstract interface class SupplementJournal {
     double? usualUnits,
   });
 
-  /// Tiếng dùng để đọc to tên sản phẩm (đặc tả doc-to-nhac-uong); null là app tự nhận.
-  Future<void> setProductSpeechLang(int id, NameLanguage? lang);
+  /// Cách đọc to tên sản phẩm (đặc tả doc-to-nhac-uong). [lang]: tiếng dùng để đọc, null là app tự nhận. [name]: tên
+  /// ngắn đọc thay tên sản phẩm, null hay trống là đọc tên sản phẩm.
+  Future<void> setProductSpeech(int id, {required NameLanguage? lang, required String? name});
 
   /// Người dùng chọn giữ số đơn vị trên nhãn đang lưu dù khác thư viện nhãn: không nhắc lại tới khi sản phẩm hay thành
   /// phần được sửa (đặc tả so-vien-thuc-uong).

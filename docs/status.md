@@ -1901,5 +1901,10 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Kèm: thanh tab không còn tràn trong lúc co lại khi đổi cỡ chữ.
     - **Còn phải làm trên S24:** so các mức trong app với thanh cỡ chữ của Samsung (Samsung dùng thang riêng). Ảnh chủ dự án chụp 02/01/2027: app hiện bảy nấc.
 
-366. **Thanh cỡ chữ nằm ngay ở dòng "Cỡ chữ" của tab Tôi** (chủ dự án yêu cầu 02/01/2027, nhánh `tinh-nang/thanh-co-chu-o-toi`; sửa [thiết kế](design/co-chu-rieng.md)). **Code xong, chờ chủ dự án gộp.**
+366. **Thanh cỡ chữ nằm ngay ở dòng "Cỡ chữ" của tab Tôi** (chủ dự án yêu cầu 02/01/2027, nhánh `tinh-nang/thanh-co-chu-o-toi`; sửa [thiết kế](design/co-chu-rieng.md)). **Đã gộp** 02/01/2027 ([PR #396](https://github.com/anhdt9/wholewell-app/pull/396)), CI qua.
     - Thanh cùng hàng với tên, kéo ngay tại dòng; bỏ bảng có chữ mẫu. Cả trang đổi cỡ thì thanh vẫn đứng yên dưới ngón tay (`AnchoredListView`). Đặt tay lên thanh rồi cuộn trang thì không đổi cỡ chữ.
+
+367. **Tên ngắn khi đọc to** (chủ dự án yêu cầu 02/01/2027, nhánh `tinh-nang/ten-ngan-khi-doc`; phần bổ sung của [đặc tả](specs/doc-to-nhac-uong.md), [thiết kế](design/doc-to-nhac-uong.md) chủ dự án duyệt cùng ngày). **Code xong, chờ chủ dự án gộp.**
+    - Chi tiết sản phẩm → "Cách đọc tên" (trước là "Giọng đọc tên") có ô "Tên khi đọc", tối đa 60 ký tự. Ví dụ "Life Extension Calcium Citrate with Vitamin D" đọc là "Canxi". Để trống thì đọc tên đầy đủ. Chỉ dùng để đọc: thông báo và mọi màn vẫn hiện tên trên nhãn.
+    - Đã sửa mà đóng bảng thì hỏi "Bỏ thay đổi?"; bảng này không đóng bằng cách vuốt cả bảng xuống.
+    - Lược đồ CSDL 21: `products.speech_name`. Chính sách quyền riêng tư nhắc thêm tên ngắn.

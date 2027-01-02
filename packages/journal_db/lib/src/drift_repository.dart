@@ -1345,6 +1345,7 @@ class DriftJournalRepository implements JournalRepository {
     usualUnits: r['usual_units'] == null ? null : _d(r['usual_units']),
     servingChecked: r['serving_checked'] == 1,
     speechLang: NameLanguage.values.asNameMap()[r['speech_lang']],
+    speechName: r['speech_name'] as String?,
   );
 
   Future<Product> _product(int id) async {
@@ -1573,10 +1574,15 @@ class DriftJournalRepository implements JournalRepository {
   );
 
   @override
-  Future<void> setProductSpeechLang(int id, NameLanguage? lang) => _guard(
-    writes: JournalWrites.product,
-    () => _update('UPDATE products SET speech_lang = ? WHERE id = ?', [lang?.name, id]),
-  );
+  Future<void> setProductSpeech(int id, {required NameLanguage? lang, required String? name}) =>
+      _guard(writes: JournalWrites.product, () {
+        final spoken = name?.trim() ?? '';
+        return _update('UPDATE products SET speech_lang = ?, speech_name = ? WHERE id = ?', [
+          lang?.name,
+          if (spoken.isEmpty) null else spoken,
+          id,
+        ]);
+      });
 
   @override
   Future<void> archiveProduct(int id) => _guard(

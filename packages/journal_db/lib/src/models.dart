@@ -334,6 +334,9 @@ class Product {
 
   /// Tiếng dùng để đọc to tên (đặc tả doc-to-nhac-uong); null là app tự nhận.
   final NameLanguage? speechLang;
+
+  /// Tên ngắn người dùng đặt, chỉ để đọc to; null là đọc [name].
+  final String? speechName;
   const Product(
     this.id,
     this.name,
@@ -344,7 +347,11 @@ class Product {
     this.usualUnits,
     this.servingChecked = false,
     this.speechLang,
+    this.speechName,
   });
+
+  /// Tên dùng khi đọc to. Mọi chỗ hiện chữ vẫn dùng [name].
+  String get spokenName => speechName ?? name;
 
   /// Số đơn vị điền sẵn cho một lần uống.
   double get doseUnitsPrefill => usualUnits ?? unitsPerServing;

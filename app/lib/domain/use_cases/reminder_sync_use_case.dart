@@ -41,7 +41,8 @@ class ReminderSyncUseCase {
           amount: unit == null ? null : '${fmt(units)} $unit',
           speech: [
             if (speech && product != null && unit != null)
-              if (nameSpeech(product.name, language: product.speechLang) case final spoken when spoken.isNotEmpty) ...[
+              if (nameSpeech(product.spokenName, language: product.speechLang) case final spoken
+                  when spoken.isNotEmpty) ...[
                 ...spoken,
                 amountSpeech(units, product.countUnit, unit),
               ],

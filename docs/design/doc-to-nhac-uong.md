@@ -163,7 +163,7 @@ Nhiều sản phẩm, khi mở rộng mỗi sản phẩm một dòng:
 
 ## Bổ sung: tên ngắn khi đọc
 
-Trạng thái phần này: Nháp (chờ chủ dự án duyệt)
+Trạng thái phần này: Đã duyệt (chủ dự án, 02/01/2027)
 
 Bảng "Giọng đọc tên" đổi tên thành **"Cách đọc tên"** vì giờ gồm cả tên và giọng. Wireframe dưới đây thay wireframe bảng ở trên.
 

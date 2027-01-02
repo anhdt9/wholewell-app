@@ -143,11 +143,11 @@ class ProductDetailViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Có dòng "Giọng đọc tên": đang nhắc giờ và bật đọc to (đặc tả doc-to-nhac-uong), sản phẩm chưa lưu trữ.
+  /// Có dòng "Cách đọc tên": đang nhắc giờ và bật đọc to (đặc tả doc-to-nhac-uong), sản phẩm chưa lưu trữ.
   bool get canPickSpeechLang =>
       _speech != null && !archived && _settings.value.reminderSpeech && _settings.value.notificationConsent != null;
 
-  /// ViewModel của bảng "Giọng đọc tên"; null khi chưa đọc xong sản phẩm. Màn mở bảng hủy khi bảng đóng.
+  /// ViewModel của bảng "Cách đọc tên"; null khi chưa đọc xong sản phẩm. Màn mở bảng hủy khi bảng đóng.
   SpeechLangViewModel? createSpeechLang() {
     final p = detail?.product;
     final speech = _speech;
