@@ -9,11 +9,18 @@ object TextScaleLevels {
     /** Bảy mức của Android gốc. */
     val STANDARD = listOf(0.85, 1.0, 1.15, 1.3, 1.5, 1.8, 2.0)
 
-    /** Các mức trong [values], từ nhỏ tới lớn; danh sách không dùng được thì [STANDARD]. */
-    fun parse(values: List<String>): List<Double> {
-        val scales = values.mapNotNull { it.trim().toDoubleOrNull() }.filter { it in 0.5..3.0 }.distinct().sorted()
-        return if (scales.size < 2) STANDARD else scales
-    }
+    /**
+     * Tên danh sách mức trong app Cài đặt, xét theo thứ tự. Máy Samsung có cả hai nhưng thanh cỡ chữ dùng danh sách riêng
+     * của hãng, nên danh sách đó đứng trước.
+     */
+    val NAMES = listOf("sec_entryvalues_8_step_font_size", "entryvalues_font_size")
+
+    /** Các mức của danh sách đầu tiên trong [NAMES] dùng được, từ nhỏ tới lớn; không có thì [STANDARD]. */
+    fun pick(read: (String) -> List<String>): List<Double> =
+        NAMES.firstNotNullOfOrNull { parse(read(it)) } ?: STANDARD
+
+    private fun parse(values: List<String>): List<Double>? = values.mapNotNull { it.trim().toDoubleOrNull() }
+        .filter { it in 0.5..3.0 }.distinct().sorted().takeIf { it.size >= 2 }
 }
 
 /**
@@ -27,11 +34,11 @@ class TextScaleHost(private val context: Context) : TextScaleHostApi {
     }
 
     override fun levels(): List<PbTextScaleLevel> =
-        TextScaleLevels.parse(settingsValues()).map { PbTextScaleLevel(it, sizes(it.toFloat())) }
+        TextScaleLevels.pick(::settingsValues).map { PbTextScaleLevel(it, sizes(it.toFloat())) }
 
-    private fun settingsValues(): List<String> = try {
+    private fun settingsValues(name: String): List<String> = try {
         val res = context.packageManager.getResourcesForApplication(SETTINGS)
-        val id = res.getIdentifier("entryvalues_font_size", "array", SETTINGS)
+        val id = res.getIdentifier(name, "array", SETTINGS)
         if (id == 0) emptyList() else res.getStringArray(id).toList()
     } catch (_: Exception) {
         emptyList()

@@ -1899,12 +1899,17 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Tôi → "Cỡ chữ": một thanh trượt, mỗi nấc là một mức của thanh cỡ chữ trong Cài đặt của máy; kéo thì chữ mẫu đổi, thả tay là cả app đổi và nhớ luôn. Chưa kéo lần nào thì app dùng cỡ chữ của máy như trước. Thông báo, widget vẫn theo máy.
     - App hỏi Android cỡ thật của chữ ở từng mức (`TextScaleHost`), nên đúng cả cách phóng không đều từ Android 14. Đo trên máy ảo Android 16 (02/01/2027): cỡ chữ trong app khớp cỡ của máy ở cả bảy mức và mức 80%.
     - Kèm: thanh tab không còn tràn trong lúc co lại khi đổi cỡ chữ.
-    - **Còn phải làm trên S24:** so các mức trong app với thanh cỡ chữ của Samsung (Samsung dùng thang riêng). Ảnh chủ dự án chụp 02/01/2027: app hiện bảy nấc.
+    - Trên S24 app hiện bảy nấc của Android gốc, chưa phải thang của Samsung: sửa ở mục 368.
 
 366. **Thanh cỡ chữ nằm ngay ở dòng "Cỡ chữ" của tab Tôi** (chủ dự án yêu cầu 02/01/2027, nhánh `tinh-nang/thanh-co-chu-o-toi`; sửa [thiết kế](design/co-chu-rieng.md)). **Đã gộp** 02/01/2027 ([PR #396](https://github.com/anhdt9/wholewell-app/pull/396)), CI qua.
     - Thanh cùng hàng với tên, kéo ngay tại dòng; bỏ bảng có chữ mẫu. Cả trang đổi cỡ thì thanh vẫn đứng yên dưới ngón tay (`AnchoredListView`). Đặt tay lên thanh rồi cuộn trang thì không đổi cỡ chữ.
 
-367. **Tên ngắn khi đọc to** (chủ dự án yêu cầu 02/01/2027, nhánh `tinh-nang/ten-ngan-khi-doc`; phần bổ sung của [đặc tả](specs/doc-to-nhac-uong.md), [thiết kế](design/doc-to-nhac-uong.md) chủ dự án duyệt cùng ngày). **Code xong, chờ chủ dự án gộp.**
+367. **Tên ngắn khi đọc to** (chủ dự án yêu cầu 02/01/2027, nhánh `tinh-nang/ten-ngan-khi-doc`; phần bổ sung của [đặc tả](specs/doc-to-nhac-uong.md), [thiết kế](design/doc-to-nhac-uong.md) chủ dự án duyệt cùng ngày). **Đã gộp** 02/01/2027 ([PR #397](https://github.com/anhdt9/wholewell-app/pull/397)), CI qua, đã cài lên S24.
     - Chi tiết sản phẩm → "Cách đọc tên" (trước là "Giọng đọc tên") có ô "Tên khi đọc", tối đa 60 ký tự. Ví dụ "Life Extension Calcium Citrate with Vitamin D" đọc là "Canxi". Để trống thì đọc tên đầy đủ. Chỉ dùng để đọc: thông báo và mọi màn vẫn hiện tên trên nhãn.
     - Đã sửa mà đóng bảng thì hỏi "Bỏ thay đổi?"; bảng này không đóng bằng cách vuốt cả bảng xuống.
     - Lược đồ CSDL 21: `products.speech_name`. Chính sách quyền riêng tư nhắc thêm tên ngắn.
+
+368. **Thang cỡ chữ đúng của Samsung** (chủ dự án yêu cầu 02/01/2027, nhánh `sua/thang-co-chu-samsung`; sửa lỗi so với [đặc tả](specs/co-chu-rieng.md), giao diện không đổi). **Code xong, chờ chủ dự án gộp.**
+    - App Cài đặt của Samsung có hai danh sách mức; app đọc nhầm danh sách của Android gốc. Nay đọc danh sách của Samsung trước: 80%, 90%, 100%, 108%, 115%, 130%, 150%, 170%, 200%. Máy khác giữ như cũ.
+    - Mức đã chọn từ trước mà thang mới không có (85%, 180%) vẫn giữ nguyên cỡ, thanh chỉ vào nấc gần nhất.
+    - Đã đếm trên S24: thanh cỡ chữ của máy có chín nấc, nấc đầu là 80%.
