@@ -92,22 +92,29 @@ void main() {
       expect(find.textContaining('Nhắc giờ đang tắt nên tới giờ không có thông báo.'), findsOneWidget);
       expect(find.text('Đã uống 07:05'), findsOneWidget);
       expect(find.text('Chưa đánh dấu'), findsOneWidget, reason: '09:00 quá 2 giờ');
-      expect(find.text('Đánh dấu'), findsOneWidget);
+      expect(
+        find.widgetWithText(FilledButton, 'Đã uống'),
+        findsNWidgets(2),
+        reason: '09:00 quá giờ, 11:00 trong khung',
+      );
       expect(find.text('Uống sớm?'), findsOneWidget, reason: '13:00 trong 1 giờ tới');
       expect(find.text('Đã bỏ qua'), findsOneWidget);
       expect(find.text('Hủy bỏ qua'), findsOneWidget);
       // 09:00, 11:00, 13:00, 17:00, 19:00, 21:00 có "Bỏ qua".
       expect(find.text('Bỏ qua'), findsNWidgets(6));
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Đã uống'));
+      // 09:00 đã quá giờ: ghi ngay đúng 09:00, không hỏi giờ (chủ dự án yêu cầu 02/01/2027).
+      await tester.tap(find.widgetWithText(FilledButton, 'Đã uống').first);
       await tester.pumpAndSettle();
+      expect(find.byType(TimePickerDialog), findsNothing);
       final water = await env.journal.waterOn(_day);
       expect([for (final w in water) (w.ml, w.scheduled)], [(250.0, true), (250.0, true)]);
+      expect([for (final w in water) w.at], contains(DateTime(2026, 12, 10, 9)));
       expect(find.text('Đã thêm 250 ml · tổng 500 ml'), findsOneWidget);
       await tester.tap(find.text('Hoàn tác'));
       await tester.pumpAndSettle();
       expect(await env.journal.waterOn(_day), hasLength(1));
-      expect(find.widgetWithText(FilledButton, 'Đã uống'), findsOneWidget, reason: '11:00 trở lại chưa đánh dấu');
+      expect(find.widgetWithText(FilledButton, 'Đã uống'), findsNWidgets(2), reason: '09:00 trở lại chưa đánh dấu');
     });
   });
 
@@ -158,7 +165,7 @@ void main() {
     });
   });
 
-  testWidgets('"Đã uống" ghi đúng lúc bấm, không phải lúc mở màn', (tester) async {
+  testWidgets('"Đã uống" ghi đúng giờ hẹn, không phải lúc bấm', (tester) async {
     var now = DateTime(2026, 12, 10, 11, 5);
     await withClock(Clock(() => now), () async {
       final env = _Env();
@@ -169,7 +176,7 @@ void main() {
       now = DateTime(2026, 12, 10, 11, 45);
       await tester.tap(find.widgetWithText(FilledButton, 'Đã uống'));
       await tester.pumpAndSettle();
-      expect((await env.journal.waterOn(_day)).single.at, DateTime(2026, 12, 10, 11, 45));
+      expect((await env.journal.waterOn(_day)).single.at, DateTime(2026, 12, 10, 11));
     });
   });
 

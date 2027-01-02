@@ -28,19 +28,16 @@ Future<TodayViewModel> _vm() async {
 }
 
 void main() {
-  test(
-    'chạm lúc: sớm hơn 1 giờ thì không ghi; trong 1 giờ trước ("Uống sớm?"), đúng khung thì ghi; quá khung thì không',
-    () async {
-      final vm = await _vm();
-      final slot = _slot();
-      expect(vm.canLogSlot(slot, _at(6, 59)), isFalse, reason: 'sớm hơn 1 giờ');
-      expect(vm.canLogSlot(slot, _at(7, 0)), isTrue, reason: 'đúng 1 giờ trước: Uống sớm?');
-      expect(vm.canLogSlot(slot, _at(7, 30)), isTrue);
-      expect(vm.canLogSlot(slot, _at(8, 0)), isTrue, reason: 'đúng giờ');
-      expect(vm.canLogSlot(slot, _at(10, 0)), isTrue, reason: 'còn trong khung 2 giờ');
-      expect(vm.canLogSlot(slot, _at(10, 1)), isFalse, reason: 'quá khung: thẻ chỉ làm mới');
-    },
-  );
+  test('chạm lúc: sớm hơn 1 giờ thì không ghi; trong 1 giờ trước ("Uống sớm?"), từ giờ uống trở đi, kể cả quá 2 giờ, thì ghi', () async {
+    final vm = await _vm();
+    final slot = _slot();
+    expect(vm.canLogSlot(slot, _at(6, 59)), isFalse, reason: 'sớm hơn 1 giờ');
+    expect(vm.canLogSlot(slot, _at(7, 0)), isTrue, reason: 'đúng 1 giờ trước: Uống sớm?');
+    expect(vm.canLogSlot(slot, _at(7, 30)), isTrue);
+    expect(vm.canLogSlot(slot, _at(8, 0)), isTrue, reason: 'đúng giờ');
+    expect(vm.canLogSlot(slot, _at(10, 0)), isTrue, reason: 'còn trong khung 2 giờ');
+    expect(vm.canLogSlot(slot, _at(10, 1)), isTrue, reason: 'quá giờ: quên đánh dấu, ghi theo giờ lịch');
+  });
 
   test(
     'qua nửa đêm giữa lúc dựng thẻ và lúc chạm: không ghi; lịch không giờ: ghi lúc nào trong ngày cũng được',

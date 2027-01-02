@@ -27,7 +27,6 @@ flowchart LR
   M -->|⋮ Tạo lại nhanh| T
   M -->|⋮ Xóa thời gian biểu| X{Hỏi xóa}
   M -->|Hôm nay: chạm giờ đã uống| W[Sửa lần uống nước]
-  M -->|Hôm nay: Đánh dấu| P[Chọn giờ đã uống]
   T -->|tạo xong, Nhắc giờ chưa bật| R[Mời bật nhắc giờ]
   A -->|tạo xong, Nhắc giờ chưa bật| R
   M -->|bật công tắc, Nhắc giờ chưa bật| R
@@ -84,9 +83,9 @@ Hết các giờ của hôm nay
 - Đuôi tiêu đề, chữ xám cạnh mũi tên: "Lần tới {giờ}" là giờ chưa đánh dấu kế tiếp sau bây giờ. Qua giờ cuối của ngày thì "Đã uống {đã}/{tổng}", chỉ đếm các giờ có trong hôm nay. Tắt hoặc chưa có thì không có đuôi.
 - Chữ lớn không đủ chỗ thì đuôi xuống dòng dưới tên thẻ, mũi tên vẫn ở góc; tên thẻ không bị bẻ giữa từ (ảnh mẫu, chữ 200%).
 - Tới giờ: dòng tham chiếu nhường chỗ cho dòng "Đến giờ {giờ} · {ml} ml" và nút "Đã uống". Đánh dấu xong thì dòng tham chiếu (kèm dấu tích khi đã gần mức tham chiếu) hiện lại. Thẻ không cao thêm dòng nào.
-- "Đã uống" ghi lượng của giờ đó, tính giờ lúc chạm. Ghi xong có thông báo nhỏ "Đã thêm {ml} ml · tổng {tổng} ml" kèm "Hoàn tác", cùng câu với "+50 ml".
+- "Đã uống" ghi lượng của giờ đó, đúng giờ hẹn. Ghi xong có thông báo nhỏ "Đã thêm {ml} ml · tổng {tổng} ml" kèm "Hoàn tác", cùng câu với "+50 ml".
 - Hai giờ cùng đang trong khung (cách nhau 1 giờ): thẻ chỉ hỏi giờ gần nhất. Giờ trước vẫn đánh dấu được ở màn thời gian biểu.
-- Thẻ không có "Uống sớm?", "Bỏ qua", "Đánh dấu": các nút này chỉ ở màn thời gian biểu, để thẻ vẫn gọn (yêu cầu 07/12/2026).
+- Thẻ không có "Uống sớm?", "Bỏ qua", không hỏi giờ đã quá 2 giờ: các nút này chỉ ở màn thời gian biểu, để thẻ vẫn gọn (yêu cầu 07/12/2026).
 - Nước không có giới hạn an toàn nên thẻ không có cảnh báo, không có màu chê trách.
 - Ngày khác hôm nay (xem lại ngày cũ): thẻ như hiện nay, không có đuôi, không có nút.
 - Đã tắt thẻ Nước ở Hiển thị: vào thời gian biểu qua Tôi → Nhắc giờ hoặc chạm thông báo.
@@ -129,7 +128,7 @@ Hết các giờ của hôm nay
 │ │   │                                 │ │
 │ │ 09:00  200 ml                       │ │
 │ │   ◷    Chưa đánh dấu                │ │
-│ │   │    [Đánh dấu] (Bỏ qua)          │ │
+│ │   │    [Đã uống] (Bỏ qua)           │ │
 │ │ 11:00  200 ml                       │ │
 │ │   ◷    [Đã uống] (Bỏ qua)           │ │
 │ │ 13:00  200 ml                       │ │
@@ -152,10 +151,10 @@ Hết các giờ của hôm nay
   - sớm hơn 1 giờ trước: "Bỏ qua";
   - trong 1 giờ trước: "Uống sớm?", "Bỏ qua";
   - từ đúng giờ tới 2 giờ sau: "Đã uống" (nền nhạt), "Bỏ qua";
-  - quá 2 giờ: dòng "Chưa đánh dấu", nút "Đánh dấu" (nền nhạt), "Bỏ qua";
+  - quá 2 giờ: nhãn hổ phách "Chưa đánh dấu" (dấu giờ cùng màu), nút "Đã uống" (nền nhạt), "Bỏ qua";
   - đã uống: "Đã uống {giờ ghi}", mũi tên; chạm mở lần nước đó ở Sửa lần uống nước (như chạm ở Nhật ký) để đổi lượng, giờ hoặc xóa. Xóa lần nước thì giờ đó trở lại chưa đánh dấu;
   - đã bỏ qua: "Đã bỏ qua", nút "Hủy bỏ qua".
-- "Đã uống", "Uống sớm?" ghi ngay lượng của giờ đó, tính giờ lúc chạm; thông báo nhỏ "Đã thêm {ml} ml · tổng {tổng} ml" kèm "Hoàn tác". "Đánh dấu" mở đồng hồ chọn giờ đã uống (sẵn giờ hẹn, không chọn quá bây giờ) rồi mới ghi. "Bỏ qua" không có thông báo nhỏ: dòng đổi ngay sang "Đã bỏ qua", có "Hủy bỏ qua".
+- "Đã uống" ghi ngay lượng của giờ đó, đúng giờ hẹn (chủ dự án yêu cầu 02/01/2027); "Uống sớm?" tính giờ lúc chạm; thông báo nhỏ "Đã thêm {ml} ml · tổng {tổng} ml" kèm "Hoàn tác". "Bỏ qua" không có thông báo nhỏ: dòng đổi ngay sang "Đã bỏ qua", có "Hủy bỏ qua".
 - Bỏ qua hoặc đánh dấu trước giờ thì tới giờ máy không kêu.
 - Nút vừa chạm hiện vòng quay nhỏ trong lúc ghi. Chạm thêm trong lúc đó thì bỏ qua, nhưng không nút nào mờ đi (chủ dự án báo nháy 10/12/2026).
 - Giờ chỉ có từ ngày mai (tạo, sửa hay bật sau giờ đó) không có trong Hôm nay. Hôm nay không còn giờ nào thì thay dòng thời gian bằng một dòng chữ: "Hôm nay không còn giờ nào. Từ mai nhắc đủ {n} giờ."
@@ -353,7 +352,7 @@ Hết các giờ của hôm nay
 | ⋮ | "Tạo lại nhanh", "Xóa thời gian biểu" |
 | Bật, tắt | "Đã bật. Hôm nay nhắc từ {giờ}", "Đã bật. Nhắc từ ngày mai", "Đã tắt thời gian biểu uống nước" |
 | Hai mục | "Hôm nay", "Các giờ" |
-| Hôm nay, dòng giờ | "{ml} ml"; "Đã uống {giờ}", "Chưa đánh dấu", "Đã bỏ qua"; nút "Uống sớm?", "Đã uống", "Đánh dấu", "Bỏ qua", "Hủy bỏ qua" (cùng chữ với Lần uống hôm nay) |
+| Hôm nay, dòng giờ | "{ml} ml"; "Đã uống {giờ}", "Chưa đánh dấu", "Đã bỏ qua"; nút "Uống sớm?", "Đã uống", "Bỏ qua", "Hủy bỏ qua" (cùng chữ với Lần uống hôm nay) |
 | Hôm nay, hết giờ | "Hôm nay không còn giờ nào. Từ mai nhắc đủ {n} giờ." |
 | Các giờ | "{giờ}", "{ml} ml"; "Thêm giờ"; đủ 24: "Tối đa 24 giờ một ngày." |
 | Lời cuối màn | "Tham chiếu {lít} L/ngày (cả thức ăn). Lượng mỗi giờ do bạn chọn." |

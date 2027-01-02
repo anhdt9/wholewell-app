@@ -60,9 +60,9 @@ class WaterScheduleViewModel extends ChangeNotifier {
   late final Command0<WaterScheduleDeletion?> delete;
   late final Command1<void, WaterScheduleDeletion> undoDelete;
 
-  /// Ghi lượng của một giờ vào giờ đã uống ("Đã uống", "Uống sớm?", "Đánh dấu"); kết quả là lần nước đã ghi để Hoàn
+  /// Ghi lượng của một giờ: "Đã uống" ghi đúng giờ hẹn, "Uống sớm?" ghi lúc bấm; kết quả là lần nước đã ghi để Hoàn
   /// tác, null khi giờ đó đã đánh dấu đã uống.
-  late final Command1<WaterRecord?, ({WaterSlot slot, DateTime at})> take;
+  late final Command1<WaterRecord?, WaterSlot> take;
   late final Command1<void, int> skip;
   late final Command1<void, int> clearSkip;
 
@@ -202,12 +202,12 @@ class WaterScheduleViewModel extends ChangeNotifier {
     return null;
   }
 
-  Future<Result<WaterRecord?>> _take(({WaterSlot slot, DateTime at}) input) async {
-    final r = await _repo.logSlot(input.slot.id, day: day, at: input.at);
+  Future<Result<WaterRecord?>> _take(WaterSlot slot) async {
+    final day = this.day;
+    final at = doseTimeAtTap(timeOfDay: slot.timeOfDay, day: day, now: clock.now());
+    final r = await _repo.logSlot(slot.id, day: day, at: at);
     return switch (r) {
-      Ok(:final value) => Result.ok(
-        value == null ? null : WaterRecord(value, input.at, input.slot.ml, scheduled: true),
-      ),
+      Ok(:final value) => Result.ok(value == null ? null : WaterRecord(value, at, slot.ml, scheduled: true)),
       Err(:final error) => Result.error(error),
     };
   }

@@ -1734,10 +1734,6 @@
   "@doseNotMarked": {
     "description": "Lần uống: quá giờ chưa đánh dấu."
   },
-  "doseMark": "Đánh dấu",
-  "@doseMark": {
-    "description": "Lần uống: nút đánh dấu (chọn giờ)."
-  },
   "rowActionSemantics": "{action}, {row}, {time}",
   "@rowActionSemantics": {
     "description": "Nhãn trình đọc màn hình của nút trên dòng lần uống, giờ uống nước: chữ nút, tên dòng, giờ (đặc tả ui-fixes-batch-3, mục C).",
@@ -4545,10 +4541,6 @@
   "@todayTakeEarly": {
     "description": "Hôm nay: chưa tới khung giờ."
   },
-  "todayMark": "Đánh dấu",
-  "@todayMark": {
-    "description": "Hôm nay: đã qua khung giờ."
-  },
   "todayHideDoseTooltip": "Ẩn tới giờ uống",
   "@todayHideDoseTooltip": {
     "description": "Hôm nay, thẻ lần uống khi chưa tới giờ: nút ✕."
@@ -6554,11 +6546,6 @@
   "@productScheduleAnytimeLine": {
     "description": "Chi tiết sản phẩm: dòng lịch không giờ.",
     "placeholders": {"days": {"type": "String"}, "amount": {"type": "String"}, "unit": {"type": "String"}}
-  },
-  "doseMarkAll": "Đánh dấu cả {count}",
-  "@doseMarkAll": {
-    "description": "Lần uống hôm nay: nút ghi cả giờ khi đã quá giờ (hỏi giờ đã uống).",
-    "placeholders": {"count": {"type": "int"}}
   },
   "displayThemeHeader": "Giao diện",
   "@displayThemeHeader": {

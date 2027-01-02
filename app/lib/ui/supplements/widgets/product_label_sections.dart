@@ -13,8 +13,8 @@ import '../../core/nutrient_units.dart';
 import '../../labels.dart';
 import '../view_models/product_detail_view_model.dart';
 
-/// Số chất hiện sẵn của mỗi khối; còn lại mở bằng "Xem thêm".
-const _shownNutrients = 5;
+/// Số chất hiện sẵn của mỗi khối, để đỡ chiếm màn (chủ dự án yêu cầu 02/01/2027); còn lại mở bằng "Xem thêm".
+const _shownNutrients = 3;
 
 /// Lượng mỗi ngày, ngay dưới các lịch trong thẻ "Bạn uống": số đơn vị theo lịch và lượng từng chất, tính như màn Tổng các
 /// chất theo lịch. Chỉ ghi lượng, không nói đủ hay thiếu.

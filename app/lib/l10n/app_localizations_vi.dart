@@ -1239,9 +1239,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get doseNotMarked => 'Chưa đánh dấu';
 
   @override
-  String get doseMark => 'Đánh dấu';
-
-  @override
   String rowActionSemantics(String action, String row, String time) {
     return '$action, $row, $time';
   }
@@ -3117,9 +3114,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get todayTakeEarly => 'Uống sớm?';
 
   @override
-  String get todayMark => 'Đánh dấu';
-
-  @override
   String get todayHideDoseTooltip => 'Ẩn tới giờ uống';
 
   @override
@@ -4474,11 +4468,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String productScheduleAnytimeLine(String days, String amount, String unit) {
     return '$days: $amount $unit, không giờ cố định';
-  }
-
-  @override
-  String doseMarkAll(int count) {
-    return 'Đánh dấu cả $count';
   }
 
   @override

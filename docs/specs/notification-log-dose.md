@@ -29,18 +29,18 @@ Không có số liệu hay quy tắc mới.
 - **Chạy phần Dart:**
   - App đang có giao diện (đang mở hoặc ở nền): gửi lệnh sang app qua Pigeon, ghi bằng repository đang chạy nên màn đang mở tự cập nhật.
   - App đã tắt: Android mở một Flutter engine không giao diện, chạy điểm vào Dart riêng: mở CSDL, ghi, trả kết quả, đóng engine. Đây là phần "chạy nền" mà AGENTS.md đang để giai đoạn sau; ghi quyết định thành một ADR.
-- **Use case mới** `LogReminderDosesUseCase`: lấy các lần chưa đánh dấu của các lịch trên thông báo, đúng ngày của lần nhắc (bảng "Đến giờ uống" và use case dùng chung phần này), ghi cả nhóm trong một giao dịch với giờ là lúc bấm (`recordScheduledDoses`, chưa chọn cách trừ hộp hết hạn). Kết quả: đã ghi (kèm có chất mới vượt giới hạn hay không), không còn gì để ghi, cần chọn cách trừ kho, hoặc lỗi.
+- **Use case mới** `LogReminderDosesUseCase`: lấy các lần chưa đánh dấu của các lịch trên thông báo, đúng ngày của lần nhắc (bảng "Đến giờ uống" và use case dùng chung phần này), ghi cả nhóm trong một giao dịch với giờ là giờ lịch, bấm trễ hay sau nửa đêm cũng vậy (chủ dự án yêu cầu 02/01/2027, trước đó là lúc bấm) (`recordScheduledDoses`, chưa chọn cách trừ hộp hết hạn). Kết quả: đã ghi (kèm có chất mới vượt giới hạn hay không), không còn gì để ghi, cần chọn cách trừ kho, hoặc lỗi.
 - **Sau khi ghi:** thông báo nhắc đổi thành xác nhận "Đã ghi lần uống lúc {giờ uống}" (từ hai loại: "Đã ghi {n} loại lúc {giờ uống}", {n} là số lần vừa ghi), không kêu, không nêu tên, tự mất sau 5 giây, chạm thì mở "Lần uống hôm nay". Báo phần Android các lịch đã đánh dấu hôm nay. Có chất mới vượt giới hạn an toàn thì gửi thông báo chung "Có thông tin mới cần xem" như hiện nay, thêm dòng "Đã ghi lần uống." khi ghi từ nút này, và đóng thông báo nhắc thay vì xác nhận riêng; không gửi được thông báo đó thì vẫn hiện xác nhận. Không có bảng phản hồi nên chất đó vẫn là chưa đọc: thẻ và huy hiệu chuông ở Hôm nay còn, theo [alerts-improve-1](alerts-improve-1.md) mục D (làm rõ 05/12/2026 khi thử trên S24).
 - **Lỗi và biên:**
   - Có sản phẩm chỉ còn hộp hết hạn: không ghi gì (cả nhóm); thay thông báo nhắc bằng thông báo mời mở app, chạm thì mở bảng "Đến giờ uống" và hỏi trừ hộp như hiện nay.
   - Không mở được CSDL, bộ nhớ đầy, ghi lỗi, hoặc quá 8 giây (Android giới hạn thời gian xử lý nền): thay bằng thông báo "Chưa ghi được lần uống. Chạm để ghi trong app." Không bao giờ đóng thông báo mà vừa không ghi vừa không báo.
   - Đã đánh dấu từ trước (trong app, hoặc bấm hai lần): chỉ đóng thông báo, không ghi thêm.
   - Hết kho: vẫn ghi như trong app.
-  - Bấm sau nửa đêm: ghi vào lần của hôm qua, giờ uống là lúc bấm.
+  - Bấm sau nửa đêm: ghi vào lần của hôm qua, đúng giờ lịch của hôm qua.
   - Android 9 tới 11 không có cờ bắt mở khóa: nút giữ nhãn "Đã uống" và cách cũ (mở app, bảng "Đến giờ uống").
 
 ## Tiêu chí đạt
-- [ ] App đã tắt, máy đã mở khóa: bấm "Đã uống" thì lần uống được ghi đúng giờ bấm, trừ kho, thông báo đóng, app không hiện lên (test use case; thử trên máy ảo Android 15).
+- [ ] App đã tắt, máy đã mở khóa: bấm "Đã uống" thì lần uống được ghi đúng giờ lịch, trừ kho, thông báo đóng, app không hiện lên (test use case; thử trên máy ảo Android 15).
 - [ ] Hai sản phẩm cùng giờ nhắc: ghi cả 2 trong một giao dịch.
 - [ ] Lịch đã đánh dấu từ trước: không ghi thêm.
 - [ ] Thông báo 23:00, bấm lúc 00:30: ghi vào lần của hôm qua (cả qua bảng "Đến giờ uống"); lần tối nay vẫn được nhắc.

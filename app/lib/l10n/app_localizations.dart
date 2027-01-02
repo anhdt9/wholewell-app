@@ -2293,12 +2293,6 @@ abstract class AppLocalizations {
   /// **'Chưa đánh dấu'**
   String get doseNotMarked;
 
-  /// Lần uống: nút đánh dấu (chọn giờ).
-  ///
-  /// In vi, this message translates to:
-  /// **'Đánh dấu'**
-  String get doseMark;
-
   /// Nhãn trình đọc màn hình của nút trên dòng lần uống, giờ uống nước: chữ nút, tên dòng, giờ (đặc tả ui-fixes-batch-3, mục C).
   ///
   /// In vi, this message translates to:
@@ -5395,12 +5389,6 @@ abstract class AppLocalizations {
   /// **'Uống sớm?'**
   String get todayTakeEarly;
 
-  /// Hôm nay: đã qua khung giờ.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đánh dấu'**
-  String get todayMark;
-
   /// Hôm nay, thẻ lần uống khi chưa tới giờ: nút ✕.
   ///
   /// In vi, this message translates to:
@@ -7560,12 +7548,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{days}: {amount} {unit}, không giờ cố định'**
   String productScheduleAnytimeLine(String days, String amount, String unit);
-
-  /// Lần uống hôm nay: nút ghi cả giờ khi đã quá giờ (hỏi giờ đã uống).
-  ///
-  /// In vi, this message translates to:
-  /// **'Đánh dấu cả {count}'**
-  String doseMarkAll(int count);
 
   /// Tôi → Hiển thị: tiêu đề nhóm chọn giao diện.
   ///

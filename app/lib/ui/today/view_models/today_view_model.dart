@@ -570,17 +570,19 @@ class TodayViewModel extends ChangeNotifier {
     return run;
   }
 
-  /// "Đã uống" trên thẻ Nước: ghi lượng của giờ đang tới lúc bấm (lần nước và dấu); kết quả là lần nước để Hoàn tác,
+  /// "Đã uống" trên thẻ Nước: ghi lượng của giờ đang tới, đúng giờ hẹn (lần nước và dấu); kết quả là lần nước để Hoàn tác,
   /// null khi giờ đó đã đánh dấu. Chạy sau các lần ghi nhanh đang chờ.
   Future<Result<WaterRecord?>> takeWaterSlot(WaterSlot slot) {
     final repo = _waterScheduleRepo;
     if (repo == null) return Future.value(const Result.ok(null));
     final now = clock.now();
+    final day = dayKey(now);
+    final at = doseTimeAtTap(timeOfDay: slot.timeOfDay, day: day, now: now);
     final run = _waterQueue
-        .then((_) => repo.logSlot(slot.id, day: dayKey(now), at: now))
+        .then((_) => repo.logSlot(slot.id, day: day, at: at))
         .then<Result<WaterRecord?>>(
           (r) => switch (r) {
-            Ok(:final value) => Result.ok(value == null ? null : WaterRecord(value, now, slot.ml, scheduled: true)),
+            Ok(:final value) => Result.ok(value == null ? null : WaterRecord(value, at, slot.ml, scheduled: true)),
             Err(:final error) => Result.error(error),
           },
         );
@@ -704,29 +706,16 @@ class TodayViewModel extends ChangeNotifier {
 
   /// Chạm "Đã uống" hay "Uống sớm?" của [slot] lúc [now] (giờ lúc chạm, không phải lúc dựng thẻ; rà soát 03/12, L1):
   /// true thì ghi ngay cả khung. Trong khung giờ, hoặc trong 1 giờ trước giờ uống ("Uống sớm?", chủ dự án chọn
-  /// 08/12/2026). Đã qua ngày hay ra khỏi khung thì false: thẻ chỉ làm mới.
+  /// 08/12/2026), hoặc đã quá giờ (quên đánh dấu). Đã qua ngày thì false: thẻ chỉ làm mới.
   bool canLogSlot(NextDoseSlot slot, DateTime now) {
     if (dayKey(now) != slot.day) return false;
     final first = slot.items.first;
     return switch (classifyNextDosePhase(schedule: first, scheduleDay: slot.day, now: now)) {
-      ScheduleWindowPhase.inWindow => true,
+      ScheduleWindowPhase.inWindow || ScheduleWindowPhase.overdue => true,
       ScheduleWindowPhase.early => offersTakeEarly(schedule: first, scheduleDay: slot.day, now: now),
       _ => false,
     };
   }
-
-  /// Lần quá giờ của [slot] còn đánh dấu được ngay trên thẻ lúc [now]: cùng ngày, vẫn quá giờ (đặc tả
-  /// ux-thao-tac-2026-12-18, mục 7). Lần của ngày trước thì vẫn mở Lần uống hôm nay.
-  bool canMarkOverdueSlot(NextDoseSlot slot, DateTime now) =>
-      dayKey(now) == slot.day &&
-      classifyNextDosePhase(schedule: slot.items.first, scheduleDay: slot.day, now: now) == ScheduleWindowPhase.overdue;
-
-  /// Các lần theo lịch còn chờ ở giờ [timeOfDay] của ngày đang xem, đọc lại lúc cần (nhóm có thể đã đổi trong lúc người
-  /// dùng chọn giờ: một lần vừa được ghi từ thông báo; rà soát code và luồng 18/12/2026, mục 7).
-  List<Schedule> pendingAt(int timeOfDay) => [
-    for (final s in pendingSchedules)
-      if (s.timeOfDay == timeOfDay) s,
-  ];
 
   List<ProductSummary>? _productsFor;
   Map<int, Product> _productById = const {};

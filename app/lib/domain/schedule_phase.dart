@@ -13,10 +13,10 @@ DateTime scheduledAt(String day, int timeOfDay) {
 
 enum ScheduleWindowPhase { early, inWindow, overdue, taken, skipped }
 
-/// Trạng thái chung của một giờ uống, cho dấu trên dòng thời gian: [due] có lần đang đến giờ hoặc quá giờ chưa đánh
-/// dấu; [upcoming] còn lần chưa tới giờ; [settled] đã đánh dấu hết nhưng có lần bỏ qua; [taken] đã uống hết. Dùng cho
+/// Trạng thái chung của một giờ uống, cho dấu trên dòng thời gian: [overdue] có lần quá giờ chưa đánh
+/// dấu; [due] có lần đang đến giờ; [upcoming] còn lần chưa tới giờ; [settled] đã đánh dấu hết nhưng có lần bỏ qua; [taken] đã uống hết. Dùng cho
 /// lịch uống bổ sung và thời gian biểu uống nước.
-enum DoseSlotStatus { due, upcoming, settled, taken }
+enum DoseSlotStatus { overdue, due, upcoming, settled, taken }
 
 ScheduleWindowPhase classifySchedulePhase({
   required Schedule schedule,
@@ -47,6 +47,18 @@ ScheduleWindowPhase classifyNextDosePhase({
   if (schedule.anytime) return ScheduleWindowPhase.inWindow;
   if (now.isBefore(_scheduledAt(scheduleDay, schedule.timeOfDay))) return ScheduleWindowPhase.early;
   return classifySchedulePhase(schedule: schedule, scheduleDay: scheduleDay, now: now);
+}
+
+/// Lần [timeOfDay] của ngày [day] đã quá giờ hơn 2 giờ lúc [now]: chưa đánh dấu thì là quên, giao diện làm nổi.
+bool isDoseOverdue({required int timeOfDay, required String day, required DateTime now}) =>
+    now.difference(scheduledAt(day, timeOfDay)).inMinutes > 120;
+
+/// Giờ ghi khi bấm "Đã uống" lúc [now] cho giờ [timeOfDay] của ngày [day]: luôn là giờ lịch, vì bấm nút là đánh dấu lần
+/// đã uống theo thời gian biểu; uống lệch giờ thì người dùng sửa sau (chủ dự án yêu cầu 02/01/2027). Bấm trước giờ lịch
+/// ("Uống sớm?") thì là lúc bấm, không ghi giờ chưa tới. Lịch không giờ cố định không dùng hàm này ở màn: ghi lúc bấm.
+DateTime doseTimeAtTap({required int timeOfDay, required String day, required DateTime now}) {
+  final at = scheduledAt(day, timeOfDay);
+  return now.isBefore(at) ? now : at;
 }
 
 /// Thẻ lần uống kế tiếp ở Hôm nay chỉ mời "Uống sớm?" trong 1 giờ trước giờ uống (chủ dự án yêu cầu 05/12/2026);

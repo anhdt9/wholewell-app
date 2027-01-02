@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/schedule_phase.dart' show DoseSlotStatus;
+import '../../l10n/app_localizations.dart';
 import '../common/common_widgets.dart';
 import 'date_time_format.dart';
 import 'text_measure.dart';
@@ -104,7 +105,7 @@ class _Connector extends StatelessWidget {
   Widget build(BuildContext context) => const VerticalDivider(width: 2, thickness: 2);
 }
 
-/// Dấu trạng thái của một giờ uống: ✓ đã uống hết, đồng hồ cần uống, — đã xong có lần bỏ qua, vòng viền chưa tới giờ.
+/// Dấu trạng thái của một giờ uống: ✓ đã uống hết, đồng hồ cần uống (hổ phách khi quá giờ chưa đánh dấu), — đã xong có lần bỏ qua, vòng viền chưa tới giờ.
 class _StatusMark extends StatelessWidget {
   const _StatusMark(this.status);
 
@@ -115,6 +116,7 @@ class _StatusMark extends StatelessWidget {
     final ds = context.dsColors;
     final (Color? fill, IconData? icon, Color? ink) = switch (status) {
       DoseSlotStatus.taken => (ds.brand.text, AppIcons.markDone, ds.brand.onColor),
+      DoseSlotStatus.overdue => (ds.warning.container, AppIcons.markDue, ds.warning.onContainer),
       DoseSlotStatus.due => (ds.selected, AppIcons.markDue, ds.brand.text),
       DoseSlotStatus.settled => (ds.track, AppIcons.markSkipped, ds.textSecondary),
       DoseSlotStatus.upcoming => (null, null, null),
@@ -130,4 +132,15 @@ class _StatusMark extends StatelessWidget {
       child: icon == null ? null : Icon(icon, size: 14, color: ink),
     );
   }
+}
+
+/// Nhãn hổ phách "Chưa đánh dấu" của lần đã quá giờ, để người dùng để ý mà đánh dấu (chủ dự án yêu cầu 02/01/2027).
+class UnmarkedTag extends StatelessWidget {
+  const UnmarkedTag({super.key});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: AppSpacing.xs),
+    child: StatusTag(AppLocalizations.of(context).doseNotMarked, tone: NoticeTone.warning),
+  );
 }

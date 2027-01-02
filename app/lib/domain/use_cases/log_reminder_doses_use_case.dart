@@ -10,6 +10,7 @@ import 'package:journal_db/models.dart';
 import '../../data/repositories/schedule_repository.dart';
 import '../../data/repositories/supplement_dose_repository.dart';
 import '../../data/services/notification_service.dart';
+import '../schedule_phase.dart';
 import 'reminder_sync_use_case.dart';
 
 /// Ngày của lần nhắc ở [timeOfDay] khi thông báo không mang ngày (hiện trước bản có trường này): lúc [now] giờ nhắc
@@ -51,8 +52,8 @@ class LogReminderDosesUseCase {
   final NotificationService _notifications;
   final DateTime Function() _now;
 
-  /// Ghi mọi lần chưa đánh dấu của thông báo trong một giao dịch, giờ uống là lúc bấm. Không ném lỗi: lỗi nào cũng
-  /// thành [reminderLogFailed] để phần Android báo người dùng.
+  /// Ghi mọi lần chưa đánh dấu của thông báo trong một giao dịch, đúng giờ lịch ([doseTimeAtTap]). Không ném lỗi:
+  /// lỗi nào cũng thành [reminderLogFailed] để phần Android báo người dùng.
   Future<ReminderLogOutcome> log(ReminderLogRequest request) async {
     try {
       return await _log(request);
@@ -70,7 +71,7 @@ class LogReminderDosesUseCase {
     if (_now().isAfter(r.deadline)) return reminderLogFailed;
     final result = await _doses.recordScheduledDoses(
       items: [for (final s in pending) (schedule: s, day: r.day)],
-      at: r.tappedAt,
+      at: doseTimeAtTap(timeOfDay: r.timeOfDayMinutes, day: r.day, now: r.tappedAt),
       // Người dùng không thấy bảng phản hồi: thẻ và huy hiệu chuông của chất mới vượt ở Hôm nay phải còn.
       feedbackShown: false,
     );

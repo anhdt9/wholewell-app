@@ -227,9 +227,8 @@ class TodayDosesViewModel extends ChangeNotifier {
 
   DoseSlotStatus slotStatusAt(int timeOfDay, DateTime now) {
     final phases = {for (final s in schedulesAt(timeOfDay)) phaseOf(s, now)};
-    if (phases.contains(ScheduleWindowPhase.inWindow) || phases.contains(ScheduleWindowPhase.overdue)) {
-      return DoseSlotStatus.due;
-    }
+    if (phases.contains(ScheduleWindowPhase.overdue)) return DoseSlotStatus.overdue;
+    if (phases.contains(ScheduleWindowPhase.inWindow)) return DoseSlotStatus.due;
     if (phases.contains(ScheduleWindowPhase.early)) return DoseSlotStatus.upcoming;
     return phases.contains(ScheduleWindowPhase.skipped) ? DoseSlotStatus.settled : DoseSlotStatus.taken;
   }

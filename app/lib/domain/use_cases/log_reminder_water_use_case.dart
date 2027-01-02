@@ -8,6 +8,7 @@ import 'package:journal_db/models.dart';
 
 import '../../data/repositories/water_schedule_repository.dart';
 import '../../data/services/notification_service.dart';
+import '../schedule_phase.dart';
 import 'log_reminder_doses_use_case.dart' show ReminderLogOutcome, reminderLogFailed;
 
 /// Các giờ của thời gian biểu cho phần Android; [amountText] định dạng lượng hiện trên thông báo ("200 ml").
@@ -31,7 +32,7 @@ class LogReminderWaterUseCase {
   final WaterScheduleRepository _water;
   final DateTime Function() _now;
 
-  /// Ghi lượng của giờ trên thông báo, giờ uống là lúc bấm; dấu thuộc ngày của lần nhắc (bấm sau nửa đêm thì vẫn là giờ
+  /// Ghi lượng của giờ trên thông báo, đúng giờ hẹn ([doseTimeAtTap]) của ngày nhắc (bấm sau nửa đêm thì vẫn là
   /// hôm qua). Đã đánh dấu rồi thì không ghi thêm. Không ném lỗi: lỗi nào cũng thành [reminderLogFailed] để phần Android
   /// báo người dùng.
   Future<ReminderLogOutcome> log(ReminderLogRequest request) async {
@@ -39,7 +40,8 @@ class LogReminderWaterUseCase {
       final slotId = request.waterSlotId;
       // Quá hạn thì phần Android đã báo "Chưa ghi được": không ghi nữa.
       if (slotId == null || _now().isAfter(request.deadline)) return reminderLogFailed;
-      return switch (await _water.logSlot(slotId, day: request.day, at: request.tappedAt)) {
+      final at = doseTimeAtTap(timeOfDay: request.timeOfDayMinutes, day: request.day, now: request.tappedAt);
+      return switch (await _water.logSlot(slotId, day: request.day, at: at)) {
         Ok(value: null) => (result: ReminderLogResult.nothingToLog, confirmCount: 0),
         Ok() => (result: ReminderLogResult.logged, confirmCount: 1),
         Err() => reminderLogFailed,

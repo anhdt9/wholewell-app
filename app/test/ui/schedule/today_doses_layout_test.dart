@@ -89,14 +89,15 @@ void main() {
     await pumpApp(tester, state, testTodayDosesScreen(state, now: now), textScale: 2.0);
 
     expect(tester.takeException(), isNull);
-    expect(find.text('Đánh dấu'), findsOneWidget);
+    expect(find.text('Chưa đánh dấu'), findsOneWidget);
+    expect(find.text('Sửa'), findsOneWidget, reason: 'chỉ lần quá giờ');
 
     final firstTitleY = tester.getTopLeft(find.textContaining('Phức hợp Vitamin B').first).dy;
-    final markBtnY = tester.getTopLeft(find.text('Đánh dấu')).dy;
+    final markBtnY = tester.getTopLeft(find.text('Đã uống').first).dy;
     expect(markBtnY, greaterThan(firstTitleY));
 
     // Chữ 200% bên cạnh cột giờ: các giờ sau nằm dưới màn, cuộn tới.
-    await tester.scrollUntilVisible(find.text('Đã uống'), 200);
+    await tester.scrollUntilVisible(find.text('12:00'), 200);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     await tester.scrollUntilVisible(find.text('Uống sớm?'), 200);

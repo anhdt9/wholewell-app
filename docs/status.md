@@ -1876,3 +1876,10 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Cách tính, gói dữ liệu, lược đồ CSDL không đổi.
     - Sửa kèm: dòng hợp chất ghi đủ đơn vị của nhãn, và nhãn ghi theo gam thì lượng nguyên tố đổi đúng đơn vị (trước hiện "nhãn 1,25 → nguyên tố 0,5 mg"; số lưu vẫn đúng). Chữ lớn: số của dòng con nằm ngay dưới tên.
     - Test: `label_panel_test`, `label_faithful_test`.
+362. **"Đã uống" ghi đúng giờ của thời gian biểu** (chủ dự án yêu cầu 02/01/2027, nhánh `sua/da-uong-dung-gio-lich`; [đặc tả](specs/next-dose-card.md) đã cập nhật). **Code xong, chờ chủ dự án gộp**, gộp sau PR #392.
+    - Bấm "Đã uống" từ giờ lịch trở đi, hôm nay hay ngày trước, là ghi ngay giờ lịch. Nút "Đánh dấu" hỏi giờ bỏ hẳn. Sai giờ thì chạm lần đã uống để sửa; lần quá giờ ở Lần uống hôm nay có thêm "Sửa". "Uống sớm?" và lịch không giờ cố định vẫn ghi lúc bấm.
+    - Chỗ nào có lần quên đánh dấu đều nổi màu hổ phách (chủ dự án yêu cầu cùng ngày): dòng "{n} lần chưa đánh dấu" ở tab Bổ sung và Chi tiết sản phẩm, dòng giờ đã quá ở thẻ lịch tab Bổ sung, thẻ lần uống quá giờ ở Hôm nay, nhãn "Chưa đánh dấu" và dấu giờ ở Lần uống hôm nay và giờ uống nước, ô ○ ở Xem lại lịch uống.
+    - Chi tiết sản phẩm: thẻ "Bạn uống" và "Theo nhãn" chỉ hiện 3 chất, còn lại ở "Xem thêm" (chủ dự án yêu cầu cùng ngày).
+    - Cùng quy tắc ở thẻ Hôm nay, Lần uống hôm nay, thông báo, widget (ghi ngay, không mở app), bảng Đến giờ uống (điền sẵn giờ lịch) và giờ uống nước.
+    - Bấm thông báo sau nửa đêm: lượng tính vào ngày của lần nhắc, không còn rơi sang hôm sau.
+    - Cách tính, gói dữ liệu, lược đồ CSDL không đổi. Test: sửa `next_dose_card_test`, `today_doses_test`, `dose_time_on_tap_test`, `water_reminder_test`, `reminder_log_dose_test`, `DoseWidgetLogicTest`.

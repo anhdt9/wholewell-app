@@ -38,17 +38,17 @@ class DoseWidgetLogicTest {
         assertEquals(WidgetButtonStyle.PRIMARY, inWinUi.buttonStyle)
         assertEquals(WidgetActionMode.DIRECT_LOG, inWinUi.actionMode)
 
-        // Quá 2 giờ (10:01 = 601): "Chưa đánh dấu" + "Đánh dấu" mở app chọn giờ.
+        // Quá 2 giờ (10:01 = 601): "Chưa đánh dấu", nút vẫn là "Đã uống" và ghi ngay.
         val overdue = state(minutes = 601) as DoseWidgetState.Next
         assertTrue(overdue.overdue)
         assertEquals(WidgetDosePhase.OVERDUE, overdue.phase)
         val overdueUi = DoseWidgetLogic.present(overdue)
         assertEquals("Chưa đánh dấu · 2 loại", overdueUi.statusText)
-        assertEquals("Đánh dấu cả 2", overdueUi.buttonText)
-        assertEquals("Đánh dấu cả 2, lần 08:00", overdueUi.buttonDescription)
+        assertEquals("Đã uống cả 2", overdueUi.buttonText)
+        assertEquals("Đã uống cả 2, lần 08:00", overdueUi.buttonDescription)
         assertEquals(WidgetTone.WARNING, overdueUi.tone)
         assertEquals(WidgetButtonStyle.WARNING, overdueUi.buttonStyle)
-        assertEquals(WidgetActionMode.OPEN_CONFIRM, overdueUi.actionMode)
+        assertEquals(WidgetActionMode.DIRECT_LOG, overdueUi.actionMode)
 
         // Đã đánh dấu 08:00 lúc 10:01 -> sang 20:00 (1200): sớm hơn 1 giờ nên ẩn nút.
         assertEquals(DoseWidgetState.Next(1200, listOf(4), 1, WidgetDosePhase.EARLY_HIDDEN), state(setOf(1, 2, 3), minutes = 601))
@@ -112,14 +112,14 @@ class DoseWidgetLogicTest {
         assertEquals("Sắt, Vitamin C · 2 loại", multiUi.titleText)
         assertEquals("Sắt 30 mg · Vitamin C 500 mg · Kẽm 10 mg · +1 chất", multiUi.detailText)
 
-        // Đã uống Sắt (1, 2), còn Vitamin C lúc 10:05 (quá 2 giờ): "Chưa đánh dấu" + nút "Đánh dấu".
+        // Đã uống Sắt (1, 2), còn Vitamin C lúc 10:05 (quá 2 giờ): "Chưa đánh dấu" + nút "Đã uống".
         val afterPartial = DoseWidgetLogic.state(slots, true, day, setOf(1, 2), day, 605, details) as DoseWidgetState.Next
         assertEquals(1, afterPartial.count)
         assertEquals("Vitamin C · 1 viên", afterPartial.productLine)
         assertEquals("Vitamin C 500 mg · Kẽm 10 mg · Vitamin D 400 IU", afterPartial.detailLine)
         val overdueUi = DoseWidgetLogic.present(afterPartial)
         assertEquals("Chưa đánh dấu", overdueUi.statusText)
-        assertEquals("Đánh dấu", overdueUi.buttonText)
+        assertEquals("Đã uống", overdueUi.buttonText)
         assertEquals(WidgetTone.WARNING, overdueUi.tone)
 
         // Đã xong 08:00 -> sang 20:00 lúc 19:30 (sắp tới): "D3 + K2 · 2 giọt".

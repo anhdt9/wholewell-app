@@ -67,8 +67,8 @@ Giống lịch uống vi chất, tính theo giờ hẹn:
 |---|---|---|
 | Sớm hơn 1 giờ trước | Bỏ qua | – |
 | Trong 1 giờ trước | Uống sớm?, Bỏ qua | lượng của giờ đó, giờ lúc chạm |
-| Từ đúng giờ tới 2 giờ sau | Đã uống, Bỏ qua | lượng của giờ đó, giờ lúc chạm |
-| Quá 2 giờ | Đánh dấu, Bỏ qua | hỏi giờ đã uống rồi ghi |
+| Từ đúng giờ tới 2 giờ sau | Đã uống, Bỏ qua | lượng của giờ đó, đúng giờ hẹn (chủ dự án yêu cầu 02/01/2027) |
+| Quá 2 giờ | Đã uống, Bỏ qua | như trên, không hỏi giờ |
 | Đã uống | chạm để sửa lượng, giờ | – |
 | Đã bỏ qua | Hủy bỏ qua | – |
 
@@ -111,7 +111,7 @@ Bản sao lưu cũ khôi phục vào app mới thì được nâng lên v8 như 
 
 - Ghi lỗi: "Chưa lưu được. Thử lại", trạng thái giữ nguyên. Ghi từ thông báo lỗi hoặc quá hạn: thông báo đổi thành lời mời ghi trong app.
 - "Đến" sớm hơn "Từ": báo lỗi dưới ô.
-- Bấm "Đã uống" sau nửa đêm trên thông báo tối qua: đánh dấu giờ của hôm qua, nước tính vào ngày uống thật (như vi chất).
+- Bấm "Đã uống" sau nửa đêm trên thông báo tối qua: đánh dấu và ghi nước đúng giờ hẹn của hôm qua (như vi chất, 02/01/2027).
 - Bấm "Đã uống" hai lần hoặc đã đánh dấu trong app: không ghi thêm.
 - Sửa lần nước đã ghi sang ngày khác: giờ đó trở lại chưa đánh dấu.
 

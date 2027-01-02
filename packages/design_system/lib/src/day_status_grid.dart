@@ -34,7 +34,7 @@ class DayStatusMark extends StatelessWidget {
 
   final DayStatusKind kind;
 
-  /// Ô chưa đánh dấu chạm được: viền màu chính, phân biệt với ô chỉ để xem.
+  /// Ô chưa đánh dấu chạm được: viền dày hơn ô chỉ để xem. Cả hai màu hổ phách để dễ thấy chỗ quên.
   final bool tappable;
 
   /// Cỡ hình tròn đã làm, chưa đánh dấu.
@@ -59,7 +59,8 @@ class DayStatusMark extends StatelessWidget {
             height: size,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: tappable ? ds.brand.color : muted, width: tappable ? 2 : 1.5),
+              color: ds.warning.container,
+              border: Border.all(color: ds.warning.text, width: tappable ? 2 : 1.5),
             ),
           ),
           DayStatusKind.notDue => Container(
