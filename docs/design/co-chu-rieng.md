@@ -30,7 +30,7 @@ Ba thao tác: mở dòng, kéo, Lưu.
 │    Hiện số calo                        │
 │ ▣  Giao diện            [◐] [☀] [☾]   │
 │ ▣  Cỡ chữ                          ›   │
-│    Theo máy                            │  ← đã chọn riêng: "115%"
+│    100%                                │  ← mức app đang dùng
 ```
 
 - Ngay dưới "Giao diện", cùng kiểu dòng với các mục khác.
@@ -47,7 +47,6 @@ Ba thao tác: mở dòng, kéo, Lưu.
 │                 115%                   │
 │  A  ●──●──●──◉──●──●──●──●  A          │  ← mỗi nấc là một mức của máy
 │                                        │
-│ Theo cỡ chữ của máy             [ ○ ]  │
 │ Chỉ đổi trong app. Thông báo và widget │
 │ vẫn theo máy.                          │
 │ ┌────────────────────────────────────┐ │
@@ -58,15 +57,15 @@ Ba thao tác: mở dòng, kéo, Lưu.
 
 - **Thanh trượt:** số nấc và giá trị giống thanh cỡ chữ trong Cài đặt của máy. Kéo hoặc chạm vào nấc.
 - **Chữ mẫu:** đổi theo nấc khi đang kéo. Ô mẫu chừa sẵn chỗ cho mức lớn nhất nên thanh trượt không nhảy dưới ngón tay. Phần còn lại của bảng giữ cỡ cũ tới khi Lưu.
-- **"Theo cỡ chữ của máy":** bật sẵn khi chưa chọn mức riêng. Khi bật, thanh trượt chỉ vào mức của máy. Kéo thanh thì công tắc tự tắt; bật lại thì thanh về mức của máy.
+- **Chỉ một thanh, không có công tắc "Theo cỡ chữ của máy"** (chủ dự án yêu cầu 02/01/2027). Chưa Lưu lần nào thì app dùng cỡ của máy như trước nay và thanh đứng ở mức đó; Lưu rồi thì app giữ mức đã chọn, không đổi theo máy nữa.
 - **Lưu:** đóng bảng, cả app đổi cỡ ngay, không khởi động lại. Đóng mà chưa Lưu thì không đổi gì.
 
 ## Trạng thái
 
 | Màn | Trống | Đang xử lý | Lỗi | Cảnh báo |
 |---|---|---|---|---|
-| Dòng "Cỡ chữ" | Chưa chọn: "Theo máy" | – | – | Không có |
-| Bảng | Như "Theo máy" | Nút Lưu quay vòng, các phần khác không mờ | Lưu lỗi: hộp thoại "Chưa lưu được" như các bảng khác, bảng giữ nguyên | Không có |
+| Dòng "Cỡ chữ" | Chưa chọn: mức của máy | – | – | Không có |
+| Bảng | Chưa chọn: thanh đứng ở mức của máy | Nút Lưu quay vòng, các phần khác không mờ | Lưu lỗi: hộp thoại "Chưa lưu được" như các bảng khác, bảng giữ nguyên | Không có |
 
 - Mức đã lưu không có trên máy này (vd. chuyển từ máy khác): dòng và bảng ghi đúng mức đang dùng, thanh trượt đứng ở nấc gần nhất.
 
@@ -75,10 +74,9 @@ Ba thao tác: mở dòng, kéo, Lưu.
 | Vị trí | Chữ hiển thị |
 |---|---|
 | Dòng ở Tôi | Cỡ chữ |
-| Dòng phụ | Theo máy / {n}% |
+| Dòng phụ | {n}% |
 | Tiêu đề bảng | Cỡ chữ |
 | Chữ mẫu | Magie · 220/420 mg · Từ bổ sung và món ăn hôm nay |
-| Công tắc | Theo cỡ chữ của máy |
 | Dòng giải thích | Chỉ đổi trong app. Thông báo và widget vẫn theo máy. |
 | Nút | Lưu |
 | Trình đọc màn hình, thanh trượt | Cỡ chữ, {n} phần trăm |

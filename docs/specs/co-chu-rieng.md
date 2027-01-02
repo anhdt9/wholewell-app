@@ -14,7 +14,7 @@ Người dùng chọn cỡ chữ riêng cho WholeWell mà không phải đổi c
 
 ## Ràng buộc
 
-- Mặc định **theo máy**: ai không chọn thì app giữ nguyên như hiện nay, đổi cỡ chữ máy thì app đổi theo.
+- Chưa chọn lần nào: app giữ nguyên như hiện nay, dùng cỡ chữ của máy.
 - Đã chọn mức riêng thì app dùng mức đó, kể cả khi cỡ chữ máy đổi.
 - Chỉ áp dụng trong app. Thông báo, widget màn hình chính, hộp thoại xin quyền do Android vẽ nên vẫn theo máy.
 - Mọi màn dùng được ở mọi mức, từ nhỏ nhất tới 200%.
@@ -29,7 +29,7 @@ Không có số liệu dinh dưỡng. Cách Android phóng chữ:
 
 ## Thiết kế kỹ thuật
 
-- **Dữ liệu:** một giá trị trong trạng thái giao diện, cạnh lựa chọn Sáng/Tối. Không có giá trị là theo máy. Không đổi lược đồ CSDL.
+- **Dữ liệu:** một giá trị trong trạng thái giao diện, cạnh lựa chọn Sáng/Tối. Không có giá trị là chưa chọn, dùng cỡ của máy. Không đổi lược đồ CSDL.
 - **Các mức:** đọc danh sách mức từ app Cài đặt của máy lúc chạy. Không đọc được thì dùng bảy mức của Android gốc. **Việc đầu tiên khi làm:** thử cách đọc này trên S24 và so với thanh trượt thật; nếu Samsung không cho đọc thì ghi lại từng mức trên S24 và đưa vào app cho máy Samsung.
 - **Cách phóng:** hỏi Android kết quả phóng của mức đã chọn rồi áp cho toàn app, nên chữ trong app to đúng bằng khi đặt cả máy ở mức đó, kể cả cách phóng của Android 14.
 - **Interface:** `TextScaleService` (danh sách mức, bảng phóng của một mức) qua Pigeon, có bản giả để test. App đặt `TextScaler` ở gốc, trên mọi màn, bảng đáy và hộp thoại.
@@ -42,7 +42,7 @@ Không có số liệu dinh dưỡng. Cách Android phóng chữ:
 ## Tiêu chí đạt
 
 - [ ] Chưa chọn: app theo cỡ chữ máy, đổi cỡ chữ máy thì app đổi theo.
-- [ ] Đã chọn: mọi màn, bảng đáy, hộp thoại theo mức đã chọn; đổi cỡ chữ máy thì app không đổi. Chọn lại "Theo máy" thì về như cũ.
+- [ ] Đã chọn: mọi màn, bảng đáy, hộp thoại theo mức đã chọn; đổi cỡ chữ máy thì app không đổi.
 - [ ] Danh sách mức trong app trùng với thanh cỡ chữ của Cài đặt trên S24 và máy ảo Android 16.
 - [ ] Ở từng mức, cỡ chữ trong app bằng cỡ khi đặt cả máy ở mức đó (đo trên máy ảo Android 11 và 16).
 - [ ] Mở lại app vẫn đúng mức, không nháy cỡ cũ.
@@ -56,4 +56,5 @@ Không có số liệu dinh dưỡng. Cách Android phóng chữ:
 
 ## Đã chốt
 
-1. **Chỗ đặt** (duyệt 02/01/2027): tab Tôi, dòng "Cỡ chữ" ngay dưới "Giao diện", ghi mức đang chọn. Chạm thì mở bảng có chữ mẫu, thanh trượt các mức như trong Cài đặt của máy, và lựa chọn "Theo máy".
+1. **Chỗ đặt** (duyệt 02/01/2027): tab Tôi, dòng "Cỡ chữ" ngay dưới "Giao diện", ghi mức đang chọn. Chạm thì mở bảng có chữ mẫu và một thanh trượt các mức như trong Cài đặt của máy.
+2. **Chỉ một thanh cỡ chữ của app**, không có lựa chọn "Theo cỡ chữ của máy" (chủ dự án yêu cầu 02/01/2027).
