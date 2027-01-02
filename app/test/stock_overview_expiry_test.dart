@@ -254,6 +254,7 @@ void main() {
           pack: testPack,
         );
         addTearDown(detailVm.dispose);
+        usePhoneViewport(tester, size: const Size(400, 1600));
         await pumpApp(tester, state, ProductDetailScreen(viewModel: detailVm));
         await tester.scrollUntilVisible(find.text('Hộp đã dùng hết (2)'), 200);
         expect(find.text('Hộp đã dùng hết (2)'), findsOneWidget);
@@ -289,6 +290,7 @@ void main() {
         pack: testPack,
       );
       addTearDown(vm.dispose);
+      usePhoneViewport(tester, size: const Size(400, 1600));
       await pumpApp(tester, state, ProductDetailScreen(viewModel: vm));
       expect(find.textContaining('Hộp đã dùng hết'), findsNothing);
     });

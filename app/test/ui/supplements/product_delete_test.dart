@@ -150,6 +150,7 @@ void main() {
     tester,
   ) async {
     final supplements = _repo()..deleteSummary = (doses: 0, schedules: 1, memberSchedules: 0);
+    usePhoneViewport(tester, size: const Size(400, 1600));
     await pumpScreen(tester, ProductDetailScreen(viewModel: _vm(supplements)));
     await _tapDelete(tester);
     expect(find.text('$_firstPart\n\n1 lịch uống đang chạy sẽ dừng.\n\n$_hint'), findsOneWidget);
@@ -167,6 +168,7 @@ void main() {
   ) async {
     final supplements = _repo()..deleteSummaryError = const StorageException('hỏng');
     final vm = _vm(supplements);
+    usePhoneViewport(tester, size: const Size(400, 1600));
     await pumpScreen(tester, ProductDetailScreen(viewModel: vm));
     await _tapDelete(tester);
     expect(find.text('Chưa đọc được dữ liệu.'), findsOneWidget);

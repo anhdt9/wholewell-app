@@ -24,6 +24,7 @@ class EditIngredientScreen extends StatefulWidget {
     this.isNew = false,
     this.labelNote,
     this.labelImages,
+    this.onDelete,
   });
 
   final ConfirmIngredientsViewModel viewModel;
@@ -37,6 +38,9 @@ class EditIngredientScreen extends StatefulWidget {
 
   /// Dòng mới thêm (tiêu đề "Thêm dòng").
   final bool isNew;
+
+  /// "Xóa dòng" ở cuối bảng, rồi bảng đóng; null thì không có (màn Xác nhận có nút xóa ở từng dòng).
+  final VoidCallback? onDelete;
 
   @override
   State<EditIngredientScreen> createState() => _EditIngredientScreenState();
@@ -365,6 +369,21 @@ class _EditIngredientScreenState extends State<EditIngredientScreen> {
                     (value: NutrientForm.unknown, label: l10n.ingredientUnknownForm),
                   ],
                   onSelected: _pickVitAForm,
+                ),
+              ),
+            if (widget.onDelete case final onDelete?)
+              Gutter(
+                top: AppSpacing.lg,
+                child: GroupCard(
+                  children: [
+                    DestructiveTile(
+                      label: l10n.removeLineTooltip,
+                      onPressed: () {
+                        onDelete();
+                        Navigator.pop(context);
+                      },
+                    ),
+                  ],
                 ),
               ),
           ],

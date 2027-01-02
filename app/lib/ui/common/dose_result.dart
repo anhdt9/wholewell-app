@@ -35,13 +35,25 @@ String? doseResultText(
   return rest && more > 0 ? l10n.doseResultMore(shown, more) : shown;
 }
 
-String _part(AppLocalizations l10n, NutrientUnits units, ReferencePack pack, ScheduleTotal t) => switch (t) {
-  NutrientTotal(:final nutrientId) =>
-    '${units.withUnit(pack, nutrientId, t.amount)} ${_inSentence(pack.nutrients[nutrientId]?.nameVi ?? nutrientId)}',
-  EpaDhaTotal() => '${fmt(t.amount)}\u00a0mg ${l10n.todayEpaDhaName}',
-  FreeNameTotal(:final name, :final unit) => '${fmt(t.amount)}\u00a0${unitLabel(unit)} $name',
+String _part(AppLocalizations l10n, NutrientUnits units, ReferencePack pack, ScheduleTotal t) {
+  final name = scheduleTotalName(l10n, pack, t);
+  return '${scheduleTotalAmount(units, pack, t)} ${t is NutrientTotal ? nameInSentence(name) : name}';
+}
+
+/// Tên của một dòng tổng.
+String scheduleTotalName(AppLocalizations l10n, ReferencePack pack, ScheduleTotal t) => switch (t) {
+  NutrientTotal(:final nutrientId) => pack.nutrients[nutrientId]?.nameVi ?? nutrientId,
+  EpaDhaTotal() => l10n.todayEpaDhaName,
+  FreeNameTotal(:final name) => name,
+};
+
+/// Lượng kèm đơn vị hiển thị của một dòng tổng.
+String scheduleTotalAmount(NutrientUnits units, ReferencePack pack, ScheduleTotal t) => switch (t) {
+  NutrientTotal(:final nutrientId) => units.withUnit(pack, nutrientId, t.amount),
+  EpaDhaTotal() => '${fmt(t.amount)}\u00a0mg',
+  FreeNameTotal(:final unit) => '${fmt(t.amount)}\u00a0${unitLabel(unit)}',
 };
 
 /// Tên chất giữa câu: chữ đầu viết thường ("Canxi" thành "canxi"), trừ tên viết tắt.
-String _inSentence(String name) =>
+String nameInSentence(String name) =>
     name.length > 1 && name[1] == name[1].toLowerCase() ? name[0].toLowerCase() + name.substring(1) : name;

@@ -47,7 +47,7 @@ Lượng chất luôn tính theo số viên thực uống ghi ở lịch hay l�
 
 ### 2. Màn Thông tin sản phẩm
 
-- Ô nhập chính là **"Mỗi lần uống"** (số viên), điền sẵn bằng số trên nhãn.
+- Khi thêm sản phẩm, ô nhập chính là **"Mỗi lần uống"** (số viên), điền sẵn bằng số trên nhãn. Màn Sửa sản phẩm không có ô này ([dung-nhu-nhan](dung-nhu-nhan.md), mục 3).
 - Ngay dưới là dòng kết quả, đổi theo số đang gõ, vd. "2 viên nang = 400 mg canxi, 5 µg vitamin D". Nhiều chất thì nêu vài chất đầu.
 - Số trên nhãn không còn là ô nhập ngang hàng. Nó là một dòng "Nhãn ghi lượng cho 1 viên nang" có nút sửa, chỉ cần khi app đọc sai nhãn.
 - Chưa biết số trên nhãn (nhập tay, hay nhãn ghi theo thìa) thì hỏi thẳng: "Lượng trên nhãn tính cho mấy viên?".

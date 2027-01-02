@@ -1,6 +1,6 @@
 /// ViewModel của màn Chi tiết sản phẩm (PR 6.7a): thành phần, kho, lịch đang áp dụng, sắp áp dụng và tạm dừng, lưu ý
-/// theo lịch hôm nay, cách dùng trên nhãn (thư viện DSLD theo mã vạch); sửa thành phần, lưu trữ sản phẩm; tạo ViewModel
-/// cho màn Sửa thông tin, Đặt lịch và các bảng tạm dừng.
+/// theo lịch hôm nay, lượng mỗi ngày theo lịch, hàng khác và cách dùng trên nhãn (thư viện DSLD theo mã vạch); lưu trữ
+/// sản phẩm; tạo ViewModel cho màn Sửa sản phẩm, Đặt lịch và các bảng tạm dừng.
 library;
 
 import 'dart:async';
@@ -19,8 +19,10 @@ import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../domain/omega3_purity.dart';
 import '../../../domain/household.dart' show productUsage;
-import '../../../domain/label_serving.dart' show ServingMismatch;
+import '../../../domain/label_panel.dart';
+import '../../../domain/label_serving.dart' show ServingMismatch, labelVersionOf;
 import '../../../domain/models/journal_entry_ref.dart' show UndoAction;
+import '../../../domain/product_day_use.dart';
 import '../../../domain/timetable.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
 import '../../../domain/use_cases/serving_check_use_case.dart';
@@ -31,9 +33,12 @@ import 'confirm_ingredients_view_model.dart';
 import 'product_info_view_model.dart';
 
 export '../../../data/repositories/dsld_repository.dart' show DsldProductDetail;
+export '../../../domain/label_panel.dart' show LabelPanelRow;
 export '../../../domain/label_serving.dart' show ServingMismatch, isPillUnit;
 export '../../../domain/omega3_purity.dart'
     show Omega3Purity, Omega3PurityIssue, Omega3PurityResult, Omega3PurityUnavailable;
+export '../../../domain/product_day_use.dart' show ProductDayUse;
+export '../../../domain/use_cases/schedule_totals_use_case.dart' show ScheduleTotal;
 export '../../../domain/use_cases/supplement_overlap_use_case.dart' show ProductOverlap;
 export '../../../domain/timetable.dart' show PausedGroup, ScheduleRowState, TimetableRow, canEditSchedule;
 export '../../common/view_models/schedule_pause_view_model.dart';
@@ -67,10 +72,9 @@ class ProductDetailViewModel extends ChangeNotifier {
     unarchive = Command0(() => supplements.unarchiveProduct(productId));
     readDeleteSummary = Command0(() => supplements.productDeleteSummary(productId));
     delete = Command0(_delete);
-    saveIngredients = Command1((items) => supplements.saveIngredients(productId, items));
     fixServing = Command0(_fixServing);
     keepServing = Command0(() => supplements.confirmServing(productId));
-    dsld.addListener(_checkServing);
+    dsld.addListener(_onLibrary);
     _onDetail();
   }
 
@@ -139,9 +143,6 @@ class ProductDetailViewModel extends ChangeNotifier {
   /// "Dùng lại" sản phẩm đã lưu trữ: về lại danh sách.
   late final Command0<void> unarchive;
 
-  /// Thay thành phần của sản phẩm.
-  late final Command1<void, List<IngredientDraft>> saveIngredients;
-
   /// Đếm lần uống đã ghi và lịch đang chạy cho hộp thoại hỏi trước khi xóa hẳn.
   late final Command0<ProductDeleteSummary> readDeleteSummary;
 
@@ -178,6 +179,12 @@ class ProductDetailViewModel extends ChangeNotifier {
 
   void _checkServing() => unawaited(_runServingCheck());
 
+  /// Thư viện nhãn mở xong sau khi màn đã mở.
+  void _onLibrary() {
+    _checkServing();
+    if (_labels.isEmpty && _labelBarcode != null) unawaited(_loadLabels(_labelBarcode!));
+  }
+
   Future<void> _runServingCheck() async {
     final d = _detail.value;
     if (_disposed || d == null) return;
@@ -207,7 +214,13 @@ class ProductDetailViewModel extends ChangeNotifier {
   }
 
   String? _labelBarcode;
+  List<DsldProductDetail> _labels = const [];
   DsldProductDetail? _label;
+  List<LabelPanelRow> _panel = const [];
+  String? _printedServing;
+
+  /// Thành phần và các nhãn đã dùng để chọn [_label].
+  (ProductDetail?, List<DsldProductDetail>?) _pickedFor = (null, null);
   bool _disposed = false;
 
   /// Sản phẩm đã lưu trữ thì chờ cả lần đã uống (đọc lỗi thì thôi), để dòng đó không hiện sau làm nhảy màn.
@@ -292,8 +305,36 @@ class ProductDetailViewModel extends ChangeNotifier {
     return d == null ? null : omega3Purity(d.ingredients);
   }
 
-  /// Sản phẩm cùng mã vạch trong thư viện nhãn DSLD.
+  /// Sản phẩm cùng mã vạch trong thư viện nhãn DSLD; nhiều phiên bản nhãn thì là bản trùng lượng chất đang lưu.
   DsldProductDetail? get label => _label;
+
+  /// Các hàng của nhãn [label] mà thành phần đang lưu chưa ghi, đúng thứ tự; bỏ hàng năng lượng khi người dùng ẩn số
+  /// calo. Rỗng khi sản phẩm không có trong thư viện.
+  List<LabelPanelRow> get otherLabelLines => _settings.value.hideCalories ?? false
+      ? [
+          for (final r in _panel)
+            if (!r.isEnergy) r,
+        ]
+      : _panel;
+
+  /// Khẩu phần như nhãn in, khi nói nhiều hơn số đơn vị đang lưu.
+  String? get printedServing => _printedServing;
+
+  (List<Schedule>, ProductDetail, String)? _dayUseKey;
+  ProductDayUse? _dayUse;
+
+  /// Lượng chủ máy uống mỗi ngày từ sản phẩm này theo lịch; null khi không có lịch trong 7 ngày tới hay đã lưu trữ.
+  ProductDayUse? get dayUse {
+    final d = detail;
+    final s = summary;
+    if (d == null || s == null || archived) return null;
+    final schedules = _upcoming.value;
+    if (_dayUseKey case (final a, final b, final c) when identical(a, schedules) && identical(b, d) && c == _day) {
+      return _dayUse;
+    }
+    _dayUseKey = (schedules, d, _day);
+    return _dayUse = productDayUse(pack, summary: s, ingredients: d.ingredients, schedules: schedules, today: _day);
+  }
 
   /// Kho, hạn dùng gần nhất; chưa có trong danh sách thì tính từ hộp.
   ProductSummary? get summary {
@@ -359,42 +400,44 @@ class ProductDetailViewModel extends ChangeNotifier {
     final bc = detail?.product.barcode;
     if (bc != _labelBarcode) {
       _labelBarcode = bc;
-      _label = null;
-      if (bc != null && bc.isNotEmpty) {
-        unawaited(_loadLabel(bc));
-      }
+      _labels = const [];
+      if (bc != null && bc.isNotEmpty) unawaited(_loadLabels(bc));
     }
+    _pickLabel();
     _checkServing();
     notifyListeners();
   }
 
-  Future<void> _loadLabel(String barcode) async {
-    final DsldProductDetail? found;
+  Future<void> _loadLabels(String barcode) async {
+    final List<DsldProductDetail> found;
     try {
-      found = await _dsld.findByBarcode(barcode);
+      found = await _dsld.matchesByBarcode(barcode);
     } on Exception {
       return;
     }
-    if (_disposed || _labelBarcode != barcode) return;
-    _label = found;
+    if (_disposed || _labelBarcode != barcode || found.isEmpty) return;
+    _labels = found;
+    _pickLabel();
     notifyListeners();
   }
 
-  /// Màn Sửa thông tin sản phẩm. Bên gọi hủy ViewModel khi màn đóng.
-  ProductInfoViewModel createEditInfo() => ProductInfoViewModel(
+  /// Chọn lại phiên bản nhãn khi đọc xong thư viện hay khi thành phần đổi.
+  void _pickLabel() {
+    final d = detail;
+    if (identical(d, _pickedFor.$1) && identical(_labels, _pickedFor.$2)) return;
+    _pickedFor = (d, _labels);
+    final found = d == null ? null : labelVersionOf(d.product, d.ingredients, _labels, pack);
+    _label = found;
+    _panel = found == null ? const [] : otherLabelRows(found, d!.ingredients, pack);
+    _printedServing = found == null ? null : printedServingOf(found, d!.product, pack);
+  }
+
+  /// Màn Sửa sản phẩm: thông tin và thành phần đang lưu. Bên gọi hủy ViewModel khi màn đóng.
+  ProductInfoViewModel createEdit() => ProductInfoViewModel(
     supplements: _supplements,
     dsld: _dsld,
     editing: detail!.product,
-    savedIngredients: detail!.ingredients,
-    pack: pack,
-  );
-
-  /// Màn Sửa thành phần với thành phần đang lưu. Bên gọi hủy ViewModel khi màn đóng.
-  ConfirmIngredientsViewModel createEditIngredients() => ConfirmIngredientsViewModel(
-    settings: _settingsRepo,
-    pack: pack,
-    initialLines: [for (final i in detail!.ingredients) EditableIngredient.fromSaved(i)],
-    editing: true,
+    lines: ConfirmIngredientsViewModel.saved(settings: _settingsRepo, pack: pack, ingredients: detail!.ingredients),
   );
 
   /// Màn Đặt lịch (thêm, hoặc sửa [existing]). Bên gọi hủy ViewModel khi màn đóng.
@@ -410,7 +453,7 @@ class ProductDetailViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    _dsld.removeListener(_checkServing);
+    _dsld.removeListener(_onLibrary);
     _midnight?.cancel();
     _detail.cancel();
     _catalog.cancel();
@@ -424,7 +467,6 @@ class ProductDetailViewModel extends ChangeNotifier {
     unarchive.dispose();
     readDeleteSummary.dispose();
     delete.dispose();
-    saveIngredients.dispose();
     fixServing.dispose();
     keepServing.dispose();
     super.dispose();

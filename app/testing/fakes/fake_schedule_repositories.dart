@@ -440,18 +440,15 @@ class FakeSupplementRepository implements SupplementRepository {
     required double unitsPerServing,
     double? usualUnits,
     String? barcode,
+    List<IngredientDraft>? ingredients,
   }) async => _write(
     'updateProduct:$id:$name:${countUnit.name}:$unitsPerServing:$barcode'
-    '${usualUnits == null ? '' : ':usual$usualUnits'}',
+    '${usualUnits == null ? '' : ':usual$usualUnits'}${ingredients == null ? '' : ':lines${ingredients.length}'}',
     null,
   );
 
   @override
   Future<Result<void>> confirmServing(int id) async => _write('confirmServing:$id', null);
-
-  @override
-  Future<Result<void>> saveIngredients(int productId, List<IngredientDraft> items) async =>
-      _write('saveIngredients:$productId:${items.length}', null);
 
   @override
   Future<Result<void>> archiveProduct(int id) async => _write('archive:$id', null);
