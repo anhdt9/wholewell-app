@@ -85,6 +85,12 @@ class FakeSettingsRepository implements SettingsRepository {
   });
 
   @override
+  Future<Result<void>> setTextScale(double scale) async => _write(() {
+    writes.add('textScale:$scale');
+    _setUi(UiStateKeys.textScale, '$scale');
+  });
+
+  @override
   Future<Result<void>> setThemeMode(AppThemeMode mode) async => _write(() {
     writes.add('theme:${mode.name}');
     _setUi(UiStateKeys.themeMode, mode.stored);

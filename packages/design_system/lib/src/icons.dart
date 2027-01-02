@@ -134,6 +134,7 @@ abstract final class AppDuotone {
   static const DuotoneIconData household = PhosphorIconsDuotone.usersThree;
   static const DuotoneIconData display = PhosphorIconsDuotone.eye;
   static const DuotoneIconData appearance = PhosphorIconsDuotone.circleHalf;
+  static const DuotoneIconData textSize = PhosphorIconsDuotone.textAa;
   static const DuotoneIconData privacy = PhosphorIconsDuotone.lock;
   static const DuotoneIconData consent = PhosphorIconsDuotone.shieldCheck;
   static const DuotoneIconData withdrawConsent = PhosphorIconsDuotone.shieldSlash;

@@ -12,8 +12,10 @@ import 'data/repositories/settings_repository.dart';
 import 'data/repositories/table_cache.dart';
 import 'data/services/error_log.dart';
 import 'domain/models/app_theme_mode.dart';
+import 'domain/text_scale.dart';
 import 'platform/perf_probe.dart';
 import 'routing/app_router.dart';
+import 'ui/core/app_text_scale.dart';
 import 'ui/design_system/tokens.dart';
 
 Future<void> main() async {
@@ -53,9 +55,12 @@ class _WholeWellAppState extends State<WholeWellApp> {
 
   void _clearSnackBars() => _messenger.currentState?.clearSnackBars();
 
-  /// Giao diện người dùng chọn (Tôi → Hiển thị); đổi thì dựng lại app, các cài đặt khác không làm gì.
+  /// Giao diện, cỡ chữ người dùng chọn (tab Tôi); đổi thì dựng lại app, các cài đặt khác không làm gì.
   late CacheHandle<SettingsData> _settings;
   late ThemeMode _themeMode;
+
+  /// Cỡ chữ riêng của app; null: cỡ chữ của máy (đặc tả co-chu-rieng).
+  AppTextScaler? _textScaler;
 
   ThemeMode _readThemeMode() => switch (AppThemeMode.fromStored(_settings.value.uiState[UiStateKeys.themeMode])) {
     AppThemeMode.system => ThemeMode.system,
@@ -63,9 +68,32 @@ class _WholeWellAppState extends State<WholeWellApp> {
     AppThemeMode.dark => ThemeMode.dark,
   };
 
+  /// Hỏi xong các mức của máy: tính lại theo bảng phóng của máy.
+  void _onTextScales() {
+    if (_textScaler == null || !mounted) return;
+    setState(() {
+      _textScaler = null;
+      _textScaler = _readTextScaler();
+    });
+  }
+
+  AppTextScaler? _readTextScaler() {
+    final scale = TextScales.fromStored(_settings.value.uiState[UiStateKeys.textScale]);
+    if (scale == null) return null;
+    final current = _textScaler;
+    return current != null && current.level.scale == scale
+        ? current
+        : AppTextScaler(widget.app.textScales.value.at(scale));
+  }
+
   void _onSettings() {
     final mode = _readThemeMode();
-    if (mounted && mode != _themeMode) setState(() => _themeMode = mode);
+    final scaler = _readTextScaler();
+    if (!mounted || (mode == _themeMode && scaler == _textScaler)) return;
+    setState(() {
+      _themeMode = mode;
+      _textScaler = scaler;
+    });
   }
 
   void _watchSettings() {
@@ -76,6 +104,8 @@ class _WholeWellAppState extends State<WholeWellApp> {
     });
     ready = true;
     _themeMode = _readThemeMode();
+    _textScaler = _readTextScaler();
+    widget.app.textScales.addListener(_onTextScales);
   }
 
   /// Router cần `SessionRepository` cho redirect; `AppCoordinator` cần router để mở màn (refactor-plan 3.2).
@@ -106,11 +136,13 @@ class _WholeWellAppState extends State<WholeWellApp> {
     _disposeRouterAndCoordinator();
     _buildRouterAndCoordinator();
     _settings.cancel();
+    oldWidget.app.textScales.removeListener(_onTextScales);
     _watchSettings();
   }
 
   @override
   void dispose() {
+    widget.app.textScales.removeListener(_onTextScales);
     _settings.cancel();
     _disposeRouterAndCoordinator();
     super.dispose();
@@ -132,7 +164,10 @@ class _WholeWellAppState extends State<WholeWellApp> {
       localizationsDelegates: appLocalizationsDelegates,
       routerConfig: _router,
       // Màn rộng (máy tính bảng, xoay ngang): app nằm giữa, rộng tối đa 600 dp (đặc tả wide-screen).
-      builder: (context, child) => ContentWidthLimit(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => AppTextScale(
+        scaler: _textScaler,
+        child: ContentWidthLimit(child: child ?? const SizedBox.shrink()),
+      ),
     ),
   );
 }

@@ -78,6 +78,7 @@ Future<SettingsData> loadSettings(SettingsJournal journal, void _) async {
     UiStateKeys.lowStockNotice,
     UiStateKeys.reminderSpeech,
     UiStateKeys.themeMode,
+    UiStateKeys.textScale,
     UiStateKeys.fabSide,
   ];
   final (profile, hide, consentProfile, dayTimes, health, notifications, drive, ageBumped, ui) = await (
@@ -144,6 +145,9 @@ abstract interface class SettingsRepository {
 
   /// Giao diện sáng, tối hay theo máy.
   Future<Result<void>> setThemeMode(AppThemeMode mode);
+
+  /// Cỡ chữ riêng của app (hệ số, 1 là 100%).
+  Future<Result<void>> setTextScale(double scale);
 
   /// Ẩn thẻ của lần uống [slot] ("{ngày}|{phút trong ngày}") tới giờ uống; null thì bỏ ẩn.
   Future<Result<void>> setHiddenDoseSlot(String? slot);
@@ -253,6 +257,10 @@ class CachedSettingsRepository implements SettingsRepository {
         ? j.deleteUiState(UiStateKeys.themeMode)
         : j.setUiState(UiStateKeys.themeMode, mode.stored!),
   );
+
+  @override
+  Future<Result<void>> setTextScale(double scale) =>
+      writeJournal(_db, (j) => j.setUiState(UiStateKeys.textScale, '$scale'));
 
   @override
   Future<Result<void>> setLowStockNotice(bool on) => writeJournal(

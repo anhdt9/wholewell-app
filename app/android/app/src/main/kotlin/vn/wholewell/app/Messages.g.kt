@@ -783,6 +783,51 @@ data class PbAppInfo (
     return "PbAppInfo(versionName=$versionName, versionCode=$versionCode, osRelease=$osRelease, sdkInt=$sdkInt)"
   }
 }
+
+/**
+ * Một mức của thanh cỡ chữ trong Cài đặt của máy (đặc tả co-chu-rieng): hệ số và cỡ hiện ra của chữ cỡ 1, 2, 3…
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class PbTextScaleLevel (
+  val scale: Double,
+  val sizes: List<Double>
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): PbTextScaleLevel {
+      val scale = pigeonVar_list[0] as Double
+      val sizes = pigeonVar_list[1] as List<Double>
+      return PbTextScaleLevel(scale, sizes)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      scale,
+      sizes,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as PbTextScaleLevel
+    return MessagesPigeonUtils.deepEquals(this.scale, other.scale) && MessagesPigeonUtils.deepEquals(this.sizes, other.sizes)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.scale)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.sizes)
+    return result
+  }
+  override fun toString(): String {
+    return "PbTextScaleLevel(scale=$scale, sizes=$sizes)"
+  }
+}
 private open class MessagesPigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -846,6 +891,11 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
           PbAppInfo.fromList(it)
         }
       }
+      141.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          PbTextScaleLevel.fromList(it)
+        }
+      }
       else -> super.readValueOfType(type, buffer)
     }
   }
@@ -897,6 +947,10 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
       }
       is PbAppInfo -> {
         stream.write(140)
+        writeValue(stream, value.toList())
+      }
+      is PbTextScaleLevel -> {
+        stream.write(141)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -1731,6 +1785,39 @@ interface ReminderSpeechHostApi {
             val wrapped: List<Any?> = try {
               api.openVoiceSettings()
               listOf(null)
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+    }
+  }
+}
+/** Generated interface from Pigeon that represents a handler of messages from Flutter. */
+interface TextScaleHostApi {
+  /** Mở tài nguyên của app Cài đặt nên chạy ở luồng nền. */
+  fun levels(): List<PbTextScaleLevel>
+
+  companion object {
+    /** The codec used by TextScaleHostApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      MessagesPigeonCodec()
+    }
+    /** Sets up an instance of `TextScaleHostApi` to handle messages through the `binaryMessenger`. */
+    @JvmOverloads
+    fun setUp(binaryMessenger: BinaryMessenger, api: TextScaleHostApi?, messageChannelSuffix: String = "") {
+      val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+      val taskQueue = binaryMessenger.makeBackgroundTaskQueue()
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.wholewell.TextScaleHostApi.levels$separatedMessageChannelSuffix", codec, taskQueue)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.levels())
             } catch (exception: Throwable) {
               MessagesPigeonUtils.wrapError(exception)
             }

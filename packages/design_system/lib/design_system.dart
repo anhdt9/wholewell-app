@@ -21,6 +21,7 @@ export 'src/pills.dart';
 export 'src/row_menu.dart';
 export 'src/rows.dart';
 export 'src/sheet.dart';
+export 'src/step_slider.dart';
 export 'src/text_styles.dart';
 export 'src/theme.dart';
 export 'src/tokens.dart';

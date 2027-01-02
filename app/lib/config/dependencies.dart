@@ -8,6 +8,7 @@
 /// `ChangeNotifierProvider(create:)`, không dùng `.value`.
 library;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/widgets.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:provider/provider.dart';
@@ -35,6 +36,7 @@ import '../data/services/screen_privacy_service.dart';
 import '../data/services/speech_input_service.dart';
 import '../data/services/speech_output_service.dart';
 import '../data/services/web_link_service.dart';
+import '../domain/text_scale.dart';
 import '../domain/models/food_data_coverage.dart';
 import 'app_coordinator.dart';
 import 'bootstrap.dart';
@@ -71,6 +73,7 @@ class AppDependencies extends StatelessWidget {
       ListenableProvider<DsldRepository>.value(value: app.dsldRepository),
       Provider<ReportExportRepository>.value(value: app.reportExportRepository),
       Provider<ErrorLogRepository>.value(value: app.errorLogRepository),
+      ListenableProvider<ValueListenable<TextScales>>.value(value: app.textScales),
       Provider<OcrService>.value(value: app.ocr),
       Provider<BarcodeService>.value(value: app.barcodeService),
       Provider<WebLinkService>.value(value: app.webLinks),

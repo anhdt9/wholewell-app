@@ -187,6 +187,8 @@ class _Bar extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(_pad),
                 child: Stack(
+                  // Thanh đổi bề rộng (đổi cỡ chữ, xoay màn) thì dựng lại ở cỡ mới: các ô còn đang co thì tràn khỏi thanh.
+                  key: ValueKey(inner),
                   children: [
                     AnimatedPositionedDirectional(
                       duration: duration,

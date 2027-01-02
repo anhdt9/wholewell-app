@@ -4471,6 +4471,34 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get textSizeTitle => 'Cỡ chữ';
+
+  @override
+  String textSizePercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String textSizePercentSpoken(int percent) {
+    return '$percent phần trăm';
+  }
+
+  @override
+  String get textSizeLetter => 'A';
+
+  @override
+  String get textSizeSampleName => 'Magie';
+
+  @override
+  String get textSizeSampleAmount => '220/420 mg';
+
+  @override
+  String get textSizeSampleNote => 'Từ bổ sung và món ăn hôm nay';
+
+  @override
+  String get textSizeNote => 'Chỉ đổi trong app. Thông báo và widget vẫn theo máy.';
+
+  @override
   String get displayThemeHeader => 'Giao diện';
 
   @override
