@@ -33,7 +33,7 @@ Không có số liệu dinh dưỡng. Cách Android phóng chữ:
 - **Các mức:** đọc danh sách mức từ app Cài đặt của máy lúc chạy. Không đọc được thì dùng bảy mức của Android gốc. **Việc đầu tiên khi làm:** thử cách đọc này trên S24 và so với thanh trượt thật; nếu Samsung không cho đọc thì ghi lại từng mức trên S24 và đưa vào app cho máy Samsung.
 - **Cách phóng:** hỏi Android kết quả phóng của mức đã chọn rồi áp cho toàn app, nên chữ trong app to đúng bằng khi đặt cả máy ở mức đó, kể cả cách phóng của Android 14.
 - **Interface:** `TextScaleService` (danh sách mức, bảng phóng của một mức) qua Pigeon, có bản giả để test. App đặt `TextScaler` ở gốc, trên mọi màn, bảng đáy và hộp thoại.
-- **Luồng:** chọn mức → lưu → cả app đổi ngay, không khởi động lại. Mở app thì đúng cỡ từ khung hình đầu, không nháy.
+- **Luồng:** kéo thanh, thả tay → lưu → cả app đổi ngay, không khởi động lại. Mở app thì đúng cỡ từ khung hình đầu, không nháy.
 - **Lỗi và biên:**
   - lưu lỗi thì giữ cỡ cũ và báo, như lựa chọn Sáng/Tối;
   - mức đã lưu không có trong danh sách của máy (vd. khôi phục bản sao lưu từ máy khác): vẫn dùng đúng mức đó, thanh chọn chỉ vào mức gần nhất;
