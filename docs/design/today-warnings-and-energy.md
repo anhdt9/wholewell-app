@@ -215,7 +215,7 @@ Trước                                  Sau
 └──────────────────────────────┘   └──────────────────────────────┘
 ```
 
-- **Bỏ đường kẻ ngang giữa các chất.** Các dòng tách nhau bằng khoảng trống.
+- **Bỏ đường kẻ ngang giữa các chất.** Các dòng tách nhau bằng khoảng trống; từ 02/01/2027 bằng nền xen kẽ (xem [dai-tu-giao-dien](dai-tu-giao-dien.md), "Danh sách vi chất").
 - Mỗi dòng vẫn chạm được để mở Chi tiết chất.
 
 ## Trạng thái

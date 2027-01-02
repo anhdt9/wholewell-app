@@ -67,18 +67,18 @@ Cảnh báo đúng ngữ cảnh hơn, báo trước khi xảy ra, lưu ý lịch
 Bản đầu (thẻ Lưu ý lịch thu thành một dòng mở bảng chuông, nút "Đã hiểu" trong bảng) đã code ở PR #109 rồi bỏ theo góp ý của chủ dự án; bản dưới thay thế.
 
 **"Đã đọc"** của từng mục:
-- Lưu ý lịch: bấm "Đã hiểu" trên thẻ Lưu ý lịch ở Hôm nay. Ghi chữ ký bộ lưu ý (`dismissScheduleNotices`, như hiện nay); bộ lưu ý đổi (lịch đổi) thì thành chưa đọc.
+- Lưu ý lịch: bấm "Đã hiểu" trên thẻ Lưu ý lịch ở Hôm nay. **Đổi 02/01/2027 (chủ dự án yêu cầu):** nhớ **theo loại lưu ý** (mã quy tắc, vd. "canxi mỗi lần không quá 500 mg") và nhớ luôn: loại đã hiểu không lên Hôm nay nữa dù đổi giờ hay đổi sản phẩm, chỉ còn trong chuông, không tính vào huy hiệu (`acknowledgeScheduleNotices`, `acknowledged_notices.dart`). Giá trị lưu của bản cũ (kèm giờ và sản phẩm) vẫn được tính. Trước đó nhớ cả bộ lưu ý, lịch đổi thì hiện lại.
 - Chất vượt giới hạn, một trong các cách:
   - mở Chi tiết chất của chất đó từ bất kỳ đâu (thẻ vượt giới hạn, bảng chuông, danh sách vi chất, bộ lọc) khi đang xem hôm nay và chất đó đang vượt (vitamin A, folate: tính cho chất giới hạn retinol, axit folic);
   - bảng phản hồi sau khi ghi báo chất đó mới vượt. Bảng này che màn và chỉ đóng bằng "Đã hiểu" hoặc vuốt xuống, nên app ghi đã đọc ngay khi lưu lần ghi (repository ghi món, ghi bổ sung), chỉ khi lần ghi thuộc hôm nay.
 
   Ghi theo ngày và chất vào trạng thái giao diện (khóa mới `seen_ul_nutrients`, giá trị "{ngày}|{chất},{chất}"; ngày khác thì coi như chưa đọc chất nào). Không đổi lược đồ CSDL.
 - Chỉ mở bảng chuông thì **không** tính là đã đọc.
-- Lưu ý lịch tính theo cả bộ: bộ lưu ý đổi (vd. thêm lịch sinh lưu ý mới) thì thẻ hiện lại với mọi lưu ý và huy hiệu đếm lại tất cả. "Đã hiểu" theo từng lưu ý là đề xuất 8, ngoài phạm vi.
+- Lịch sinh **loại** lưu ý chưa từng "Đã hiểu": thẻ hiện riêng loại đó, huy hiệu chỉ đếm loại đó (đổi 02/01/2027 (chủ dự án yêu cầu); trước đó tính theo cả bộ).
 
 **Thẻ Lưu ý lịch (tab Hôm nay):** như trước PR #109 (`CollapsibleScheduleNote`): xem trước 1 mục, "Xem thêm {n} lưu ý" / "Thu gọn", nút "Đã hiểu"; dòng chi tiết ghi tên sản phẩm (mục C).
 - Bấm "Đã hiểu": thẻ **ẩn hẳn** (không còn dòng thu gọn "Lưu ý lịch (n)" như trước). Xem lại qua chuông.
-- Bộ lưu ý đổi: thẻ hiện lại.
+- Có loại lưu ý mới: thẻ hiện riêng loại đó.
 
 **Thẻ vượt giới hạn (tab Hôm nay):** như hiện nay, nhưng chỉ xét các chất **chưa đọc** hôm nay: thẻ hiện chất vừa vượt gần nhất trong số đó (`latestUlCrossing` trên các cờ chưa đọc). Mọi chất vượt đã đọc thì không có thẻ.
 - Đã đọc kẽm, sau đó sắt mới vượt: thẻ hiện sắt.
@@ -106,7 +106,7 @@ Bản đầu (thẻ Lưu ý lịch thu thành một dòng mở bảng chuông, n
 - [x] B: đã uống kẽm 30 mg; chọn sản phẩm kẽm 50 mg rồi chờ 300 ms thì khung hổ phách có "Kẽm 80 / 40 mg (vượt 100%)". Đổi về 0,5 khẩu phần (55 mg) thì vẫn vượt; sản phẩm 5 mg thì khung biến mất. Sửa lần uống không bị tính hai lần. Lưu vẫn được (test ViewModel và màn).
 - [x] C: lịch canxi 07:15 và sắt 07:15 cùng quy tắc: chi tiết "Canxi Carbonat 600 + Sắt 18 lúc 07:15" (test đơn vị và màn).
 - [ ] D (test màn):
-  - lưu ý lịch: thẻ xem trước 1 mục, Xem thêm / Thu gọn; "Đã hiểu" thì thẻ ẩn hẳn, chuông vẫn hiện, không huy hiệu; bảng chuông vẫn có lưu ý và không có nút "Đã hiểu"; đổi lịch làm bộ lưu ý khác thì thẻ và huy hiệu hiện lại;
+  - lưu ý lịch: thẻ xem trước 1 mục, Xem thêm / Thu gọn; "Đã hiểu" thì thẻ ẩn hẳn, chuông vẫn hiện, không huy hiệu; bảng chuông vẫn có lưu ý và không có nút "Đã hiểu"; đổi lịch hay sản phẩm mà cùng loại lưu ý thì thẻ và huy hiệu không hiện lại, loại mới thì thẻ chỉ hiện loại mới;
   - kẽm vượt: thẻ hiện kẽm, huy hiệu 1. "Xem chi tiết" rồi quay lại: không thẻ, chuông không huy hiệu. Sắt mới vượt: thẻ hiện sắt, huy hiệu 1. Chạm sắt trong bảng chuông rồi quay lại: không thẻ, không huy hiệu;
   - chỉ mở bảng chuông rồi đóng: thẻ và huy hiệu giữ nguyên;
   - ghi bổ sung làm kẽm mới vượt (bảng phản hồi hiện): về Hôm nay không có thẻ kẽm, chuông không huy hiệu;
@@ -121,5 +121,5 @@ Các đề xuất còn lại:
 - 4: nghi nhập nhầm đơn vị;
 - 5: cờ lịch dự kiến vượt;
 - 7: nút đổi giờ;
-- 8: "Đã hiểu" theo từng lưu ý;
+- 8: "Đã hiểu" theo từng lưu ý (đã làm theo loại lưu ý 02/01/2027);
 - 10: thời điểm bắt đầu vượt.

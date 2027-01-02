@@ -213,7 +213,7 @@ void main() {
     },
   );
 
-  test('trạng thái giao diện: thu gọn câu nhắc, ẩn "Bạn có biết" theo ngày, bỏ nhắc tuổi', () async {
+  test('trạng thái giao diện: ẩn "Bạn có biết" theo ngày, bỏ nhắc tuổi', () async {
     await withClock(Clock.fixed(_now), () async {
       final f = _Fakes(settings: const SettingsData(profile: _profile, ageBumpedNotice: 31));
       final vm = f.vm();
@@ -221,11 +221,8 @@ void main() {
       await vm.dismissAgeBumpedNotice();
       expect(vm.ageBumpedNotice, isNull);
 
-      expect(vm.noticesCollapsed(const []), isFalse);
-      await vm.dismissScheduleNotices(const []);
-      expect(vm.noticesCollapsed(const []), isTrue);
       await vm.hideTipForToday();
-      expect(f.settings.writes, ['ageBumped:dismiss', 'noticeSig:', 'hideTip:2026-11-30']);
+      expect(f.settings.writes, ['ageBumped:dismiss', 'hideTip:2026-11-30']);
     });
   });
 

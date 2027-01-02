@@ -17,7 +17,7 @@ Bảng "Cảnh báo hôm nay" (mở từ chuông) có nút **"Đánh dấu đã 
 - Áp dụng quy tắc trong AGENTS.md. Không đổi engine, gói dữ liệu hay lược đồ CSDL; không có số hay quy tắc mới.
 - Dùng đúng cách ghi "đã đọc" đang có (đặc tả [alerts-improve-1](alerts-improve-1.md), mục D), không thêm cách lưu mới:
   - chất vượt: khóa trạng thái giao diện `seen_ul_nutrients` ("{ngày}|{chất},{chất}"), qua `SettingsRepository.markUlSeen`;
-  - lưu ý lịch: chữ ký bộ lưu ý (`dismissScheduleNotices`), như bấm "Đã hiểu" trên thẻ Lưu ý lịch.
+  - lưu ý lịch: các loại lưu ý đang hiện (`acknowledgeScheduleNotices`; trước 02/01/2027 là chữ ký cả bộ), như bấm "Đã hiểu" trên thẻ Lưu ý lịch.
 - **Đổi một quyết định cũ:** alerts-improve-1 mục D ghi bảng chuông "không có nút Đã hiểu". Đặc tả này thêm một nút chung cho cả bảng; các phần khác của mục D giữ nguyên.
 
 ## Nguồn
@@ -29,7 +29,7 @@ Không có số hay quy tắc mới.
 - **Dữ liệu:** không đổi (dùng hai khóa trạng thái giao diện đang có, nằm trong CSDL mã hóa).
 - **ViewModel** (`TodayViewModel`), hàm mới `markAllAlertsRead()`:
   - ghi đã đọc mọi chất trong `unseenUlFlags` lúc bấm, một lần ghi (`markUlSeen(now, [các chất])`);
-  - có lưu ý chưa "Đã hiểu" (`unacknowledgedNotices` khác rỗng) thì ghi chữ ký của bộ `scheduleNotices` hiện tại (`dismissScheduleNotices`);
+  - có lưu ý chưa "Đã hiểu" (`unacknowledgedNotices` khác rỗng) thì ghi các loại đó là đã hiểu, trong cùng một giao dịch;
   - chỉ chạy khi đang xem hôm nay; ghi lỗi thì bỏ qua (như cách ghi đã đọc hiện nay), nút vẫn còn để bấm lại.
 - **Bảng chuông** (`today_alerts_sheet.dart`), hàng tiêu đề "Cảnh báo hôm nay":
   - bên phải có nút chữ "Đánh dấu đã đọc" (`TextButton`, vùng chạm ≥ 48 dp);
@@ -40,7 +40,7 @@ Không có số hay quy tắc mới.
   - chuông vẫn hiện (còn chất vượt hoặc lưu ý), không huy hiệu;
   - tab Hôm nay: không còn thẻ vượt giới hạn, không còn thẻ Lưu ý lịch;
   - chất đã đọc tăng thêm: không hiện lại; chất **mới** vượt sau đó: thẻ và huy hiệu hiện lại cho chất đó;
-  - bộ lưu ý đổi (thêm lịch sinh lưu ý mới): thẻ và huy hiệu hiện lại;
+  - lịch sinh loại lưu ý mới: thẻ và huy hiệu hiện cho loại đó;
   - ngày mới: mọi chất thành chưa đọc.
 - **Lỗi và biên:**
   - bảng đang mở mà dữ liệu đổi (qua nửa đêm, nhắc giờ ghi lần uống): nút hiện hoặc ẩn theo `alertsBadgeCount` lúc đó; bấm chỉ ghi các mục có lúc bấm;
@@ -61,7 +61,6 @@ Test: `app/test/alerts_mark_all_read_test.dart`.
 ## Ngoài phạm vi
 
 - Hoàn tác "đã đọc".
-- "Đã hiểu" theo từng lưu ý (đề xuất 8 của alerts-improve-1).
 - Thông báo hệ thống, lịch sử cảnh báo ngày trước.
 
 ## Câu hỏi đã chốt

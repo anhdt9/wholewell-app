@@ -1,6 +1,7 @@
 /// Khóa `ui_state` mà app đọc.
 abstract final class UiStateKeys {
-  static const dismissedScheduleNoticeSig = 'dismissed_schedule_notice_sig';
+  /// Các loại lưu ý lịch đã "Đã hiểu" (`acknowledged_notices.dart`; tên khóa giữ từ bản cũ).
+  static const acknowledgedScheduleNotices = 'dismissed_schedule_notice_sig';
   static const hiddenTipDay = 'hidden_tip_day';
 
   /// Chất vượt giới hạn an toàn đã đọc hôm nay: "{ngày}|{chất},{chất}" (đặc tả alerts-improve-1, mục D).
@@ -43,6 +44,9 @@ abstract final class UiStateKeys {
 
   /// `0`: đã tắt "Báo khi sản phẩm sắp hết" ở Tôi → Nhắc giờ; không có khóa là bật (đặc tả planner, đợt 2).
   static const lowStockNotice = 'low_stock_notice';
+
+  /// `1`: đang bật "Đọc to khi đến giờ uống" ở Tôi → Nhắc giờ; không có khóa là tắt (đặc tả doc-to-nhac-uong).
+  static const reminderSpeech = 'reminder_speech';
 
   /// Giao diện: `light` hoặc `dark`; không có khóa là theo máy (Tôi → Hiển thị, 06/12/2026).
   static const themeMode = 'theme_mode';

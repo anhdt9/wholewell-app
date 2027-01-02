@@ -1053,6 +1053,40 @@ void main() {
       expect(tester.widget<Divider>(dividers.first).indent, GroupCard.iconRowTextInset);
     });
 
+    testWidgets('nền xen kẽ: mục lẻ nền thẻ, mục chẵn nền nhạt; chữ phụ và rãnh vẫn thấy rõ; chạm được', (
+      tester,
+    ) async {
+      _phone(tester);
+      var tapped = 0;
+      await tester.pumpWidget(
+        app(
+          GroupCard(
+            children: [
+              StripedRows(
+                children: [
+                  const SizedBox(key: ValueKey('a'), height: 40),
+                  InkWell(
+                    onTap: () => tapped++,
+                    child: const SizedBox(height: 40, child: Text('B')),
+                  ),
+                  const SizedBox(height: 40),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+      final ds = tester.element(find.byType(StripedRows)).dsColors;
+      final boxes = tester.widgetList<ColoredBox>(
+        find.descendant(of: find.byType(StripedRows), matching: find.byType(ColoredBox)),
+      );
+      expect([for (final b in boxes) b.color], [ds.card, ds.stripe, ds.card]);
+      expect({ds.card, ds.stripe, ds.track, ds.selected}, hasLength(4));
+      expect(boxes.first.key, const ValueKey<Key?>(ValueKey('a')));
+      await tester.tap(find.text('B'));
+      expect(tapped, 1);
+    });
+
     testWidgets('nút chọn viên thuốc: cao 36, không ✓, đọc "đã chọn"; ô chỉ có biểu tượng có tên', (tester) async {
       _phone(tester);
       String? picked = 'a';
@@ -1727,6 +1761,25 @@ void main() {
       final primary = tester.getRect(find.byType(FilledButton));
       expect(primary.width, 360 - 2 * AppSpacing.lg);
       expect(tester.getRect(find.widgetWithText(TextButton, 'Để sau')).top - primary.bottom, AppSpacing.sm);
+    });
+
+    testWidgets('hai nút đáy bảng: ngang nhau, chữ từ 130% thì xếp dọc, việc chính ở trên', (tester) async {
+      _phone(tester);
+      Rect rect(String text) => tester.getRect(
+        find.ancestor(of: find.text(text), matching: find.byWidgetPredicate((w) => w is ButtonStyleButton)),
+      );
+      final pair = ButtonPair(
+        first: OutlinedButton(onPressed: () {}, child: const Text('Nghe thử')),
+        second: FilledButton(onPressed: () {}, child: const Text('Lưu')),
+      );
+      await _pumpHome(tester, (_) => pair);
+      expect(rect('Nghe thử').width, rect('Lưu').width);
+      expect(rect('Lưu').left - rect('Nghe thử').right, AppSpacing.sm);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+      expect(rect('Nghe thử').top - rect('Lưu').bottom, AppSpacing.sm);
+      expect(rect('Nghe thử').width, rect('Lưu').width);
     });
 
     testWidgets('thẻ lưu ý chạm được: mũi tên cùng hàng tiêu đề, thân rộng hết thẻ, đọc là một nút', (tester) async {

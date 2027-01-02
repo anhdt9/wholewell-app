@@ -313,6 +313,9 @@ final class NeedsExpiredChoice extends DoseResult {
 
 enum IngredientOrigin { manual, barcode, ocr }
 
+/// Tiếng người dùng chọn được để đọc to tên sản phẩm; tên của giá trị là mã lưu trong CSDL và mã giọng của máy.
+enum NameLanguage { vi, en, fr, de, es, ja, ko, zh }
+
 class Product {
   final int id;
   final String name;
@@ -328,6 +331,9 @@ class Product {
 
   /// Người dùng đã chọn giữ [unitsPerServing] khác thư viện nhãn.
   final bool servingChecked;
+
+  /// Tiếng dùng để đọc to tên (đặc tả doc-to-nhac-uong); null là app tự nhận.
+  final NameLanguage? speechLang;
   const Product(
     this.id,
     this.name,
@@ -337,6 +343,7 @@ class Product {
     this.archived = false,
     this.usualUnits,
     this.servingChecked = false,
+    this.speechLang,
   });
 
   /// Số đơn vị điền sẵn cho một lần uống.

@@ -11,6 +11,10 @@ data class ReminderEntry(
     val name: String? = null,
     /** Các thứ lịch chạy: mặt nạ 7 bit, bit 0 là thứ hai (127: mỗi ngày). */
     val weekdays: Int = ReminderLogic.ALL_WEEKDAYS,
+    /** Lượng đã đặt ("2 viên nang"), ghi sau tên trên thông báo. */
+    val amountText: String? = null,
+    /** Các đoạn đọc to (tên rồi lượng); rỗng khi không bật đọc to. */
+    val speech: List<SpeechPart> = emptyList(),
 ) {
     fun activeOn(day: String): Boolean =
         validFrom <= day && (validTo == null || validTo > day) && (weekdays shr ReminderLogic.weekdayIndex(day)) and 1 == 1
@@ -363,10 +367,18 @@ object ReminderLogic {
     /** Khung còn lịch có hiệu lực vào [day] hoặc sau đó (còn cần đặt chuông). */
     fun hasEntriesFrom(slot: ReminderSlot, day: String): Boolean = slot.entries.any { it.activeOnOrAfter(day) }
 
-    /** Dòng tên trên thông báo: tên không trùng của các lịch cần nhắc; không có thì dòng tên dạng cũ. */
-    fun detailText(slot: ReminderSlot, due: List<ReminderEntry>): String? {
-        val names = due.mapNotNull { it.name?.trim()?.takeIf { n -> n.isNotEmpty() } }.distinct()
-        if (names.isNotEmpty()) return names.joinToString(", ")
+    /**
+     * Dòng tên trên thông báo: tên và lượng đã đặt của các lịch cần nhắc ("Magie · 1 viên"), nối bằng [separator]; không
+     * có thì dòng tên dạng cũ.
+     */
+    fun detailText(slot: ReminderSlot, due: List<ReminderEntry>, separator: String = ", "): String? {
+        val lines = due.mapNotNull { e ->
+            val name = e.name?.trim()?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+            e.amountText?.trim()?.takeIf { it.isNotEmpty() }?.let { "$name · $it" } ?: name
+        }
+        // Hai lịch cùng sản phẩm, cùng lượng là hai lần uống: giữ cả hai dòng. Dữ liệu chưa có lượng thì gộp như trước.
+        val shown = if (due.any { it.amountText != null }) lines else lines.distinct()
+        if (shown.isNotEmpty()) return shown.joinToString(separator)
         return slot.legacyDetail?.trim()?.takeIf { it.isNotEmpty() }
     }
 
@@ -432,14 +444,16 @@ object ReminderLogic {
     }
 
     /**
-     * Dạng lưu: mỗi dòng một lịch `giờ,mã,từ ngày,tới ngày,tên,thứ` (tới ngày, tên để trống khi không có; thứ là mặt
-     * nạ 7 bit, dữ liệu cũ không có thì là mỗi ngày).
+     * Dạng lưu: mỗi dòng một lịch `giờ,mã,từ ngày,tới ngày,tên,thứ,lượng,đọc` (tới ngày, tên, lượng, đọc để trống khi
+     * không có; thứ là mặt nạ 7 bit, dữ liệu cũ không có thì là mỗi ngày; đọc xem [ReminderSpeech.encode]).
      */
     fun encodeSlots(slots: List<ReminderSlot>): String =
         slots.flatMap { s ->
             s.entries.map { e ->
                 val name = e.name?.trim()?.takeIf { it.isNotEmpty() }?.let(::escapeField).orEmpty()
-                "${s.timeOfDayMinutes},${e.scheduleId},${e.validFrom},${e.validTo.orEmpty()},$name,${e.weekdays}"
+                val amount = e.amountText?.trim()?.takeIf { it.isNotEmpty() }?.let(::escapeField).orEmpty()
+                val speech = escapeField(ReminderSpeech.encode(e.speech))
+                "${s.timeOfDayMinutes},${e.scheduleId},${e.validFrom},${e.validTo.orEmpty()},$name,${e.weekdays},$amount,$speech"
             }
         }.joinToString("\n")
 
@@ -457,7 +471,9 @@ object ReminderLogic {
             val to = parts.getOrNull(3)?.takeIf { it.isNotEmpty() }
             val name = parts.getOrNull(4)?.trim()?.takeIf { it.isNotEmpty() }
             val weekdays = parts.getOrNull(5)?.trim()?.toIntOrNull()?.takeIf { it in 1..ALL_WEEKDAYS } ?: ALL_WEEKDAYS
-            byTime.getOrPut(tod) { ArrayList() }.add(ReminderEntry(id, from, to, name, weekdays))
+            val amount = parts.getOrNull(6)?.trim()?.takeIf { it.isNotEmpty() }
+            val speech = ReminderSpeech.decode(parts.getOrNull(7))
+            byTime.getOrPut(tod) { ArrayList() }.add(ReminderEntry(id, from, to, name, weekdays, amount, speech))
         }
         return byTime.map { (tod, entries) -> ReminderSlot(tod, entries) }
     }

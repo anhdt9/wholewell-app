@@ -5,6 +5,8 @@ library;
 import 'package:journal_db/journal_db.dart';
 
 import '../../data/services/notification_service.dart';
+import '../number_format.dart';
+import '../reminder_speech.dart';
 
 class ReminderSyncUseCase {
   const ReminderSyncUseCase(this._scheduler);
@@ -12,17 +14,23 @@ class ReminderSyncUseCase {
   final NotificationService _scheduler;
 
   /// Khung giờ nhắc từ mọi lịch chưa kết thúc ([schedules], `schedulesFrom(hôm nay)`): gom theo giờ, mỗi lịch kèm
-  /// ngày hiệu lực và tên sản phẩm (luôn kèm từ 11/12/2026, chủ dự án bỏ công tắc ẩn tên).
+  /// ngày hiệu lực, tên sản phẩm (luôn kèm từ 11/12/2026, chủ dự án bỏ công tắc ẩn tên) và lượng đã đặt khi có
+  /// [unitLabel] (tên đơn vị đếm; từ 02/01/2027, đặc tả doc-to-nhac-uong). [speech]: kèm câu đọc to.
   static List<ScheduledReminderSlot> slots({
     required List<Schedule> schedules,
     required List<ProductSummary> products,
+    String Function(CountUnit unit)? unitLabel,
+    bool speech = false,
   }) {
-    final prodNames = {for (final p in products) p.product.id: p.product.name};
+    final byId = {for (final p in products) p.product.id: p.product};
     final byTime = <int, List<ReminderEntry>>{};
     for (final s in [...schedules]..sort((a, b) => a.id.compareTo(b.id))) {
       // Lịch không giờ cố định mà không nhắc thì không có chuông.
       if (s.anytime && !s.remind) continue;
-      final name = prodNames[s.productId]?.trim();
+      final product = byId[s.productId];
+      final name = product?.name.trim();
+      final units = product == null ? 0.0 : doseUnits(s.servings, product.unitsPerServing);
+      final unit = product == null || unitLabel == null ? null : unitLabel(product.countUnit);
       (byTime[s.timeOfDay] ??= []).add(
         ReminderEntry(
           scheduleId: s.id,
@@ -30,6 +38,14 @@ class ReminderSyncUseCase {
           validTo: s.validTo,
           name: name == null || name.isEmpty ? null : name,
           weekdays: s.weekdays,
+          amount: unit == null ? null : '${fmt(units)} $unit',
+          speech: [
+            if (speech && product != null && unit != null)
+              if (nameSpeech(product.name, language: product.speechLang) case final spoken when spoken.isNotEmpty) ...[
+                ...spoken,
+                amountSpeech(units, product.countUnit, unit),
+              ],
+          ],
         ),
       );
     }

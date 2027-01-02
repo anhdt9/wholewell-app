@@ -367,7 +367,11 @@ data class PbReminderEntry (
   val validTo: String? = null,
   val name: String? = null,
   /** Các thứ lịch chạy (mặt nạ 7 bit, bit 0 là thứ hai; 127 là mỗi ngày): chuông ngày khác không nhắc lịch này. */
-  val weekdays: Long
+  val weekdays: Long,
+  /** Lượng đã đặt, đã định dạng ("2 viên nang"), ghi sau tên trên thông báo. */
+  val amountText: String? = null,
+  /** Các đoạn đọc to của lịch này (tên rồi lượng; đặc tả doc-to-nhac-uong); rỗng khi không bật đọc to. */
+  val speech: List<PbSpeechPart>
 )
  {
   companion object {
@@ -377,7 +381,9 @@ data class PbReminderEntry (
       val validTo = pigeonVar_list[2] as String?
       val name = pigeonVar_list[3] as String?
       val weekdays = pigeonVar_list[4] as Long
-      return PbReminderEntry(scheduleId, validFrom, validTo, name, weekdays)
+      val amountText = pigeonVar_list[5] as String?
+      val speech = pigeonVar_list[6] as List<PbSpeechPart>
+      return PbReminderEntry(scheduleId, validFrom, validTo, name, weekdays, amountText, speech)
     }
   }
   fun toList(): List<Any?> {
@@ -387,6 +393,8 @@ data class PbReminderEntry (
       validTo,
       name,
       weekdays,
+      amountText,
+      speech,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -397,7 +405,7 @@ data class PbReminderEntry (
       return true
     }
     val other = other as PbReminderEntry
-    return MessagesPigeonUtils.deepEquals(this.scheduleId, other.scheduleId) && MessagesPigeonUtils.deepEquals(this.validFrom, other.validFrom) && MessagesPigeonUtils.deepEquals(this.validTo, other.validTo) && MessagesPigeonUtils.deepEquals(this.name, other.name) && MessagesPigeonUtils.deepEquals(this.weekdays, other.weekdays)
+    return MessagesPigeonUtils.deepEquals(this.scheduleId, other.scheduleId) && MessagesPigeonUtils.deepEquals(this.validFrom, other.validFrom) && MessagesPigeonUtils.deepEquals(this.validTo, other.validTo) && MessagesPigeonUtils.deepEquals(this.name, other.name) && MessagesPigeonUtils.deepEquals(this.weekdays, other.weekdays) && MessagesPigeonUtils.deepEquals(this.amountText, other.amountText) && MessagesPigeonUtils.deepEquals(this.speech, other.speech)
   }
 
   override fun hashCode(): Int {
@@ -407,10 +415,57 @@ data class PbReminderEntry (
     result = 31 * result + MessagesPigeonUtils.deepHash(this.validTo)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.name)
     result = 31 * result + MessagesPigeonUtils.deepHash(this.weekdays)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.amountText)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.speech)
     return result
   }
   override fun toString(): String {
-    return "PbReminderEntry(scheduleId=$scheduleId, validFrom=$validFrom, validTo=$validTo, name=$name, weekdays=$weekdays)"
+    return "PbReminderEntry(scheduleId=$scheduleId, validFrom=$validFrom, validTo=$validTo, name=$name, weekdays=$weekdays, amountText=$amountText, speech=$speech)"
+  }
+}
+
+/**
+ * Một đoạn đọc bằng một giọng: mã ngôn ngữ (`vi`, `en`…) và chữ.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class PbSpeechPart (
+  val lang: String,
+  val text: String
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): PbSpeechPart {
+      val lang = pigeonVar_list[0] as String
+      val text = pigeonVar_list[1] as String
+      return PbSpeechPart(lang, text)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      lang,
+      text,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as PbSpeechPart
+    return MessagesPigeonUtils.deepEquals(this.lang, other.lang) && MessagesPigeonUtils.deepEquals(this.text, other.text)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.lang)
+    result = 31 * result + MessagesPigeonUtils.deepHash(this.text)
+    return result
+  }
+  override fun toString(): String {
+    return "PbSpeechPart(lang=$lang, text=$text)"
   }
 }
 
@@ -758,30 +813,35 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
       }
       134.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          PbReminderSlot.fromList(it)
+          PbSpeechPart.fromList(it)
         }
       }
       135.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          PbWaterSlot.fromList(it)
+          PbReminderSlot.fromList(it)
         }
       }
       136.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          PbWorkoutPlan.fromList(it)
+          PbWaterSlot.fromList(it)
         }
       }
       137.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          PbLowStockEntry.fromList(it)
+          PbWorkoutPlan.fromList(it)
         }
       }
       138.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          PbExpiryEntry.fromList(it)
+          PbLowStockEntry.fromList(it)
         }
       }
       139.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          PbExpiryEntry.fromList(it)
+        }
+      }
+      140.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           PbAppInfo.fromList(it)
         }
@@ -811,28 +871,32 @@ private open class MessagesPigeonCodec : StandardMessageCodec() {
         stream.write(133)
         writeValue(stream, value.toList())
       }
-      is PbReminderSlot -> {
+      is PbSpeechPart -> {
         stream.write(134)
         writeValue(stream, value.toList())
       }
-      is PbWaterSlot -> {
+      is PbReminderSlot -> {
         stream.write(135)
         writeValue(stream, value.toList())
       }
-      is PbWorkoutPlan -> {
+      is PbWaterSlot -> {
         stream.write(136)
         writeValue(stream, value.toList())
       }
-      is PbLowStockEntry -> {
+      is PbWorkoutPlan -> {
         stream.write(137)
         writeValue(stream, value.toList())
       }
-      is PbExpiryEntry -> {
+      is PbLowStockEntry -> {
         stream.write(138)
         writeValue(stream, value.toList())
       }
-      is PbAppInfo -> {
+      is PbExpiryEntry -> {
         stream.write(139)
+        writeValue(stream, value.toList())
+      }
+      is PbAppInfo -> {
+        stream.write(140)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -1580,6 +1644,101 @@ class SpeechFlutterApi(private val binaryMessenger: BinaryMessenger, private val
         } else {
           continuation.resumeWithException(MessagesPigeonUtils.createConnectionError(channelName))
         } 
+      }
+    }
+  }
+}
+/**
+ * Đọc to bằng bộ đọc có sẵn trên máy (đặc tả doc-to-nhac-uong), chỉ dùng giọng đã tải, không cần mạng. Phần đọc khi
+ * chuông kêu nằm ở Android; kênh này để hỏi giọng và nghe thử.
+ *
+ * Generated interface from Pigeon that represents a handler of messages from Flutter.
+ */
+interface ReminderSpeechHostApi {
+  /** Mã ngôn ngữ các giọng dùng được khi không có mạng; rỗng khi máy không có bộ đọc. */
+  suspend fun languages(): List<String>
+  /** Đọc thử [parts]. Trả khi đọc xong hoặc bị dừng; false khi máy không đọc được. Đang đọc thì bỏ lần trước. */
+  suspend fun speak(parts: List<PbSpeechPart>): Boolean
+  fun stop()
+  /** Mở phần giọng đọc trong cài đặt máy. */
+  fun openVoiceSettings()
+
+  companion object {
+    /** The codec used by ReminderSpeechHostApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      MessagesPigeonCodec()
+    }
+    /** Sets up an instance of `ReminderSpeechHostApi` to handle messages through the `binaryMessenger`. */
+    @JvmOverloads
+    fun setUp(binaryMessenger: BinaryMessenger, api: ReminderSpeechHostApi?, messageChannelSuffix: String = "") {
+      val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.wholewell.ReminderSpeechHostApi.languages$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.languages())
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.wholewell.ReminderSpeechHostApi.speak$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val partsArg = args[0] as List<PbSpeechPart>
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.speak(partsArg))
+              } catch (exception: Throwable) {
+                MessagesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.wholewell.ReminderSpeechHostApi.stop$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.stop()
+              listOf(null)
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.wholewell.ReminderSpeechHostApi.openVoiceSettings$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.openVoiceSettings()
+              listOf(null)
+            } catch (exception: Throwable) {
+              MessagesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
       }
     }
   }

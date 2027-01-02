@@ -80,8 +80,8 @@ void main() {
         'chú ý': ds.warning,
         'nguy hiểm': ds.danger,
       };
-      // Chữ đạt 4,5:1 trên nền màn, nền thẻ, nền nổi; đồ họa 3:1 trên nền thẻ và rãnh.
-      for (final bg in [ds.canvas, ds.card, ds.raised]) {
+      // Chữ đạt 4,5:1 trên nền màn, nền thẻ, nền nổi, nền xen kẽ; đồ họa 3:1 trên nền thẻ và rãnh.
+      for (final bg in [ds.canvas, ds.card, ds.raised, ds.stripe]) {
         for (final (name, color) in [
           ('chữ chính', cs.onSurface),
           ('chữ phụ', cs.onSurfaceVariant),
@@ -93,7 +93,7 @@ void main() {
       }
       // Nhãn ngắn, mảnh 13 sp ("µg", "IU" ở nút chọn): khử răng cưa làm nét chữ chỉ còn khoảng 90% màu; vẫn phải đạt 4,5:1.
       // Nút chọn đặt chữ phụ trên rãnh; màu đạt sát ngưỡng thì phần kiểm trợ năng trên Linux đo hỏng (CI, 10/12/2026).
-      for (final bg in [ds.canvas, ds.card, ds.raised, ds.track]) {
+      for (final bg in [ds.canvas, ds.card, ds.raised, ds.track, ds.stripe]) {
         final thin = Color.lerp(bg, ds.textSecondary, 0.9)!;
         expect(contrastRatio(thin, bg), greaterThanOrEqualTo(4.5), reason: 'chữ phụ mảnh trên $bg');
       }
@@ -103,6 +103,11 @@ void main() {
         expect(contrastRatio(value.color, ds.track), greaterThanOrEqualTo(3), reason: '$key (hình) trên rãnh');
         expect(contrastRatio(value.onContainer, value.container), greaterThanOrEqualTo(4.5), reason: '$key nền nhạt');
         expect(contrastRatio(value.onColor, value.text), greaterThanOrEqualTo(4.5), reason: '$key nền đặc');
+      }
+      // Ô rỗng, phần chưa đạt của thanh: viền thấy được trên nền thẻ, nền xen kẽ và nền dòng đang mở (02/01/2027).
+      for (final bg in [ds.card, ds.stripe, ds.selected]) {
+        final line = Color.alphaBlend(ds.trackOutline, bg);
+        expect(contrastRatio(line, bg), greaterThanOrEqualTo(1.8), reason: 'viền phần chưa đạt trên $bg');
       }
       // Chú ý: hình nhỏ (chấm, mũi tên) dùng tông chữ vì tông hình hổ phách chỉ 3:1 trên nền trắng.
       expect(contrastRatio(ds.warning.text, ds.track), greaterThanOrEqualTo(3));

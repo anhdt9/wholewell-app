@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
 
+import '../../domain/acknowledged_notices.dart';
 import '../../domain/models/app_theme_mode.dart';
 import '../services/journal_db_service.dart';
 import 'journal_write.dart';
@@ -50,12 +51,15 @@ class SettingsData {
   /// Đặt lịch xong thì mời bật nhắc giờ: đang tắt và chưa mời lần nào.
   bool get inviteReminders => notificationConsent == null && !uiState.containsKey(UiStateKeys.remindersInvited);
 
+  /// Đọc to lời nhắc khi đến giờ uống (mặc định tắt).
+  bool get reminderSpeech => uiState[UiStateKeys.reminderSpeech] == '1';
+
   static const empty = SettingsData();
 }
 
 Future<SettingsData> loadSettings(SettingsJournal journal, void _) async {
   const keys = [
-    UiStateKeys.dismissedScheduleNoticeSig,
+    UiStateKeys.acknowledgedScheduleNotices,
     UiStateKeys.hiddenTipDay,
     UiStateKeys.seenUlNutrients,
     UiStateKeys.diarySort,
@@ -72,6 +76,7 @@ Future<SettingsData> loadSettings(SettingsJournal journal, void _) async {
     UiStateKeys.todayPlanCard,
     UiStateKeys.hiddenDoseSlot,
     UiStateKeys.lowStockNotice,
+    UiStateKeys.reminderSpeech,
     UiStateKeys.themeMode,
     UiStateKeys.fabSide,
   ];
@@ -134,6 +139,9 @@ abstract interface class SettingsRepository {
   /// Bật hay tắt thông báo chung "Có sản phẩm sắp hết" (đặc tả planner, đợt 2).
   Future<Result<void>> setLowStockNotice(bool on);
 
+  /// Bật hay tắt đọc to lời nhắc khi đến giờ uống (đặc tả doc-to-nhac-uong).
+  Future<Result<void>> setReminderSpeech(bool on);
+
   /// Giao diện sáng, tối hay theo máy.
   Future<Result<void>> setThemeMode(AppThemeMode mode);
 
@@ -152,8 +160,8 @@ abstract interface class SettingsRepository {
   /// Rút đồng ý nhận thông báo nhắc giờ.
   Future<Result<void>> withdrawNotificationConsent();
 
-  /// Thu gọn bộ câu nhắc lịch có chữ ký [signature] trên Hôm nay.
-  Future<Result<void>> dismissScheduleNotices(String signature);
+  /// "Đã hiểu" các loại lưu ý lịch [ruleIds]: không lên Hôm nay nữa, chỉ còn trong chuông.
+  Future<Result<void>> acknowledgeScheduleNotices(Iterable<String> ruleIds);
 
   /// Ẩn thẻ "Bạn có biết" trong ngày [day] (`YYYY-MM-DD`).
   Future<Result<void>> hideTipForDay(String day);
@@ -170,8 +178,12 @@ abstract interface class SettingsRepository {
   Future<Result<void>> markUlSeen(DateTime at, Iterable<String> nutrientIds);
 
   /// Nút "Đánh dấu đã đọc" của bảng chuông (đặc tả alerts-mark-all-read): ghi đã đọc [nutrientIds] trong ngày của
-  /// [at] và, khi có, chữ ký bộ lưu ý lịch [noticeSignature], trong **một** giao dịch (rà soát chất lượng, P2-2).
-  Future<Result<void>> markAlertsRead(DateTime at, Iterable<String> nutrientIds, {String? noticeSignature});
+  /// [at] và các loại lưu ý lịch [noticeRules], trong **một** giao dịch (rà soát chất lượng, P2-2).
+  Future<Result<void>> markAlertsRead(
+    DateTime at,
+    Iterable<String> nutrientIds, {
+    Iterable<String> noticeRules = const [],
+  });
 
   /// Lưu cách xếp Nhật ký ngày: [byTime] true là theo giờ, false là theo bữa (đặc tả diary-sort).
   Future<Result<void>> setDiarySort({required bool byTime});
@@ -249,6 +261,12 @@ class CachedSettingsRepository implements SettingsRepository {
   );
 
   @override
+  Future<Result<void>> setReminderSpeech(bool on) => writeJournal(
+    _db,
+    (j) => on ? j.setUiState(UiStateKeys.reminderSpeech, '1') : j.deleteUiState(UiStateKeys.reminderSpeech),
+  );
+
+  @override
   Future<Result<void>> setHiddenDoseSlot(String? slot) => writeJournal(
     _db,
     (j) => slot == null ? j.deleteUiState(UiStateKeys.hiddenDoseSlot) : j.setUiState(UiStateKeys.hiddenDoseSlot, slot),
@@ -279,8 +297,14 @@ class CachedSettingsRepository implements SettingsRepository {
       writeJournal(_db, (j) => j.setUiState(UiStateKeys.remindersInvited, '1'));
 
   @override
-  Future<Result<void>> dismissScheduleNotices(String signature) =>
-      writeJournal(_db, (j) => j.setUiState(UiStateKeys.dismissedScheduleNoticeSig, signature));
+  Future<Result<void>> acknowledgeScheduleNotices(Iterable<String> ruleIds) =>
+      writeJournal(_db, (j) => j.transaction(() => _acknowledgeNotices(j, ruleIds)));
+
+  static Future<void> _acknowledgeNotices(SettingsJournal j, Iterable<String> ruleIds) async {
+    if (ruleIds.isEmpty) return;
+    const key = UiStateKeys.acknowledgedScheduleNotices;
+    await j.setUiState(key, acknowledgeNoticeRules(await j.getUiState(key), ruleIds));
+  }
 
   @override
   Future<Result<void>> hideTipForDay(String day) =>
@@ -307,14 +331,17 @@ class CachedSettingsRepository implements SettingsRepository {
       writeJournal(_db, (j) => markUlSeenInJournal(j, at, nutrientIds));
 
   @override
-  Future<Result<void>> markAlertsRead(DateTime at, Iterable<String> nutrientIds, {String? noticeSignature}) =>
-      writeJournal(
-        _db,
-        (j) => j.transaction(() async {
-          await markUlSeenInJournal(j, at, nutrientIds);
-          if (noticeSignature != null) await j.setUiState(UiStateKeys.dismissedScheduleNoticeSig, noticeSignature);
-        }),
-      );
+  Future<Result<void>> markAlertsRead(
+    DateTime at,
+    Iterable<String> nutrientIds, {
+    Iterable<String> noticeRules = const [],
+  }) => writeJournal(
+    _db,
+    (j) => j.transaction(() async {
+      await markUlSeenInJournal(j, at, nutrientIds);
+      await _acknowledgeNotices(j, noticeRules);
+    }),
+  );
 
   @override
   Future<Result<void>> setVitaminDUnit({required bool iu}) =>

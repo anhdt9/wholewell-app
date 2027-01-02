@@ -1,7 +1,7 @@
 /// Danh sách vi chất theo nhóm ở Hôm nay (đặc tả nutrient-groups): các nhóm hay dùng gập mở, chất của sản phẩm trong
 /// kho, dòng gập "Không có mức khuyến nghị ({n})" (đặc tả nutrient-groups-from-products), rồi các chất còn lại. Không lọc
 /// thì chỉ bảy nhóm mặc định hiện thẳng, mọi dòng sau gom vào dòng gập "Các chất khác ({n})". Cả danh sách nằm trong một
-/// thẻ, không vạch chia: thanh của mỗi dòng đã ngăn các dòng (thiết kế dai-tu-giao-dien).
+/// thẻ, mỗi chất hay nhóm là một khối, các khối phân cách bằng nền xen kẽ (chủ dự án yêu cầu 02/01/2027).
 library;
 
 import 'package:health_engine/health_engine.dart';
@@ -13,9 +13,21 @@ import '../../core/nutrient_units.dart';
 import '../../labels.dart' show unitLabel;
 import '../view_models/today_view_model.dart';
 
-/// Khung một dòng của danh sách: đệm ngang như mọi dòng trong thẻ, đệm dọc 4 (thanh tự chừa thêm 3 mỗi phía cho vạch
-/// mốc, nên hai dòng cách nhau khoảng 12); mũi tên ở đuôi: › mở Chi tiết chất, lên xuống khi dòng gập mở được (ui-dong-bo,
-/// "Nhận ra chỗ bấm được").
+/// Một khối của danh sách: dòng chất hay dòng nhóm và phần gập mở của nó, cùng một nền.
+class _NutrientBlock extends StatelessWidget {
+  const _NutrientBlock({super.key, required this.row, this.expansion});
+
+  final Widget row;
+  final Widget? expansion;
+
+  @override
+  Widget build(BuildContext context) =>
+      Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [row, ?expansion]);
+}
+
+/// Khung một dòng của danh sách: đệm ngang như mọi dòng trong thẻ, đệm dọc 8 để nền của khối ôm chữ và thanh (dòng con
+/// trong nhóm: 4); mũi tên ở đuôi: › mở Chi tiết chất, lên xuống khi dòng gập mở được (ui-dong-bo, "Nhận ra chỗ bấm
+/// được").
 class _NutrientRowFrame extends StatelessWidget {
   const _NutrientRowFrame({required this.onTap, required this.child, this.inset = false, this.expanded});
 
@@ -30,6 +42,7 @@ class _NutrientRowFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final open = expanded == true;
     final ds = context.dsColors;
+    final vertical = inset ? AppSpacing.xs : AppSpacing.sm;
     final chevron = expanded == null
         ? const Chevron()
         : Chevron.expand(expanded: open, color: open ? ds.brand.text : null);
@@ -38,9 +51,9 @@ class _NutrientRowFrame extends StatelessWidget {
       child: Padding(
         padding: EdgeInsetsDirectional.fromSTEB(
           inset ? ListSubRow.nestedIndent : GroupCard.textRowTextInset,
-          AppSpacing.xs,
+          vertical,
           AppSpacing.md,
-          AppSpacing.xs,
+          vertical,
         ),
         child: Row(
           children: [
@@ -163,6 +176,7 @@ class NutrientRow extends StatelessWidget {
               supplementAmount: status.supplementAmount,
               targetAmount: target?.value ?? (status.ul ?? status.totalAmount),
               overLimit: overLimit,
+              outlined: true,
             ),
             if (formLines.isNotEmpty) _FormLines(def: def, lines: formLines),
           ],
@@ -227,50 +241,54 @@ class NutrientGroupList extends StatelessWidget {
           final def = pack.nutrients[id]!;
           final open = g.expandable && openGroups.contains(g.def.id);
           rows.add(
-            NutrientRow(
-              status: entry.status,
-              def: def,
-              overLimit: entry.overLimit,
-              noFoodData: entry.noFoodData,
-              expanded: g.expandable ? open : null,
-              formLines: formLines,
-              onTap: g.expandable ? () => onToggleGroup(g.def.id) : () => onOpenNutrient(id),
+            _NutrientBlock(
+              key: ValueKey('block-${g.def.id}'),
+              row: NutrientRow(
+                status: entry.status,
+                def: def,
+                overLimit: entry.overLimit,
+                noFoodData: entry.noFoodData,
+                expanded: g.expandable ? open : null,
+                formLines: formLines,
+                onTap: g.expandable ? () => onToggleGroup(g.def.id) : () => onOpenNutrient(id),
+              ),
+              expansion: !g.expandable
+                  ? null
+                  : AnimatedExpand(
+                      key: ValueKey('expand-${g.def.id}'),
+                      expanded: open,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (final s in g.sources) _SourceRow(source: s, def: def),
+                          _ViewDetailRow(onTap: () => onOpenNutrient(id)),
+                        ],
+                      ),
+                    ),
             ),
           );
-          if (g.expandable) {
-            rows.add(
-              AnimatedExpand(
+        case MultiNutrientGroupView(:final shown, :final epaDhaMg, :final formLines):
+          final open = openGroups.contains(g.def.id);
+          rows.add(
+            _NutrientBlock(
+              key: ValueKey('block-${g.def.id}'),
+              row: _MultiGroupRow(group: g, open: open, onTap: () => onToggleGroup(g.def.id)),
+              expansion: AnimatedExpand(
                 key: ValueKey('expand-${g.def.id}'),
                 expanded: open,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (final s in g.sources) _SourceRow(source: s, def: def),
-                    _ViewDetailRow(onTap: () => onOpenNutrient(id)),
+                    for (final m in shown) row(m, inset: true, formLines: formLines[m.nutrientId] ?? const []),
+                    if (epaDhaMg != null)
+                      // Chỉ lượng, không thanh, không cờ (chuẩn Mỹ chưa có mức tham chiếu).
+                      ListSubRow(
+                        indent: ListSubRow.nestedIndent,
+                        title: l10n.todayEpaDhaName,
+                        subtitle: l10n.todayEpaDhaValue(fmtGrouped(epaDhaMg)),
+                      ),
                   ],
                 ),
-              ),
-            );
-          }
-        case MultiNutrientGroupView(:final shown, :final epaDhaMg, :final formLines):
-          final open = openGroups.contains(g.def.id);
-          rows.add(_MultiGroupRow(group: g, open: open, onTap: () => onToggleGroup(g.def.id)));
-          rows.add(
-            AnimatedExpand(
-              key: ValueKey('expand-${g.def.id}'),
-              expanded: open,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final m in shown) row(m, inset: true, formLines: formLines[m.nutrientId] ?? const []),
-                  if (epaDhaMg != null)
-                    // Chỉ lượng, không thanh, không cờ (chuẩn Mỹ chưa có mức tham chiếu).
-                    ListSubRow(
-                      indent: ListSubRow.nestedIndent,
-                      title: l10n.todayEpaDhaName,
-                      subtitle: l10n.todayEpaDhaValue(fmtGrouped(epaDhaMg)),
-                    ),
-                ],
               ),
             ),
           );
@@ -284,27 +302,34 @@ class NutrientGroupList extends StatelessWidget {
       final open = openGroups.contains(noTargetGroupId);
       final items = [for (final l in noTarget) _NoTargetItem.of(context, l, pack)];
       rows.add(
-        _NoTargetGroupRow(
-          items: items,
-          overLimit: view.noTargetOverLimit,
-          open: open,
-          onTap: () => onToggleGroup(noTargetGroupId),
-        ),
-      );
-      rows.add(
-        AnimatedExpand(
-          key: const ValueKey('expand-$noTargetGroupId'),
-          expanded: open,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [for (final i in items) _NoTargetRow(item: i)],
+        _NutrientBlock(
+          key: const ValueKey('block-$noTargetGroupId'),
+          row: _NoTargetGroupRow(
+            items: items,
+            overLimit: view.noTargetOverLimit,
+            open: open,
+            onTap: () => onToggleGroup(noTargetGroupId),
+          ),
+          expansion: AnimatedExpand(
+            key: const ValueKey('expand-$noTargetGroupId'),
+            expanded: open,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [for (final i in items) _NoTargetRow(item: i)],
+            ),
           ),
         ),
       );
     }
 
     restCount += view.others.length;
-    rows.addAll([for (final e in view.others) row(e, formLines: view.otherFormLines[e.nutrientId] ?? const [])]);
+    rows.addAll([
+      for (final e in view.others)
+        _NutrientBlock(
+          key: ValueKey('block-${e.nutrientId}'),
+          row: row(e, formLines: view.otherFormLines[e.nutrientId] ?? const []),
+        ),
+    ]);
     if (rest.isNotEmpty) {
       // Gập, mở như "Thành phần mỗi khẩu phần" ở Chi tiết sản phẩm: chạm cả dòng (chủ dự án yêu cầu 07/12/2026).
       pinned.add(
@@ -312,19 +337,12 @@ class NutrientGroupList extends StatelessWidget {
           title: l10n.todayOthersTitle(restCount),
           initiallyExpanded: othersOpen,
           onExpansionChanged: onOthersExpansionChanged,
-          children: rest,
+          children: [StripedRows(children: rest)],
         ),
       );
     }
     return Gutter(
-      child: GroupCard(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: pinned),
-          ),
-        ],
-      ),
+      child: GroupCard(children: [StripedRows(children: pinned)]),
     );
   }
 }
@@ -386,7 +404,8 @@ class _MultiGroupRow extends StatelessWidget {
   }
 }
 
-/// Dải ô, mỗi chất một ô theo thứ tự của nhóm: đủ (xanh), vượt (đỏ), còn lại (rãnh).
+/// Dải ô, mỗi chất một ô theo thứ tự của nhóm: đủ (xanh), vượt (đỏ), còn lại ô rỗng có viền. Ô rỗng không dùng màu rãnh
+/// vì chìm trên nền dòng đang mở (chủ dự án báo 02/01/2027).
 class _StatusStrip extends StatelessWidget {
   const _StatusStrip({required this.members});
 
@@ -407,7 +426,8 @@ class _StatusStrip extends StatelessWidget {
                     ? ds.danger.color
                     : m.adequate
                     ? ds.positive.color
-                    : ds.track,
+                    : ds.card,
+                border: m.overLimit || m.adequate ? null : Border.all(color: ds.trackOutline),
                 borderRadius: AppRadius.pillRadius,
               ),
             ),

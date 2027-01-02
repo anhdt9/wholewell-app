@@ -5,6 +5,8 @@ Thiết kế UX: [docs/design/meal-toggles-and-reminder-details.md](../design/me
 Thứ tự MVP: Bổ sung sau Cổng 2 (Issue [#26](https://github.com/anhdt9/wholewell-app/issues/26), [#27](https://github.com/anhdt9/wholewell-app/issues/27), [#28](https://github.com/anhdt9/wholewell-app/issues/28))
 
 > **Đổi 11/12/2026 (chủ dự án quyết):** bỏ công tắc "Hiện tên sản phẩm trên thông báo". Thông báo nhắc uống bổ sung luôn kèm tên sản phẩm (không tên chất, không liều lượng), thông báo "Có sản phẩm sắp hết" luôn nêu tên và số còn lại. Giá trị cũ của công tắc (`reminder_show_details`) vẫn lưu trong CSDL và bản sao lưu nhưng app không đọc nữa. Phần dưới giữ để tra lịch sử.
+>
+> **Đổi 02/01/2027 (chủ dự án quyết):** thông báo nhắc uống bổ sung thêm lượng đã đặt ("Magie · 1 viên"), vẫn không có tên chất hay hàm lượng ([đặc tả doc-to-nhac-uong](doc-to-nhac-uong.md)).
 
 ## Mục tiêu
 1. **Tắt từng bữa (#26):** Cho phép người dùng bỏ ăn sáng, trưa hoặc tối (kể cả tắt cả 3 bữa chính và chỉ giữ `Phụ`) trong `Giờ trong ngày`, đồng thời ẩn bữa đã tắt khỏi các bước chọn nhanh mặc định mà vẫn giữ nguyên `Phụ` và lịch sử đã ghi.

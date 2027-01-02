@@ -93,9 +93,28 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
 
   Future<void> _toggleLowStock(bool on) => _save(_vm.setLowStock, () => _vm.setLowStock.execute(on));
 
+  /// Bật đọc to: hỏi máy có giọng Việt không trước, thiếu thì mời tải và công tắc vẫn tắt (đặc tả doc-to-nhac-uong).
+  Future<void> _toggleSpeech(bool on) async {
+    if (_vm.busy) return;
+    if (on && !await _vm.checkVietnameseVoice()) {
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
+      final open = await showConfirmDialog(
+        context,
+        title: l10n.speechNoVietnameseTitle,
+        message: l10n.speechNoVietnameseBody,
+        cancelLabel: l10n.reminderLater,
+        confirmLabel: l10n.openSettingsAction,
+      );
+      if (open) await _vm.openVoiceSettings();
+      return;
+    }
+    if (mounted) await _save(_vm.setSpeech, () => _vm.setSpeech.execute(on));
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _changes([_vm, _vm.enable, _vm.disable, _vm.setLowStock]),
+    listenable: _changes([_vm, _vm.enable, _vm.disable, _vm.setLowStock, _vm.setSpeech]),
     builder: (context, _) => _build(context),
   );
 
@@ -148,6 +167,13 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                       value: !vm.disable.running,
                       onChanged: _toggle,
                     ),
+                    if (vm.hasSpeech)
+                      SwitchRow(
+                        title: l10n.remindersSpeech,
+                        subtitle: l10n.remindersSpeechHint,
+                        value: vm.speechOn,
+                        onChanged: _toggleSpeech,
+                      ),
                     // Thời gian biểu uống nước dùng chung công tắc nhắc giờ (đặc tả water-schedule): vào được cả khi đã tắt
                     // thẻ Nước ở Hiển thị.
                     if (vm.hasWaterSchedule)
@@ -170,6 +196,15 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                   ],
                 ),
               ),
+              if (vm.missingVietnamese || vm.missingEnglish)
+                Gutter(
+                  top: AppSpacing.sm,
+                  child: NoticeCard(
+                    tone: NoticeTone.warning,
+                    message: vm.missingVietnamese ? l10n.speechMissingVietnamese : l10n.speechMissingEnglish,
+                    actions: [OutlinedButton(onPressed: vm.openVoiceSettings, child: Text(l10n.speechGetVoices))],
+                  ),
+                ),
               // Không có thẻ cảnh báo khi bật: lời giải thích của công tắc đã nói màn hình khóa hiện gì (chủ dự án bỏ thẻ
               // 09/12/2026).
               SectionHeader.aboveCard(l10n.remindersGroupOther),

@@ -6,7 +6,7 @@ Trạng thái: Đã duyệt việc chạy nền (04/12/2026, câu 4 của [đặ
 
 Nút "Đã uống" (Android 12 trở lên) phát tới `ReminderReceiver`. App đang có giao diện thì **app ghi** bằng repository đang chạy (Pigeon: `onLogRequestsPending` → `takeLogRequest` / `completeLogRequest`). App đã đóng thì Android mở một **Flutter engine không giao diện** chạy điểm vào Dart `reminderLogMain`: chỉ nạp gói dữ liệu, mở CSDL mã hóa và phần nhắc giờ, ghi bằng cùng `LogReminderDosesUseCase`, đóng CSDL, đóng engine. Phần Android không đọc, ghi CSDL.
 
-Chạy nền **chỉ cho việc này**. Việc chạy nền khác (`BackgroundJobs`) vẫn để giai đoạn sau và cần quyết định riêng.
+Chạy nền **chỉ cho việc này**. Việc chạy nền khác (`BackgroundJobs`) vẫn để giai đoạn sau và cần quyết định riêng. Việc thứ hai, đọc to lời nhắc, ở [ADR 0017](0017-doc-to-nhac-uong.md).
 
 **Mở rộng cho uống nước (10/12/2026, đặc tả [water-schedule](../specs/water-schedule.md) đã duyệt):** nút "Đã uống" trên thông báo "Đến giờ uống nước" đi cùng một hàng chờ, cùng engine nền, cùng hạn 8 giây; yêu cầu mang mã giờ uống nước (`waterSlotId`) và phần Dart ghi bằng `LogReminderWaterUseCase` (lần nước và dấu trong một giao dịch). Không thêm việc chạy nền định kỳ nào.
 

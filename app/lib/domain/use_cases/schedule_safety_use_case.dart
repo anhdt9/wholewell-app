@@ -219,12 +219,6 @@ class ScheduleSafetyUseCase {
     ];
   }
 
-  /// Chữ ký của bộ câu nhắc lịch (để nhớ người dùng đã ẩn bộ nào).
-  static String signature(List<ScheduleNotice> notices) {
-    final keys = [for (final n in notices) '${n.ruleId}@${n.timeOfDay}@${n.productIds.join(",")}']..sort();
-    return keys.join('|');
-  }
-
   /// Câu "Bạn có biết" của [day] (1 câu/ngày): chỉ khi đang xem hôm nay, đã bật, không vượt giới hạn, chưa ẩn; bỏ
   /// quy tắc đang nhắc; chỉ quy tắc mà mọi chất đều có trong kho.
   ScheduleRule? tipRule({

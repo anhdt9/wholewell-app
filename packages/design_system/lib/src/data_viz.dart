@@ -140,6 +140,9 @@ class TwoSegmentProgressBar extends StatelessWidget {
   final double height;
   final String? semanticsLabel;
 
+  /// Viền rõ hơn quanh rãnh, cho thanh nằm trên nền có màu (nền xen kẽ, dòng đang mở) nơi màu rãnh bị chìm.
+  final bool outlined;
+
   /// Phần vạch mốc nhô ra ngoài thanh, mỗi bên; widget cao [height] + 2 × [markerOverhang].
   static const double markerOverhang = 3;
 
@@ -151,6 +154,7 @@ class TwoSegmentProgressBar extends StatelessWidget {
     this.overLimit = false,
     this.height = 8,
     this.semanticsLabel,
+    this.outlined = false,
   });
 
   @override
@@ -178,7 +182,8 @@ class TwoSegmentProgressBar extends StatelessWidget {
             markerColor: cs.onSurface,
             markerOutlineColor: cs.surface,
             overLimitBorderColor: cs.error,
-            outlineColor: cs.outlineVariant,
+            outlined: outlined,
+            outlineColor: outlined ? ds.trackOutline : cs.outlineVariant,
           ),
         ),
       ),
@@ -202,6 +207,7 @@ class _TwoSegmentPainter extends CustomPainter {
   final Color? markerOutlineColor;
   final Color overLimitBorderColor;
   final Color outlineColor;
+  final bool outlined;
 
   const _TwoSegmentPainter({
     required this.foodAmount,
@@ -215,6 +221,7 @@ class _TwoSegmentPainter extends CustomPainter {
     required this.markerOutlineColor,
     required this.overLimitBorderColor,
     required this.outlineColor,
+    required this.outlined,
   });
 
   @override
@@ -228,6 +235,12 @@ class _TwoSegmentPainter extends CustomPainter {
     final trackRRect = RRect.fromRectAndRadius(trackRect, radius);
 
     canvas.drawRRect(trackRRect, Paint()..color = trackColor);
+    final outlinePaint = Paint()
+      ..color = outlineColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.5;
+    // Vẽ trước đoạn đã đạt: viền chỉ còn thấy ở phần còn thiếu.
+    if (outlined) canvas.drawRRect(trackRRect.deflate(0.25), outlinePaint);
 
     final total = foodAmount + supplementAmount;
     final scaleMax = targetAmount > 0 ? math.max(targetAmount, total) : total;
@@ -273,12 +286,8 @@ class _TwoSegmentPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5;
       canvas.drawRRect(trackRRect.deflate(0.75), borderPaint);
-    } else if (total == 0) {
-      final subtleStroke = Paint()
-        ..color = outlineColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 0.5;
-      canvas.drawRRect(trackRRect.deflate(0.25), subtleStroke);
+    } else if (total == 0 && !outlined) {
+      canvas.drawRRect(trackRRect.deflate(0.25), outlinePaint);
     }
   }
 
@@ -294,7 +303,8 @@ class _TwoSegmentPainter extends CustomPainter {
         markerColor != oldDelegate.markerColor ||
         overLimitBorderColor != oldDelegate.overLimitBorderColor ||
         markerOutlineColor != oldDelegate.markerOutlineColor ||
-        outlineColor != oldDelegate.outlineColor;
+        outlineColor != oldDelegate.outlineColor ||
+        outlined != oldDelegate.outlined;
   }
 }
 

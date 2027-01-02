@@ -33,6 +33,7 @@ import '../data/services/ocr_service.dart';
 import '../data/services/notification_service.dart';
 import '../data/services/screen_privacy_service.dart';
 import '../data/services/speech_input_service.dart';
+import '../data/services/speech_output_service.dart';
 import '../data/services/web_link_service.dart';
 import '../domain/models/food_data_coverage.dart';
 import 'app_coordinator.dart';
@@ -75,6 +76,7 @@ class AppDependencies extends StatelessWidget {
       Provider<WebLinkService>.value(value: app.webLinks),
       Provider<ScreenPrivacyService>.value(value: app.screenPrivacy),
       Provider<SpeechInputService>.value(value: app.speech),
+      Provider<SpeechOutputService>.value(value: app.speechOutput),
       // Nhắc giờ (giao diện cũ `NotificationService`, tới khi có `NotificationService`).
       Provider<NotificationService>.value(value: app.notifications),
       Provider<AppCoordinator?>.value(value: coordinator),

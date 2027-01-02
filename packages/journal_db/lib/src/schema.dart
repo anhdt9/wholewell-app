@@ -11,7 +11,7 @@ import 'package:sqlite3/sqlite3.dart' show Database;
 import 'models.dart' show defaultScheduleSetName;
 
 /// Phiên bản lược đồ bản app này biết.
-const currentSchemaVersion = 19;
+const currentSchemaVersion = 20;
 
 /// Các bước di chuyển lược đồ mặc định (từ phiên bản n lên n + 1).
 final Map<int, void Function(Database db)> defaultDbMigrations = {
@@ -93,7 +93,14 @@ final Map<int, void Function(Database db)> defaultDbMigrations = {
       db.execute(sql);
     }
   },
+  19: (db) => db.execute(productSpeechLangColumn),
 };
+
+/// Giọng đọc tên sản phẩm khi đọc to lời nhắc (v20; đặc tả doc-to-nhac-uong): mã ngôn ngữ người dùng chọn; `NULL` là app
+/// tự nhận.
+const productSpeechLangColumn =
+    'ALTER TABLE products ADD COLUMN speech_lang TEXT CHECK (speech_lang IS NULL OR speech_lang IN '
+    "('vi', 'en', 'fr', 'de', 'es', 'ja', 'ko', 'zh'))";
 
 /// Số viên người dùng uống mỗi lần (v19; đặc tả so-vien-thuc-uong): `usual_units` theo đơn vị đếm của sản phẩm, chỉ để
 /// điền sẵn lịch và lần uống mới; `NULL` là theo số trên nhãn (`units_per_serving`). `serving_checked`: người dùng đã
@@ -411,6 +418,7 @@ CREATE TABLE settings (
   ...householdSchema,
   customActivitiesAerobicColumn,
   ...productUsualUnitsColumns,
+  productSpeechLangColumn,
 ];
 
 /// Các câu tạo lược đồ v1, chạy trong một giao dịch.

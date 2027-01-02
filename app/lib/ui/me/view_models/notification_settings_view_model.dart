@@ -15,31 +15,37 @@ import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../data/repositories/water_schedule_repository.dart';
 import '../../../data/services/notification_service.dart';
+import '../../../data/services/speech_output_service.dart';
 
 class NotificationSettingsViewModel extends ChangeNotifier {
   NotificationSettingsViewModel({
     required SettingsRepository settings,
     required NotificationService notifications,
     WaterScheduleRepository? waterSchedule,
+    SpeechOutputService? speech,
   }) : _settingsRepo = settings,
-       _notifications = notifications {
+       _notifications = notifications,
+       _speech = speech {
     _settings = settings.watch(notifyListeners);
     _water = waterSchedule?.watchDay(dayKey(clock.now()), notifyListeners);
     enable = Command0(_enable);
     disable = Command0(_disable);
     setLowStock = Command1(_settingsRepo.setLowStockNotice);
+    setSpeech = Command1(_settingsRepo.setReminderSpeech);
     unawaited(refreshPermissions());
   }
 
   /// Bản nội dung của đồng ý nhận thông báo. `notif-2` (10/12/2026): thêm nhắc uống nước, hiện giờ và lượng nước trên màn
   /// hình khóa. `notif-3` (11/12/2026): luôn hiện tên sản phẩm, thông báo sắp hết nêu tên và số còn lại. Ai đã đồng ý bản
-  /// cũ thì giữ nguyên.
-  static const consentVersion = 'notif-3';
+  /// cũ thì giữ nguyên. `notif-4` (02/01/2027): thông báo hiện thêm lượng đã đặt.
+  static const consentVersion = 'notif-4';
 
   final SettingsRepository _settingsRepo;
   final NotificationService _notifications;
+  final SpeechOutputService? _speech;
   late final CacheHandle<SettingsData> _settings;
   CacheHandle<WaterScheduleDay>? _water;
+  Set<String>? _voices;
   bool _disposed = false;
   bool _hasPermission = true;
   bool _exactAlarmsOk = true;
@@ -52,6 +58,38 @@ class NotificationSettingsViewModel extends ChangeNotifier {
 
   /// Bật hay tắt thông báo "Có sản phẩm sắp hết" (đặc tả planner, đợt 2).
   late final Command1<void, bool> setLowStock;
+
+  /// Bật hay tắt đọc to khi đến giờ uống (đặc tả doc-to-nhac-uong).
+  late final Command1<void, bool> setSpeech;
+
+  /// Có công tắc đọc to (app có bộ đọc của máy để hỏi).
+  bool get hasSpeech => _speech != null;
+
+  bool get speechOn => hasSpeech && _settings.value.reminderSpeech;
+
+  /// Đang bật mà máy không có giọng Việt: chưa đọc được.
+  bool get missingVietnamese => speechOn && _voices?.contains('vi') == false;
+
+  /// Đang bật, có giọng Việt nhưng không có giọng Anh: tên tiếng Anh đọc bằng giọng Việt.
+  bool get missingEnglish {
+    final langs = _voices;
+    return speechOn && langs != null && langs.contains('vi') && !langs.contains('en');
+  }
+
+  /// Hỏi lại máy rồi trả lời có giọng Việt không, trước khi bật.
+  Future<bool> checkVietnameseVoice() async {
+    await _refreshVoices();
+    return _voices?.contains('vi') ?? false;
+  }
+
+  Future<void> _refreshVoices() async {
+    final found = await _speech?.languages();
+    if (_disposed || found == null || setEquals(found, _voices)) return;
+    _voices = found;
+    notifyListeners();
+  }
+
+  Future<void> openVoiceSettings() async => _speech?.openVoiceSettings();
 
   bool get enabled => _settings.value.notificationConsent != null;
 
@@ -74,10 +112,11 @@ class NotificationSettingsViewModel extends ChangeNotifier {
   bool get needsExactAlarms => enabled && _hasPermission && !_exactAlarmsOk;
 
   /// Đang lưu một thay đổi bất kỳ của màn (bật, tắt, một công tắc): chạm thêm vào công tắc thì bỏ qua.
-  bool get busy => enable.running || disable.running || setLowStock.running;
+  bool get busy => enable.running || disable.running || setLowStock.running || setSpeech.running;
 
-  /// Đọc lại quyền gửi thông báo và báo thức chính xác.
+  /// Đọc lại quyền gửi thông báo và báo thức chính xác, cả giọng đọc của máy (vừa tải xong trong cài đặt).
   Future<void> refreshPermissions() async {
+    unawaited(_refreshVoices());
     final hasPerm = await _notifications.hasPermission();
     final exactOk = await _notifications.canScheduleExactAlarms();
     if (_disposed) return;
@@ -128,6 +167,7 @@ class NotificationSettingsViewModel extends ChangeNotifier {
     enable.dispose();
     disable.dispose();
     setLowStock.dispose();
+    setSpeech.dispose();
     super.dispose();
   }
 }

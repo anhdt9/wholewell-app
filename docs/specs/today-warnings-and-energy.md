@@ -87,7 +87,7 @@ Không thêm số hay quy tắc mới:
   - `ScheduleSafetyUseCase` thêm hàm gộp `ScheduleNotice` theo `ruleId`, mỗi quy tắc một mục;
   - mỗi mục giữ câu lưu ý và giờ của các lịch liên quan (tăng dần, không lặp);
   - thứ tự mục theo thứ tự quy tắc trong gói dữ liệu.
-- **Chữ ký ẩn** (`signature`) giữ cách tính hiện tại, trên danh sách chưa gộp, để "Đã hiểu" vẫn mở lại thẻ khi lịch đổi.
+- **"Đã hiểu"** nhớ theo loại lưu ý, không mở lại thẻ khi lịch đổi (đổi 02/01/2027, xem [alerts-improve-1](alerts-improve-1.md), mục D; trước đó dùng chữ ký cả bộ).
 - **Xem trước:**
   - thẻ hiện mục đầu tiên;
   - từ 2 mục trở lên thì có nút "Xem thêm {n} lưu ý" / "Thu gọn";
@@ -187,7 +187,7 @@ Không thêm số hay quy tắc mới:
 - [ ] Nhãn "Lịch vượt giới hạn" ở tab Bổ sung và Bảng cảnh báo lịch không đổi (giữ test cũ).
 - [ ] Lưu ý lịch: mỗi quy tắc một mục kèm giờ liên quan. Bộ dữ liệu như ảnh 30/11 (6 câu canxi–sắt, 2 câu sắt–kẽm) còn 2 mục (test use case).
 - [ ] Lưu ý lịch hiện 1 mục và nút "Xem thêm {n} lưu ý"; mở ra đủ mục, "Thu gọn" về 1 mục; chỉ một mục thì không có nút (test màn).
-- [ ] "Đã hiểu" vẫn thu gọn thẻ và mở lại khi lịch đổi (giữ test cũ).
+- [x] "Đã hiểu" thì loại lưu ý đó chỉ còn trong chuông, kể cả khi lịch đổi (đổi 02/01/2027).
 - [ ] Vòng năng lượng ở 150%: có vòng thứ hai 50% tông cảnh báo và dòng "Hơn mục tiêu {x} kcal". Ở 100% không có. Bật ẩn số calo thì không hiện (test widget, golden).
 - [ ] Tỷ lệ: một thanh chồng ba đoạn đúng % (test widget, golden).
 - [ ] Mỗi dòng tỷ lệ ghi khoảng và "trong khoảng / thấp hơn khoảng / cao hơn khoảng" đúng theo `DailyReport` (test).

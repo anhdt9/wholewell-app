@@ -22,3 +22,4 @@ Mỗi tệp là một quyết định đã duyệt; 0001 tới 0015 duyệt ngà
 | [0014](0014-phat-hanh.md) | Phát hành | Ký bằng keystore từ CI secrets, obfuscate + symbol |
 | [0015](0015-lam-moi-du-lieu.md) | Làm mới dữ liệu | Stream thay đổi theo bảng, cache theo người nghe |
 | [0016](0016-ghi-nen-tu-thong-bao.md) | Chạy nền | Flutter engine không giao diện, chỉ cho nút "Đã uống" trên thông báo |
+| [0017](0017-doc-to-nhac-uong.md) | Đọc to lời nhắc | Dịch vụ nền `mediaPlayback` chỉ chạy trong lúc đọc, giọng có sẵn trên máy |

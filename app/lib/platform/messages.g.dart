@@ -248,7 +248,15 @@ class PbReminderLogRequest {
 /// Một lịch trong khung giờ nhắc: mã lịch, ngày hiệu lực `[validFrom, validTo)` (`YYYY-MM-DD`), tên sản phẩm (chỉ khi
 /// người dùng bật hiện tên trên thông báo).
 class PbReminderEntry {
-  PbReminderEntry({required this.scheduleId, required this.validFrom, this.validTo, this.name, required this.weekdays});
+  PbReminderEntry({
+    required this.scheduleId,
+    required this.validFrom,
+    this.validTo,
+    this.name,
+    required this.weekdays,
+    this.amountText,
+    required this.speech,
+  });
 
   int scheduleId;
 
@@ -261,8 +269,14 @@ class PbReminderEntry {
   /// Các thứ lịch chạy (mặt nạ 7 bit, bit 0 là thứ hai; 127 là mỗi ngày): chuông ngày khác không nhắc lịch này.
   int weekdays;
 
+  /// Lượng đã đặt, đã định dạng ("2 viên nang"), ghi sau tên trên thông báo.
+  String? amountText;
+
+  /// Các đoạn đọc to của lịch này (tên rồi lượng; đặc tả doc-to-nhac-uong); rỗng khi không bật đọc to.
+  List<PbSpeechPart> speech;
+
   List<Object?> _toList() {
-    return <Object?>[scheduleId, validFrom, validTo, name, weekdays];
+    return <Object?>[scheduleId, validFrom, validTo, name, weekdays, amountText, speech];
   }
 
   Object encode() {
@@ -277,6 +291,8 @@ class PbReminderEntry {
       validTo: result[2] as String?,
       name: result[3] as String?,
       weekdays: result[4]! as int,
+      amountText: result[5] as String?,
+      speech: (result[6]! as List<Object?>).cast<PbSpeechPart>(),
     );
   }
 
@@ -293,7 +309,9 @@ class PbReminderEntry {
         _deepEquals(validFrom, other.validFrom) &&
         _deepEquals(validTo, other.validTo) &&
         _deepEquals(name, other.name) &&
-        _deepEquals(weekdays, other.weekdays);
+        _deepEquals(weekdays, other.weekdays) &&
+        _deepEquals(amountText, other.amountText) &&
+        _deepEquals(speech, other.speech);
   }
 
   @override
@@ -302,7 +320,50 @@ class PbReminderEntry {
 
   @override
   String toString() {
-    return 'PbReminderEntry(scheduleId: $scheduleId, validFrom: $validFrom, validTo: $validTo, name: $name, weekdays: $weekdays)';
+    return 'PbReminderEntry(scheduleId: $scheduleId, validFrom: $validFrom, validTo: $validTo, name: $name, weekdays: $weekdays, amountText: $amountText, speech: $speech)';
+  }
+}
+
+/// Một đoạn đọc bằng một giọng: mã ngôn ngữ (`vi`, `en`…) và chữ.
+class PbSpeechPart {
+  PbSpeechPart({required this.lang, required this.text});
+
+  String lang;
+
+  String text;
+
+  List<Object?> _toList() {
+    return <Object?>[lang, text];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static PbSpeechPart decode(Object result) {
+    result as List<Object?>;
+    return PbSpeechPart(lang: result[0]! as String, text: result[1]! as String);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! PbSpeechPart || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(lang, other.lang) && _deepEquals(text, other.text);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'PbSpeechPart(lang: $lang, text: $text)';
   }
 }
 
@@ -649,23 +710,26 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is PbReminderEntry) {
       buffer.putUint8(133);
       writeValue(buffer, value.encode());
-    } else if (value is PbReminderSlot) {
+    } else if (value is PbSpeechPart) {
       buffer.putUint8(134);
       writeValue(buffer, value.encode());
-    } else if (value is PbWaterSlot) {
+    } else if (value is PbReminderSlot) {
       buffer.putUint8(135);
       writeValue(buffer, value.encode());
-    } else if (value is PbWorkoutPlan) {
+    } else if (value is PbWaterSlot) {
       buffer.putUint8(136);
       writeValue(buffer, value.encode());
-    } else if (value is PbLowStockEntry) {
+    } else if (value is PbWorkoutPlan) {
       buffer.putUint8(137);
       writeValue(buffer, value.encode());
-    } else if (value is PbExpiryEntry) {
+    } else if (value is PbLowStockEntry) {
       buffer.putUint8(138);
       writeValue(buffer, value.encode());
-    } else if (value is PbAppInfo) {
+    } else if (value is PbExpiryEntry) {
       buffer.putUint8(139);
+      writeValue(buffer, value.encode());
+    } else if (value is PbAppInfo) {
+      buffer.putUint8(140);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -688,16 +752,18 @@ class _PigeonCodec extends StandardMessageCodec {
       case 133:
         return PbReminderEntry.decode(readValue(buffer)!);
       case 134:
-        return PbReminderSlot.decode(readValue(buffer)!);
+        return PbSpeechPart.decode(readValue(buffer)!);
       case 135:
-        return PbWaterSlot.decode(readValue(buffer)!);
+        return PbReminderSlot.decode(readValue(buffer)!);
       case 136:
-        return PbWorkoutPlan.decode(readValue(buffer)!);
+        return PbWaterSlot.decode(readValue(buffer)!);
       case 137:
-        return PbLowStockEntry.decode(readValue(buffer)!);
+        return PbWorkoutPlan.decode(readValue(buffer)!);
       case 138:
-        return PbExpiryEntry.decode(readValue(buffer)!);
+        return PbLowStockEntry.decode(readValue(buffer)!);
       case 139:
+        return PbExpiryEntry.decode(readValue(buffer)!);
+      case 140:
         return PbAppInfo.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -1374,6 +1440,87 @@ abstract class SpeechFlutterApi {
         });
       }
     }
+  }
+}
+
+/// Đọc to bằng bộ đọc có sẵn trên máy (đặc tả doc-to-nhac-uong), chỉ dùng giọng đã tải, không cần mạng. Phần đọc khi
+/// chuông kêu nằm ở Android; kênh này để hỏi giọng và nghe thử.
+class ReminderSpeechHostApi {
+  /// Constructor for [ReminderSpeechHostApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  ReminderSpeechHostApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  /// Mã ngôn ngữ các giọng dùng được khi không có mạng; rỗng khi máy không có bộ đọc.
+  Future<List<String>> languages() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.wholewell.ReminderSpeechHostApi.languages$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return (pigeonVar_replyValue! as List<Object?>).cast<String>();
+  }
+
+  /// Đọc thử [parts]. Trả khi đọc xong hoặc bị dừng; false khi máy không đọc được. Đang đọc thì bỏ lần trước.
+  Future<bool> speak(List<PbSpeechPart> parts) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.wholewell.ReminderSpeechHostApi.speak$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[parts]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
+
+  Future<void> stop() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.wholewell.ReminderSpeechHostApi.stop$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// Mở phần giọng đọc trong cài đặt máy.
+  Future<void> openVoiceSettings() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.wholewell.ReminderSpeechHostApi.openVoiceSettings$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 }
 

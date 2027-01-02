@@ -110,6 +110,9 @@ abstract interface class SupplementRepository {
   /// Giữ số đơn vị trên nhãn đang lưu dù khác thư viện nhãn: không nhắc lại.
   Future<Result<void>> confirmServing(int id);
 
+  /// Tiếng đọc tên khi đọc to lời nhắc; null là tự nhận (đặc tả doc-to-nhac-uong).
+  Future<Result<void>> setSpeechLang(int id, NameLanguage? lang);
+
   /// Ẩn sản phẩm khỏi danh sách và kết thúc lịch của nó từ hôm nay (lịch sử đã uống giữ nguyên).
   Future<Result<void>> archiveProduct(int id);
 
@@ -239,6 +242,10 @@ class CachedSupplementRepository implements SupplementRepository {
 
   @override
   Future<Result<void>> confirmServing(int id) => writeJournal(_db, (j) => j.confirmProductServing(id));
+
+  @override
+  Future<Result<void>> setSpeechLang(int id, NameLanguage? lang) =>
+      writeJournal(_db, (j) => j.setProductSpeechLang(id, lang));
 
   @override
   Future<Result<void>> archiveProduct(int id) => writeJournal(_db, (j) => j.archiveProduct(id));

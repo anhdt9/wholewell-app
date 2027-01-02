@@ -65,7 +65,15 @@ class PbReminderLogRequest {
 /// Một lịch trong khung giờ nhắc: mã lịch, ngày hiệu lực `[validFrom, validTo)` (`YYYY-MM-DD`), tên sản phẩm (chỉ khi
 /// người dùng bật hiện tên trên thông báo).
 class PbReminderEntry {
-  PbReminderEntry({required this.scheduleId, required this.validFrom, this.validTo, this.name, required this.weekdays});
+  PbReminderEntry({
+    required this.scheduleId,
+    required this.validFrom,
+    this.validTo,
+    this.name,
+    required this.weekdays,
+    this.amountText,
+    required this.speech,
+  });
   int scheduleId;
   String validFrom;
   String? validTo;
@@ -73,6 +81,19 @@ class PbReminderEntry {
 
   /// Các thứ lịch chạy (mặt nạ 7 bit, bit 0 là thứ hai; 127 là mỗi ngày): chuông ngày khác không nhắc lịch này.
   int weekdays;
+
+  /// Lượng đã đặt, đã định dạng ("2 viên nang"), ghi sau tên trên thông báo.
+  String? amountText;
+
+  /// Các đoạn đọc to của lịch này (tên rồi lượng; đặc tả doc-to-nhac-uong); rỗng khi không bật đọc to.
+  List<PbSpeechPart> speech;
+}
+
+/// Một đoạn đọc bằng một giọng: mã ngôn ngữ (`vi`, `en`…) và chữ.
+class PbSpeechPart {
+  PbSpeechPart({required this.lang, required this.text});
+  String lang;
+  String text;
 }
 
 /// Một khung giờ nhắc: phút trong ngày và các lịch chưa kết thúc ở giờ đó (phần native tự chọn lịch theo ngày).
@@ -279,6 +300,24 @@ abstract class SpeechFlutterApi {
 
   /// Mã lỗi `SpeechRecognizer.ERROR_*` của Android.
   void onSpeechError(int code);
+}
+
+/// Đọc to bằng bộ đọc có sẵn trên máy (đặc tả doc-to-nhac-uong), chỉ dùng giọng đã tải, không cần mạng. Phần đọc khi
+/// chuông kêu nằm ở Android; kênh này để hỏi giọng và nghe thử.
+@HostApi()
+abstract class ReminderSpeechHostApi {
+  /// Mã ngôn ngữ các giọng dùng được khi không có mạng; rỗng khi máy không có bộ đọc.
+  @async
+  List<String> languages();
+
+  /// Đọc thử [parts]. Trả khi đọc xong hoặc bị dừng; false khi máy không đọc được. Đang đọc thì bỏ lần trước.
+  @async
+  bool speak(List<PbSpeechPart> parts);
+
+  void stop();
+
+  /// Mở phần giọng đọc trong cài đặt máy.
+  void openVoiceSettings();
 }
 
 /// Bản chụp lịch hôm nay cho widget 4×1: giờ, nhóm mã lịch và mô tả sản phẩm, thành phần chất đã xác nhận.

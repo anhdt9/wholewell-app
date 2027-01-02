@@ -78,6 +78,33 @@ class SheetActions extends StatelessWidget {
   );
 }
 
+/// Hai nút ngang nhau ở đáy bảng, việc chính bên phải; chữ từ 130% thì xếp dọc, việc chính ở trên.
+class ButtonPair extends StatelessWidget {
+  const ButtonPair({super.key, required this.first, required this.second});
+
+  /// Việc phụ (nút viền).
+  final Widget first;
+
+  /// Việc chính.
+  final Widget second;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.textScalerOf(context).scale(1) >= 1.3
+      ? Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: AppSpacing.sm,
+          children: [second, first],
+        )
+      : Row(
+          spacing: AppSpacing.sm,
+          children: [
+            Expanded(child: first),
+            Expanded(child: second),
+          ],
+        );
+}
+
 class _AdaptiveSheet extends StatefulWidget {
   const _AdaptiveSheet({
     required this.builder,

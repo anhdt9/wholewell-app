@@ -11,8 +11,12 @@ const testConsent = ConsentInput(contentVersion: 'test-1', ageYears: 35, caution
 
 const testPack = 'test-pack-1';
 
-/// Bỏ hai cột số viên mỗi lần của sản phẩm (v19), để giả lập CSDL v18.
+/// Bỏ cột giọng đọc tên của sản phẩm (v20), để giả lập CSDL v19.
+const dropProductSpeechLang = ['ALTER TABLE products DROP COLUMN speech_lang'];
+
+/// Bỏ hai cột số viên mỗi lần của sản phẩm (v19) và cột của v20, để giả lập CSDL v18.
 const dropProductUsualUnits = [
+  ...dropProductSpeechLang,
   'ALTER TABLE products DROP COLUMN usual_units',
   'ALTER TABLE products DROP COLUMN serving_checked',
 ];
