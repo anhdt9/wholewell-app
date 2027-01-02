@@ -161,6 +161,66 @@ Nhiều sản phẩm, khi mở rộng mỗi sản phẩm một dòng:
 | Lưu ý khi bật nhắc giờ lần đầu | • Thông báo nhắc uống bổ sung hiện tên sản phẩm và lượng đã đặt (ví dụ "2 viên"), cả trên màn hình khóa; không hiện tên chất hay hàm lượng. |
 | Chính sách quyền riêng tư | Khi bạn bật đọc to, app chuyển giờ, tên sản phẩm và lượng cho bộ đọc có sẵn trên máy. App chỉ dùng giọng đã tải về máy, không dùng giọng cần mạng. |
 
+## Bổ sung: tên ngắn khi đọc
+
+Trạng thái phần này: Nháp (chờ chủ dự án duyệt)
+
+Bảng "Giọng đọc tên" đổi tên thành **"Cách đọc tên"** vì giờ gồm cả tên và giọng. Wireframe dưới đây thay wireframe bảng ở trên.
+
+### Bảng "Cách đọc tên"
+
+```
+┌───────────────────────────────────────┐
+│ Cách đọc tên                        ✕ │
+│ Life Extension Calcium Citrate with   │
+│ Vitamin D                             │
+│                                       │
+│ ┌ Tên khi đọc ──────────────────────┐ │
+│ │ Canxi                           ⊗ │ │
+│ └───────────────────────────────────┘ │
+│   Để trống thì đọc tên đầy đủ.        │
+│                                       │
+│ Giọng đọc                             │
+│ (●) Tự động                           │
+│     Đang đọc bằng tiếng Việt          │
+│ ( ) Tiếng Việt                        │
+│ ( ) Tiếng Anh                         │
+│ ( ) Tiếng Pháp                        │
+│     Máy chưa có giọng này             │
+│ …                                     │
+│ [Tải giọng đọc]                       │
+│ ┌───────────────┐ ┌─────────────────┐ │
+│ │  ▶ Nghe thử   │ │      Lưu        │ │
+│ └───────────────┘ └─────────────────┘ │
+└───────────────────────────────────────┘
+```
+
+- Mở bảng không tự bật bàn phím, vì có người chỉ vào đổi giọng. Chạm ô mới gõ; "Xong" trên bàn phím chỉ đóng bàn phím.
+- ⊗ xóa chữ trong ô, chỉ hiện khi ô có chữ.
+- Dòng "Đang đọc bằng…" của Tự động đổi ngay theo chữ đang gõ.
+- "Nghe thử" và chạm một giọng đều đọc chữ đang gõ; ô trống thì đọc tên đầy đủ. Gõ tiếp thì dừng đọc.
+- Hai nút luôn nằm trên bàn phím.
+- Đã đổi tên hay giọng mà đóng bảng khi chưa lưu: hỏi "Bỏ thay đổi?" như các biểu mẫu khác.
+
+### Chi tiết sản phẩm, nhóm Quản lý
+
+```
+│ [♪] Cách đọc tên                    › │
+│     Canxi · Tự động                   │  ← chưa đặt tên ngắn: "Tự động"
+```
+
+Vẫn chỉ hiện khi đã bật đọc to.
+
+### Trạng thái và chữ
+
+| Trường hợp | Hiển thị |
+|---|---|
+| Ô trống | Để trống thì đọc tên đầy đủ. |
+| Chỉ có dấu, không có chữ hay số | Lỗi ngay dưới ô khi bấm Lưu hoặc Nghe thử: "Nhập ít nhất một chữ hoặc số." |
+| Đủ 60 ký tự | Không gõ thêm được |
+| Lưu lỗi, máy không đọc được | Hộp thoại như hiện nay, giữ nguyên chữ đang gõ |
+| Cỡ chữ 200% | Hai nút xếp dọc, bảng cuộn được |
+
 ## Kiểm theo nguyên tắc (`docs/design/README.md`)
 
 - [ ] Chỉ đọc lượng người dùng đã đặt, không khuyên

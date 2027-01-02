@@ -96,7 +96,7 @@ Cả hai cách ở bước 1 đều không được thì dừng và báo chủ d
 
 ## Bổ sung: tên ngắn khi đọc
 
-Trạng thái phần này: Nháp (chủ dự án yêu cầu 02/01/2027)
+Trạng thái phần này: Đã duyệt (chủ dự án, 02/01/2027)
 
 Tên trên nhãn thường dài, nghe lâu và khó nhận ra. Người dùng tự gõ tên ngắn cho từng sản phẩm, ví dụ "Life Extension Calcium Citrate with Vitamin D" đọc là "Canxi". Lúc 07:30 máy đọc: "Đến giờ uống, 7 giờ 30. Canxi. 2 viên nang."
 
