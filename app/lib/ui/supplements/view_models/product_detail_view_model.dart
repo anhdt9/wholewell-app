@@ -19,8 +19,11 @@ import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
 import '../../../domain/omega3_purity.dart';
 import '../../../domain/household.dart' show productUsage;
+import '../../../domain/label_serving.dart' show ServingMismatch;
+import '../../../domain/models/journal_entry_ref.dart' show UndoAction;
 import '../../../domain/timetable.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
+import '../../../domain/use_cases/serving_check_use_case.dart';
 import '../../../domain/use_cases/supplement_overlap_use_case.dart';
 import '../../common/view_models/schedule_pause_view_model.dart';
 import '../../schedule/view_models/edit_schedule_view_model.dart';
@@ -28,6 +31,7 @@ import 'confirm_ingredients_view_model.dart';
 import 'product_info_view_model.dart';
 
 export '../../../data/repositories/dsld_repository.dart' show DsldProductDetail;
+export '../../../domain/label_serving.dart' show ServingMismatch, isPillUnit;
 export '../../../domain/omega3_purity.dart'
     show Omega3Purity, Omega3PurityIssue, Omega3PurityResult, Omega3PurityUnavailable;
 export '../../../domain/use_cases/supplement_overlap_use_case.dart' show ProductOverlap;
@@ -51,6 +55,7 @@ class ProductDetailViewModel extends ChangeNotifier {
        _settingsRepo = settings,
        _dsld = dsld,
        _safety = ScheduleSafetyUseCase(pack),
+       _servingCheck = ServingCheckUseCase(dsld, pack),
        _overlap = SupplementOverlapUseCase(pack) {
     _detail = supplements.watchProduct(productId, _onDetail);
     _catalog = supplements.watchCatalog(notifyListeners, includeArchived: true);
@@ -63,6 +68,9 @@ class ProductDetailViewModel extends ChangeNotifier {
     readDeleteSummary = Command0(() => supplements.productDeleteSummary(productId));
     delete = Command0(_delete);
     saveIngredients = Command1((items) => supplements.saveIngredients(productId, items));
+    fixServing = Command0(_fixServing);
+    keepServing = Command0(() => supplements.confirmServing(productId));
+    dsld.addListener(_checkServing);
     _onDetail();
   }
 
@@ -74,6 +82,7 @@ class ProductDetailViewModel extends ChangeNotifier {
   final DsldRepository _dsld;
   final ScheduleSafetyUseCase _safety;
   final SupplementOverlapUseCase _overlap;
+  final ServingCheckUseCase _servingCheck;
 
   late final CacheHandle<ProductDetail?> _detail;
   late final CacheHandle<SupplementCatalog> _catalog;
@@ -149,6 +158,52 @@ class ProductDetailViewModel extends ChangeNotifier {
     final r = await _supplements.deleteProduct(productId);
     if (r is Err<void>) _frozen = null;
     return r;
+  }
+
+  /// Sửa số đơn vị trên nhãn theo thư viện nhãn; lịch và lần đã uống giữ nguyên số viên. Kết quả là việc Hoàn tác.
+  late final Command0<UndoAction> fixServing;
+
+  /// Giữ số đang lưu, không nhắc lại.
+  late final Command0<void> keepServing;
+
+  ServingMismatch? _mismatch;
+  int _checkSeq = 0;
+
+  /// Số đơn vị trên nhãn đang lưu khác thư viện nhãn (thẻ nhắc, đặc tả so-vien-thuc-uong); null khi không có gì cần nhắc.
+  ServingMismatch? get servingMismatch {
+    final p = _frozen == null ? _detail.value?.product : null;
+    final m = _mismatch;
+    return p == null || m == null || p.archived || p.servingChecked || p.unitsPerServing != m.savedUnits ? null : m;
+  }
+
+  void _checkServing() => unawaited(_runServingCheck());
+
+  Future<void> _runServingCheck() async {
+    final d = _detail.value;
+    if (_disposed || d == null) return;
+    final seq = ++_checkSeq;
+    final found = await _servingCheck(d.product, d.ingredients);
+    if (_disposed || seq != _checkSeq || identical(found, _mismatch)) return;
+    _mismatch = found;
+    notifyListeners();
+  }
+
+  Future<Result<UndoAction>> _fixServing() async {
+    final p = detail?.product;
+    final m = servingMismatch;
+    if (p == null || m == null) return Result.error(Exception('product $productId has no serving mismatch'));
+    Future<Result<void>> write(double units) => _supplements.updateProduct(
+      productId,
+      name: p.name,
+      countUnit: p.countUnit,
+      unitsPerServing: units,
+      usualUnits: p.usualUnits,
+      barcode: p.barcode,
+    );
+    return switch (await write(m.labelUnits)) {
+      Ok() => Result.ok(() => write(p.unitsPerServing)),
+      Err(:final error) => Result.error(error),
+    };
   }
 
   String? _labelBarcode;
@@ -309,6 +364,7 @@ class ProductDetailViewModel extends ChangeNotifier {
         unawaited(_loadLabel(bc));
       }
     }
+    _checkServing();
     notifyListeners();
   }
 
@@ -325,8 +381,13 @@ class ProductDetailViewModel extends ChangeNotifier {
   }
 
   /// Màn Sửa thông tin sản phẩm. Bên gọi hủy ViewModel khi màn đóng.
-  ProductInfoViewModel createEditInfo() =>
-      ProductInfoViewModel(supplements: _supplements, dsld: _dsld, editing: detail!.product);
+  ProductInfoViewModel createEditInfo() => ProductInfoViewModel(
+    supplements: _supplements,
+    dsld: _dsld,
+    editing: detail!.product,
+    savedIngredients: detail!.ingredients,
+    pack: pack,
+  );
 
   /// Màn Sửa thành phần với thành phần đang lưu. Bên gọi hủy ViewModel khi màn đóng.
   ConfirmIngredientsViewModel createEditIngredients() => ConfirmIngredientsViewModel(
@@ -349,6 +410,7 @@ class ProductDetailViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _dsld.removeListener(_checkServing);
     _midnight?.cancel();
     _detail.cancel();
     _catalog.cancel();
@@ -363,6 +425,8 @@ class ProductDetailViewModel extends ChangeNotifier {
     readDeleteSummary.dispose();
     delete.dispose();
     saveIngredients.dispose();
+    fixServing.dispose();
+    keepServing.dispose();
     super.dispose();
   }
 }

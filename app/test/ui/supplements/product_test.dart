@@ -71,6 +71,7 @@ ProductDetailViewModel _detailVm(FakeSupplementRepository supplements, FakeSched
 ProductInfoInput _input({
   String name = 'Kẽm',
   String ups = '1',
+  String usual = '',
   String box = '',
   String expiry = '',
   String barcode = '',
@@ -79,6 +80,7 @@ ProductInfoInput _input({
   barcode: barcode,
   countUnit: CountUnit.tablet,
   unitsPerServing: ups,
+  usualUnits: usual,
   boxRemaining: box,
   boxExpiry: expiry,
 );
@@ -90,6 +92,7 @@ void main() {
     addTearDown(create.dispose);
     expect(create.validate(_input(name: ' ')), ProductInfoError.nameRequired);
     expect(create.validate(_input(ups: '0')), ProductInfoError.servingsInvalid);
+    expect(create.validate(_input(usual: '0')), ProductInfoError.usualInvalid);
     expect(create.validate(_input(box: '-1')), ProductInfoError.boxRemainingNegative);
     expect(create.validate(_input(box: '30', expiry: '13/2027')), ProductInfoError.expiryInvalid);
     expect(create.validate(_input(box: '30', expiry: '05/2027')), isNull);
@@ -216,7 +219,7 @@ void main() {
     await pumpScreen(tester, ProductDetailScreen(viewModel: vm));
     expect(find.text('Kẽm 15'), findsOneWidget);
     expect(find.text('Còn 12\u00a0viên'), findsOneWidget);
-    expect(find.text('Thành phần mỗi khẩu phần (1)'), findsOneWidget);
+    expect(find.text('Thành phần trong 1 viên (1)'), findsOneWidget);
     expect(find.text('Mỗi ngày 1 viên lúc 08:00'), findsOneWidget);
     expect(find.text('Thêm lịch'), findsOneWidget);
     expect(find.text('Cách dùng trên nhãn'), findsOneWidget);
@@ -240,15 +243,13 @@ void main() {
     expect(find.text('Kẽm 15'), findsOneWidget);
   });
 
-  testWidgets('màn Chi tiết sản phẩm: Thành phần mỗi khẩu phần cùng kiểu mục nhãn, thu gọn sẵn, chạm để mở', (
-    tester,
-  ) async {
+  testWidgets('màn Chi tiết sản phẩm: mục Thành phần cùng kiểu mục nhãn, thu gọn sẵn, chạm để mở', (tester) async {
     final supplements = FakeSupplementRepository()..setDetail(_detail());
     final vm = _detailVm(supplements, FakeScheduleRepository());
     usePhoneViewport(tester, size: const Size(400, 1600));
     await pumpScreen(tester, ProductDetailScreen(viewModel: vm));
 
-    final section = find.widgetWithText(ExpansionTile, 'Thành phần mỗi khẩu phần (1)');
+    final section = find.widgetWithText(ExpansionTile, 'Thành phần trong 1 viên (1)');
     final label = find.widgetWithText(ExpansionTile, 'Cách dùng trên nhãn');
     expect(section, findsOneWidget);
     expect(label, findsOneWidget);
@@ -264,10 +265,10 @@ void main() {
     expect(tester.getTopLeft(find.text('Lịch')).dy, lessThan(tester.getTopLeft(find.text('Kho')).dy));
     // Thu gọn sẵn như hai mục nhãn: chạm tiêu đề thì mở, chạm lại thì thu gọn.
     expect(find.text('Kẽm'), findsNothing);
-    await tester.tap(find.text('Thành phần mỗi khẩu phần (1)'));
+    await tester.tap(find.text('Thành phần trong 1 viên (1)'));
     await tester.pumpAndSettle();
     expect(find.text('Kẽm'), findsOneWidget);
-    await tester.tap(find.text('Thành phần mỗi khẩu phần (1)'));
+    await tester.tap(find.text('Thành phần trong 1 viên (1)'));
     await tester.pumpAndSettle();
     expect(find.text('Kẽm'), findsNothing);
   });
@@ -335,6 +336,7 @@ void main() {
     );
 
     await tester.enterText(find.widgetWithText(TextField, 'Tên sản phẩm'), 'Kẽm mới');
+    await tester.enterText(find.widgetWithText(TextField, 'Lượng trên nhãn tính cho mấy viên?'), '1');
     final expiry = find.widgetWithText(TextField, 'Hạn dùng');
     await tester.ensureVisible(expiry);
     await tester.pumpAndSettle();

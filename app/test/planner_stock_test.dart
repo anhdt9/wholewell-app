@@ -403,11 +403,11 @@ void main() {
     testWidgets('Ghi lần uống: nhóm "Tính lần này là" đổi theo lượng đang gõ', (tester) async {
       await withClock(Clock.fixed(_now), () async {
         final doses = FakeSupplementDoseRepository()..candidate = (_, _, _, _) => _evening4();
-        final vm = _doseVm(doses);
+        final vm = _doseVm(doses, ingredients: const [_zinc]);
         usePhoneViewport(tester, size: const Size(400, 1200));
         await pumpScreen(tester, SupplementDoseScreen(viewModel: vm));
         expect(find.text('Lượng uống'), findsOneWidget);
-        expect(find.text('1 khẩu phần · mỗi khẩu phần 1 viên'), findsOneWidget);
+        expect(find.text('= 15\u00a0mg kẽm'), findsOneWidget);
         expect(find.text('Tính lần này là'), findsOneWidget);
         expect(find.text('Lần 20:00 theo lịch'), findsOneWidget);
         expect(find.text('Lịch 4 viên'), findsOneWidget);
@@ -416,7 +416,7 @@ void main() {
 
         await tester.enterText(find.byType(TextField), '4');
         await tester.pumpAndSettle();
-        expect(find.text('4 khẩu phần · mỗi khẩu phần 1 viên'), findsOneWidget);
+        expect(find.text('= 60\u00a0mg kẽm'), findsOneWidget);
         expect(vm.countsAsScheduled, isTrue);
 
         await tester.enterText(find.byType(TextField), '0');

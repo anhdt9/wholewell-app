@@ -1325,13 +1325,15 @@ class DriftJournalRepository implements JournalRepository {
   // ---------------------------------------------------------------- sản phẩm, kho, lịch
 
   @override
-  Future<int> addProduct(String name, CountUnit unit, double unitsPerServing, {String? barcode}) => _guard(
-    writes: JournalWrites.product,
-    () => _insert(
-      'INSERT INTO products (name, count_unit, units_per_serving, barcode, created_at) VALUES (?, ?, ?, ?, ?)',
-      [name, unit.name, unitsPerServing, barcode, _nowMs],
-    ),
-  );
+  Future<int> addProduct(String name, CountUnit unit, double unitsPerServing, {String? barcode, double? usualUnits}) =>
+      _guard(
+        writes: JournalWrites.product,
+        () => _insert(
+          'INSERT INTO products (name, count_unit, units_per_serving, barcode, usual_units, created_at) '
+          'VALUES (?, ?, ?, ?, ?, ?)',
+          [name, unit.name, unitsPerServing, barcode, usualUnits, _nowMs],
+        ),
+      );
 
   Product _productFromRow(Map<String, Object?> r) => Product(
     r['id']! as int,
@@ -1340,6 +1342,8 @@ class DriftJournalRepository implements JournalRepository {
     _d(r['units_per_serving']),
     barcode: r['barcode'] as String?,
     archived: (r['archived'] as int? ?? 0) != 0,
+    usualUnits: r['usual_units'] == null ? null : _d(r['usual_units']),
+    servingChecked: r['serving_checked'] == 1,
   );
 
   Future<Product> _product(int id) async {
@@ -1531,17 +1535,26 @@ class DriftJournalRepository implements JournalRepository {
     required CountUnit countUnit,
     required double unitsPerServing,
     String? barcode,
+    double? usualUnits,
   }) => _guard(
     writes: JournalWrites.updateProduct,
     () => db.transaction(() async {
       final before = await _product(id);
-      await _update('UPDATE products SET name = ?, count_unit = ?, units_per_serving = ?, barcode = ? WHERE id = ?', [
-        name,
-        countUnit.name,
-        unitsPerServing,
-        barcode,
-        id,
-      ]);
+      final sameServing =
+          before.unitsPerServing == unitsPerServing && before.countUnit == countUnit && before.barcode == barcode;
+      await _update(
+        'UPDATE products SET name = ?, count_unit = ?, units_per_serving = ?, barcode = ?, usual_units = ?, '
+        'serving_checked = ? WHERE id = ?',
+        [
+          name,
+          countUnit.name,
+          unitsPerServing,
+          barcode,
+          usualUnits,
+          if (sameServing && before.servingChecked) 1 else 0,
+          id,
+        ],
+      );
       // Lịch và lần uống lưu theo khẩu phần, người dùng đặt và xem theo đơn vị: đổi số đơn vị mỗi khẩu phần thì quy
       // đổi để số đơn vị giữ nguyên. Lượng chất đã ghi, dòng trừ kho, hộp không đổi (đặc tả product-serving-edit).
       if (before.unitsPerServing != unitsPerServing) {
@@ -1550,6 +1563,12 @@ class DriftJournalRepository implements JournalRepository {
         await _update('UPDATE dose_entries SET servings = servings * ? / ? WHERE product_id = ?', args);
       }
     }),
+  );
+
+  @override
+  Future<void> confirmProductServing(int id) => _guard(
+    writes: JournalWrites.product,
+    () => _update('UPDATE products SET serving_checked = 1 WHERE id = ?', [id]),
   );
 
   @override
@@ -1623,6 +1642,7 @@ class DriftJournalRepository implements JournalRepository {
     writes: JournalWrites.ingredients,
     () => db.transaction(() async {
       await _product(productId);
+      await _update('UPDATE products SET serving_checked = 0 WHERE id = ?', [productId]);
       await _update('DELETE FROM ingredients WHERE product_id = ?', [productId]);
       for (final item in items) {
         await _insert(

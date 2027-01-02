@@ -174,7 +174,9 @@ abstract final class JournalWrites {
     JournalTables.doseOccurrences,
     JournalTables.doseBoxDeductions,
   };
-  static const ingredients = {JournalTables.ingredients};
+
+  /// Sửa thành phần: bỏ dấu "giữ số khác nhãn" của sản phẩm (đặc tả so-vien-thuc-uong).
+  static const ingredients = {JournalTables.ingredients, JournalTables.products};
   static const box = {JournalTables.boxes};
   static const deleteBox = {JournalTables.boxes, JournalTables.doseBoxDeductions};
   static const schedule = {JournalTables.schedules};

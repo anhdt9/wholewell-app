@@ -13,6 +13,7 @@ import 'package:flutter/foundation.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
+import '../../../data/repositories/dsld_repository.dart';
 import '../../../data/repositories/household_repository.dart';
 import '../../../data/repositories/journal_day_repository.dart';
 import '../../../data/repositories/schedule_repository.dart';
@@ -22,6 +23,7 @@ import '../../../data/repositories/table_cache.dart';
 import '../../../domain/household.dart';
 import '../../../domain/use_cases/stock_overview_use_case.dart';
 import '../../../domain/use_cases/schedule_safety_use_case.dart';
+import '../../../domain/use_cases/serving_check_use_case.dart';
 
 export '../../../domain/household.dart' show ProductUsage;
 export '../../../domain/use_cases/stock_overview_use_case.dart' show ExpiryGroup, StockFilter, SupplementsRequest;
@@ -38,12 +40,15 @@ class SupplementsViewModel extends ChangeNotifier {
     required JournalDayRepository journalDay,
     required ReferencePack pack,
     HouseholdRepository? household,
+    DsldRepository? dsld,
   }) : _supplementsRepo = supplements,
        _householdRepo = household,
        _schedulesRepo = schedules,
        _settingsRepo = settings,
        _journalDayRepo = journalDay,
        _pack = pack,
+       _dsld = dsld,
+       _servingCheck = dsld == null ? null : ServingCheckUseCase(dsld, pack),
        _safety = ScheduleSafetyUseCase(pack);
 
   final SupplementRepository _supplementsRepo;
@@ -60,6 +65,38 @@ class SupplementsViewModel extends ChangeNotifier {
   final SettingsRepository _settingsRepo;
   final JournalDayRepository _journalDayRepo;
   final ReferencePack _pack;
+
+  /// Thư viện nhãn để tìm sản phẩm đang lưu số viên khác nhãn; null thì không có nhãn "Kiểm lại".
+  final DsldRepository? _dsld;
+  final ServingCheckUseCase? _servingCheck;
+  Set<int> _servingMismatches = const {};
+  int _checkSeq = 0;
+
+  /// Sản phẩm có thẻ nhắc "Số viên đang lưu khác nhãn" ở Chi tiết (thiết kế so-vien-thuc-uong).
+  bool needsServingCheck(int productId) => _servingMismatches.contains(productId);
+
+  void _onCatalog() {
+    notifyListeners();
+    _checkServings();
+  }
+
+  void _checkServings() => unawaited(_runServingCheck());
+
+  Future<void> _runServingCheck() async {
+    final check = _servingCheck;
+    final catalog = _catalog?.value;
+    if (_disposed || check == null || catalog == null) return;
+    final seq = ++_checkSeq;
+    final found = <int>{};
+    for (final s in catalog.products) {
+      if (await check(s.product, catalog.ingredients[s.product.id] ?? const []) != null) found.add(s.product.id);
+      if (_disposed || seq != _checkSeq) return;
+    }
+    if (setEquals(found, _servingMismatches)) return;
+    _servingMismatches = found;
+    notifyListeners();
+  }
+
   final ScheduleSafetyUseCase _safety;
 
   CacheHandle<SupplementCatalog>? _catalog;
@@ -79,7 +116,9 @@ class SupplementsViewModel extends ChangeNotifier {
   /// Bắt đầu nghe (gọi lại không sao).
   void activate() {
     if (_catalog != null || _disposed) return;
-    _catalog = _supplementsRepo.watchCatalog(notifyListeners);
+    _catalog = _supplementsRepo.watchCatalog(_onCatalog);
+    _dsld?.addListener(_checkServings);
+    _checkServings();
     _archived = _supplementsRepo.watchArchived(notifyListeners);
     _settings = _settingsRepo.watch(notifyListeners);
     _sets = _schedulesRepo.watchSets(notifyListeners);
@@ -440,6 +479,7 @@ class SupplementsViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    if (_catalog != null) _dsld?.removeListener(_checkServings);
     _midnight?.cancel();
     _catalog?.cancel();
     _archived?.cancel();

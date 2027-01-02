@@ -2215,12 +2215,6 @@ abstract class AppLocalizations {
   /// **'Giờ uống'**
   String get scheduleTime;
 
-  /// Đặt lịch: một khẩu phần.
-  ///
-  /// In vi, this message translates to:
-  /// **'1 khẩu phần = {units} {countUnit}'**
-  String scheduleServingHelper(String units, String countUnit);
-
   /// Đặt lịch: gợi ý theo quy tắc lịch.
   ///
   /// In vi, this message translates to:
@@ -2467,17 +2461,125 @@ abstract class AppLocalizations {
   /// **'Đơn vị đếm'**
   String get productCountUnitLabel;
 
-  /// Thông tin sản phẩm: ô số đơn vị mỗi khẩu phần.
+  /// Thông tin sản phẩm: số đơn vị mà lượng trên nhãn tính cho, cạnh nút Sửa (thiết kế so-vien-thuc-uong).
   ///
   /// In vi, this message translates to:
-  /// **'Số đơn vị mỗi khẩu phần'**
-  String get productUnitsPerServingLabel;
+  /// **'Nhãn ghi lượng cho {units} {countUnit}'**
+  String productLabelUnitsLine(String units, String countUnit);
 
-  /// Sửa sản phẩm đang dùng: chữ phụ dưới ô số đơn vị mỗi khẩu phần khi đổi số (đặc tả product-serving-edit).
+  /// Thông tin sản phẩm: ô số viên mà lượng trên nhãn tính cho.
   ///
   /// In vi, this message translates to:
-  /// **'Lịch và các lần đã uống giữ nguyên số {countUnit}. Lần uống tới tính lượng chất theo {units} {countUnit} một khẩu phần. Lượng thành phần vẫn là lượng mỗi khẩu phần: kiểm lại nếu đã nhập cho một {countUnit}.'**
-  String productServingChangeNote(String units, String countUnit);
+  /// **'Lượng trên nhãn tính cho mấy viên?'**
+  String get productLabelUnitsPillLabel;
+
+  /// Như productLabelUnitsPillLabel, đơn vị không phải viên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lượng trên nhãn tính cho bao nhiêu {countUnit}?'**
+  String productLabelUnitsLabel(String countUnit);
+
+  /// Dưới ô số viên mà lượng trên nhãn tính cho.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem dòng \"Serving Size\" trên nhãn. Không phải số viên bạn uống.'**
+  String get productLabelUnitsPillHelper;
+
+  /// Như productLabelUnitsPillHelper, đơn vị không phải viên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem dòng \"Serving Size\" trên nhãn. Không phải lượng bạn uống.'**
+  String get productLabelUnitsHelper;
+
+  /// Thông tin sản phẩm: ô số đơn vị người dùng uống mỗi lần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi lần uống'**
+  String get productUsualUnitsLabel;
+
+  /// Dưới ô Mỗi lần uống: lượng chất của số đang gõ.
+  ///
+  /// In vi, this message translates to:
+  /// **'{units} {countUnit} = {result}'**
+  String productDoseResult(String units, String countUnit, String result);
+
+  /// Dưới ô lượng khi ghi lần uống, đặt lịch: lượng chất của số đang gõ.
+  ///
+  /// In vi, this message translates to:
+  /// **'= {result}'**
+  String doseResultHelper(String result);
+
+  /// Lượng chất của một lần uống khi có nhiều hơn số chất nêu tên.
+  ///
+  /// In vi, this message translates to:
+  /// **'{amounts} và {count} chất khác'**
+  String doseResultMore(String amounts, int count);
+
+  /// Chi tiết sản phẩm: dòng dưới tên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi lần uống {units} {countUnit}'**
+  String productUsualUnitsLine(String units, String countUnit);
+
+  /// Ghi bổ sung: số đơn vị nút Ghi sẽ ghi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi lần {units} {countUnit}'**
+  String doseUsualEach(String units, String countUnit);
+
+  /// Chi tiết sản phẩm: thẻ nhắc số viên trên nhãn khác thư viện nhãn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số viên đang lưu khác nhãn'**
+  String get productServingDiffPillTitle;
+
+  /// Như productServingDiffPillTitle, đơn vị không phải viên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số {countUnit} đang lưu khác nhãn'**
+  String productServingDiffTitle(String countUnit);
+
+  /// Thẻ nhắc: app đang tính thấp hơn nhãn. amount là lượng kèm tên một chất.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thư viện nhãn: {amount} cho {labelUnits} {countUnit}. Đang lưu: cho {savedUnits} {countUnit}, nên app tính thấp hơn nhãn. Xem lại nhãn trên hộp.'**
+  String productServingDiffLess(String amount, String labelUnits, String savedUnits, String countUnit);
+
+  /// Thẻ nhắc: app đang tính cao hơn nhãn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thư viện nhãn: {amount} cho {labelUnits} {countUnit}. Đang lưu: cho {savedUnits} {countUnit}, nên app tính cao hơn nhãn. Xem lại nhãn trên hộp.'**
+  String productServingDiffMore(String amount, String labelUnits, String savedUnits, String countUnit);
+
+  /// Thẻ nhắc: nút sửa theo thư viện nhãn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa thành {units}'**
+  String productServingFix(String units);
+
+  /// Thẻ nhắc: nút giữ số đang lưu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ {units}'**
+  String productServingKeep(String units);
+
+  /// Thông báo nhỏ sau khi sửa số viên theo thư viện nhãn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sửa theo nhãn'**
+  String get productServingFixed;
+
+  /// Tab Bổ sung: nhãn ở sản phẩm có thẻ nhắc số viên khác nhãn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm lại'**
+  String get productServingCheckPill;
+
+  /// Sửa sản phẩm đang dùng: chữ phụ khi đổi số đơn vị mà lượng trên nhãn tính cho (đặc tả product-serving-edit).
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch và các lần đã uống giữ nguyên số {countUnit}. Lần uống tới tính lượng chất theo số mới.'**
+  String productServingChangeNote(String countUnit);
 
   /// Sửa sản phẩm đang dùng: chữ phụ dưới ô đơn vị đếm khi đổi đơn vị cùng nhóm.
   ///
@@ -2521,10 +2623,10 @@ abstract class AppLocalizations {
   /// **'Nhập tên sản phẩm.'**
   String get productNameRequired;
 
-  /// Thông tin sản phẩm: lỗi số đơn vị.
+  /// Thông tin sản phẩm: lỗi số trên nhãn, số mỗi lần uống.
   ///
   /// In vi, this message translates to:
-  /// **'Số đơn vị mỗi khẩu phần phải lớn hơn 0.'**
+  /// **'Nhập số lớn hơn 0.'**
   String get productServingsInvalid;
 
   /// Thêm sản phẩm: đã nhập hạn dùng mà để trống số còn lại.
@@ -2734,8 +2836,8 @@ abstract class AppLocalizations {
   /// Chi tiết sản phẩm: nhóm thành phần.
   ///
   /// In vi, this message translates to:
-  /// **'Thành phần mỗi khẩu phần ({count})'**
-  String productIngredientsTitle(int count);
+  /// **'Thành phần trong {units} {countUnit} ({count})'**
+  String productIngredientsTitle(String units, String countUnit, int count);
 
   /// Thành phần: chất không có tên.
   ///
@@ -3892,8 +3994,8 @@ abstract class AppLocalizations {
   /// Nhãn trình đọc màn hình của nút ghi nhanh.
   ///
   /// In vi, this message translates to:
-  /// **'Ghi 1 khẩu phần {name}'**
-  String doseQuickLogSemantics(String name);
+  /// **'Ghi {units} {countUnit} {name}'**
+  String doseQuickLogSemantics(String units, String countUnit, String name);
 
   /// Ghi bổ sung: chọn ghi một lần.
   ///
@@ -6535,12 +6637,6 @@ abstract class AppLocalizations {
   /// **'Nhãn không ghi'**
   String get doseVitEUnknown;
 
-  /// Thông tin sản phẩm từ DSLD: nhãn ghi theo thìa, lần xịt mà không ghi gam hay mL, hoặc ghi nhiều khẩu phần.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa rõ một khẩu phần là bao nhiêu. Nhập theo nhãn hoặc chọn đơn vị khác.'**
-  String get productServingUnclearHint;
-
   /// Sau khi ghi món: chất vẫn vượt giới hạn, kèm lượng trong ngày.
   ///
   /// In vi, this message translates to:
@@ -6648,18 +6744,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Nhập lượng lớn hơn 0.'**
   String get doseAmountInvalid;
-
-  /// Dưới ô lượng: quy ra khẩu phần theo số đang gõ.
-  ///
-  /// In vi, this message translates to:
-  /// **'{servings} khẩu phần · mỗi khẩu phần {units} {countUnit}'**
-  String amountServingHelper(String servings, String units, String countUnit);
-
-  /// Dưới ô lượng khi ô trống hoặc sai.
-  ///
-  /// In vi, this message translates to:
-  /// **'Mỗi khẩu phần {units} {countUnit}'**
-  String perServingHelper(String units, String countUnit);
 
   /// Đặt lịch: nhãn ô lượng.
   ///

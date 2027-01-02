@@ -245,7 +245,8 @@ abstract interface class FoodJournal {
 
 /// Sản phẩm bổ sung, hộp trong kho và lần uống.
 abstract interface class SupplementJournal {
-  Future<int> addProduct(String name, CountUnit unit, double unitsPerServing, {String? barcode});
+  /// [usualUnits]: số đơn vị người dùng uống mỗi lần, null là theo nhãn (đặc tả so-vien-thuc-uong).
+  Future<int> addProduct(String name, CountUnit unit, double unitsPerServing, {String? barcode, double? usualUnits});
   Future<Product> productById(int id);
 
   /// Sản phẩm có mã vạch [barcode]: sản phẩm đang dùng trước (mới thêm trước), không có thì sản phẩm đã lưu trữ
@@ -262,14 +263,20 @@ abstract interface class SupplementJournal {
   Future<bool> productInUse(int productId);
 
   /// Sửa sản phẩm. Đổi [unitsPerServing] thì khẩu phần của mọi lịch và lần uống của sản phẩm được quy đổi để số đơn
-  /// vị giữ nguyên; lượng chất đã ghi, dòng trừ kho, hộp không đổi. Một giao dịch.
+  /// vị giữ nguyên; lượng chất đã ghi, dòng trừ kho, hộp không đổi. Một giao dịch. Đổi mã vạch, đơn vị đếm hay
+  /// [unitsPerServing] thì bỏ dấu "giữ số khác nhãn" ([confirmProductServing]).
   Future<void> updateProduct(
     int id, {
     required String name,
     required CountUnit countUnit,
     required double unitsPerServing,
     String? barcode,
+    double? usualUnits,
   });
+
+  /// Người dùng chọn giữ số đơn vị trên nhãn đang lưu dù khác thư viện nhãn: không nhắc lại tới khi sản phẩm hay thành
+  /// phần được sửa (đặc tả so-vien-thuc-uong).
+  Future<void> confirmProductServing(int id);
 
   /// Ẩn sản phẩm khỏi danh sách và kết thúc mọi lịch của nó từ hôm nay; lần đã uống, hộp giữ nguyên.
   Future<void> archiveProduct(int id);

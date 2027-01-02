@@ -15,6 +15,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
+import '../../common/delete_undo.dart';
+import '../../common/dose_result.dart';
 import '../../common/form_dialog.dart';
 import '../../common/schedule_pause_sheets.dart';
 import '../../core/date_time_format.dart';
@@ -40,6 +42,58 @@ class ProductDetailScreen extends StatelessWidget {
     } finally {
       vm.dispose();
     }
+  }
+
+  /// "Sửa thành 1": ghi số theo thư viện nhãn, thẻ nhắc đóng, báo kèm Hoàn tác. Đang lưu thì chạm thêm bỏ qua.
+  Future<void> _fixServing(BuildContext context) async {
+    final cmd = viewModel.fixServing;
+    if (cmd.running || viewModel.keepServing.running) return;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    await cmd.execute();
+    final result = cmd.result;
+    cmd.clearResult();
+    if (result case Ok(value: final undo)) {
+      if (!messenger.mounted) return;
+      AppFeedback.show(
+        messenger,
+        l10n.productServingFixed,
+        action: SnackBarAction(label: l10n.undoAction, onPressed: undoReporting(messenger, l10n, undo)),
+      );
+    } else if (context.mounted) {
+      unawaited(showSaveFailedDialog(context));
+    }
+  }
+
+  /// "Giữ 4": không nhắc lại cho sản phẩm này.
+  Future<void> _keepServing(BuildContext context) async {
+    final cmd = viewModel.keepServing;
+    if (cmd.running || viewModel.fixServing.running) return;
+    await cmd.execute();
+    final failed = !cmd.completed;
+    cmd.clearResult();
+    if (failed && context.mounted) unawaited(showSaveFailedDialog(context));
+  }
+
+  /// Thẻ nhắc số viên đang lưu khác nhãn (thiết kế so-vien-thuc-uong).
+  Widget _servingNotice(BuildContext context, AppLocalizations l10n, ProductDetail d, ServingMismatch m) {
+    final unit = l10n.countUnit(d.product.countUnit);
+    final amount =
+        doseResultText(l10n, NutrientUnits.of(context), viewModel.pack, d.ingredients, 1, maxNames: 1, rest: false) ??
+        '';
+    final (label, saved) = (fmt(m.labelUnits), fmt(m.savedUnits));
+    return NoticeCard(
+      key: const ValueKey('serving-mismatch'),
+      tone: NoticeTone.warning,
+      title: isPillUnit(d.product.countUnit) ? l10n.productServingDiffPillTitle : l10n.productServingDiffTitle(unit),
+      message: m.countsLess
+          ? l10n.productServingDiffLess(amount, label, saved, unit)
+          : l10n.productServingDiffMore(amount, label, saved, unit),
+      actions: [
+        OutlinedButton(onPressed: () => _fixServing(context), child: Text(l10n.productServingFix(label))),
+        OutlinedButton(onPressed: () => _keepServing(context), child: Text(l10n.productServingKeep(saved))),
+      ],
+    );
   }
 
   Future<void> _archive(BuildContext context) async {
@@ -374,6 +428,9 @@ class ProductDetailScreen extends StatelessWidget {
     final history = vm.archivedInfo;
     final t = Theme.of(context).textTheme;
 
+    // Lượng của từng chất là lượng trong số đơn vị mà nhãn tính cho.
+    String ingredientsTitle(int count) => l10n.productIngredientsTitle(fmt(p.unitsPerServing), unit, count);
+
     const chevron = Chevron();
     final supplement = context.dsColors.series2;
     // Kho sắp hết hay đã hết: ô màu chú ý.
@@ -392,8 +449,10 @@ class ProductDetailScreen extends StatelessWidget {
             ObjectHeader(
               p.name,
               tags: [if (archived) StatusTag(l10n.productArchivedTag)],
-              subtitle: l10n.scheduleServingHelper(fmt(p.unitsPerServing), unit),
+              subtitle: l10n.productUsualUnitsLine(fmt(p.doseUnitsPrefill), unit),
             ),
+            if (vm.servingMismatch case final m?)
+              Gutter(top: AppSpacing.md, child: _servingNotice(context, l10n, detail, m)),
             if (!archived)
               ..._scheduleSection(context, l10n, vm, schedules, unit, chevron, supplement)
             else if (history != null)
@@ -467,11 +526,11 @@ class ProductDetailScreen extends StatelessWidget {
               child: GroupCard(
                 children: [
                   if (detail.ingredients.isEmpty)
-                    ListRow(leading: const IconBadge(AppDuotone.list), title: l10n.productIngredientsTitle(0))
+                    ListRow(leading: const IconBadge(AppDuotone.list), title: ingredientsTitle(0))
                   else
                     ExpandRow(
                       leading: const IconBadge(AppDuotone.list),
-                      title: l10n.productIngredientsTitle(detail.ingredients.length),
+                      title: ingredientsTitle(detail.ingredients.length),
                       children: [
                         // Chất có mức tham chiếu trước; chất không có mức tham chiếu gom xuống cuối dưới một tiêu đề, thay
                         // vì ghi "Không có mức tham chiếu" ở từng dòng (chủ dự án 07/12/2026).

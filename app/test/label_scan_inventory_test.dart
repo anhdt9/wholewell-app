@@ -296,6 +296,8 @@ void main() {
 
       // Nhập tên sản phẩm và hạn dùng sai rồi sửa thành đúng.
       await tester.enterText(find.widgetWithText(TextField, 'Tên sản phẩm'), 'Canxi D3 Test');
+      // Ảnh không có dòng Serving Size: app hỏi lượng trên nhãn tính cho mấy viên.
+      await tester.enterText(find.widgetWithText(TextField, 'Lượng trên nhãn tính cho mấy viên?'), '1');
       await tester.enterText(find.widgetWithText(TextField, 'Số còn lại'), '30');
       await tester.enterText(find.widgetWithText(TextField, 'Hạn dùng'), '13/2027');
       await tester.tap(find.text('Lưu'));
@@ -310,7 +312,7 @@ void main() {
       expect(find.text('Canxi D3 Test'), findsOneWidget);
       // Mục thành phần thu gọn sẵn: mở ra mới thấy lượng.
       expect(find.text('500 mg'), findsNothing);
-      await tester.tap(find.textContaining('Thành phần mỗi khẩu phần'));
+      await tester.tap(find.textContaining('Thành phần trong'));
       await tester.pumpAndSettle();
       expect(find.text('500 mg'), findsOneWidget);
       expect(find.textContaining('Còn 30\u00a0viên'), findsOneWidget);

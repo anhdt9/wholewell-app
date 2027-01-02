@@ -13,10 +13,12 @@ import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/amount_field.dart';
 import '../../common/common_widgets.dart';
+import '../../common/dose_result.dart';
 import '../../common/form_dialog.dart';
 import '../../common/schedule_pause_sheets.dart';
 import '../../common/ul_warning_sheet.dart';
 import '../../core/date_time_format.dart';
+import '../../core/nutrient_units.dart';
 import '../../labels.dart';
 import '../view_models/time_slot_view_model.dart';
 import '../../core/repeat_section.dart';
@@ -310,7 +312,7 @@ class _TimeSlotScreenState extends State<TimeSlotScreen> {
                 l10n,
                 label: l10n.scheduleAmountLabel,
                 product: product,
-                servings: vm.servingsOf(i),
+                result: doseResultText(l10n, NutrientUnits.of(context), vm.pack, vm.ingredientsOf(i), vm.servingsOf(i)),
                 errorText: _showErrors && vm.servingsOf(i) == null ? l10n.scheduleAmountError : null,
               ),
             ),

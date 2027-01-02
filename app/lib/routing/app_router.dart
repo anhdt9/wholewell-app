@@ -442,6 +442,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                   journalDay: context.read<JournalDayRepository>(),
                   pack: context.read<ReferencePack>(),
                   household: context.read<HouseholdRepository>(),
+                  dsld: context.read<DsldRepository>(),
                 ),
               ),
               ChangeNotifierProvider(

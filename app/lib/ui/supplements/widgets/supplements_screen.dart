@@ -142,6 +142,7 @@ class _SupplementsScreenState extends State<SupplementsScreen> {
             child: _ProductCard(
               summary: s,
               hasNotice: withNotice.contains(s.product.id),
+              checkServing: vm.needsServingCheck(s.product.id),
               ratio: _stockBarRatio(s),
               usages: usages[s.product.id] ?? const [],
               expiryGroups: vm.expiryGroupsOf(s.product.id),
@@ -418,6 +419,7 @@ class _ProductCard extends StatelessWidget {
   const _ProductCard({
     required this.summary,
     required this.hasNotice,
+    required this.checkServing,
     required this.ratio,
     required this.usages,
     required this.expiryGroups,
@@ -426,6 +428,9 @@ class _ProductCard extends StatelessWidget {
 
   final ProductSummary summary;
   final bool hasNotice;
+
+  /// Chi tiết sản phẩm đang có thẻ nhắc số viên khác nhãn.
+  final bool checkServing;
   final double ratio;
 
   /// Ai dùng sản phẩm dùng chung (rỗng: chỉ chủ máy, hay kho dùng chung tắt).
@@ -450,6 +455,7 @@ class _ProductCard extends StatelessWidget {
     final tags = [
       if (s.isLowStock) StatusTag(l10n.stockLowPill, tone: NoticeTone.warning),
       if (s.expiredRemaining > 0) StatusTag(l10n.stockExpired(fmt(s.expiredRemaining), u), tone: NoticeTone.error),
+      if (checkServing) StatusTag(l10n.productServingCheckPill, tone: NoticeTone.warning),
       if (hasNotice) StatusTag(l10n.scheduleNoticePill),
     ];
 

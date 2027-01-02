@@ -539,7 +539,12 @@ ConfirmIngredientsScreen testConfirmIngredientsScreen(
 
 /// Màn Thông tin sản phẩm cho sản phẩm mới (tên [name]), ViewModel đọc repository của [state].
 ProductInfoScreen testProductInfoScreen(AppBootstrap state, {String? name}) {
-  final vm = ProductInfoViewModel(supplements: state.supplementRepository, initialName: name);
+  final vm = ProductInfoViewModel(
+    supplements: state.supplementRepository,
+    initialName: name,
+    initialUnitsPerServing: 1,
+    pack: state.pack,
+  );
   addTearDown(vm.dispose);
   return ProductInfoScreen(viewModel: vm);
 }
@@ -552,6 +557,7 @@ SupplementsViewModel testSupplementsViewModel(AppBootstrap state) {
     settings: state.settingsRepository,
     journalDay: state.journalDayRepository,
     pack: state.pack,
+    dsld: state.dsldRepository,
   );
   addTearDown(vm.dispose);
   return vm;

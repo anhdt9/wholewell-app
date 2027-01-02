@@ -31,7 +31,7 @@ Không có số hay quy tắc dinh dưỡng mới. "Tối đa 3 lần chạm" l�
 ### Màn chọn sản phẩm (`SupplementDoseScreen`, bước `choosing`)
 
 - **Nút ghi nhanh:** mỗi dòng sản phẩm có thêm nút ghi nhanh ở bên phải, thay cho mũi tên. Chữ trên nút chốt ở bước thiết kế.
-  - Chạm nút: ghi 1 khẩu phần vào giờ hiện tại của ngày đang xem, giống giá trị mặc định khi mở màn nhập.
+  - Chạm nút: ghi 1 khẩu phần vào giờ hiện tại của ngày đang xem, giống giá trị mặc định khi mở màn nhập. Từ 01/01/2027, sản phẩm đã nhập "Mỗi lần uống" thì ghi số viên đó ([so-vien-thuc-uong](so-vien-thuc-uong.md)).
   - Chạm phần còn lại của dòng: mở màn nhập giờ và số khẩu phần như hiện nay.
 - **Sản phẩm không có nút:** sản phẩm không ra dòng chất nào (chưa có thành phần, hoặc thành phần chưa đủ chất, lượng, đơn vị). Lý do: `doseLinesFromIngredients` trả danh sách rỗng, nên lần ghi sẽ không đóng góp gì. Dòng vẫn chạm được để mở màn nhập như cũ.
 - **Hết hàng:** sản phẩm không còn hộp nào vẫn có nút. Cách ghi giống màn nhập hiện nay. Thông báo sau khi ghi giữ nút "Thêm hộp" như hiện nay.
