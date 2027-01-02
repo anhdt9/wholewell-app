@@ -1913,3 +1913,7 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - App Cài đặt của Samsung có hai danh sách mức; app đọc nhầm danh sách của Android gốc. Nay đọc danh sách của Samsung trước: 80%, 90%, 100%, 108%, 115%, 130%, 150%, 170%, 200%. Máy khác giữ như cũ.
     - Mức đã chọn từ trước mà thang mới không có (85%, 180%) vẫn giữ nguyên cỡ, thanh chỉ vào nấc gần nhất.
     - Đã đếm trên S24: thanh cỡ chữ của máy có chín nấc, nấc đầu là 80%.
+
+369. **Tab Hôm nay, Bổ sung về nền phẳng; giờ và pin không còn chìm** (chủ dự án yêu cầu 02/01/2027, nhánh `giao-dien/nen-phang-hai-tab`; sửa [thiết kế](design/giao-dien-sinh-dong.md)). **Code xong, chờ chủ dự án gộp.**
+    - Bỏ vầng màu phủ cả màn ở hai tab, ba tab cùng một nền. Các màn Nước uống, Lịch tập, Vận động 7 ngày, Chào mừng vẫn có vầng nhẹ ở đỉnh.
+    - Sửa lỗi: thanh trên trong suốt làm giờ, pin của máy thành chữ trắng trên nền sáng (đo trên S24: 1,3:1). Nay chữ tối trên nền sáng, sáng trên nền tối, ở mọi màn có vầng.

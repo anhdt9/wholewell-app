@@ -16,7 +16,6 @@ class DsAppBar extends StatefulWidget implements PreferredSizeWidget {
     this.actions = const [],
     this.actionsPadding,
     this.transparentWhenAtTop = false,
-    this.scrolledColor,
   }) : tab = false,
        excludeHeaderSemantics = false;
 
@@ -26,7 +25,6 @@ class DsAppBar extends StatefulWidget implements PreferredSizeWidget {
     this.titleSpacing,
     this.transparentWhenAtTop = false,
     this.excludeHeaderSemantics = false,
-    this.scrolledColor,
   }) : tab = true,
        leading = null,
        automaticallyImplyLeading = false,
@@ -39,8 +37,6 @@ class DsAppBar extends StatefulWidget implements PreferredSizeWidget {
   /// kèm vạch viền mờ [DsColors.borderSubtle].
   final bool transparentWhenAtTop;
 
-  /// Nền đặc khi nội dung cuộn dưới thanh (vd. `AmbientTopGlow.topTint` khi vầng phủ cả màn); null: nền màn.
-  final Color? scrolledColor;
   final Widget? leading;
   final bool automaticallyImplyLeading;
   final Widget? title;
@@ -91,7 +87,9 @@ class _DsAppBarState extends State<DsAppBar> {
   Widget build(BuildContext context) {
     final ds = context.dsColors;
     return AppBar(
-      backgroundColor: widget.transparentWhenAtTop && !_scrolledUnder ? Colors.transparent : widget.scrolledColor,
+      // Trong suốt nhưng giữ màu nền màn: `AppBar` chọn màu chữ giờ, pin theo độ sáng của nền thanh mà không tính độ
+      // trong, nên `Colors.transparent` (đen trong suốt) cho chữ trắng trên nền sáng.
+      backgroundColor: widget.transparentWhenAtTop && !_scrolledUnder ? ds.canvas.withValues(alpha: 0) : null,
       toolbarHeight: widget.preferredSize.height,
       leading: widget.leading,
       automaticallyImplyLeading: widget.automaticallyImplyLeading,
