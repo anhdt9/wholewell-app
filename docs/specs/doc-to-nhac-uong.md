@@ -1,7 +1,7 @@
 # Đặc tả: Đọc to khi đến giờ uống
 
-Trạng thái: Nháp (chủ dự án yêu cầu 02/01/2027)  <!-- Nháp | Đã duyệt -->
-Thiết kế UX: viết sau khi duyệt đặc tả (`docs/design/doc-to-nhac-uong.md`)
+Trạng thái: Đã duyệt (chủ dự án, 02/01/2027, theo cả bốn đề xuất)  <!-- Nháp | Đã duyệt -->
+Thiết kế UX: [docs/design/doc-to-nhac-uong.md](../design/doc-to-nhac-uong.md)
 Thứ tự MVP: bổ sung theo yêu cầu của chủ dự án
 
 ## Mục tiêu
@@ -99,9 +99,9 @@ Cả hai cách ở bước 1 đều không được thì dừng và báo chủ d
 - Tự gõ cách phát âm cho từng tên.
 - iOS.
 
-## Câu hỏi còn mở
+## Quyết định đã chốt (02/01/2027)
 
-1. **Lượng trên thông báo:** hiện thông báo chỉ ghi tên, không ghi lượng (chốt 11/12/2026). Có thêm "2 viên nang" vào chữ thông báo cho khớp với lời đọc không? Đề xuất: có.
-2. **Khi máy khóa:** vẫn đọc tên sản phẩm? Đề xuất: có, vì thông báo trên màn hình khóa cũng đã hiện tên.
-3. **Máy để rung hoặc im lặng:** không đọc? Đề xuất: không đọc.
-4. **Việc chạy nền thứ hai:** đồng ý thêm dịch vụ nền chỉ chạy trong lúc đọc? Bắt buộc nếu muốn đọc khi app đã đóng. Đề xuất: đồng ý.
+1. Chữ trên thông báo nhắc uống có thêm lượng đã đặt ("2 viên nang"), kể cả khi không bật đọc to. Thay quyết định 11/12/2026 (chỉ hiện tên). Vẫn không hiện tên chất hay hàm lượng.
+2. Máy khóa vẫn đọc tên sản phẩm, vì màn hình khóa đã hiện tên.
+3. Máy để rung, im lặng hoặc Không làm phiền thì không đọc.
+4. Thêm dịch vụ chạy nền thứ hai, chỉ chạy trong lúc đọc (ADR 0017).
