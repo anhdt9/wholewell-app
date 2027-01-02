@@ -421,13 +421,14 @@ class FakeSupplementRepository implements SupplementRepository {
     required String name,
     required CountUnit countUnit,
     required double unitsPerServing,
+    double? usualUnits,
     String? barcode,
     required List<IngredientDraft> ingredients,
     double? initialBoxRemaining,
     String? initialBoxExpiryMonth,
   }) async => _write(
     'addProduct:$name:${countUnit.name}:$unitsPerServing:$barcode:${ingredients.length}:$initialBoxRemaining:'
-    '$initialBoxExpiryMonth',
+    '$initialBoxExpiryMonth${usualUnits == null ? '' : ':usual$usualUnits'}',
     nextProductId,
   );
 
@@ -437,12 +438,17 @@ class FakeSupplementRepository implements SupplementRepository {
     required String name,
     required CountUnit countUnit,
     required double unitsPerServing,
+    double? usualUnits,
     String? barcode,
-  }) async => _write('updateProduct:$id:$name:${countUnit.name}:$unitsPerServing:$barcode', null);
+    List<IngredientDraft>? ingredients,
+  }) async => _write(
+    'updateProduct:$id:$name:${countUnit.name}:$unitsPerServing:$barcode'
+    '${usualUnits == null ? '' : ':usual$usualUnits'}${ingredients == null ? '' : ':lines${ingredients.length}'}',
+    null,
+  );
 
   @override
-  Future<Result<void>> saveIngredients(int productId, List<IngredientDraft> items) async =>
-      _write('saveIngredients:$productId:${items.length}', null);
+  Future<Result<void>> confirmServing(int id) async => _write('confirmServing:$id', null);
 
   @override
   Future<Result<void>> archiveProduct(int id) async => _write('archive:$id', null);

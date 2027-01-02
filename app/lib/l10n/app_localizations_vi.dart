@@ -1192,11 +1192,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get scheduleTime => 'Giờ uống';
 
   @override
-  String scheduleServingHelper(String units, String countUnit) {
-    return '1 khẩu phần = $units $countUnit';
-  }
-
-  @override
   String scheduleSuggestion(String message) {
     return 'Gợi ý: $message';
   }
@@ -1242,9 +1237,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get doseNotMarked => 'Chưa đánh dấu';
-
-  @override
-  String get doseMark => 'Đánh dấu';
 
   @override
   String rowActionSemantics(String action, String row, String time) {
@@ -1347,11 +1339,84 @@ class AppLocalizationsVi extends AppLocalizations {
   String get productCountUnitLabel => 'Đơn vị đếm';
 
   @override
-  String get productUnitsPerServingLabel => 'Số đơn vị mỗi khẩu phần';
+  String productLabelUnitsLine(String units, String countUnit) {
+    return 'Nhãn ghi lượng cho $units $countUnit';
+  }
 
   @override
-  String productServingChangeNote(String units, String countUnit) {
-    return 'Lịch và các lần đã uống giữ nguyên số $countUnit. Lần uống tới tính lượng chất theo $units $countUnit một khẩu phần. Lượng thành phần vẫn là lượng mỗi khẩu phần: kiểm lại nếu đã nhập cho một $countUnit.';
+  String get productLabelUnitsPillLabel => 'Lượng trên nhãn tính cho mấy viên?';
+
+  @override
+  String productLabelUnitsLabel(String countUnit) {
+    return 'Lượng trên nhãn tính cho bao nhiêu $countUnit?';
+  }
+
+  @override
+  String get productLabelUnitsPillHelper => 'Xem dòng \"Serving Size\" trên nhãn. Không phải số viên bạn uống.';
+
+  @override
+  String get productLabelUnitsHelper => 'Xem dòng \"Serving Size\" trên nhãn. Không phải lượng bạn uống.';
+
+  @override
+  String get productUsualUnitsLabel => 'Mỗi lần uống';
+
+  @override
+  String productDoseResult(String units, String countUnit, String result) {
+    return '$units $countUnit = $result';
+  }
+
+  @override
+  String doseResultHelper(String result) {
+    return '= $result';
+  }
+
+  @override
+  String doseResultMore(String amounts, int count) {
+    return '$amounts và $count chất khác';
+  }
+
+  @override
+  String doseUsualEach(String units, String countUnit) {
+    return 'Mỗi lần $units $countUnit';
+  }
+
+  @override
+  String get productServingDiffPillTitle => 'Số viên đang lưu khác nhãn';
+
+  @override
+  String productServingDiffTitle(String countUnit) {
+    return 'Số $countUnit đang lưu khác nhãn';
+  }
+
+  @override
+  String productServingDiffLess(String amount, String labelUnits, String savedUnits, String countUnit) {
+    return 'Thư viện nhãn: $amount cho $labelUnits $countUnit. Đang lưu: cho $savedUnits $countUnit, nên app tính thấp hơn nhãn. Xem lại nhãn trên hộp.';
+  }
+
+  @override
+  String productServingDiffMore(String amount, String labelUnits, String savedUnits, String countUnit) {
+    return 'Thư viện nhãn: $amount cho $labelUnits $countUnit. Đang lưu: cho $savedUnits $countUnit, nên app tính cao hơn nhãn. Xem lại nhãn trên hộp.';
+  }
+
+  @override
+  String productServingFix(String units) {
+    return 'Sửa thành $units';
+  }
+
+  @override
+  String productServingKeep(String units) {
+    return 'Giữ $units';
+  }
+
+  @override
+  String get productServingFixed => 'Đã sửa theo nhãn';
+
+  @override
+  String get productServingCheckPill => 'Kiểm lại';
+
+  @override
+  String productServingChangeNote(String countUnit) {
+    return 'Lịch và các lần đã uống giữ nguyên số $countUnit. Lần uống tới tính lượng chất theo số mới.';
   }
 
   @override
@@ -1377,7 +1442,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get productNameRequired => 'Nhập tên sản phẩm.';
 
   @override
-  String get productServingsInvalid => 'Số đơn vị mỗi khẩu phần phải lớn hơn 0.';
+  String get productServingsInvalid => 'Nhập số lớn hơn 0.';
 
   @override
   String get boxRemainingMissing => 'Nhập số còn lại để lưu hạn dùng.';
@@ -1419,9 +1484,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get productManage => 'Quản lý';
-
-  @override
-  String get productEditInfo => 'Sửa thông tin sản phẩm';
 
   @override
   String get productArchiveBody =>
@@ -1517,15 +1579,48 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String productIngredientsTitle(int count) {
-    return 'Thành phần mỗi khẩu phần ($count)';
+  String get productLabelSection => 'Theo nhãn';
+
+  @override
+  String get productUsageSection => 'Bạn uống';
+
+  @override
+  String get productServingRow => 'Khẩu phần';
+
+  @override
+  String productAppCounts(String amount) {
+    return 'App tính: $amount';
+  }
+
+  @override
+  String productAppCountsOf(String amount, String nutrient) {
+    return 'App tính: $amount $nutrient';
+  }
+
+  @override
+  String get productLabelOthers => 'Nhãn còn ghi';
+
+  @override
+  String get productPerDay => 'Mỗi ngày theo lịch';
+
+  @override
+  String get productMaxDay => 'Ngày uống nhiều nhất';
+
+  @override
+  String productMoreNutrients(int count) {
+    return 'Xem thêm $count chất';
+  }
+
+  @override
+  String get productNoIngredients => 'Chưa có thành phần';
+
+  @override
+  String productLinesNeedReview(int count) {
+    return 'Còn $count dòng cần kiểm. Chạm từng dòng để sửa.';
   }
 
   @override
   String get ingredientOther => 'Chất khác';
-
-  @override
-  String get ingredientNoReference => 'Không có mức tham chiếu';
 
   @override
   String get ingredientUnknownForm => 'Chưa rõ dạng';
@@ -1534,21 +1629,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get ingredientVitEUnknownForm => 'dạng chưa rõ, tính như dạng tổng hợp';
 
   @override
-  String ingredientLabelAmount(String amount, String unit) {
-    return 'nhãn $amount $unit';
-  }
-
-  @override
   String get productSuggestedUse => 'Cách dùng trên nhãn';
 
   @override
   String get productOtherIngredients => 'Thành phần khác (theo nhãn)';
-
-  @override
-  String get productEditIngredients => 'Sửa thành phần';
-
-  @override
-  String get productSchedules => 'Lịch';
 
   @override
   String get productNoSchedule => 'Chưa có lịch uống';
@@ -2203,8 +2287,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get doseQuickLog => 'Ghi';
 
   @override
-  String doseQuickLogSemantics(String name) {
-    return 'Ghi 1 khẩu phần $name';
+  String doseQuickLogSemantics(String units, String countUnit, String name) {
+    return 'Ghi $units $countUnit $name';
   }
 
   @override
@@ -3030,9 +3114,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get todayTakeEarly => 'Uống sớm?';
 
   @override
-  String get todayMark => 'Đánh dấu';
-
-  @override
   String get todayHideDoseTooltip => 'Ẩn tới giờ uống';
 
   @override
@@ -3814,9 +3895,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get doseVitEUnknown => 'Nhãn không ghi';
 
   @override
-  String get productServingUnclearHint => 'Chưa rõ một khẩu phần là bao nhiêu. Nhập theo nhãn hoặc chọn đơn vị khác.';
-
-  @override
   String feedbackStillOverAmount(String name, String amount, String unit) {
     return '$name vẫn vượt giới hạn: $amount $unit';
   }
@@ -3881,16 +3959,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get doseAmountInvalid => 'Nhập lượng lớn hơn 0.';
-
-  @override
-  String amountServingHelper(String servings, String units, String countUnit) {
-    return '$servings khẩu phần · mỗi khẩu phần $units $countUnit';
-  }
-
-  @override
-  String perServingHelper(String units, String countUnit) {
-    return 'Mỗi khẩu phần $units $countUnit';
-  }
 
   @override
   String get scheduleAmountLabel => 'Lượng mỗi lần';
@@ -4400,11 +4468,6 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String productScheduleAnytimeLine(String days, String amount, String unit) {
     return '$days: $amount $unit, không giờ cố định';
-  }
-
-  @override
-  String doseMarkAll(int count) {
-    return 'Đánh dấu cả $count';
   }
 
   @override

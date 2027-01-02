@@ -27,15 +27,16 @@ final _noon = DateTime(2026, 12, 10, 12, 5);
 
 List<WaterSlotInput> _every2h() => [for (var t = 7 * 60; t <= 21 * 60; t += 120) (timeOfDay: t, ml: 250)];
 
-ReminderLogRequest _request(int slotId, DateTime tappedAt, {String day = _day, int id = 1}) => ReminderLogRequest(
-  id: id,
-  day: day,
-  timeOfDayMinutes: 660,
-  scheduleIds: const [],
-  tappedAt: tappedAt,
-  deadline: tappedAt.add(const Duration(seconds: 8)),
-  waterSlotId: slotId,
-);
+ReminderLogRequest _request(int slotId, DateTime tappedAt, {String day = _day, int id = 1, int minutes = 660}) =>
+    ReminderLogRequest(
+      id: id,
+      day: day,
+      timeOfDayMinutes: minutes,
+      scheduleIds: const [],
+      tappedAt: tappedAt,
+      deadline: tappedAt.add(const Duration(seconds: 8)),
+      waterSlotId: slotId,
+    );
 
 Future<AppBootstrap> _ready(FakeNotificationService notifications) async {
   final state = testApp(repo: memoryJournalRepository(), notifications: notifications);
@@ -68,12 +69,12 @@ void main() {
     Future<int> slotAt(int timeOfDay) async =>
         (await journal.waterSchedule())!.slots.firstWhere((s) => s.timeOfDay == timeOfDay).id;
 
-    test('ghi lượng của giờ lúc bấm, đánh dấu ngày của lần nhắc; bấm lại không ghi thêm', () async {
+    test('ghi lượng của giờ đúng giờ hẹn, đánh dấu ngày của lần nhắc; bấm lại không ghi thêm', () async {
       final slot = await slotAt(660);
       final done = await useCase.log(_request(slot, _noon));
       expect(done, (result: ReminderLogResult.logged, confirmCount: 1));
       final water = (await journal.waterOn(_day)).single;
-      expect((water.ml, water.at), (250, _noon));
+      expect((water.ml, water.at), (250, DateTime(2026, 12, 10, 11)));
       expect((await journal.waterOccurrencesOn(_day)).single.slotId, slot);
       expect(
         (await useCase.log(_request(slot, _noon))).result,
@@ -83,14 +84,14 @@ void main() {
       expect(await journal.waterOn(_day), hasLength(1));
     });
 
-    test('bấm sau nửa đêm: dấu của giờ hôm qua, nước tính vào ngày uống thật', () async {
+    test('bấm sau nửa đêm: dấu và nước đều thuộc giờ của hôm qua', () async {
       final slot = await slotAt(1260);
       now = DateTime(2026, 12, 11, 0, 20);
-      final done = await useCase.log(_request(slot, now));
+      final done = await useCase.log(_request(slot, now, minutes: 1260));
       expect(done.result, ReminderLogResult.logged);
       expect((await journal.waterOccurrencesOn(_day)).single.slotId, slot);
-      expect(await journal.waterOn(_day), isEmpty);
-      expect(await journal.waterOn('2026-12-11'), hasLength(1));
+      expect((await journal.waterOn(_day)).single.at, DateTime(2026, 12, 10, 21));
+      expect(await journal.waterOn('2026-12-11'), isEmpty);
     });
 
     test('quá hạn, giờ đã bỏ, thiếu mã giờ: chưa ghi được, không ném lỗi', () async {

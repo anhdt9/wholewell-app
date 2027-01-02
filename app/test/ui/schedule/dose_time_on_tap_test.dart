@@ -70,7 +70,21 @@ Future<AppBootstrap> _readyState(ReferencePack pack) async {
 void main() {
   final pack = ReferencePack.fromJsonString(File('assets/reference_pack.json').readAsStringSync());
 
-  group('L1: giờ ghi lấy lúc chạm, màn tự đổi pha', () {
+  group('L1: màn tự đổi pha; "Đã uống" ghi đúng giờ lịch (chủ dự án yêu cầu 02/01/2027)', () {
+    test('giờ ghi khi bấm: từ giờ lịch trở đi, kể cả hôm sau, là giờ lịch; bấm sớm là lúc bấm', () {
+      DateTime tap(DateTime now) => doseTimeAtTap(timeOfDay: 8 * 60, day: '2026-11-29', now: now);
+      final at = DateTime(2026, 11, 29, 8);
+      expect(tap(DateTime(2026, 11, 29, 7, 30)), DateTime(2026, 11, 29, 7, 30));
+      for (final now in [
+        at,
+        DateTime(2026, 11, 29, 9, 30),
+        DateTime(2026, 11, 29, 15),
+        DateTime(2026, 11, 30, 0, 30),
+      ]) {
+        expect(tap(now), at, reason: '$now');
+      }
+    });
+
     test('mốc đổi pha kế tiếp: vào khung (−2 giờ), 1 giờ trước, đúng giờ uống, quá giờ (+2 giờ), nửa đêm', () {
       final times = [8 * 60];
       expect(nextSchedulePhaseChange(times, DateTime(2026, 11, 29, 5)), DateTime(2026, 11, 29, 5, 59, 1));
@@ -92,14 +106,14 @@ void main() {
       }
     });
 
-    testWidgets('Lần uống hôm nay: mở lúc 08:05, chạm "Đã uống" lúc 08:40 thì ghi 08:40', (tester) async {
+    testWidgets('Lần uống hôm nay: mở lúc 08:05, chạm "Đã uống" lúc 08:40 thì ghi 08:00', (tester) async {
       var now = DateTime(2026, 11, 29, 8, 5);
       final f = _todayDoses(() => now);
       await pumpScreen(tester, TodayDosesScreen(viewModel: f.vm));
       now = DateTime(2026, 11, 29, 8, 40);
       await tester.tap(find.widgetWithText(FilledButton, 'Đã uống'));
       await tester.pumpAndSettle();
-      expect(f.doses.calls, ['take:1:2026-11-29:08:40:ask']);
+      expect(f.doses.calls, ['take:1:2026-11-29:08:00:ask']);
     });
 
     testWidgets('Lần uống hôm nay: nút tự đổi từ "Uống sớm?" sang "Đã uống" khi tới đúng giờ uống', (tester) async {
@@ -126,10 +140,12 @@ void main() {
       expect(f.vm.day, '2026-11-30');
       await tester.tap(find.widgetWithText(FilledButton, 'Đã uống'));
       await tester.pumpAndSettle();
-      expect(f.doses.calls, ['take:1:2026-11-30:08:10:ask']);
+      expect(f.doses.calls, ['take:1:2026-11-30:08:00:ask']);
     });
 
-    testWidgets('thẻ lần uống kế tiếp ở Hôm nay: ghi giờ lúc chạm; đã ra khỏi khung thì không ghi', (tester) async {
+    testWidgets('thẻ lần uống kế tiếp ở Hôm nay: dựng lúc 08:05, chạm lúc 10:30 (đã quá giờ) vẫn ghi 08:00', (
+      tester,
+    ) async {
       var now = DateTime(2026, 11, 29, 8, 5);
       await withClock(Clock(() => now), () async {
         final state = await _readyState(pack);
@@ -158,27 +174,16 @@ void main() {
 
         final take = find.widgetWithText(FilledButton, 'Đã uống');
         expect(take, findsOneWidget);
-        // Màn đã dựng lúc 08:05; chạm lúc 10:30 (đã quá giờ): không ghi, thẻ đổi sang "Đánh dấu".
         now = DateTime(2026, 11, 29, 10, 30);
         await tester.tap(take);
         await tester.pumpAndSettle();
-        expect((await state.dayData()).doses, isEmpty);
-        expect(find.widgetWithText(OutlinedButton, 'Đánh dấu'), findsOneWidget);
-
-        // Lùi về 08:40 (trong khung): thẻ tự đổi khi app trở lại, ghi đúng 08:40.
-        now = DateTime(2026, 11, 29, 8, 40);
-        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-        await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(FilledButton, 'Đã uống'));
-        await tester.pumpAndSettle();
-        final dose = (await state.dayData()).doses.single;
-        expect(dose.at, DateTime(2026, 11, 29, 8, 40));
+        expect((await state.dayData()).doses.single.at, DateTime(2026, 11, 29, 8));
       });
     });
 
-    testWidgets('thẻ lần uống quá giờ ở Hôm nay: chạm thẻ mở Lần uống hôm nay ở đúng giờ đó (rà soát UX 09/12, U2); '
-        '"Đánh dấu" hỏi giờ ngay trên thẻ (ux-thao-tac-2026-12-18, mục 7)', (tester) async {
+    testWidgets('thẻ lần uống quá giờ ở Hôm nay: chạm thẻ mở Lần uống hôm nay ở đúng giờ đó (rà soát UX 09/12, U2)', (
+      tester,
+    ) async {
       await withClock(Clock.fixed(DateTime(2026, 11, 29, 10, 30)), () async {
         final state = await _readyState(pack);
         addTearDown(state.dispose);
@@ -203,13 +208,6 @@ void main() {
         await pumpWholeWellApp(tester, state);
         await tester.pumpAndSettle();
 
-        await tester.tap(find.widgetWithText(OutlinedButton, 'Đánh dấu'));
-        await tester.pumpAndSettle();
-        expect(find.byType(TodayDosesScreen), findsNothing);
-        expect(find.text('OK'), findsOneWidget, reason: 'bộ chọn giờ mở ngay trên Hôm nay');
-        await tester.tap(find.text('Huỷ'));
-        await tester.pumpAndSettle();
-
         await tester.tap(find.text('Lần uống 08:00'));
         await tester.pumpAndSettle();
         expect(tester.widget<TodayDosesScreen>(find.byType(TodayDosesScreen)).initialTime, 8 * 60);
@@ -230,7 +228,7 @@ void main() {
         now: () => now,
       );
       addTearDown(vm.dispose);
-      expect(vm.logAt, DateTime(2026, 11, 30, 0, 30));
+      expect((vm.pickedMinutes, vm.logAt), (23 * 60, DateTime(2026, 11, 29, 23)), reason: 'điền sẵn giờ lịch');
       vm.setPickedMinutes(23 * 60);
       expect(vm.logAt, DateTime(2026, 11, 29, 23));
       // Mở sheet lúc 08:30, chờ tới 08:33 rồi chọn 08:33: vẫn là hôm nay.
@@ -274,9 +272,9 @@ void main() {
         today.setPickedMinutes(13 * 60);
         expect((today.logAt, today.timeNotYet), (DateTime(2026, 11, 30, 13), false));
 
-        // 09:00 mở lại nhắc 08:00 của hôm qua: chọn 08:00 là hôm qua; chưa chọn thì là lúc này.
+        // 09:00 mở lại nhắc 08:00 của hôm qua: điền sẵn và chọn 08:00 đều là hôm qua.
         final late = sheet(DateTime(2026, 11, 30, 9), 8 * 60, '2026-11-29');
-        expect(late.logAt, DateTime(2026, 11, 30, 9));
+        expect(late.logAt, DateTime(2026, 11, 29, 8));
         late.setPickedMinutes(8 * 60);
         expect(late.logAt, DateTime(2026, 11, 29, 8));
         // 00:30 xác nhận nhắc 23:00 hôm qua, chọn 00:20: là hôm nay.

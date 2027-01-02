@@ -2,6 +2,7 @@
 
 Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Thiết kế UX: [docs/design/product-serving-edit.md](../design/product-serving-edit.md)
+Cập nhật 01/01/2027: ô "Số đơn vị mỗi khẩu phần" thành dòng "Nhãn ghi lượng cho …" và ô "Mỗi lần uống" ([so-vien-thuc-uong](so-vien-thuc-uong.md)); việc quy đổi khi sửa số trên nhãn giữ nguyên như dưới đây.
 Thứ tự MVP: việc còn treo của [rà soát Flutter 08/12/2026](../audit-flutter-best-practices-2026-12-08.md), mục 9.1 ("Sửa đơn vị đếm, khẩu phần của sản phẩm đã có hộp, lịch"; [status.md](../status.md), mục 158).
 
 ## Mục tiêu

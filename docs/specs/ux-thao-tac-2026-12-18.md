@@ -42,7 +42,7 @@ Bớt chạm ở bốn luồng còn dài: đánh dấu bù nhiều lần uống,
    - Thêm sản phẩm từ thư viện thì điền sẵn ô "Số còn lại" khi đơn vị là viên (viên nén, viên nang, viên nang mềm) và đơn vị đếm gợi ý cũng là viên, hoặc hai đơn vị trùng nhau (gói).
    - mL, g, oz, lb, "ct" thì để trống.
    - Người dùng vẫn sửa được. Thư viện lên bản `2026.01.16-4`; tệp nén tăng khoảng 0,26 MB.
-7. **Lần quá giờ ở thẻ Hôm nay**: "Đánh dấu" (1 lần) hoặc "Đánh dấu cả {n}" (từ 2 lần) mở thẳng bộ chọn giờ trên thẻ, rồi ghi cả khung giờ như nút nhóm của Lần uống hôm nay.
+7. **Lần quá giờ ở thẻ Hôm nay** (từ 02/01/2027 thay bằng "Đã uống" ghi đúng giờ lịch, không hỏi giờ: [next-dose-card](next-dose-card.md)): "Đánh dấu" (1 lần) hoặc "Đánh dấu cả {n}" (từ 2 lần) mở thẳng bộ chọn giờ trên thẻ, rồi ghi cả khung giờ như nút nhóm của Lần uống hôm nay.
    - Giờ mặc định là lúc chạm (rà soát 03/12 đã chốt). Giờ chưa tới thì báo, không ghi.
    - Lần của ngày trước, hoặc đã được đánh dấu ở nơi khác, thì mở Lần uống hôm nay như trước.
 

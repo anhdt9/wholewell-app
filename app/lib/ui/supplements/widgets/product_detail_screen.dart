@@ -1,5 +1,5 @@
-/// Màn Sản phẩm (K2): tên, kho, thành phần mỗi khẩu phần, cách dùng trên nhãn, lịch uống, quản lý; nút "Ghi lần
-/// uống" ghim đáy. Cuối nhóm Quản lý luôn có "Xóa hẳn sản phẩm" (đặc tả product-delete). Sản phẩm đã lưu trữ (đặc tả
+/// Màn Sản phẩm (K2): tên, lịch uống, lượng uống mỗi ngày, kho, thông tin đúng như nhãn, quản lý; nút "Ghi lần uống"
+/// ghim đáy. Cuối nhóm Quản lý luôn có "Xóa hẳn sản phẩm" (đặc tả product-delete). Sản phẩm đã lưu trữ (đặc tả
 /// archived-products): nhãn "Đã lưu trữ", số lần đã uống thay nhóm Lịch, không có "Lưu trữ sản phẩm"; nút ghim đáy là
 /// "Dùng lại".
 library;
@@ -15,6 +15,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../routing/app_router.dart';
 import '../../common/common_widgets.dart';
+import '../../common/delete_undo.dart';
+import '../../common/dose_result.dart';
 import '../../common/form_dialog.dart';
 import '../../common/schedule_pause_sheets.dart';
 import '../../core/date_time_format.dart';
@@ -22,9 +24,9 @@ import '../../core/nutrient_units.dart';
 import '../../labels.dart';
 import '../../schedule/widgets/edit_schedule_screen.dart';
 import '../view_models/product_detail_view_model.dart';
-import 'confirm_ingredients_screen.dart';
 import '../../common/forecast_text.dart';
 import 'product_info_screen.dart';
+import 'product_label_sections.dart';
 import '../../core/push_once.dart';
 import '../../core/system_bar_padding.dart';
 
@@ -33,13 +35,65 @@ class ProductDetailScreen extends StatelessWidget {
 
   final ProductDetailViewModel viewModel;
 
-  Future<void> _editInfo(BuildContext context) async {
-    final vm = viewModel.createEditInfo();
+  Future<void> _edit(BuildContext context) async {
+    final vm = viewModel.createEdit();
     try {
       await context.pushScreenOnce<bool>((_) => ProductInfoScreen(viewModel: vm));
     } finally {
       vm.dispose();
     }
+  }
+
+  /// "Sửa thành 1": ghi số theo thư viện nhãn, thẻ nhắc đóng, báo kèm Hoàn tác. Đang lưu thì chạm thêm bỏ qua.
+  Future<void> _fixServing(BuildContext context) async {
+    final cmd = viewModel.fixServing;
+    if (cmd.running || viewModel.keepServing.running) return;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    await cmd.execute();
+    final result = cmd.result;
+    cmd.clearResult();
+    if (result case Ok(value: final undo)) {
+      if (!messenger.mounted) return;
+      AppFeedback.show(
+        messenger,
+        l10n.productServingFixed,
+        action: SnackBarAction(label: l10n.undoAction, onPressed: undoReporting(messenger, l10n, undo)),
+      );
+    } else if (context.mounted) {
+      unawaited(showSaveFailedDialog(context));
+    }
+  }
+
+  /// "Giữ 4": không nhắc lại cho sản phẩm này.
+  Future<void> _keepServing(BuildContext context) async {
+    final cmd = viewModel.keepServing;
+    if (cmd.running || viewModel.fixServing.running) return;
+    await cmd.execute();
+    final failed = !cmd.completed;
+    cmd.clearResult();
+    if (failed && context.mounted) unawaited(showSaveFailedDialog(context));
+  }
+
+  /// Thẻ nhắc số viên đang lưu khác nhãn (thiết kế so-vien-thuc-uong).
+  Widget _servingNotice(BuildContext context, AppLocalizations l10n, ProductDetail d, ServingMismatch m) {
+    final unit = l10n.countUnit(d.product.countUnit);
+    final amount =
+        doseResultText(l10n, NutrientUnits.of(context), viewModel.pack, d.ingredients, 1, maxNames: 1, rest: false) ??
+        '';
+    final (label, saved) = (fmt(m.labelUnits), fmt(m.savedUnits));
+    return NoticeCard(
+      key: const ValueKey('serving-mismatch'),
+      tone: NoticeTone.warning,
+      title: isPillUnit(d.product.countUnit) ? l10n.productServingDiffPillTitle : l10n.productServingDiffTitle(unit),
+      message: m.countsLess
+          ? l10n.productServingDiffLess(amount, label, saved, unit)
+          : l10n.productServingDiffMore(amount, label, saved, unit),
+      actions: [
+        OutlinedButton(onPressed: () => _fixServing(context), child: Text(l10n.productServingFix(label))),
+        OutlinedButton(onPressed: () => _keepServing(context), child: Text(l10n.productServingKeep(saved))),
+      ],
+    );
   }
 
   Future<void> _archive(BuildContext context) async {
@@ -132,29 +186,6 @@ class ProductDetailScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _editIngredients(BuildContext context) async {
-    final failed = AppLocalizations.of(context).saveFailedSnack;
-    final vm = viewModel.createEditIngredients();
-    try {
-      await context.pushScreenOnce<void>(
-        (_) => ConfirmIngredientsScreen(
-          viewModel: vm,
-          onConfirmed: (ctx, drafts) async {
-            await viewModel.saveIngredients.execute(drafts);
-            if (!ctx.mounted) return;
-            if (viewModel.saveIngredients.completed) {
-              Navigator.pop(ctx);
-            } else {
-              AppFeedback.showSnack(ctx, failed);
-            }
-          },
-        ),
-      );
-    } finally {
-      vm.dispose();
-    }
-  }
-
   Future<void> _openSchedule(BuildContext context, [Schedule? existing]) async {
     final nav = Navigator.of(context);
     // Sửa lịch đã có thì không cần xác nhận Giờ trong ngày (chỉ để điền giờ mặc định của lịch mới).
@@ -182,48 +213,6 @@ class ProductDetailScreen extends StatelessWidget {
     } finally {
       pause.dispose();
     }
-  }
-
-  String _ingredientName(AppLocalizations l10n, ProductIngredient ing, ReferencePack pack) => ing.nutrientId == null
-      ? (ing.freeName ?? l10n.ingredientOther)
-      : l10n.ingredientNutrientName(pack, ing.nutrientId!);
-
-  String _ingredientSub(AppLocalizations l10n, ProductIngredient ing, ReferencePack pack) {
-    // Chất không có mức tham chiếu: không dòng phụ; cả nhóm có một tiêu đề chung ở cuối danh sách (chủ dự án 07/12/2026).
-    if (ing.nutrientId == null) return '';
-    final parts = <String>[];
-    // Dạng trên nhãn (chữ in trên nhãn) thế chỗ tên dạng của app ở đầu dòng phụ.
-    if (ing.labelForm != null) {
-      parts.add(ing.labelForm!);
-    } else if (ing.form != NutrientForm.unknown) {
-      final name = pack.compoundMeta[ing.nutrientId!]?[ing.form]?.nameVi ?? l10n.vitaminFormName(ing.form);
-      // "Axit folic (dạng tổng hợp)": tên chất đã là tên dạng.
-      if (name != null && ing.nutrientId != 'folicAcid') parts.add(name);
-    } else if (ing.isCompound) {
-      parts.add(l10n.ingredientUnknownForm);
-    }
-    // Số trên nhãn chỉ ghi khi khác số app dùng để so với chuẩn (đổi đơn vị, đổi dạng); trùng thì thừa và gây khó hiểu
-    // (chủ dự án 07/12/2026).
-    if (ing.labelAmount != null && ing.labelUnit != null) {
-      final labelText = '${fmt(ing.labelAmount!)} ${unitLabel(ing.labelUnit!)}';
-      if (labelText != _ingredientAmount(ing)) {
-        parts.add(l10n.ingredientLabelAmount(fmt(ing.labelAmount!), unitLabel(ing.labelUnit!)));
-        // Vitamin E nhãn không ghi tự nhiên hay tổng hợp: so mức khuyến nghị tính như dạng tổng hợp (thận trọng), nên
-        // số khác số trên nhãn dù cùng đơn vị.
-        if (ing.nutrientId == 'vitE' && ing.form == NutrientForm.unknown) parts.add(l10n.ingredientVitEUnknownForm);
-      }
-    }
-    return parts.join(' · ');
-  }
-
-  String _ingredientAmount(ProductIngredient ing) {
-    if (ing.amountPerServing != null && ing.unit != null) {
-      return '${fmt(ing.amountPerServing!)} ${unitLabel(ing.unit!)}';
-    }
-    if (ing.labelAmount != null && ing.labelUnit != null) {
-      return '${fmt(ing.labelAmount!)} ${unitLabel(ing.labelUnit!)}';
-    }
-    return '';
   }
 
   /// Một dòng lịch: kiểu lặp, lượng, giờ; ghi chú ngày kết thúc, nhắc giờ, đổi từ ngày mai, tạm dừng.
@@ -293,7 +282,7 @@ class ProductDetailScreen extends StatelessWidget {
     return dayKey(DateTime(p[0], p[1], p[2] - 1));
   }
 
-  /// Nhóm Lịch (sản phẩm đang dùng): các lịch, lần chưa đánh dấu, đặt hay thêm lịch, tạm dừng; rồi lưu ý theo lịch.
+  /// Nhóm "Bạn uống" (sản phẩm đang dùng): các lịch, lượng mỗi ngày theo lịch, lần chưa đánh dấu, đặt hay thêm lịch, tạm dừng; rồi lưu ý theo lịch.
   List<Widget> _scheduleSection(
     BuildContext context,
     AppLocalizations l10n,
@@ -305,14 +294,16 @@ class ProductDetailScreen extends StatelessWidget {
   ) {
     final p = vm.detail!.product;
     return [
-      SectionHeader.aboveCard(l10n.productSchedules),
+      SectionHeader.aboveCard(l10n.productUsageSection),
       Gutter(
         child: GroupCard(
           children: [
             for (final row in schedules) _scheduleTile(context, l10n, vm, row, unit),
+            if (vm.dayUse case final use?) ProductDayUseRows(use: use, countUnit: p.countUnit, pack: vm.pack),
             if (vm.unmarkedCount > 0)
               ListRow(
-                leading: IconBadge(AppDuotone.unmarked, tone: supplement),
+                tone: context.dsColors.warning,
+                leading: IconBadge(AppDuotone.unmarked, tone: context.dsColors.warning),
                 title: l10n.unmarkedCount(vm.unmarkedCount),
                 subtitle: l10n.unmarkedWindow,
                 trailing: chevron,
@@ -368,12 +359,9 @@ class ProductDetailScreen extends StatelessWidget {
     final noBoxes = detail.boxes.isEmpty;
     final stock = stockStatusText(l10n, summary);
     final expiry = summary.nearestExpiryMonth;
-    final label = vm.label;
     final schedules = vm.schedules;
     final archived = vm.archived;
     final history = vm.archivedInfo;
-    final t = Theme.of(context).textTheme;
-
     const chevron = Chevron();
     final supplement = context.dsColors.series2;
     // Kho sắp hết hay đã hết: ô màu chú ý.
@@ -389,11 +377,9 @@ class ProductDetailScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xl).withSystemBottom(context),
           children: [
-            ObjectHeader(
-              p.name,
-              tags: [if (archived) StatusTag(l10n.productArchivedTag)],
-              subtitle: l10n.scheduleServingHelper(fmt(p.unitsPerServing), unit),
-            ),
+            ObjectHeader(p.name, tags: [if (archived) StatusTag(l10n.productArchivedTag)]),
+            if (vm.servingMismatch case final m?)
+              Gutter(top: AppSpacing.md, child: _servingNotice(context, l10n, detail, m)),
             if (!archived)
               ..._scheduleSection(context, l10n, vm, schedules, unit, chevron, supplement)
             else if (history != null)
@@ -461,62 +447,17 @@ class ProductDetailScreen extends StatelessWidget {
                 ],
               ),
             ),
-            // Các mục trên nhãn: thu gọn sẵn, chạm để mở (chủ dự án chọn 06/12/2026).
+            // Đúng như nhãn; người dùng uống bao nhiêu là khối "Bạn uống" (đặc tả dung-nhu-nhan).
+            SectionHeader.aboveCard(l10n.productLabelSection),
             Gutter(
-              top: AppSpacing.lg,
-              child: GroupCard(
-                children: [
-                  if (detail.ingredients.isEmpty)
-                    ListRow(leading: const IconBadge(AppDuotone.list), title: l10n.productIngredientsTitle(0))
-                  else
-                    ExpandRow(
-                      leading: const IconBadge(AppDuotone.list),
-                      title: l10n.productIngredientsTitle(detail.ingredients.length),
-                      children: [
-                        // Chất có mức tham chiếu trước; chất không có mức tham chiếu gom xuống cuối dưới một tiêu đề, thay
-                        // vì ghi "Không có mức tham chiếu" ở từng dòng (chủ dự án 07/12/2026).
-                        for (final ing in detail.ingredients)
-                          if (ing.nutrientId != null)
-                            ListSubRow(
-                              title: _ingredientName(l10n, ing, vm.pack),
-                              subtitle: _ingredientSub(l10n, ing, vm.pack),
-                              value: _ingredientAmount(ing),
-                            ),
-                        if (detail.ingredients.any((i) => i.nutrientId == null)) ...[
-                          Padding(
-                            padding: const EdgeInsetsDirectional.only(
-                              start: GroupCard.iconRowTextInset,
-                              end: AppSpacing.md,
-                              top: AppSpacing.sm,
-                            ),
-                            child: Text(
-                              l10n.ingredientNoReference,
-                              style: t.labelMedium?.copyWith(color: context.dsColors.sectionTitle),
-                            ),
-                          ),
-                          for (final ing in detail.ingredients)
-                            if (ing.nutrientId == null)
-                              ListSubRow(
-                                title: _ingredientName(l10n, ing, vm.pack),
-                                // Có dạng trên nhãn thì dòng phụ chỉ ghi dạng.
-                                subtitle: ing.labelForm,
-                                value: _ingredientAmount(ing),
-                              ),
-                        ],
-                      ],
-                    ),
-                  // Sản phẩm có dòng EPA hoặc DHA: một dòng phần trăm EPA + DHA trên lượng dầu, nằm ngoài danh sách thành
-                  // phần đang thu gọn để thấy ngay (đặc tả omega3-purity).
-                  if (vm.fishOilPurity case final purity?) _FishOilPurityRow(purity),
-                  if (label != null && label.suggestedUse.isNotEmpty)
-                    _LabelSection(icon: AppDuotone.document, title: l10n.productSuggestedUse, text: label.suggestedUse),
-                  if (label != null && label.otherIngredients.isNotEmpty)
-                    _LabelSection(
-                      icon: AppDuotone.otherIngredients,
-                      title: l10n.productOtherIngredients,
-                      text: label.otherIngredients,
-                    ),
-                ],
+              child: ProductLabelCard(
+                detail: detail,
+                viewModel: vm,
+                // Sản phẩm có dòng EPA hoặc DHA: một dòng phần trăm EPA + DHA trên lượng dầu (đặc tả omega3-purity).
+                fishOil: switch (vm.fishOilPurity) {
+                  final purity? => _FishOilPurityRow(purity),
+                  null => null,
+                },
               ),
             ),
             // Chất cũng có trong sản phẩm khác đang có lịch (đặc tả overlap-and-food-preview): chỉ liệt kê, không đánh dấu.
@@ -537,16 +478,9 @@ class ProductDetailScreen extends StatelessWidget {
                 children: [
                   ListRow(
                     leading: const IconBadge(AppDuotone.edit),
-                    title: l10n.productEditInfo,
+                    title: l10n.productInfoEditTitle,
                     trailing: chevron,
-                    onTap: () => _editInfo(context),
-                  ),
-                  // Chuyển từ giữa màn xuống Quản lý (mục 118, phương án A); mở đúng màn sửa thành phần hiện có.
-                  ListRow(
-                    leading: const IconBadge(AppDuotone.edit),
-                    title: l10n.productEditIngredients,
-                    trailing: chevron,
-                    onTap: () => _editIngredients(context),
+                    onTap: () => _edit(context),
                   ),
                   // Mở hộp thoại, không mở màn mới: không mũi tên (rà soát UX 04/12/2026, mục 28).
                   if (!archived)
@@ -627,25 +561,9 @@ class _FishOilPurityRow extends StatelessWidget {
       Omega3PurityUnavailable(issue: Omega3PurityIssue.mismatch) => (l10n.omega3PurityLineMismatch(name), null),
       Omega3PurityUnavailable() => (l10n.omega3PurityLineNoData(name), null),
     };
-    final row = ListRow(leading: const IconBadge(AppDuotone.oil), title: text, titleMaxLines: 1);
-    return semantics == null ? row : Semantics(label: semantics, excludeSemantics: true, child: row);
+    final row = ListRow(title: text, titleMaxLines: 1);
+    return semantics == null ? row : Semantics(container: true, label: semantics, excludeSemantics: true, child: row);
   }
-}
-
-/// Đoạn chữ trên nhãn (cách dùng, thành phần khác) thu gọn được, mở ra thẳng lề tên mục.
-class _LabelSection extends StatelessWidget {
-  const _LabelSection({required this.icon, required this.title, required this.text});
-
-  final DuotoneIconData icon;
-  final String title;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => ExpandRow(
-    leading: IconBadge(icon),
-    title: title,
-    children: [Padding(padding: ExpandRow.textPadding, child: Text(text))],
-  );
 }
 
 /// Một chất của sản phẩm cũng có trong sản phẩm khác: tên chất, rồi mỗi sản phẩm khác một dòng con kèm lượng mỗi khẩu

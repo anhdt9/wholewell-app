@@ -87,7 +87,7 @@ void main() {
     expect(await state.todaySchedules(), hasLength(1));
 
     // Sửa lịch vừa tạo -> Xóa lịch này.
-    final schedTile = find.textContaining('Mỗi ngày');
+    final schedTile = find.textContaining('Mỗi ngày 1 viên');
     expect(schedTile, findsOneWidget);
     await tester.tap(schedTile);
     await tester.pumpAndSettle();

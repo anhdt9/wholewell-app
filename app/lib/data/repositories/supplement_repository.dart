@@ -82,27 +82,33 @@ abstract interface class SupplementRepository {
   /// Sản phẩm đã có hộp, lịch hoặc lần uống (đặc tả product-serving-edit).
   Future<Result<bool>> productInUse(int productId);
 
-  /// Thêm sản phẩm với thành phần và hộp đang mở (nếu có); trả mã sản phẩm.
+  /// Thêm sản phẩm với thành phần và hộp đang mở (nếu có); trả mã sản phẩm. [usualUnits]: mỗi lần uống mấy đơn vị, null là
+  /// theo nhãn (đặc tả so-vien-thuc-uong).
   Future<Result<int>> addProduct({
     required String name,
     required CountUnit countUnit,
     required double unitsPerServing,
+    double? usualUnits,
     String? barcode,
     required List<IngredientDraft> ingredients,
     double? initialBoxRemaining,
     String? initialBoxExpiryMonth,
   });
 
+  /// Sửa sản phẩm. Có [ingredients] thì thay toàn bộ thành phần trong cùng giao dịch (đặc tả dung-nhu-nhan, mục 3); null là
+  /// giữ nguyên thành phần.
   Future<Result<void>> updateProduct(
     int id, {
     required String name,
     required CountUnit countUnit,
     required double unitsPerServing,
+    double? usualUnits,
     String? barcode,
+    List<IngredientDraft>? ingredients,
   });
 
-  /// Thay toàn bộ thành phần của sản phẩm.
-  Future<Result<void>> saveIngredients(int productId, List<IngredientDraft> items);
+  /// Giữ số đơn vị trên nhãn đang lưu dù khác thư viện nhãn: không nhắc lại.
+  Future<Result<void>> confirmServing(int id);
 
   /// Ẩn sản phẩm khỏi danh sách và kết thúc lịch của nó từ hôm nay (lịch sử đã uống giữ nguyên).
   Future<Result<void>> archiveProduct(int id);
@@ -190,6 +196,7 @@ class CachedSupplementRepository implements SupplementRepository {
     required String name,
     required CountUnit countUnit,
     required double unitsPerServing,
+    double? usualUnits,
     String? barcode,
     required List<IngredientDraft> ingredients,
     double? initialBoxRemaining,
@@ -197,7 +204,7 @@ class CachedSupplementRepository implements SupplementRepository {
   }) => writeJournal(
     _db,
     (j) => j.transaction(() async {
-      final id = await j.addProduct(name, countUnit, unitsPerServing, barcode: barcode);
+      final id = await j.addProduct(name, countUnit, unitsPerServing, barcode: barcode, usualUnits: usualUnits);
       await j.saveProductIngredients(id, ingredients);
       if (initialBoxRemaining != null && initialBoxRemaining >= 0) {
         await j.addBox(id, initialBoxRemaining, expiryMonth: initialBoxExpiryMonth);
@@ -212,15 +219,26 @@ class CachedSupplementRepository implements SupplementRepository {
     required String name,
     required CountUnit countUnit,
     required double unitsPerServing,
+    double? usualUnits,
     String? barcode,
+    List<IngredientDraft>? ingredients,
   }) => writeJournal(
     _db,
-    (j) => j.updateProduct(id, name: name, countUnit: countUnit, unitsPerServing: unitsPerServing, barcode: barcode),
+    (j) => j.transaction(() async {
+      await j.updateProduct(
+        id,
+        name: name,
+        countUnit: countUnit,
+        unitsPerServing: unitsPerServing,
+        barcode: barcode,
+        usualUnits: usualUnits,
+      );
+      if (ingredients != null) await j.saveProductIngredients(id, ingredients);
+    }),
   );
 
   @override
-  Future<Result<void>> saveIngredients(int productId, List<IngredientDraft> items) =>
-      writeJournal(_db, (j) => j.saveProductIngredients(productId, items));
+  Future<Result<void>> confirmServing(int id) => writeJournal(_db, (j) => j.confirmProductServing(id));
 
   @override
   Future<Result<void>> archiveProduct(int id) => writeJournal(_db, (j) => j.archiveProduct(id));

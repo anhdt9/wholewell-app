@@ -4,7 +4,6 @@ library;
 
 import 'dart:async';
 
-import 'package:health_engine/health_engine.dart' show NutrientForm;
 import 'package:journal_db/models.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,6 +12,7 @@ import '../../common/common_widgets.dart';
 import '../../labels.dart';
 import '../view_models/confirm_ingredients_view_model.dart';
 import 'edit_ingredient_screen.dart';
+import 'ingredient_line_text.dart';
 import 'label_row_image.dart';
 import '../../core/unsaved_changes.dart';
 import '../../core/push_once.dart';
@@ -140,25 +140,15 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
     final t = Theme.of(context).textTheme;
     final reviewCount = vm.reviewCount;
     final allConfirmed = vm.allConfirmed;
-    final submitLabel = vm.editing ? l10n.saveAction : l10n.confirmContinue;
 
     return Scaffold(
-      appBar: DsAppBar(title: Text(vm.editing ? l10n.productEditIngredients : l10n.confirmTitle)),
+      appBar: DsAppBar(title: Text(l10n.confirmTitle)),
       body: BottomFade(
         child: ListView(
           controller: _scroll,
           padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.lg),
           children: [
-            Gutter(
-              child: Text(
-                vm.editing
-                    ? l10n.confirmEditIntro
-                    : vm.fromDsld
-                    ? l10n.confirmDsldIntro
-                    : l10n.confirmIntro,
-                style: t.bodyMedium,
-              ),
-            ),
+            Gutter(child: Text(vm.fromDsld ? l10n.confirmDsldIntro : l10n.confirmIntro, style: t.bodyMedium)),
             if (reviewCount > 0)
               Gutter(
                 top: AppSpacing.md,
@@ -270,7 +260,7 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
           const SizedBox(height: AppSpacing.sm),
           FilledButton(
             onPressed: allConfirmed && !_saving ? _submit : null,
-            child: BusyLabel(submitLabel, busy: _saving),
+            child: BusyLabel(l10n.confirmContinue, busy: _saving),
           ),
         ],
       ),
@@ -324,85 +314,10 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
 
   /// Một dòng thành phần: ô chọn xác nhận, chất và lượng, câu cần kiểm; nút sửa và xóa (chữ lớn thì xuống dưới).
   Widget _buildLine(AppLocalizations l10n, int index, EditableIngredient l) {
-    final pack = _vm.pack;
-    final def = l.nutrientId == null ? null : pack.nutrients[l.nutrientId!];
-    final title = l.nutrientId != null
-        ? l10n.ingredientNutrientName(pack, l.nutrientId!)
-        : (l.freeName ?? l10n.ingredientNotChosen);
+    final title = ingredientLineName(l10n, _vm.pack, l);
     final reason = _vm.reviewReason(l);
-    final unit = l.labelUnit;
-
-    var subtitle = '';
-    final amount = l.labelAmount;
-    if (amount != null) {
-      if (unit == null) {
-        subtitle = l10n.ingredientUnitUnknown(fmt(amount));
-      } else {
-        subtitle = '${fmt(amount)} ${unitLabel(unit.name)}';
-        // Dạng trên nhãn (chữ in trên nhãn) thế chỗ tên hợp chất tiếng Việt, không ghi hai lần (thiết kế
-        // label-reading-accuracy).
-        // Beta-caroten ghi khối lượng: dòng "tính là" cần tên dạng để hiểu, nhãn không ghi thì dùng tên của app.
-        final counted = _vm.countedVitaminA(l);
-        final labelForm = l.labelForm ?? (counted == null ? null : l10n.vitaminFormName(l.form));
-        if (l.isCompound && l.nutrientId != null) {
-          final meta = pack.compoundMeta[l.nutrientId!]?[l.form];
-          if (meta != null && def != null) {
-            final ratio = pack.compounds[l.nutrientId!]?[l.form];
-            final name = labelForm ?? meta.nameVi;
-            subtitle = ratio != null
-                ? l10n.ingredientCompoundLine(name, fmt(amount), fmt(amount * ratio), unitLabel(def.unit))
-                : l10n.ingredientWithForm(name, subtitle);
-          } else if (labelForm != null) {
-            subtitle = l10n.ingredientCautious(l10n.ingredientAmountWithLabelForm(subtitle, labelForm));
-          } else {
-            subtitle = l10n.ingredientWithForm(l10n.ingredientUnknownForm, subtitle);
-          }
-        } else if (labelForm != null) {
-          subtitle = l10n.ingredientAmountWithLabelForm(subtitle, labelForm);
-          // Vitamin A, E, folate chưa rõ cách tính: tính giới hạn theo cách thận trọng nhất. Folate có lượng axit folic
-          // trên nhãn thì đã rõ phần tính giới hạn.
-          final cautious = switch (l.nutrientId) {
-            'vitA' || 'vitE' => l.form == NutrientForm.unknown,
-            'folate' => l.form == NutrientForm.unknown && _vm.folicAcidOf(l) == null,
-            _ => false,
-          };
-          if (cautious) {
-            subtitle = l10n.ingredientCautious(subtitle);
-          }
-        }
-        final folic = _vm.folicAcidOf(l);
-        if (folic != null) subtitle = l10n.ingredientFolicAcidPart(subtitle, fmt(folic));
-        if (counted != null && def != null) {
-          subtitle = l10n.ingredientCountedAs(subtitle, fmt(counted), unitLabel(def.unit));
-        }
-      }
-    }
-
-    final _LineNote? note = switch (reason) {
-      IngredientReviewReason.noAmount => _LineNote(l10n.reviewNoAmount),
-      IngredientReviewReason.noUnit => _LineNote(l10n.reviewNoUnit),
-      IngredientReviewReason.unitIncompatible => _LineNote(
-        l10n.reviewUnitIncompatible(unitLabel(unit!.name)),
-        error: true,
-      ),
-      IngredientReviewReason.ambiguousNumber => _LineNote(l10n.reviewAmbiguousNumber),
-      IngredientReviewReason.lostDecimal => _LineNote(l10n.reviewLostDecimal),
-      IngredientReviewReason.rowUnclear => _LineNote(l10n.reviewRowUnclear),
-      IngredientReviewReason.readByPercent => _LineNote(
-        l10n.reviewReadByPercent(fmt(l.readByPercent!), fmt(amount!), unitLabel(unit!.name)),
-      ),
-      IngredientReviewReason.percentMismatch => _LineNote(
-        l10n.reviewPercentMismatch(
-          fmt(_vm.percentMismatch(l)!.percent),
-          fmt(_vm.percentMismatch(l)!.implied),
-          unitLabel(unit!.name),
-        ),
-      ),
-      IngredientReviewReason.groupsDiffer => _LineNote(l10n.reviewGroupsDiffer),
-      IngredientReviewReason.compoundName => _LineNote(l10n.reviewCompoundName(title.toLowerCase())),
-      IngredientReviewReason.duplicateNutrient => _LineNote(l10n.reviewDuplicateNutrient),
-      null => _vm.largeAmountWarning(l) ? _LineNote(l10n.largeAmountWarning) : null,
-    };
+    final subtitle = ingredientLineDetail(l10n, _vm, l);
+    final note = ingredientLineNote(l10n, _vm, l);
 
     final checkbox = Checkbox(
       value: reason == null && l.confirmed,
@@ -486,32 +401,6 @@ class _ConfirmIngredientsScreenState extends State<ConfirmIngredientsScreen> {
               child: strip,
             ),
           if (large) Row(mainAxisAlignment: MainAxisAlignment.end, children: actions),
-        ],
-      ),
-    );
-  }
-}
-
-/// Câu cần kiểm của một dòng: biểu tượng cảnh báo và chữ; đơn vị không hợp chất thì màu lỗi.
-class _LineNote extends StatelessWidget {
-  const _LineNote(this.message, {this.error = false});
-
-  final String message;
-  final bool error;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = error ? Theme.of(context).colorScheme.error : context.wwColors.warning;
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.xs),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ExcludeSemantics(child: Icon(error ? AppIcons.error : AppIcons.warning, size: 16, color: color)),
-          const SizedBox(width: AppSpacing.xs),
-          Expanded(
-            child: Text(message, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: color)),
-          ),
         ],
       ),
     );

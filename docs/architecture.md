@@ -68,7 +68,7 @@ test/                            # theo cấu trúc lib/
 
 **Route hay `Navigator.push`** (16/12/2026, theo rà soát Flutter 08/12/2026, mục 3.5): màn dựng được chỉ từ tham số đường dẫn (số, chữ) và các repository thì là route, ViewModel tạo trong builder của route. Chỉ hai loại màn mở bằng `Navigator.push`, ViewModel do màn cha tạo và hủy khi màn đóng:
 - bước con của một biểu mẫu chưa lưu, trả kết quả về cho màn cha (sửa một dòng thành phần, chọn nguyên liệu, chọn hoạt động, các bước của Thêm sản phẩm và Ghi món);
-- màn sửa một mục mà màn cha đã tải sẵn (Sửa món, Sửa lịch, Sửa thông tin sản phẩm, Sửa hộp).
+- màn sửa một mục mà màn cha đã tải sẵn (Sửa món, Sửa lịch, Sửa sản phẩm, Sửa hộp).
 
 Không truyền đối tượng qua `state.extra` cho màn mới; vài route sửa cũ còn dùng `extra` (Ghi nước, Ghi buổi tập, Ghi bổ sung, Sửa giờ uống nước, Sửa lịch tập). App không bật khôi phục trạng thái (`restorationScopeId`), nên khi hệ điều hành dừng app thì app mở lại từ màn gốc, `extra` không bị mất giữa chừng. Route con mới của `/` tự thuộc nhánh màn chính (`isHomeLocation` loại trừ các màn gốc khác, không liệt kê tay).
 

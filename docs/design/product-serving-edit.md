@@ -2,6 +2,7 @@
 
 Trạng thái: Đã duyệt  <!-- Nháp | Đã duyệt -->
 Đặc tả: [docs/specs/product-serving-edit.md](../specs/product-serving-edit.md)
+Cập nhật 01/01/2027: ô "Số đơn vị mỗi khẩu phần" thành dòng "Nhãn ghi lượng cho …" và ô "Mỗi lần uống" ([so-vien-thuc-uong](so-vien-thuc-uong.md)); việc quy đổi khi sửa số trên nhãn giữ nguyên như dưới đây.
 
 Không thêm màn, không thêm hộp thoại. Chỉ thêm dòng giải thích dưới hai ô có sẵn ở màn **Sửa sản phẩm**, và việc quy đổi khi lưu (đặc tả, mục 1).
 

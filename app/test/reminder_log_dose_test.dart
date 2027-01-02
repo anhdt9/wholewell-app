@@ -94,7 +94,7 @@ const ReminderLogOutcome _needsChoice = (result: ReminderLogResult.needsExpiredC
 
 void main() {
   group('ghi từ nút "Đã uống"', () {
-    test('hai loại cùng giờ: ghi cả hai với giờ là lúc bấm, trừ kho, báo chuông các lịch đã đánh dấu', () async {
+    test('hai loại cùng giờ: ghi cả hai đúng giờ lịch, trừ kho, báo chuông các lịch đã đánh dấu', () async {
       final n = FakeNotificationService();
       final s = await _ready(n);
       final zinc = await _scheduled(s, 'Kẽm 15');
@@ -104,7 +104,7 @@ void main() {
 
       final doses = await s.journal.dosesOn('2026-12-04');
       expect(doses.map((d) => d.productId), unorderedEquals([zinc.product, vitC.product]));
-      expect(doses.map((d) => d.at).toSet(), {_now});
+      expect(doses.map((d) => d.at).toSet(), {DateTime(2026, 12, 4, 21, 15)});
       expect(await _remaining(s, zinc.product), 29);
       expect(await _remaining(s, vitC.product), 29);
       expect(n.handled?.day, '2026-12-04');
@@ -264,7 +264,8 @@ void main() {
 
       expect((await s.journal.occurrencesOn('2026-12-04')).single.status, OccurrenceStatus.taken);
       expect(await s.journal.occurrencesOn('2026-12-05'), isEmpty);
-      expect((await s.journal.dosesOn('2026-12-05')).single.at, tap);
+      expect((await s.journal.dosesOn('2026-12-04')).single.at, DateTime(2026, 12, 4, 23));
+      expect(await s.journal.dosesOn('2026-12-05'), isEmpty);
       expect(n.handled?.day, '2026-12-05');
       expect(n.handled?.scheduleIds, isEmpty);
     });

@@ -132,7 +132,7 @@ void main() {
         expect(find.text('Đã lưu trữ'), findsOneWidget, reason: 'nhãn cạnh tên');
         expect(find.text('Đã uống 4 lần'), findsOneWidget);
         expect(find.text('Từ 07/12 đến 10/12'), findsOneWidget);
-        for (final gone in ['Lịch', 'Đặt lịch', 'Lưu trữ sản phẩm', 'Ghi lần uống']) {
+        for (final gone in ['Bạn uống', 'Đặt lịch', 'Lưu trữ sản phẩm', 'Ghi lần uống']) {
           expect(find.text(gone), findsNothing, reason: gone);
         }
 
@@ -269,6 +269,7 @@ void main() {
   testWidgets('xóa hẳn lỗi: báo lỗi, giữ màn', (tester) async {
     final supplements = _archivedRepo()..deleteSummary = (doses: 1, schedules: 0, memberSchedules: 0);
     final vm = _detailVm(supplements, 7);
+    usePhoneViewport(tester, size: const Size(400, 1600));
     await pumpScreen(tester, ProductDetailScreen(viewModel: vm));
     // Kéo hết cỡ để dòng cuối không nằm dưới nút ghim đáy.
     await tester.drag(find.byType(Scrollable).last, const Offset(0, -2000));
@@ -293,6 +294,7 @@ void main() {
     await withClock(Clock.fixed(_noon), () async {
       final repo = _archivedRepo();
       final vm = _detailVm(repo, 7);
+      usePhoneViewport(tester, size: const Size(400, 1600));
       await pumpScreen(tester, ProductDetailScreen(viewModel: vm));
       expect(find.text('Đã uống 1 lần'), findsOneWidget);
       expect(find.text('Ngày 28/11'), findsOneWidget);

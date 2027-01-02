@@ -1857,11 +1857,29 @@ Mỗi việc cần đặc tả (và thiết kế UX nếu có giao diện) đã 
     - Sản phẩm đã lưu không tự đổi. Ảnh không đưa vào repo.
     - Test: `real_photo_rows_test` (mới).
 357. **Dừng mục nhập độ cồn cho món thêm từ nhãn** (chủ dự án quyết 30/12/2026: lệch trọng tâm). Phần "Cồn" trên thanh năng lượng của món trong thư viện giữ nguyên.
-358. **Sửa lỗi đọc nhãn thấy khi thử trên S24** (30/12/2026, nhánh `sua/doc-nhan-thu-s24`; sửa lỗi, không đổi giao diện).
+358. **Sửa lỗi đọc nhãn thấy khi thử trên S24** (30/12/2026, nhánh `sua/doc-nhan-thu-s24`; sửa lỗi, không đổi giao diện). **Đã gộp** 30/12/2026 ([PR #389](https://github.com/anhdt9/wholewell-app/pull/389)), CI qua; đã cài lên S24 và chép vào Drive.
     - Đọc 8 ảnh của 6 sản phẩm bằng bản #388. Sửa: chất ra hai dòng khi ảnh được đọc hai lần; mất lượng khi đơn vị chỉ còn chữ "m"; câu cảnh báo quá liều thành 3.000 µg vitamin A; khối lượng muối ghi thành lượng vitamin B1; "Vtarnin E"; màn quét vẫn ghi "Đang đọc…" sau khi đọc xong.
     - Chấm lại: ảnh thật đúng 58 → 59 trên 67 dòng; bộ mô phỏng đúng 2.699 → 2.700, sai lọt giữ 9, thừa 171 → 164. Chi tiết: [đặc tả](specs/label-reading-accuracy.md), mục "Thử trên S24".
     - Bản sửa chưa thử lại trên điện thoại. Test: `real_photo_s24_test` (mới).
-360. **Tổng các chất theo lịch: gộp chất vượt vào nhóm "Các chất"** (chủ dự án yêu cầu 01/01/2027, nhánh `sua/tong-chat-gop-muc`; [thiết kế](design/tong-chat-theo-lich.md) đã cập nhật).
+359. **Tính theo số viên thực uống** (chủ dự án yêu cầu 01/01/2027, nhánh `tinh-nang/so-vien-thuc-uong`; [đặc tả](specs/so-vien-thuc-uong.md), [thiết kế](design/so-vien-thuc-uong.md) chủ dự án duyệt 01/01/2027). **Code xong, chờ chủ dự án gộp.** ([PR #391](https://github.com/anhdt9/wholewell-app/pull/391)).
+    - Ô "Số đơn vị mỗi khẩu phần" bị hiểu là số viên mình uống: sửa 1 thành 4 thì tổng canxi theo lịch ghi 200 mg thay vì 800 mg. Công thức tính đúng, ô nhập gây hiểu nhầm.
+    - Người dùng chỉ nhập "Mỗi lần uống"; số trên nhãn là dòng "Nhãn ghi lượng cho …" có nút Sửa, chỉ hỏi khi app chưa biết. Dưới ô có lượng chất của số đang gõ. Lịch mới, Ghi bổ sung, nút Ghi điền sẵn số này.
+    - Sản phẩm đang lưu số viên khác thư viện nhãn (cùng mã vạch, cùng lượng mọi chất): nhãn "Kiểm lại" ở tab Bổ sung, thẻ ở Chi tiết với "Sửa thành …" (có Hoàn tác) và "Giữ …". Thử trên 1.236 sản phẩm dạng viên của thư viện: 0 lần nhắc nhầm, bắt được 1.110 khi lưu sai số viên; 126 cái còn lại không có dòng nào ghi lượng để so.
+    - Lược đồ CSDL 19: `products.usual_units`, `products.serving_checked`.
+360. **Tổng các chất theo lịch: gộp chất vượt vào nhóm "Các chất"** (chủ dự án yêu cầu 01/01/2027, nhánh `sua/tong-chat-gop-muc`; [thiết kế](design/tong-chat-theo-lich.md) đã cập nhật). **Đã gộp** 01/01/2027 ([PR #390](https://github.com/anhdt9/wholewell-app/pull/390)), CI qua.
     - Bỏ nhóm "Vượt giới hạn an toàn" của màn này. Chất vượt đứng đầu nhóm, khi gập có số đỏ và nhãn "Vượt"; mức vượt, sản phẩm và câu hỏi bác sĩ hiện khi mở.
     - Dùng cho cả chủ máy và người nhà. Cách tính không đổi. `ExpandRow` bỏ dòng phụ vì không còn chỗ dùng.
     - Test: `schedule_totals_screen_test`, `household_totals_test` (sửa). Sửa thêm 3 test viết cứng ngày cuối năm 2026 nên hỏng từ 01/01/2027 (`timetable_screens_test`, `supplements_list_test`); app không lỗi.
+361. **Thông tin sản phẩm đúng như nhãn** (chủ dự án yêu cầu 01/01/2027, PR #392; [đặc tả](specs/dung-nhu-nhan.md), [thiết kế](design/dung-nhu-nhan.md) chủ dự án duyệt 01/01/2027). **Code xong, chờ chủ dự án gộp**, gộp sau PR #391.
+    - Chi tiết sản phẩm: khối "Theo nhãn" ghi đúng khẩu phần, số và đơn vị in trên nhãn, app tính số khác thì thêm dòng "App tính"; "Nhãn còn ghi" có các hàng nguyên văn chưa nêu ở trên, đọc từ thư viện theo mã vạch. Thẻ "Bạn uống" gồm các lịch và lượng mỗi ngày theo lịch của riêng sản phẩm (chủ dự án chỉnh hai chỗ này 01/01/2027 sau khi thử APK).
+    - "Sửa sản phẩm" gộp hai màn sửa (mục 118, phương án B), ghi cùng một giao dịch. Dòng cũ cần kiểm chỉ chặn Lưu khi đã sửa thành phần. Màn này chỉ đính chính theo sản phẩm thật, không có ô "Mỗi lần uống"; dòng cùng nội dung dưới tên ở Chi tiết cũng bỏ (chủ dự án yêu cầu 01/01/2027).
+    - Cách tính, gói dữ liệu, lược đồ CSDL không đổi.
+    - Sửa kèm: dòng hợp chất ghi đủ đơn vị của nhãn, và nhãn ghi theo gam thì lượng nguyên tố đổi đúng đơn vị (trước hiện "nhãn 1,25 → nguyên tố 0,5 mg"; số lưu vẫn đúng). Chữ lớn: số của dòng con nằm ngay dưới tên.
+    - Test: `label_panel_test`, `label_faithful_test`.
+362. **"Đã uống" ghi đúng giờ của thời gian biểu** (chủ dự án yêu cầu 02/01/2027, nhánh `sua/da-uong-dung-gio-lich`; [đặc tả](specs/next-dose-card.md) đã cập nhật). **Code xong, chờ chủ dự án gộp**, gộp sau PR #392.
+    - Bấm "Đã uống" từ giờ lịch trở đi, hôm nay hay ngày trước, là ghi ngay giờ lịch. Nút "Đánh dấu" hỏi giờ bỏ hẳn. Sai giờ thì chạm lần đã uống để sửa; lần quá giờ ở Lần uống hôm nay có thêm "Sửa". "Uống sớm?" và lịch không giờ cố định vẫn ghi lúc bấm.
+    - Chỗ nào có lần quên đánh dấu đều nổi màu hổ phách (chủ dự án yêu cầu cùng ngày): dòng "{n} lần chưa đánh dấu" ở tab Bổ sung và Chi tiết sản phẩm, dòng giờ đã quá ở thẻ lịch tab Bổ sung, thẻ lần uống quá giờ ở Hôm nay, nhãn "Chưa đánh dấu" và dấu giờ ở Lần uống hôm nay và giờ uống nước, ô ○ ở Xem lại lịch uống.
+    - Chi tiết sản phẩm: thẻ "Bạn uống" và "Theo nhãn" chỉ hiện 3 chất, còn lại ở "Xem thêm" (chủ dự án yêu cầu cùng ngày).
+    - Cùng quy tắc ở thẻ Hôm nay, Lần uống hôm nay, thông báo, widget (ghi ngay, không mở app), bảng Đến giờ uống (điền sẵn giờ lịch) và giờ uống nước.
+    - Bấm thông báo sau nửa đêm: lượng tính vào ngày của lần nhắc, không còn rơi sang hôm sau.
+    - Cách tính, gói dữ liệu, lược đồ CSDL không đổi. Test: sửa `next_dose_card_test`, `today_doses_test`, `dose_time_on_tap_test`, `water_reminder_test`, `reminder_log_dose_test`, `DoseWidgetLogicTest`.

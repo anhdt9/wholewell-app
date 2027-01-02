@@ -1662,18 +1662,6 @@
   "@scheduleTime": {
     "description": "Đặt lịch: dòng giờ."
   },
-  "scheduleServingHelper": "1 khẩu phần = {units} {countUnit}",
-  "@scheduleServingHelper": {
-    "description": "Đặt lịch: một khẩu phần.",
-    "placeholders": {
-      "units": {
-        "type": "String"
-      },
-      "countUnit": {
-        "type": "String"
-      }
-    }
-  },
   "scheduleSuggestion": "Gợi ý: {message}",
   "@scheduleSuggestion": {
     "description": "Đặt lịch: gợi ý theo quy tắc lịch.",
@@ -1745,10 +1733,6 @@
   "doseNotMarked": "Chưa đánh dấu",
   "@doseNotMarked": {
     "description": "Lần uống: quá giờ chưa đánh dấu."
-  },
-  "doseMark": "Đánh dấu",
-  "@doseMark": {
-    "description": "Lần uống: nút đánh dấu (chọn giờ)."
   },
   "rowActionSemantics": "{action}, {row}, {time}",
   "@rowActionSemantics": {
@@ -1895,14 +1879,93 @@
   "@productCountUnitLabel": {
     "description": "Thông tin sản phẩm: ô đơn vị đếm."
   },
-  "productUnitsPerServingLabel": "Số đơn vị mỗi khẩu phần",
-  "@productUnitsPerServingLabel": {
-    "description": "Thông tin sản phẩm: ô số đơn vị mỗi khẩu phần."
-  },
-  "productServingChangeNote": "Lịch và các lần đã uống giữ nguyên số {countUnit}. Lần uống tới tính lượng chất theo {units} {countUnit} một khẩu phần. Lượng thành phần vẫn là lượng mỗi khẩu phần: kiểm lại nếu đã nhập cho một {countUnit}.",
-  "@productServingChangeNote": {
-    "description": "Sửa sản phẩm đang dùng: chữ phụ dưới ô số đơn vị mỗi khẩu phần khi đổi số (đặc tả product-serving-edit).",
+  "productLabelUnitsLine": "Nhãn ghi lượng cho {units} {countUnit}",
+  "@productLabelUnitsLine": {
+    "description": "Thông tin sản phẩm: số đơn vị mà lượng trên nhãn tính cho, cạnh nút Sửa (thiết kế so-vien-thuc-uong).",
     "placeholders": {"units": {"type": "String"}, "countUnit": {"type": "String"}}
+  },
+  "productLabelUnitsPillLabel": "Lượng trên nhãn tính cho mấy viên?",
+  "@productLabelUnitsPillLabel": {
+    "description": "Thông tin sản phẩm: ô số viên mà lượng trên nhãn tính cho."
+  },
+  "productLabelUnitsLabel": "Lượng trên nhãn tính cho bao nhiêu {countUnit}?",
+  "@productLabelUnitsLabel": {
+    "description": "Như productLabelUnitsPillLabel, đơn vị không phải viên.",
+    "placeholders": {"countUnit": {"type": "String"}}
+  },
+  "productLabelUnitsPillHelper": "Xem dòng \"Serving Size\" trên nhãn. Không phải số viên bạn uống.",
+  "@productLabelUnitsPillHelper": {
+    "description": "Dưới ô số viên mà lượng trên nhãn tính cho."
+  },
+  "productLabelUnitsHelper": "Xem dòng \"Serving Size\" trên nhãn. Không phải lượng bạn uống.",
+  "@productLabelUnitsHelper": {
+    "description": "Như productLabelUnitsPillHelper, đơn vị không phải viên."
+  },
+  "productUsualUnitsLabel": "Mỗi lần uống",
+  "@productUsualUnitsLabel": {
+    "description": "Thông tin sản phẩm: ô số đơn vị người dùng uống mỗi lần."
+  },
+  "productDoseResult": "{units} {countUnit} = {result}",
+  "@productDoseResult": {
+    "description": "Dưới ô Mỗi lần uống: lượng chất của số đang gõ.",
+    "placeholders": {"units": {"type": "String"}, "countUnit": {"type": "String"}, "result": {"type": "String"}}
+  },
+  "doseResultHelper": "= {result}",
+  "@doseResultHelper": {
+    "description": "Dưới ô lượng khi ghi lần uống, đặt lịch: lượng chất của số đang gõ.",
+    "placeholders": {"result": {"type": "String"}}
+  },
+  "doseResultMore": "{amounts} và {count} chất khác",
+  "@doseResultMore": {
+    "description": "Lượng chất của một lần uống khi có nhiều hơn số chất nêu tên.",
+    "placeholders": {"amounts": {"type": "String"}, "count": {"type": "int"}}
+  },
+  "doseUsualEach": "Mỗi lần {units} {countUnit}",
+  "@doseUsualEach": {
+    "description": "Ghi bổ sung: số đơn vị nút Ghi sẽ ghi.",
+    "placeholders": {"units": {"type": "String"}, "countUnit": {"type": "String"}}
+  },
+  "productServingDiffPillTitle": "Số viên đang lưu khác nhãn",
+  "@productServingDiffPillTitle": {
+    "description": "Chi tiết sản phẩm: thẻ nhắc số viên trên nhãn khác thư viện nhãn."
+  },
+  "productServingDiffTitle": "Số {countUnit} đang lưu khác nhãn",
+  "@productServingDiffTitle": {
+    "description": "Như productServingDiffPillTitle, đơn vị không phải viên.",
+    "placeholders": {"countUnit": {"type": "String"}}
+  },
+  "productServingDiffLess": "Thư viện nhãn: {amount} cho {labelUnits} {countUnit}. Đang lưu: cho {savedUnits} {countUnit}, nên app tính thấp hơn nhãn. Xem lại nhãn trên hộp.",
+  "@productServingDiffLess": {
+    "description": "Thẻ nhắc: app đang tính thấp hơn nhãn. amount là lượng kèm tên một chất.",
+    "placeholders": {"amount": {"type": "String"}, "labelUnits": {"type": "String"}, "savedUnits": {"type": "String"}, "countUnit": {"type": "String"}}
+  },
+  "productServingDiffMore": "Thư viện nhãn: {amount} cho {labelUnits} {countUnit}. Đang lưu: cho {savedUnits} {countUnit}, nên app tính cao hơn nhãn. Xem lại nhãn trên hộp.",
+  "@productServingDiffMore": {
+    "description": "Thẻ nhắc: app đang tính cao hơn nhãn.",
+    "placeholders": {"amount": {"type": "String"}, "labelUnits": {"type": "String"}, "savedUnits": {"type": "String"}, "countUnit": {"type": "String"}}
+  },
+  "productServingFix": "Sửa thành {units}",
+  "@productServingFix": {
+    "description": "Thẻ nhắc: nút sửa theo thư viện nhãn.",
+    "placeholders": {"units": {"type": "String"}}
+  },
+  "productServingKeep": "Giữ {units}",
+  "@productServingKeep": {
+    "description": "Thẻ nhắc: nút giữ số đang lưu.",
+    "placeholders": {"units": {"type": "String"}}
+  },
+  "productServingFixed": "Đã sửa theo nhãn",
+  "@productServingFixed": {
+    "description": "Thông báo nhỏ sau khi sửa số viên theo thư viện nhãn."
+  },
+  "productServingCheckPill": "Kiểm lại",
+  "@productServingCheckPill": {
+    "description": "Tab Bổ sung: nhãn ở sản phẩm có thẻ nhắc số viên khác nhãn."
+  },
+  "productServingChangeNote": "Lịch và các lần đã uống giữ nguyên số {countUnit}. Lần uống tới tính lượng chất theo số mới.",
+  "@productServingChangeNote": {
+    "description": "Sửa sản phẩm đang dùng: chữ phụ khi đổi số đơn vị mà lượng trên nhãn tính cho (đặc tả product-serving-edit).",
+    "placeholders": {"countUnit": {"type": "String"}}
   },
   "productCountUnitChangeNote": "Số còn lại trong hộp và số mỗi lần giữ nguyên, chỉ đổi tên đơn vị.",
   "@productCountUnitChangeNote": {
@@ -1932,9 +1995,9 @@
   "@productNameRequired": {
     "description": "Thông tin sản phẩm: lỗi thiếu tên."
   },
-  "productServingsInvalid": "Số đơn vị mỗi khẩu phần phải lớn hơn 0.",
+  "productServingsInvalid": "Nhập số lớn hơn 0.",
   "@productServingsInvalid": {
-    "description": "Thông tin sản phẩm: lỗi số đơn vị."
+    "description": "Thông tin sản phẩm: lỗi số trên nhãn, số mỗi lần uống."
   },
   "boxRemainingMissing": "Nhập số còn lại để lưu hạn dùng.",
   "@boxRemainingMissing": {
@@ -1983,10 +2046,6 @@
   "productManage": "Quản lý",
   "@productManage": {
     "description": "Sản phẩm: tiêu đề nhóm cuối trang."
-  },
-  "productEditInfo": "Sửa thông tin sản phẩm",
-  "@productEditInfo": {
-    "description": "Sản phẩm: dòng mở hộp thoại sửa thông tin."
   },
   "productArchiveBody": "Ẩn sản phẩm khỏi danh sách và dừng mọi lịch uống của nó từ hôm nay. Lịch sử đã uống vẫn được giữ. Xem lại hay dùng lại ở mục Đã lưu trữ, cuối tab Bổ sung.",
   "@productArchiveBody": {
@@ -2156,22 +2215,31 @@
       }
     }
   },
-  "productIngredientsTitle": "Thành phần mỗi khẩu phần ({count})",
-  "@productIngredientsTitle": {
-    "description": "Chi tiết sản phẩm: nhóm thành phần.",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "productLabelSection": "Theo nhãn",
+  "@productLabelSection": {"description": "Chi tiết sản phẩm, Sửa sản phẩm: phần ghi đúng như nhãn."},
+  "productUsageSection": "Bạn uống",
+  "@productUsageSection": {"description": "Chi tiết sản phẩm: lịch và lượng người dùng uống."},
+  "productServingRow": "Khẩu phần",
+  "@productServingRow": {"description": "Khối Theo nhãn: số đơn vị mà nhãn ghi lượng cho."},
+  "productAppCounts": "App tính: {amount}",
+  "@productAppCounts": {"description": "Khối Theo nhãn: lượng app dùng để tính, khi khác số in trên nhãn.", "placeholders": {"amount": {"type": "String"}}},
+  "productAppCountsOf": "App tính: {amount} {nutrient}",
+  "@productAppCountsOf": {"description": "Khối Theo nhãn: nhãn ghi khối lượng hợp chất, app tính lượng chất trong đó.", "placeholders": {"amount": {"type": "String"}, "nutrient": {"type": "String"}}},
+  "productLabelOthers": "Nhãn còn ghi",
+  "@productLabelOthers": {"description": "Khối Theo nhãn: các hàng của nhãn chưa có trong danh sách chất ở trên, nguyên văn."},
+  "productPerDay": "Mỗi ngày theo lịch",
+  "@productPerDay": {"description": "Khối Bạn uống: số đơn vị mỗi ngày."},
+  "productMaxDay": "Ngày uống nhiều nhất",
+  "@productMaxDay": {"description": "Khối Bạn uống: các ngày khác nhau thì số là của ngày nhiều nhất."},
+  "productMoreNutrients": "Xem thêm {count} chất",
+  "@productMoreNutrients": {"description": "Chi tiết sản phẩm: mở hết các chất của khối.", "placeholders": {"count": {"type": "int"}}},
+  "productNoIngredients": "Chưa có thành phần",
+  "@productNoIngredients": {"description": "Khối Theo nhãn khi sản phẩm chưa có thành phần."},
+  "productLinesNeedReview": "Còn {count} dòng cần kiểm. Chạm từng dòng để sửa.",
+  "@productLinesNeedReview": {"description": "Sửa sản phẩm: bấm Lưu khi đã sửa thành phần mà còn dòng cần kiểm.", "placeholders": {"count": {"type": "int"}}},
   "ingredientOther": "Chất khác",
   "@ingredientOther": {
     "description": "Thành phần: chất không có tên."
-  },
-  "ingredientNoReference": "Không có mức tham chiếu",
-  "@ingredientNoReference": {
-    "description": "Thành phần: chất ngoài gói dữ liệu."
   },
   "ingredientUnknownForm": "Chưa rõ dạng",
   "@ingredientUnknownForm": {
@@ -2181,18 +2249,6 @@
   "@ingredientVitEUnknownForm": {
     "description": "Chi tiết sản phẩm: vitamin E nhãn không ghi tự nhiên hay tổng hợp, nên số so với mức khuyến nghị tính như dạng tổng hợp (khác số trên nhãn)."
   },
-  "ingredientLabelAmount": "nhãn {amount} {unit}",
-  "@ingredientLabelAmount": {
-    "description": "Thành phần: lượng ghi trên nhãn.",
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "unit": {
-        "type": "String"
-      }
-    }
-  },
   "productSuggestedUse": "Cách dùng trên nhãn",
   "@productSuggestedUse": {
     "description": "Chi tiết sản phẩm: cách dùng theo DSLD."
@@ -2200,14 +2256,6 @@
   "productOtherIngredients": "Thành phần khác (theo nhãn)",
   "@productOtherIngredients": {
     "description": "Chi tiết sản phẩm: thành phần khác theo DSLD."
-  },
-  "productEditIngredients": "Sửa thành phần",
-  "@productEditIngredients": {
-    "description": "Chi tiết sản phẩm: nút sửa thành phần."
-  },
-  "productSchedules": "Lịch",
-  "@productSchedules": {
-    "description": "Sản phẩm: tiêu đề nhóm lịch."
   },
   "productNoSchedule": "Chưa có lịch uống",
   "@productNoSchedule": {
@@ -2716,7 +2764,7 @@
   },
   "confirmEditIntro": "Thay đổi thành phần chỉ áp dụng cho lần uống mới.",
   "@confirmEditIntro": {
-    "description": "Sửa thành phần: lời đầu."
+    "description": "Sửa sản phẩm: câu dưới danh sách thành phần khi đã sửa."
   },
   "confirmDsldIntro": "Điền sẵn từ thư viện nhãn Mỹ (NIH DSLD). Kiểm tra lại trước khi lưu.",
   "@confirmDsldIntro": {
@@ -3181,14 +3229,10 @@
   "@doseQuickLog": {
     "description": "Nút ghi nhanh 1 khẩu phần trên dòng sản phẩm ở màn Ghi bổ sung (supplement-quick-log)."
   },
-  "doseQuickLogSemantics": "Ghi 1 khẩu phần {name}",
+  "doseQuickLogSemantics": "Ghi {units} {countUnit} {name}",
   "@doseQuickLogSemantics": {
     "description": "Nhãn trình đọc màn hình của nút ghi nhanh.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
+    "placeholders": {"units": {"type": "String"}, "countUnit": {"type": "String"}, "name": {"type": "String"}}
   },
   "doseOneOffOption": "Ghi một lần (không lưu vào Kho)",
   "@doseOneOffOption": {
@@ -4496,10 +4540,6 @@
   "todayTakeEarly": "Uống sớm?",
   "@todayTakeEarly": {
     "description": "Hôm nay: chưa tới khung giờ."
-  },
-  "todayMark": "Đánh dấu",
-  "@todayMark": {
-    "description": "Hôm nay: đã qua khung giờ."
   },
   "todayHideDoseTooltip": "Ẩn tới giờ uống",
   "@todayHideDoseTooltip": {
@@ -5827,10 +5867,6 @@
   "@doseVitEUnknown": {
     "description": "Ghi một lần: dạng vitamin E khi nhãn không ghi (tính giới hạn theo cách thận trọng)."
   },
-  "productServingUnclearHint": "Chưa rõ một khẩu phần là bao nhiêu. Nhập theo nhãn hoặc chọn đơn vị khác.",
-  "@productServingUnclearHint": {
-    "description": "Thông tin sản phẩm từ DSLD: nhãn ghi theo thìa, lần xịt mà không ghi gam hay mL, hoặc ghi nhiều khẩu phần."
-  },
   "feedbackStillOverAmount": "{name} vẫn vượt giới hạn: {amount} {unit}",
   "@feedbackStillOverAmount": {
     "description": "Sau khi ghi món: chất vẫn vượt giới hạn, kèm lượng trong ngày.",
@@ -5930,16 +5966,6 @@
   "doseAmountInvalid": "Nhập lượng lớn hơn 0.",
   "@doseAmountInvalid": {
     "description": "Ghi lần uống: lỗi ô lượng."
-  },
-  "amountServingHelper": "{servings} khẩu phần · mỗi khẩu phần {units} {countUnit}",
-  "@amountServingHelper": {
-    "description": "Dưới ô lượng: quy ra khẩu phần theo số đang gõ.",
-    "placeholders": {"servings": {"type": "String"}, "units": {"type": "String"}, "countUnit": {"type": "String"}}
-  },
-  "perServingHelper": "Mỗi khẩu phần {units} {countUnit}",
-  "@perServingHelper": {
-    "description": "Dưới ô lượng khi ô trống hoặc sai.",
-    "placeholders": {"units": {"type": "String"}, "countUnit": {"type": "String"}}
   },
   "scheduleAmountLabel": "Lượng mỗi lần",
   "@scheduleAmountLabel": {
@@ -6520,11 +6546,6 @@
   "@productScheduleAnytimeLine": {
     "description": "Chi tiết sản phẩm: dòng lịch không giờ.",
     "placeholders": {"days": {"type": "String"}, "amount": {"type": "String"}, "unit": {"type": "String"}}
-  },
-  "doseMarkAll": "Đánh dấu cả {count}",
-  "@doseMarkAll": {
-    "description": "Lần uống hôm nay: nút ghi cả giờ khi đã quá giờ (hỏi giờ đã uống).",
-    "placeholders": {"count": {"type": "int"}}
   },
   "displayThemeHeader": "Giao diện",
   "@displayThemeHeader": {

@@ -15,7 +15,7 @@ enum class WidgetDosePhase { EARLY_HIDDEN, EARLY_OFFER, IN_WINDOW, OVERDUE }
 
 enum class WidgetButtonStyle { NONE, EARLY, PRIMARY, WARNING }
 
-enum class WidgetActionMode { NONE, DIRECT_LOG, OPEN_CONFIRM }
+enum class WidgetActionMode { NONE, DIRECT_LOG }
 
 data class DoseWidgetDisplay(
     val chipText: String,
@@ -141,7 +141,7 @@ object DoseWidgetLogic {
                     if (state.count > 1) "Chưa đánh dấu · ${state.count} loại" else "Chưa đánh dấu",
                     WidgetTone.WARNING,
                     WidgetButtonStyle.WARNING,
-                    WidgetActionMode.OPEN_CONFIRM,
+                    WidgetActionMode.DIRECT_LOG,
                 )
             }
             DoseWidgetDisplay(
@@ -222,8 +222,8 @@ object DoseWidgetLogic {
     fun actionButtonText(phase: WidgetDosePhase, count: Int): String? = when (phase) {
         WidgetDosePhase.EARLY_HIDDEN -> null
         WidgetDosePhase.EARLY_OFFER -> "Uống sớm?"
-        WidgetDosePhase.IN_WINDOW -> if (count == 1) "Đã uống" else "Đã uống cả $count"
-        WidgetDosePhase.OVERDUE -> if (count == 1) "Đánh dấu" else "Đánh dấu cả $count"
+        // Quá giờ cũng ghi ngay, đúng giờ lịch (phần Dart chọn giờ ghi).
+        WidgetDosePhase.IN_WINDOW, WidgetDosePhase.OVERDUE -> actionButtonText(count)
     }
 
     /** Nhãn TalkBack cho nút ghi nhanh trên widget, nêu rõ hành động và giờ uống. */

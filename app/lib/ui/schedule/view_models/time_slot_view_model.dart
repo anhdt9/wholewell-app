@@ -25,8 +25,8 @@ class SlotRow {
   final Product product;
   final Schedule? existing;
 
-  /// Số khẩu phần điền sẵn: của lịch đang có, hoặc một khẩu phần.
-  double get initialServings => existing?.servings ?? 1.0;
+  /// Số khẩu phần điền sẵn: của lịch đang có, hoặc số viên mỗi lần của sản phẩm.
+  double get initialServings => existing?.servings ?? product.servingsPrefill;
 }
 
 class TimeSlotViewModel extends ChangeNotifier {
@@ -188,6 +188,9 @@ class TimeSlotViewModel extends ChangeNotifier {
 
   /// Số khẩu phần của dòng; null khi ô lượng chưa hợp lệ. Bỏ tích vẫn giữ số đã gõ.
   double? servingsOf(int row) => _servings[row];
+
+  /// Thành phần của sản phẩm ở dòng [row], để ghi lượng chất dưới ô lượng.
+  List<ProductIngredient> ingredientsOf(int row) => _catalog.value.ingredients[_rows?[row].product.id] ?? const [];
 
   void setServings(int row, double? servings) {
     _servings[row] = servings;

@@ -87,10 +87,10 @@ flowchart LR
 │  Kho                                   │
 │ ┌ [▣] Kho đã hết                   › ┐ │
 │ └     2 hộp · Chạm để xem / thêm hộp ┘ │
-│ ┌ [▣] Thành phần mỗi khẩu phần (1) ⌄ ┐ │
+│  Theo nhãn                             │
+│ ┌ Khẩu phần                   1 viên ┐ │
 │  Quản lý                               │
-│ ┌ [▣] Sửa thông tin sản phẩm       › ┐ │
-│ └ [▣] Sửa thành phần               › ┘ │
+│ ┌ [▣] Sửa sản phẩm                 › ┐ │
 │ [              Dùng lại              ] │
 └────────────────────────────────────────┘
 ```

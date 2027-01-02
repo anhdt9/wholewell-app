@@ -18,10 +18,12 @@ import '../../../routing/app_router.dart';
 import '../../common/amount_field.dart';
 import '../../common/common_widgets.dart';
 import '../../common/delete_undo.dart';
+import '../../common/dose_result.dart';
 import '../../common/food_feedback_sheet.dart';
 import '../../common/form_dialog.dart';
 import '../../common/ul_preview_card.dart';
 import '../../core/date_time_format.dart';
+import '../../core/nutrient_units.dart';
 import '../../core/expired_box_dialog.dart';
 import '../../core/push_once.dart';
 import '../../labels.dart';
@@ -217,7 +219,7 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
     );
   }
 
-  /// Ghi nhanh 1 khẩu phần [productId] từ bước chọn sản phẩm (đặc tả supplement-quick-log). Thông báo nhỏ có một nút
+  /// Ghi nhanh một lần uống [productId] từ bước chọn sản phẩm (đặc tả supplement-quick-log). Thông báo nhỏ có một nút
   /// Hoàn tác; bảng cảnh báo (khi vượt) có thêm "Sửa".
   Future<void> _quickLog(int productId, {ExpiredBoxChoice expired = ExpiredBoxChoice.ask}) async {
     final vm = _vm;
@@ -315,9 +317,18 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
                     for (final s in products)
                       _ProductChoiceRow(
                         name: s.product.name,
-                        stock: stockStatusText(l10n, s),
+                        stock: [
+                          // Số viên nút "Ghi" sẽ ghi (thiết kế so-vien-thuc-uong).
+                          if (vm.canQuickLog(s.product.id))
+                            l10n.doseUsualEach(fmt(s.product.doseUnitsPrefill), l10n.countUnit(s.product.countUnit)),
+                          stockStatusText(l10n, s),
+                        ].join(' · '),
                         quickLogLabel: l10n.doseQuickLog,
-                        quickLogSemantics: l10n.doseQuickLogSemantics(s.product.name),
+                        quickLogSemantics: l10n.doseQuickLogSemantics(
+                          fmt(s.product.doseUnitsPrefill),
+                          l10n.countUnit(s.product.countUnit),
+                          s.product.name,
+                        ),
                         canQuickLog: vm.canQuickLog(s.product.id),
                         busy: vm.quickLog.running,
                         loading: vm.quickLoggingProductId == s.product.id,
@@ -408,7 +419,13 @@ class _SupplementDoseScreenState extends State<SupplementDoseScreen> {
                           l10n,
                           label: l10n.doseAmountLabel,
                           product: product,
-                          servings: vm.typedServings,
+                          result: doseResultText(
+                            l10n,
+                            NutrientUnits.of(context),
+                            vm.pack,
+                            vm.product!.ingredients,
+                            vm.typedServings,
+                          ),
                           errorText: _amountError ? l10n.doseAmountInvalid : null,
                         ),
                       ),
@@ -644,7 +661,7 @@ class _OneOffLineFields extends StatelessWidget {
   }
 }
 
-/// Một sản phẩm ở bước chọn: chạm dòng mở biểu mẫu; nút "Ghi" ghi nhanh 1 khẩu phần (đặc tả supplement-quick-log).
+/// Một sản phẩm ở bước chọn: chạm dòng mở biểu mẫu; nút "Ghi" ghi nhanh số viên mỗi lần (đặc tả supplement-quick-log).
 /// Chữ lớn (từ 130%) thì nút xuống dưới tên để tên không bị ép.
 class _ProductChoiceRow extends StatelessWidget {
   const _ProductChoiceRow({

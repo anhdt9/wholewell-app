@@ -13,12 +13,19 @@ import '../../helpers/pump_app.dart';
 const _vitC = Product(7, 'Vitamin C', CountUnit.tablet, 1);
 
 const _servingNote =
-    'Lịch và các lần đã uống giữ nguyên số viên. Lần uống tới tính lượng chất theo 2 viên một khẩu phần. '
-    'Lượng thành phần vẫn là lượng mỗi khẩu phần: kiểm lại nếu đã nhập cho một viên.';
+    'Xem dòng "Serving Size" trên nhãn. Không phải số viên bạn uống. '
+    'Lịch và các lần đã uống giữ nguyên số viên. Lần uống tới tính lượng chất theo số mới.';
 const _unitNote = 'Số còn lại trong hộp và số mỗi lần giữ nguyên, chỉ đổi tên đơn vị.';
 const _kindNote = '$_unitNote Kiểm lại số còn lại trong hộp.';
 
-Finder get _servingField => find.widgetWithText(TextField, 'Số đơn vị mỗi khẩu phần');
+Finder get _servingField => find.byKey(const ValueKey('label-units'));
+
+/// Chạm "Sửa" ở dòng "Nhãn ghi lượng cho …": dòng đổi thành ô nhập.
+Future<void> _openServing(WidgetTester tester) async {
+  await tester.ensureVisible(find.text('Sửa'));
+  await tester.tap(find.text('Sửa'));
+  await tester.pumpAndSettle();
+}
 
 Future<void> _chooseUnit(WidgetTester tester, String label) async {
   await tester.tap(find.widgetWithText(DropdownMenu<CountUnit>, 'Đơn vị đếm'));
@@ -67,6 +74,7 @@ void main() {
     expect(find.text(_servingNote), findsNothing);
     expect(find.text(_unitNote), findsNothing);
 
+    await _openServing(tester);
     await tester.enterText(_servingField, '2');
     await tester.pump();
     expect(find.text(_servingNote), findsOneWidget);
@@ -80,10 +88,12 @@ void main() {
     await _chooseUnit(tester, 'g');
     expect(find.text(_kindNote), findsOneWidget);
 
-    // Đổi cả hai ô: chữ ở ô khẩu phần theo đơn vị mới.
-    await tester.enterText(_servingField, '5');
+    // Từ viên sang g: số cũ bị bỏ; chữ ở ô theo đơn vị mới.
+    final grams = find.widgetWithText(TextField, 'Lượng trên nhãn tính cho bao nhiêu g?');
+    expect(tester.widget<TextField>(grams).controller!.text, isEmpty);
+    await tester.enterText(grams, '5');
     await tester.pump();
-    expect(find.textContaining('theo 5 g một khẩu phần'), findsOneWidget);
+    expect(find.textContaining('giữ nguyên số g.'), findsOneWidget);
 
     await tester.tap(find.text('Lưu'));
     await tester.pumpAndSettle();
@@ -94,6 +104,7 @@ void main() {
     final vm = ProductInfoViewModel(supplements: FakeSupplementRepository(), editing: _vitC);
     addTearDown(vm.dispose);
     await pumpScreen(tester, ProductInfoScreen(viewModel: vm));
+    await _openServing(tester);
     await tester.enterText(_servingField, '2');
     await _chooseUnit(tester, 'g');
     expect(find.text(_servingNote), findsNothing);
@@ -108,6 +119,7 @@ void main() {
     final vm = ProductInfoViewModel(supplements: repo, editing: _vitC);
     addTearDown(vm.dispose);
     await pumpScreen(tester, ProductInfoScreen(viewModel: vm));
+    await _openServing(tester);
     await tester.enterText(_servingField, '2');
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);

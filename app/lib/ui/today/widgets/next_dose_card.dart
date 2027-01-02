@@ -15,7 +15,6 @@ import '../../core/text_measure.dart';
 import '../../schedule/widgets/scheduled_dose_flow.dart';
 import '../view_models/today_view_model.dart';
 import '../../core/push_once.dart';
-import '../../../domain/entry_time.dart';
 
 class NextDoseCard extends StatefulWidget {
   const NextDoseCard({super.key, required this.viewModel});
@@ -85,49 +84,7 @@ class _NextDoseCardState extends State<NextDoseCard> {
         actions: vm.actions,
         pack: vm.pack,
         items: [for (final s in slot.items) (schedule: s, day: slot.day, product: vm.productOf(s.productId))],
-        at: now,
-      );
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  /// "Đánh dấu" lần quá giờ: hỏi giờ đã uống ngay trên thẻ (mốc mặc định là giờ lúc chạm, rà soát 03/12, L1) rồi ghi
-  /// cả khung giờ như nút nhóm của Lần uống hôm nay (đặc tả ux-thao-tac-2026-12-18, mục 7). Lần của ngày trước, hay đã
-  /// được đánh dấu ở nơi khác, thì mở Lần uống hôm nay như trước.
-  Future<void> _markOverdue(NextDoseSlot slot, void Function(int) openAll) async {
-    if (_busy) return;
-    final vm = widget.viewModel;
-    var now = clock.now();
-    if (!vm.canMarkOverdueSlot(slot, now)) {
-      openAll(slot.timeOfDay);
-      return;
-    }
-    setState(() => _busy = true);
-    try {
-      final picked = await showTimePicker(
-        context: context,
-        initialTime: TimeOfDay(hour: now.hour, minute: now.minute),
-      );
-      if (picked == null || !mounted) return;
-      now = clock.now();
-      final at = DateTime(now.year, now.month, now.day, picked.hour, picked.minute);
-      if (isFutureEntryTime(at, now: now)) {
-        AppFeedback.showSnack(context, AppLocalizations.of(context).entryTimeNotYet);
-        return;
-      }
-      // Đọc lại nhóm lúc bấm OK: lần nào vừa được ghi ở nơi khác thì bỏ, chỉ ghi các lần còn chờ.
-      final remaining = dayKey(now) == slot.day ? vm.pendingAt(slot.timeOfDay) : const <Schedule>[];
-      if (remaining.isEmpty) {
-        _refresh();
-        return;
-      }
-      await logScheduledDoses(
-        context,
-        actions: vm.actions,
-        pack: vm.pack,
-        items: [for (final s in remaining) (schedule: s, day: slot.day, product: vm.productOf(s.productId))],
-        at: at,
+        at: doseTimeAtTap(timeOfDay: slot.timeOfDay, day: slot.day, now: now),
       );
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -203,20 +160,15 @@ class _NextDoseCardState extends State<NextDoseCard> {
     final time = formatMinutesHhMm(firstTime);
     final title = l10n.todayNextDoseAt(time);
     final inWindow = phase == ScheduleWindowPhase.inWindow;
-    // Ngoài khung: quá giờ là "Đánh dấu" ("Đánh dấu cả {n}" khi có từ 2 lần); trước giờ uống (thẻ chỉ hiện trong 1 giờ
-    // trước) là "Uống sớm?". "Uống sớm?" ghi ngay lần theo lịch; "Đánh dấu" hỏi giờ đã uống ngay trên thẻ rồi ghi cả
-    // khung giờ.
-    final outsideLabel = upcoming
-        ? l10n.todayTakeEarly
-        : (slotItems.length > 1 ? l10n.doseMarkAll(slotItems.length) : l10n.todayMark);
+    // Quá giờ chưa đánh dấu: thẻ hổ phách để người dùng để ý (chủ dự án yêu cầu 02/01/2027).
+    final alert = phase == ScheduleWindowPhase.overdue ? ds.warning : null;
+    final takeLabel = slotItems.length > 1 ? l10n.todayTakeAll(slotItems.length) : l10n.todayTakeOne;
+    // Ngoài khung: trước giờ uống (thẻ chỉ hiện trong 1 giờ trước) là "Uống sớm?", quá giờ vẫn là "Đã uống". Cả hai ghi
+    // ngay cả khung giờ.
+    final outsideLabel = upcoming ? l10n.todayTakeEarly : takeLabel;
     final outsideButton = RowActions(
       padding: EdgeInsets.zero,
-      children: [
-        OutlinedButton(
-          onPressed: _busy ? null : () => upcoming ? _markSlotTaken(slot) : _markOverdue(slot, openAll),
-          child: Text(outsideLabel),
-        ),
-      ],
+      children: [OutlinedButton(onPressed: _busy ? null : () => _markSlotTaken(slot), child: Text(outsideLabel))],
     );
     final close = upcoming
         ? IconButton(
@@ -237,7 +189,8 @@ class _NextDoseCardState extends State<NextDoseCard> {
               _fitsBeside(context, box.maxWidth, title: title, names: names, action: outsideLabel, closable: upcoming);
           final below = !inWindow && !beside;
           final header = ListRow(
-            leading: IconBadge(AppDuotone.supplement, tone: ds.series2),
+            tone: alert,
+            leading: IconBadge(AppDuotone.supplement, tone: alert ?? ds.series2),
             title: title,
             // Cả hàng đọc một câu: giờ, tên sản phẩm, chạm thì mở đâu. Nút ở đuôi đọc riêng.
             titleSemanticLabel: l10n.todayNextDoseSemantics(time, names),
@@ -274,20 +227,21 @@ class _NextDoseCardState extends State<NextDoseCard> {
                 child: FilledButton.icon(
                   onPressed: _busy ? null : () => _markSlotTaken(slot),
                   icon: const Icon(AppIcons.checkAll),
-                  label: Text(slotItems.length > 1 ? l10n.todayTakeAll(slotItems.length) : l10n.todayTakeOne),
+                  label: Text(takeLabel),
                 ),
               ),
             ],
           );
         },
       ),
+      tone: alert,
     );
   }
 
   /// Thẻ một dòng, tự thêm lề và khoảng cách dưới (ẩn thẻ thì không chừa chỗ).
-  static Widget _spaced(Widget row) => Gutter(
+  static Widget _spaced(Widget row, {DsTone? tone}) => Gutter(
     bottom: AppSpacing.md,
-    child: GroupCard(children: [row]),
+    child: GroupCard(tone: tone, children: [row]),
   );
 
   /// Cạnh nút [action] (và nút ✕ khi [closable]) trong thẻ rộng [width], giờ uống còn nằm một dòng và tên sản phẩm

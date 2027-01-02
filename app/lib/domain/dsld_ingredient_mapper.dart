@@ -30,6 +30,9 @@ class DsldMappedProduct {
   /// dong-nhan-khong-ghi-luong).
   final List<UncountedIngredient> uncounted;
 
+  /// Hàng của nhãn mà mỗi dòng trong [ingredients] lấy lượng.
+  final Map<EditableIngredient, DsldFact> sources;
+
   /// Khẩu phần theo thìa hoặc muỗng, không ghi số gam.
   bool get servingNeedsInput => suggestedUnitsPerServing == null;
 
@@ -41,6 +44,7 @@ class DsldMappedProduct {
     required this.ingredients,
     this.suggestedBoxRemaining,
     this.uncounted = const [],
+    this.sources = const {},
   });
 }
 
@@ -156,6 +160,10 @@ class DsldIngredientMapper {
       suggestedBoxRemaining: boxCountFromNetContents(detail.netQuantity, detail.netUnit, servingInfo.$1),
       ingredients: lines,
       uncounted: uncounted,
+      sources: {
+        for (final m in mapped.values)
+          if (lines.contains(m.line)) m.line: m.fact,
+      },
     );
   }
 

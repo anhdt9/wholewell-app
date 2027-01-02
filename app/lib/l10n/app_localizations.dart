@@ -2215,12 +2215,6 @@ abstract class AppLocalizations {
   /// **'Giờ uống'**
   String get scheduleTime;
 
-  /// Đặt lịch: một khẩu phần.
-  ///
-  /// In vi, this message translates to:
-  /// **'1 khẩu phần = {units} {countUnit}'**
-  String scheduleServingHelper(String units, String countUnit);
-
   /// Đặt lịch: gợi ý theo quy tắc lịch.
   ///
   /// In vi, this message translates to:
@@ -2298,12 +2292,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Chưa đánh dấu'**
   String get doseNotMarked;
-
-  /// Lần uống: nút đánh dấu (chọn giờ).
-  ///
-  /// In vi, this message translates to:
-  /// **'Đánh dấu'**
-  String get doseMark;
 
   /// Nhãn trình đọc màn hình của nút trên dòng lần uống, giờ uống nước: chữ nút, tên dòng, giờ (đặc tả ui-fixes-batch-3, mục C).
   ///
@@ -2467,17 +2455,119 @@ abstract class AppLocalizations {
   /// **'Đơn vị đếm'**
   String get productCountUnitLabel;
 
-  /// Thông tin sản phẩm: ô số đơn vị mỗi khẩu phần.
+  /// Thông tin sản phẩm: số đơn vị mà lượng trên nhãn tính cho, cạnh nút Sửa (thiết kế so-vien-thuc-uong).
   ///
   /// In vi, this message translates to:
-  /// **'Số đơn vị mỗi khẩu phần'**
-  String get productUnitsPerServingLabel;
+  /// **'Nhãn ghi lượng cho {units} {countUnit}'**
+  String productLabelUnitsLine(String units, String countUnit);
 
-  /// Sửa sản phẩm đang dùng: chữ phụ dưới ô số đơn vị mỗi khẩu phần khi đổi số (đặc tả product-serving-edit).
+  /// Thông tin sản phẩm: ô số viên mà lượng trên nhãn tính cho.
   ///
   /// In vi, this message translates to:
-  /// **'Lịch và các lần đã uống giữ nguyên số {countUnit}. Lần uống tới tính lượng chất theo {units} {countUnit} một khẩu phần. Lượng thành phần vẫn là lượng mỗi khẩu phần: kiểm lại nếu đã nhập cho một {countUnit}.'**
-  String productServingChangeNote(String units, String countUnit);
+  /// **'Lượng trên nhãn tính cho mấy viên?'**
+  String get productLabelUnitsPillLabel;
+
+  /// Như productLabelUnitsPillLabel, đơn vị không phải viên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Lượng trên nhãn tính cho bao nhiêu {countUnit}?'**
+  String productLabelUnitsLabel(String countUnit);
+
+  /// Dưới ô số viên mà lượng trên nhãn tính cho.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem dòng \"Serving Size\" trên nhãn. Không phải số viên bạn uống.'**
+  String get productLabelUnitsPillHelper;
+
+  /// Như productLabelUnitsPillHelper, đơn vị không phải viên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem dòng \"Serving Size\" trên nhãn. Không phải lượng bạn uống.'**
+  String get productLabelUnitsHelper;
+
+  /// Thông tin sản phẩm: ô số đơn vị người dùng uống mỗi lần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi lần uống'**
+  String get productUsualUnitsLabel;
+
+  /// Dưới ô Mỗi lần uống: lượng chất của số đang gõ.
+  ///
+  /// In vi, this message translates to:
+  /// **'{units} {countUnit} = {result}'**
+  String productDoseResult(String units, String countUnit, String result);
+
+  /// Dưới ô lượng khi ghi lần uống, đặt lịch: lượng chất của số đang gõ.
+  ///
+  /// In vi, this message translates to:
+  /// **'= {result}'**
+  String doseResultHelper(String result);
+
+  /// Lượng chất của một lần uống khi có nhiều hơn số chất nêu tên.
+  ///
+  /// In vi, this message translates to:
+  /// **'{amounts} và {count} chất khác'**
+  String doseResultMore(String amounts, int count);
+
+  /// Ghi bổ sung: số đơn vị nút Ghi sẽ ghi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi lần {units} {countUnit}'**
+  String doseUsualEach(String units, String countUnit);
+
+  /// Chi tiết sản phẩm: thẻ nhắc số viên trên nhãn khác thư viện nhãn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số viên đang lưu khác nhãn'**
+  String get productServingDiffPillTitle;
+
+  /// Như productServingDiffPillTitle, đơn vị không phải viên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Số {countUnit} đang lưu khác nhãn'**
+  String productServingDiffTitle(String countUnit);
+
+  /// Thẻ nhắc: app đang tính thấp hơn nhãn. amount là lượng kèm tên một chất.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thư viện nhãn: {amount} cho {labelUnits} {countUnit}. Đang lưu: cho {savedUnits} {countUnit}, nên app tính thấp hơn nhãn. Xem lại nhãn trên hộp.'**
+  String productServingDiffLess(String amount, String labelUnits, String savedUnits, String countUnit);
+
+  /// Thẻ nhắc: app đang tính cao hơn nhãn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thư viện nhãn: {amount} cho {labelUnits} {countUnit}. Đang lưu: cho {savedUnits} {countUnit}, nên app tính cao hơn nhãn. Xem lại nhãn trên hộp.'**
+  String productServingDiffMore(String amount, String labelUnits, String savedUnits, String countUnit);
+
+  /// Thẻ nhắc: nút sửa theo thư viện nhãn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Sửa thành {units}'**
+  String productServingFix(String units);
+
+  /// Thẻ nhắc: nút giữ số đang lưu.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giữ {units}'**
+  String productServingKeep(String units);
+
+  /// Thông báo nhỏ sau khi sửa số viên theo thư viện nhãn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đã sửa theo nhãn'**
+  String get productServingFixed;
+
+  /// Tab Bổ sung: nhãn ở sản phẩm có thẻ nhắc số viên khác nhãn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Kiểm lại'**
+  String get productServingCheckPill;
+
+  /// Sửa sản phẩm đang dùng: chữ phụ khi đổi số đơn vị mà lượng trên nhãn tính cho (đặc tả product-serving-edit).
+  ///
+  /// In vi, this message translates to:
+  /// **'Lịch và các lần đã uống giữ nguyên số {countUnit}. Lần uống tới tính lượng chất theo số mới.'**
+  String productServingChangeNote(String countUnit);
 
   /// Sửa sản phẩm đang dùng: chữ phụ dưới ô đơn vị đếm khi đổi đơn vị cùng nhóm.
   ///
@@ -2521,10 +2611,10 @@ abstract class AppLocalizations {
   /// **'Nhập tên sản phẩm.'**
   String get productNameRequired;
 
-  /// Thông tin sản phẩm: lỗi số đơn vị.
+  /// Thông tin sản phẩm: lỗi số trên nhãn, số mỗi lần uống.
   ///
   /// In vi, this message translates to:
-  /// **'Số đơn vị mỗi khẩu phần phải lớn hơn 0.'**
+  /// **'Nhập số lớn hơn 0.'**
   String get productServingsInvalid;
 
   /// Thêm sản phẩm: đã nhập hạn dùng mà để trống số còn lại.
@@ -2592,12 +2682,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Quản lý'**
   String get productManage;
-
-  /// Sản phẩm: dòng mở hộp thoại sửa thông tin.
-  ///
-  /// In vi, this message translates to:
-  /// **'Sửa thông tin sản phẩm'**
-  String get productEditInfo;
 
   /// Chi tiết sản phẩm: hỏi lưu trữ.
   ///
@@ -2731,23 +2815,77 @@ abstract class AppLocalizations {
   /// **'{count} hộp · Chạm để xem / thêm hộp'**
   String stockBoxesHint(int count);
 
-  /// Chi tiết sản phẩm: nhóm thành phần.
+  /// Chi tiết sản phẩm, Sửa sản phẩm: phần ghi đúng như nhãn.
   ///
   /// In vi, this message translates to:
-  /// **'Thành phần mỗi khẩu phần ({count})'**
-  String productIngredientsTitle(int count);
+  /// **'Theo nhãn'**
+  String get productLabelSection;
+
+  /// Chi tiết sản phẩm: lịch và lượng người dùng uống.
+  ///
+  /// In vi, this message translates to:
+  /// **'Bạn uống'**
+  String get productUsageSection;
+
+  /// Khối Theo nhãn: số đơn vị mà nhãn ghi lượng cho.
+  ///
+  /// In vi, this message translates to:
+  /// **'Khẩu phần'**
+  String get productServingRow;
+
+  /// Khối Theo nhãn: lượng app dùng để tính, khi khác số in trên nhãn.
+  ///
+  /// In vi, this message translates to:
+  /// **'App tính: {amount}'**
+  String productAppCounts(String amount);
+
+  /// Khối Theo nhãn: nhãn ghi khối lượng hợp chất, app tính lượng chất trong đó.
+  ///
+  /// In vi, this message translates to:
+  /// **'App tính: {amount} {nutrient}'**
+  String productAppCountsOf(String amount, String nutrient);
+
+  /// Khối Theo nhãn: các hàng của nhãn chưa có trong danh sách chất ở trên, nguyên văn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nhãn còn ghi'**
+  String get productLabelOthers;
+
+  /// Khối Bạn uống: số đơn vị mỗi ngày.
+  ///
+  /// In vi, this message translates to:
+  /// **'Mỗi ngày theo lịch'**
+  String get productPerDay;
+
+  /// Khối Bạn uống: các ngày khác nhau thì số là của ngày nhiều nhất.
+  ///
+  /// In vi, this message translates to:
+  /// **'Ngày uống nhiều nhất'**
+  String get productMaxDay;
+
+  /// Chi tiết sản phẩm: mở hết các chất của khối.
+  ///
+  /// In vi, this message translates to:
+  /// **'Xem thêm {count} chất'**
+  String productMoreNutrients(int count);
+
+  /// Khối Theo nhãn khi sản phẩm chưa có thành phần.
+  ///
+  /// In vi, this message translates to:
+  /// **'Chưa có thành phần'**
+  String get productNoIngredients;
+
+  /// Sửa sản phẩm: bấm Lưu khi đã sửa thành phần mà còn dòng cần kiểm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Còn {count} dòng cần kiểm. Chạm từng dòng để sửa.'**
+  String productLinesNeedReview(int count);
 
   /// Thành phần: chất không có tên.
   ///
   /// In vi, this message translates to:
   /// **'Chất khác'**
   String get ingredientOther;
-
-  /// Thành phần: chất ngoài gói dữ liệu.
-  ///
-  /// In vi, this message translates to:
-  /// **'Không có mức tham chiếu'**
-  String get ingredientNoReference;
 
   /// Thành phần: dạng hợp chất chưa rõ.
   ///
@@ -2761,12 +2899,6 @@ abstract class AppLocalizations {
   /// **'dạng chưa rõ, tính như dạng tổng hợp'**
   String get ingredientVitEUnknownForm;
 
-  /// Thành phần: lượng ghi trên nhãn.
-  ///
-  /// In vi, this message translates to:
-  /// **'nhãn {amount} {unit}'**
-  String ingredientLabelAmount(String amount, String unit);
-
   /// Chi tiết sản phẩm: cách dùng theo DSLD.
   ///
   /// In vi, this message translates to:
@@ -2778,18 +2910,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Thành phần khác (theo nhãn)'**
   String get productOtherIngredients;
-
-  /// Chi tiết sản phẩm: nút sửa thành phần.
-  ///
-  /// In vi, this message translates to:
-  /// **'Sửa thành phần'**
-  String get productEditIngredients;
-
-  /// Sản phẩm: tiêu đề nhóm lịch.
-  ///
-  /// In vi, this message translates to:
-  /// **'Lịch'**
-  String get productSchedules;
 
   /// Chi tiết sản phẩm: chưa có lịch.
   ///
@@ -3403,7 +3523,7 @@ abstract class AppLocalizations {
   /// **'Xác nhận thành phần'**
   String get confirmTitle;
 
-  /// Sửa thành phần: lời đầu.
+  /// Sửa sản phẩm: câu dưới danh sách thành phần khi đã sửa.
   ///
   /// In vi, this message translates to:
   /// **'Thay đổi thành phần chỉ áp dụng cho lần uống mới.'**
@@ -3892,8 +4012,8 @@ abstract class AppLocalizations {
   /// Nhãn trình đọc màn hình của nút ghi nhanh.
   ///
   /// In vi, this message translates to:
-  /// **'Ghi 1 khẩu phần {name}'**
-  String doseQuickLogSemantics(String name);
+  /// **'Ghi {units} {countUnit} {name}'**
+  String doseQuickLogSemantics(String units, String countUnit, String name);
 
   /// Ghi bổ sung: chọn ghi một lần.
   ///
@@ -5269,12 +5389,6 @@ abstract class AppLocalizations {
   /// **'Uống sớm?'**
   String get todayTakeEarly;
 
-  /// Hôm nay: đã qua khung giờ.
-  ///
-  /// In vi, this message translates to:
-  /// **'Đánh dấu'**
-  String get todayMark;
-
   /// Hôm nay, thẻ lần uống khi chưa tới giờ: nút ✕.
   ///
   /// In vi, this message translates to:
@@ -6535,12 +6649,6 @@ abstract class AppLocalizations {
   /// **'Nhãn không ghi'**
   String get doseVitEUnknown;
 
-  /// Thông tin sản phẩm từ DSLD: nhãn ghi theo thìa, lần xịt mà không ghi gam hay mL, hoặc ghi nhiều khẩu phần.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chưa rõ một khẩu phần là bao nhiêu. Nhập theo nhãn hoặc chọn đơn vị khác.'**
-  String get productServingUnclearHint;
-
   /// Sau khi ghi món: chất vẫn vượt giới hạn, kèm lượng trong ngày.
   ///
   /// In vi, this message translates to:
@@ -6648,18 +6756,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Nhập lượng lớn hơn 0.'**
   String get doseAmountInvalid;
-
-  /// Dưới ô lượng: quy ra khẩu phần theo số đang gõ.
-  ///
-  /// In vi, this message translates to:
-  /// **'{servings} khẩu phần · mỗi khẩu phần {units} {countUnit}'**
-  String amountServingHelper(String servings, String units, String countUnit);
-
-  /// Dưới ô lượng khi ô trống hoặc sai.
-  ///
-  /// In vi, this message translates to:
-  /// **'Mỗi khẩu phần {units} {countUnit}'**
-  String perServingHelper(String units, String countUnit);
 
   /// Đặt lịch: nhãn ô lượng.
   ///
@@ -7452,12 +7548,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{days}: {amount} {unit}, không giờ cố định'**
   String productScheduleAnytimeLine(String days, String amount, String unit);
-
-  /// Lần uống hôm nay: nút ghi cả giờ khi đã quá giờ (hỏi giờ đã uống).
-  ///
-  /// In vi, this message translates to:
-  /// **'Đánh dấu cả {count}'**
-  String doseMarkAll(int count);
 
   /// Tôi → Hiển thị: tiêu đề nhóm chọn giao diện.
   ///

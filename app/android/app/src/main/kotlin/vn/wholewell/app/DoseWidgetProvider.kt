@@ -91,21 +91,17 @@ class DoseWidgetProvider : AppWidgetProvider() {
             )
         }
 
-        fun tapAction(ctx: Context, intent: Intent): WidgetActionMode {
+        fun canDirectLog(ctx: Context, intent: Intent): Boolean {
             val cal = Calendar.getInstance()
             val day = ReminderLogic.dayKey(cal.timeInMillis)
-            if (day != intent.getStringExtra(ReminderScheduler.EXTRA_DAY)) return WidgetActionMode.NONE
+            if (day != intent.getStringExtra(ReminderScheduler.EXTRA_DAY)) return false
             val time = intent.getIntExtra(ReminderScheduler.EXTRA_TIME_OF_DAY, -1)
-            val ids = intent.getIntArrayExtra(ReminderScheduler.EXTRA_SCHEDULE_IDS)?.toList() ?: return WidgetActionMode.NONE
+            val ids = intent.getIntArrayExtra(ReminderScheduler.EXTRA_SCHEDULE_IDS)?.toList() ?: return false
             val nowMinutes = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
             val state = current(ctx, day, nowMinutes)
-            if (!DoseWidgetLogic.matches(state, time, ids)) return WidgetActionMode.NONE
-            return DoseWidgetLogic.present(state).actionMode
+            return DoseWidgetLogic.matches(state, time, ids) &&
+                DoseWidgetLogic.present(state).actionMode == WidgetActionMode.DIRECT_LOG
         }
-
-        fun isCurrent(ctx: Context, intent: Intent): Boolean = tapAction(ctx, intent) != WidgetActionMode.NONE
-
-        fun canDirectLog(ctx: Context, intent: Intent): Boolean = tapAction(ctx, intent) == WidgetActionMode.DIRECT_LOG
 
         fun refresh(ctx: Context) {
             val manager = AppWidgetManager.getInstance(ctx)
@@ -152,12 +148,10 @@ class DoseWidgetProvider : AppWidgetProvider() {
                 setRemoteTextColor(ctx, views, R.id.widget_button, btnTextColor)
                 views.setTextViewText(R.id.widget_button, display.buttonText)
                 views.setContentDescription(R.id.widget_button, display.buttonDescription)
-                val btnIntent = if (display.actionMode == WidgetActionMode.OPEN_CONFIRM) {
-                    ReminderScheduler.widgetMarkTakenIntent(ctx, state.minutes, state.ids, day)
-                } else {
-                    ReminderScheduler.widgetLogIntent(ctx, state.minutes, state.ids, day)
-                }
-                views.setOnClickPendingIntent(R.id.widget_button, btnIntent)
+                views.setOnClickPendingIntent(
+                    R.id.widget_button,
+                    ReminderScheduler.widgetLogIntent(ctx, state.minutes, state.ids, day),
+                )
             }
             manager.updateAppWidget(ids, views)
             val alarm = ctx.getSystemService(AlarmManager::class.java)

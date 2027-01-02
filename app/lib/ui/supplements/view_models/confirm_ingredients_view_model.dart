@@ -2,7 +2,9 @@
 /// đơn vị không hợp, số không có trong chữ đọc từ ảnh), số khá lớn so với thường gặp, xác nhận từng dòng hoặc tất cả,
 /// chuyển các dòng đã xác nhận thành thành phần để lưu.
 ///
-/// Hồ sơ (để so số lớn) đọc từ cache cài đặt. Màn mở nó (Quét / chụp nhãn, Chi tiết sản phẩm) tạo và hủy.
+/// Cũng giữ các dòng của màn Sửa sản phẩm (đặc tả dung-nhu-nhan, mục 3).
+///
+/// Hồ sơ (để so số lớn) đọc từ cache cài đặt. Màn mở nó (Quét / chụp nhãn, Sửa sản phẩm) tạo và hủy.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -65,7 +67,6 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
     List<UncountedIngredient> uncounted = const [],
     this.rowRegions = const [],
     this.labelImages = const [],
-    this.editing = false,
     this.fromDsld = false,
   }) : _lines = [...initialLines],
        _unrecognized = [...unrecognized],
@@ -101,7 +102,29 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
         l.lostDecimal = true;
       }
     }
+    _initial = _content();
   }
+
+  /// Các dòng của sản phẩm đã lưu, để sửa.
+  ConfirmIngredientsViewModel.saved({
+    required SettingsRepository settings,
+    required ReferencePack pack,
+    required List<ProductIngredient> ingredients,
+  }) : this(
+         settings: settings,
+         pack: pack,
+         initialLines: [for (final i in ingredients) EditableIngredient.fromSaved(i)],
+       );
+
+  late final List<Object?> _initial;
+
+  List<Object?> _content() => [
+    for (final l in _lines)
+      (l.nutrientId, l.freeName, l.form, l.labelAmount, l.labelUnit, l.isCompound, l.folicAcidUg, l.labelForm),
+  ];
+
+  /// Các dòng khác lúc mở màn. Mở một dòng rồi xác nhận mà không đổi gì thì không tính.
+  bool get linesChanged => !listEquals(_content(), _initial);
 
   final ReferencePack pack;
 
@@ -116,9 +139,6 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
 
   /// Vùng trên ảnh của hàng [row] ở mục "Chưa nhận ra"; null khi không biết.
   LabelRowRegion? regionOf(UnrecognizedRow row) => LabelRowRegion.of(row.rawRows, rowRegions);
-
-  /// Sửa thành phần của sản phẩm đã lưu.
-  final bool editing;
 
   /// Điền sẵn từ thư viện nhãn DSLD.
   final bool fromDsld;
@@ -258,6 +278,21 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
     ).amounts['vitA'];
   }
 
+  /// Lượng nguyên tố (đơn vị của chất) app tính cho dòng ghi khối lượng hợp chất [l]; null khi không đổi được.
+  double? elementalOf(EditableIngredient l) {
+    final (id, amount, unit) = (l.nutrientId, l.labelAmount, l.labelUnit);
+    if (id == null || amount == null || unit == null || !l.isCompound) return null;
+    if (!unitCompatible(nutrientId: id, form: l.form, amount: amount, unit: unit, isCompound: true)) return null;
+    return SupplementIngredientHelper.convertLine(
+      pack,
+      nutrientId: id,
+      form: l.form,
+      amount: amount,
+      unit: unit,
+      isCompound: true,
+    ).amounts[id];
+  }
+
   /// Số khá lớn so với mức thường gặp (gợi ý kiểm lại mg/µg).
   bool largeAmountWarning(EditableIngredient l) => SupplementIngredientHelper.checkSanity(
     pack,
@@ -362,7 +397,7 @@ class ConfirmIngredientsViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Thành phần để lưu; chỉ gọi khi [allConfirmed] (mọi dòng đã có đơn vị).
+  /// Thành phần để lưu; chỉ gọi khi [allConfirmed] hoặc không còn dòng cần kiểm (mọi dòng đã có đơn vị).
   List<IngredientDraft> drafts() => [
     for (final l in _lines)
       SupplementIngredientHelper.toDraft(

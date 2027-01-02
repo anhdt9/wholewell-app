@@ -1,5 +1,5 @@
 /// ViewModel của màn Thông tin sản phẩm (PR 6.7a): kiểm ô nhập, thêm sản phẩm (kèm thành phần đã xác nhận và hộp đang
-/// mở) hoặc sửa thông tin sản phẩm đang có.
+/// mở) hoặc sửa sản phẩm đang có, cả thông tin và thành phần trong một lần lưu (đặc tả dung-nhu-nhan, mục 3).
 library;
 
 import '../../../domain/number_input.dart';
@@ -8,25 +8,42 @@ import 'dart:async';
 
 import 'package:app_core/app_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/models.dart';
 
 import '../../../data/repositories/dsld_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../domain/expiry_month.dart';
 import '../../../domain/fold_text.dart';
+import '../../../domain/label_serving.dart';
+import 'confirm_ingredients_view_model.dart';
 
-enum ProductInfoError { nameRequired, servingsInvalid, boxRemainingNegative, expiryInvalid, boxRemainingMissing }
+export '../../../domain/label_serving.dart' show isMeasuredUnit, isPillUnit;
+
+enum ProductInfoError {
+  nameRequired,
+  servingsInvalid,
+
+  /// Người dùng đã sửa thành phần mà còn dòng cần kiểm.
+  linesNeedReview,
+  usualInvalid,
+  boxRemainingNegative,
+  expiryInvalid,
+  boxRemainingMissing,
+}
 
 /// Đổi đơn vị đếm của sản phẩm đang dùng: cùng nhóm (chỉ đổi tên), hay giữa nhóm đếm (viên, gói, giọt) và nhóm đo
 /// (ml, g).
 enum CountUnitChange { sameKind, otherKind }
 
-/// Chữ trong các ô của màn.
+/// Chữ trong các ô của màn. `usualUnits` (mỗi lần uống) trống là theo số trên nhãn `unitsPerServing`; chỉ dùng khi thêm
+/// mới.
 typedef ProductInfoInput = ({
   String name,
   String barcode,
   CountUnit countUnit,
   String unitsPerServing,
+  String usualUnits,
   String boxRemaining,
   String boxExpiry,
 });
@@ -57,15 +74,17 @@ class ProductInfoViewModel extends ChangeNotifier {
     DsldRepository? dsld,
     this.editing,
     this.ingredients = const [],
+    this.lines,
+    this.pack,
     this.initialName,
     this.initialBarcode,
     this.initialBoxRemaining,
     this.initialUnitsPerServing,
     this.initialCountUnit,
-    this.servingNeedsInput = false,
   }) : _supplements = supplements,
        _dsld = dsld {
     save = Command1(_save);
+    lines?.addListener(notifyListeners);
     if (editing case final p?) unawaited(_loadInUse(p.id));
   }
 
@@ -79,14 +98,23 @@ class ProductInfoViewModel extends ChangeNotifier {
 
   /// Thành phần đã xác nhận, lưu cùng sản phẩm mới.
   final List<IngredientDraft> ingredients;
+
+  /// Các dòng thành phần đang sửa; null khi thêm mới. ViewModel này hủy nó.
+  final ConfirmIngredientsViewModel? lines;
+
+  /// Thành phần sắp lưu, để ghi lượng chất của mỗi lần uống.
+  late final List<ProductIngredient> doseIngredients = ingredientsOfDrafts(ingredients);
+
+  /// Gói dữ liệu để tính lượng chất; null thì không có dòng kết quả.
+  final ReferencePack? pack;
   final String? initialName;
   final String? initialBarcode;
   final double? initialBoxRemaining;
+
+  /// Số đơn vị mà lượng trên nhãn tính cho; null khi chưa biết (nhập tay, ảnh không có dòng Serving Size, nhãn ghi theo
+  /// thìa): màn hỏi người dùng.
   final double? initialUnitsPerServing;
   final CountUnit? initialCountUnit;
-
-  /// Nhãn ghi khẩu phần theo thìa, không ghi số gam: ô số đơn vị để trống, người dùng tự nhập.
-  final bool servingNeedsInput;
 
   /// Lưu; kết quả là mã sản phẩm mới, null khi sửa.
   late final Command1<int?, ProductInfoInput> save;
@@ -118,10 +146,16 @@ class ProductInfoViewModel extends ChangeNotifier {
   CountUnitChange? countUnitChange(CountUnit unit) {
     final ex = editing;
     if (ex == null || !_inUse || unit == ex.countUnit) return null;
-    return _measured(unit) == _measured(ex.countUnit) ? CountUnitChange.sameKind : CountUnitChange.otherKind;
+    return isMeasuredUnit(unit) == isMeasuredUnit(ex.countUnit) ? CountUnitChange.sameKind : CountUnitChange.otherKind;
   }
 
-  static bool _measured(CountUnit u) => u == CountUnit.ml || u == CountUnit.g;
+  /// Mỗi lần uống theo chữ trong hai ô: số đơn vị và số khẩu phần của nhãn; null khi một ô chưa hợp lệ.
+  ({double units, double servings})? typedDose({required String unitsPerServing, required String usualUnits}) {
+    final label = _parse(unitsPerServing);
+    final usual = usualUnits.trim().isEmpty ? label : _parse(usualUnits);
+    if (label == null || label <= 0 || usual == null || usual <= 0) return null;
+    return (units: usual, servings: usual / label);
+  }
 
   static double? _parse(String raw) {
     final v = parseNumberInput(raw);
@@ -133,6 +167,11 @@ class ProductInfoViewModel extends ChangeNotifier {
     if (input.name.trim().isEmpty) return ProductInfoError.nameRequired;
     final ups = _parse(input.unitsPerServing);
     if (ups == null || ups <= 0) return ProductInfoError.servingsInvalid;
+    // Dòng cần kiểm của sản phẩm cũ không chặn khi người dùng không sửa thành phần.
+    if (lines case final l? when l.linesChanged && l.reviewCount > 0) return ProductInfoError.linesNeedReview;
+    if (input.usualUnits.trim().isNotEmpty && (_parse(input.usualUnits) ?? 0) <= 0) {
+      return ProductInfoError.usualInvalid;
+    }
     if (!isEdit) {
       final hasRemaining = input.boxRemaining.trim().isNotEmpty;
       if (hasRemaining) {
@@ -160,7 +199,14 @@ class ProductInfoViewModel extends ChangeNotifier {
         name: name,
         countUnit: input.countUnit,
         unitsPerServing: ups,
+        // Màn sửa chỉ đính chính theo sản phẩm thật, không hỏi số người dùng uống (chủ dự án chốt 01/01/2027): giữ số đang
+        // lưu, trừ khi đổi giữa viên và g, ml, vì số cũ không còn nghĩa.
+        usualUnits: isMeasuredUnit(input.countUnit) == isMeasuredUnit(ex.countUnit) ? ex.usualUnits : null,
         barcode: barcode,
+        ingredients: switch (lines) {
+          final l? when l.linesChanged => l.drafts(),
+          _ => null,
+        },
       );
       return switch (r) {
         Ok() => const Result.ok(null),
@@ -172,6 +218,7 @@ class ProductInfoViewModel extends ChangeNotifier {
       name: name,
       countUnit: input.countUnit,
       unitsPerServing: ups,
+      usualUnits: input.usualUnits.trim().isEmpty ? null : _parse(input.usualUnits),
       barcode: barcode,
       ingredients: ingredients,
       initialBoxRemaining: hasBox ? _parse(input.boxRemaining) : null,
@@ -298,6 +345,7 @@ class ProductInfoViewModel extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _brandTimer?.cancel();
+    lines?.dispose();
     save.dispose();
     super.dispose();
   }

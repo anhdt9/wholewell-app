@@ -51,7 +51,7 @@ _(Sớm hơn 1 giờ trước giờ uống: giữ `[ 07:00 ] Sắp tới`, ẩn 
 ```text
 ┌──────────────────────────────────────────────────────────┐
 │ [ 07:00 ]  Chưa đánh dấu                      ┌──────────┐
-│ Vitamin D3 + K2 · 1 viên                      │Đánh dấu  │
+│ Vitamin D3 + K2 · 1 viên                      │Đã uống   │
 │ Vitamin D 2.000 IU · Vitamin K2 100 µg        └──────────┘
 └──────────────────────────────────────────────────────────┘
 ```
@@ -124,8 +124,8 @@ Hôm nay không có / Chưa có lịch / Sang ngày mới:
 | Dòng sản phẩm (1 sản phẩm) | `{Tên sản phẩm} · {Số đơn vị}` (vd. `Vitamin D3 + K2 · 1 viên`) |
 | Dòng sản phẩm (2+ sản phẩm) | `{Tên 1}, {Tên 2} · {N} loại` |
 | Dòng chất (tối đa 3 chất) | `{Chất 1} {Hàm lượng}, {Chất 2} {Hàm lượng}` (thêm `+{k} chất` nếu >3) |
-| Nút ghi theo pha | Trong 1h trước giờ: `Uống sớm?` · Trong khung: `Đã uống` / `Đã uống cả {N}` · Quá 2h: `Đánh dấu` / `Đánh dấu cả {N}` · Sớm hơn 1h: ẩn nút |
-| TalkBack nút ghi | `Uống sớm?, lần {HH:mm}` / `Đã uống, lần {HH:mm}` / `Đánh dấu, lần {HH:mm}` |
+| Nút ghi theo pha | Trong 1h trước giờ: `Uống sớm?` · Từ giờ uống, kể cả quá 2h: `Đã uống` / `Đã uống cả {N}` · Sớm hơn 1h: ẩn nút |
+| TalkBack nút ghi | `Uống sớm?, lần {HH:mm}` / `Đã uống, lần {HH:mm}` |
 | Chip & chữ `DoneToday` | Chip: `Hôm nay` · Nhãn: `Đã xong` · Chính: `Đã hoàn thành hôm nay` · Phụ: `Chạm để xem lịch uống` |
 | Chip & chữ `NothingToday` | Chip: `Hôm nay` · Nhãn: `Nghỉ` · Chính: `Hôm nay không có lần uống` · Phụ: `Chạm để xem lịch uống` |
 | Chip & chữ `NoSchedule` | Chip: `Lịch uống` · Nhãn: `Trống` · Chính: `Chưa có lịch uống` · Phụ: `Chạm để đặt lịch bổ sung` |

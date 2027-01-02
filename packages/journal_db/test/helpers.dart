@@ -11,8 +11,14 @@ const testConsent = ConsentInput(contentVersion: 'test-1', ageYears: 35, caution
 
 const testPack = 'test-pack-1';
 
-/// Bỏ cột vận động liên tục của hoạt động tự thêm (v18), để giả lập CSDL v17.
-const dropCustomActivitiesAerobic = ['ALTER TABLE custom_activities DROP COLUMN aerobic'];
+/// Bỏ hai cột số viên mỗi lần của sản phẩm (v19), để giả lập CSDL v18.
+const dropProductUsualUnits = [
+  'ALTER TABLE products DROP COLUMN usual_units',
+  'ALTER TABLE products DROP COLUMN serving_checked',
+];
+
+/// Bỏ cột vận động liên tục của hoạt động tự thêm (v18) và cột của v19, để giả lập CSDL v17.
+const dropCustomActivitiesAerobic = [...dropProductUsualUnits, 'ALTER TABLE custom_activities DROP COLUMN aerobic'];
 
 /// Bỏ phần kho dùng chung (v17) và cột của v18, để giả lập CSDL v16.
 const dropHouseholdSchema = [

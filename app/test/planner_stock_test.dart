@@ -403,11 +403,11 @@ void main() {
     testWidgets('Ghi lần uống: nhóm "Tính lần này là" đổi theo lượng đang gõ', (tester) async {
       await withClock(Clock.fixed(_now), () async {
         final doses = FakeSupplementDoseRepository()..candidate = (_, _, _, _) => _evening4();
-        final vm = _doseVm(doses);
+        final vm = _doseVm(doses, ingredients: const [_zinc]);
         usePhoneViewport(tester, size: const Size(400, 1200));
         await pumpScreen(tester, SupplementDoseScreen(viewModel: vm));
         expect(find.text('Lượng uống'), findsOneWidget);
-        expect(find.text('1 khẩu phần · mỗi khẩu phần 1 viên'), findsOneWidget);
+        expect(find.text('= 15\u00a0mg kẽm'), findsOneWidget);
         expect(find.text('Tính lần này là'), findsOneWidget);
         expect(find.text('Lần 20:00 theo lịch'), findsOneWidget);
         expect(find.text('Lịch 4 viên'), findsOneWidget);
@@ -416,7 +416,7 @@ void main() {
 
         await tester.enterText(find.byType(TextField), '4');
         await tester.pumpAndSettle();
-        expect(find.text('4 khẩu phần · mỗi khẩu phần 1 viên'), findsOneWidget);
+        expect(find.text('= 60\u00a0mg kẽm'), findsOneWidget);
         expect(vm.countsAsScheduled, isTrue);
 
         await tester.enterText(find.byType(TextField), '0');
@@ -513,6 +513,12 @@ void main() {
         final card = find.ancestor(of: find.text('2 lần chưa đánh dấu'), matching: find.byType(GroupCard));
         expect(card, findsOneWidget);
         expect(find.descendant(of: card, matching: find.byType(ListRow)).evaluate().length, greaterThan(1));
+        // Chỉ dòng này nổi màu chú ý (chủ dự án yêu cầu 02/01/2027).
+        final highlighted = [
+          for (final row in tester.widgetList<ListRow>(find.byType(ListRow)))
+            if (row.tone != null) row.title,
+        ];
+        expect(highlighted, ['2 lần chưa đánh dấu']);
         expect(find.text('Sắp hết'), findsNothing);
       });
     });
@@ -549,6 +555,8 @@ void main() {
         // Số lẻ còn lại của ngày kế không hiện (chủ dự án bỏ 20/12/2026).
         expect(find.textContaining('còn 3'), findsNothing);
         expect(find.text('1 lần chưa đánh dấu'), findsOneWidget);
+        final unmarked = find.widgetWithText(ListRow, '1 lần chưa đánh dấu');
+        expect(tester.widget<ListRow>(unmarked).tone, isNotNull, reason: 'nổi màu chú ý như ở tab Bổ sung');
         expect(find.text('Mỗi ngày 4 viên lúc 20:00'), findsOneWidget);
       });
     });

@@ -154,6 +154,7 @@ class ListRow extends StatelessWidget {
     this.subtitleIcon,
     this.subtitleWidget,
     this.destructive = false,
+    this.tone,
     this.flush = false,
     this.minHeight,
   });
@@ -202,6 +203,9 @@ class ListRow extends StatelessWidget {
   /// Dòng xóa, rút đồng ý ở cuối trang: tên màu nguy hiểm.
   final bool destructive;
 
+  /// Làm nổi dòng cần người dùng để ý: nền nhạt theo màu mức, dòng phụ cùng màu chữ của mức; null: dòng thường.
+  final DsTone? tone;
+
   /// Không đệm ngang: dòng nằm trong vùng đã có lề (vd. nội dung hộp thoại).
   final bool flush;
 
@@ -229,6 +233,7 @@ class ListRow extends StatelessWidget {
       visualDensity: const VisualDensity(vertical: VisualDensity.minimumDensity),
       enabled: enabled,
       onTap: onTap,
+      tileColor: tone?.container,
       leading: leading == null
           ? null
           : SizedBox(
@@ -359,7 +364,7 @@ extension on ListRow {
   Widget _subtitle() {
     final text = Text(
       subtitle!,
-      style: tabularNumberStyle(subtitleStyle),
+      style: tabularNumberStyle(subtitleStyle ?? (tone == null ? null : TextStyle(color: tone!.onContainer))),
       maxLines: subtitleMaxLines,
       overflow: subtitleMaxLines == null ? null : TextOverflow.ellipsis,
     );
@@ -451,9 +456,10 @@ class ListSubRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title, style: strong),
+                // Chữ lớn: lượng xuống ngay dưới tên, trước dòng phụ.
+                if (large && amount != null) amount,
                 if (subtitle != null && subtitle!.isNotEmpty)
                   Text(subtitle!, style: tabularNumberStyle(context.secondaryText)),
-                if (large && amount != null) amount,
               ],
             ),
           ),

@@ -46,7 +46,7 @@ void main() {
     await repo.saveOnboardingStep(OnboardingStep.done);
 
     // Thẻ lần uống kế tiếp hiện lần chưa đánh dấu sớm nhất: lần đã qua giờ của dữ liệu có sẵn (bản dev trên máy ảo) sẽ
-    // hiện "Đánh dấu" thay vì "Đã uống". Đánh dấu bỏ qua các lần đó (chỉ hôm nay, lịch có giờ cố định).
+    // là nút viền "Đã uống" của lần đó. Đánh dấu bỏ qua các lần đó (chỉ hôm nay, lịch có giờ cố định).
     final day = today();
     final marked = {for (final o in await repo.occurrencesOn(day)) o.scheduleId};
     for (final s in await repo.schedulesOn(day)) {

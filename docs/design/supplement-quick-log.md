@@ -53,7 +53,7 @@ flowchart LR
 ```
 
 - **Nút "Ghi":** kiểu nút tông nhạt, có icon dấu cộng, chiều cao 48 dp. Mỗi sản phẩm ghi được có một nút.
-  - Trình đọc màn hình đọc "Ghi 1 khẩu phần Kẽm 15".
+  - Trình đọc màn hình đọc "Ghi 1 viên Kẽm 15" (trước 01/01/2027: "Ghi 1 khẩu phần"; [so-vien-thuc-uong](so-vien-thuc-uong.md)).
   - Đang ghi: mọi nút Ghi tắt. Nút vừa chạm hiện vòng xoay nhỏ thay cho icon.
 - **Chạm phần còn lại của dòng** (tên, dòng kho): mở màn nhập giờ và số khẩu phần như hiện nay. Dòng có nút Ghi thì không còn mũi tên, vì nút đã ở vị trí đó. Dòng không có nút thì giữ mũi tên.
 - **Chữ 200%:** nút xuống dưới tên và dòng kho, căn trái, nên tên không bị ép.
@@ -100,7 +100,7 @@ Hộp thoại đã có: "Trừ vào hộp đã hết hạn?", nút "Không trừ
 | Vị trí | Chữ hiển thị |
 |---|---|
 | Nút ghi nhanh | Ghi |
-| Trình đọc màn hình, nút ghi nhanh | Ghi 1 khẩu phần {tên sản phẩm} |
+| Trình đọc màn hình, nút ghi nhanh | Ghi {n} {đơn vị} {tên sản phẩm} |
 | Thông báo nhỏ, nút | Sửa · Hoàn tác |
 | Lỗi | Chưa lưu được. Thử lại (giữ nguyên) |
 | Hộp thoại hộp hết hạn | Giữ nguyên |

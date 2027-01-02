@@ -317,10 +317,36 @@ class Product {
   final int id;
   final String name;
   final CountUnit countUnit;
+
+  /// Lượng trên nhãn tính cho mấy đơn vị đếm (một khẩu phần của nhãn).
   final double unitsPerServing;
   final String? barcode;
   final bool archived;
-  const Product(this.id, this.name, this.countUnit, this.unitsPerServing, {this.barcode, this.archived = false});
+
+  /// Mỗi lần người dùng uống mấy đơn vị đếm (đặc tả so-vien-thuc-uong), chỉ để điền sẵn; null là theo nhãn.
+  final double? usualUnits;
+
+  /// Người dùng đã chọn giữ [unitsPerServing] khác thư viện nhãn.
+  final bool servingChecked;
+  const Product(
+    this.id,
+    this.name,
+    this.countUnit,
+    this.unitsPerServing, {
+    this.barcode,
+    this.archived = false,
+    this.usualUnits,
+    this.servingChecked = false,
+  });
+
+  /// Số đơn vị điền sẵn cho một lần uống.
+  double get doseUnitsPrefill => usualUnits ?? unitsPerServing;
+
+  /// Số khẩu phần điền sẵn cho lịch mới, lần uống mới.
+  double get servingsPrefill => switch (usualUnits) {
+    final units? => units / unitsPerServing,
+    null => 1,
+  };
 }
 
 /// Một sản phẩm đã lưu trữ (đặc tả archived-products): số còn lại chưa hết hạn và các lần đã uống.
