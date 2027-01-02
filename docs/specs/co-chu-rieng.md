@@ -56,5 +56,5 @@ Không có số liệu dinh dưỡng. Cách Android phóng chữ:
 
 ## Đã chốt
 
-1. **Chỗ đặt** (duyệt 02/01/2027): tab Tôi, dòng "Cỡ chữ" ngay dưới "Giao diện", ghi mức đang chọn. Chạm thì mở bảng có chữ mẫu và một thanh trượt các mức như trong Cài đặt của máy.
+1. **Chỗ đặt** (duyệt 02/01/2027): tab Tôi, dòng "Cỡ chữ" ngay dưới "Giao diện", ghi mức đang chọn. Thanh trượt các mức như trong Cài đặt của máy nằm cùng hàng với tên dòng, không mở bảng (chủ dự án yêu cầu 02/01/2027, thay bảng có chữ mẫu).
 2. **Chỉ một thanh cỡ chữ của app**, không có lựa chọn "Theo cỡ chữ của máy" (chủ dự án yêu cầu 02/01/2027).

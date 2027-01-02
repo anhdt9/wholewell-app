@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:design_system/design_system.dart' show AnchoredListView;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_engine/health_engine.dart';
 import 'package:journal_db/journal_db.dart';
@@ -258,10 +259,10 @@ void main() {
       expect(find.byType(FloatingActionButton), findsNothing);
       expect(tester.widget<FloatingTabBar>(find.byType(FloatingTabBar)).selectedIndex, 2);
       expect(_bar(tester), bar);
-      final list = tester.widget<ListView>(
-        find.descendant(of: find.byType(MeScreen), matching: find.byType(ListView)).first,
+      final list = tester.widget<AnchoredListView>(
+        find.descendant(of: find.byType(MeScreen), matching: find.byType(AnchoredListView)).first,
       );
-      expect((list.padding! as EdgeInsets).bottom, greaterThanOrEqualTo(FloatingTabBar.height + 12 + 16));
+      expect((list.padding as EdgeInsets).bottom, greaterThanOrEqualTo(FloatingTabBar.height + 12 + 16));
       await tester.tap(tabItem('Hôm nay'));
       await tester.pumpAndSettle();
       expect(find.byTooltip('Ghi'), findsOneWidget);

@@ -55,24 +55,21 @@ MeViewModel _vm(FakeSettingsRepository settings, {TextScales? scales}) {
   return vm..activate();
 }
 
-Finder get _row => find.ancestor(of: find.text('Cỡ chữ'), matching: find.byType(ListRow)).first;
+/// Số phần trăm ghi ở dòng Cỡ chữ.
+Finder _percent(String text) => find.descendant(of: find.byType(StepSliderRow), matching: find.text(text));
 
-Future<void> _openSheet(WidgetTester tester) async {
-  await tester.ensureVisible(find.text('Cỡ chữ'));
-  await tester.tap(find.text('Cỡ chữ'));
-  await tester.pumpAndSettle();
-}
+double _step(WidgetTester tester) => tester.widget<Slider>(find.byType(Slider)).value;
 
-/// Chạm vào nấc [index] của thanh.
-Future<void> _tapStep(WidgetTester tester, int index, int count) async {
+/// Nấc [index] của thanh trên màn; rãnh thụt vào mỗi bên 22.
+Offset _stepAt(WidgetTester tester, int index, int count) {
   final rect = tester.getRect(find.byType(Slider));
-  // Rãnh của thanh thụt vào mỗi bên bằng nửa vùng chạm (24).
-  await tester.tapAt(Offset(rect.left + 24 + (rect.width - 48) * index / (count - 1), rect.center.dy));
-  await tester.pumpAndSettle();
+  return Offset(rect.left + 22 + (rect.width - 44) * index / (count - 1), rect.center.dy);
 }
 
-/// Chữ mẫu thấy được (bản kia chỉ chừa chỗ cho mức lớn nhất).
-double _sampleHeight(WidgetTester tester) => tester.getSize(find.text('Magie').last).height;
+Future<void> _tapStep(WidgetTester tester, int index, int count) async {
+  await tester.tapAt(_stepAt(tester, index, count));
+  await tester.pumpAndSettle();
+}
 
 void main() {
   setUpAll(loadAppFonts);
@@ -125,73 +122,81 @@ void main() {
     });
   });
 
-  testWidgets('tab Tôi: dòng ghi cỡ chữ của máy khi chưa chọn; chạm nấc thì lưu ngay, không có nút Lưu', (
+  testWidgets('tab Tôi: thanh cùng hàng với tên, ở mức của máy khi chưa chọn; chạm nấc thì lưu ngay, không mở bảng', (
     tester,
   ) async {
     usePhoneViewport(tester, size: const Size(360, 1600));
     final settings = FakeSettingsRepository();
-    final vm = _vm(settings);
-    await pumpScreen(tester, Scaffold(body: MeScreen(viewModel: vm)));
-    expect(find.descendant(of: _row, matching: find.text('100%')), findsOneWidget);
-
-    await _openSheet(tester);
-    expect(tester.widget<Slider>(find.byType(Slider)).value, 1, reason: 'đứng ở mức của máy');
-    expect(find.text('Lưu'), findsNothing);
-    final before = _sampleHeight(tester);
+    await pumpScreen(tester, Scaffold(body: MeScreen(viewModel: _vm(settings))));
+    expect(_percent('100%'), findsOneWidget);
+    expect(_step(tester), 1, reason: 'đứng ở mức của máy');
+    await tester.tap(find.text('Cỡ chữ'));
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsNothing);
 
     await _tapStep(tester, 4, 7);
     expect(settings.writes, ['textScale:1.5']);
-    expect(find.text('150%'), findsNWidgets(2), reason: 'dòng ở Tôi và số trên thanh');
-    expect(_sampleHeight(tester), closeTo(before * 1.5, 1));
+    expect(_percent('150%'), findsOneWidget);
+    expect(_step(tester), 4);
     await expectA11yGuidelines(tester);
   });
 
-  testWidgets('đang kéo: chữ mẫu đổi, chưa ghi, thanh đứng yên; thả tay mới ghi một lần', (tester) async {
+  testWidgets('đang kéo: số phần trăm đổi, chưa ghi; thả tay mới ghi một lần', (tester) async {
     usePhoneViewport(tester, size: const Size(360, 1600));
     final settings = FakeSettingsRepository();
     await pumpScreen(tester, Scaffold(body: MeScreen(viewModel: _vm(settings))));
-    await _openSheet(tester);
-    final slider = tester.getRect(find.byType(Slider));
-    final before = _sampleHeight(tester);
-    final step = (slider.width - 48) / 6;
-    final gesture = await tester.startGesture(Offset(slider.left + 24 + step, slider.center.dy));
+    final from = _stepAt(tester, 1, 7);
+    final step = Offset(_stepAt(tester, 2, 7).dx - from.dx, 0);
+    final gesture = await tester.startGesture(from);
     for (var i = 0; i < 5; i++) {
-      await gesture.moveBy(Offset(step, 0));
+      await gesture.moveBy(step);
       await tester.pump();
     }
-    expect(_sampleHeight(tester), greaterThan(before * 1.7));
+    expect(_percent('200%'), findsOneWidget);
     expect(settings.writes, isEmpty);
-    expect(tester.getRect(find.byType(Slider)), slider);
     await gesture.up();
     await tester.pumpAndSettle();
     expect(settings.writes, ['textScale:2.0']);
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('đặt tay lên thanh rồi cuộn trang: không đổi cỡ chữ', (tester) async {
+    usePhoneViewport(tester, size: const Size(360, 500));
+    final settings = FakeSettingsRepository();
+    await pumpScreen(tester, Scaffold(body: MeScreen(viewModel: _vm(settings))));
+    await tester.ensureVisible(find.byType(Slider));
+    await tester.pumpAndSettle();
+    final gesture = await tester.startGesture(_stepAt(tester, 5, 7));
+    await tester.pump(const Duration(milliseconds: 200));
+    await gesture.moveBy(const Offset(0, 30));
+    await gesture.moveBy(const Offset(0, 30));
+    await tester.pump();
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(settings.writes, isEmpty);
+    expect(_percent('100%'), findsOneWidget);
+    expect(_step(tester), 1);
+  });
+
   testWidgets('ghi lỗi: báo, thanh về mức cũ', (tester) async {
     usePhoneViewport(tester, size: const Size(360, 1600));
     final settings = FakeSettingsRepository()..nextWriteError = Exception('hỏng');
     await pumpScreen(tester, Scaffold(body: MeScreen(viewModel: _vm(settings))));
-    await _openSheet(tester);
     await _tapStep(tester, 6, 7);
-    await tester.tap(find.text('Đóng'));
-    await tester.pumpAndSettle();
-    expect(tester.widget<Slider>(find.byType(Slider)).value, 1);
-    expect(find.text('100%'), findsNWidgets(2));
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(_step(tester), 1);
+    expect(_percent('100%'), findsOneWidget);
   });
 
   testWidgets('mức đã lưu không có trên máy này: ghi đúng mức đang dùng, thanh ở nấc gần nhất', (tester) async {
     usePhoneViewport(tester, size: const Size(360, 1600));
+    final handle = tester.ensureSemantics();
     final settings = FakeSettingsRepository();
     await settings.setTextScale(1.7);
     await pumpScreen(tester, Scaffold(body: MeScreen(viewModel: _vm(settings))));
-    await _openSheet(tester);
-    expect(find.text('170%'), findsNWidgets(2));
-    expect(tester.widget<Slider>(find.byType(Slider)).value, 5);
-    final handle = tester.ensureSemantics();
-    await tester.pump();
+    expect(_percent('170%'), findsOneWidget);
+    expect(_step(tester), 5);
     expect(find.semantics.byValue('170 phần trăm'), findsOne);
-    expect(find.bySemanticsLabel(RegExp('220/420 mg')), findsOneWidget, reason: 'bản chừa chỗ không được đọc');
     handle.dispose();
   });
 
@@ -200,7 +205,6 @@ void main() {
     final handle = tester.ensureSemantics();
     final settings = FakeSettingsRepository();
     await pumpScreen(tester, Scaffold(body: MeScreen(viewModel: _vm(settings))));
-    await _openSheet(tester);
     final node = find.semantics.byValue('100 phần trăm');
     expect(node, findsOne);
     tester.semantics.increase(node);
@@ -246,6 +250,24 @@ void main() {
     await tester.pumpAndSettle();
     expect((await state.settingsRepository.read()).uiState[UiStateKeys.textScale], '0.85');
 
+    // Chỉnh ở tab Tôi: thanh đứng yên dưới ngón tay khi cả trang đổi cỡ.
+    await tester.tap(find.descendant(of: find.byType(FloatingTabBar), matching: find.bySemanticsLabel('Tôi')).first);
+    await tester.pumpAndSettle();
+    usePhoneViewport(tester, size: const Size(392, 800));
+    await tester.pumpAndSettle();
+    for (final (i, scale) in [(6, 2.0), (1, 1.0), (6, 2.0), (0, 0.85)]) {
+      final before = tester.getCenter(find.byType(Slider)).dy;
+      await _tapStep(tester, i, 7);
+      expect(scaleOf(find.text('Cỡ chữ')), closeTo(scale, 1e-6));
+      expect(tester.getCenter(find.byType(Slider)).dy, closeTo(before, 24), reason: 'mức $scale');
+    }
+    usePhoneViewport(tester, size: const Size(392, 1600));
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.descendant(of: find.byType(FloatingTabBar), matching: find.bySemanticsLabel('Hôm nay')).first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(FloatingTabAction));
     await tester.pumpAndSettle();
     expect(scaleOf(find.byType(BottomSheet)), closeTo(0.85, 1e-6));

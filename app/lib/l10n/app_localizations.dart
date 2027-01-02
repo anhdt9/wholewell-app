@@ -7549,7 +7549,7 @@ abstract class AppLocalizations {
   /// **'{days}: {amount} {unit}, không giờ cố định'**
   String productScheduleAnytimeLine(String days, String amount, String unit);
 
-  /// Tab Tôi: dòng và tiêu đề bảng chọn cỡ chữ riêng của app.
+  /// Tab Tôi: dòng có thanh chọn cỡ chữ riêng của app.
   ///
   /// In vi, this message translates to:
   /// **'Cỡ chữ'**
@@ -7566,36 +7566,6 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'{percent} phần trăm'**
   String textSizePercentSpoken(int percent);
-
-  /// Chữ nhỏ và chữ lớn ở hai đầu thanh cỡ chữ.
-  ///
-  /// In vi, this message translates to:
-  /// **'A'**
-  String get textSizeLetter;
-
-  /// Bảng Cỡ chữ: tên chất trong chữ mẫu.
-  ///
-  /// In vi, this message translates to:
-  /// **'Magie'**
-  String get textSizeSampleName;
-
-  /// Bảng Cỡ chữ: lượng trong chữ mẫu.
-  ///
-  /// In vi, this message translates to:
-  /// **'220/420 mg'**
-  String get textSizeSampleAmount;
-
-  /// Bảng Cỡ chữ: dòng phụ trong chữ mẫu.
-  ///
-  /// In vi, this message translates to:
-  /// **'Từ bổ sung và món ăn hôm nay'**
-  String get textSizeSampleNote;
-
-  /// Bảng Cỡ chữ: phạm vi của lựa chọn.
-  ///
-  /// In vi, this message translates to:
-  /// **'Chỉ đổi trong app. Thông báo và widget vẫn theo máy.'**
-  String get textSizeNote;
 
   /// Tôi → Hiển thị: tiêu đề nhóm chọn giao diện.
   ///
