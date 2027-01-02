@@ -1,7 +1,7 @@
 # Đặc tả: Cỡ chữ riêng của app
 
-Trạng thái: Nháp
-Thiết kế UX: docs/design/co-chu-rieng.md (viết sau khi duyệt đặc tả)
+Trạng thái: Đã duyệt (chủ dự án, 02/01/2027)
+Thiết kế UX: [docs/design/co-chu-rieng.md](../design/co-chu-rieng.md)
 Thứ tự MVP: chủ dự án yêu cầu 02/01/2027
 
 ## Mục tiêu
@@ -54,6 +54,6 @@ Không có số liệu dinh dưỡng. Cách Android phóng chữ:
 - Cỡ chữ của thông báo và widget.
 - Cỡ riêng cho từng màn.
 
-## Câu hỏi còn mở
+## Đã chốt
 
-1. **Chỗ đặt.** Đề xuất: tab Tôi, dòng "Cỡ chữ" ngay dưới "Giao diện", ghi mức đang chọn. Chạm thì mở bảng có chữ mẫu, thanh trượt các mức như trong Cài đặt của máy, và lựa chọn "Theo máy".
+1. **Chỗ đặt** (duyệt 02/01/2027): tab Tôi, dòng "Cỡ chữ" ngay dưới "Giao diện", ghi mức đang chọn. Chạm thì mở bảng có chữ mẫu, thanh trượt các mức như trong Cài đặt của máy, và lựa chọn "Theo máy".
