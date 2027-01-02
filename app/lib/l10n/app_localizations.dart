@@ -4588,7 +4588,7 @@ abstract class AppLocalizations {
   /// Nhắc giờ: lưu ý quyền riêng tư.
   ///
   /// In vi, this message translates to:
-  /// **'• Thông báo nhắc uống bổ sung hiện tên sản phẩm, cả trên màn hình khóa; không hiện tên chất hay liều lượng.\n• Thông báo sắp hết hiện tên sản phẩm và số còn lại; thông báo tới tháng hết hạn hiện tên sản phẩm và tháng hết hạn.\n• Nhắc uống nước hiện giờ và lượng nước, cả trên màn hình khóa.\n• Nhắc tập hiện giờ, số hoạt động và tổng số phút, không hiện tên hoạt động.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.'**
+  /// **'• Thông báo nhắc uống bổ sung hiện tên sản phẩm và lượng đã đặt (ví dụ \"2 viên\"), cả trên màn hình khóa; không hiện tên chất hay hàm lượng.\n• Thông báo sắp hết hiện tên sản phẩm và số còn lại; thông báo tới tháng hết hạn hiện tên sản phẩm và tháng hết hạn.\n• Nhắc uống nước hiện giờ và lượng nước, cả trên màn hình khóa.\n• Nhắc tập hiện giờ, số hoạt động và tổng số phút, không hiện tên hoạt động.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.'**
   String get remindersPrivacyNotes;
 
   /// Nhắc giờ: ô đồng ý.
@@ -4612,7 +4612,7 @@ abstract class AppLocalizations {
   /// Nhắc giờ: dòng phụ dưới công tắc nhắc giờ.
   ///
   /// In vi, this message translates to:
-  /// **'Thông báo hiện tên sản phẩm, cả trên màn hình khóa. Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.'**
+  /// **'Thông báo hiện tên sản phẩm và lượng đã đặt, cả trên màn hình khóa. Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.'**
   String get remindersSwitchHint;
 
   /// Nhắc giờ: tiêu đề nhóm công tắc nhắc uống.
@@ -10512,6 +10512,120 @@ abstract class AppLocalizations {
   /// In vi, this message translates to:
   /// **'Nguồn: NIH ODS, {page}, mở trình duyệt'**
   String nutrientFormSourceSemantics(String page);
+
+  /// Nhắc giờ: công tắc đọc to lời nhắc.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đọc to khi đến giờ uống'**
+  String get remindersSpeech;
+
+  /// Nhắc giờ: dòng phụ của công tắc đọc to.
+  ///
+  /// In vi, this message translates to:
+  /// **'Đọc giờ, tên sản phẩm và lượng. Người xung quanh có thể nghe thấy. Không đọc khi máy im lặng, rung hoặc Không làm phiền.'**
+  String get remindersSpeechHint;
+
+  /// Nút đọc thử lời nhắc, tên sản phẩm.
+  ///
+  /// In vi, this message translates to:
+  /// **'Nghe thử'**
+  String get speechPreview;
+
+  /// Nút dừng đọc thử.
+  ///
+  /// In vi, this message translates to:
+  /// **'Dừng đọc'**
+  String get speechStop;
+
+  /// Nhắc giờ: thông báo nhỏ khi bộ đọc của máy lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy không đọc được. Thử lại hoặc kiểm tra giọng đọc của máy.'**
+  String get speechFailed;
+
+  /// Giọng đọc tên: hộp thoại khi bộ đọc của máy lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy không đọc được'**
+  String get speechFailedTitle;
+
+  /// Giọng đọc tên: thân hộp thoại khi bộ đọc của máy lỗi.
+  ///
+  /// In vi, this message translates to:
+  /// **'Thử lại hoặc kiểm tra giọng đọc của máy.'**
+  String get speechFailedBody;
+
+  /// Nhắc giờ: hộp thoại khi bật đọc to mà máy thiếu giọng Việt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chưa có giọng tiếng Việt'**
+  String get speechNoVietnameseTitle;
+
+  /// Nhắc giờ: thân hộp thoại thiếu giọng Việt.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải giọng tiếng Việt trong cài đặt của máy rồi bật lại.'**
+  String get speechNoVietnameseBody;
+
+  /// Nhắc giờ: thẻ khi đang bật đọc to mà giọng Việt không còn.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chưa có giọng tiếng Việt nên chưa đọc được.'**
+  String get speechMissingVietnamese;
+
+  /// Nhắc giờ: thẻ khi máy thiếu giọng Anh.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chưa có giọng tiếng Anh. Tên tiếng Anh đang đọc bằng giọng Việt.'**
+  String get speechMissingEnglish;
+
+  /// Nút mở phần giọng đọc trong cài đặt máy.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tải giọng đọc'**
+  String get speechGetVoices;
+
+  /// Nhắc giờ: tên sản phẩm trong câu đọc mẫu khi chưa có lịch.
+  ///
+  /// In vi, this message translates to:
+  /// **'Vitamin C'**
+  String get speechSampleName;
+
+  /// Chi tiết sản phẩm: dòng và tiêu đề bảng chọn tiếng đọc tên.
+  ///
+  /// In vi, this message translates to:
+  /// **'Giọng đọc tên'**
+  String get speechLangTitle;
+
+  /// Giọng đọc tên: app tự nhận tiếng của từng từ.
+  ///
+  /// In vi, this message translates to:
+  /// **'Tự động'**
+  String get speechLangAuto;
+
+  /// Giọng đọc tên: dòng phụ của Tự động; vd. "tiếng Việt và tiếng Anh".
+  ///
+  /// In vi, this message translates to:
+  /// **'Đang đọc bằng {languages}'**
+  String speechLangReading(String languages);
+
+  /// Giọng đọc tên: nối tên các tiếng.
+  ///
+  /// In vi, this message translates to:
+  /// **'{first} và {last}'**
+  String speechLanguagesJoin(String first, String last);
+
+  /// Giọng đọc tên: tiếng máy chưa có giọng, không chọn được.
+  ///
+  /// In vi, this message translates to:
+  /// **'Máy chưa có giọng này'**
+  String get speechLangMissing;
+
+  /// Tên các tiếng đọc được.
+  ///
+  /// In vi, this message translates to:
+  /// **'{code, select, vi{Tiếng Việt} en{Tiếng Anh} fr{Tiếng Pháp} de{Tiếng Đức} es{Tiếng Tây Ban Nha} ja{Tiếng Nhật} ko{Tiếng Hàn} zh{Tiếng Trung} ru{Tiếng Nga} th{Tiếng Thái} other{Tiếng khác}}'**
+  String speechLanguage(String code);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

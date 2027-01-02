@@ -384,8 +384,7 @@ class ReminderScheduler(
                 am.cancel(pi)
                 pi.cancel()
             }
-            val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            nm.cancel(notificationIdForTime(timeOfDayMinutes))
+            cancelNotice(ctx, timeOfDayMinutes)
             cancelSnooze(ctx, timeOfDayMinutes)
         }
 
@@ -434,12 +433,22 @@ class ReminderScheduler(
             val body = ReminderLogic.formatNotificationBody(due.size, detailText)
             if (body != null) {
                 builder.setContentText(body)
-                if (!detailText.isNullOrBlank()) builder.setStyle(Notification.BigTextStyle().bigText(body))
+                // Mở rộng thì mỗi sản phẩm một dòng.
+                val lines = ReminderLogic.detailText(slot, due, separator = "\n")
+                if (!lines.isNullOrBlank()) builder.setStyle(Notification.BigTextStyle().bigText(lines))
             }
             val nm = notificationManager(ctx)
             // Gỡ trước để lần nhắc lại kêu và hiện nổi như lần đầu.
-            if (repeat) nm.cancel(notificationIdForTime(tod))
+            if (repeat) cancelNotice(ctx, tod)
+            val script = ReminderSpeech.script(tod, due)
+            val speaks = script.isNotEmpty() && nm.areNotificationsEnabled() && ReminderSpeech.audibleNow(ctx)
+            // Gạt thông báo thì dừng đọc.
+            if (speaks) builder.setDeleteIntent(ReminderSpeechService.stopIntent(ctx, notificationIdForTime(tod)))
             nm.notify(notificationIdForTime(tod), builder.build())
+            // Hiện thông báo trước rồi mới đọc: phần đọc hỏng thì lời nhắc vẫn còn nguyên.
+            if (speaks) {
+                ReminderSpeechService.start(ctx, notificationIdForTime(tod), builder.setOnlyAlertOnce(true), script)
+            }
         }
 
         /**
@@ -447,6 +456,7 @@ class ReminderScheduler(
          * vài giây; chạm thì mở "Lần uống hôm nay".
          */
         fun showSnoozedNotice(ctx: Context, tod: Int, ids: List<Int>, day: String, atMillis: Long) {
+            ReminderSpeechService.stop(notificationIdForTime(tod))
             ensureChannels(ctx)
             val notif = slotNotification(ctx, tod)
                 .setContentTitle(ReminderLogic.formatSnoozedTitle(atMillis))
@@ -465,6 +475,7 @@ class ReminderScheduler(
 
         /** Ngay sau khi bấm "Đã uống": bỏ hai nút, không kêu lại; ở lại tới khi có kết quả. */
         fun showLoggingNotice(ctx: Context, tod: Int, ids: List<Int>, day: String) {
+            ReminderSpeechService.stop(notificationIdForTime(tod))
             ensureChannels(ctx)
             val notif = slotNotification(ctx, tod)
                 .setContentText(ReminderLogic.TEXT_LOGGING)
@@ -513,12 +524,13 @@ class ReminderScheduler(
                 .setContentIntent(markTakenIntent(ctx, tod, job.scheduleIds, job.day))
                 .build()
             // Gỡ trước để thông báo mới kêu và hiện nổi như thông báo nhắc.
-            nm.cancel(notificationIdForTime(tod))
+            cancelNotice(ctx, tod)
             nm.notify(notificationIdForTime(tod), notif)
         }
 
-        /** Đóng thông báo đang hiện của giờ nhắc. */
+        /** Đóng thông báo đang hiện của giờ nhắc; đang đọc to giờ đó thì dừng đọc trước (đang đọc thì không đóng được). */
         fun cancelNotice(ctx: Context, tod: Int) {
+            ReminderSpeechService.stop(notificationIdForTime(tod), removeNotice = true)
             notificationManager(ctx).cancel(notificationIdForTime(tod))
         }
 
@@ -732,6 +744,8 @@ class ReminderScheduler(
                         e.validTo?.takeIf { it.isNotEmpty() },
                         e.name?.trim()?.takeIf { it.isNotEmpty() },
                         e.weekdays.toInt(),
+                        e.amountText,
+                        e.speech.map { SpeechPart(it.lang, it.text) },
                     )
                 },
             )

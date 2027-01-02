@@ -35,6 +35,7 @@ class ReminderReceiver : BroadcastReceiver() {
             }
             ACTION_SNOOZE -> snooze(context, intent)
             ACTION_SNOOZE_TRIGGER -> remindAgain(context, intent)
+            ReminderSpeechService.ACTION_STOP -> ReminderSpeechService.onStopIntent(intent)
             ACTION_LOW_STOCK -> ReminderScheduler.fireLowStock(context)
             ACTION_EXPIRY -> ReminderScheduler.fireExpiry(context)
             WaterReminderScheduler.ACTION_TRIGGER -> WaterReminderScheduler.onTrigger(context, intent)

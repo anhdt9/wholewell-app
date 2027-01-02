@@ -44,7 +44,7 @@ Bộ đọc chỉ phát âm đúng khi được giao đúng ngôn ngữ, nên ap
 1. Câu của app, giờ, số lượng và đơn vị: luôn là tiếng Việt.
 2. Tên sản phẩm, xét theo thứ tự:
    - Chữ Nhật (kana), Hàn, Trung, Nga, Thái: theo loại chữ. Tên có cả kana và chữ Hán là tiếng Nhật.
-   - Từ có dấu riêng của tiếng Việt (ă, đ, ơ, ư, dấu hỏi, ngã, nặng…): tiếng Việt. Từ không dấu nằm giữa hai từ tiếng Việt cũng là tiếng Việt ("Sữa **non** trẻ").
+   - Từ có dấu riêng của tiếng Việt (ă, đ, ơ, ư, dấu hỏi, ngã, nặng…): tiếng Việt. Từ không dấu đứng ngay sau một từ tiếng Việt và viết đúng khuôn âm tiết tiếng Việt cũng là tiếng Việt ("Sữa **non** trẻ").
    - Còn lại: tiếng Anh. Phần lớn nhãn trong thư viện là hàng Mỹ.
 3. Viết lại cho dễ đọc trước khi giao: "1000 IU" thành "1000 I U", "mcg" thành "micrograms", bỏ ® và ™, "D3+K2" thành "D3, K2". Chỉ đổi chữ để đọc, không đổi tên đã lưu.
 
@@ -60,10 +60,10 @@ App không tự tải giọng.
 
 ## Thiết kế kỹ thuật
 
-- **Dữ liệu:** lược đồ CSDL 20 (sau bản 19 của PR #391): `settings.reminder_speech` (0/1, mặc định 0), `products.speech_lang` (trống là tự động). Có trong sao lưu; bản sao lưu cũ nhận giá trị mặc định.
+- **Dữ liệu:** lược đồ CSDL 20 (sau bản 19 của PR #391): `products.speech_lang` (trống là tự động). Công tắc lưu ở `ui_state`, khóa `reminder_speech` (không có là tắt), như các công tắc khác của màn Nhắc giờ nên không cần thêm cột. Có trong sao lưu; bản sao lưu cũ nhận giá trị mặc định.
 - **Tách đoạn ở Dart:** `app/lib/domain/reminder_speech.dart`, hàm thuần, trả danh sách đoạn (ngôn ngữ, chữ). Tính khi đồng bộ lịch nhắc rồi gửi kèm từng lịch qua Pigeon. Tắt tùy chọn thì không gửi và xóa phần đã lưu. Phía Android không tự đoán ngôn ngữ.
 - **Interface:** `SpeechOutputService` (kèm `FakeSpeechOutputService`): hỏi giọng đã có, nghe thử, dừng, mở phần tải giọng.
-- **Android:** `ReminderSpeechService`, dịch vụ nền loại `mediaPlayback`, chạy khi chuông đến và tự tắt khi đọc xong, tối đa 60 giây. Nó dùng chính thông báo nhắc uống, không thêm thông báo thứ hai. Thêm quyền `FOREGROUND_SERVICE` và `FOREGROUND_SERVICE_MEDIA_PLAYBACK` (không hỏi người dùng).
+- **Android:** `ReminderSpeechService`, dịch vụ nền loại `mediaPlayback`, chạy khi chuông đến và tự tắt khi đọc xong, tối đa 60 giây. Nó dùng chính thông báo nhắc uống, không thêm thông báo thứ hai. Thêm quyền `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `WAKE_LOCK` (không hỏi người dùng).
 - **Luồng:** chuông → hiện thông báo như cũ → tiếng thông báo xong thì đọc → đọc hết thì tắt dịch vụ. Dùng âm lượng thông báo; nhạc đang phát thì nhỏ lại trong lúc đọc.
 - **Nhiều sản phẩm một giờ:** câu mở đầu đọc một lần, rồi lần lượt từng sản phẩm kèm lượng, nghỉ ngắn ở giữa.
 - **Dừng đọc:** bấm "Đã uống", "Nhắc sau 30 phút", gạt thông báo, hoặc mở app. "Nhắc sau 30 phút" tới giờ thì đọc lại.
@@ -79,6 +79,8 @@ Tài liệu Android không nói giới hạn âm thanh của Android 17 tính ch
 3. Đổi giọng giữa các đoạn mất bao lâu.
 
 Cả hai cách ở bước 1 đều không được thì dừng và báo chủ dự án.
+
+**Kết quả trên S24 (Android 17, 02/01/2027):** khóa máy, app đã đóng, cả hai cách đều đọc thành tiếng. Cách xuất ra tệp có lúc mất phần "2 viên nang" ở cuối câu, nên chọn cách đọc trực tiếp.
 
 ## Tiêu chí đạt
 

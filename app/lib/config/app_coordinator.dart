@@ -683,7 +683,12 @@ class AppCoordinator {
     if (_disposed || day == null || upcoming == null || catalog == null || settings == null) return;
     if (!day.loaded || !upcoming.loaded || !catalog.loaded || !settings.loaded || reminderDay == null) return;
     final enabled = settings.value.notificationConsent != null;
-    final slots = ReminderSyncUseCase.slots(schedules: upcoming.value, products: catalog.value.products);
+    final slots = ReminderSyncUseCase.slots(
+      schedules: upcoming.value,
+      products: catalog.value.products,
+      unitLabel: lookupAppLocalizations(const Locale('vi')).countUnit,
+      speech: settings.value.reminderSpeech,
+    );
     // Widget lần uống (đặc tả home-widget): luôn gửi, không phụ thuộc nhắc giờ.
     await _applyWidget(day.value, reminderDay, upcoming.value.isNotEmpty, catalog.value);
     if (_forceSync) _syncedLowKey = null;

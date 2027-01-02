@@ -275,7 +275,7 @@ void main() {
     await vm.disable.execute();
     expect(scheduler.syncedSlots, isEmpty);
     expect(vm.enabled, isFalse);
-    expect(settings.writes, ['notifications:grant:notif-3', 'notifications:withdraw']);
+    expect(settings.writes, ['notifications:grant:notif-4', 'notifications:withdraw']);
 
     await vm.openSystemSettings();
     expect(scheduler.openedSettingsCount, 1);
@@ -357,7 +357,9 @@ void main() {
       expect(find.text('Nhận thông báo khi tới giờ uống bổ sung, uống nước, tập.'), findsOneWidget);
       expect(find.textContaining('Nhắc uống nước hiện giờ và lượng nước'), findsOneWidget);
       expect(
-        find.textContaining('Thông báo nhắc uống bổ sung hiện tên sản phẩm, cả trên màn hình khóa'),
+        find.textContaining(
+          'Thông báo nhắc uống bổ sung hiện tên sản phẩm và lượng đã đặt (ví dụ "2 viên"), cả trên màn hình khóa',
+        ),
         findsOneWidget,
       );
       expect(find.textContaining('Thông báo sắp hết hiện tên sản phẩm và số còn lại'), findsOneWidget);
@@ -373,7 +375,10 @@ void main() {
       expect(find.text('Nhận thông báo khi tới giờ uống bổ sung, uống nước, tập.'), findsNothing);
       expect(find.textContaining('• '), findsNothing);
       expect(
-        find.text('Thông báo hiện tên sản phẩm, cả trên màn hình khóa. Bấm "Đã uống" cần mở khóa máy trước khi ghi.'),
+        find.text(
+          'Thông báo hiện tên sản phẩm và lượng đã đặt, cả trên màn hình khóa. Bấm "Đã uống" cần mở khóa máy trước khi '
+          'ghi.',
+        ),
         findsOneWidget,
       );
       expect(find.text('Hiện tên sản phẩm trên thông báo'), findsNothing, reason: 'chủ dự án bỏ công tắc 11/12/2026');

@@ -96,6 +96,12 @@ class FakeSettingsRepository implements SettingsRepository {
   });
 
   @override
+  Future<Result<void>> setReminderSpeech(bool on) async => _write(() {
+    writes.add('reminderSpeech:${on ? 'on' : 'off'}');
+    _setUi(UiStateKeys.reminderSpeech, on ? '1' : null);
+  });
+
+  @override
   Future<Result<void>> setHiddenDoseSlot(String? slot) async => _write(() {
     writes.add('hiddenDose:${slot ?? ''}');
     _setUi(UiStateKeys.hiddenDoseSlot, slot);

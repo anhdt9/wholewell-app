@@ -3699,7 +3699,7 @@
   "@remindersIntro": {
     "description": "Nhắc giờ: giới thiệu."
   },
-  "remindersPrivacyNotes": "• Thông báo nhắc uống bổ sung hiện tên sản phẩm, cả trên màn hình khóa; không hiện tên chất hay liều lượng.\n• Thông báo sắp hết hiện tên sản phẩm và số còn lại; thông báo tới tháng hết hạn hiện tên sản phẩm và tháng hết hạn.\n• Nhắc uống nước hiện giờ và lượng nước, cả trên màn hình khóa.\n• Nhắc tập hiện giờ, số hoạt động và tổng số phút, không hiện tên hoạt động.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.",
+  "remindersPrivacyNotes": "• Thông báo nhắc uống bổ sung hiện tên sản phẩm và lượng đã đặt (ví dụ \"2 viên\"), cả trên màn hình khóa; không hiện tên chất hay hàm lượng.\n• Thông báo sắp hết hiện tên sản phẩm và số còn lại; thông báo tới tháng hết hạn hiện tên sản phẩm và tháng hết hạn.\n• Nhắc uống nước hiện giờ và lượng nước, cả trên màn hình khóa.\n• Nhắc tập hiện giờ, số hoạt động và tổng số phút, không hiện tên hoạt động.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.",
   "@remindersPrivacyNotes": {
     "description": "Nhắc giờ: lưu ý quyền riêng tư."
   },
@@ -3715,7 +3715,7 @@
   "@remindersSwitch": {
     "description": "Nhắc giờ: công tắc bật, tắt."
   },
-  "remindersSwitchHint": "Thông báo hiện tên sản phẩm, cả trên màn hình khóa. Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.",
+  "remindersSwitchHint": "Thông báo hiện tên sản phẩm và lượng đã đặt, cả trên màn hình khóa. Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.",
   "@remindersSwitchHint": {
     "description": "Nhắc giờ: dòng phụ dưới công tắc nhắc giờ."
   },
@@ -9012,5 +9012,84 @@
   "@nutrientFormSourceSemantics": {
     "description": "Chi tiết chất: trợ năng của dòng nguồn NIH ODS.",
     "placeholders": {"page": {"type": "String"}}
+  },
+  "remindersSpeech": "Đọc to khi đến giờ uống",
+  "@remindersSpeech": {
+    "description": "Nhắc giờ: công tắc đọc to lời nhắc."
+  },
+  "remindersSpeechHint": "Đọc giờ, tên sản phẩm và lượng. Người xung quanh có thể nghe thấy. Không đọc khi máy im lặng, rung hoặc Không làm phiền.",
+  "@remindersSpeechHint": {
+    "description": "Nhắc giờ: dòng phụ của công tắc đọc to."
+  },
+  "speechPreview": "Nghe thử",
+  "@speechPreview": {
+    "description": "Nút đọc thử lời nhắc, tên sản phẩm."
+  },
+  "speechStop": "Dừng đọc",
+  "@speechStop": {
+    "description": "Nút dừng đọc thử."
+  },
+  "speechFailed": "Máy không đọc được. Thử lại hoặc kiểm tra giọng đọc của máy.",
+  "@speechFailed": {
+    "description": "Nhắc giờ: thông báo nhỏ khi bộ đọc của máy lỗi."
+  },
+  "speechFailedTitle": "Máy không đọc được",
+  "@speechFailedTitle": {
+    "description": "Giọng đọc tên: hộp thoại khi bộ đọc của máy lỗi."
+  },
+  "speechFailedBody": "Thử lại hoặc kiểm tra giọng đọc của máy.",
+  "@speechFailedBody": {
+    "description": "Giọng đọc tên: thân hộp thoại khi bộ đọc của máy lỗi."
+  },
+  "speechNoVietnameseTitle": "Máy chưa có giọng tiếng Việt",
+  "@speechNoVietnameseTitle": {
+    "description": "Nhắc giờ: hộp thoại khi bật đọc to mà máy thiếu giọng Việt."
+  },
+  "speechNoVietnameseBody": "Tải giọng tiếng Việt trong cài đặt của máy rồi bật lại.",
+  "@speechNoVietnameseBody": {
+    "description": "Nhắc giờ: thân hộp thoại thiếu giọng Việt."
+  },
+  "speechMissingVietnamese": "Máy chưa có giọng tiếng Việt nên chưa đọc được.",
+  "@speechMissingVietnamese": {
+    "description": "Nhắc giờ: thẻ khi đang bật đọc to mà giọng Việt không còn."
+  },
+  "speechMissingEnglish": "Máy chưa có giọng tiếng Anh. Tên tiếng Anh đang đọc bằng giọng Việt.",
+  "@speechMissingEnglish": {
+    "description": "Nhắc giờ: thẻ khi máy thiếu giọng Anh."
+  },
+  "speechGetVoices": "Tải giọng đọc",
+  "@speechGetVoices": {
+    "description": "Nút mở phần giọng đọc trong cài đặt máy."
+  },
+  "speechSampleName": "Vitamin C",
+  "@speechSampleName": {
+    "description": "Nhắc giờ: tên sản phẩm trong câu đọc mẫu khi chưa có lịch."
+  },
+  "speechLangTitle": "Giọng đọc tên",
+  "@speechLangTitle": {
+    "description": "Chi tiết sản phẩm: dòng và tiêu đề bảng chọn tiếng đọc tên."
+  },
+  "speechLangAuto": "Tự động",
+  "@speechLangAuto": {
+    "description": "Giọng đọc tên: app tự nhận tiếng của từng từ."
+  },
+  "speechLangReading": "Đang đọc bằng {languages}",
+  "@speechLangReading": {
+    "description": "Giọng đọc tên: dòng phụ của Tự động; vd. \"tiếng Việt và tiếng Anh\".",
+    "placeholders": {"languages": {"type": "String"}}
+  },
+  "speechLanguagesJoin": "{first} và {last}",
+  "@speechLanguagesJoin": {
+    "description": "Giọng đọc tên: nối tên các tiếng.",
+    "placeholders": {"first": {"type": "String"}, "last": {"type": "String"}}
+  },
+  "speechLangMissing": "Máy chưa có giọng này",
+  "@speechLangMissing": {
+    "description": "Giọng đọc tên: tiếng máy chưa có giọng, không chọn được."
+  },
+  "speechLanguage": "{code, select, vi{Tiếng Việt} en{Tiếng Anh} fr{Tiếng Pháp} de{Tiếng Đức} es{Tiếng Tây Ban Nha} ja{Tiếng Nhật} ko{Tiếng Hàn} zh{Tiếng Trung} ru{Tiếng Nga} th{Tiếng Thái} other{Tiếng khác}}",
+  "@speechLanguage": {
+    "description": "Tên các tiếng đọc được.",
+    "placeholders": {"code": {"type": "String"}}
   }
 }

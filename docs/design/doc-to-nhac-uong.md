@@ -127,7 +127,7 @@ Nhiều sản phẩm, khi mở rộng mỗi sản phẩm một dòng:
 ```
 
 - Thu gọn thì nối bằng dấu phẩy như hiện nay. Lượng có trên thông báo kể cả khi không bật đọc to.
-- Một sản phẩm có hai lịch cùng giờ: cộng lượng, ghi một dòng.
+- Một sản phẩm có hai lịch cùng giờ: mỗi lịch một dòng, đọc cả hai. Màn Đặt lịch báo đây là "uống hai lần" và nút trên thông báo ghi "Đã uống cả 2", nên không cộng thành một dòng (sửa khi code, 02/01/2027).
 - Bấm nút bất kỳ, gạt thông báo hoặc mở app: dừng đọc ngay.
 
 ## Câu đọc

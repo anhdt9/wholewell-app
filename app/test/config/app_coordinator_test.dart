@@ -128,7 +128,7 @@ void main() {
         final coordinator = startTestCoordinator(state);
         async.flushMicrotasks();
         expect(scheduler.syncedSlots.single.entries, [
-          ReminderEntry(scheduleId: sid, validFrom: tomorrow, name: 'Kẽm'),
+          ReminderEntry(scheduleId: sid, validFrom: tomorrow, name: 'Kẽm', amount: '1 viên'),
         ]);
         final callsBefore = scheduler.syncCalls;
         expect(callsBefore, greaterThan(0));
@@ -297,7 +297,7 @@ void main() {
         expect(scheduler.syncedSlots[0].entries.single.validTo, tomorrow);
         expect(
           scheduler.syncedSlots[1].entries.single,
-          ReminderEntry(scheduleId: change.newScheduleId, validFrom: tomorrow, name: 'Magie'),
+          ReminderEntry(scheduleId: change.newScheduleId, validFrom: tomorrow, name: 'Magie', amount: '1 viên'),
         );
         expect(scheduler.syncedSlots[2].entries.single.validTo, tomorrow);
         coordinator.dispose();

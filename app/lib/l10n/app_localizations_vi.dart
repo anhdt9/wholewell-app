@@ -2614,7 +2614,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get remindersPrivacyNotes =>
-      '• Thông báo nhắc uống bổ sung hiện tên sản phẩm, cả trên màn hình khóa; không hiện tên chất hay liều lượng.\n• Thông báo sắp hết hiện tên sản phẩm và số còn lại; thông báo tới tháng hết hạn hiện tên sản phẩm và tháng hết hạn.\n• Nhắc uống nước hiện giờ và lượng nước, cả trên màn hình khóa.\n• Nhắc tập hiện giờ, số hoạt động và tổng số phút, không hiện tên hoạt động.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.';
+      '• Thông báo nhắc uống bổ sung hiện tên sản phẩm và lượng đã đặt (ví dụ \"2 viên\"), cả trên màn hình khóa; không hiện tên chất hay hàm lượng.\n• Thông báo sắp hết hiện tên sản phẩm và số còn lại; thông báo tới tháng hết hạn hiện tên sản phẩm và tháng hết hạn.\n• Nhắc uống nước hiện giờ và lượng nước, cả trên màn hình khóa.\n• Nhắc tập hiện giờ, số hoạt động và tổng số phút, không hiện tên hoạt động.\n• Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.';
 
   @override
   String get remindersConsent => 'Tôi đồng ý bật thông báo nhắc giờ trên máy này';
@@ -2627,7 +2627,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get remindersSwitchHint =>
-      'Thông báo hiện tên sản phẩm, cả trên màn hình khóa. Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.';
+      'Thông báo hiện tên sản phẩm và lượng đã đặt, cả trên màn hình khóa. Bấm \"Đã uống\" cần mở khóa máy trước khi ghi.';
 
   @override
   String get remindersGroupReminder => 'Nhắc giờ';
@@ -6313,5 +6313,82 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String nutrientFormSourceSemantics(String page) {
     return 'Nguồn: NIH ODS, $page, mở trình duyệt';
+  }
+
+  @override
+  String get remindersSpeech => 'Đọc to khi đến giờ uống';
+
+  @override
+  String get remindersSpeechHint =>
+      'Đọc giờ, tên sản phẩm và lượng. Người xung quanh có thể nghe thấy. Không đọc khi máy im lặng, rung hoặc Không làm phiền.';
+
+  @override
+  String get speechPreview => 'Nghe thử';
+
+  @override
+  String get speechStop => 'Dừng đọc';
+
+  @override
+  String get speechFailed => 'Máy không đọc được. Thử lại hoặc kiểm tra giọng đọc của máy.';
+
+  @override
+  String get speechFailedTitle => 'Máy không đọc được';
+
+  @override
+  String get speechFailedBody => 'Thử lại hoặc kiểm tra giọng đọc của máy.';
+
+  @override
+  String get speechNoVietnameseTitle => 'Máy chưa có giọng tiếng Việt';
+
+  @override
+  String get speechNoVietnameseBody => 'Tải giọng tiếng Việt trong cài đặt của máy rồi bật lại.';
+
+  @override
+  String get speechMissingVietnamese => 'Máy chưa có giọng tiếng Việt nên chưa đọc được.';
+
+  @override
+  String get speechMissingEnglish => 'Máy chưa có giọng tiếng Anh. Tên tiếng Anh đang đọc bằng giọng Việt.';
+
+  @override
+  String get speechGetVoices => 'Tải giọng đọc';
+
+  @override
+  String get speechSampleName => 'Vitamin C';
+
+  @override
+  String get speechLangTitle => 'Giọng đọc tên';
+
+  @override
+  String get speechLangAuto => 'Tự động';
+
+  @override
+  String speechLangReading(String languages) {
+    return 'Đang đọc bằng $languages';
+  }
+
+  @override
+  String speechLanguagesJoin(String first, String last) {
+    return '$first và $last';
+  }
+
+  @override
+  String get speechLangMissing => 'Máy chưa có giọng này';
+
+  @override
+  String speechLanguage(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'vi': 'Tiếng Việt',
+      'en': 'Tiếng Anh',
+      'fr': 'Tiếng Pháp',
+      'de': 'Tiếng Đức',
+      'es': 'Tiếng Tây Ban Nha',
+      'ja': 'Tiếng Nhật',
+      'ko': 'Tiếng Hàn',
+      'zh': 'Tiếng Trung',
+      'ru': 'Tiếng Nga',
+      'th': 'Tiếng Thái',
+      'other': 'Tiếng khác',
+    });
+    return '$_temp0';
   }
 }

@@ -254,7 +254,7 @@ void main() {
 
       await pumpApp(tester, state, testNotificationSettingsScreen(state));
       expect(find.text('Hiện tên sản phẩm trên thông báo'), findsNothing);
-      expect(find.textContaining('Thông báo hiện tên sản phẩm, cả trên màn hình khóa'), findsOneWidget);
+      expect(find.textContaining('Thông báo hiện tên sản phẩm và lượng đã đặt, cả trên màn hình khóa'), findsOneWidget);
       expect(find.text('Một thông báo lúc 9 giờ sáng, nêu tên sản phẩm và số còn lại.'), findsOneWidget);
       coordinator.dispose(); // hủy hẹn giờ 0 giờ trước khi testWidgets kiểm Timer còn chờ
     });

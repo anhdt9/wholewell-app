@@ -27,6 +27,7 @@ import '../view_models/product_detail_view_model.dart';
 import '../../common/forecast_text.dart';
 import 'product_info_screen.dart';
 import 'product_label_sections.dart';
+import 'speech_lang_sheet.dart';
 import '../../core/push_once.dart';
 import '../../core/system_bar_padding.dart';
 
@@ -39,6 +40,17 @@ class ProductDetailScreen extends StatelessWidget {
     final vm = viewModel.createEdit();
     try {
       await context.pushScreenOnce<bool>((_) => ProductInfoScreen(viewModel: vm));
+    } finally {
+      vm.dispose();
+    }
+  }
+
+  /// Bảng "Giọng đọc tên" (đặc tả doc-to-nhac-uong).
+  Future<void> _pickSpeechLang(BuildContext context) async {
+    final vm = viewModel.createSpeechLang();
+    if (vm == null) return;
+    try {
+      await showSpeechLangSheet(context, vm);
     } finally {
       vm.dispose();
     }
@@ -482,6 +494,14 @@ class ProductDetailScreen extends StatelessWidget {
                     trailing: chevron,
                     onTap: () => _edit(context),
                   ),
+                  if (vm.canPickSpeechLang)
+                    ListRow(
+                      leading: const IconBadge(AppDuotone.readAloud),
+                      title: l10n.speechLangTitle,
+                      subtitle: speechLangLabel(l10n, p.speechLang),
+                      trailing: chevron,
+                      onTap: () => _pickSpeechLang(context),
+                    ),
                   // Mở hộp thoại, không mở màn mới: không mũi tên (rà soát UX 04/12/2026, mục 28).
                   if (!archived)
                     ListRow(

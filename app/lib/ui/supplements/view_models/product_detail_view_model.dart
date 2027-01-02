@@ -17,6 +17,7 @@ import '../../../data/repositories/schedule_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/supplement_repository.dart';
 import '../../../data/repositories/table_cache.dart';
+import '../../../data/services/speech_output_service.dart';
 import '../../../domain/omega3_purity.dart';
 import '../../../domain/household.dart' show productUsage;
 import '../../../domain/label_panel.dart';
@@ -31,6 +32,7 @@ import '../../common/view_models/schedule_pause_view_model.dart';
 import '../../schedule/view_models/edit_schedule_view_model.dart';
 import 'confirm_ingredients_view_model.dart';
 import 'product_info_view_model.dart';
+import 'speech_lang_view_model.dart';
 
 export '../../../data/repositories/dsld_repository.dart' show DsldProductDetail;
 export '../../../domain/label_panel.dart' show LabelPanelRow;
@@ -42,6 +44,7 @@ export '../../../domain/use_cases/schedule_totals_use_case.dart' show ScheduleTo
 export '../../../domain/use_cases/supplement_overlap_use_case.dart' show ProductOverlap;
 export '../../../domain/timetable.dart' show PausedGroup, ScheduleRowState, TimetableRow, canEditSchedule;
 export '../../common/view_models/schedule_pause_view_model.dart';
+export 'speech_lang_view_model.dart';
 
 /// Một người dùng sản phẩm: người nhà (null là chủ máy), lượng mỗi ngày hay mỗi tuần (`weekly`).
 typedef ProductUser = ({HouseholdMember? member, double units, bool weekly});
@@ -55,9 +58,11 @@ class ProductDetailViewModel extends ChangeNotifier {
     required DsldRepository dsld,
     required this.pack,
     HouseholdRepository? household,
+    SpeechOutputService? speech,
   }) : _supplements = supplements,
        _schedulesRepo = schedules,
        _settingsRepo = settings,
+       _speech = speech,
        _dsld = dsld,
        _safety = ScheduleSafetyUseCase(pack),
        _servingCheck = ServingCheckUseCase(dsld, pack),
@@ -83,6 +88,7 @@ class ProductDetailViewModel extends ChangeNotifier {
   final SupplementRepository _supplements;
   final ScheduleRepository _schedulesRepo;
   final SettingsRepository _settingsRepo;
+  final SpeechOutputService? _speech;
   final DsldRepository _dsld;
   final ScheduleSafetyUseCase _safety;
   final SupplementOverlapUseCase _overlap;
@@ -135,6 +141,19 @@ class ProductDetailViewModel extends ChangeNotifier {
       h.cancel();
     }
     notifyListeners();
+  }
+
+  /// Có dòng "Giọng đọc tên": đang nhắc giờ và bật đọc to (đặc tả doc-to-nhac-uong), sản phẩm chưa lưu trữ.
+  bool get canPickSpeechLang =>
+      _speech != null && !archived && _settings.value.reminderSpeech && _settings.value.notificationConsent != null;
+
+  /// ViewModel của bảng "Giọng đọc tên"; null khi chưa đọc xong sản phẩm. Màn mở bảng hủy khi bảng đóng.
+  SpeechLangViewModel? createSpeechLang() {
+    final p = detail?.product;
+    final speech = _speech;
+    return p == null || speech == null
+        ? null
+        : SpeechLangViewModel(product: p, supplements: _supplements, speech: speech);
   }
 
   /// Ẩn sản phẩm khỏi danh sách.

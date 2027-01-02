@@ -50,6 +50,9 @@ class SettingsData {
   /// Đặt lịch xong thì mời bật nhắc giờ: đang tắt và chưa mời lần nào.
   bool get inviteReminders => notificationConsent == null && !uiState.containsKey(UiStateKeys.remindersInvited);
 
+  /// Đọc to lời nhắc khi đến giờ uống (mặc định tắt).
+  bool get reminderSpeech => uiState[UiStateKeys.reminderSpeech] == '1';
+
   static const empty = SettingsData();
 }
 
@@ -72,6 +75,7 @@ Future<SettingsData> loadSettings(SettingsJournal journal, void _) async {
     UiStateKeys.todayPlanCard,
     UiStateKeys.hiddenDoseSlot,
     UiStateKeys.lowStockNotice,
+    UiStateKeys.reminderSpeech,
     UiStateKeys.themeMode,
     UiStateKeys.fabSide,
   ];
@@ -133,6 +137,9 @@ abstract interface class SettingsRepository {
 
   /// Bật hay tắt thông báo chung "Có sản phẩm sắp hết" (đặc tả planner, đợt 2).
   Future<Result<void>> setLowStockNotice(bool on);
+
+  /// Bật hay tắt đọc to lời nhắc khi đến giờ uống (đặc tả doc-to-nhac-uong).
+  Future<Result<void>> setReminderSpeech(bool on);
 
   /// Giao diện sáng, tối hay theo máy.
   Future<Result<void>> setThemeMode(AppThemeMode mode);
@@ -246,6 +253,12 @@ class CachedSettingsRepository implements SettingsRepository {
   Future<Result<void>> setLowStockNotice(bool on) => writeJournal(
     _db,
     (j) => on ? j.deleteUiState(UiStateKeys.lowStockNotice) : j.setUiState(UiStateKeys.lowStockNotice, '0'),
+  );
+
+  @override
+  Future<Result<void>> setReminderSpeech(bool on) => writeJournal(
+    _db,
+    (j) => on ? j.setUiState(UiStateKeys.reminderSpeech, '1') : j.deleteUiState(UiStateKeys.reminderSpeech),
   );
 
   @override

@@ -1729,6 +1729,25 @@ void main() {
       expect(tester.getRect(find.widgetWithText(TextButton, 'Để sau')).top - primary.bottom, AppSpacing.sm);
     });
 
+    testWidgets('hai nút đáy bảng: ngang nhau, chữ từ 130% thì xếp dọc, việc chính ở trên', (tester) async {
+      _phone(tester);
+      Rect rect(String text) => tester.getRect(
+        find.ancestor(of: find.text(text), matching: find.byWidgetPredicate((w) => w is ButtonStyleButton)),
+      );
+      final pair = ButtonPair(
+        first: OutlinedButton(onPressed: () {}, child: const Text('Nghe thử')),
+        second: FilledButton(onPressed: () {}, child: const Text('Lưu')),
+      );
+      await _pumpHome(tester, (_) => pair);
+      expect(rect('Nghe thử').width, rect('Lưu').width);
+      expect(rect('Lưu').left - rect('Nghe thử').right, AppSpacing.sm);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+      expect(rect('Nghe thử').top - rect('Lưu').bottom, AppSpacing.sm);
+      expect(rect('Nghe thử').width, rect('Lưu').width);
+    });
+
     testWidgets('thẻ lưu ý chạm được: mũi tên cùng hàng tiêu đề, thân rộng hết thẻ, đọc là một nút', (tester) async {
       _phone(tester);
       final handle = tester.ensureSemantics();

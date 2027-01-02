@@ -8,6 +8,7 @@ class MainActivity : FlutterActivity() {
     private var reminderScheduler: ReminderScheduler? = null
     private var reminderApi: ReminderFlutterApi? = null
     private var speechHost: SpeechHost? = null
+    private var reminderSpeechHost: ReminderSpeechHost? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -22,6 +23,10 @@ class MainActivity : FlutterActivity() {
         val speech = SpeechHost(applicationContext, this, SpeechFlutterApi(messenger))
         speechHost = speech
         SpeechHostApi.setUp(messenger, speech)
+        // Đọc to lời nhắc: hỏi giọng, nghe thử (đặc tả doc-to-nhac-uong).
+        val reminderSpeech = ReminderSpeechHost(applicationContext)
+        reminderSpeechHost = reminderSpeech
+        ReminderSpeechHostApi.setUp(messenger, reminderSpeech)
         val api = ReminderFlutterApi(messenger)
         val scheduler = ReminderScheduler(applicationContext, this, api)
         reminderScheduler = scheduler
@@ -38,7 +43,20 @@ class MainActivity : FlutterActivity() {
         reminderApi = null
         speechHost?.dispose()
         speechHost = null
+        reminderSpeechHost?.stop()
+        reminderSpeechHost = null
         super.cleanUpFlutterEngine(flutterEngine)
+    }
+
+    /** Mở app (từ nền) thì thôi đọc to lời nhắc; nghe thử cũng dừng khi rời app, xem [onStop]. */
+    override fun onStart() {
+        super.onStart()
+        ReminderSpeechService.stop()
+    }
+
+    override fun onStop() {
+        reminderSpeechHost?.stop()
+        super.onStop()
     }
 
     override fun onNewIntent(intent: Intent) {

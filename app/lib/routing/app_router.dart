@@ -35,6 +35,7 @@ import '../data/services/ocr_service.dart';
 import '../data/services/notification_service.dart';
 import '../data/services/screen_privacy_service.dart';
 import '../data/services/speech_input_service.dart';
+import '../data/services/speech_output_service.dart';
 import '../data/services/web_link_service.dart';
 import '../domain/models/food_data_coverage.dart';
 import '../ui/activity/view_models/activity_weekly_view_model.dart';
@@ -756,6 +757,7 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                   dsld: context.read<DsldRepository>(),
                   pack: context.read<ReferencePack>(),
                   household: context.read<HouseholdRepository>(),
+                  speech: context.read<SpeechOutputService>(),
                 ),
                 builder: (context, _) => ProductDetailScreen(viewModel: context.read<ProductDetailViewModel>()),
               );
@@ -963,6 +965,9 @@ GoRouter buildAppRouter({required SessionRepository session, GlobalKey<Navigator
                 settings: context.read<SettingsRepository>(),
                 notifications: context.read<NotificationService>(),
                 waterSchedule: context.read<WaterScheduleRepository>(),
+                speech: context.read<SpeechOutputService>(),
+                schedules: context.read<ScheduleRepository>(),
+                supplements: context.read<SupplementRepository>(),
               ),
               builder: (context, _) => NotificationSettingsScreen(
                 viewModel: context.read<NotificationSettingsViewModel>(),

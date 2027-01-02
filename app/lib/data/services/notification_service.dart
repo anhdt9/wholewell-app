@@ -3,9 +3,10 @@ library;
 
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show immutable;
+import 'package:flutter/foundation.dart' show immutable, listEquals;
 import 'package:journal_db/models.dart' show allWeekdays;
 
+import '../../domain/reminder_speech.dart' show SpeechPart;
 import '../../platform/messages.g.dart';
 
 enum NotificationActionKind {
@@ -72,12 +73,20 @@ class ReminderEntry {
   /// Các thứ lịch chạy (mặt nạ 7 bit; 127: mỗi ngày).
   final int weekdays;
 
+  /// Lượng đã đặt, đã định dạng ("2 viên nang"), ghi sau tên trên thông báo.
+  final String? amount;
+
+  /// Các đoạn đọc to của lịch này (đặc tả doc-to-nhac-uong); rỗng khi không bật đọc to.
+  final List<SpeechPart> speech;
+
   const ReminderEntry({
     required this.scheduleId,
     required this.validFrom,
     this.validTo,
     this.name,
     this.weekdays = allWeekdays,
+    this.amount,
+    this.speech = const [],
   });
 
   @override
@@ -87,10 +96,12 @@ class ReminderEntry {
       other.validFrom == validFrom &&
       other.validTo == validTo &&
       other.name == name &&
-      other.weekdays == weekdays;
+      other.weekdays == weekdays &&
+      other.amount == amount &&
+      listEquals(other.speech, speech);
 
   @override
-  int get hashCode => Object.hash(scheduleId, validFrom, validTo, name, weekdays);
+  int get hashCode => Object.hash(scheduleId, validFrom, validTo, name, weekdays, amount, Object.hashAll(speech));
 }
 
 /// Một sản phẩm sắp hết: `day` là ngày bắt đầu sắp hết (`YYYY-MM-DD`; đã sắp hết thì hôm nay); `text` là dòng
@@ -260,6 +271,8 @@ class PigeonNotificationService implements NotificationService {
               validTo: e.validTo,
               name: e.name,
               weekdays: e.weekdays,
+              amountText: e.amount,
+              speech: [for (final p in e.speech) PbSpeechPart(lang: p.lang, text: p.text)],
             ),
         ],
       ),

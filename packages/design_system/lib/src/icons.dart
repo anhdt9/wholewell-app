@@ -83,6 +83,10 @@ abstract final class AppIcons {
   /// Nói tên món (đặc tả voice-input).
   static const IconData microphone = PhosphorIconsRegular.microphone;
 
+  /// Nghe thử, dừng đọc (đặc tả doc-to-nhac-uong).
+  static const IconData play = PhosphorIconsFill.play;
+  static const IconData stop = PhosphorIconsFill.stop;
+
   // Dấu 14 dp trong vòng tròn trạng thái: nét đậm, nét thường ở cỡ này quá mảnh.
   static const IconData markDone = PhosphorIconsBold.check;
   static const IconData markDue = PhosphorIconsBold.clock;
@@ -113,6 +117,7 @@ abstract final class AppDuotone {
   static const DuotoneIconData stock = PhosphorIconsDuotone.package;
   static const DuotoneIconData time = PhosphorIconsDuotone.clock;
   static const DuotoneIconData reminder = PhosphorIconsDuotone.bell;
+  static const DuotoneIconData readAloud = PhosphorIconsDuotone.speakerHigh;
   static const DuotoneIconData timetable = PhosphorIconsDuotone.calendarCheck;
   static const DuotoneIconData calendar = PhosphorIconsDuotone.calendarBlank;
   static const DuotoneIconData endDate = PhosphorIconsDuotone.calendarX;

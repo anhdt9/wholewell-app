@@ -37,6 +37,7 @@ import '../data/repositories/workout_plan_repository.dart';
 import '../data/services/app_info_service.dart';
 import '../data/services/home_widget_service.dart';
 import '../data/services/speech_input_service.dart';
+import '../data/services/speech_output_service.dart';
 import '../data/services/backup_file_service.dart';
 import '../data/services/barcode_service.dart';
 import '../data/services/screen_privacy_service.dart';
@@ -98,6 +99,7 @@ Future<AppBootstrap> bootstrap() async {
     appInfo: PigeonAppInfoService(),
     homeWidget: PigeonHomeWidgetService(),
     speech: PigeonSpeechInputService(),
+    speechOutput: PigeonSpeechOutputService(),
     notifications: PigeonNotificationService(),
     backupFiles: const PlatformBridgeBackupFileService(),
     googleAuth: googleAuth,
@@ -147,12 +149,14 @@ class AppBootstrap implements SessionLifecycle {
     AppInfoService? appInfo,
     HomeWidgetService? homeWidget,
     SpeechInputService? speech,
+    SpeechOutputService? speechOutput,
   }) : webLinks = webLinks ?? FakeWebLinkService(),
        screenPrivacy = screenPrivacy ?? FakeScreenPrivacyService(),
        errorLog = errorLog ?? FakeErrorLogService(),
        appInfo = appInfo ?? FakeAppInfoService(),
        homeWidget = homeWidget ?? FakeHomeWidgetService(),
        speech = speech ?? FakeSpeechInputService(),
+       speechOutput = speechOutput ?? FakeSpeechOutputService(),
        _openFoodLibrary = openFoodLibrary,
        _openDsldLibrary = openDsldLibrary,
        _backupFiles = backupFiles,
@@ -247,6 +251,9 @@ class AppBootstrap implements SessionLifecycle {
 
   /// Nhận giọng nói tiếng Việt trên máy (đặc tả voice-input); bản giả (không có micro) khi không truyền.
   final SpeechInputService speech;
+
+  /// Đọc to lời nhắc bằng giọng của máy (đặc tả doc-to-nhac-uong); bản giả (không có giọng) khi không truyền.
+  final SpeechOutputService speechOutput;
   final NotificationService notifications;
   final BackupFileService _backupFiles;
   final Future<FoodLibraryRepository> Function()? _openFoodLibrary;

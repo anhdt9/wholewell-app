@@ -7,6 +7,10 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Đọc to lời nhắc khi app đã đóng (đặc tả doc-to-nhac-uong, ADR 0017): dịch vụ chỉ chạy trong lúc đọc. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <application
         android:label="@string/app_name"
@@ -59,6 +63,10 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/dose_widget_info" />
         </receiver>
+        <service
+            android:name=".ReminderSpeechService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
         <receiver
             android:name=".ReminderReceiver"
             android:exported="false">
@@ -83,6 +91,10 @@
         <!-- Thấy dịch vụ nhận giọng nói của hệ thống (Android 11+), cho bộ nhận dạng trên máy (đặc tả voice-input). -->
         <intent>
             <action android:name="android.speech.RecognitionService"/>
+        </intent>
+        <!-- Thấy bộ đọc chữ của máy (Android 11+), để đọc to lời nhắc (đặc tả doc-to-nhac-uong). -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE"/>
         </intent>
     </queries>
 </manifest>
